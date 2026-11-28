@@ -1154,7 +1154,7 @@ window.rgReage = function(x){ let cor=null;
   try{ tom(784,.22); setTimeout(()=>tom(1046,.28),90); }catch(e){} vibra([12,30,12]); };
 
 /* 4. Algo diferente entre um dia e outro: ao abrir o dia seguinte, antes das perguntas, uma surpresa curta
-      (curiosidade da ciência dos sentidos, 30 segundos de viagem guiada ou o baú). Vale também para quem paga e avança dias. */
+      (curiosidade da ciência dos sentidos, 30 segundos de Momento de sentir ou o baú). Vale também para quem paga e avança dias. */
 const VIAGEM30 = ["Feche os olhos por um instante.","Puxe o ar devagar pelo nariz.","Lembre de um lugar onde você se sente bem.","Repare numa cor, num som e num cheiro desse lugar.","Abra os olhos devagar. Vamos?"];
 function rgPrecisaSurpresa(){ return !!(RG.primeiroDia && rgDia()>1 && RG.surpresa!==rgHoje() && RG.entrada!==rgHoje()); }
 function rgSurpresa(){ window.RG_TELA="surpresa"; const tipo=["curiosidade","viagem","bau"][(rgDia()-2)%3]; RG.surpresaTipo=tipo; rgSalva(); rgTopo("surpresa");
@@ -1165,7 +1165,7 @@ function rgSurpresa(){ window.RG_TELA="surpresa"; const tipo=["curiosidade","via
   const t=CURIOSIDADES[RG.curIdx%CURIOSIDADES.length]; RG.curIdx++; rgSalva();
   mostra(`<div class="rot">Surpresa do dia</div><h2>Você sabia?</h2><div class="rg-curio">${esc(t)}</div>
     <div style="margin-top:14px"><button class="btn" type="button" onclick="rgFimSurpresa()">Seguir</button></div>`); }
-function rgViagem30(i){ mostra(`<div class="rot">Viagem rápida</div><div class="viagem" style="--c:#f5c542;min-height:auto"><div class="vlua"></div>
+function rgViagem30(i){ mostra(`<div class="rot">Momento de sentir</div><div class="viagem" style="--c:#f5c542;min-height:auto"><div class="vlua"></div>
     <p class="vleg on">${esc(VIAGEM30[i])}</p></div>
     <div style="margin-top:14px"><button class="btn" type="button" onclick="${i<VIAGEM30.length-1?`click();rgViagemPasso(${i+1})`:"rgFimSurpresa()"}">${i<VIAGEM30.length-1?"Próximo":"Seguir"}</button></div>`); }
 window.rgViagemPasso = rgViagem30;
