@@ -15,10 +15,12 @@
    Nada é desenhado à mão: só fotos do Canva (ou o espaço reservado).
    ===================================================================== */
 (function(){
-if(typeof PREVIA==="undefined" || !PREVIA || !window.FICHA) return;
+if(typeof PREVIA==="undefined" || !window.FICHA) return;   /* 28/11: vale também no app oficial */
 const PASTA = (NO_SITE?"/app/":"")+"fotos-canva/";
 const ANDARES = ["Fase 1","Fase 2","Fase 3","Fase 4","Fase 5","Hall da Fama","Onde tudo muda"];
-const arqPlanta = k => k<=0 ? "planta-0-broto.png" : "planta-"+Math.min(7,k)+".png";
+/* 28/11 · as 7 fotos da plantinha (feitas pelo Daniel no Canva): uma por andar, desde o começo da Fase 1 */
+const FOTOS_PLANTA=["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
+const arqPlanta = k => FOTOS_PLANTA[Math.max(0,Math.min(6,k))];
 const ARQ_FOLHA = "planta-folhinha.png";
 const I = FICHA._interno;
 
@@ -40,7 +42,7 @@ function ondeEsta(k){ if(k>=7) return "Você chegou ao topo: onde tudo muda.";
   if(k===5) return "Agora é o Hall da Fama.";
   const fase=k+1; return "Você está na Fase "+fase+"."+(fase>=4?" Ela chega em breve.":""); }
 function foto(arq,cls,alt){ return `<span class="pl-ft ${cls||""}"><img src="${PASTA+arq}" alt="${alt||""}" onerror="plantaSemFoto(this,'${arq}')"></span>`; }
-window.plantaSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML=`<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>`; };
+window.plantaSemFoto = function(img,arq){ const p=img.parentNode; if(!PREVIA){ const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; return; } if(p) p.innerHTML=`<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>`; };
 
 /* o bloco da planta (tela inicial) */
 function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), primeira=!f.planta.plantou;

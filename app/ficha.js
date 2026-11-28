@@ -25,7 +25,7 @@
    ===================================================================== */
 (function(){
 if(typeof PREVIA==="undefined") return;
-const LIGADA = !!PREVIA;                 /* só na prévia: no app oficial nada disso roda */
+const LIGADA = true;                     /* 28/11 (Daniel): a plantinha entra no app oficial desde o começo da Fase 1, e ela precisa da ficha. A ficha fica só no celular (localStorage); a cópia no servidor continua desligada. */
 if(!LIGADA) return;
 
 const TESTE = !!(PREVIA && (/[?&#]teste/i.test(location.search+location.hash) || window.F3_TESTE));
