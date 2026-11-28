@@ -398,3 +398,141 @@ Enquanto a foto não chega, o app mostra "foto a fazer no Canva" com o nome do a
 | `planta-6.png` | Plantinha com 6 andares (Hall da Fama) | planta grande e bonita em vaso, quase no topo |
 | `planta-7.png` | O 7º andar, "Onde tudo muda": botão de flor FECHADO e BRILHANTE no topo | botão de flor fechado brilhando no topo da planta |
 | `planta-folhinha.png` | A folhinha nova (meio da fase; na Fase 3, a cada número fechado) | uma folha verde nova, fundo transparente |
+
+## Sala das 21 Observações (28/11) · fotos que faltam
+
+Coloque cada foto em `app/fotos-canva/` com o nome exato (com .png). Enquanto ela não chega, o app mostra o quadro "foto do Canva" com o nome do arquivo.
+Dica para todas: foto real, luz natural, sem desenho, pessoas adultas (45+) quando aparecer gente. Formato quadrado (1:1) para os cartões da Fase 1; o prato é visto de cima, recortado sem fundo.
+
+### Como você está se sentindo agora? (entrada e saída de cada fase)
+
+| Arquivo | Palavra |
+|---|---|
+| sentir-feliz.png | Feliz (rosto de mulher 45+ com essa expressão) |
+| sentir-tranquila.png | Tranquila (rosto de mulher 45+ com essa expressão) |
+| sentir-cansada.png | Cansada (rosto de mulher 45+ com essa expressão) |
+| sentir-triste.png | Triste (rosto de mulher 45+ com essa expressão) |
+| sentir-preocupada.png | Preocupada (rosto de mulher 45+ com essa expressão) |
+| sentir-com-raiva.png | Com raiva (rosto de mulher 45+ com essa expressão) |
+
+### Olhar (Visão) · 8 fotos
+
+| Arquivo | Opção |
+|---|---|
+| olhar-mar-azul.png | Mar azul |
+| olhar-flores-coloridas.png | Flores coloridas |
+| olhar-arvore-de-natal-acesa.png | Árvore de Natal acesa |
+| olhar-cachoeira.png | Cachoeira |
+| olhar-arco-iris.png | Arco-íris |
+| olhar-bebe-sorrindo.png | Bebê sorrindo |
+| olhar-cidade-iluminada-a-noite.png | Cidade iluminada à noite |
+| olhar-feira-de-frutas-colorida.png | Feira de frutas colorida |
+
+### Ouvir (Audição) · 9 fotos
+
+| Arquivo | Opção |
+|---|---|
+| ouvir-passarinhos-de-manha.png | Passarinhos de manhã |
+| ouvir-risada-de-crianca.png | Risada de criança |
+| ouvir-roda-de-samba.png | Roda de samba |
+| ouvir-voz-de-quem-voce-ama.png | Voz de quem você ama |
+| ouvir-fogos-de-ano-novo.png | Fogos de Ano Novo |
+| ouvir-gato-ronronando.png | Gato ronronando |
+| ouvir-vento-nas-folhas.png | Vento nas folhas |
+| ouvir-torcida-no-gol.png | Torcida no gol |
+| ouvir-silencio-da-madrugada.png | Silêncio da madrugada |
+
+### Pele (Tato) · 9 fotos
+
+| Arquivo | Opção |
+|---|---|
+| pele-lencol-limpo.png | Lençol limpo |
+| pele-banho-morno.png | Banho morno |
+| pele-pelo-do-cachorro-ou-gato.png | Pelo do cachorro ou gato |
+| pele-mao-dada.png | Mão dada |
+| pele-massagem-nos-ombros.png | Massagem nos ombros |
+| pele-toalha-quentinha.png | Toalha quentinha |
+| pele-brisa-no-rosto.png | Brisa no rosto |
+| pele-grama-nos-pes.png | Grama nos pés |
+| pele-cafune.png | Cafuné |
+
+### Sabor (Paladar) · 5 fotos
+
+| Arquivo | Opção |
+|---|---|
+| sabor-feijoada.png | Feijoada |
+| sabor-lasanha.png | Lasanha |
+| sabor-acai.png | Açaí |
+| sabor-fruta-gelada.png | Fruta gelada |
+| sabor-sonho-de-padaria.png | Sonho de padaria |
+
+### Cheiro (Olfato) · 8 fotos
+
+| Arquivo | Opção |
+|---|---|
+| cheiro-bolo-no-forno.png | Bolo no forno |
+| cheiro-roupa-limpa.png | Roupa limpa |
+| cheiro-grama-cortada.png | Grama cortada |
+| cheiro-maresia.png | Maresia |
+| cheiro-rosas.png | Rosas |
+| cheiro-pipoca.png | Pipoca |
+| cheiro-cheirinho-de-bebe.png | Cheirinho de bebê |
+| cheiro-churrasco.png | Churrasco |
+
+### Movimento (Equilíbrio) · 7 fotos
+
+| Arquivo | Opção |
+|---|---|
+| movimento-caminhar-na-praia.png | Caminhar na praia |
+| movimento-nadar-no-mar.png | Nadar no mar |
+| movimento-pular-ondas.png | Pular ondas |
+| movimento-hidroginastica.png | Hidroginástica |
+| movimento-subir-uma-trilha.png | Subir uma trilha |
+| movimento-dancar-forro.png | Dançar forró |
+| movimento-brincar-com-crianca.png | Brincar com criança |
+
+### Noção do corpo · 10 fotos
+
+| Arquivo | Opção |
+|---|---|
+| corpo-espreguicar-ao-acordar.png | Espreguiçar ao acordar |
+| corpo-respirar-fundo.png | Respirar fundo |
+| corpo-banho-quente-relaxando.png | Banho quente relaxando |
+| corpo-pes-para-cima-no-fim-do-dia.png | Pés para cima no fim do dia |
+| corpo-cansaco-bom-depois-de-exercicio.png | Cansaço bom depois de exercício |
+| corpo-ombros-soltando.png | Ombros soltando |
+| corpo-cochilo-da-tarde.png | Cochilo da tarde |
+| corpo-coracao-acelerado-de-alegria.png | Coração acelerado de alegria |
+| corpo-massagem.png | Massagem |
+| corpo-deitar-na-rede.png | Deitar na rede |
+
+### Monte o seu prato (Fase 2) · 12 fotos
+
+Mesmo estilo das que já existem: foto realista do Canva IA, vista de cima, no prato, recortada sem fundo.
+
+| Arquivo | Comida |
+|---|---|
+| prato-arroz.png | Arroz |
+| prato-feijao.png | Feijão |
+| prato-pure.png | Purê |
+| prato-farofa.png | Farofa |
+| prato-mandioca.png | Mandioca |
+| prato-bife.png | Bife |
+| prato-ovo-frito.png | Ovo frito |
+| prato-linguica.png | Linguiça |
+| prato-strogonoff.png | Strogonoff |
+| prato-feijoada.png | Feijoada |
+| prato-lasanha.png | Lasanha |
+| prato-pastel.png | Pastel |
+
+**Total da Sala 21: 74 fotos.**
+
+### Sons que faltam (Ouvir)
+
+Três opções do Ouvir ainda não têm som; o cartão mostra "som em breve". Coloque o arquivo em `app/` e avise o Claude:
+
+| Arquivo | Opção |
+|---|---|
+| ouvir-risada-de-crianca.mp3 | Risada de criança |
+| ouvir-voz-de-quem-voce-ama.mp3 | Voz de quem você ama (decidir: uma voz genérica ou tirar o som) |
+| ouvir-torcida-no-gol.mp3 | Torcida no gol |

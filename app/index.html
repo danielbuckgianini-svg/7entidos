@@ -809,6 +809,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .cresceimg img,.cresceimg .ph-canva{width:100%;height:100%;object-fit:cover;display:flex}
 .crescenm{font-size:24px;font-weight:800;color:var(--creme);text-align:center}
 .cresceok{min-width:240px}.crescevolta{min-height:64px}
+.ingr .ph-canva,.mesa .ph-canva{min-height:0;width:56px;height:56px;padding:2px;gap:0}.ingr .ph-canva b,.mesa .ph-canva b{font-size:9px}.ingr .ph-canva code,.mesa .ph-canva code{font-size:8px}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 </style>
 </head>
@@ -871,6 +872,12 @@ const LISTAS={
         ["Voz de quem você ama","","voz"],["Fogos de Ano Novo","","fogos"],["Gato ronronando","","gato"],["Vento nas folhas","","vento"],["Torcida no gol","","torcida"],["Silêncio da madrugada","","silencio"]],
  tato:[["Abraço apertado","tato-4.jpg"],["Lençol limpo",""],["Areia nos pés","tato-1.jpg"],["Banho morno",""],["Pelo do cachorro ou gato",""],["Mão dada",""],
         ["Massagem nos ombros",""],["Cobertor no frio","tato-2.jpg"],["Toalha quentinha",""],["Brisa no rosto",""],["Grama nos pés",""],["Cafuné",""]],
+ olfato:[["Café passando","olfato-4.jpg"],["Bolo no forno",""],["Roupa limpa",""],["Terra molhada","olfato-1.jpg"],["Grama cortada",""],["Maresia",""],
+        ["Perfume de quem você ama","olfato-3.jpg"],["Rosas",""],["Pão quentinho","olfato-2.jpg"],["Pipoca",""],["Cheirinho de bebê",""],["Churrasco",""]],
+ equilibrio:[["Dançar","equilibrio-1.jpg"],["Caminhar na praia",""],["Andar de bicicleta","equilibrio-3.jpg"],["Nadar no mar",""],["Balançar na rede","equilibrio-2.jpg"],["Pular ondas",""],
+        ["Hidroginástica",""],["Alongar","corpo-1.jpg"],["Correr","corpo-2.jpg"],["Subir uma trilha",""],["Dançar forró",""],["Brincar com criança",""]],
+ corpo:[["Espreguiçar ao acordar",""],["Respirar fundo",""],["Banho quente relaxando",""],["Pés para cima no fim do dia",""],["Cansaço bom depois de exercício",""],["Ombros soltando",""],
+        ["Cochilo da tarde",""],["Deitar na grama","corpo-4.jpg"],["Coração acelerado de alegria",""],["Alongamento","corpo-1.jpg"],["Massagem",""],["Deitar na rede",""]],
  paladar:[["Arroz com feijão","comida-arroz-feijao.webp"],["Churrasco","comida-carne.webp"],["Feijoada",""],["Pizza","comida-pizza.webp"],["Lasanha",""],["Sushi","comida-japonesa.webp"],
         ["Pão de queijo","comida-pao-queijo.webp"],["Chocolate","comida-chocolate.webp"],["Sorvete","comida-sorvete.webp"],["Açaí",""],["Fruta gelada",""],["Sonho de padaria",""]]
 };
@@ -1557,14 +1564,15 @@ const JOGOS={
         el.addEventListener("pointermove",mexe);
         const sol=()=>{ down=false; ult=null; ras.style.opacity=0; }; el.addEventListener("pointerup",sol); el.addEventListener("pointercancel",sol); el.addEventListener("pointerleave",sol);
       }); }); },
-  /* Monte o seu prato: 15 comidas em 3 grupos de 5 (imagens provisórias até chegarem as do Canva); depois, a viagem do limão */
-  paladar(s,fim){ const G=[["Pratos",[["carne","Carne / churrasco","🥩"],["frango","Frango","🍗"],["peixe","Peixe","🐟"],["massa","Massa","🍝"],["japonesa","Comida japonesa","🍣"]]],
-      ["Brasil e mundo",[["arroz-feijao","Arroz e feijão","🍛"],["pizza","Pizza","🍕"],["baiana","Comida baiana","🥘"],["pao-queijo","Pão de queijo","🧀"],["apimentada","Comida apimentada","🌶️"]]],
-      ["Leves e doces",[["salada","Salada fresca","🥗"],["frutas","Frutas tropicais","🥭"],["chocolate","Chocolate / doce","🍫"],["sorvete","Sorvete / milkshake","🍨"],["cafe","Café","☕"]]]];
+  /* Monte o seu prato: 21 comidas em 3 grupos de 7; depois, o momento do sabor (limão) */
+  /* 28/11 · Sala 21, Bloco 3: 21 comidas em 3 grupos de 7 (Base, Principal, Especial). Fotos que já existem ficam; as outras são do Canva (fotos-canva/prato-<nome>.png). */
+  paladar(s,fim){ const G=[["Base",[["arroz","Arroz","🍚"],["feijao","Feijão","🫘"],["macarrao","Macarrão","🍝"],["pure","Purê","🥔"],["farofa","Farofa","🥣"],["mandioca","Mandioca","🍠"],["salada","Salada","🥗"]]],
+      ["Principal",[["bife","Bife","🥩"],["frango-assado","Frango assado","🍗"],["peixe","Peixe","🐟"],["carne-de-panela","Carne de panela","🍲"],["ovo-frito","Ovo frito","🍳"],["linguica","Linguiça","🌭"],["strogonoff","Strogonoff","🍛"]]],
+      ["Especial",[["churrasco","Churrasco","🍖"],["feijoada","Feijoada","🍲"],["pizza","Pizza","🍕"],["lasanha","Lasanha","🧀"],["sushi","Sushi","🍣"],["moqueca","Moqueca","🥘"],["pastel","Pastel","🥟"]]]];
     const I=G.flatMap(g=>g[1]), sel=[], LUG=[["14%","16%"],["50%","20%"],["32%","50%"]];
-    /* quando as imagens do Canva chegarem: pôr o nome do arquivo aqui (ex.: carne:"comida-carne.webp") */
-    const IMG_COMIDA={carne:"comida-carne.webp",frango:"comida-frango.webp",peixe:"comida-peixe.webp",massa:"comida-massa.webp",japonesa:"comida-japonesa.webp","arroz-feijao":"comida-arroz-feijao.webp",pizza:"comida-pizza.webp",baiana:"comida-baiana.webp","pao-queijo":"comida-pao-queijo.webp",apimentada:"comida-apimentada.webp?v=2",salada:"comida-salada.webp",frutas:"comida-frutas.webp",chocolate:"comida-chocolate.webp",sorvete:"comida-sorvete.webp",cafe:"comida-cafe.webp"}; /* fotos feitas no Canva IA (17/11), recortadas */
-    const vis=(k,e)=>IMG_COMIDA[k]?`<img src="${IMG}${IMG_COMIDA[k]}" alt="">`:`<span class="emo" aria-hidden="true">${e}</span>`;
+    /* fotos que já existem (feitas no Canva IA em 17/11, recortadas); as que faltam vêm de fotos-canva/prato-<nome>.png */
+    const IMG_COMIDA={macarrao:"comida-massa.webp",salada:"comida-salada.webp","frango-assado":"comida-frango.webp",peixe:"comida-peixe.webp","carne-de-panela":"comida-apimentada.webp?v=2",churrasco:"comida-carne.webp",pizza:"comida-pizza.webp",sushi:"comida-japonesa.webp",moqueca:"comida-baiana.webp"};
+    const vis=(k,e)=>IMG_COMIDA[k]?`<img src="${IMG}${IMG_COMIDA[k]}" alt="">`:`<img src="${CANVA_F}prato-${k}.png" alt="">`;
     mostra(`${cab(s,"Monte um prato com 3 comidas.")}<div class="mesa" id="mesa"></div><div class="pratonome" id="pn">0 de 3</div>
       ${G.map(([gn,L])=>`<div class="grupoc">${gn}</div><div class="ingr">${L.map(([k,n,e])=>`<button data-k="${k}">${vis(k,e)}${n}</button>`).join("")}</div>`).join("")}`, c=>{
       const mesa=c.querySelector("#mesa"), pn=c.querySelector("#pn"), achar=k=>I.find(x=>x[0]===k);
@@ -1885,13 +1893,22 @@ SITUACOES.push(
 const SIT=Object.fromEntries(SITUACOES.map(s=>[s.id,s]));
 /* cada foto da Fase 1 leva a uma situação */
 const SIT_FASE1={
+ /* listas antigas (quem já fez a Fase 1 antes de 28/11) */
  "Pôr do sol na praia":"praia","Céu estrelado":"ceu","Um mural colorido de grafite":"arte","Fotos antigas de família":"fotos",
  "Som do mar":"mar","Música ao vivo":"samba","Chuva no telhado":"chuva","Silêncio total":"silencio",
  "Areia nos pés":"praia","Cobertor macio":"cobertor","Água gelada":"agua","Abraço apertado":"abraco",
  "Comida de vó":"comidavo","Doce de padaria":"padaria","Fruta fresca":"feira","Café passado na hora":"cafe",
  "Terra molhada":"plantas","Pão saindo do forno":"padaria","Perfume de alguém querido":"perfume","Cheiro de café":"cafe",
  "Dançar":"danca","Balançar numa rede":"rede","Andar de bicicleta":"bike","Ficar de pé numa prancha":"prancha",
- "Alongar":"alongar","Correr":"correr","Nadar":"hidro","Deitar e respirar fundo":"respirar"
+ "Alongar":"alongar","Correr":"correr","Nadar":"hidro","Deitar e respirar fundo":"respirar",
+ /* listas novas (Sala 21, 28/11) */
+ "Mar azul":"orla","Flores coloridas":"plantas","Foto antiga da família":"fotos","Feira de frutas colorida":"feira","Cidade iluminada à noite":"compras","Montanha com neblina":"viagem","Cachoeira":"viagem",
+ "Barulho do mar":"mar","Roda de samba":"samba","Violão":"samba","Silêncio da madrugada":"silencio","Passarinhos de manhã":"plantas",
+ "Cobertor no frio":"cobertor","Banho morno":"agua","Massagem nos ombros":"salao","Cafuné":"salao","Grama nos pés":"plantas",
+ "Arroz com feijão":"comidavo","Feijoada":"comidavo","Lasanha":"cozinhar","Pão de queijo":"padaria","Sonho de padaria":"padaria","Fruta gelada":"feira","Açaí":"feira","Churrasco":"cozinhar","Pizza":"cozinhar","Sushi":"viagem","Chocolate":"padaria","Sorvete":"orla",
+ "Café passando":"cafe","Bolo no forno":"cozinhar","Pão quentinho":"padaria","Perfume de quem você ama":"perfume","Maresia":"orla","Grama cortada":"plantas","Rosas":"plantas",
+ "Caminhar na praia":"orla","Balançar na rede":"rede","Nadar no mar":"praia","Pular ondas":"praia","Hidroginástica":"hidro","Subir uma trilha":"viagem","Dançar forró":"danca",
+ "Respirar fundo":"respirar","Alongamento":"alongar","Deitar na rede":"rede","Deitar na grama":"respirar","Banho quente relaxando":"agua","Massagem":"salao"
 };
 /* as escolhas da Fase 1 (do que ficou guardado no celular) e o quanto a pessoa curtiu cada jogo da Fase 2 */
 function f3Gostos(){ let g=SENT.map(s=>resp["gosto_"+s.id]||null);
