@@ -10,3 +10,4 @@ Pasta: https://www.canva.com/folder/FAHcP5ny_UY
 | sentir-feliz.png | https://www.canva.com/M/MAHcP7aWO8w |
 | sentir-tranquila.png | https://www.canva.com/M/MAHcP5HEiAo |
 | sentir-cansada.png | https://www.canva.com/M/MAHcP97BFok |
+| sentir-triste.png | https://www.canva.com/M/MAHcPy6LdDg |
