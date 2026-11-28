@@ -837,6 +837,10 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .jeito-fr{font-size:19px;font-weight:700;color:var(--creme);margin:14px 0 4px}
 .jeito-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.jeito-bts .btn{min-height:64px;font-size:18px;padding:0 10px}
 .vaso-ctx{font-size:19px;color:var(--creme);max-width:420px;margin:0 auto 10px;line-height:1.4}
+.nasc{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:10px;max-width:440px;margin:16px auto 10px}
+.nasc label,.nasch{display:grid;gap:6px;font-weight:700;font-size:18px;text-align:left}
+.nasc select,.nasch input{min-height:64px;border-radius:14px;border:1.5px solid var(--linha);background:rgba(5,9,26,.6);color:var(--creme);font-size:20px;padding:0 10px}
+.nasch{max-width:440px;margin:8px auto;font-size:17px;font-weight:600}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 </style>
 </head>
@@ -920,7 +924,7 @@ const TEMPO_LIM = [3,6,10,Infinity];
    FASE 2: passagem da Brisa, os 7 jogos (com o "quanto curtiu" na própria tela), saborear, nota de saída, chute, revelação e gráfico. */
 /* 27/11 · V4 (Bloco 8/12): nome e nota de 0 a 10 em duas telas separadas (uma tarefa por tela) */
 /* 28/11 · Sala 21, Bloco 6: o vaso saiu do começo da Fase 1 (agora fica dentro do jogo do Olhar, na Fase 2, com uma frase de contexto) */
-const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"escala",id:"chegada",f:1}];
+const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"nasc",f:1},{t:"escala",id:"chegada",f:1}];  /* 28/11: data de nascimento antes de ganhar a plantinha */
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
@@ -1026,7 +1030,7 @@ function mostra(html, depois){
 }
 function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} salvaLocal(); if(pos<R.length-1){ pos++; desenha(); } }
 function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear")) pos--; desenha(); } }
-const PULAVEIS=["brisa","nome","abre2","vaso","escala","gosto","jogo","saborear","chute"];
+const PULAVEIS=["brisa","nome","abre2","vaso","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* ao tocar em "pular", pergunta rapidinho por quê (guarda em pulou_motivo_…) e depois pula */
 function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)||document.getElementById("porque")) return; click();
   const k=p.t==="jogo"||p.t==="gosto"?p.t+"_"+SENT[p.i].id:p.t==="escala"?"escala_"+p.id:p.t;
@@ -1081,7 +1085,7 @@ function desenhaMini(){
   else if(p.t==="fim1") lug=TODOS;
   const m=document.getElementById("mtopo");
   requestAnimationFrame(()=>requestAnimationFrame(()=>poeMandala(m,{pos:lug,luz,miolo:!!resp.local_luz0})));
-  const comeco=p.t==="brisa"||p.t==="nome"||p.t==="vaso"||(p.t==="escala"&&(p.id==="chegada"||p.id==="entrada2"));
+  const comeco=p.t==="brisa"||p.t==="nome"||p.t==="nasc"||p.t==="vaso"||(p.t==="escala"&&(p.id==="chegada"||p.id==="entrada2"));
   document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b>${p.t==="brisa"?"":`<small>Fase ${f}</small>${comeco?"começando":(f===2?luz.length:lug.length)+" de 7"}`}`;
 }
 /* fim do vídeo 1 da Brisa (ou "Começar"): acende a primeira luz, o miolo da mandala */
@@ -1110,7 +1114,7 @@ function desenha(){
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
-  window.VOLTA_SUB=null; ({brisa,nome,vaso,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t](p);
+  window.VOLTA_SUB=null; ({brisa,nome,nasc,vaso,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t](p);
 }
 
 /* ============ NOME (fica SÓ no celular da pessoa; nunca vai para a planilha) ============ */
@@ -1248,6 +1252,38 @@ function nome(){
     <p class="apoio">Seu nome fica só no seu celular.</p></div>
     <button class="btn" type="button" onclick="seguirNome()">Seguir</button>`, c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
 }
+
+/* ============ 28/11 · DATA DE NASCIMENTO (Fase 1, antes de ganhar a plantinha) ============
+   Pedido do Daniel: dia, mês e ano (a hora, se ela souber). O signo NUNCA aparece no app: fica só por trás, na ficha,
+   como pista FRACA (hipótese), para ser conferida na Fase 6 (Validação). Só vira forte se ela confirmar.
+   A data fica só no celular (não vai para a planilha: chave "local_"). Na ficha vai só o signo, nunca a data. */
+const SIGNOS=[["capricornio",1,19],["aquario",2,18],["peixes",3,20],["aries",4,19],["touro",5,20],["gemeos",6,20],["cancer",7,22],["leao",8,22],["virgem",9,22],["libra",10,22],["escorpiao",11,21],["sagitario",12,21],["capricornio",12,31]];
+function signoDe(d,m){ for(const [n,mm,dd] of SIGNOS){ if(m<mm||(m===mm&&d<=dd)) return n; } return "capricornio"; }
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function nascFeito(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(e){ return true; } }
+function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}"); }catch(e){}
+  const anoMax=new Date().getFullYear()-18, opt=(a,b,sel,f)=>{ let h=""; for(let i=a;i<=b;i++) h+=`<option value="${i}" ${+sel===i?"selected":""}>${f?f(i):i}</option>`; return h; };
+  let anos=""; for(let a=anoMax;a>=anoMax-82;a--) anos+=`<option value="${a}" ${+v.a===a?"selected":""}>${a}</option>`;
+  mostra(`<div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
+    <p class="sub">Para isso, me conta: qual é a sua data de nascimento?</p>
+    <div class="nasc">
+      <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
+      <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
+      <label>Ano<select id="na"><option value="">--</option>${anos}</select></label>
+    </div>
+    <label class="nasch">Se souber, a hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>
+    <p class="apoio">Fica só no seu celular.</p><p class="averr" id="nerr"></p>
+    <button class="btn" type="button" onclick="seguirNasc()">Ganhar a minha plantinha</button>
+    <div><button class="slink" type="button" style="margin-top:14px" onclick="pularNasc()">Prefiro não dizer</button></div>`); }
+function seguirNasc(){ const g=id=>document.getElementById(id).value, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
+  if(!d||!m||!a){ document.getElementById("nerr").textContent="Escolha o dia, o mês e o ano."; return; }
+  const dt=new Date(a,m-1,d); if(dt.getMonth()!==m-1){ document.getElementById("nerr").textContent="Essa data não existe. Confira o dia."; return; }
+  click(); const sg=signoDe(d,m);
+  try{ localStorage.setItem("7e_nasc",JSON.stringify({d,m,a,h:h||""})); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
+  resp.local_nasc={d,m,a,h:h||""}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
+  try{ if(window.FICHA) FICHA.escreve(1,{id:"f1:signo",tipo:"signo",item:sg,rotulo:sg,forca:"fraca",extra:{hipotese:true,validar:"fase6",com_hora:!!h}}); }catch(e){}
+  avanca(); }
+function pularNasc(){ click(); try{ localStorage.setItem("7e_nasc_ok","pulou"); }catch(e){} resp.pulou_nasc=true; avanca(); }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
 /* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"
    Ordem nova: primeiro a pessoa toca numa PALAVRA (com foto), depois diz de 0 a 10 O QUANTO.
@@ -2524,7 +2560,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=2"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=4"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
