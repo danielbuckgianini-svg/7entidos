@@ -2558,5 +2558,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=3" id="acessivelcss">
 <script src="acessivel.js?v=1"></script>
+<!-- 28/11 · barra para pular entre as fases (só na prévia) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=2"><\/script>')</script>
 </body>
 </html>

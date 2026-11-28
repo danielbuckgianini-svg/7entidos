@@ -1,0 +1,38 @@
+/* 28/11 · Barra de navegação SÓ DA PRÉVIA (pedido do Daniel): fica no topo e deixa pular direto para qualquer fase.
+   No app oficial (7entidos.com.br sem ?previa) ela não aparece.
+   Link direto para uma fase: termine o endereço com #fase1 … #fase7 (ex.: #fase5). */
+(function(){
+if(typeof PREVIA==="undefined" || !PREVIA) return;
+const ok = f => typeof f==="function";
+const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#porque,#flowov").forEach(e=>e.remove()); }catch(e){} try{ sessionStorage.setItem("7e_previa_fase1","1"); }catch(e){} window.F3_TESTE=0; try{ fn(); }catch(e){ console.error(e); } };
+const idx = (t,id) => R.findIndex(x=>x.t===t&&(id==null||x.id===id));
+const FASES = [
+ {n:"Início", f:()=>{ entrou=false; ir(-1); }},
+ {n:"Fase 1 · Escolhas", f:()=>{ entrou=true; ir(idx("escala","chegada")); }},
+ {n:"Fase 2 · Jogos", f:()=>{ entrou=true; ir(idx("abre2")); }},
+ {n:"Fase 3 · Régua", f:()=>{ if(ok(window.f3DaBrisa)) window.f3DaBrisa(); }},
+ {n:"Fase 4 · Motivos", f:null, obs:"ainda dentro da régua"},   /* no código de hoje os motivos aparecem depois de cada número da régua */
+ {n:"Fase 5 · Testes", f:()=>{ if(ok(window.tiAbre)) window.tiAbre(); }},
+ {n:"Fase 6 · Validação", f:null, obs:"em breve"},
+ {n:"Fase 7 · Sugestões (rascunho)", f:()=>{ ir("f5"); }}
+];
+const css=document.createElement("style");
+css.textContent=`#prevnav{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:rgba(5,9,26,.96);border-bottom:1px solid rgba(245,197,66,.45);scrollbar-width:none}
+#prevnav::-webkit-scrollbar{display:none}
+#prevnav b{flex:none;align-self:center;font:700 12px "Space Mono",monospace;color:#f5c542;padding:0 4px}
+#prevnav button{all:unset;flex:none;cursor:pointer;min-height:40px;padding:0 14px;border-radius:999px;font:800 15px Manrope,system-ui,sans-serif;color:#f4ecdc;background:rgba(32,48,100,.8);border:1.5px solid rgba(169,179,209,.35);display:inline-flex;align-items:center}
+#prevnav button.on{background:#f5c542;color:#15110a;border-color:#f5c542}
+#prevnav button[disabled]{opacity:.45;cursor:default}
+body.prevnav{padding-top:var(--navh,54px)}
+body.prevnav .voltar,body.prevnav .ouvirbrisa,body.prevnav .topo{margin-top:var(--navh,54px)!important}`;
+document.head.appendChild(css);
+const bar=document.createElement("nav"); bar.id="prevnav"; bar.setAttribute("aria-label","Navegação da prévia");
+bar.innerHTML=`<b>PRÉVIA</b>`+FASES.map((x,i)=>`<button type="button" data-i="${i}" ${x.f?"":"disabled title=\"Ainda não construída\""}>${x.n}${x.f?"":" ("+(x.obs||"em breve")+")"}</button>`).join("");
+document.body.appendChild(bar); document.body.classList.add("prevnav");
+const altura=()=>document.body.style.setProperty("--navh",bar.offsetHeight+"px"); altura(); addEventListener("resize",altura);
+const marca=i=>bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, x=FASES[i]; if(!x.f) return; try{ click(); }catch(e){} marca(i); vai(x.f); try{ history.replaceState(null,"",i?"#fase"+i:location.pathname+location.search); }catch(e){} window.scrollTo(0,0); });
+/* abrir direto por #faseN */
+const m=/^#fase([1-7])$/.exec(location.hash);
+if(m){ const i=+m[1]; if(FASES[i]&&FASES[i].f){ marca(i); setTimeout(()=>vai(FASES[i].f),400); } }
+})();
