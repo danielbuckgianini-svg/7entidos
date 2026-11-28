@@ -85,3 +85,7 @@
 .cv-roda .centro{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;display:grid;place-items:center;text-align:center;background:#111B3D;border:1px solid rgba(245,197,66,.5);font:600 18px Fraunces,serif;color:var(--marca-amarelo)}
 .cv-sentido-txt{min-height:72px;text-align:center;font-size:17.5px;color:var(--marca-texto)}
 .ci details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--marca-amarelo)}
+
+/* 28/11 · fonte do cartão (Sala 21) */
+.ci-fonte{font-size:.92em;opacity:.9;margin-top:10px}
+.ci-fonte a{color:inherit;text-decoration:underline;text-underline-offset:3px}
