@@ -761,6 +761,33 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .rsm-dl img{width:100%;height:100%;object-fit:cover;display:block}
 .rsm-dl em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:13px;font-weight:700;line-height:1.2;padding:16px 6px 6px;color:#fff;background:linear-gradient(180deg,transparent,rgba(5,9,26,.9) 50%)}
 .rsm-d p{font-size:17px;margin:10px 0 0}
+
+/* ===== 28/11 · Sala das 21 Observações ===== */
+.ph-canva{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;min-height:90px;padding:8px;box-sizing:border-box;background:repeating-linear-gradient(45deg,rgba(245,197,66,.10) 0 10px,rgba(245,197,66,.04) 10px 20px);border:2px dashed rgba(245,197,66,.6);border-radius:inherit;text-align:center}
+.ph-canva b{font:700 13px "Space Mono",monospace;color:var(--ouro);text-transform:uppercase}
+.ph-canva code{font-size:12px;color:#e4e8f6;word-break:break-all;line-height:1.2}
+.selo-gp{display:inline-block;padding:13px;margin:-28px auto -16px;line-height:0;border-radius:12px}
+.selo-gp img{height:52px;width:auto;display:block}
+.selo-txt{display:inline-block;min-height:64px;line-height:64px;padding:0 22px;border-radius:12px;background:#000;color:#fff;font-weight:700;font-size:18px;border:1px solid #a6a6a6}
+.selo-ios{max-width:340px;margin:-14px auto 0;padding:12px 16px;border-radius:16px;border:1.5px solid rgba(245,197,66,.55);background:rgba(17,27,61,.7);text-align:center;font-size:18px;line-height:1.4;display:grid;gap:4px}
+.selo-ios>b{color:var(--ouro);font-size:19px}.selo-ios svg{width:20px;height:20px;vertical-align:-4px;color:var(--ouro)}
+.sx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:14px auto 0}
+.sx-card{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(32,48,100,.6);border:2px solid var(--linha);min-height:64px;box-shadow:0 5px 0 rgba(3,6,18,.7),0 12px 22px -12px rgba(0,0,0,.8);transition:transform .08s,border-color .2s}
+.sx-card:active{transform:translateY(3px)}
+.sx-card.sel{border-color:var(--ouro);box-shadow:0 0 0 3px rgba(245,197,66,.35),0 5px 0 rgba(3,6,18,.7)}
+.sx-ft{display:block;aspect-ratio:4/3;background:#0b1236;overflow:hidden}
+.sx-ft img{width:100%;height:100%;object-fit:cover;display:block}
+.sx-w{display:block;padding:12px 8px;font-weight:800;font-size:20px;text-align:center}
+.sx-antes{position:absolute;top:8px;left:8px;right:8px;font-style:normal;font-size:14px;font-weight:700;background:rgba(10,17,40,.88);color:var(--ouro);border-radius:10px;padding:3px 6px;text-align:center}
+.sx-esc{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 6px}
+.sx-esc .sx-ft.pq{width:72px;height:72px;aspect-ratio:auto;border-radius:16px;border:2px solid var(--ouro)}
+.sx-esc b{font-size:22px;color:var(--ouro)}
+.sx-marca{font-size:18px;color:var(--creme);margin:8px auto 10px}.sx-marca i{font-style:normal;color:var(--ouro)}.sx-marca b{color:var(--ouro)}
+.escala.e11.sx button{width:64px!important;height:64px!important;min-height:64px!important;position:relative;font-size:24px!important}
+.escala.e11.sx button.antes{opacity:1;border:2.5px dashed var(--ouro)!important}
+.escala.e11.sx button.antes::after{content:none}
+.compara.sx-cmp{font-size:20px;line-height:1.45}.compara.sx-cmp b{font:800 20px Manrope,system-ui,sans-serif!important;filter:brightness(1.25)}
+.sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 </style>
 </head>
 <body>
@@ -775,6 +802,9 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 <script>/* prévia: abre direto na Fase 3 em modo teste. O botão "Ver a Fase 1" (só na prévia) desliga isso nesta aba. */
 try{ window.F3_TESTE = sessionStorage.getItem("7e_previa_fase1")==="1" ? 0 : 1; }catch(e){ window.F3_TESTE=1; }</script>
 <script>
+/* 28/11 · Sala 21: foto do Canva que ainda não chegou → espaço reservado com o nome do arquivo (para o Daniel fazer no Canva) */
+document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG"||im.dataset.semfoto) return; const src=im.getAttribute("src")||""; if(!/fotos-canva\//.test(src)&&!im.dataset.canva) return;
+  im.dataset.semfoto="1"; const arq=im.dataset.canva||src.split("/").pop().split("?")[0]; const ph=document.createElement("span"); ph.className="ph-canva"; ph.innerHTML="<b>foto do Canva</b><code></code>"; ph.querySelector("code").textContent=arq; im.replaceWith(ph); },true);
 /* ============ CONFIGURAÇÃO ============ */
 const NO_SITE = /7entidos\.com\.br$/i.test(location.hostname) || false;
 const IMG = NO_SITE ? "/pesquisa/opcoes/" : "opcoes/";
@@ -815,8 +845,8 @@ const TEMPO_LIM = [3,6,10,Infinity];
 /* 27/11 · V4 (Bloco 8/12): nome e nota de 0 a 10 em duas telas separadas (uma tarefa por tela) */
 const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"escala",id:"chegada",f:1},{t:"vaso",f:1}];
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
-R.push({t:"fim1",f:1});
-R.push({t:"abre2",f:2});
+R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
+R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
 /* 18/11: na Fase 2 o Olfato (viagem da brisa do mar) vem antes do Paladar (limão → milkshake). A Fase 1 continua na ordem de sempre. */
 const ORDEM_JOGOS=[0,1,2,4,3,5,6];
 ORDEM_JOGOS.forEach(i=>{ R.push({t:"jogo",i,f:2}); });
@@ -960,11 +990,11 @@ function desenhaMini(){
   const fez1=s=>resp["gosto_"+s.id]!=null||resp["pulou_gosto_"+s.id];
   const fez2=s=>resp["curtiu_"+s.id]!=null||resp["jogo_"+s.id]==="pulado";
   let lug=SENT.map((s,i)=>fez1(s)?i:-1).filter(i=>i>=0), luz=[];
-  if(f===2){ lug=TODOS; luz=SENT.map((s,i)=>fez2(s)?i:-1).filter(i=>i>=0); if(["saborear","escala","chute","flow","revela","grafico","trava3"].includes(p.t)) luz=TODOS; }
+  if(f===2){ lug=TODOS; luz=SENT.map((s,i)=>fez2(s)?i:-1).filter(i=>i>=0); if(["saborear","chute","flow","revela","grafico","trava3"].includes(p.t)||(p.t==="escala"&&p.id==="saida")) luz=TODOS; }
   else if(p.t==="fim1") lug=TODOS;
   const m=document.getElementById("mtopo");
   requestAnimationFrame(()=>requestAnimationFrame(()=>poeMandala(m,{pos:lug,luz,miolo:!!resp.local_luz0})));
-  const comeco=p.t==="brisa"||p.t==="nome"||p.t==="vaso"||(p.t==="escala"&&p.id==="chegada");
+  const comeco=p.t==="brisa"||p.t==="nome"||p.t==="vaso"||(p.t==="escala"&&(p.id==="chegada"||p.id==="entrada2"));
   document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b>${p.t==="brisa"?"":`<small>Fase ${f}</small>${comeco?"começando":(f===2?luz.length:lug.length)+" de 7"}`}`;
 }
 /* fim do vídeo 1 da Brisa (ou "Começar"): acende a primeira luz, o miolo da mandala */
@@ -1036,7 +1066,7 @@ function fraseAbertura(){ let i=0; if(PREVIA){ try{ const k=+localStorage.getIte
 function brisa(){
   if(!entrou){
     document.getElementById("pularbtn").hidden=true;
-    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">PRIMEIRA VISITA · UNS 7 MINUTOS</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button><p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p></div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
+    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">PRIMEIRA VISITA · UNS 7 MINUTOS</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p></div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
     return;
   }
   mostra(`${videoBrisa(VID1,LEG1)}
@@ -1046,6 +1076,16 @@ function brisa(){
     <p class="miud mini priv">Respostas anônimas, só para o estudo do 7entidos. Ao começar, você concorda. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`,
     c=>ligaVideo(c,LEG1,()=>{ c.querySelector("#semvideo").hidden=false; },VID1));
 }
+/* 28/11 · Sala 21, Bloco 1, item 1: selo oficial "Disponível no Google Play" logo abaixo do "Entrar" (menor que ele).
+   Imagem oficial do Google (pt-BR), sem mudar cor nem elementos; espaço livre em volta = 1/4 da altura do selo.
+   No iPhone, no lugar do selo: "Adicionar à tela de início". Dentro do app já instalado, não aparece nada. */
+const PLAY_URL="https://play.google.com/store/apps/details?id=br.com.setentidos.app";
+const SELO_GP="https://play.google.com/intl/pt-BR/badges/static/images/badges/pt-br_badge_web_generic.png";
+function ehIphone(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
+function appInstalado(){ try{ return navigator.standalone===true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || /^android-app:\/\//.test(document.referrer); }catch(e){ return false; } }
+function seloLoja(){ if(appInstalado()) return "";
+  if(ehIphone()) return `<div class="selo-ios"><b>Adicionar à tela de início</b><span>No Safari, toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> e depois em <b>Adicionar à Tela de Início</b>.</span></div>`;
+  return `<a class="selo-gp" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="resp.local_selo_play=(resp.local_selo_play||0)+1"><img src="${SELO_GP}" alt="Disponível no Google Play" height="52" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'selo-txt',textContent:'Disponível no Google Play'}))"></a>`; }
 function entrar(){ click(); entrou=true; destravaVideo(VID1); document.getElementById("pularbtn").hidden=false; desenhaMini(); brisa(); }
 function comecar(){
   if(ocupado) return;
@@ -1122,15 +1162,48 @@ function nome(){
     <button class="btn" type="button" onclick="seguirNome()">Seguir</button>`, c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
 }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
+/* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"
+   Ordem nova: primeiro a pessoa toca numa PALAVRA (com foto), depois diz de 0 a 10 O QUANTO.
+   Vale para a entrada e para a saída de cada fase (Fase 1: chegada → saida1; Fase 2: entrada2 → saida).
+   As fotos são do Canva (fotos-canva/sentir-*.png); enquanto não chegam, fica o espaço reservado. */
+const SENTIR=[["feliz","Feliz"],["tranquila","Tranquila"],["cansada","Cansada"],["triste","Triste"],["preocupada","Preocupada"],["com-raiva","Com raiva"]];
+const fotoSentir=k=>(NO_SITE?"/app/":"")+"fotos-canva/sentir-"+k+".png";
+const PAR_ESC={saida1:"chegada",saida:"entrada2"};           /* saída → entrada da mesma fase */
+const ENTRADAS=["chegada","entrada2"];
+const escDe=id=>{ const n=resp["escala_"+id], w=resp["sent_escala_"+id]; return n==null?null:{n,w:w&&w.palavra?w.palavra:""}; };
+const escTxt=e=>e?e.n+(e.w?" · "+e.w.toLowerCase():""):"";
 function escala(p){
-  const k="escala_"+p.id, v=resp[k], ch=p.id==="chegada", antes=resp.escala_chegada;
-  const topo=`<div class="escmdl">${mandala(ch?170:200,"mesc")}${ch&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>`;
-  mostra(`${topo}<div class="escbloco" id="escbloco"><div class="rot">${ch?"Antes de começar":"Depois dos 7 sentidos"}</div>
-    <h2>${ch?"Como estão seus sentidos agora?":"E agora, como estão seus sentidos?"}</h2>
-    <p class="sub">${ch?"Toque num número de 0 a 10.":(antes!=null?`Você chegou com ${antes}. Toque no de agora.`:"Toque num número de 0 a 10.")}</p>
-    <div class="escala e11">${Array.from({length:11},(_,n)=>`<button class="${v===n?"sel":""} ${!ch&&antes===n?"antes":""}" style="--k:${corNum(n)}" onpointerenter="visor(${n})" onclick="escolheNum(this,'${k}',${n})" aria-label="${n}">${n}</button>`).join("")}</div>
-    <div class="palavra" id="vpal"></div></div>`, c=>{ poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}); if(v!=null) visor(v); });
+  const id=p.id, k="escala_"+id, ent=ENTRADAS.includes(id), antes=PAR_ESC[id]?escDe(PAR_ESC[id]):null, sel=resp["sent_"+k]&&resp["sent_"+k].palavra;
+  const rot=id==="chegada"?"Antes de começar":id==="entrada2"?"Antes dos jogos":id==="saida1"?"Fim da Fase 1":"Depois dos 7 sentidos";
+  mostra(`<div class="escmdl">${mandala(110,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
+    <div class="escbloco" id="escbloco"><div class="rot">${rot}</div><h2>Como você está se sentindo agora?</h2>
+    <p class="sub">Toque na palavra que mais combina com você.</p>
+    <div class="sx-grid">${SENTIR.map(([kk,w])=>`<button type="button" class="sx-card ${sel===w?"sel":""}" onclick="escolhePalavra(this,'${k}','${w}')"><span class="sx-ft"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><span class="sx-w">${w}</span>${antes&&antes.w===w?`<em class="sx-antes">você chegou assim</em>`:""}</button>`).join("")}</div></div>`,
+    c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
 }
+function escolhePalavra(b,k,w){ if(ocupado) return; click(); vibra(10); const ant=resp["sent_"+k];
+  resp["sent_"+k]={palavra:w,nota:ant&&ant.palavra===w?ant.nota:null,coluna:"palavra"};
+  b.parentNode.querySelectorAll(".sx-card").forEach(x=>x.classList.toggle("sel",x===b)); ocupado=true; setTimeout(()=>{ ocupado=false; telaQuanto(R[pos],w); },380); }
+/* segunda parte: o quanto (0 a 10). Na saída, a escala mostra uma marquinha com a resposta do começo. */
+function telaQuanto(p,w){ const id=p.id, k="escala_"+id, v=resp[k], antes=PAR_ESC[id]?escDe(PAR_ESC[id]):null, kk=(SENTIR.find(x=>x[1]===w)||[""])[0];
+  mostra(`<div class="escmdl">${mandala(110,"mesc")}</div><div class="escbloco" id="escbloco">
+    <div class="sx-esc"><span class="sx-ft pq"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><b>${w}</b></div>
+    <h2>Quanto você está ${w.toLowerCase()} agora?</h2><p class="sub">De 0 a 10. 0 é nada, 10 é muito.</p>
+    ${antes?`<p class="sx-marca"><i>▼</i> Você chegou aqui: <b>${esc(escTxt(antes))}</b></p>`:""}
+    <div class="escala e11 sx">${Array.from({length:11},(_,n)=>`<button class="${v===n?"sel":""} ${antes&&antes.n===n?"antes":""}" style="--k:${corNum(n)}" onpointerenter="visor(${n})" onclick="escolheQuanto(this,'${k}',${n})" aria-label="${n}${antes&&antes.n===n?", onde você chegou":""}">${n}${antes&&antes.n===n?`<i class="sx-pin" aria-hidden="true">▼</i>`:""}</button>`).join("")}</div>
+    <div class="palavra" id="vpal"></div></div>`, c=>{ poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}); if(v!=null) visor(v); });
+  window.VOLTA_SUB=()=>escala(p); }
+function escolheQuanto(b,k,n){ if(ocupado) return; const id=k.replace("escala_",""), w=(resp["sent_"+k]||{}).palavra||"";
+  resp[k]=n; resp["sent_"+k]={palavra:w,nota:n,coluna:"palavra"}; click(); visor(n); vibra(8+n); guardaIndice(n,w,ENTRADAS.includes(id)?"entrada":"saida");
+  b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); ocupado=true; clearTimeout(window._escTm);
+  const fr=PAR_ESC[id]?comparaFase(PAR_ESC[id],id):"";
+  if(fr){ const eb=document.getElementById("escbloco"); eb.insertAdjacentHTML("beforeend",fr); const cp=eb.querySelector(".compara"); try{ cp.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
+    window._escTm=setTimeout(()=>{ ocupado=false; avanca(); },3200); return; }
+  window._escTm=setTimeout(()=>{ ocupado=false; avanca(); },700); }
+/* Bloco 1, item 3: "Você chegou com X e sai com Y" (X e Y = número · palavra) */
+function fraseChegouSaiu(a,b){ const x=escDe(a), y=escDe(b); if(!x||!y) return ""; return `Você chegou com ${escTxt(x)} e sai com ${escTxt(y)}.`; }
+function comparaFase(a,b){ const x=escDe(a), y=escDe(b); if(!x||!y) return "";
+  return `<div class="compara sx-cmp">Você chegou com <b style="color:${corNum(x.n)}">${esc(escTxt(x))}</b> e sai com <b style="color:${corNum(y.n)}">${esc(escTxt(y))}</b>.</div>`; }
 /* uma tarefa por tela: depois do número, o "por quê" vem numa tela só dele (o "← Voltar" volta para os números) */
 function telaSent(n,k,todas){ const p=R[pos];
   mostra(`<div class="escmdl">${mandala(120,"mesc")}</div><div class="escbloco" id="escbloco"><div class="compara1">Você tocou no <b style="color:${corNum(n)}">${n}</b></div>${sentimentos(n,k,todas)}</div>`,
@@ -1146,9 +1219,7 @@ function visor(n){ const m=document.getElementById("mesc"); if(m){ const k=Math.
 function escolheNum(b,k,n){ if(ocupado) return; resp[k]=n; click(); visor(n); vibra(8+n); b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
   clearTimeout(window._escTm); ocupado=true; setTimeout(()=>{ ocupado=false; telaSent(n,k,false); },420); }
 /* compara a nota de chegada com a de saída (0 a 10) */
-function compara(){ const a=resp.escala_chegada, b=resp.escala_saida; if(a==null||b==null) return "";
-  const d=b-a, extra=d?`<small>${d>0?"+":"−"}${Math.abs(d)} ${Math.abs(d)===1?"ponto":"pontos"}</small>`:"";
-  return `<div class="compara">Hoje você entrou em <b style="color:${corNum(a)}">${a}</b> e saiu em <b style="color:${corNum(b)}">${b}</b>${extra}</div>`; }
+function compara(){ return comparaFase("entrada2","saida"); }
 /* Bloco 4 · item 3: a mesma régua visual em dois campos separados (o "gosto" entra na Fase 3, no "Coloque na régua") */
 const CAMPOS={estado:"Como você está agora?",gosto:"O quanto você gosta disso?"};
 function reguaHTML(tipo,id,v){ return `<div class="regua2"><h3>${CAMPOS[tipo]}</h3><div class="escala e11">${Array.from({length:11},(_,n)=>`<button class="${v===n?"sel":""}" style="--k:${corNum(n)}" onclick="this.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));this.classList.add('sel');click();resp['${id}']=${n}">${n}</button>`).join("")}</div></div>`; }
