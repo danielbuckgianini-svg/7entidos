@@ -10,9 +10,9 @@ const FASES = [
  {n:"Início", f:()=>{ entrou=false; ir(-1); }},
  {n:"Fase 1 · Escolhas", f:()=>{ entrou=true; ir(idx("escala","chegada")); }},
  {n:"Fase 2 · Jogos", f:()=>{ entrou=true; ir(idx("abre2")); }},
- {n:"Fase 3 · Régua", f:()=>{ if(ok(window.f3DaBrisa)) window.f3DaBrisa(); }},
- {n:"Fase 4 · Motivos", f:null, obs:"ainda dentro da régua"},   /* no código de hoje os motivos aparecem depois de cada número da régua */
- {n:"Fase 5 · Testes", f:()=>{ if(ok(window.tiAbre)) window.tiAbre(); }},
+ {n:"Fase 3 · Régua", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.f3DaBrisa)) window.f3DaBrisa(); }},
+ {n:"Fase 4 · Motivos", f:()=>{ if(ok(window.f4Motivos)) window.f4Motivos(); }},
+ {n:"Fase 5 · Testes", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.tiAbre)) window.tiAbre(); }},
  {n:"Fase 6 · Validação", f:null, obs:"em breve"},
  {n:"Fase 7 · Sugestões (rascunho)", f:()=>{ ir("f5"); }}
 ];
