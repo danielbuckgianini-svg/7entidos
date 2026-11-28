@@ -787,6 +787,28 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .escala.e11.sx button.antes{opacity:1;border:2.5px dashed var(--ouro)!important}
 .escala.e11.sx button.antes::after{content:none}
 .compara.sx-cmp{font-size:20px;line-height:1.45}.compara.sx-cmp b{font:800 20px Manrope,system-ui,sans-serif!important;filter:brightness(1.25)}
+.g22.g6{grid-template-columns:1fr 1fr;gap:12px}
+.g6 .fcard{position:relative}
+.g6 .foto img{aspect-ratio:1/1}
+.vermais{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 8px}
+.vermais .btn.vm{min-height:64px;font-size:20px;padding:0 28px}
+.vermais small{font-size:16px;color:var(--azul)}
+.dica-toque{margin:-4px 0 6px}
+.ouvir3{all:unset;cursor:pointer;position:absolute;right:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;min-height:64px;min-width:64px;padding:0 10px 0 12px;box-sizing:border-box;border-radius:999px;font-weight:800;font-size:18px;color:#15110a;
+  background:linear-gradient(180deg,#ffe9a3 0%,#f5c542 55%,#d99a1c 100%);border:2px solid #fff3c4;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(120,70,0,.35),0 5px 0 rgba(3,6,18,.75),0 10px 18px -8px rgba(0,0,0,.8)}
+.ouvir3:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 2px 0 rgba(3,6,18,.75)}
+.ouvir3 .ico{font-size:16px}
+.onda3{width:18px;height:12px;fill:none;stroke:#15110a;stroke-width:2.5;stroke-linecap:round;animation:onda3 2.4s ease-in-out infinite}
+.ouvir3.tocando .onda3{animation-duration:.9s}
+@keyframes onda3{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.15)}}
+.ouvir3.semsom{cursor:default;background:rgba(10,17,40,.82);color:#e4e8f6;border:1.5px dashed rgba(220,226,245,.5);box-shadow:none;font-size:18px;min-height:40px;padding:0 10px}
+.cresceov{position:fixed;inset:0;z-index:70;background:rgba(5,9,26,0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;transition:background .28s}
+.cresceov.on{background:rgba(5,9,26,.9)}
+.cresceimg{all:unset;cursor:zoom-out;display:block;width:min(88vw,460px);aspect-ratio:1/1;border-radius:22px;overflow:hidden;border:3px solid var(--c);box-shadow:0 20px 60px rgba(0,0,0,.7);transform:scale(.5);opacity:0;transition:transform .28s,opacity .28s}
+.cresceov.on .cresceimg{transform:scale(1);opacity:1}
+.cresceimg img,.cresceimg .ph-canva{width:100%;height:100%;object-fit:cover;display:flex}
+.crescenm{font-size:24px;font-weight:800;color:var(--creme);text-align:center}
+.cresceok{min-width:240px}.crescevolta{min-height:64px}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 </style>
 </head>
@@ -835,7 +857,27 @@ const SENT = [
  {id:"equilibrio", missao:"pegar a bolinha e segurar · ela fica mais rápida a cada acerto · revela o seu ritmo.", s:"Equilíbrio", cor:"#7fd3ff", q:"Que movimento te faz bem?", o:["Dançar","Balançar numa rede","Andar de bicicleta","Ficar de pé numa prancha"], brisa:"Encontre o seu centro.", jogo:"Bolinha no ritmo"},
  {id:"corpo", missao:"fazer 4 gestos simples no próprio corpo · 8 segundos cada · revela o que muda quando você presta atenção nele.", s:"Noção do corpo", cor:"#a78bfa", q:"O que te faz bem no corpo?", o:["Alongar","Correr","Nadar","Deitar e respirar fundo"], brisa:"Por último, perceba o seu corpo.", jogo:"Sinta o corpo"}
 ];
-const foto = (sid,i) => IMG+sid+"-"+(i+1)+".jpg";
+/* 28/11 · Sala 21, Blocos 2 e 3: 12 opções por sentido, em 2 telas de 6 (as 6 primeiras são as mais comuns; "Ver mais 6" mostra as outras).
+   Cada opção tem a sua foto: as que já existem (pasta opcoes/) ou a foto do Canva (fotos-canva/<sentido>-<nome>.png, com espaço reservado até chegar). */
+const PREF_FOTO={visao:"olhar",audicao:"ouvir",tato:"pele",paladar:"sabor",olfato:"cheiro",equilibrio:"movimento",corpo:"corpo"};
+const slugF=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const CANVA_F=(NO_SITE?"/app/":"")+"fotos-canva/";
+function arqCanva(sid,nome){ return (PREF_FOTO[sid]||sid)+"-"+slugF(nome)+".png"; }
+/* [nome, foto que já existe (ou "" = foto do Canva), som do "▶ Ouvir" (só Ouvir)] */
+const LISTAS={
+ visao:[["Pôr do sol na praia","visao-1.jpg"],["Céu estrelado","visao-2.jpg"],["Mar azul",""],["Flores coloridas",""],["Árvore de Natal acesa",""],["Foto antiga da família","visao-4.jpg"],
+        ["Cachoeira",""],["Montanha com neblina","audicao-4.jpg"],["Arco-íris",""],["Bebê sorrindo",""],["Cidade iluminada à noite",""],["Feira de frutas colorida",""]],
+ audicao:[["Barulho do mar","audicao-1.jpg","mar"],["Chuva no telhado","audicao-3.jpg","chuva"],["Passarinhos de manhã","","passaros"],["Risada de criança","","risada"],["Roda de samba","","samba"],["Violão","audicao-2.jpg","violao"],
+        ["Voz de quem você ama","","voz"],["Fogos de Ano Novo","","fogos"],["Gato ronronando","","gato"],["Vento nas folhas","","vento"],["Torcida no gol","","torcida"],["Silêncio da madrugada","","silencio"]],
+ tato:[["Abraço apertado","tato-4.jpg"],["Lençol limpo",""],["Areia nos pés","tato-1.jpg"],["Banho morno",""],["Pelo do cachorro ou gato",""],["Mão dada",""],
+        ["Massagem nos ombros",""],["Cobertor no frio","tato-2.jpg"],["Toalha quentinha",""],["Brisa no rosto",""],["Grama nos pés",""],["Cafuné",""]],
+ paladar:[["Arroz com feijão","comida-arroz-feijao.webp"],["Churrasco","comida-carne.webp"],["Feijoada",""],["Pizza","comida-pizza.webp"],["Lasanha",""],["Sushi","comida-japonesa.webp"],
+        ["Pão de queijo","comida-pao-queijo.webp"],["Chocolate","comida-chocolate.webp"],["Sorvete","comida-sorvete.webp"],["Açaí",""],["Fruta gelada",""],["Sonho de padaria",""]]
+};
+Object.keys(LISTAS).forEach(id=>{ const s=SENT.find(x=>x.id===id); if(!s) return; const L=LISTAS[id];
+  s.o=L.map(x=>x[0]); s.f=L.map(x=>x[1]||""); if(id==="audicao") s.sons=L.map(x=>x[2]||""); });
+/* foto de uma opção: a que já existe, ou a do Canva (espaço reservado até chegar) */
+function foto(sid,i){ const s=SENT.find(x=>x.id===sid); if(!s||!s.f) return IMG+sid+"-"+(i+1)+".jpg"; const f=s.f[i]; return f?IMG+f:CANVA_F+arqCanva(sid,s.o[i]); }
 const TEMPOS = ["Menos de 3 minutos","De 3 a 6 minutos","De 6 a 10 minutos","10 minutos ou mais"];
 const TEMPO_LIM = [3,6,10,Infinity];
 
@@ -880,7 +922,9 @@ function vibra(ms){ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){} }
 function ruido(c,seg,tipo){ const n=Math.floor(c.sampleRate*seg), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); let u=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; if(tipo==="marrom"){ u=(u+.02*w)/1.02; d[i]=u*3.5; } else d[i]=w; } return b; }
 function corda(c,f,q,dest){ const sr=c.sampleRate,n=Math.floor(sr*2.2),b=c.createBuffer(1,n,sr),d=b.getChannelData(0),p=Math.round(sr/f); for(let i=0;i<p;i++) d[i]=Math.random()*2-1; for(let i=p;i<n;i++) d[i]=.996*.5*(d[i-p]+d[i-p+1]); const s=c.createBufferSource(); s.buffer=b; const g=c.createGain(); g.gain.value=.35; s.connect(g).connect(dest); s.start(q); return s; }
 let somAtual=null;
-function pararSom(){ if(!somAtual) return; try{ somAtual.parar(); }catch(e){} somAtual=null; document.querySelectorAll(".ouvir.tocando").forEach(b=>{ b.classList.remove("tocando"); b.textContent="Ouvir"; }); }
+function pararSom(){ if(!somAtual) return; try{ somAtual.parar(); }catch(e){} somAtual=null; document.querySelectorAll(".ouvir.tocando").forEach(b=>{ b.classList.remove("tocando"); b.textContent="Ouvir"; }); document.querySelectorAll(".ouvir3.tocando").forEach(b=>{ b.classList.remove("tocando"); const t=b.querySelector(".txt"); if(t) t.textContent="Ouvir"; const i=b.querySelector(".ico"); if(i) i.textContent="▶"; }); }
+/* sons do "▶ Ouvir" feitos no próprio app (Sala 21). Risada de criança, voz de quem você ama e torcida no gol ainda não têm som. */
+const SONS_OK=["mar","chuva","musica","samba","violao","silencio","passaros","fogos","gato","vento"];
 function tocarAmbiente(qual,btn){
   const era=btn.classList.contains("tocando"); pararSom(); if(era) return;
   somPronto().then(c=>{ const t0=c.currentTime, dur=5, m=c.createGain(); m.gain.setValueAtTime(0,t0); m.gain.linearRampToValueAtTime(.9,t0+.4); m.gain.setValueAtTime(.9,t0+dur-.6); m.gain.linearRampToValueAtTime(0,t0+dur); m.connect(c.destination); const F=[];
@@ -889,7 +933,15 @@ function tocarAmbiente(qual,btn){
       for(let i=0;i<70;i++){ const o=c.createOscillator(), gg=c.createGain(), q=t0+Math.random()*dur; o.frequency.value=1800+Math.random()*2600; gg.gain.setValueAtTime(0,q); gg.gain.linearRampToValueAtTime(.06,q+.003); gg.gain.exponentialRampToValueAtTime(.0001,q+.05); o.connect(gg).connect(m); o.start(q); o.stop(q+.06); F.push(o); } }
     if(qual==="musica"){ const p=c.createBufferSource(); p.buffer=ruido(c,dur,"marrom"); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; const gp=c.createGain(); gp.gain.value=.25; p.connect(bp).connect(gp).connect(m); p.start(t0); F.push(p);
       [[196,247,294,392],[220,262,330,440],[175,220,262,349],[196,247,294,392]].forEach((a,ai)=>a.forEach((f,ni)=>F.push(corda(c,f,t0+.3+ai*1.1+ni*.05,m)))); }
-    btn.classList.add("tocando"); btn.textContent = qual==="silencio" ? "Silêncio…" : "Parar";
+    if(qual==="samba"||qual==="violao"){ [[196,247,294,392],[220,262,330,440],[175,220,262,349],[196,247,294,392]].forEach((a,ai)=>a.forEach((f,ni)=>F.push(corda(c,f,t0+.3+ai*1.1+ni*.05,m))));
+      if(qual==="samba"){ for(let i=0;i<36;i++){ const q=t0+.2+i*.13, sb=c.createBufferSource(); sb.buffer=ruido(c,.06,"branco"); const hp=c.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=i%2?5200:3000; const gg=c.createGain(); gg.gain.setValueAtTime(i%4===0?.5:.22,q); gg.gain.exponentialRampToValueAtTime(.001,q+.06); sb.connect(hp).connect(gg).connect(m); sb.start(q); F.push(sb);
+        if(i%4===0){ const o=c.createOscillator(), g2=c.createGain(); o.frequency.setValueAtTime(110,q); o.frequency.exponentialRampToValueAtTime(55,q+.2); g2.gain.setValueAtTime(.6,q); g2.gain.exponentialRampToValueAtTime(.001,q+.25); o.connect(g2).connect(m); o.start(q); o.stop(q+.3); F.push(o); } } } }
+    if(qual==="passaros"){ for(let i=0;i<22;i++){ const q=t0+Math.random()*(dur-.5), o=c.createOscillator(), gg=c.createGain(), f0=2600+Math.random()*1800; o.type="sine"; o.frequency.setValueAtTime(f0,q); o.frequency.exponentialRampToValueAtTime(f0*(1.3+Math.random()*.5),q+.07); o.frequency.exponentialRampToValueAtTime(f0*.9,q+.14); gg.gain.setValueAtTime(0,q); gg.gain.linearRampToValueAtTime(.18,q+.01); gg.gain.exponentialRampToValueAtTime(.001,q+.16); o.connect(gg).connect(m); o.start(q); o.stop(q+.18); F.push(o); } }
+    if(qual==="vento"){ const sb=c.createBufferSource(); sb.buffer=ruido(c,dur,"branco"); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=.8; bp.frequency.setValueAtTime(500,t0); [1.2,2.6,3.8].forEach((o,ii)=>bp.frequency.linearRampToValueAtTime(ii%2?400:1100,t0+o)); const gg=c.createGain(); gg.gain.setValueAtTime(.15,t0); gg.gain.linearRampToValueAtTime(.55,t0+1.6); gg.gain.linearRampToValueAtTime(.25,t0+3); gg.gain.linearRampToValueAtTime(.5,t0+4.3); sb.connect(bp).connect(gg).connect(m); sb.start(t0); F.push(sb); }
+    if(qual==="fogos"){ [.3,1.4,2.2,3.3].forEach(o=>{ const q=t0+o, sb=c.createBufferSource(); sb.buffer=ruido(c,1.2,"branco"); const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(3000,q); lp.frequency.exponentialRampToValueAtTime(300,q+1); const gg=c.createGain(); gg.gain.setValueAtTime(.9,q); gg.gain.exponentialRampToValueAtTime(.001,q+1.1); sb.connect(lp).connect(gg).connect(m); sb.start(q); F.push(sb);
+        for(let i=0;i<14;i++){ const qq=q+.25+Math.random()*.7, s2=c.createBufferSource(); s2.buffer=ruido(c,.02,"branco"); const g3=c.createGain(); g3.gain.value=.25; s2.connect(g3).connect(m); s2.start(qq); F.push(s2); } }); }
+    if(qual==="gato"){ const sb=c.createBufferSource(); sb.buffer=ruido(c,dur,"marrom"); const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=320; const am=c.createGain(); am.gain.value=.5; const lfo=c.createOscillator(); lfo.frequency.value=26; const lg=c.createGain(); lg.gain.value=.45; lfo.connect(lg).connect(am.gain); const env=c.createGain(); env.gain.setValueAtTime(.2,t0); for(let k=0;k<3;k++){ env.gain.linearRampToValueAtTime(1,t0+k*1.6+.9); env.gain.linearRampToValueAtTime(.35,t0+k*1.6+1.6); } sb.connect(lp).connect(am).connect(env).connect(m); sb.start(t0); lfo.start(t0); lfo.stop(t0+dur); F.push(sb,lfo); }
+    btn.classList.add("tocando"); if(btn.classList.contains("ouvir3")){ btn.querySelector(".txt").textContent=qual==="silencio"?"Silêncio…":"Parar"; btn.querySelector(".ico").textContent="■"; } else btn.textContent = qual==="silencio" ? "Silêncio…" : "Parar";
     const tm=setTimeout(pararSom,dur*1000); somAtual={parar(){ clearTimeout(tm); F.forEach(f=>{ try{ f.stop(); }catch(e){} }); try{ m.disconnect(); }catch(e){} }};
   }).catch(()=>{});
 }
@@ -1235,13 +1287,33 @@ function passagem(p){
 
 /* MOSAICO de 7 pedaços (Fase 1): cada escolha voa para o seu pedaço; no fim vira o retrato rápido */
 function mosaico(grande,atual=-1){ return `<div class="mosaico ${grande?"grande":""}">${SENT.map((x,i)=>{ const j=x.o.indexOf(resp["gosto_"+x.id]); return `<div class="pc ${j>=0?"cheio":""} ${i===atual?"agora":""}" data-i="${i}" style="--c:${x.cor}">${j>=0?`<img src="${foto(x.id,j)}" alt="">`:""}${grande&&j>=0?`<span>${esc(x.o[j])}</span>`:""}</div>`; }).join("")}</div>`; }
-function gosto(p){
-  const s=SENT[p.i], k="gosto_"+s.id;
-  /* V4 (Blocos 9 e 12): "Segure para olhar de perto" vira o botão "Ver de perto"; na Audição, o "Ouvir" fica FORA da foto, embaixo dela */
+/* 28/11 · Sala 21, Bloco 2: 12 opções em 2 telas de 6 ("Ver mais 6").
+   Olhar e Sabor: sem "Ver de perto"; a foto cresce no toque e volta com outro toque (escolhe no botão "Escolher esta").
+   Ouvir: botão "▶ Ouvir" dentro da foto, no canto, com ondinha. Os outros sentidos: toque na foto escolhe; "Ver de perto" embaixo. */
+const CRESCE=["visao","paladar"];
+let pagGosto=0;
+function gosto(p,pg){
+  const s=SENT[p.i], k="gosto_"+s.id, nPag=Math.ceil(s.o.length/6);
+  if(pg==null){ const j=s.o.indexOf(resp[k]); pg=j>=6?1:0; }
+  pagGosto=Math.min(pg,nPag-1); const ini=pagGosto*6, js=s.o.map((_,j)=>j).slice(ini,ini+6), cresce=CRESCE.includes(s.id);
+  const card=j=>{ const o=s.o[j], som=s.sons&&s.sons[j];
+    return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="${cresce?`cresceFoto(this,${p.i},${j})`:`escolheFoto(this,'${k}',${p.i},${j})`}"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
+      ${s.id==="audicao"?(som&&SONS_OK.includes(som)?`<button type="button" class="ouvir3" onclick="event.stopPropagation();tocarAmbiente('${som}',this)" aria-label="Ouvir: ${esc(o)}"><span class="ico">▶</span><span class="txt">Ouvir</span><svg class="onda3" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8 Q5 1 10 8 T20 8 T30 8 T40 8"/></svg></button>`:`<span class="ouvir3 semsom" aria-hidden="true">som em breve</span>`):""}
+      ${cresce||s.id==="audicao"?"":`<div class="fbtns"><button type="button" class="perto2" onclick="abrePerto(${p.i},${j})">Ver de perto</button></div>`}</div>`; };
   mostra(`${p.i===4?'<div style="text-align:center"><span class="faltam">Faltam só 3</span></div>':""}${mosaico(false,p.i)}<p class="brisafrase" style="--c:${s.cor}">${esc(fraseGosto(s,p.i))}</p><div class="rot" style="color:${claro(s.cor)}">${s.s}</div><h2>${s.q}</h2>
-    <div class="g22">${s.o.map((o,j)=>`<div class="fcard"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="escolheFoto(this,'${k}',${p.i},${j})"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
-      <div class="fbtns${s.sons?" duas":""}">${s.sons?`<button type="button" class="ouvir ouvir2" onclick="tocarAmbiente('${s.sons[j]}',this)">Ouvir</button>`:""}<button type="button" class="perto2" onclick="abrePerto(${p.i},${j})">Ver de perto</button></div></div>`).join("")}</div>`);
+    ${cresce?`<p class="sub dica-toque">Toque na foto para ver maior.</p>`:""}
+    <div class="g22 g6">${js.map(card).join("")}</div>
+    ${nPag>1?`<div class="vermais">${pagGosto===0?`<button type="button" class="btn sec vm" onclick="click();gosto(R[pos],1)">Ver mais 6</button>`:`<button type="button" class="btn sec vm" onclick="click();gosto(R[pos],0)">← Voltar às 6 primeiras</button>`}<small>${pagGosto+1} de ${nPag}</small></div>`:""}`);
 }
+/* Olhar e Sabor: a foto cresce no toque; outro toque volta ao normal. O botão embaixo escolhe. */
+function cresceFoto(b,i,j){ const s=SENT[i], k="gosto_"+s.id; click(); vibra(8); pararSom(); resp["cresceu_"+s.id]=[...new Set([...(resp["cresceu_"+s.id]||[]),s.o[j]])];
+  const d=document.createElement("div"); d.className="cresceov"; d.style.setProperty("--c",s.cor);
+  const r=b.getBoundingClientRect(); d.innerHTML=`<button type="button" class="cresceimg" aria-label="Voltar ao tamanho normal"><img src="${foto(s.id,j)}" alt=""></button><span class="crescenm">${esc(s.o[j])}</span><button type="button" class="btn cresceok">Escolher esta</button><button type="button" class="btn sec crescevolta">← Voltar</button>`;
+  const im=d.querySelector(".cresceimg"); im.style.cssText=`--x:${r.left}px;--y:${r.top}px;--w:${r.width}px;--h:${r.height}px`;
+  document.body.appendChild(d); requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")));
+  const fecha=()=>{ d.classList.remove("on"); setTimeout(()=>d.remove(),280); };
+  im.onclick=()=>{ click(); fecha(); }; d.querySelector(".crescevolta").onclick=()=>{ click(); fecha(); };
+  d.querySelector(".cresceok").onclick=()=>{ d.remove(); escolheFoto(b,k,i,j); }; }
 /* VER DE PERTO: abre a foto em tela cheia (na Audição, com o som); fecha no "← Voltar" */
 let segurou=false;
 function abrePerto(i,j){ const s=SENT[i]; click(); vibra(10); const d=document.createElement("div"); d.className="perto"; d.style.setProperty("--c",s.cor);
@@ -1249,7 +1321,7 @@ function abrePerto(i,j){ const s=SENT[i]; click(); vibra(10); const d=document.c
   if(s.sons){ const x=document.createElement("span"); x.className="ouvir"; tocarAmbiente(s.sons[j],x); }
   const kk="segurou_"+s.id; resp[kk]=[...new Set([...(resp[kk]||[]),s.o[j]])];
   const fecha=()=>{ d.remove(); pararSom(); }; d.querySelector("button").onclick=()=>{ click(); fecha(); }; d.onclick=e=>{ if(e.target===d) fecha(); }; }
-function escolheFoto(b,k,i,j){ if(ocupado) return; resp[k]=SENT[i].o[j]; click(); pararSom(); palco.querySelectorAll(".g22 .foto").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
+function escolheFoto(b,k,i,j){ if(ocupado) return; resp[k]=SENT[i].o[j]; click(); pararSom(); palco.querySelectorAll(".g22 .foto").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); resp["gosto_pag_"+SENT[i].id]=j>=6?2:1;
   /* a foto encolhe e voa até o seu pedaço do mosaico */
   const alvo=palco.querySelector(`.mosaico .pc[data-i="${i}"]`), img=b.querySelector("img");
   if(alvo&&img){ const r1=img.getBoundingClientRect(), r2=alvo.getBoundingClientRect(), v=img.cloneNode(); v.className="voa"; v.style.cssText=`left:${r1.left}px;top:${r1.top}px;width:${r1.width}px;height:${r1.height}px`; document.body.appendChild(v);
@@ -1460,12 +1532,13 @@ const JOGOS={
         c.querySelector("#res").innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="nao">O mais fino era o ${primeiroFino?"primeiro":"segundo"}.</span>`)+fraseNivel("ouvido",nivel,PARES.length);
         setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
+  /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
   /* Carinho: toque e deslize o dedo nas texturas; vibra de leve e cada uma tem um som suave */
   tato(s,fim){ const T=[["areia","Areia",0],["cobertor","Cobertor macio",1],["agua","Água gelada",2],["abraco","Abraço",3]], prog=[0,0,0,0];
     /* cada textura vibra de um jeito: areia = tremidinha; cobertor = longa e macia; água = picadinha; abraço = pulsos firmes */
     const VIBT={areia:[6,22,6,22,6,22,6],cobertor:[70],agua:[4,60,4],abraco:[45,35,45]};
     const MAO='<span class="mao" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M22 8c0-3 5-3 5 0v20l3-1V22c0-3 5-3 5 0v6l3-1v-3c0-3 5-3 5 0v5l3-1c0-3 5-3 5 0v12c0 10-6 18-16 18h-2c-6 0-10-3-13-8L12 36c-2-3 2-6 5-3l5 5z" fill="#f4ecdc" stroke="#15110a" stroke-width="2" stroke-linejoin="round"/></svg></span>';
-    mostra(`${cabLongo(s,"Encoste o dedo na foto e arraste de um lado para o outro, como um carinho.")}<p class="dica2">Arraste o dedo, ou toque 2 vezes em cada foto.</p><div class="texturas">${T.map(([k,n,j],i)=>`<div class="tex" data-i="${i}" data-k="${k}"><img src="${foto("tato",j)}" alt=""><span class="barra"><b></b></span><span class="nm">${n}</span><span class="rastro"></span>${i===0?MAO:""}</div>`).join("")}</div><div class="res" id="res"></div>`, c=>{
+    mostra(`${cabLongo(s,"Encoste o dedo na foto e arraste de um lado para o outro, como um carinho.")}<p class="dica2">Arraste o dedo, ou toque 2 vezes em cada foto.</p><div class="texturas">${T.map(([k,n,j],i)=>`<div class="tex" data-i="${i}" data-k="${k}"><img src="${IMG}tato-${j+1}.jpg" alt=""><span class="barra"><b></b></span><span class="nm">${n}</span><span class="rastro"></span>${i===0?MAO:""}</div>`).join("")}</div><div class="res" id="res"></div>`, c=>{
       let terminou=false;
       c.querySelectorAll(".tex").forEach(el=>{ const i=+el.dataset.i, k=el.dataset.k, ras=el.querySelector(".rastro"); let ult=null, down=false;
         const mexe=e=>{ if(!down&&e.pointerType!=="mouse") return; const r=el.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; ras.style.left=x+"px"; ras.style.top=y+"px"; ras.style.opacity=1;
