@@ -835,6 +835,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .jeito-it small{font-size:16px;color:#e4e8f6}.jeito-it b{font-size:20px;color:var(--creme)}
 .jeito-fr{font-size:19px;font-weight:700;color:var(--creme);margin:14px 0 4px}
 .jeito-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.jeito-bts .btn{min-height:64px;font-size:18px;padding:0 10px}
+.vaso-ctx{font-size:19px;color:var(--creme);max-width:420px;margin:0 auto 10px;line-height:1.4}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 </style>
 </head>
@@ -917,7 +918,8 @@ const TEMPO_LIM = [3,6,10,Infinity];
 /* FASE 1: Brisa, vaso, nota de chegada e as 7 perguntas de gosto.
    FASE 2: passagem da Brisa, os 7 jogos (com o "quanto curtiu" na própria tela), saborear, nota de saída, chute, revelação e gráfico. */
 /* 27/11 · V4 (Bloco 8/12): nome e nota de 0 a 10 em duas telas separadas (uma tarefa por tela) */
-const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"escala",id:"chegada",f:1},{t:"vaso",f:1}];
+/* 28/11 · Sala 21, Bloco 6: o vaso saiu do começo da Fase 1 (agora fica dentro do jogo do Olhar, na Fase 2, com uma frase de contexto) */
+const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"escala",id:"chegada",f:1}];
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
@@ -1583,6 +1585,13 @@ const aindaNoJogo=s=>{ const q=R[pos]; return !!q&&q.t==="jogo"&&SENT[q.i].id===
 const JOGOS={
   /* Olho de águia: a diferença de cor diminui a cada acerto, até a pessoa errar; o ponto onde parou vira o nível */
   visao(s,fim){ const DIF=[22,16,12,9,6.5,4.5,3.2,2.4]; let lv=0;
+    /* Bloco 6: antes do jogo, o vaso (ilusão "vaso ou dois rostos"), com uma frase curta que explica o que ele mostra */
+    const vasoAntes=()=>mostra(`<h2 class="jtit">${s.jogo}</h2><p class="vaso-ctx">Antes do jogo, um teste rápido: o seu olho escolhe sozinho o que vê primeiro. Olhe rapidinho.</p>${VASO}<h2>O que você viu primeiro?</h2>
+      <div class="opts">${["Um vaso","Dois rostos","Os dois juntos"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><p class="volta" id="volta"></p>`, c=>{
+      c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.parentNode.dataset.ok) return; b.parentNode.dataset.ok=1; const v=b.dataset.o; resp.vaso=v; somJogo(); vibra(10);
+        c.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; }); b.classList.add("sel");
+        const vt=c.querySelector("#volta"); vt.textContent=VOLTA[v]; requestAnimationFrame(()=>vt.classList.add("on"));
+        setTimeout(()=>{ if(aindaNoJogo(s)) rod(); },2600); }); });
     const rod=()=>{ const d=DIF[lv], x={hu:Math.floor(Math.random()*360),k:Math.floor(Math.random()*16)};
       mostra(`${cab(s,"Ache o quadrado de cor diferente.")}<div class="nivel">Nível ${lv+1}</div>
         <div class="grade4">${Array.from({length:16},(_,i)=>`<button data-i="${i}" aria-label="quadrado ${i+1}" style="background:hsl(${x.hu},55%,${i===x.k?46+d:46}%)"></button>`).join("")}</div><div class="res" id="res"></div>`, c=>{
@@ -1592,7 +1601,7 @@ const JOGOS={
           const nivel=okk?DIF.length:lv; resp.visao_nivel=nivel; resp.visao_acertos=nivel; const nb=c.querySelector(".nivel"); if(nb) nb.remove();
           c.querySelector("#res").innerHTML=(okk?'<span class="bom">Achou até o último!</span>':'<span class="nao">Era o quadrado marcado de verde.</span>')+fraseNivel("olhar",nivel,DIF.length);
           setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
-    rod(); },
+    (resp.repetiu_visao&&resp.vaso?rod:vasoAntes)(); },
   /* Qual som é mais fino? A diferença diminui a cada acerto, até a pessoa errar; o ponto onde parou vira o nível (sem bolinhas de rodada) */
   audicao(s,fim){ const PARES=[[1046,349],[880,440],[784,494],[740,554],[698,587],[659,587],[640,587]]; let lv=0;
     const rod=()=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
