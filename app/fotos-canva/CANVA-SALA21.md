@@ -101,3 +101,4 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 
 ## Já no app (29-11-2026)
 46 fotos publicadas no app oficial em 29/11 foram movidas no Canva para a subpasta "No app – 29-11-2026": https://www.canva.com/folder/FAHcSWBYW8Y
+| regua-coloque-visao.jpg | https://www.canva.com/M/MAHcSXJNTGI |
