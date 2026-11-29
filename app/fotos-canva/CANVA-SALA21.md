@@ -39,3 +39,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | corpo-jogo-massagem-esfrega.png | https://www.canva.com/M/MAHcQuK2pFU |
 | corpo-jogo-coracao.png | https://www.canva.com/M/MAHcQqHD3ZY |
 | corpo-jogo-carinho-braco.png | https://www.canva.com/M/MAHcQuZNA-E |
+| corpo-jogo-quentinhas-esfrega.png | https://www.canva.com/M/MAHcQzwLUMQ |
+| corpo-jogo-quentinhas-bochechas.png | https://www.canva.com/M/MAHcQylavlo |
+| corpo-jogo-dedos-polegar.png | https://www.canva.com/M/MAHcQ1pD89c |
+| ouvir-fogos-de-ano-novo.png | https://www.canva.com/M/MAHcQ1qNvU0 |
+| ouvir-gato-ronronando.png | https://www.canva.com/M/MAHcQwzwePg |
+| ouvir-vento-nas-folhas.png | https://www.canva.com/M/MAHcQ_Ms5dI |
+| ouvir-torcida-no-gol.png | https://www.canva.com/M/MAHcQ4X1tWY |
+| ouvir-silencio-da-madrugada.png | https://www.canva.com/M/MAHcQxKKIYU |
+| pele-lencol-limpo.png | https://www.canva.com/M/MAHcQ_9Ih8w |
+| pele-banho-morno.png | https://www.canva.com/M/MAHcRB6asHI |
