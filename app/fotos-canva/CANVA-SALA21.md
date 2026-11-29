@@ -118,6 +118,8 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-carinho-no-cabelo.jpg | https://www.canva.com/M/MAHcTQpvhYc |
 | regua-lencol-que-secou-no-sol.jpg | https://www.canva.com/M/MAHcTa8l_rM |
 | regua-maos-na-massa-de-pao.jpg | https://www.canva.com/M/MAHcTQaGK_g |
+| regua-cheiro-de-bolo-saindo-do-forno.jpg | https://www.canva.com/M/MAHcTRpX1Yc |
+| regua-cheiro-de-terra-molhada.jpg | https://www.canva.com/M/MAHcTaIfygA |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
