@@ -23,6 +23,8 @@ const FOTOS_PLANTA=["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-
 const arqPlanta = k => FOTOS_PLANTA[Math.max(0,Math.min(6,k))];
 const ARQ_FOLHA = "planta-folhinha.png";
 const I = FICHA._interno;
+/* 28/11: ela ganha a plantinha depois da data de nascimento (ou do "Prefiro não dizer"). Quem já tinha a planta continua com ela. */
+const nascOk = () => { try{ return !!localStorage.getItem("7e_nasc_ok") || !!(I.carrega().planta||{}).plantou; }catch(e){ return true; } };
 
 /* quantos andares ela já subiu (nunca desce) */
 function andares(){ const f=I.carrega(); const k=Math.max(FICHA.fasesFeitas(), f.planta.max||0);
@@ -94,7 +96,7 @@ window.plantaFolhaHTML = function(chave){ FICHA.folha(chave);
   return `<div class="pl-folhinha">${foto(ARQ_FOLHA,"pl-pq","Folhinha")}<span>Uma folhinha nova na sua plantinha</span></div>`; };
 
 /* colocar a planta na tela inicial: no lugar da mandala da entrada e da mandala do "Que bom te ver" */
-function poeNaTela(c){ if(!c) return; let ok=false;
+function poeNaTela(c){ if(!c) return; if(!nascOk()) return; let ok=false;
   const em=c.querySelector(".entramdl"); if(em && !em.querySelector(".pl-bloco")){ em.innerHTML=plantaHTML(); em.classList.add("pl-topo"); ok=true; }
   const bv=c.querySelector("img.bvmand"); if(bv){ const d=document.createElement("div"); d.innerHTML=plantaHTML(); bv.replaceWith(d.firstElementChild); ok=true; }
   if(ok){ const f=I.carrega(); if(!f.planta.plantou){ f.planta.plantou=I.hoje(); I.salva(); } confereFesta(); } }
@@ -104,7 +106,7 @@ try{ poeNaTela(document.querySelector("#palco .cena")); }catch(e){}
 
 /* 27/11 (pedido do Daniel, depois da V5): a plantinha também entra NO TOPO das Fases 1 e 2, no lugar da mandala que se monta.
    Fica pequena ao lado do "Fase 1 · 3 de 7". Tocar nela: a Brisa diz em que fase ela está. A Fase 3 continua como está. */
-function plantaMini(){ const el=document.getElementById("const"); if(!el||el.hidden||document.body.classList.contains("emf3")) return;
+function plantaMini(){ const el=document.getElementById("const"); if(!el||el.hidden||document.body.classList.contains("emf3")) return; if(!nascOk()){ const b0=document.getElementById("plmini"); if(b0) b0.remove(); return; }
   const k=andares(), fo=folhasAgora(), arq=arqPlanta(k);
   let b=document.getElementById("plmini");
   if(!b){ b=document.createElement("button"); b.id="plmini"; b.type="button"; b.className="pl-mini"; b.onclick=()=>window.plantaToca(); el.insertBefore(b,el.firstChild); }

@@ -260,6 +260,11 @@ function daFase2(r,pos){ if(!r||typeof SENT==="undefined") return 0; let k=0;
   const fav=[["tato_favorita","tato"],["olfato_favorito","olfato"],["olfato_sentiu","olfato"],["olfato_viagem","olfato"],["corpo_agora","corpo"],["saborear_sentido",null]];
   fav.forEach(([k2,sid])=>{ const v=r[k2]; if(!v||typeof v!=="string") return;
     escreve(2,{id:"f2:"+k2, tipo:"preferencia-no-jogo", item:v, rotulo:v, pecas:FICHA.pecasDe(v,{sentido:sid})}); });
+  /* Bloco 7 (28/11): jogo do corpo do dia → "Jeito de jogar": qual jogo, como o corpo ficou, e o jeito (carinho, recomeços, tempo de reação) */
+  if(r.corpo_jogo) escreve(2,{id:"f2:corpo:"+r.corpo_jogo, tipo:"jogo-do-corpo", item:"corpo "+r.corpo_jogo, rotulo:r.corpo_jogo_nome||r.corpo_jogo, pecas:{sentidos:["corpo"]},
+    extra:{agora:r.corpo_agora||null, segundos:r.corpo_jogo_seg||null, ritmo:r.corpo_ritmo||null, carinho:r.corpo_carinho||null,
+      recomecos:r.corpo_dedo_recomecos==null?null:+r.corpo_dedo_recomecos, completou:r.corpo_dedo_completou==null?null:!!r.corpo_dedo_completou, reacao_ms:r.corpo_dedos_reacao_ms||null}});
+  if(r.corpo_carinho) escreve(2,{id:"f2:corpo_carinho", tipo:"preferencia-no-jogo", item:"carinho "+String(r.corpo_carinho).toLowerCase(), rotulo:"Carinho "+String(r.corpo_carinho).toLowerCase(), pecas:{sentidos:["corpo"]}});
   if(Array.isArray(r.paladar_prato)) r.paladar_prato.slice(0,6).forEach((v,i)=>{ if(typeof v==="string") escreve(2,{id:"f2:prato:"+i, tipo:"preferencia-no-jogo", item:v, rotulo:v, pecas:FICHA.pecasDe(v,{sentido:"paladar"})}); });
   if(k>=4) folha("f2");
   const iFim = typeof R!=="undefined" ? R.findIndex(x=>x.t==="grafico") : -1;

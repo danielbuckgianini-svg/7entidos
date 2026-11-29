@@ -212,14 +212,6 @@ body.foco #vinheta{opacity:.55}
 .brisafrase{font-family:Fraunces,serif;font-style:italic;font-size:18px;line-height:1.35;color:#f4ecdc;opacity:.9;margin:0 auto 8px;max-width:440px}
 .brisafrase::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);margin-right:8px;vertical-align:middle}
 .aro{position:relative;width:190px;height:190px;margin:4px auto 10px}
-/* 18/11 · mandala em perspectiva do "Sinta o corpo" */
-.mcorpo{position:relative;width:240px;height:200px;margin:0 auto 6px;perspective:620px;display:flex;align-items:center;justify-content:center}
-.mcgira{transform-style:preserve-3d;transform:rotateX(52deg);animation:mcgira 22s linear infinite}
-.mcgira .mdl{box-shadow:0 0 34px 6px color-mix(in srgb,var(--c) 45%,transparent)}
-@keyframes mcgira{from{transform:rotateX(52deg) rotateZ(0)}to{transform:rotateX(52deg) rotateZ(360deg)}}
-.mcchao{position:absolute;left:50%;bottom:6px;width:190px;height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--c) 55%,transparent) 0,transparent 70%);filter:blur(6px);animation:mcrespira 4s ease-in-out infinite}
-@keyframes mcrespira{0%,100%{opacity:.45;transform:translateX(-50%) scale(.9)}50%{opacity:.9;transform:translateX(-50%) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.mcgira{animation:none}.mcchao{animation:none}}
 .aro svg{width:100%;height:100%;transform:rotate(-90deg)}
 .aro .trilho{fill:none;stroke:rgba(169,179,209,.14);stroke-width:5}
 .aro .fecha{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:578;stroke-dashoffset:578;filter:drop-shadow(0 0 6px var(--c));animation:aroFecha var(--seg) linear forwards}
@@ -819,6 +811,31 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .sentiu{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid var(--c);pointer-events:none;animation:sentiu 1.1s ease-out forwards}
 @keyframes sentiu{to{transform:scale(7);opacity:0}}
 .momento .olhos{font-size:17px!important}
+/* 28/11 · Bloco 7: jogos do corpo (luz que pulsa no lugar da vibração, no iPhone) */
+.cj{position:relative;border-radius:28px;padding:12px 10px 16px;overflow:hidden;-webkit-user-select:none;user-select:none}
+.cj>*{position:relative;z-index:1}
+.cj>.cj-luz{position:absolute;inset:-15%;z-index:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 70%,transparent),transparent 62%);opacity:.08;transition:opacity .6s}
+.cj-luz.suave{opacity:.22}.cj-luz.forte{opacity:.95;transition:opacity .2s}.cj-luz.pisca{opacity:.7;transition:opacity .1s}
+.cj-luz.inspira{opacity:.85;transition:opacity 4s ease-in-out}.cj-luz.expira{opacity:.1;transition:opacity 6s ease-in-out}
+.cj-luz.rapido{animation:cjrap .25s ease-in-out infinite}@keyframes cjrap{0%,100%{opacity:.25}50%{opacity:.9}}
+.cj-foto{width:min(220px,60vw);aspect-ratio:1;margin:4px auto 10px;border-radius:22px;overflow:hidden}
+.cj-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.cj-fala{font-family:Fraunces,serif;font-size:clamp(22px,6vw,28px);line-height:1.3;margin:6px 0 8px;min-height:2.6em}
+.cj-fala.on{animation:cjentra .5s ease}@keyframes cjentra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cj-sub{font-size:18px;color:#f4ecdc;opacity:.88;margin:0 0 10px}
+.cj-conta{font:700 46px "Space Mono",monospace;color:var(--c);min-height:56px}
+.cj-barra{height:12px;border-radius:6px;background:rgba(255,255,255,.08);margin:6px auto 14px;max-width:320px;overflow:hidden}
+.cj-barra b{display:block;height:100%;width:0;background:var(--c);transition:width 1s linear}
+.cj-pista{height:70px;margin:12px 0;border-radius:35px;background:rgba(255,255,255,.06)}
+.cj-bola{position:absolute;left:23px;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 60%,transparent 72%);box-shadow:0 0 30px var(--c)}
+.cj-area{height:min(46vh,340px);border-radius:24px;background:rgba(255,255,255,.04);touch-action:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cj-brilho{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 55%,transparent 72%);box-shadow:0 0 50px var(--c);transform:scale(var(--k,.3));opacity:var(--o,.25);transition:transform .25s,opacity .25s;pointer-events:none}
+.cj-dedos{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.cj-dedos span{min-width:72px;padding:14px 4px 10px;border-radius:18px;background:rgba(255,255,255,.06);font-size:16px;text-align:center;transition:.15s}
+.cj-dedos span i{display:block;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;background:rgba(255,255,255,.18)}
+.cj-dedos span.on{background:color-mix(in srgb,var(--c) 35%,transparent)}.cj-dedos span.on i{background:var(--c);box-shadow:0 0 18px var(--c)}
+.cj-trocar{display:block;margin:18px auto 0;background:none;border:0;color:var(--azul);opacity:.55;font:400 13px "Space Mono",monospace;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cj-luz.rapido{animation:none;opacity:.5}}
 .rt-brisa{display:flex;align-items:center;gap:12px;max-width:440px;margin:6px auto 10px;text-align:left}
 .rt-brisa img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--ouro);flex:none}
 .rt-leg{margin:0;min-height:56px;font-size:20px;font-weight:700;line-height:1.35;color:var(--creme);opacity:0;transition:opacity .4s}
@@ -837,6 +854,10 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .jeito-fr{font-size:19px;font-weight:700;color:var(--creme);margin:14px 0 4px}
 .jeito-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.jeito-bts .btn{min-height:64px;font-size:18px;padding:0 10px}
 .vaso-ctx{font-size:19px;color:var(--creme);max-width:420px;margin:0 auto 10px;line-height:1.4}
+.nasc{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:10px;max-width:440px;margin:16px auto 10px}
+.nasc label,.nasch{display:grid;gap:6px;font-weight:700;font-size:18px;text-align:left}
+.nasc select,.nasch input{min-height:64px;border-radius:14px;border:1.5px solid var(--linha);background:rgba(5,9,26,.6);color:var(--creme);font-size:20px;padding:0 10px}
+.nasch{max-width:440px;margin:8px auto;font-size:17px;font-weight:600}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 </style>
 </head>
@@ -876,6 +897,34 @@ const PREVIA = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]p
 const ENDPOINT = window.PESQUISA_URL || "";
 const VERSAO = "app-v22";
 
+/* 28/11 · Bloco 7: os 7 jogos do corpo (Noção do corpo, Fase 2). O primeiro da lista é o da primeira vez; os outros 6 se revezam, um por dia. */
+const CORPO_JOGOS=[
+  {id:"aperta",     nome:"Aperta e solta",          missao:"apertar e soltar as mãos e os ombros · 45 segundos · revela como o seu corpo sente a diferença entre tenso e solto."},
+  {id:"massagem",   nome:"Massagem das mãos",       missao:"3 gestos de massagem nas próprias mãos · 50 segundos · revela o que as suas mãos gostam de sentir."},
+  {id:"coracao",    nome:"Mão no coração",          missao:"uma mão no peito e outra na barriga, respirando fundo · 30 segundos · revela como o seu corpo responde à respiração."},
+  {id:"carinho",    nome:"Carinho lento no braço",  missao:"passar a ponta dos dedos no braço, devagar e depois rápido · 40 segundos · revela que carinho a sua pele prefere."},
+  {id:"dedo",       nome:"Dedo devagar na tela",    missao:"arrastar o dedo bem devagar na tela · 40 segundos · revela a sua calma no toque."},
+  {id:"quentinhas", nome:"Mãos quentinhas",         missao:"esfregar as mãos e sentir o calor delas nas bochechas · 35 segundos · revela o quanto você percebe o calor do próprio corpo."},
+  {id:"dedos",      nome:"Dedos em ordem",          missao:"encostar o polegar em cada dedo, cada vez mais rápido · 45 segundos · revela a sua atenção nos dedos."}];
+const CORPO_ORDEM=CORPO_JOGOS.map(x=>x.id), CORPO_VAR=CORPO_ORDEM.slice(1);
+let CORPO_VEZ=0, CORPO_AVANCOU=false;
+const corpoInfo=id=>CORPO_JOGOS.find(x=>x.id===id)||CORPO_JOGOS[0];
+function corpoLe(){ try{ return JSON.parse(localStorage.getItem("7e_corpo_jogos")||"{}")||{}; }catch(e){ return {}; } }
+function corpoGrava(st){ try{ localStorage.setItem("7e_corpo_jogos",JSON.stringify(st)); }catch(e){} }
+function corpoHoje(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+/* Qual jogo vale agora. App oficial: troca quando muda o dia (e o de ontem foi feito). Prévia: sem trava de dia, troca a cada vez que a página abre. */
+function corpoEscolhe(){ const st=corpoLe(), hoje=corpoHoje();
+  if(st.atual && CORPO_ORDEM.includes(st.atual) && (!st.feito || (PREVIA ? CORPO_AVANCOU : st.dia===hoje))) return st.atual;
+  let id;
+  if(!st.primeira) id="aperta";
+  else { let fila=(st.fila||[]).filter(x=>CORPO_VAR.includes(x));
+    if(!fila.length){ fila=CORPO_VAR.slice().sort(()=>Math.random()-.5); if(fila[0]===st.atual) fila.push(fila.shift()); }  /* passou por todas: começa outra volta */
+    id=fila.shift(); st.fila=fila; }
+  st.atual=id; st.dia=hoje; st.feito=false; CORPO_AVANCOU=true; corpoGrava(st); return id; }
+function corpoFeito(id){ const st=corpoLe(); st.feito=true; st.dia=corpoHoje(); if(id==="aperta") st.primeira=true;
+  st.fila=(st.fila||[]).filter(x=>x!==id); (st.vistos=st.vistos||[]).includes(id)||st.vistos.push(id); CORPO_AVANCOU=true; corpoGrava(st); }
+/* só na prévia: botão "trocar jogo" passa pelos 7 em ordem, para testar seguidos */
+function corpoTroca(){ const st=corpoLe(), i=CORPO_ORDEM.indexOf(st.atual); st.atual=CORPO_ORDEM[(i+1)%CORPO_ORDEM.length]; st.feito=false; CORPO_AVANCOU=true; corpoGrava(st); }
 const SENT = [
  {id:"visao", missao:"achar o quadrado de cor diferente · até errar · revela o quanto seus olhos pegam detalhes.", s:"Visão", cor:"#f5c542", q:"O que te faz bem de olhar?", o:["Pôr do sol na praia","Céu estrelado","Um mural colorido de grafite","Fotos antigas de família"], brisa:"Comece pelos olhos.", jogo:"Olho de águia"},
  {id:"audicao", missao:"dizer qual som é mais fino · até errar · revela o quanto seu ouvido separa sons parecidos.", s:"Audição", cor:"#dcb6ff", q:"O que te faz bem ouvir?", o:["Som do mar","Música ao vivo","Chuva no telhado","Silêncio total"], sons:["mar","musica","chuva","silencio"], brisa:"Agora, feche os olhos e escute.", jogo:"Qual som é mais fino?"},
@@ -883,8 +932,10 @@ const SENT = [
  {id:"paladar", missao:"montar um prato com 3 comidas e viver o Momento do sabor · revela os sabores que te atraem.", s:"Paladar", cor:"#ff8a3d", q:"Que sabor te faz bem?", o:["Comida de vó","Doce de padaria","Fruta fresca","Café passado na hora"], brisa:"Pense no sabor que te acolhe.", jogo:"Monte o seu prato"},
  {id:"olfato", missao:"um Momento de sentir de olhos fechados, guiado pela Brisa · revela o quanto a sua imaginação sente cheiros.", s:"Olfato", cor:"#5ccf8a", q:"Que cheiro te faz bem?", o:["Terra molhada","Pão saindo do forno","Perfume de alguém querido","Cheiro de café"], brisa:"Respire fundo. O cheiro também lembra.", jogo:"Momento do cheiro"},
  {id:"equilibrio", missao:"pegar a bolinha e segurar · ela fica mais rápida a cada acerto · revela o seu ritmo.", s:"Equilíbrio", cor:"#7fd3ff", q:"Que movimento te faz bem?", o:["Dançar","Balançar numa rede","Andar de bicicleta","Ficar de pé numa prancha"], brisa:"Encontre o seu centro.", jogo:"Bolinha no ritmo"},
- {id:"corpo", missao:"fazer 4 gestos simples no próprio corpo · 8 segundos cada · revela o que muda quando você presta atenção nele.", s:"Noção do corpo", cor:"#a78bfa", q:"O que te faz bem no corpo?", o:["Alongar","Correr","Nadar","Deitar e respirar fundo"], brisa:"Por último, perceba o seu corpo.", jogo:"Sinta o corpo"}
+ {id:"corpo", missao:"", s:"Noção do corpo", cor:"#a78bfa", q:"O que te faz bem no corpo?", o:["Alongar","Correr","Nadar","Deitar e respirar fundo"], brisa:"Por último, perceba o seu corpo.", jogo:"Aperta e solta"}
 ];
+/* Bloco 7: o nome e a missão do jogo do corpo mudam conforme o jogo do dia */
+{ const sc=SENT.find(x=>x.id==="corpo"); Object.defineProperty(sc,"jogo",{get(){ return corpoInfo(corpoEscolhe()).nome; },configurable:true,enumerable:true}); Object.defineProperty(sc,"missao",{get(){ return corpoInfo(corpoEscolhe()).missao; },configurable:true,enumerable:true}); }
 /* 28/11 · Sala 21, Blocos 2 e 3: 12 opções por sentido, em 2 telas de 6 (as 6 primeiras são as mais comuns; "Ver mais 6" mostra as outras).
    Cada opção tem a sua foto: as que já existem (pasta opcoes/) ou a foto do Canva (fotos-canva/<sentido>-<nome>.png, com espaço reservado até chegar). */
 const PREF_FOTO={visao:"olhar",audicao:"ouvir",tato:"pele",paladar:"sabor",olfato:"cheiro",equilibrio:"movimento",corpo:"corpo"};
@@ -920,7 +971,7 @@ const TEMPO_LIM = [3,6,10,Infinity];
    FASE 2: passagem da Brisa, os 7 jogos (com o "quanto curtiu" na própria tela), saborear, nota de saída, chute, revelação e gráfico. */
 /* 27/11 · V4 (Bloco 8/12): nome e nota de 0 a 10 em duas telas separadas (uma tarefa por tela) */
 /* 28/11 · Sala 21, Bloco 6: o vaso saiu do começo da Fase 1 (agora fica dentro do jogo do Olhar, na Fase 2, com uma frase de contexto) */
-const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"escala",id:"chegada",f:1}];
+const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"nasc",f:1},{t:"escala",id:"chegada",f:1}];  /* 28/11: data de nascimento antes de ganhar a plantinha */
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
@@ -985,16 +1036,11 @@ function somJogo(){ somPronto().then(c=>{ try{ const t=c.currentTime; [[0,3200,1
 /* aviso suave de fim (sem números na tela): dois tons que sobem + vibração */
 function avisoFim(){ tom(660,.6); setTimeout(()=>tom(880,.9),220); vibra([15,60,15]); }
 /* aro de luz que se fecha devagar (no lugar dos segundos) */
-/* 18/11 · Sinta o corpo: mandala de 7 deitada em perspectiva, girando devagar; os 7 círculos acendem um por um durante o gesto e o 7 do meio acende no fim */
-function mandalaCorpo(cor){ return `<div class="mcorpo" style="--c:${cor}"><div class="mcgira">${mandala(210,"mcorpo")}</div><span class="mcchao"></span></div>`; }
-function acendeCorpo(c,seg,g){ const el=c.querySelector("#mcorpo"); if(!el) return; const luz=[], passo=seg*1000/8;
-  poeMandala(el,{pos:TODOS,luz:[],miolo:false});
-  for(let k=0;k<8;k++) setTimeout(()=>{ if(!document.body.contains(el)) return; if(k<7){ luz.push((k+g*2)%7); poeMandala(el,{pos:TODOS,luz,miolo:false}); } else { poeMandala(el,{pos:TODOS,luz:TODOS,miolo:true}); el.classList.add("pulsa"); } },passo*(k+.6)); }
 function aroLuz(cor,seg,miolo){ return `<div class="aro" style="--c:${cor};--seg:${seg}s"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="trilho"/><circle cx="100" cy="100" r="92" class="fecha"/></svg>${miolo||""}</div>`; }
 /* SOM DE FUNDO dos jogos (bem baixinho); liga/desliga vale para todos. Na Audição fica pausado para não atrapalhar a comparação dos sons. */
 let fundoOn=true; try{ fundoOn=localStorage.getItem("7e_fundo")!=="0"; }catch(e){}
-function fundo(s){ if(fundoOn && s && s.id!=="audicao" && s.id!=="tato") somSuave(s.cor,.035); }
-function botaoFundo(s){ const b=document.getElementById("fundobtn"); if(!b) return; b.hidden=!s; if(!s) return; b.textContent="♪ Som de fundo: "+(s.id==="audicao"||s.id==="tato"?"pausado neste jogo":fundoOn?"ligado":"desligado"); b.disabled=s.id==="audicao";
+function fundo(s){ if(fundoOn && s && s.id!=="audicao" && s.id!=="tato" && s.id!=="corpo") somSuave(s.cor,.035); } /* Bloco 7: jogos do corpo sem música, só a voz da Brisa */
+function botaoFundo(s){ const b=document.getElementById("fundobtn"); if(!b) return; b.hidden=!s; if(!s) return; b.textContent="♪ Som de fundo: "+(s.id==="audicao"||s.id==="tato"||s.id==="corpo"?"pausado neste jogo":fundoOn?"ligado":"desligado"); b.disabled=s.id==="audicao"||s.id==="corpo";
   b.onclick=()=>{ fundoOn=!fundoOn; try{ localStorage.setItem("7e_fundo",fundoOn?"1":"0"); }catch(e){} if(fundoOn) fundo(s); else pararSom(); botaoFundo(s); }; }
 /* som suave e contínuo (acorde) na cor do sentido: para os momentos de olhos fechados e de saborear */
 /* 19/11: o som de fundo deixou de ser o "zumbido" de tons puros. Agora é uma trilha gravada, calma e quente (pad + sininhos), em loop.
@@ -1026,7 +1072,7 @@ function mostra(html, depois){
 }
 function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} salvaLocal(); if(pos<R.length-1){ pos++; desenha(); } }
 function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear")) pos--; desenha(); } }
-const PULAVEIS=["brisa","nome","abre2","vaso","escala","gosto","jogo","saborear","chute"];
+const PULAVEIS=["brisa","nome","abre2","vaso","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* ao tocar em "pular", pergunta rapidinho por quê (guarda em pulou_motivo_…) e depois pula */
 function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)||document.getElementById("porque")) return; click();
   const k=p.t==="jogo"||p.t==="gosto"?p.t+"_"+SENT[p.i].id:p.t==="escala"?"escala_"+p.id:p.t;
@@ -1081,7 +1127,7 @@ function desenhaMini(){
   else if(p.t==="fim1") lug=TODOS;
   const m=document.getElementById("mtopo");
   requestAnimationFrame(()=>requestAnimationFrame(()=>poeMandala(m,{pos:lug,luz,miolo:!!resp.local_luz0})));
-  const comeco=p.t==="brisa"||p.t==="nome"||p.t==="vaso"||(p.t==="escala"&&(p.id==="chegada"||p.id==="entrada2"));
+  const comeco=p.t==="brisa"||p.t==="nome"||p.t==="nasc"||p.t==="vaso"||(p.t==="escala"&&(p.id==="chegada"||p.id==="entrada2"));
   document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b>${p.t==="brisa"?"":`<small>Fase ${f}</small>${comeco?"começando":(f===2?luz.length:lug.length)+" de 7"}`}`;
 }
 /* fim do vídeo 1 da Brisa (ou "Começar"): acende a primeira luz, o miolo da mandala */
@@ -1110,7 +1156,7 @@ function desenha(){
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
-  window.VOLTA_SUB=null; ({brisa,nome,vaso,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t](p);
+  window.VOLTA_SUB=null; ({brisa,nome,nasc,vaso,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t](p);
 }
 
 /* ============ NOME (fica SÓ no celular da pessoa; nunca vai para a planilha) ============ */
@@ -1248,6 +1294,38 @@ function nome(){
     <p class="apoio">Seu nome fica só no seu celular.</p></div>
     <button class="btn" type="button" onclick="seguirNome()">Seguir</button>`, c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
 }
+
+/* ============ 28/11 · DATA DE NASCIMENTO (Fase 1, antes de ganhar a plantinha) ============
+   Pedido do Daniel: dia, mês e ano (a hora, se ela souber). O signo NUNCA aparece no app: fica só por trás, na ficha,
+   como pista FRACA (hipótese), para ser conferida na Fase 6 (Validação). Só vira forte se ela confirmar.
+   A data fica só no celular (não vai para a planilha: chave "local_"). Na ficha vai só o signo, nunca a data. */
+const SIGNOS=[["capricornio",1,19],["aquario",2,18],["peixes",3,20],["aries",4,19],["touro",5,20],["gemeos",6,20],["cancer",7,22],["leao",8,22],["virgem",9,22],["libra",10,22],["escorpiao",11,21],["sagitario",12,21],["capricornio",12,31]];
+function signoDe(d,m){ for(const [n,mm,dd] of SIGNOS){ if(m<mm||(m===mm&&d<=dd)) return n; } return "capricornio"; }
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function nascFeito(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(e){ return true; } }
+function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}"); }catch(e){}
+  const anoMax=new Date().getFullYear()-18, opt=(a,b,sel,f)=>{ let h=""; for(let i=a;i<=b;i++) h+=`<option value="${i}" ${+sel===i?"selected":""}>${f?f(i):i}</option>`; return h; };
+  let anos=""; for(let a=anoMax;a>=anoMax-82;a--) anos+=`<option value="${a}" ${+v.a===a?"selected":""}>${a}</option>`;
+  mostra(`<div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
+    <p class="sub">Para isso, me conta: qual é a sua data de nascimento?</p>
+    <div class="nasc">
+      <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
+      <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
+      <label>Ano<select id="na"><option value="">--</option>${anos}</select></label>
+    </div>
+    <label class="nasch">Se souber, a hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>
+    <p class="apoio">Fica só no seu celular.</p><p class="averr" id="nerr"></p>
+    <button class="btn" type="button" onclick="seguirNasc()">Ganhar a minha plantinha</button>
+    <div><button class="slink" type="button" style="margin-top:14px" onclick="pularNasc()">Prefiro não dizer</button></div>`); }
+function seguirNasc(){ const g=id=>document.getElementById(id).value, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
+  if(!d||!m||!a){ document.getElementById("nerr").textContent="Escolha o dia, o mês e o ano."; return; }
+  const dt=new Date(a,m-1,d); if(dt.getMonth()!==m-1){ document.getElementById("nerr").textContent="Essa data não existe. Confira o dia."; return; }
+  click(); const sg=signoDe(d,m);
+  try{ localStorage.setItem("7e_nasc",JSON.stringify({d,m,a,h:h||""})); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
+  resp.local_nasc={d,m,a,h:h||""}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
+  try{ if(window.FICHA) FICHA.escreve(1,{id:"f1:signo",tipo:"signo",item:sg,rotulo:sg,forca:"fraca",extra:{hipotese:true,validar:"fase6",com_hora:!!h}}); }catch(e){}
+  avanca(); }
+function pularNasc(){ click(); try{ localStorage.setItem("7e_nasc_ok","pulou"); }catch(e){} resp.pulou_nasc=true; avanca(); }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
 /* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"
    Ordem nova: primeiro a pessoa toca numa PALAVRA (com foto), depois diz de 0 a 10 O QUANTO.
@@ -1703,26 +1781,121 @@ const JOGOS={
       const solta=()=>{ if(!preso) return; clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); if(!acabou) res.innerHTML='<span class="nao">Soltou cedo. Pegue de novo e segure.</span>'; };
       tr.addEventListener("pointerup",solta); tr.addEventListener("pointercancel",solta);
     }); },
-  /* Sinta o corpo: 4 gestos simples no próprio corpo (só sensações); no fim, "Como está o seu corpo agora?" */
-  /* Base dos gestos (só sensações, nada de saúde):
-     1. "Suspiro duplo": duas puxadas de ar pelo nariz e uma soltada longa pela boca (Balban e colegas, Universidade Stanford, Cell Reports Medicine, 2023).
-     2. Espreguiçar com os braços para cima (postura de yoga "Urdhva Hastasana", feita sentado: yoga na cadeira).
-     3. Girar os ombros para trás, devagar (aquecimento de yoga na cadeira).
-     4. Mão no peito para tentar sentir o coração (tarefa de "perceber o batimento", Schandry, 1981; Garfinkel e colegas, 2015). */
-  corpo(s,fim){ const G=[["Puxe o ar pelo nariz, puxe mais um pouquinho… e solte bem devagar pela boca.","Repare no ar saindo devagar.","Respiração estudada na Universidade Stanford (2023)."],
-      ["Entrelace os dedos e estique os braços para cima, bem alto.","Sinta o corpo inteiro se alongando.","Postura de yoga feita sentado."],
-      ["Gire os ombros para trás, bem devagar.","Repare no peso dos braços.","Movimento de yoga na cadeira."],
-      ["Ponha a mão no peito e fique paradinho.","Tente sentir o seu coração batendo.","Exercício usado em estudos sobre perceber o próprio corpo."]];
-    let g=0, tm=null; resp.corpo_gestos=0;
-    const passo=()=>{ if(!aindaNoJogo(s)) return; if(g>=G.length) return pergunta();
-      mostra(`${cab(s,`Gesto ${g+1} de ${G.length}`)}<p class="gesto">${esc(G[g][0])}</p>${mandalaCorpo(s.cor)}<p class="olhos">${esc(G[g][1])}</p><button class="btn sec" id="fg" style="margin-top:8px">Pronto</button>`, c=>{
-        somSuave(s.cor); acendeCorpo(c,8,g); let foi=false; const vai=()=>{ if(foi) return; foi=true; clearTimeout(tm); resp.corpo_gestos=g+1; g++; passo(); };
-        /* V4 (Bloco 9): sem relógio — segue só no "Pronto" */ c.querySelector("#fg").onclick=()=>{ somJogo(); vai(); }; }); };
-    const pergunta=()=>{ pararSom(); mostra(`${cab(s,comNome("E aí, {n}?","E aí?"))}<h2 class="mudou">Como está o seu corpo agora?</h2>
-      <div class="opts">${["Mais solto","Igual","Mais tenso"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`, c=>{
-      c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ somJogo(); resp.corpo_agora=b.dataset.o; b.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true);
-        c.insertAdjacentHTML("beforeend",`<p class="fala2">${b.dataset.o==="Igual"?"Tudo bem. Só de reparar, você já esteve aqui.":b.dataset.o==="Mais tenso"?"Obrigada por contar. Perceber o corpo já é um bom começo.":"Isso é o seu corpo respondendo a você."}</p>`); vibra([10,40,10]); fim(); }); }); };
-    passo(); }
+  /* 28/11 · Bloco 7: o "Sinta o corpo" saiu. No lugar, 7 jogos curtos de mãos e braços, pessoa sentada, até 1 minuto, SEM música (só a voz da Brisa).
+     Android: vibração de leve. iPhone (o site não consegue vibrar): luz que pulsa. Todo jogo termina com "Como está o seu corpo agora?".
+     Primeira vez = "Aperta e solta". Depois, uma variação diferente por dia, sem repetir até passar por todas (ver corpoEscolhe). */
+  corpo(s,fim){ const J=corpoInfo(corpoEscolhe()), VB=VIBRA_OK; let vez=++CORPO_VEZ, tms=[], ivs=[], raf=0;
+    ["corpo_carinho","corpo_dedo_recomecos","corpo_dedo_completou","corpo_dedos_reacao_ms","corpo_agora"].forEach(k=>delete resp[k]);
+    resp.corpo_jogo=J.id; resp.corpo_jogo_nome=J.nome; resp.corpo_ritmo=VB?"vibração":"luz";
+    const vivo=()=>vez===CORPO_VEZ&&aindaNoJogo(s);
+    const T=(fn,ms)=>{ const v=vez; tms.push(setTimeout(()=>{ if(v===CORPO_VEZ&&aindaNoJogo(s)) fn(); },ms)); };
+    const I=(fn,ms)=>{ const id=setInterval(()=>{ if(!vivo()){ clearInterval(id); return; } fn(); },ms); ivs.push(id); return id; };
+    const para=()=>{ tms.forEach(clearTimeout); ivs.forEach(clearInterval); cancelAnimationFrame(raf); tms=[]; ivs=[]; vibra(0); try{ speechSynthesis.cancel(); }catch(e){} };
+    /* voz da Brisa (voz do celular em português) + a mesma frase escrita na tela */
+    const fala=(c,t)=>{ const el=c&&c.querySelector("#cjfala"); if(el){ el.textContent=t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+      try{ const v=window.speechSynthesis; if(!v) return; v.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const vz=(v.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(vz) u.voice=vz; u.rate=.95; u.pitch=1.05; v.speak(u); }catch(e){} };
+    const luz=(c,m)=>{ const l=c&&c.querySelector("#cjluz"); if(!l||VB) return; l.className="cj-luz"+(m?" "+m:""); };
+    const forte=(c,ms)=>{ if(VB) vibra(ms); else luz(c,"forte"); };      /* vibra sem parar / luz forte */
+    const suave=c=>{ if(VB) vibra(0); else luz(c,"suave"); };              /* vibração para / luz suave */
+    const leve=(c,ms=14)=>{ if(VB) vibra(ms); else { luz(c,"pisca"); T(()=>luz(c,"suave"),260); } };
+    const foto=(arq,alt)=>`<div class="cj-foto"><img src="${CANVA_F}corpo-jogo-${arq}.png" data-canva="corpo-jogo-${arq}.png" alt="${esc(alt)}"></div>`;
+    const trocaFoto=(c,arq,alt)=>{ const box=c.querySelector(".cj-foto"); if(box) box.outerHTML=foto(arq,alt); };   /* troca também o espaço reservado, se a foto ainda não chegou */
+    const trocar=()=>PREVIA?`<button type="button" class="cj-trocar" id="cjtroca">trocar jogo (só na prévia) · ${CORPO_ORDEM.indexOf(J.id)+1} de 7: ${esc(J.nome)}</button>`:"";
+    const tela=(html,depois)=>mostra(`<h2 class="jtit">${esc(J.nome)}</h2><div class="cj" id="cj" style="--c:${s.cor}"><div class="cj-luz${VB?"":" suave"}" id="cjluz" aria-hidden="true"></div>${html}</div>${trocar()}`, c=>{
+      const tb=c.querySelector("#cjtroca"); if(tb) tb.onclick=()=>{ click(); para(); CORPO_VEZ++; corpoTroca(); JOGOS.corpo(s,fim); };
+      if(depois) depois(c); });
+    const abre=(dica,depois)=>mostra(`${cabLongo(s,dica)}<div class="cj" style="--c:${s.cor}"><p class="cj-sub">${VB?"O celular vibra de leve para te guiar.":"Uma luz pulsa na tela para te guiar."} Sem música: só a voz da Brisa.</p></div>
+      <button class="btn" id="cjvai">Começar</button>${trocar()}`, c=>{
+      const tb=c.querySelector("#cjtroca"); if(tb) tb.onclick=()=>{ click(); para(); CORPO_VEZ++; corpoTroca(); JOGOS.corpo(s,fim); };
+      c.querySelector("#cjvai").onclick=()=>{ somJogo(); resp.corpo_t0=Date.now(); depois(); }; });
+    /* fim de todo jogo: "Como está o seu corpo agora?" → vai para a gaveta "Jeito de jogar" da ficha */
+    const agora=()=>{ if(!vivo()) return; para(); resp.corpo_jogo_seg=Math.round((Date.now()-(resp.corpo_t0||Date.now()))/1000);
+      tela(`<h2 class="mudou">Como está o seu corpo agora?</h2><div class="opts">${["Relaxado","Tenso","Mais solto","Igual"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`, c=>{
+        c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.parentNode.dataset.ok) return; b.parentNode.dataset.ok=1; somJogo(); resp.corpo_agora=b.dataset.o; b.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true);
+          const tb=document.getElementById("cjtroca"); if(tb) tb.remove();
+          c.querySelector("#cj").insertAdjacentHTML("beforeend",`<p class="fala2">${{Relaxado:"Que bom. O seu corpo agradece a pausa.","Mais solto":"Isso é o seu corpo respondendo a você.",Igual:"Tudo bem. Só de reparar, você já esteve aqui.",Tenso:"Obrigada por contar. Perceber o corpo já é um bom começo."}[b.dataset.o]}</p>`);
+          vibra([10,40,10]); corpoFeito(J.id); fim(); }); }); };
+    const R={
+      /* 1 · Aperta e solta (45 s): 3 voltas de 15 s — mãos, mãos de novo, ombros. Aperta 5 s (vibra sem parar / luz forte), solta e sente 10 s. */
+      aperta(){ const V=[["maos","Aperte bem forte...","Agora solte. Sente a diferença?","Feche as mãos com força."],["maos","De novo: aperte bem forte...","Agora solte. Sente a diferença?","Mais uma vez, as mãos."],["ombros","Agora suba os ombros até as orelhas... bem forte...","Agora solte. Sente a diferença?","Agora os ombros."]];
+        abre("Sentada, com as mãos no colo. Você vai apertar e soltar 3 vezes.",()=>{ let k=0;
+          const volta=()=>{ if(k>=V.length) return agora(); const [p,ap,so,sub]=V[k++]; let n=5;
+            tela(`${foto(p+"-aperta",sub)}<p class="cj-fala" id="cjfala"></p><p class="cj-sub">${esc(sub)}</p><div class="cj-conta" id="cjn">5</div>`, c=>{
+              fala(c,ap); forte(c,5000); const it=I(()=>{ n--; const e=c.querySelector("#cjn"); if(e) e.textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
+              T(()=>{ suave(c); trocaFoto(c,p+"-solta","Mãos e ombros soltos");
+                c.querySelector("#cjn").textContent=""; fala(c,so); T(volta,10000); },5000); }); };
+          volta(); }); },
+      /* 2a · Massagem das mãos (50 s): 3 gestos, um por tela, ~15 s cada, com botão "Pronto" */
+      massagem(){ const G=[["massagem-palma","Com o polegar, aperte devagar a palma da outra mão, fazendo bolinhas."],["massagem-dedos","Agora puxe devagar cada dedo, do polegar até o mindinho."],["massagem-esfrega","Agora esfregue uma mão na outra, bem gostoso."]];
+        abre("3 gestos de massagem nas próprias mãos. Cada um leva uns 15 segundos.",()=>{ let k=0;
+          const gesto=()=>{ if(k>=G.length) return agora(); const [arq,f]=G[k]; k++;
+            tela(`<p class="cj-sub">Gesto ${k} de ${G.length}</p>${foto(arq,f)}<p class="cj-fala" id="cjfala"></p><div class="cj-barra"><b id="cjb"></b></div><button class="btn sec" id="cjok">Pronto</button>`, c=>{
+              fala(c,f); leve(c,30); let t=0; const b=c.querySelector("#cjb"); const it=I(()=>{ t++; b.style.width=Math.min(100,t/15*100)+"%"; if(t%5===0) leve(c,12); if(t>=15){ clearInterval(it); leve(c,[20,60,20]); } },1000);
+              c.querySelector("#cjok").onclick=()=>{ somJogo(); clearInterval(it); gesto(); }; }); };
+          gesto(); }); },
+      /* 2b · Mão no coração (30 s): celular no colo; 20 s de respiração (4 s puxa, 6 s solta), vibração/luz no ritmo; toque para começar e no fim */
+      coracao(){ abre("Coloque o celular no colo. Uma mão no peito, a outra na barriga, por 20 segundos.",()=>{
+          tela(`${foto("coracao","Mão direita no peito, mão esquerda na barriga")}<p class="cj-fala" id="cjfala"></p><p class="cj-sub" id="cjs">Toque na tela para começar.</p>`, c=>{
+            fala(c,"Ponha o celular no colo. Mão direita no peito, mão esquerda na barriga."); let foi=false;
+            c.querySelector("#cj").onclick=()=>{ if(foi) return; foi=true; somJogo(); c.querySelector("#cjs").textContent="Respire fundo, no ritmo da luz.";
+              let ciclo=0; const respira=()=>{ if(ciclo>=2) return; ciclo++; fala(c,"Puxe o ar devagar..."); if(VB) vibra([25,150,25,150,25,150,25]); else luz(c,"inspira");
+                T(()=>{ fala(c,"...e solte bem devagar."); if(VB) vibra(60); else luz(c,"expira"); },4000); };
+              respira(); T(respira,10000);
+              T(()=>{ luz(c,"suave"); avisoFim(); fala(c,"Pode tirar as mãos. Toque na tela para terminar."); c.querySelector("#cjs").textContent="Toque na tela para terminar.";
+                c.querySelector("#cj").onclick=()=>{ somJogo(); agora(); }; },20000); }; }); }); },
+      /* 2c · Carinho lento no braço (40 s): bolinha a ~3 cm/s; passar a ponta dos dedos no braço na mesma velocidade; depois uma vez rápido */
+      carinho(){ abre("Passe a ponta dos dedos no próprio braço, na mesma velocidade da bolinha.",()=>{
+          tela(`${foto("carinho-braco","Ponta dos dedos passando devagar no braço")}<p class="cj-fala" id="cjfala"></p><div class="cj-pista" id="cjp"><span class="cj-bola" id="cjbola"></span></div><p class="cj-sub" id="cjs">Devagar, junto com a bolinha.</p>`, c=>{
+            fala(c,"Passe a ponta dos dedos no braço, bem devagar, junto com a bolinha.");
+            const p=c.querySelector("#cjp"), bo=c.querySelector("#cjbola"), CM=37.8; /* 1 cm na tela ≈ 37,8 px */
+            let vel=3*CM, x=0, dir=1, ult=0, rapido=false, fim2=false;
+            const anda=t=>{ if(!vivo()||fim2) return; const dt=ult?(t-ult)/1000:0; ult=t; const w=p.clientWidth-46;
+              x+=dir*vel*dt; if(x>=w){ x=w; dir=-1; leve(c,10); if(rapido){ fim2=true; return depois(); } } if(x<=0){ x=0; dir=1; leve(c,10); }
+              bo.style.left=(23+x)+"px"; raf=requestAnimationFrame(anda); };
+            raf=requestAnimationFrame(anda);
+            T(()=>{ x=0; dir=1; vel=24*CM; rapido=true; fala(c,"Agora uma vez, rápido!"); c.querySelector("#cjs").textContent="Agora uma vez rápido."; },24000);
+            const depois=()=>T(()=>{ tela(`<h2 class="mudou">Qual foi mais gostoso?</h2><div class="opts">${["Devagar","Rápido"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`, c2=>{
+              fala(c2,"Qual foi mais gostoso?"); c2.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.parentNode.dataset.ok) return; b.parentNode.dataset.ok=1; somJogo(); resp.corpo_carinho=b.dataset.o; b.classList.add("sel"); T(agora,500); }); }); },1200); }); }); },
+      /* 2d · Dedo devagar na tela (40 s): devagar → a luz cresce e vibra de leve; correu ou tirou o dedo → apaga e recomeça */
+      dedo(){ abre("Arraste o dedo bem devagar na tela. Devagar, a luz cresce. Se correr, ela apaga.",()=>{
+          tela(`<p class="cj-fala" id="cjfala"></p><div class="cj-area" id="cja"><span class="cj-brilho" id="cjbr"></span></div><p class="cj-sub" id="cjs">Encoste o dedo e arraste bem devagar.</p>`, c=>{
+            fala(c,"Arraste o dedo bem devagar..."); const a=c.querySelector("#cja"), br=c.querySelector("#cjbr"), s2=c.querySelector("#cjs"), CM=37.8, LIM=3.5*CM, META=7000;
+            let px=null, pt=0, carga=0, rec=0, ultV=0, fechou=false; resp.corpo_dedo_recomecos=0;
+            const pinta=()=>{ const k=carga/META; br.style.setProperty("--k",(.3+k*2.2).toFixed(2)); br.style.setProperty("--o",(.25+k*.75).toFixed(2)); };
+            const apaga=msg=>{ if(carga>600){ rec++; resp.corpo_dedo_recomecos=rec; fala(c,msg); s2.textContent="A luz apagou. Recomece, bem devagar."; } carga=0; pinta(); luz(c,"suave"); };
+            const termina=ok=>{ if(fechou) return; fechou=true; resp.corpo_dedo_completou=ok; avisoFim(); fala(c,ok?"Que calma! A luz ficou inteira.":"Muito bem. Já deu para sentir."); T(agora,1800); };
+            a.addEventListener("pointerdown",e=>{ e.preventDefault(); if(fechou) return; try{ a.setPointerCapture(e.pointerId); }catch(_){} px=[e.clientX,e.clientY]; pt=performance.now(); s2.textContent="Isso, devagar…"; });
+            a.addEventListener("pointermove",e=>{ if(!px||fechou) return; const t=performance.now(), dt=t-pt; if(dt<30) return; const d=Math.hypot(e.clientX-px[0],e.clientY-px[1]), v=d/(dt/1000);
+              px=[e.clientX,e.clientY]; pt=t; if(v>LIM) return apaga("Opa, rápido demais. Recomece devagar.");
+              if(d>1){ carga+=dt; pinta(); if(t-ultV>450){ ultV=t; leve(c,10); } if(carga>=META) termina(true); } });
+            const solta=()=>{ if(!px||fechou) return; px=null; apaga("Tirou o dedo. Recomece devagar."); };
+            a.addEventListener("pointerup",solta); a.addEventListener("pointercancel",solta);
+            T(()=>termina(false),36000); }); }); },
+      /* 2e · Mãos quentinhas (35 s): esfregar rápido 10 s, depois palmas nas bochechas, olhos fechados, 15 s */
+      quentinhas(){ abre("Esfregue as mãos rápido e depois sinta o calor delas nas bochechas.",()=>{
+          tela(`${foto("quentinhas-esfrega","Esfregando as mãos rápido")}<p class="cj-fala" id="cjfala"></p><div class="cj-conta" id="cjn"></div><p class="cj-sub" id="cjs">Toque na tela para começar a esfregar.</p>`, c=>{
+            fala(c,"Toque na tela e esfregue as mãos, bem rápido."); let foi=false;
+            c.querySelector("#cj").onclick=()=>{ if(foi) return; foi=true; somJogo(); let n=10; c.querySelector("#cjs").textContent="Esfregue bem rápido!"; c.querySelector("#cjn").textContent=n;
+              fala(c,"Esfregue, esfregue, bem rápido!"); if(VB) vibra(Array(20).fill(250)); else luz(c,"rapido");
+              const it=I(()=>{ n--; c.querySelector("#cjn").textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
+              T(()=>{ vibra(0); luz(c,"suave"); trocaFoto(c,"quentinhas-bochechas","Palmas quentinhas nas bochechas");
+                c.querySelector("#cjs").textContent="Feche os olhos e ponha as palmas nas bochechas. Um som te avisa no fim."; fala(c,"Agora feche os olhos e ponha as palmas nas bochechas. Sinta o calor.");
+                T(()=>{ avisoFim(); fala(c,"Pode abrir os olhos."); c.querySelector("#cjs").textContent="Pode abrir os olhos.";
+                  c.querySelector("#cj").insertAdjacentHTML("beforeend",'<button class="btn sec" id="cjok">Pronto</button>'); c.querySelector("#cjok").onclick=e=>{ e.stopPropagation(); somJogo(); agora(); }; },15000); },10000); }; }); }); },
+      /* 2f · Dedos em ordem (45 s): luzes acendem do indicador ao mindinho; polegar encosta no dedo aceso; cada volta mais rápida; toca na tela no fim da volta; depois a outra mão */
+      dedos(){ const D=["Indicador","Médio","Anelar","Mindinho"], VEL=[1300,950,650], reac=[];
+        abre("Encoste o polegar no dedo que acender. Cada volta fica mais rápida. Depois, a outra mão.",()=>{
+          tela(`${foto("dedos-polegar","Polegar encostando em cada dedo")}<p class="cj-fala" id="cjfala"></p><div class="cj-dedos" id="cjd">${D.map(d=>`<span><i></i>${d}</span>`).join("")}</div><p class="cj-sub" id="cjs"></p>`, c=>{
+            const ds=[...c.querySelectorAll("#cjd span")], st=c.querySelector("#cjs"); let mao=0, vt=0, espera=0;
+            const volta=()=>{ if(vt>=VEL.length){ mao++; vt=0; if(mao>=2){ if(reac.length) resp.corpo_dedos_reacao_ms=Math.round(reac.reduce((a,b)=>a+b,0)/reac.length); return agora(); }
+                fala(c,"Agora a outra mão."); st.textContent="Agora a outra mão."; return T(volta,2600); }
+              const ms=VEL[vt++]; if(vt===1&&mao===0) fala(c,"Encoste o polegar no dedo que acender."); else if(vt>1) fala(c,"Mais rápido!"); st.textContent=`${mao?"Segunda":"Primeira"} mão · volta ${vt} de ${VEL.length}`;
+              D.forEach((_,i)=>T(()=>{ ds.forEach(x=>x.classList.remove("on")); ds[i].classList.add("on"); leve(c,12); },i*ms+(vt>1||mao?400:1600)));
+              T(()=>{ ds.forEach(x=>x.classList.remove("on")); st.textContent="Completou a volta? Toque na tela."; espera=performance.now();
+                c.querySelector("#cj").onclick=()=>{ c.querySelector("#cj").onclick=null; somJogo(); reac.push(Math.round(performance.now()-espera)); volta(); }; },D.length*ms+(vt>1||mao?400:1600)); };
+            volta(); }); }); }
+    };
+    R[J.id](); },
 };
 
 /* GUARDADO para as Fases 3 a 5: Caça aos cheiros (não aparece na Fase 2) */
@@ -2520,11 +2693,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=2"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=15"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=16"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=2"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=4"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -2559,5 +2732,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=3" id="acessivelcss">
 <script src="acessivel.js?v=1"></script>
+<!-- 28/11 · barra para pular entre as fases (só na prévia) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=3"><\/script>')</script>
 </body>
 </html>

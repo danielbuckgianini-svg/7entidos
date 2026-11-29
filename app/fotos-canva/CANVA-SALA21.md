@@ -5,9 +5,37 @@ Para usar no app: abra o link, baixe no tamanho original (2048 × 2048) e salve 
 
 Pasta: https://www.canva.com/folder/FAHcP5ny_UY
 
+
+## Subpastas no Canva (28/11)
+As fotos ficam em subpastas por grupo (primeira palavra do nome do arquivo), dentro de "7entidos · Fotos da Sala 21":
+Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz8 · Pele FAHcQqjq_KM · Cheiro FAHcQtfmJ0Y · Sabor FAHcQrNNclI · Movimento FAHcQmzLz5Y · Prato FAHcQh-gTzU · Régua FAHcQjOcpW4 · Teste FAHcQpzyb2k · Natal FAHcQgLvmnA
+
 | Nome do arquivo | Imagem no Canva |
 |---|---|
 | sentir-feliz.png | https://www.canva.com/M/MAHcP7aWO8w |
 | sentir-tranquila.png | https://www.canva.com/M/MAHcP5HEiAo |
 | sentir-cansada.png | https://www.canva.com/M/MAHcP97BFok |
 | sentir-triste.png | https://www.canva.com/M/MAHcPy6LdDg |
+| sentir-preocupada.png | https://www.canva.com/M/MAHcPzVglFM |
+| sentir-com-raiva.png | https://www.canva.com/M/MAHcPzjJehs |
+| olhar-mar-azul.png | https://www.canva.com/M/MAHcP0DjIEQ |
+| olhar-flores-coloridas.png | https://www.canva.com/M/MAHcP5oU5bQ |
+| olhar-arvore-de-natal-acesa.png | https://www.canva.com/M/MAHcQMFw7-w |
+| olhar-cachoeira.png | https://www.canva.com/M/MAHcQHc9fd4 |
+| olhar-arco-iris.png | https://www.canva.com/M/MAHcQLfl3oE |
+| olhar-bebe-sorrindo.png | https://www.canva.com/M/MAHcQOIu8rw |
+| olhar-cidade-iluminada-a-noite.png | https://www.canva.com/M/MAHcQMfcTps |
+| olhar-feira-de-frutas-colorida.png | https://www.canva.com/M/MAHcQBiz0yk |
+| ouvir-passarinhos-de-manha.png | https://www.canva.com/M/MAHcQL3eJI4 |
+| ouvir-risada-de-crianca.png | https://www.canva.com/M/MAHcQYBRddo |
+| ouvir-roda-de-samba.png | https://www.canva.com/M/MAHcQecEgT8 |
+| ouvir-voz-de-quem-voce-ama.png | https://www.canva.com/M/MAHcQZPZX7g |
+| corpo-jogo-maos-aperta.png | https://www.canva.com/M/MAHcQQdF91M |
+| corpo-jogo-maos-solta.png | https://www.canva.com/M/MAHcQWOYHLY |
+| corpo-jogo-ombros-aperta.png | https://www.canva.com/M/MAHcQXHT5JA |
+| corpo-jogo-ombros-solta.png | https://www.canva.com/M/MAHcQcjg7Cc |
+| corpo-jogo-massagem-palma.png | https://www.canva.com/M/MAHcQTN6agE |
+| corpo-jogo-massagem-dedos.png | https://www.canva.com/M/MAHcQvDSSNs |
+| corpo-jogo-massagem-esfrega.png | https://www.canva.com/M/MAHcQuK2pFU |
+| corpo-jogo-coracao.png | https://www.canva.com/M/MAHcQqHD3ZY |
+| corpo-jogo-carinho-braco.png | https://www.canva.com/M/MAHcQuZNA-E |

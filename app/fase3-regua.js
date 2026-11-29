@@ -434,7 +434,7 @@ function rgTopo(txt){
   const el=document.getElementById("const"); el.hidden=false;
   if(!document.getElementById("mtopo")) el.innerHTML=mandala(72,"mtopo")+`<span class="xde7" id="xde7"></span>`;
   const m=document.getElementById("mtopo"); requestAnimationFrame(()=>poeMandala(m,{pos:TODOS,luz:TODOS,miolo:true}));
-  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b><small>Fase 3 · hoje</small>${RG?rgDots():""}`;
+  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b><small>${RG&&RG.modo==="f4"?"Fase 4 · motivos":"Fase 3 · hoje"}</small>${RG&&RG.modo!=="f4"?rgDots():""}`;
   ["pularbtn","fundobtn"].forEach(id=>{ const b=document.getElementById(id); if(b) b.hidden=true; }); document.body.classList.add("emf3");
   const vb=document.getElementById("voltar"); if(vb) vb.hidden=false;
   foco(null); brilho(null); fundoCor(null); pararSom(); rgTesteBarra();
@@ -564,6 +564,8 @@ window.f3DaBrisa = window.rgComeca;
 window.rgTela = rgTela;
 function rgTela(nova){
   rgCarrega(); rgFechaModal();
+  if(RG.modo==="f4") return rgF4Tela();                       /* 28/11: a Fase 4 (Motivos) agora é separada */
+  if(MOTIVOS_SEPARADOS) RG.motFila=[];
   if(rgPrecisaSurpresa()) return rgSurpresa();             /* Bloco 7: ao abrir o dia seguinte, antes das perguntas, uma surpresa */
   if(rgColHoje().length) return rgColoque();                   /* antes do 10 (4 no 1º dia, 3 no 2º dia) */
   const limite = !LIVRE && rgHojeN()>=LIMITE_DIA;
@@ -571,7 +573,7 @@ function rgTela(nova){
   if(RG.motFila&&RG.motFila.length&&rgMotivosOk()) RG.motFila=[];
   const noMeio = RG.atual && RG.atual.rodadas>0;
   if(!noMeio && RG.motFila && RG.motFila.length){ if(limite) return rgFimDia(nova); return rgMotivo(); }
-  if(rgReguaPronta() && !RG.atual){ if(!rgMotivosOk()){ if(limite) return rgFimDia(nova); if(rgMotProxima()) return rgMotivo(); } return rgFimFase(); }
+  if(rgReguaPronta() && !RG.atual){ if(!MOTIVOS_SEPARADOS && !rgMotivosOk()){ if(limite) return rgFimDia(nova); if(rgMotProxima()) return rgMotivo(); } return rgFimFase(); }
   if(!limite && rgPrecisaCoerencia() && !(RG.atual&&RG.atual.fim)) return rgCoerencia();
   /* no começo de cada dia, a pessoa passa pela entrada (foguinho, número do dia); o número em andamento fica marcado */
   const novoDia = RG.entrada!==rgHoje();
@@ -1214,6 +1216,7 @@ function rgMotCandidatas(n){ const F=rgF3(), ja=new Set(F.seq.concat(Object.keys
 function rgMotDepoisDe(n){ if(!temF3()||rgMotivosOk()) return; const F=rgF3(), r=RG.reg[n];
   const ligada=rgSitDe(n);
   if(ligada && r && !r.pulou && r.motivo && r.certeza>=CERTEZA(n) && !F.r[ligada]){ F.cob[ligada]={a:r.motivo,de:"regua",num:n}; f3Salva(); }
+  if(MOTIVOS_SEPARADOS) return;
   const c=rgMotCandidatas(n); if(!c.length) return;
   const [a]=ordemP(rgMotChances()), qtd = rgMotChances()[a]<.6 && motFeitas()<MOT_MAX-1 ? 2 : 1;
   RG.motFila=(RG.motFila||[]).concat(c.slice(0,qtd)); rgSalva(); }
@@ -1335,14 +1338,14 @@ window.f3Mapa3 = function(){ rgCarrega(); rgFechaModal(); entrou=true; pos=R.len
   const item=(k,num,tit,sub,acao,ok,extra)=>{ const ab=aberta(k)&&!ok; const hoje=!LIVRE&&k===hojeMec&&!ok;
     return `<button class="f3m-it${ok?" ok":""}${ab?"":" fecha"}${hoje?" hoje":""}" type="button" ${ab||ok?`onclick="${acao}"`:"disabled"}>
       <span class="f3m-n">${ok?"✓":num}</span><span class="f3m-t"><b>${tit}</b><small>${sub}</small></span>${hoje?`<em>hoje</em>`:!ab&&!ok?`<em>🔒 Trancado</em>`:""}${extra||""}</button>`; };
-  const fimOk = rOk && t.pronto && mOk;
+  const fimOk = rOk && t.pronto && (mOk||MOTIVOS_SEPARADOS);
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 3 · hoje</div>
     <h2>O mapa da Fase 3</h2>
     <p class="sub">${LIVRE?"Escolha por onde seguir.":"Uma atividade por dia. A de hoje está marcada."}</p>
     ${LIVRE&&PREVIA?`<p class="rg-nota">Só na prévia: travas desligadas, tudo liberado para teste.</p>`:""}
     ${CURINGA_LIGADA?`<div class="f3m-cur"><small>Pergunta curinga do dia</small><b>${esc(cur.q)}</b></div>`:""}
     <div class="f3m">
-      ${item("regua","1","A sua régua", rOk&&mOk?"Pronta, do 10 ao 0":rOk?"Falta pouco":(Object.keys(RG.col).length?"Em andamento":"Começa pelo “Coloque na régua”"),"click();rgTela()",rOk&&mOk)}
+      ${item("regua","1","A sua régua", rOk&&(mOk||MOTIVOS_SEPARADOS)?"Pronta, do 10 ao 0":rOk?"Falta pouco":(Object.keys(RG.col).length?"Em andamento":"Começa pelo “Coloque na régua”"),"click();rgTela()",rOk&&(mOk||MOTIVOS_SEPARADOS))}
       ${item("teste","2","Teste de imagens", t.pronto?"Pronto · seu tipo saiu":"Dia "+Math.min(4,t.diasFeitos+1)+" de 4 · 5 duplas","click();tiAbre()",t.pronto)}
       <div class="f3m-it fecha"><span class="f3m-n">3</span><span class="f3m-t"><b>Validação</b><small>Em breve</small></span><em>🔒 Em breve</em></div>
     </div>
@@ -1389,6 +1392,31 @@ window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=typeof t
     <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`, c=>{ vibra([10,40,10]); somVitoria&&somVitoria(); }); };
 /* depois dos Motivos, o "Seguir para a Fase 4" leva de volta ao mapa (a Fase 4 nova ainda não começou) */
 if(F3_ABERTA && typeof f4Abre==="function"){ const f4Antigo=f4Abre; window.f4Abre = function(){ if(RG&&RG.intro) return f3Mapa3(); return f4Antigo(); }; }
+
+
+/* =================== 28/11 · FASE 4 · MOTIVOS (separada da régua, pedido do Daniel) ===================
+   O que já estava decidido para os motivos, agora numa fase só deles: abre explicando "por que te faz bem";
+   primeiro as situações das fotos que ela escolheu na Fase 1, depois as gerais; para quando tem certeza (mín. 6, máx. 15);
+   1ª escolha obrigatória e 2ª opcional; "Nenhuma dessas". No fim, a festa da plantinha e o caminho para a Fase 5. */
+const MOTIVOS_SEPARADOS = true;
+window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
+function rgF4Tela(){ rgTopo("motivos");
+  if(!temF3()) return rgF4Fim();
+  if(rgMotivosOk()) return rgF4Fim();
+  if(!(RG.motFila&&RG.motFila.length) && !rgMotProxima()) return rgF4Fim();
+  return rgMotivo(); }
+function rgF4Fim(){ rgTopo("motivos"); RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
+  const n=motFeitas();
+  mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
+    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>
+    <h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>
+    ${window.plantaFestaHTML?plantaFestaHTML(4):""}
+    <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>
+    ${PREVIA?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }
+window.rgSaiF4 = function(){ rgCarrega(); RG.modo=null; rgSalva(); };
+window.rgRecomecaF4 = function(){ const F=rgF3(); F.seq=[]; F.r={}; F.descoberta=null; f3Salva(); RG.motFila=[]; RG.fase4Fim=null; RG.modo="f4"; rgSalva(); rgF4Tela(); };
+/* voltar para a Fase 3 tira o modo da Fase 4 */
+{ const c0=window.rgComeca; window.rgComeca=function(){ rgCarrega(); RG.modo=null; rgSalva(); return c0.apply(this,arguments); }; window.f3DaBrisa=window.rgComeca; }
 
 /* =================== BLOCO 5 (V4) · PLANO PAGO (só preparado, DESLIGADO) ===================
    Pago: "avançar um dia" na hora; grátis espera o dia seguinte.
