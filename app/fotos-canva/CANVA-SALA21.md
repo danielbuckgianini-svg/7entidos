@@ -102,3 +102,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 ## Já no app (29-11-2026)
 46 fotos publicadas no app oficial em 29/11 foram movidas no Canva para a subpasta "No app – 29-11-2026": https://www.canva.com/folder/FAHcSWBYW8Y
 | regua-coloque-visao.jpg | https://www.canva.com/M/MAHcSXJNTGI |
+| regua-coloque-audicao.jpg | https://www.canva.com/M/MAHcSXDDQso |
+| regua-coloque-tato.jpg | https://www.canva.com/M/MAHcSpEsVVg |
+| regua-coloque-olfato.jpg | https://www.canva.com/M/MAHcSrPyUEg |
+| regua-coloque-paladar.jpg | https://www.canva.com/M/MAHcSj-N_Wg |
+| regua-coloque-equilibrio.jpg | https://www.canva.com/M/MAHcSpR_Pyg |
+| regua-coloque-corpo.jpg | https://www.canva.com/M/MAHcS8PnsW8 |
+| regua-ver-o-nascer-do-sol.jpg | https://www.canva.com/M/MAHcS0uLYak |
+
+## Baixar para o app (29-11-2026)
+As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
