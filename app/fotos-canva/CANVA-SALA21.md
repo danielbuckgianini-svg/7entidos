@@ -89,3 +89,11 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | prato-arroz.png | https://www.canva.com/M/MAHcSO813BQ |
 | prato-feijao.png | https://www.canva.com/M/MAHcSBbG9Qo |
 | prato-pure.png | https://www.canva.com/M/MAHcSOeL8io |
+| prato-farofa.png | https://www.canva.com/M/MAHcSIkibVM |
+| prato-mandioca.png | https://www.canva.com/M/MAHcSFM1er8 |
+| prato-bife.png | https://www.canva.com/M/MAHcSAidn6k |
+| prato-ovo-frito.png | https://www.canva.com/M/MAHcSIwg8Ak |
+| prato-linguica.png | https://www.canva.com/M/MAHcSTnj2no |
+| prato-strogonoff.png | https://www.canva.com/M/MAHcSY_rcFA |
+| prato-feijoada.png | https://www.canva.com/M/MAHcSZMgOhw |
+| prato-lasanha.png | https://www.canva.com/M/MAHcSbk7pYE |
