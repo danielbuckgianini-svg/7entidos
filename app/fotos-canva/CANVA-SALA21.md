@@ -59,3 +59,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | sabor-feijoada.png | https://www.canva.com/M/MAHcRGmuAqI |
 | sabor-lasanha.png | https://www.canva.com/M/MAHcRRzVA64 |
 | sabor-acai.png | https://www.canva.com/M/MAHcRZoEiXo |
+| sabor-fruta-gelada.png | https://www.canva.com/M/MAHcRS6647A |
+| sabor-sonho-de-padaria.png | https://www.canva.com/M/MAHcRb3998Y |
+| cheiro-bolo-no-forno.png | https://www.canva.com/M/MAHcRdZghqM |
+| cheiro-roupa-limpa.png | https://www.canva.com/M/MAHcRViV2KA |
+| cheiro-grama-cortada.png | https://www.canva.com/M/MAHcRQICrT8 |
+| cheiro-maresia.png | https://www.canva.com/M/MAHcRUATFg4 |
+| cheiro-rosas.png | https://www.canva.com/M/MAHcRYO_zow |
+| cheiro-pipoca.png | https://www.canva.com/M/MAHcRskVttQ |
+| cheiro-cheirinho-de-bebe.png | https://www.canva.com/M/MAHcRrHetI0 |
+| cheiro-churrasco.png | https://www.canva.com/M/MAHcRutH1Y8 |
