@@ -49,3 +49,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | ouvir-silencio-da-madrugada.png | https://www.canva.com/M/MAHcQxKKIYU |
 | pele-lencol-limpo.png | https://www.canva.com/M/MAHcQ_9Ih8w |
 | pele-banho-morno.png | https://www.canva.com/M/MAHcRB6asHI |
+| pele-pelo-do-cachorro-ou-gato.png | https://www.canva.com/M/MAHcRGmF_8k |
+| pele-mao-dada.png | https://www.canva.com/M/MAHcRO-SC1o |
+| pele-massagem-nos-ombros.png | https://www.canva.com/M/MAHcRMYlVwg |
+| pele-toalha-quentinha.png | https://www.canva.com/M/MAHcRB9VMCg |
+| pele-brisa-no-rosto.png | https://www.canva.com/M/MAHcRNbcJ18 |
+| pele-grama-nos-pes.png | https://www.canva.com/M/MAHcRFhZQ8s |
+| pele-cafune.png | https://www.canva.com/M/MAHcRP4gmak |
+| sabor-feijoada.png | https://www.canva.com/M/MAHcRGmuAqI |
+| sabor-lasanha.png | https://www.canva.com/M/MAHcRRzVA64 |
+| sabor-acai.png | https://www.canva.com/M/MAHcRZoEiXo |
