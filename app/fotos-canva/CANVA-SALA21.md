@@ -69,3 +69,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | cheiro-pipoca.png | https://www.canva.com/M/MAHcRskVttQ |
 | cheiro-cheirinho-de-bebe.png | https://www.canva.com/M/MAHcRrHetI0 |
 | cheiro-churrasco.png | https://www.canva.com/M/MAHcRutH1Y8 |
+| movimento-caminhar-na-praia.png | https://www.canva.com/M/MAHcRnVVoTE |
+| movimento-nadar-no-mar.png | https://www.canva.com/M/MAHcRvMekyk |
+| movimento-pular-ondas.png | https://www.canva.com/M/MAHcRk1m7qU |
+| movimento-hidroginastica.png | https://www.canva.com/M/MAHcRkqoqpo |
+| movimento-subir-uma-trilha.png | https://www.canva.com/M/MAHcRjcl7-k |
+| movimento-dancar-forro.png | https://www.canva.com/M/MAHcRqRbnxo |
+| movimento-brincar-com-crianca.png | https://www.canva.com/M/MAHcR3FYTec |
+| corpo-espreguicar-ao-acordar.png | https://www.canva.com/M/MAHcR3zaXF0 |
+| corpo-respirar-fundo.png | https://www.canva.com/M/MAHcR5igxa4 |
+| corpo-banho-quente-relaxando.png | https://www.canva.com/M/MAHcR7p7uuo |
