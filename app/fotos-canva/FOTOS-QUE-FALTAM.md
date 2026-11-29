@@ -4,7 +4,7 @@ Atualizado em 28/11. ✅ já está no app · 🟡 já feita no Canva, falta baix
 
 Pasta do Canva com as fotos feitas pelo Claude: https://www.canva.com/folder/FAHcP5ny_UY
 
-**Resumo:** 19 já no app · 5 feitas no Canva (falta baixar) · 197 por fazer.
+**Resumo:** 19 já no app · 5 feitas no Canva (falta baixar) · 209 por fazer.
 
 ## 1. Coloque na régua (dia 1) · faltam 7 de 7
 
@@ -306,6 +306,25 @@ Pasta do Canva com as fotos feitas pelo Claude: https://www.canva.com/folder/FAH
 | ⬜ | corpo-coracao-acelerado-de-alegria.png | Coração acelerado de alegria |
 | ⬜ | corpo-massagem.png | Massagem |
 | ⬜ | corpo-deitar-na-rede.png | Deitar na rede |
+
+## Jogos do corpo (Fase 2, Noção do corpo) · 12 fotos · faltam 12 de 12
+
+Só mãos e braços, pessoa sentada (mulher 45+). O jogo "Dedo devagar na tela" não tem foto.
+
+| | Arquivo | Onde / o quê |
+|---|---|---|
+| ⬜ | corpo-jogo-maos-aperta.png | Aperta e solta · mãos fechadas com força |
+| ⬜ | corpo-jogo-maos-solta.png | Aperta e solta · mãos abertas, soltas no colo |
+| ⬜ | corpo-jogo-ombros-aperta.png | Aperta e solta · ombros subindo até as orelhas |
+| ⬜ | corpo-jogo-ombros-solta.png | Aperta e solta · ombros soltos, para baixo |
+| ⬜ | corpo-jogo-massagem-palma.png | Massagem das mãos · polegar apertando a palma da outra mão |
+| ⬜ | corpo-jogo-massagem-dedos.png | Massagem das mãos · puxando devagar um dedo |
+| ⬜ | corpo-jogo-massagem-esfrega.png | Massagem das mãos · esfregando uma mão na outra |
+| ⬜ | corpo-jogo-coracao.png | Mão no coração · mão direita no peito, esquerda na barriga, celular no colo |
+| ⬜ | corpo-jogo-carinho-braco.png | Carinho lento no braço · ponta dos dedos passando no braço |
+| ⬜ | corpo-jogo-quentinhas-esfrega.png | Mãos quentinhas · esfregando as mãos rápido |
+| ⬜ | corpo-jogo-quentinhas-olhos.png | Mãos quentinhas · palmas sobre os olhos fechados |
+| ⬜ | corpo-jogo-dedos-polegar.png | Dedos em ordem · polegar encostando no indicador |
 
 ## Monte o seu prato (Fase 2) · 12 fotos · faltam 12 de 12
 
