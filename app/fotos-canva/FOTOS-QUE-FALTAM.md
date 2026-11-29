@@ -323,7 +323,7 @@ Só mãos e braços, pessoa sentada (mulher 45+). O jogo "Dedo devagar na tela" 
 | ⬜ | corpo-jogo-coracao.png | Mão no coração · mão direita no peito, esquerda na barriga, celular no colo |
 | ⬜ | corpo-jogo-carinho-braco.png | Carinho lento no braço · ponta dos dedos passando no braço |
 | ⬜ | corpo-jogo-quentinhas-esfrega.png | Mãos quentinhas · esfregando as mãos rápido |
-| ⬜ | corpo-jogo-quentinhas-olhos.png | Mãos quentinhas · palmas sobre os olhos fechados |
+| ⬜ | corpo-jogo-quentinhas-bochechas.png | Mãos quentinhas · palmas quentinhas nas bochechas, olhos fechados |
 | ⬜ | corpo-jogo-dedos-polegar.png | Dedos em ordem · polegar encostando no indicador |
 
 ## Monte o seu prato (Fase 2) · 12 fotos · faltam 12 de 12

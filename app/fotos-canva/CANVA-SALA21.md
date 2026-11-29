@@ -5,6 +5,11 @@ Para usar no app: abra o link, baixe no tamanho original (2048 × 2048) e salve 
 
 Pasta: https://www.canva.com/folder/FAHcP5ny_UY
 
+
+## Subpastas no Canva (28/11)
+As fotos ficam em subpastas por grupo (primeira palavra do nome do arquivo), dentro de "7entidos · Fotos da Sala 21":
+Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz8 · Pele FAHcQqjq_KM · Cheiro FAHcQtfmJ0Y · Sabor FAHcQrNNclI · Movimento FAHcQmzLz5Y · Prato FAHcQh-gTzU · Régua FAHcQjOcpW4 · Teste FAHcQpzyb2k · Natal FAHcQgLvmnA
+
 | Nome do arquivo | Imagem no Canva |
 |---|---|
 | sentir-feliz.png | https://www.canva.com/M/MAHcP7aWO8w |
@@ -28,3 +33,9 @@ Pasta: https://www.canva.com/folder/FAHcP5ny_UY
 | corpo-jogo-maos-aperta.png | https://www.canva.com/M/MAHcQQdF91M |
 | corpo-jogo-maos-solta.png | https://www.canva.com/M/MAHcQWOYHLY |
 | corpo-jogo-ombros-aperta.png | https://www.canva.com/M/MAHcQXHT5JA |
+| corpo-jogo-ombros-solta.png | https://www.canva.com/M/MAHcQcjg7Cc |
+| corpo-jogo-massagem-palma.png | https://www.canva.com/M/MAHcQTN6agE |
+| corpo-jogo-massagem-dedos.png | https://www.canva.com/M/MAHcQvDSSNs |
+| corpo-jogo-massagem-esfrega.png | https://www.canva.com/M/MAHcQuK2pFU |
+| corpo-jogo-coracao.png | https://www.canva.com/M/MAHcQqHD3ZY |
+| corpo-jogo-carinho-braco.png | https://www.canva.com/M/MAHcQuZNA-E |

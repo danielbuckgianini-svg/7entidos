@@ -904,7 +904,7 @@ const CORPO_JOGOS=[
   {id:"coracao",    nome:"Mão no coração",          missao:"uma mão no peito e outra na barriga, respirando fundo · 30 segundos · revela como o seu corpo responde à respiração."},
   {id:"carinho",    nome:"Carinho lento no braço",  missao:"passar a ponta dos dedos no braço, devagar e depois rápido · 40 segundos · revela que carinho a sua pele prefere."},
   {id:"dedo",       nome:"Dedo devagar na tela",    missao:"arrastar o dedo bem devagar na tela · 40 segundos · revela a sua calma no toque."},
-  {id:"quentinhas", nome:"Mãos quentinhas",         missao:"esfregar as mãos e sentir o calor delas nos olhos · 35 segundos · revela o quanto você percebe o calor do próprio corpo."},
+  {id:"quentinhas", nome:"Mãos quentinhas",         missao:"esfregar as mãos e sentir o calor delas nas bochechas · 35 segundos · revela o quanto você percebe o calor do próprio corpo."},
   {id:"dedos",      nome:"Dedos em ordem",          missao:"encostar o polegar em cada dedo, cada vez mais rápido · 45 segundos · revela a sua atenção nos dedos."}];
 const CORPO_ORDEM=CORPO_JOGOS.map(x=>x.id), CORPO_VAR=CORPO_ORDEM.slice(1);
 let CORPO_VEZ=0, CORPO_AVANCOU=false;
@@ -1871,15 +1871,15 @@ const JOGOS={
             const solta=()=>{ if(!px||fechou) return; px=null; apaga("Tirou o dedo. Recomece devagar."); };
             a.addEventListener("pointerup",solta); a.addEventListener("pointercancel",solta);
             T(()=>termina(false),36000); }); }); },
-      /* 2e · Mãos quentinhas (35 s): esfregar rápido 10 s, depois palmas nos olhos fechados 15 s */
-      quentinhas(){ abre("Esfregue as mãos rápido e depois sinta o calor delas nos olhos.",()=>{
+      /* 2e · Mãos quentinhas (35 s): esfregar rápido 10 s, depois palmas nas bochechas, olhos fechados, 15 s */
+      quentinhas(){ abre("Esfregue as mãos rápido e depois sinta o calor delas nas bochechas.",()=>{
           tela(`${foto("quentinhas-esfrega","Esfregando as mãos rápido")}<p class="cj-fala" id="cjfala"></p><div class="cj-conta" id="cjn"></div><p class="cj-sub" id="cjs">Toque na tela para começar a esfregar.</p>`, c=>{
             fala(c,"Toque na tela e esfregue as mãos, bem rápido."); let foi=false;
             c.querySelector("#cj").onclick=()=>{ if(foi) return; foi=true; somJogo(); let n=10; c.querySelector("#cjs").textContent="Esfregue bem rápido!"; c.querySelector("#cjn").textContent=n;
               fala(c,"Esfregue, esfregue, bem rápido!"); if(VB) vibra(Array(20).fill(250)); else luz(c,"rapido");
               const it=I(()=>{ n--; c.querySelector("#cjn").textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
-              T(()=>{ vibra(0); luz(c,"suave"); trocaFoto(c,"quentinhas-olhos","Palmas sobre os olhos fechados");
-                c.querySelector("#cjs").textContent="Palmas sobre os olhos fechados. Um som te avisa no fim."; fala(c,"Agora ponha as palmas sobre os olhos fechados. Sinta o calor.");
+              T(()=>{ vibra(0); luz(c,"suave"); trocaFoto(c,"quentinhas-bochechas","Palmas quentinhas nas bochechas");
+                c.querySelector("#cjs").textContent="Feche os olhos e ponha as palmas nas bochechas. Um som te avisa no fim."; fala(c,"Agora feche os olhos e ponha as palmas nas bochechas. Sinta o calor.");
                 T(()=>{ avisoFim(); fala(c,"Pode abrir os olhos."); c.querySelector("#cjs").textContent="Pode abrir os olhos.";
                   c.querySelector("#cj").insertAdjacentHTML("beforeend",'<button class="btn sec" id="cjok">Pronto</button>'); c.querySelector("#cjok").onclick=e=>{ e.stopPropagation(); somJogo(); agora(); }; },15000); },10000); }; }); }); },
       /* 2f · Dedos em ordem (45 s): luzes acendem do indicador ao mindinho; polegar encosta no dedo aceso; cada volta mais rápida; toca na tela no fim da volta; depois a outra mão */
