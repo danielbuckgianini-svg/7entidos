@@ -130,6 +130,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-cha-de-canela.jpg | https://www.canva.com/M/MAHcUJ-SYkg |
 | regua-balancar-na-rede.jpg | https://www.canva.com/M/MAHcUJfv83Q |
 | regua-dancar-sozinha-na-sala.jpg | https://www.canva.com/M/MAHcUVY9nT8 |
+| regua-caminhar-descalca-na-areia.jpg | https://www.canva.com/M/MAHcUQkmV9I |
+| regua-alongar-o-corpo-devagar.jpg | https://www.canva.com/M/MAHcUc463Vw |
+| regua-boiar-no-mar.jpg | https://www.canva.com/M/MAHcUW4cbq4 |
+| regua-andar-de-bicicleta.jpg | https://www.canva.com/M/MAHcUcN8BhU |
+| regua-respirar-fundo-na-janela.jpg | https://www.canva.com/M/MAHcUnEfLh4 |
+| regua-deitar-na-grama-e-olhar-o-ceu.jpg | https://www.canva.com/M/MAHcUuuBvg0 |
+| regua-massagem-nos-pes.jpg | https://www.canva.com/M/MAHcUjoKfS4 |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
