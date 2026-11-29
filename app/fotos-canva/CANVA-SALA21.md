@@ -12,3 +12,9 @@ Pasta: https://www.canva.com/folder/FAHcP5ny_UY
 | sentir-cansada.png | https://www.canva.com/M/MAHcP97BFok |
 | sentir-triste.png | https://www.canva.com/M/MAHcPy6LdDg |
 | sentir-preocupada.png | https://www.canva.com/M/MAHcPzVglFM |
+| sentir-com-raiva.png | https://www.canva.com/M/MAHcPzjJehs |
+| olhar-mar-azul.png | https://www.canva.com/M/MAHcP0DjIEQ |
+| olhar-flores-coloridas.png | https://www.canva.com/M/MAHcP5oU5bQ |
+| olhar-arvore-de-natal-acesa.png | https://www.canva.com/M/MAHcQMFw7-w |
+| olhar-cachoeira.png | https://www.canva.com/M/MAHcQHc9fd4 |
+| olhar-arco-iris.png | https://www.canva.com/M/MAHcQLfl3oE |
