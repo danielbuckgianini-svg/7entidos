@@ -289,7 +289,7 @@ const css=document.createElement("style"); css.textContent=`
 .f3m-it.hoje{border-color:var(--ouro);box-shadow:0 0 0 2px rgba(245,197,66,.35),0 5px 0 rgba(0,0,0,.35)}
 .f3m-it.ok{border-color:rgba(127,211,255,.55)}
 .f3m-it.fecha{opacity:.5;cursor:default;border-style:dashed;box-shadow:none}
-.f3m-n{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(245,197,66,.15);border:1.5px solid var(--ouro);font:800 20px Inter,system-ui,sans-serif;color:var(--ouro)}
+.f3m-n{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(245,197,66,.15);border:1.5px solid var(--ouro);font:800 20px Inter,system-ui,sans-serif;color:#ffe08a}
 .f3m-it.ok .f3m-n{background:#7fd3ff;border-color:#7fd3ff;color:#0a1128}
 .f3m-t{flex:1}.f3m-t b{display:block;font-size:20px}.f3m-t small{display:block;font-size:16px;color:var(--azul);margin-top:2px}
 .f3m-it em{font-style:normal;font:700 12px "Space Mono",monospace;color:#0a1128;background:var(--ouro);border-radius:8px;padding:3px 8px}
@@ -339,14 +339,14 @@ const css=document.createElement("style"); css.textContent=`
 /* V4 · Bloco 11: a barra de 11 bolinhas e o balão */
 .rg-b11{display:flex;justify-content:center;gap:0;max-width:440px;margin:10px auto 6px}
 .rg-b{all:unset;cursor:pointer;flex:1 1 0;min-width:0;max-width:40px;min-height:64px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.rg-b i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 16px Manrope,system-ui,sans-serif;font-style:normal;color:#e4e8f6;background:rgba(228,232,246,.10);border:2.5px solid color-mix(in srgb,var(--k) 70%,transparent);transition:background .5s,box-shadow .5s,transform .3s}
+.rg-b i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 19px Manrope,system-ui,sans-serif;font-style:normal;color:#e4e8f6;background:rgba(228,232,246,.10);border:2.5px solid color-mix(in srgb,var(--k) 70%,transparent);transition:background .5s,box-shadow .5s,transform .3s}
 .rg-b.ok i{background:var(--k);border-color:var(--k);color:var(--t);box-shadow:0 0 14px var(--k)}
 .rg-b.ab i{transform:scale(1.22);outline:3px solid #fff3c4;outline-offset:2px}
 .rg-b.nova i{animation:rgAcende 1.3s ease-out}
 .rg-balao{max-width:440px;margin:4px auto 0}
 .rg-bal{text-align:left;padding:14px 16px;border-radius:20px;background:rgba(17,27,61,.9);border:2px solid var(--k);position:relative}
 .rg-bal>b{display:flex;align-items:center;gap:10px;font-size:22px}
-.rg-bal>b span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--k);color:#0a1128;font-size:20px}
+.rg-bal>b span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--k);color:var(--t,#0a1128);font-size:20px}
 .rg-bal p{margin:8px 0 0;font-size:19px;line-height:1.45}
 .rg-bal .rg-sua{color:#fff3c4}.rg-bal .rg-obra{color:var(--azul);font-weight:700}
 .rg-bal .rg-fazer{width:100%;margin-top:12px}
@@ -362,7 +362,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-dots{display:flex;gap:6px;margin-top:4px}.rg-dots i{width:14px;height:14px;border-radius:50%;background:rgba(220,226,245,.22);border:1.5px solid rgba(220,226,245,.5)}.rg-dots i.on{background:var(--ouro);border-color:var(--ouro);box-shadow:0 0 10px var(--ouro)}
 .rg-confcard{font-size:21px;font-weight:800;line-height:1.35;margin:6px auto 14px;max-width:440px;padding:14px 16px;border-radius:18px;background:rgba(17,27,61,.85);border:1.5px solid rgba(245,197,66,.5)}
 .rg-desl{max-width:460px;margin:0 auto}
-.rg-desl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:60px;background:transparent;margin:0 0 10px}
+.rg-desl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:64px;background:transparent;margin:0 0 10px}
 .rg-desl input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:99px;background:linear-gradient(90deg,#5b6aa8,var(--k))}
 .rg-desl input[type=range]::-moz-range-track{height:14px;border-radius:99px;background:linear-gradient(90deg,#5b6aa8,var(--k))}
 .rg-desl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;margin-top:-19px;border-radius:50%;background:#fff3c4;border:4px solid var(--k);box-shadow:0 4px 14px rgba(0,0,0,.5)}
@@ -445,7 +445,13 @@ function rgTopo(txt){
    estiver pronto, a escolha dela. CORES SUGERIDAS (para o Daniel validar antes de fixar): */
 /* V4 (Bloco 11): uma cor por número — 10 dourado, 9 amarelo, 8 laranja claro, 7 verde, 6 verde-água, 5 cinza, 4 azul acinzentado, 3 lilás, 2 roxo, 1 vermelho, 0 vinho */
 const COR_NUM = {10:"#d9a521",9:"#ffe14d",8:"#ffb36b",7:"#4cc76a",6:"#45cfc0",5:"#a3abbd",4:"#7f95b2",3:"#c4a7ff",2:"#9563e0",1:"#e5484d",0:"#9b2348"};
-const TXT_NUM = n => [0,1,2].includes(n) ? "#fff" : "#0a1128";
+/* Bloco 8 (29/11) · contraste: a cor da letra é a que mais aparece sobre a cor da bolinha (branco ou azul-noite).
+   As cores das bolinhas NÃO mudam. Quando o número vira texto sobre o fundo escuro (título grande), usa um tom mais claro da mesma cor (7:1). */
+const _lum = h => { const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+const _contraste = (a,b) => { const x=_lum(a), y=_lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+const TXT_NUM = n => _contraste(COR_NUM[n],"#ffffff") > _contraste(COR_NUM[n],"#0a1128") ? "#fff" : "#0a1128";
+const COR_NUM_TXT = n => { let c=COR_NUM[n]; for(let k=0;k<=1.001&&_contraste(c,"#0a1128")<7;k+=.04){ c="#"+[1,3,5].map(i=>{ const v=parseInt(COR_NUM[n].slice(i,i+2),16); return Math.round(v+(255-v)*k).toString(16).padStart(2,"0"); }).join(""); } return c; };
+window.COR_NUM_TXT = COR_NUM_TXT;
 const FRASE_NUM = {
  10:"Um momento raro em que você esquece de tudo em volta. O tempo parece parar.",
  9:"Uma alegria forte, daquelas que você conta para alguém e lembra por muito tempo.",
@@ -471,7 +477,7 @@ function rgBarra11(o){ o=o||{}; const abertos=rgAbertos();
   h+=`</div><div class="rg-balao" id="rgbalao">${rgBalao(rgAberto,o)}</div>`;
   return h; }
 function rgBalao(n,o){ o=o||{}; const ok=RG.feitos[n]!=null, obra=EM_CONSTRUCAO.includes(n), pode=rgAbertos().includes(n)&&!ok, anda=RG.atual&&RG.atual.num===n, sua=ok?rgEscolhaDe(n):"";
-  return `<div class="rg-bal" style="--k:${COR_NUM[n]}"><b><span>${n}</span> ${NOMES[n]}</b><p>${FRASE_NUM[n]}</p>
+  return `<div class="rg-bal" style="--k:${COR_NUM[n]};--t:${TXT_NUM(n)}"><b><span>${n}</span> ${NOMES[n]}</b><p>${FRASE_NUM[n]}</p>
     ${sua?`<p class="rg-sua">Sua escolha: <b>${esc(cap(sua))}</b></p>`:""}
     ${obra?`<p class="rg-obra">🔒 Em construção</p>`:""}
     ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${anda?"Continuar o meu "+n:"Fazer o meu "+n}</button>`:""}
@@ -1017,7 +1023,7 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
   RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); somVitoria&&somVitoria(); rgAberto=n;
   rgTopo();
   mostra(`<div class="rot">Mais um número na sua régua</div>
-    <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM[n]}">${n}<small>${NOMES[n]}</small></div>
+    <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM_TXT(n)}">${n}<small>${NOMES[n]}</small></div>
     ${rgReforco(n,A)}
     ${rgEstrela(true)}${rgBarra()}
     <h2 style="margin-top:10px">${rgReguaPronta()?"Você completou a sua régua, do 10 ao 0.":A.pulou?"Tudo bem pular o 0.":"Seu "+n+" está na régua."}</h2>
@@ -1058,7 +1064,7 @@ function rgImagemRegua(){ const W=1080,H=1350, cv=document.createElement("canvas
   /* as 11 bolinhas, do 0 ao 10 */
   const r=34, gap=88, x0=W/2-gap*5; for(let n=0;n<=10;n++){ const x=x0+n*gap, y=960, ok=RG.feitos[n]!=null;
     g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle=ok?COR_NUM[n]:"rgba(228,232,246,.14)"; g.fill(); g.lineWidth=4; g.strokeStyle=ok?COR_NUM[n]:"rgba(228,232,246,.45)"; g.stroke();
-    g.fillStyle=ok?"#0a1128":"#e4e8f6"; g.font="800 30px Manrope, system-ui, sans-serif"; g.fillText(String(n),x,y+11); }
+    g.fillStyle=ok?TXT_NUM(n):"#e4e8f6"; g.font="800 30px Manrope, system-ui, sans-serif"; g.fillText(String(n),x,y+11); }
   g.fillStyle="#f4ecdc"; g.font="600 40px Manrope, system-ui, sans-serif"; g.fillText("A vida é feita de boas sensações.",W/2,1150);
   g.fillStyle="#f5c542"; g.font="700 36px Manrope, system-ui, sans-serif"; g.fillText("Assista no YouTube: youtube.com/@7Entidos",W/2,1240);
   return new Promise(ok=>cv.toBlob(b=>ok(b),"image/png")); }

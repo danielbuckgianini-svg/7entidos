@@ -75,7 +75,7 @@ body{font-size:19px}
 .carta .v span{font-size:16px!important}
 .pular{font-size:18px!important}
 .partes{font-size:18px!important}
-.olhos{font-size:16px!important}
+.olhos{font-size:18px!important}
 .saborear .passo3{font-size:18px!important}
 .vbrisa .teste{font-size:16px!important}
 .denovo{font-size:18px!important}
@@ -228,3 +228,11 @@ body.foco .ouvirbrisa{opacity:1}
 .fcard{min-width:0}
 .fbtns.duas,.fbtns:has(.ouvir2){flex-direction:column}
 .fbtns button{white-space:nowrap}
+
+/* ---------- 29/11 · Bloco 8 (conferência final) ---------- */
+/* nomes embaixo das fotos: 18 (antes 17) */
+.foto .nm,.tex .nm,.f4iso .nm{font-size:18px!important}
+/* link "Privacidade" da entrada: área de toque de 64 px, sem mudar o texto */
+.priv a{display:inline-flex;align-items:center;min-height:64px;padding:0 6px;font-size:18px}
+/* cartão "Você escolheu": o porquê é texto, não rótulo → 18 */
+.rg-foco span{font-size:18px!important;line-height:1.35}
