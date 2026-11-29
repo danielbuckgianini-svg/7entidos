@@ -109,6 +109,14 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-coloque-equilibrio.jpg | https://www.canva.com/M/MAHcSpR_Pyg |
 | regua-coloque-corpo.jpg | https://www.canva.com/M/MAHcS8PnsW8 |
 | regua-ver-o-nascer-do-sol.jpg | https://www.canva.com/M/MAHcS0uLYak |
+| regua-olhar-as-estrelas-deitada.jpg | https://www.canva.com/M/MAHcS8b59OE |
+| regua-ouvir-passarinhos-de-manha.jpg | https://www.canva.com/M/MAHcTMhR88E |
+| regua-ouvir-uma-musica-antiga-que-marcou.jpg | https://www.canva.com/M/MAHcTPYrGXk |
+| regua-ouvir-o-mar-de-olhos-fechados.jpg | https://www.canva.com/M/MAHcTB1w9C8 |
+| regua-banho-morno-demorado.jpg | https://www.canva.com/M/MAHcTH-clnY |
+| regua-pes-na-grama.jpg | https://www.canva.com/M/MAHcTA4EpsY |
+| regua-carinho-no-cabelo.jpg | https://www.canva.com/M/MAHcTQpvhYc |
+| regua-lencol-que-secou-no-sol.jpg | https://www.canva.com/M/MAHcTa8l_rM |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
