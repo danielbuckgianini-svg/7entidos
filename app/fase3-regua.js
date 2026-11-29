@@ -803,7 +803,7 @@ function rgFormato(tipo){ const c=FORMATOS[tipo]||["lista"]; return c.find(f=>f!
 const INTRO = {
  col:{t:"Antes de começar", p:["Agora vou te mostrar algumas cenas.","Para cada uma, toque no número que ela vale para você, de 0 a 10.","Não tem resposta certa nem errada."]},
  regua:{t:"A sua régua", p:["Agora eu quero entender o que cada nota, do 10 ao 0, significa para você.","Vou te mostrar algumas situações. Você me diz quais são aquele número para você.","Não tem resposta certa nem errada."]},
- mot:{t:"Por que te faz bem", p:["Agora eu quero entender por que as coisas te fazem bem.","Para cada coisa que você escolheu, me conte o que mais te agrada nela.","Você escolhe duas: a 1ª e a 2ª."]}
+ mot:{t:"Por que te faz bem", p:["Agora eu quero entender por que as coisas te fazem bem.","Para cada coisa que você escolheu, me conte o que mais te agrada nela.","Toque no que mais te faz bem. Se quiser, marque uma 2ª."]}
 };
 function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false; window.RG_TELA="intro";
   const I=INTRO[k]; mostra(`<div class="rot">${esc(I.t)}</div>${I.p.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
@@ -1263,15 +1263,16 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s){ RG.mot
   const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg");
   mostra(`<div class="rg-colfoto">${ft}</div>
     <h2 class="rg-q">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
-    <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>
+    <p class="rg-dica" id="rgmdica">Toque no que mais te faz bem.</p>
     <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)"><span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k])}</span><span class="rg-mtag"></span></button>`).join("")}</div>
     <div class="rg-tres"><button type="button" onclick="rgMotNenhuma()">Nenhuma dessas</button></div>
     <div style="margin-top:10px"><button class="btn" id="rgmseguir" type="button" onclick="rgMotSeguir()" disabled>Seguir</button></div>`); }
 function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m=b.dataset.m; b.classList.toggle("sel",m===rgMSel.a); b.classList.toggle("sel2",m===rgMSel.b);
     b.querySelector(".rg-mtag").textContent=m===rgMSel.a?"1ª":m===rgMSel.b?"2ª":""; });
   const d=document.getElementById("rgmdica"), sg=document.getElementById("rgmseguir");
-  if(d) d.textContent=!rgMSel.a?"Escolha duas: a 1ª e a 2ª.":!rgMSel.b?"Agora toque na 2ª.":"Pronto. Para trocar, toque de novo.";
-  if(sg) sg.disabled=!(rgMSel.a&&rgMSel.b); }
+  /* Bloco 7 (29/11): a 2ª escolha é OPCIONAL (vale meio ponto). Com a 1ª já dá para seguir. */
+  if(d) d.textContent=!rgMSel.a?"Toque no que mais te faz bem.":!rgMSel.b?"Se quiser, toque numa 2ª. Ou toque em Seguir.":"Pronto. Para trocar, toque de novo.";
+  if(sg) sg.disabled=!rgMSel.a; }
 window.rgMotToca = function(b){ click(); vibra(10); const m=b.dataset.m;
   if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else { rgMSel.b=m; }
   rgMotPinta(); };
@@ -1281,7 +1282,7 @@ function rgMotGuarda(v){ if(window.rgAntes) rgAntes(); const F=rgF3(), id=RG.mot
     F.descoberta={tipo:P[a]>=MOT_CERTEZA?"principal":"mistura",a,b:P[a]>=MOT_CERTEZA?null:b,quando:rgHoje(),pistas:[]}; f3Salva(); try{ f3GuardaDescoberta(); }catch(e){}
     RG.motFila=[]; }
   rgSalva(); }
-window.rgMotSeguir = function(){ if(!rgMSel.a||!rgMSel.b||ocupado) return; ocupado=true; click(); if(window.rgReage) rgReage({m:rgMSel.a});
+window.rgMotSeguir = function(){ if(!rgMSel.a||ocupado) return; ocupado=true; click(); if(window.rgReage) rgReage({m:rgMSel.a});
   rgMotGuarda({a:rgMSel.a,b:rgMSel.b||null}); setTimeout(()=>{ ocupado=false; rgTela(); },350); };
 window.rgMotNenhuma = function(){ if(ocupado) return; click(); rgMotGuarda({n:true}); rgTela(); };
 
