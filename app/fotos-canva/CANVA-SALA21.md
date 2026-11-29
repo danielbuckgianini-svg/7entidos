@@ -79,3 +79,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | corpo-espreguicar-ao-acordar.png | https://www.canva.com/M/MAHcR3zaXF0 |
 | corpo-respirar-fundo.png | https://www.canva.com/M/MAHcR5igxa4 |
 | corpo-banho-quente-relaxando.png | https://www.canva.com/M/MAHcR7p7uuo |
+| corpo-pes-para-cima-no-fim-do-dia.png | https://www.canva.com/M/MAHcR4Tf0p4 |
+| corpo-cansaco-bom-depois-de-exercicio.png | https://www.canva.com/M/MAHcRxwj8Ws |
+| corpo-ombros-soltando.png | https://www.canva.com/M/MAHcR2l4fJU |
+| corpo-cochilo-da-tarde.png | https://www.canva.com/M/MAHcR6vzNw0 |
+| corpo-coracao-acelerado-de-alegria.png | https://www.canva.com/M/MAHcRw4BCgc |
+| corpo-massagem.png | https://www.canva.com/M/MAHcSMiGHss |
+| corpo-deitar-na-rede.png | https://www.canva.com/M/MAHcSF6NJCA |
+| prato-arroz.png | https://www.canva.com/M/MAHcSO813BQ |
+| prato-feijao.png | https://www.canva.com/M/MAHcSBbG9Qo |
+| prato-pure.png | https://www.canva.com/M/MAHcSOeL8io |
