@@ -98,3 +98,6 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | prato-feijoada.png | https://www.canva.com/M/MAHcSZMgOhw |
 | prato-lasanha.png | https://www.canva.com/M/MAHcSbk7pYE |
 | prato-pastel.png | https://www.canva.com/M/MAHcSQ69CHA |
+
+## Já no app (29-11-2026)
+46 fotos publicadas no app oficial em 29/11 foram movidas no Canva para a subpasta "No app – 29-11-2026": https://www.canva.com/folder/FAHcSWBYW8Y
