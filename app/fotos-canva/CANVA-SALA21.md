@@ -97,3 +97,4 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | prato-strogonoff.png | https://www.canva.com/M/MAHcSY_rcFA |
 | prato-feijoada.png | https://www.canva.com/M/MAHcSZMgOhw |
 | prato-lasanha.png | https://www.canva.com/M/MAHcSbk7pYE |
+| prato-pastel.png | https://www.canva.com/M/MAHcSQ69CHA |
