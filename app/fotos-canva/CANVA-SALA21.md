@@ -18,3 +18,13 @@ Pasta: https://www.canva.com/folder/FAHcP5ny_UY
 | olhar-arvore-de-natal-acesa.png | https://www.canva.com/M/MAHcQMFw7-w |
 | olhar-cachoeira.png | https://www.canva.com/M/MAHcQHc9fd4 |
 | olhar-arco-iris.png | https://www.canva.com/M/MAHcQLfl3oE |
+| olhar-bebe-sorrindo.png | https://www.canva.com/M/MAHcQOIu8rw |
+| olhar-cidade-iluminada-a-noite.png | https://www.canva.com/M/MAHcQMfcTps |
+| olhar-feira-de-frutas-colorida.png | https://www.canva.com/M/MAHcQBiz0yk |
+| ouvir-passarinhos-de-manha.png | https://www.canva.com/M/MAHcQL3eJI4 |
+| ouvir-risada-de-crianca.png | https://www.canva.com/M/MAHcQYBRddo |
+| ouvir-roda-de-samba.png | https://www.canva.com/M/MAHcQecEgT8 |
+| ouvir-voz-de-quem-voce-ama.png | https://www.canva.com/M/MAHcQZPZX7g |
+| corpo-jogo-maos-aperta.png | https://www.canva.com/M/MAHcQQdF91M |
+| corpo-jogo-maos-solta.png | https://www.canva.com/M/MAHcQWOYHLY |
+| corpo-jogo-ombros-aperta.png | https://www.canva.com/M/MAHcQXHT5JA |
