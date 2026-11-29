@@ -120,6 +120,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-maos-na-massa-de-pao.jpg | https://www.canva.com/M/MAHcTQaGK_g |
 | regua-cheiro-de-bolo-saindo-do-forno.jpg | https://www.canva.com/M/MAHcTRpX1Yc |
 | regua-cheiro-de-terra-molhada.jpg | https://www.canva.com/M/MAHcTaIfygA |
+| regua-flor-de-laranjeira.jpg | https://www.canva.com/M/MAHcTZMLjG0 |
+| regua-cheiro-de-livro-novo.jpg | https://www.canva.com/M/MAHcTmgW1zI |
+| regua-cafe-coado-na-hora.jpg | https://www.canva.com/M/MAHcTviU4eo |
+| regua-manga-bem-madura.jpg | https://www.canva.com/M/MAHcT2PJVQQ |
+| regua-chocolate-derretendo-devagar-na-boca.jpg | https://www.canva.com/M/MAHcT1xgif8 |
+| regua-sorvete-num-dia-de-calor.jpg | https://www.canva.com/M/MAHcUOqEJlA |
+| regua-pao-quentinho-com-manteiga.jpg | https://www.canva.com/M/MAHcUM2x7TY |
+| regua-cha-de-canela.jpg | https://www.canva.com/M/MAHcUJ-SYkg |
+| regua-balancar-na-rede.jpg | https://www.canva.com/M/MAHcUJfv83Q |
+| regua-dancar-sozinha-na-sala.jpg | https://www.canva.com/M/MAHcUVY9nT8 |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
