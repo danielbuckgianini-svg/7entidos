@@ -259,6 +259,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-comer-num-restaurante-especial.jpg | https://www.canva.com/M/MAHcbQswFQ4 |
 | regua-conhecer-um-lugar-novo-do-meu-jeito.jpg | https://www.canva.com/M/MAHcbdgjlVY |
 | regua-conversar-com-uma-amiga-no-portao.jpg | https://www.canva.com/M/MAHcbfg09xw |
+| regua-um-banho-demorado-depois-do-trabalho.jpg | https://www.canva.com/M/MAHcbTSe8Ik |
+| regua-achar-uma-promocao-boa-na-feira.jpg | https://www.canva.com/M/MAHcbXf4oLA |
+| regua-arrumar-a-casa-do-meu-jeito.jpg | https://www.canva.com/M/MAHcbRrB7sw |
+| regua-receber-uma-mensagem-carinhosa.jpg | https://www.canva.com/M/MAHcboOnJbU |
+| regua-cochilar-a-tarde.jpg | https://www.canva.com/M/MAHcbpyqtXI |
+| regua-dancar-uma-musica-que-eu-gosto.jpg | https://www.canva.com/M/MAHcbqU3EBk |
+| regua-pao-quentinho-no-cafe-da-manha.jpg | https://www.canva.com/M/MAHcblGXuE8 |
+| regua-caminhar-no-meu-ritmo.jpg | https://www.canva.com/M/MAHcbjObxh4 |
+| regua-tomar-um-cafe-com-a-vizinha.jpg | https://www.canva.com/M/MAHcbtXHBs8 |
+| regua-sentar-na-praca-e-olhar-o-movimento.jpg | https://www.canva.com/M/MAHcbrnIH74 |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
