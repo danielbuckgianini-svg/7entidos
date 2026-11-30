@@ -3,7 +3,10 @@
 import assert from "node:assert";
 import servidor from "./worker.js";
 
-const ENV = { PRECO_PRESENTE: "1,00", MP_ACCESS_TOKEN: "CHAVE-FALSA-SO-PARA-TESTE" };
+// armazenamento (KV) de mentira
+const KV = new Map();
+const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); } };
+const ENV = { PRECO_PRESENTE: "1,00", MP_ACCESS_TOKEN: "CHAVE-FALSA-SO-PARA-TESTE", PRESENTES };
 let enviado = null;
 globalThis.fetch = async (url, op) => {
   enviado = { url, op, corpo: JSON.parse(op.body) };
@@ -50,9 +53,14 @@ await pedir("https://7entidos.com.br", "POST", { ...ENV, PRECO_PRESENTE: "19,90"
 assert.strictEqual(enviado.corpo.items[0].unit_price, 19.9);
 // sem preço ou sem chave: não cobra
 assert.strictEqual((await pedir("https://7entidos.com.br", "POST", { MP_ACCESS_TOKEN: "x" })).status, 503);
-assert.strictEqual((await pedir("https://7entidos.com.br", "POST", { PRECO_PRESENTE: "1,00" })).status, 503);
+assert.strictEqual((await pedir("https://7entidos.com.br", "POST", { PRECO_PRESENTE: "1,00", PRESENTES })).status, 503);
+assert.strictEqual((await pedir("https://7entidos.com.br", "POST", { PRECO_PRESENTE: "1,00", MP_ACCESS_TOKEN: "x" })).status, 503);
 // Mercado Pago recusou: a pessoa recebe erro, a chave não aparece
 globalThis.fetch = async () => new Response('{"message":"invalid"}', { status: 400 });
 const ruim = await (await pedir("https://7entidos.com.br")).text();
 assert.ok(ruim.includes("mercadopago_recusou") && !ruim.includes("CHAVE"));
-console.log("ok: servidor testado (origens, valor, só Pix, nome, páginas de volta, código, erros).");
+// o presente ficou guardado como "aguardando", só com código, status, valor e data
+const g = JSON.parse(KV.get("presente:" + d.codigo));
+assert.deepStrictEqual(Object.keys(g).sort(), ["codigo", "data", "status", "valor"]);
+assert.strictEqual(g.status, "aguardando"); assert.strictEqual(g.valor, 1);
+console.log("ok: Bloco 2 testado (origens, valor, só Pix, nome, páginas de volta, código, erros, guardado).");
