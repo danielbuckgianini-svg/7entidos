@@ -269,6 +269,10 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-caminhar-no-meu-ritmo.jpg | https://www.canva.com/M/MAHcbjObxh4 |
 | regua-tomar-um-cafe-com-a-vizinha.jpg | https://www.canva.com/M/MAHcbtXHBs8 |
 | regua-sentar-na-praca-e-olhar-o-movimento.jpg | https://www.canva.com/M/MAHcbrnIH74 |
+| regua-ouvir-a-chuva-no-telhado.jpg | https://www.canva.com/M/MAHcb_XoJVo |
+| regua-fazer-um-lanche-gostoso.jpg | https://www.canva.com/M/MAHcb83DWwU |
+| regua-escolher-a-roupa-do-dia-com-calma.jpg | https://www.canva.com/M/MAHcb4EekNk |
+| regua-ver-novela-comentando-com-alguem.jpg | https://www.canva.com/M/MAHcb8MqmDU |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
