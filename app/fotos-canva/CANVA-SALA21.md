@@ -242,6 +242,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | teste-tipo-lago-calmo.jpg | https://www.canva.com/M/MAHca8AXxhU |
 | regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo.jpg | https://www.canva.com/M/MAHcazQN8nY |
 | regua-um-dia-inteiro-sem-compromisso-nenhum.jpg | https://www.canva.com/M/MAHcax79fXQ |
+| regua-ver-o-por-do-sol-de-frente-para-o-mar.jpg | https://www.canva.com/M/MAHca70Eutw |
+| regua-ganhar-uma-surpresa-que-eu-queria-muito.jpg | https://www.canva.com/M/MAHca5iE3iA |
+| regua-uma-viagem-planejada-do-meu-jeito.jpg | https://www.canva.com/M/MAHca_Pnkv0 |
+| regua-uma-festa-com-as-pessoas-que-eu-mais-amo.jpg | https://www.canva.com/M/MAHcbIgsC64 |
+| regua-ferias-longe-de-tudo.jpg | https://www.canva.com/M/MAHcbHr_f9A |
+| regua-um-banho-de-mar-num-dia-quente.jpg | https://www.canva.com/M/MAHcbIYmJHQ |
+| regua-minha-comida-preferida-feita-com-carinho.jpg | https://www.canva.com/M/MAHcbEP_ISc |
+| regua-realizar-um-sonho-antigo.jpg | https://www.canva.com/M/MAHcbIH1cqk |
+| regua-rir-muito-com-as-amigas.jpg | https://www.canva.com/M/MAHcbNZwNDI |
+| regua-um-fim-de-semana-sem-pressa.jpg | https://www.canva.com/M/MAHcbPGqnts |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
