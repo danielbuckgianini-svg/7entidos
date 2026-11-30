@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PÁGINA DE TESTE, escondida: fora do Google e sem link em nenhuma outra página do site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Presente 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/previa-presente/estilo.css?v=1">
+</head>
+<body>
+<main>
+  <a class="marca" href="/"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="40" height="40"><span>7entidos</span></a>
+
+  <!-- Esperando a confirmação -->
+  <section id="esperando" class="cartao centro" aria-live="polite">
+    <div class="giro" aria-hidden="true"></div>
+    <h1>Estamos confirmando seu Pix</h1>
+    <p class="apoio">Isso leva poucos segundos. Deixe esta tela aberta.</p>
+    <p class="apoio">Ainda não pagou? Volte ao app do seu banco e conclua o Pix.</p>
+  </section>
+
+  <!-- Pago -->
+  <section id="pago" class="cartao centro" hidden aria-live="polite">
+    <h1 class="ok">Pagamento confirmado</h1>
+    <p class="apoio">Este é o código do seu presente:</p>
+    <p class="codigo" id="codigo"></p>
+    <button class="botao" id="copiar" type="button">Copiar o código</button>
+    <p class="apoio" style="margin-top:16px">Guarde este código. Ele vale 1 mês de Premium.</p>
+  </section>
+
+  <!-- Não confirmou -->
+  <section id="naoveio" class="cartao centro" hidden aria-live="polite">
+    <h1>O pagamento não foi concluído</h1>
+    <p class="apoio" id="naoveio-texto">Nenhum valor foi cobrado.</p>
+    <a class="botao" href="/previa-presente/">Tentar de novo</a>
+    <button class="botao claro" id="conferir" type="button" style="margin-top:12px">Já paguei. Conferir de novo</button>
+  </section>
+
+  <div class="avisos">
+    <p class="aviso">Pagamento único. Não renova sozinho.</p>
+    <p class="aviso">Não recomendado para menores de 18 anos.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
+  var VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
+  var q = new URLSearchParams(location.search);
+  var codigo = (q.get("external_reference") || "").toUpperCase();
+  if (!VALIDO.test(codigo)) { try { codigo = (localStorage.getItem("presente7_codigo") || "").toUpperCase(); } catch (e) { codigo = ""; } }
+  var recusado = q.get("resultado") === "recusado";
+  var tentativas = 0, MAX = 90, timer = null; // ~10 minutos conferindo
+
+  function ver(id) { ["esperando", "pago", "naoveio"].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); }
+
+  function pago() {
+    clearTimeout(timer);
+    document.getElementById("codigo").textContent = codigo;
+    try { localStorage.removeItem("presente7_codigo"); localStorage.setItem("presente7_ultimo_pago", codigo); } catch (e) {}
+    ver("pago");
+  }
+
+  function desistir(texto) {
+    clearTimeout(timer);
+    if (texto) document.getElementById("naoveio-texto").textContent = texto;
+    ver("naoveio");
+  }
+
+  function conferir() {
+    tentativas++;
+    fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(codigo), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.pago) return pago();
+        if (d && d.erro === "nao_encontrado") return desistir("Não encontramos este pagamento.");
+        proxima();
+      })
+      .catch(proxima);
+  }
+
+  function proxima() {
+    if (recusado && tentativas >= 2) return desistir();
+    if (tentativas >= MAX) return desistir("Ainda não recebemos a confirmação. Se você pagou, toque em “Já paguei”.");
+    timer = setTimeout(conferir, tentativas < 15 ? 4000 : 8000);
+  }
+
+  document.getElementById("conferir").addEventListener("click", function () { tentativas = 0; recusado = false; ver("esperando"); conferir(); });
+  document.getElementById("copiar").addEventListener("click", function () {
+    var b = this;
+    function feito() { b.textContent = "Código copiado"; setTimeout(function () { b.textContent = "Copiar o código"; }, 2500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(codigo).then(feito, feito); else feito();
+  });
+
+  if (!VALIDO.test(codigo)) desistir("Não encontramos o código deste presente neste aparelho.");
+  else { ver("esperando"); conferir(); }
+})();
+</script>
+</body>
+</html>

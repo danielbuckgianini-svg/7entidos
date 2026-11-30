@@ -17,7 +17,7 @@ keep_vars = true
 
 # Armazenamento dos presentes (KV). O "id" NÃO é segredo: é só o número do armazenamento,
 # que aparece no painel em Armazenamento e bancos de dados > Workers KV.
-# Se um dia publicar pelo Wrangler, tire o "#" das 3 linhas abaixo e troque o id.
+# Se um dia publicar pelo Wrangler, tire o "#" das 3 linhas abaixo (o id já está certo).
 # [[kv_namespaces]]
 # binding = "PRESENTES"
-# id = "COLE-AQUI-O-ID-DO-KV-7entidos-presentes"
+# id = "6e81bfc02d79481f86e8d68ce006b1fb"   # 7entidos-presentes (não é segredo)
