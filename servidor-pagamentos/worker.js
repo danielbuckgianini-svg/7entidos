@@ -1,19 +1,22 @@
 // 7entidos-pagamentos: servidor de pagamento do Presente 7entidos.
 // Pagamento único, SÓ Pix, mostrado direto na nossa página (QR Code + "Pix copia e cola").
+// "Um presente para duas": cada compra paga gera 2 códigos de 1 mês de Premium cada
+// (o principal e o "para passar adiante"). Cada código só pode ser usado uma vez.
 // Usa o Checkout Transparente do Mercado Pago (Orders API). Sem login e sem conta no Mercado Pago.
 //
 // Configurações no painel do Cloudflare (Configurações > Variáveis e segredos):
 //   PRECO_PRESENTE    (texto)       preço em reais, ex.: "19,90"
 //   MP_ACCESS_TOKEN   (segredo)     Access Token do Mercado Pago
 //   MP_WEBHOOK_SECRET (segredo)     "Assinatura secreta" dos Webhooks do Mercado Pago
-//   PRESENTES         (ligação KV)  onde ficam só: código, status, valor, data e o número do pedido no Mercado Pago
+//   PRESENTES         (ligação KV)  onde ficam só: código, status, valor, data, número do pedido no Mercado Pago
+//                                   e, no código principal, qual é o código "para passar adiante" (par)
 //   MP_MODO_TESTE     (texto, só no teste) "sim" = o Mercado Pago aprova o Pix de teste sozinho. APAGAR na produção.
 // Nenhuma chave fica escrita neste arquivo.
 
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
 
 const PRODUTO = {
-  titulo: "Presente 7entidos: 1 mês de Premium",
+  titulo: "Presente 7entidos: 1 mês de Premium para duas",
   codigoInterno: "presente-premium-1-mes",
 };
 
@@ -71,8 +74,11 @@ function resposta(dados, status, origem) {
 }
 
 // ---------- Armazenamento ----------
-// No KV fica SÓ: código, status ("aguardando" ou "pago"), valor, data e "pedido" (o número do pedido no
-// Mercado Pago, ex.: ORD01..., que não é dado pessoal e serve para conferir o pagamento). Nada da pessoa.
+// No KV fica SÓ: código, status ("aguardando", "pago" ou "usado"), valor, data, "pedido" (o número do pedido no
+// Mercado Pago, ex.: ORD01..., que não é dado pessoal e serve para conferir o pagamento) e, só no código
+// principal, "par" (o código para passar adiante). Nada da pessoa.
+// O código "para passar adiante" só é gravado quando o pagamento é aprovado. Ele fica com valor 0
+// (o valor da venda fica só no principal, para a soma das vendas não contar em dobro).
 const chaveKV = (codigo) => "presente:" + codigo;
 
 async function lerPresente(env, codigo) {
@@ -81,6 +87,7 @@ async function lerPresente(env, codigo) {
 }
 async function guardar(env, p) {
   const limpo = { codigo: p.codigo, status: p.status, valor: p.valor, data: p.data, pedido: p.pedido };
+  if (p.par) limpo.par = p.par;
   await env.PRESENTES.put(chaveKV(p.codigo), JSON.stringify(limpo));
 }
 
@@ -114,9 +121,14 @@ async function criarPix(env, origem) {
   if (!env.MP_ACCESS_TOKEN) return resposta({ ok: false, erro: "chave_nao_configurada" }, 503, origem);
   if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
 
-  // Código único: sorteia de novo se, por acaso, já existir.
-  let codigo = gerarCodigo();
-  for (let i = 0; i < 5 && (await env.PRESENTES.get(chaveKV(codigo))); i++) codigo = gerarCodigo();
+  // Dois códigos únicos: sorteia de novo se, por acaso, já existir ou se os dois saírem iguais.
+  const sortear = async (evitar) => {
+    let c = gerarCodigo();
+    for (let i = 0; i < 5 && (c === evitar || (await env.PRESENTES.get(chaveKV(c)))); i++) c = gerarCodigo();
+    return c;
+  };
+  const codigo = await sortear("");
+  const par = await sortear(codigo);
 
   const criadoEm = Date.now();
   const r = await fetch("https://api.mercadopago.com/v1/orders", {
@@ -144,7 +156,7 @@ async function criarPix(env, origem) {
     return resposta({ ok: false, erro: "mercadopago_sem_qr" }, 502, origem);
   }
 
-  await guardar(env, { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id });
+  await guardar(env, { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par });
   return resposta({
     ok: true,
     codigo,
@@ -189,13 +201,22 @@ export async function confirmarPedido(env, pedido) {
   if (!CODIGO_VALIDO.test(codigo)) return false;
   const p = await lerPresente(env, codigo);
   if (!p) return false;
-  if (p.status === "pago") return true;
   if (p.pedido && pedido.id !== p.pedido) { console.log("pedido_diferente", codigo); return false; }
+  if (p.status === "pago" || p.status === "usado") { await garantirPar(env, p); return true; }
   const pago = Number(pedido.total_paid_amount != null ? pedido.total_paid_amount : pedido.total_amount);
   if (!(pago + 0.001 >= Number(p.valor))) { console.log("pagamento_valor_diferente", codigo); return false; }
-  await guardar(env, { ...p, status: "pago", data: new Date().toISOString() });
+  const agora = new Date().toISOString();
+  await garantirPar(env, { ...p, data: agora }); // primeiro o "para passar adiante", depois o principal
+  await guardar(env, { ...p, status: "pago", data: agora });
   console.log("presente_pago", codigo);
   return true;
+}
+
+// Grava o código "para passar adiante" como pago (só se ainda não existir; nunca desfaz um "usado").
+async function garantirPar(env, p) {
+  if (!p.par || !CODIGO_VALIDO.test(p.par)) return;
+  if (await lerPresente(env, p.par)) return;
+  await guardar(env, { codigo: p.par, status: "pago", valor: 0, data: p.data, pedido: p.pedido });
 }
 
 async function consultarPedido(env, id) {
@@ -231,14 +252,31 @@ async function receberAviso(request, env, ctx) {
 async function statusPresente(env, codigo, origem) {
   if (!CODIGO_VALIDO.test(codigo)) return resposta({ ok: false, erro: "codigo_invalido" }, 400, origem);
   if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
-  const p = await lerPresente(env, codigo);
+  let p = await lerPresente(env, codigo);
   if (!p) return resposta({ ok: false, erro: "nao_encontrado" }, 404, origem);
-  if (p.status !== "pago" && p.pedido && env.MP_ACCESS_TOKEN) {
+  if (p.status === "aguardando" && p.pedido && env.MP_ACCESS_TOKEN) {
     try {
-      if (await confirmarPedido(env, await consultarPedido(env, p.pedido))) p.status = "pago";
+      if (await confirmarPedido(env, await consultarPedido(env, p.pedido))) p = (await lerPresente(env, codigo)) || p;
     } catch (e) { console.log("busca_erro", String(e && e.message)); }
   }
-  return resposta({ ok: true, codigo, pago: p.status === "pago" }, 200, origem);
+  const pago = p.status === "pago" || p.status === "usado";
+  const dados = { ok: true, codigo, pago, usado: p.status === "usado" };
+  if (pago && p.par) dados.codigo_adiante = p.par; // só o principal tem par, e só aparece depois de pago
+  return resposta(dados, 200, origem);
+}
+
+// ---------- 4. Usar o código (uma vez só) ----------
+// Para o app chamar quando a pessoa digitar o código. Pago -> vira "usado". Usado -> recusa.
+async function usarPresente(env, codigo, origem) {
+  if (!CODIGO_VALIDO.test(codigo)) return resposta({ ok: false, erro: "codigo_invalido" }, 400, origem);
+  if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
+  const p = await lerPresente(env, codigo);
+  if (!p) return resposta({ ok: false, erro: "nao_encontrado" }, 404, origem);
+  if (p.status === "usado") return resposta({ ok: false, erro: "ja_usado" }, 409, origem);
+  if (p.status !== "pago") return resposta({ ok: false, erro: "nao_pago" }, 402, origem);
+  await guardar(env, { ...p, status: "usado" });
+  console.log("presente_usado", codigo);
+  return resposta({ ok: true, codigo, meses: 1 }, 200, origem);
 }
 
 export default {
@@ -283,6 +321,22 @@ export default {
     if (url.pathname === "/presente/status" && request.method === "GET") {
       try {
         return await statusPresente(env, (url.searchParams.get("codigo") || "").toUpperCase(), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Usar um código (só pedidos vindos do nosso site).
+    if (url.pathname === "/presente/usar") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) {
+        return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      }
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        return await usarPresente(env, String((corpo && corpo.codigo) || "").toUpperCase(), origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);

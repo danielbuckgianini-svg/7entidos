@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/previa-presente/estilo.css?v=2">
+<link rel="stylesheet" href="/previa-presente/estilo.css?v=4">
 </head>
 <body>
 <main>
@@ -29,10 +29,23 @@
   <!-- Pago -->
   <section id="pago" class="cartao centro" hidden aria-live="polite">
     <h1 class="ok">Pagamento confirmado</h1>
-    <p class="apoio">Este é o código do seu presente:</p>
-    <p class="codigo" id="codigo"></p>
-    <button class="botao" id="copiar" type="button">Copiar o código</button>
-    <p class="apoio" style="margin-top:16px">Guarde este código. Ele vale 1 mês de Premium.</p>
+    <p class="apoio" id="duas">São <b>2 códigos</b>. Cada um vale 1 mês de Premium.</p>
+
+    <div class="presente">
+      <p class="rotulo">1. Para quem ganha o presente</p>
+      <p class="codigo" id="codigo"></p>
+      <button class="botao" id="copiar" type="button">Copiar o código 1</button>
+    </div>
+
+    <div class="presente" id="caixa-adiante" hidden>
+      <p class="rotulo">2. Para passar adiante</p>
+      <p class="apoio">Este é para dar a outra pessoa.</p>
+      <p class="codigo" id="codigo-adiante"></p>
+      <button class="botao" id="copiar-adiante" type="button">Copiar o código 2</button>
+    </div>
+
+    <p class="apoio" style="margin-top:16px">Cada código só pode ser usado uma vez.</p>
+    <p class="apoio">Guarde os dois códigos.</p>
   </section>
 
   <!-- Não confirmou -->
@@ -44,7 +57,7 @@
   </section>
 
   <div class="avisos">
-    <p class="aviso">Pagamento único. Não renova sozinho.</p>
+    <p class="aviso">1 mês, pagamento único, não renova sozinho.</p>
     <p class="aviso">Não recomendado para menores de 18 anos.</p>
   </div>
 </main>
@@ -60,10 +73,14 @@
 
   function ver(id) { ["esperando", "pago", "naoveio"].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); }
 
-  function pago() {
+  function pago(adiante) {
     clearTimeout(timer);
     document.getElementById("codigo").textContent = codigo;
-    try { localStorage.removeItem("presente7_codigo"); localStorage.setItem("presente7_ultimo_pago", codigo); } catch (e) {}
+    var temDois = VALIDO.test(adiante || "");
+    document.getElementById("codigo-adiante").textContent = temDois ? adiante : "";
+    document.getElementById("caixa-adiante").hidden = !temDois;
+    document.getElementById("duas").hidden = !temDois;
+    try { localStorage.removeItem("presente7_codigo"); localStorage.setItem("presente7_ultimo_pago", codigo + (temDois ? " " + adiante : "")); } catch (e) {}
     ver("pago");
   }
 
@@ -78,7 +95,7 @@
     fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(codigo), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.ok && d.pago) return pago();
+        if (d && d.ok && d.pago) return pago(d.codigo_adiante);
         if (d && d.erro === "nao_encontrado") return desistir("Não encontramos este pagamento.");
         proxima();
       })
@@ -92,11 +109,15 @@
   }
 
   document.getElementById("conferir").addEventListener("click", function () { tentativas = 0; recusado = false; ver("esperando"); conferir(); });
-  document.getElementById("copiar").addEventListener("click", function () {
-    var b = this;
-    function feito() { b.textContent = "Código copiado"; setTimeout(function () { b.textContent = "Copiar o código"; }, 2500); }
-    if (navigator.clipboard) navigator.clipboard.writeText(codigo).then(feito, feito); else feito();
-  });
+  function copiarBotao(id, rotulo, texto) {
+    document.getElementById(id).addEventListener("click", function () {
+      var b = this, t = texto();
+      function feito() { b.textContent = "Código copiado"; setTimeout(function () { b.textContent = rotulo; }, 2500); }
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(feito, feito); else feito();
+    });
+  }
+  copiarBotao("copiar", "Copiar o código 1", function () { return codigo; });
+  copiarBotao("copiar-adiante", "Copiar o código 2", function () { return document.getElementById("codigo-adiante").textContent; });
 
   if (!VALIDO.test(codigo)) desistir("Não encontramos o código deste presente neste aparelho.");
   else { ver("esperando"); conferir(); }

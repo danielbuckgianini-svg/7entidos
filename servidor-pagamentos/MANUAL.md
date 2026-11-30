@@ -4,7 +4,9 @@ Página de teste: **7entidos.com.br/previa-presente/** (escondida do Google, sem
 Servidor: **7entidos-pagamentos** no Cloudflare. Nenhuma chave fica no GitHub.
 
 Como funciona: a pessoa toca em "Pagar com Pix", a página mostra o QR Code e o botão "Copiar código Pix",
-ela paga no app do banco e a página mostra sozinha "Pagamento confirmado" com o código do presente.
+ela paga no app do banco e a página mostra sozinha "Pagamento confirmado" com os 2 códigos do presente.
+"Um presente para duas": o código 1 é para quem ganha, o código 2 é para passar adiante.
+Cada código vale 1 mês de Premium e só pode ser usado uma vez.
 Sem cadastro, sem senha, sem conta no Mercado Pago. O Pix vale 30 minutos.
 
 ---
@@ -22,11 +24,13 @@ O menor valor aceito é R$ 1,00. Se o valor estiver escrito errado, a página av
 
 ## 2. Onde ver as vendas
 - **No Mercado Pago** (o dinheiro): app ou site do Mercado Pago > **Atividade** (ou **Seu negócio** > **Vendas**).
-  Cada venda aparece como "Presente 7entidos: 1 mês de Premium". Abrindo a venda, o **código do presente**
+  Cada venda aparece como "Presente 7entidos: 1 mês de Premium para duas". Abrindo a venda, o **código do presente**
   (ex.: `K7HM-4QRT`) aparece como "referência externa" / "código de referência".
 - **No Cloudflare** (os códigos): **Armazenamento e bancos de dados** > **Workers KV** > **7entidos-presentes**.
-  Cada linha é `presente:CODIGO`, com status `aguardando` (gerou o Pix e não pagou) ou `pago`, o valor, a data
-  e o número do pedido no Mercado Pago (`ORD...`). Não há nome, e-mail, CPF ou telefone.
+  Cada linha é `presente:CODIGO`, com status `aguardando` (gerou o Pix e não pagou), `pago` ou `usado`, o valor,
+  a data e o número do pedido no Mercado Pago (`ORD...`). Não há nome, e-mail, CPF ou telefone.
+  Cada venda paga tem **2 linhas**: o código 1 (com o valor e, em `par`, qual é o código 2) e o código 2
+  (com valor 0, para a soma das vendas não contar em dobro). As duas têm o mesmo número de pedido.
 
 ## 3. Se um Pix não confirmar
 A página confere sozinha a cada 4 segundos enquanto o Pix vale, e também quando a pessoa volta do app do banco.

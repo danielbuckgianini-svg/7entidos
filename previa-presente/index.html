@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/previa-presente/estilo.css?v=3">
+<link rel="stylesheet" href="/previa-presente/estilo.css?v=4">
 </head>
 <body>
 <main>
@@ -21,15 +21,16 @@
   <!-- 1. Começo -->
   <section id="tela-inicio">
     <h1>Dê um presente</h1>
-    <p class="apoio">1 mês do 7entidos Premium.</p>
-    <p class="apoio">Para quem você gosta.</p>
+    <p class="apoio">Um presente para duas pessoas.</p>
+    <p class="apoio">1 mês do 7entidos Premium para quem ganha.</p>
+    <p class="apoio">E mais 1 mês para passar adiante.</p>
 
     <section class="cartao" aria-labelledby="como">
       <h2 id="como">Como funciona</h2>
       <ol class="passos">
         <li>Toque em “Pagar com Pix”.</li>
         <li>Pague no app do seu banco.</li>
-        <li>Receba o código do presente.</li>
+        <li>Receba os 2 códigos do presente.</li>
       </ol>
     </section>
 
@@ -68,11 +69,23 @@
   <!-- 3. Pago -->
   <section id="tela-pago" class="cartao centro" hidden aria-live="polite">
     <h1 class="ok">Pagamento confirmado</h1>
-    <p class="apoio">Este é o código do seu presente:</p>
-    <p class="codigo" id="codigo"></p>
-    <button class="botao" id="copiar-codigo" type="button">Copiar o código</button>
-    <p class="apoio" style="margin-top:16px">Guarde este código.</p>
-    <p class="apoio">Ele vale 1 mês de Premium.</p>
+    <p class="apoio" id="duas">São <b>2 códigos</b>. Cada um vale 1 mês de Premium.</p>
+
+    <div class="presente">
+      <p class="rotulo">1. Para quem ganha o presente</p>
+      <p class="codigo" id="codigo"></p>
+      <button class="botao" id="copiar-codigo" type="button">Copiar o código 1</button>
+    </div>
+
+    <div class="presente" id="caixa-adiante" hidden>
+      <p class="rotulo">2. Para passar adiante</p>
+      <p class="apoio">Este é para dar a outra pessoa.</p>
+      <p class="codigo" id="codigo-adiante"></p>
+      <button class="botao" id="copiar-adiante" type="button">Copiar o código 2</button>
+    </div>
+
+    <p class="apoio" style="margin-top:16px">Cada código só pode ser usado uma vez.</p>
+    <p class="apoio">Guarde os dois códigos.</p>
   </section>
 
   <!-- 4. Venceu -->
@@ -85,7 +98,7 @@
   </section>
 
   <div class="avisos">
-    <p class="aviso">Pagamento único. Não renova sozinho.</p>
+    <p class="aviso">1 mês, pagamento único, não renova sozinho.</p>
     <p class="aviso">Não recomendado para menores de 18 anos.</p>
   </div>
 </main>
@@ -165,7 +178,7 @@
     conferindo = true; clearTimeout(timerConferir);
     fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(pix.codigo), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (d) { conferindo = false; if (d && d.ok && d.pago) return pago(); seguir(ultima); })
+      .then(function (d) { conferindo = false; if (d && d.ok && d.pago) return pago(d.codigo_adiante); seguir(ultima); })
       .catch(function () { conferindo = false; seguir(ultima); });
   }
   function seguir(ultima) {
@@ -173,10 +186,14 @@
     timerConferir = setTimeout(conferir, 4000);
   }
 
-  function pago() {
+  function pago(adiante) {
     parar();
     $("codigo").textContent = pix.codigo;
-    try { localStorage.setItem("presente7_ultimo_pago", pix.codigo); } catch (e) {}
+    var temDois = VALIDO.test(adiante || "");
+    $("codigo-adiante").textContent = temDois ? adiante : "";
+    $("caixa-adiante").hidden = !temDois;
+    $("duas").hidden = !temDois;
+    try { localStorage.setItem("presente7_ultimo_pago", pix.codigo + (temDois ? " " + adiante : "")); } catch (e) {}
     pix = null; salvar();
     ver("tela-pago");
   }
@@ -187,11 +204,12 @@
     var b = this; b.textContent = "Conferindo…";
     fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(pix ? pix.codigo : ""), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (d) { b.textContent = "Já paguei. Conferir de novo"; if (d && d.ok && d.pago) pago(); else b.textContent = "Ainda não chegou. Tente em 1 minuto"; })
+      .then(function (d) { b.textContent = "Já paguei. Conferir de novo"; if (d && d.ok && d.pago) pago(d.codigo_adiante); else b.textContent = "Ainda não chegou. Tente em 1 minuto"; })
       .catch(function () { b.textContent = "Já paguei. Conferir de novo"; });
   });
   $("copiar-pix").addEventListener("click", function () { if (pix) copiar(pix.copia, this, "Copiar código Pix"); });
-  $("copiar-codigo").addEventListener("click", function () { copiar($("codigo").textContent, this, "Copiar o código"); });
+  $("copiar-codigo").addEventListener("click", function () { copiar($("codigo").textContent, this, "Copiar o código 1"); });
+  $("copiar-adiante").addEventListener("click", function () { copiar($("codigo-adiante").textContent, this, "Copiar o código 2"); });
 
   // Quando ela volta do app do banco, confere na hora.
   document.addEventListener("visibilitychange", function () { if (!document.hidden && pix && !$("tela-pix").hidden) conferir(); });

@@ -42,8 +42,8 @@ assert.ok(enviado.op.headers["X-Idempotency-Key"]);
 assert.strictEqual(c.type, "online");
 assert.strictEqual(c.processing_mode, "automatic");
 assert.strictEqual(c.total_amount, "1.00");
-assert.strictEqual(c.description, "Presente 7entidos: 1 mês de Premium");
-assert.strictEqual(c.items[0].title, "Presente 7entidos: 1 mês de Premium");
+assert.strictEqual(c.description, "Presente 7entidos: 1 mês de Premium para duas");
+assert.strictEqual(c.items[0].title, "Presente 7entidos: 1 mês de Premium para duas");
 assert.strictEqual(c.items[0].unit_price, "1.00");
 const pg = c.transactions.payments;
 assert.strictEqual(pg.length, 1);
@@ -64,7 +64,8 @@ assert.ok(exp > 29.9 * 60000 && exp < 30.1 * 60000, "vence em 30 minutos");
 
 // Guardado só código, status, valor, data e número do pedido
 const g = JSON.parse(KV.get("presente:" + d.codigo));
-assert.deepStrictEqual(Object.keys(g).sort(), ["codigo", "data", "pedido", "status", "valor"]);
+assert.deepStrictEqual(Object.keys(g).sort(), ["codigo", "data", "par", "pedido", "status", "valor"]);
+assert.ok(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/.test(g.par) && g.par !== g.codigo, "par válido e diferente");
 assert.strictEqual(g.status, "aguardando"); assert.strictEqual(g.valor, 1); assert.strictEqual(g.pedido, "ORD01TESTE");
 
 // Modo de teste: nome "APRO" para o Mercado Pago aprovar sozinho; fora dele, nenhum nome
