@@ -417,6 +417,48 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
   return { status: 200, dados };
 }
 
+// Abrir + ativar (o que a página de quem recebe chama quando a caixa abre):
+// 1) abre UMA vez (devolve nomes/recado/qualidades e apaga do servidor);
+// 2) usa o código principal (vira "usado": não serve para mais ninguém);
+// 3) anota ativado_em e fim_premium (1 mês a partir de hoje) e devolve o código "para passar adiante".
+export function somarUmMes(ms) {
+  const d = new Date(ms); const dia = d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  if (d.getUTCDate() < dia) d.setUTCDate(0); // 31/01 -> 28/02 (último dia do mês)
+  return d.getTime();
+}
+export async function abrirEAtivar(env, token, agora = Date.now()) {
+  const a = await abrirNatal(env, token, agora);
+  if (!a.ok) {
+    if (a.erro === "ja_aberto") { // já foi aberto: devolve só o que não é pessoal (para quem perdeu a tela no meio)
+      const r = await lerNatal(env, token);
+      const p = r && r.codigo ? await lerPresente(env, r.codigo) : null;
+      return { ok: false, erro: "ja_aberto", fim_premium: (r && r.fim_premium) || "", codigo_adiante: (p && p.par) || "" };
+    }
+    return a;
+  }
+  const r = await lerNatal(env, token);
+  const p = r.codigo ? await lerPresente(env, r.codigo) : null;
+  if (p && p.status === "pago") await guardar(env, { ...p, status: "usado" });
+  const ativado = new Date(agora).toISOString(), fim = new Date(somarUmMes(agora)).toISOString();
+  await guardarNatal(env, { ...r, situacao: "ativado", ativado_em: ativado, fim_premium: fim });
+  console.log("natal_ativado", token);
+  return { ok: true, conteudo: a.conteudo, ativado_em: ativado, fim_premium: fim, codigo_adiante: (p && p.par) || "" };
+}
+
+// Recado de volta: vai pelo WhatsApp de quem recebe (o servidor não vê). SÓ se a pessoa marcar
+// "Autorizo usar nas redes", o texto é guardado, sem nomes e sem ligação com o presente.
+export async function guardarRecadoRedes(env, token, texto, agora = Date.now()) {
+  const r = await lerNatal(env, token);
+  if (!r || (r.situacao !== "aberto" && r.situacao !== "ativado")) return { ok: false, erro: "nao_disponivel" };
+  if (r.recado_redes) return { ok: true }; // um por presente
+  const recado = limparTexto(texto, 300);
+  if (!recado) return { ok: false, erro: "recado_vazio" };
+  await env.PRESENTES.put("recado_redes:" + gerarToken(), JSON.stringify({ recado, data: new Date(agora).toISOString().slice(0, 10) }), { expirationTtl: 365 * 86400 });
+  await guardarNatal(env, { ...r, recado_redes: true });
+  return { ok: true };
+}
+
 // Quem deu tocou em "Enviar pelo WhatsApp": pago -> enviado (só anota; não muda nada para quem recebe).
 export async function marcarNatalEnviado(env, token) {
   const r = await lerNatal(env, token);
@@ -524,6 +566,22 @@ export default {
       try {
         const r = await criarNatalPix(env, corpo);
         return resposta(r.dados, r.status, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: abrir e ativar / recado para as redes (só do nosso site)
+    if (url.pathname === "/natal/abrir" || url.pathname === "/natal/recado") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      const t = String((corpo && corpo.t) || "").toUpperCase();
+      try {
+        const r = url.pathname === "/natal/abrir" ? await abrirEAtivar(env, t) : await guardarRecadoRedes(env, t, corpo && corpo.recado);
+        return resposta(r, r.ok || r.erro === "ja_aberto" || r.erro === "ainda_nao" ? 200 : 404, origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);

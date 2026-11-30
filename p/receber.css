@@ -1,0 +1,26 @@
+/* Presente de Natal · quem recebe (visual provisório, troca pela arte do Canva quando chegar) */
+.presente-caixa.grande{width:150px;height:124px;margin:40px auto 22px}
+.presente-caixa.aberta{animation:abrir .9s ease-out both}
+.presente-caixa.aberta::after{transform:translateY(-30px) rotate(-12deg);transition:transform .6s}
+@keyframes abrir{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.contagem{font:800 26px Manrope,sans-serif;color:var(--vermelho)}
+.pular{margin:0 0 14px;background:#fff;border:3px solid var(--texto);min-height:64px;font-size:23px}
+.sete{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;justify-items:center;margin:18px 0 6px}
+.luz{all:unset;box-sizing:border-box;cursor:pointer;width:68px;height:68px;border-radius:50%;background:#D9CFC0;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:background .3s,box-shadow .3s}
+.luz:focus-visible{outline:4px solid var(--texto);outline-offset:3px}
+.luz.acesa{box-shadow:0 0 22px 8px var(--cor),0 0 0 3px #fff}
+.luz.acesa{background:var(--cor)}
+.luz.proxima{animation:chama 1.2s ease-in-out infinite}
+@keyframes chama{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.luz.proxima,.presente-caixa.aberta{animation:none}}
+.rotulo{font:800 22px Manrope,sans-serif;color:var(--ouro);margin:0 0 6px}
+.recado{font:600 24px/1.4 Fraunces,Georgia,serif;color:var(--texto)}
+.codigo-natal{font:700 34px/1.1 ui-monospace,"Space Mono",monospace;letter-spacing:.08em;color:var(--verde-escuro);border:2px dashed var(--ouro);border-radius:14px;padding:12px 6px;margin:10px 0 0;user-select:all}
+.lado{display:grid;gap:4px}
+@media (min-width:640px){.lado{grid-template-columns:1fr 1fr;gap:16px}}
+.linhas{margin:0;padding-left:26px}.linhas li{margin-bottom:6px}
+.qualidades{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.qualidades li{background:var(--verde);color:#fff;font-weight:800;border-radius:999px;padding:6px 16px;border:2px solid var(--ouro-claro)}
+.caixinha{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;font-weight:700}
+.caixinha input{width:32px;height:32px;flex:0 0 32px;margin:2px 0 0;accent-color:var(--verde)}
+a.continuar,a.secundario{text-decoration:none}

@@ -3,21 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- PRESENTE DE NATAL · em construção. Escondida do Google e sem link no site. -->
+<!-- PRESENTE DE NATAL · quem recebe. Escondida do Google e sem link no site. -->
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Presente 7entidos</title>
+<title>Você ganhou um presente · 7entidos</title>
 <link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF4E6;color:#5A1A1A;font:22px/1.5 Georgia,serif;text-align:center;padding:24px}
-h1{font-size:34px;color:#B8862B;margin:0 0 12px}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=3">
+<link rel="stylesheet" href="/p/receber.css?v=1">
 </head>
 <body>
+<div class="luzes" aria-hidden="true"></div>
 <main>
-  <h1>Presente de Natal</h1>
-  <p>Em preparação.</p>
+  <div class="topo"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="44" height="44"><b>7entidos</b></div>
+  <span class="apresenta">APRESENTA</span>
+
+  <section id="r-carregando" class="centro"><span class="giro" aria-hidden="true"></span><p>Abrindo...</p></section>
+
+  <section id="r-erro" hidden>
+    <h1 id="erro-titulo">Presente não encontrado</h1>
+    <p class="centro" id="erro-texto">Confira se o link chegou inteiro.</p>
+  </section>
+
+  <section id="r-dono" hidden>
+    <h1>Este é o presente que você deu</h1>
+    <p class="centro">O presente só abre uma vez. Deixe para quem vai receber.</p>
+    <a class="continuar" href="/presente/reabrir/">Ver meus presentes</a>
+    <button class="secundario" type="button" id="sou-eu">Este presente é para mim</button>
+  </section>
+
+  <section id="r-inicio" hidden>
+    <h1><span class="de-nome"></span> te deu um presente</h1>
+    <div class="presente-caixa grande" aria-hidden="true"></div>
+    <div id="espera-natal" hidden>
+      <p class="centro destaque">Abre no dia 25 de dezembro.</p>
+      <p class="centro contagem" id="contagem" aria-live="polite"></p>
+    </div>
+    <p class="aviso">Não recomendado para menores de 18 anos.</p>
+    <button class="continuar" type="button" id="abrir">Abrir o presente</button>
+  </section>
+
+  <section id="r-luzes" hidden>
+    <button class="secundario pular" type="button" id="pular">Pular e abrir agora</button>
+    <h1>Acenda as 7 luzes</h1>
+    <p class="centro">Toque em cada luz, uma por vez.</p>
+    <div class="sete" id="sete" role="group" aria-label="Sete luzes"></div>
+    <p class="centro contador" id="contador-luzes" aria-live="polite"></p>
+    <div class="presente-caixa grande" id="caixa-luzes" aria-hidden="true"></div>
+  </section>
+
+  <section id="r-aberto" hidden>
+    <div class="presente-caixa grande aberta" aria-hidden="true"></div>
+    <h1>1 mês de um tempo só seu. Agora é a sua vez.</h1>
+    <p class="centro ok destaque" id="premium-ate"></p>
+    <div class="cartao recado-cartao">
+      <p class="rotulo">Recado de <span class="de-nome"></span></p>
+      <p class="recado" id="recado"></p>
+    </div>
+    <div class="cartao centro">
+      <p class="rotulo">Para passar adiante</p>
+      <p>Este é mais 1 mês para você dar a outra pessoa.</p>
+      <p class="codigo-natal" id="codigo-adiante"></p>
+      <button class="secundario" type="button" id="copiar-adiante">Copiar o código</button>
+    </div>
+    <a class="continuar" id="ir-fase1" href="/app/">Começar a Fase 1</a>
+    <button class="secundario" type="button" id="ver-lado">Ver lado a lado</button>
+    <button class="secundario" type="button" id="ver-recado">Mandar um recado de volta</button>
+  </section>
+
+  <section id="r-lado" hidden>
+    <button class="voltar" type="button" data-volta="r-aberto">← Voltar</button>
+    <h1>Lado a lado</h1>
+    <div class="lado">
+      <div class="cartao">
+        <p class="rotulo">Do seu jeito</p>
+        <ol class="linhas" id="linhas"></ol>
+        <div id="sem-linhas">
+          <p>Suas 7 linhas aparecem aqui depois da Fase 1.</p>
+          <a class="secundario" href="/app/" id="ir-fase1-b">Fazer a Fase 1</a>
+        </div>
+      </div>
+      <div class="cartao">
+        <p class="rotulo">Como <span class="de-nome"></span> vê você</p>
+        <ul class="qualidades" id="qualidades"></ul>
+        <p class="recado" id="recado-lado"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="r-volta" hidden>
+    <button class="voltar" type="button" data-volta="r-aberto">← Voltar</button>
+    <h1>Recado de volta</h1>
+    <label class="campo" for="recado-volta">Escreva para <span class="de-nome"></span></label>
+    <textarea id="recado-volta" maxlength="300" rows="4"></textarea>
+    <label class="caixinha"><input type="checkbox" id="autorizo"> <span>Autorizo o 7entidos a usar meu recado nas redes. (Opcional)</span></label>
+    <p class="erro" id="volta-erro" role="alert"></p>
+    <a class="whatsapp" id="enviar-volta" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+  </section>
+
+  <section id="r-ja" hidden>
+    <h1>Este presente já foi aberto</h1>
+    <p class="centro" id="ja-texto"></p>
+    <div class="cartao centro" id="ja-adiante" hidden>
+      <p class="rotulo">Para passar adiante</p>
+      <p class="codigo-natal" id="ja-codigo"></p>
+    </div>
+  </section>
 </main>
+<script src="/js/premium.js?v=2"></script>
+<script src="/p/receber.js?v=1"></script>
 </body>
 </html>
