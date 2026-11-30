@@ -137,6 +137,9 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-respirar-fundo-na-janela.jpg | https://www.canva.com/M/MAHcUnEfLh4 |
 | regua-deitar-na-grama-e-olhar-o-ceu.jpg | https://www.canva.com/M/MAHcUuuBvg0 |
 | regua-massagem-nos-pes.jpg | https://www.canva.com/M/MAHcUjoKfS4 |
+| regua-rir-ate-a-barriga-doer.jpg | https://www.canva.com/M/MAHcWJcS8AA |
+| regua-5-esperar-o-elevador-chegar.jpg | https://www.canva.com/M/MAHcWK2EjyI |
+| regua-5-lavar-a-louca-do-almoco.jpg | https://www.canva.com/M/MAHcWHFI-fA |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
