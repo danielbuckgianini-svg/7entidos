@@ -140,6 +140,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-rir-ate-a-barriga-doer.jpg | https://www.canva.com/M/MAHcWJcS8AA |
 | regua-5-esperar-o-elevador-chegar.jpg | https://www.canva.com/M/MAHcWK2EjyI |
 | regua-5-lavar-a-louca-do-almoco.jpg | https://www.canva.com/M/MAHcWHFI-fA |
+| regua-5-ouvir-o-barulho-da-geladeira.jpg | https://www.canva.com/M/MAHcWPckKWM |
+| regua-5-pegar-o-onibus-de-sempre.jpg | https://www.canva.com/M/MAHcWM41mH4 |
+| regua-5-arrumar-a-cama-de-manha.jpg | https://www.canva.com/M/MAHcWEUvxjE |
+| regua-5-um-dia-nublado-sem-chuva.jpg | https://www.canva.com/M/MAHcWKeIZdI |
+| regua-5-tomar-um-copo-d-agua.jpg | https://www.canva.com/M/MAHcWPv1dqI |
+| regua-5-cheiro-de-sabao-em-po.jpg | https://www.canva.com/M/MAHcWLCxMDM |
+| regua-5-esperar-na-fila-do-mercado.jpg | https://www.canva.com/M/MAHcWZjphdo |
+| regua-5-dobrar-as-roupas-do-varal.jpg | https://www.canva.com/M/MAHcWcfkIcM |
+| regua-ruim-um-dia-cinza.jpg | https://www.canva.com/M/MAHcWZf8QtA |
+| regua-ruim-musica-de-elevador.jpg | https://www.canva.com/M/MAHcWTLPmyo |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
