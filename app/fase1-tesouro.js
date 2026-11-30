@@ -53,6 +53,8 @@ css.textContent = `
 .ts-trio .ts-foto .ph-canva b{font-size:12px}.ts-trio .ts-foto .ph-canva code{font-size:10px;word-break:break-all}
 /* a barra "Modo teste" da régua (só na prévia) cobria o "Pular": some nas telas do tesouro */
 body.ts-on #rgbarra,body.ts-on #rgteste{display:none!important}
+/* 30/11 · Bloco A: a barra "Modo teste" é da Fase 3; nas telas das Fases 1 e 2 ela cobria botões e falas */
+body.f12:not(.emf3) #rgbarra,body.f12:not(.emf3) #rgteste{display:none!important}
 /* o "Pular" de canto cobria o último botão: no tesouro ele fica dentro da tela, logo abaixo das respostas */
 body.ts-on #pularbtn{display:none!important}
 .ts-pula{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:min(420px,100%);min-height:64px;margin:18px auto 0;border-radius:999px;border:1.5px solid rgba(228,232,246,.55);color:#f4ecdc;font:800 19px Manrope,system-ui,sans-serif}
@@ -147,7 +149,7 @@ fimTesouro = () => { marca("fim"); _fim(); };
 if(!PULAVEIS.includes("tesouro")) PULAVEIS.push("tesouro");   /* o botão "Pular" aparece em todas as telas do tesouro */
 /* marca o corpo da página enquanto a tela do roteiro for o tesouro (some com a barra "Modo teste") */
 const desenhaOriginal = window.desenha;
-window.desenha = function(){ document.body.classList.toggle("ts-on", !!(R[pos] && R[pos].t==="tesouro")); return desenhaOriginal.apply(this, arguments); };
+window.desenha = function(){ document.body.classList.toggle("ts-on", !!(R[pos] && R[pos].t==="tesouro")); document.body.classList.toggle("f12", !!(R[pos] && R[pos].f<=2 && R[pos].t!=="trava3")); return desenhaOriginal.apply(this, arguments); };
 window.tela_tesouro = function(){
   const a = r1(), feitos = IDS.filter(id=>a[id]).length;
   if(!feitos) return abertura();

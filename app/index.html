@@ -76,6 +76,10 @@ button{font-family:inherit}
 .escala.e11 button.antes{border:2px dashed rgba(169,179,209,.75);opacity:.6;position:relative}
 .escala.e11 button.antes::after{content:"chegada";position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:400 11px "Space Mono",monospace;color:var(--azul);white-space:nowrap}
 .escmdl .mdl{margin-bottom:4px}
+/* 30/11 · prévia: mandala da tela do nome viva (cores fortes, brilho e respiração) */
+.escmdl.viva .mdl{transform:scale(1.18);margin:14px 0 18px;filter:saturate(1.45) brightness(1.15) drop-shadow(0 0 22px rgba(245,197,66,.55)) drop-shadow(0 0 46px rgba(255,140,90,.35));animation:mdlviva 3.2s ease-in-out infinite}
+@keyframes mdlviva{0%,100%{transform:scale(1.14);filter:saturate(1.4) brightness(1.1) drop-shadow(0 0 18px rgba(245,197,66,.45)) drop-shadow(0 0 40px rgba(255,140,90,.3))}50%{transform:scale(1.22);filter:saturate(1.6) brightness(1.22) drop-shadow(0 0 30px rgba(245,197,66,.75)) drop-shadow(0 0 60px rgba(255,140,90,.45))}}
+@media (prefers-reduced-motion:reduce){.escmdl.viva .mdl{animation:none}}
 .palavra{min-height:34px;margin-top:22px;font-size:19px;font-weight:800;color:var(--azul)}
 .palavra b{font:400 30px Fraunces,serif;color:var(--creme);margin-right:6px}
 /* constelação de progresso (7 luzes, uma por sentido) */
@@ -1016,7 +1020,9 @@ function pararSom(){ if(!somAtual) return; try{ somAtual.parar(); }catch(e){} so
 /* sons do "▶ Ouvir" feitos no próprio app (Sala 21). Risada de criança vem de arquivo; voz de quem você ama e torcida no gol ainda não têm som. */
 /* sons gravados (arquivos em sons/), baixados do Pixabay pelo Daniel (30/11) */
 const SONS_ARQ={risada:"risada.mp3"};
-const SONS_OK=["mar","chuva","musica","samba","violao","silencio","passaros","fogos","gato","vento",...Object.keys(SONS_ARQ)];
+/* 30/11 · prévia: "Voz de quem você ama" toca assim que existir o arquivo sons/voz.mp3 (voz gravada; o app não inventa voz) */
+if(PREVIA){ try{ fetch((NO_SITE?"/app/":"")+"sons/voz.mp3",{method:"HEAD"}).then(r=>{ if(r.ok){ SONS_ARQ.voz="voz.mp3"; SONS_OK.push("voz"); } }).catch(()=>{}); }catch(e){} }
+const SONS_OK=["mar","chuva","musica","samba","violao","silencio","passaros","fogos","gato","vento",...Object.keys(SONS_ARQ),...(PREVIA?["torcida"]:[])];
 function tocarArquivo(qual,btn){ try{ const au=new Audio((NO_SITE?"/app/":"")+"sons/"+SONS_ARQ[qual]); au.volume=.9; au.play().catch(()=>{});
     btn.classList.add("tocando"); if(btn.classList.contains("ouvir3")){ btn.querySelector(".txt").textContent="Parar"; btn.querySelector(".ico").textContent="■"; } else btn.textContent="Parar";
     const fim=()=>{ if(somAtual&&somAtual.au===au) pararSom(); }; au.onended=fim; au.onerror=fim;
@@ -1031,7 +1037,25 @@ function tocarAmbiente(qual,btn){
       for(let i=0;i<70;i++){ const o=c.createOscillator(), gg=c.createGain(), q=t0+Math.random()*dur; o.frequency.value=1800+Math.random()*2600; gg.gain.setValueAtTime(0,q); gg.gain.linearRampToValueAtTime(.06,q+.003); gg.gain.exponentialRampToValueAtTime(.0001,q+.05); o.connect(gg).connect(m); o.start(q); o.stop(q+.06); F.push(o); } }
     if(qual==="musica"){ const p=c.createBufferSource(); p.buffer=ruido(c,dur,"marrom"); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; const gp=c.createGain(); gp.gain.value=.25; p.connect(bp).connect(gp).connect(m); p.start(t0); F.push(p);
       [[196,247,294,392],[220,262,330,440],[175,220,262,349],[196,247,294,392]].forEach((a,ai)=>a.forEach((f,ni)=>F.push(corda(c,f,t0+.3+ai*1.1+ni*.05,m)))); }
-    if(qual==="samba"||qual==="violao"){ [[196,247,294,392],[220,262,330,440],[175,220,262,349],[196,247,294,392]].forEach((a,ai)=>a.forEach((f,ni)=>F.push(corda(c,f,t0+.3+ai*1.1+ni*.05,m))));
+    /* 30/11 · prévia: roda de samba com som próprio (cavaquinho, surdo, pandeiro e tamborim), diferente do violão */
+    if(PREVIA&&qual==="samba"){ const b=60/104/4, T0=t0+.12, cav=[[587,740,880,1175],[523,659,784,1047],[494,622,740,988],[587,740,880,1175]];
+      const pluck=(f,q,v,d)=>{ const o=c.createOscillator(),g=c.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0,q); g.gain.linearRampToValueAtTime(v,q+.004); g.gain.exponentialRampToValueAtTime(.0008,q+d); o.connect(g).connect(m); o.start(q); o.stop(q+d+.02); F.push(o); };
+      const bate=(q,hz,tipo,v,d,Q)=>{ const sb=c.createBufferSource(); sb.buffer=ruido(c,d,"branco"); const fl=c.createBiquadFilter(); fl.type=tipo; fl.frequency.value=hz; if(Q) fl.Q.value=Q; const g=c.createGain(); g.gain.setValueAtTime(v,q); g.gain.exponentialRampToValueAtTime(.001,q+d); sb.connect(fl).connect(g).connect(m); sb.start(q); F.push(sb); };
+      const surdo=(q,v)=>{ const o=c.createOscillator(),g=c.createGain(); o.frequency.setValueAtTime(92,q); o.frequency.exponentialRampToValueAtTime(48,q+.35); g.gain.setValueAtTime(v,q); g.gain.exponentialRampToValueAtTime(.001,q+.45); o.connect(g).connect(m); o.start(q); o.stop(q+.5); F.push(o); };
+      for(let k=0;k<32;k++){ const q=T0+k*b, meio=Math.floor(k/8)%4;
+        if([0,3,4,6].includes(k%8)) cav[meio].forEach((f,ni)=>pluck(f,q+ni*.007,.06,.15));          /* cavaquinho sincopado */
+        bate(q,6500,"highpass",k%4===0?.28:.12,.05);                                                  /* platinelas do pandeiro */
+        if([0,2,3,5].includes(k%8)) bate(q,1700,"bandpass",.5,.06,9);                                  /* tamborim */
+        if(k%8===4) surdo(q,.9); else if(k%8===0) surdo(q,.35); } }                                    /* surdo marcando o 2º tempo */
+    /* 30/11 · prévia: torcida no gol (multidão que explode, vozes e palmas) */
+    if(PREVIA&&qual==="torcida"){ const sb=c.createBufferSource(); sb.buffer=ruido(c,dur,"branco"); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=900; bp.Q.value=.7; const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2600;
+      const g=c.createGain(); g.gain.setValueAtTime(.12,t0); g.gain.linearRampToValueAtTime(.22,t0+1.2); g.gain.linearRampToValueAtTime(1.1,t0+1.6); g.gain.setValueAtTime(1.1,t0+3.4); g.gain.linearRampToValueAtTime(.4,t0+dur); sb.connect(bp).connect(lp).connect(g).connect(m); sb.start(t0); F.push(sb);
+      for(let i=0;i<18;i++){ const q=t0+1.45+Math.random()*.3, f0=140+Math.random()*170, o=c.createOscillator(), fl=c.createBiquadFilter(), gg=c.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(f0,q); o.frequency.linearRampToValueAtTime(f0*1.15,q+1.8); fl.type="bandpass"; fl.frequency.value=600+Math.random()*500; fl.Q.value=4; gg.gain.setValueAtTime(0,q); gg.gain.linearRampToValueAtTime(.05,q+.25); gg.gain.setValueAtTime(.05,q+2); gg.gain.linearRampToValueAtTime(0,t0+dur-.2); o.connect(fl).connect(gg).connect(m); o.start(q); o.stop(t0+dur); F.push(o); }
+      for(let i=0;i<46;i++){ const q=t0+2+Math.random()*2.6, s2=c.createBufferSource(); s2.buffer=ruido(c,.03,"branco"); const fl=c.createBiquadFilter(); fl.type="bandpass"; fl.frequency.value=1500+Math.random()*1000; const g3=c.createGain(); g3.gain.setValueAtTime(.35,q); g3.gain.exponentialRampToValueAtTime(.001,q+.03); s2.connect(fl).connect(g3).connect(m); s2.start(q); F.push(s2); } }
+    /* 30/11 · prévia: silêncio da madrugada não fica mudo (parecia som faltando): grilos bem longe e um fundo quase inaudível */
+    if(PREVIA&&qual==="silencio"){ const sb=c.createBufferSource(); sb.buffer=ruido(c,dur,"marrom"); const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=260; const g=c.createGain(); g.gain.value=.08; sb.connect(lp).connect(g).connect(m); sb.start(t0); F.push(sb);
+      for(let i=0;i<9;i++){ const q=t0+.4+i*.52+Math.random()*.1; for(let r=0;r<3;r++){ const qq=q+r*.06, o=c.createOscillator(), gg=c.createGain(); o.frequency.value=4300; gg.gain.setValueAtTime(0,qq); gg.gain.linearRampToValueAtTime(.025,qq+.01); gg.gain.exponentialRampToValueAtTime(.0005,qq+.045); o.connect(gg).connect(m); o.start(qq); o.stop(qq+.05); F.push(o); } } }
+    if(qual==="violao"||(!PREVIA&&qual==="samba")){ [[196,247,294,392],[220,262,330,440],[175,220,262,349],[196,247,294,392]].forEach((a,ai)=>a.forEach((f,ni)=>F.push(corda(c,f,t0+.3+ai*1.1+ni*.05,m))));
       if(qual==="samba"){ for(let i=0;i<36;i++){ const q=t0+.2+i*.13, sb=c.createBufferSource(); sb.buffer=ruido(c,.06,"branco"); const hp=c.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=i%2?5200:3000; const gg=c.createGain(); gg.gain.setValueAtTime(i%4===0?.5:.22,q); gg.gain.exponentialRampToValueAtTime(.001,q+.06); sb.connect(hp).connect(gg).connect(m); sb.start(q); F.push(sb);
         if(i%4===0){ const o=c.createOscillator(), g2=c.createGain(); o.frequency.setValueAtTime(110,q); o.frequency.exponentialRampToValueAtTime(55,q+.2); g2.gain.setValueAtTime(.6,q); g2.gain.exponentialRampToValueAtTime(.001,q+.25); o.connect(g2).connect(m); o.start(q); o.stop(q+.3); F.push(o); } } } }
     if(qual==="passaros"){ for(let i=0;i<22;i++){ const q=t0+Math.random()*(dur-.5), o=c.createOscillator(), gg=c.createGain(), f0=2600+Math.random()*1800; o.type="sine"; o.frequency.setValueAtTime(f0,q); o.frequency.exponentialRampToValueAtTime(f0*(1.3+Math.random()*.5),q+.07); o.frequency.exponentialRampToValueAtTime(f0*.9,q+.14); gg.gain.setValueAtTime(0,q); gg.gain.linearRampToValueAtTime(.18,q+.01); gg.gain.exponentialRampToValueAtTime(.001,q+.16); o.connect(gg).connect(m); o.start(q); o.stop(q+.18); F.push(o); } }
@@ -1308,7 +1332,10 @@ function nome(){
   mostra(`<div class="escmdl">${mandala(170,"mesc")}<div class="nmshow" id="nmshow">${esc(NOME())}</div></div>
     <div class="nome"><label for="nm">Como posso te chamar?</label><input id="nm" maxlength="30" autocomplete="given-name" placeholder="Seu nome ou apelido" value="${esc(NOME())}" oninput="guardaNome(this.value);nomeVivo()" onkeydown="if(event.key==='Enter'){event.preventDefault();seguirNome();}">
     <p class="apoio">Seu nome fica só no seu celular.</p></div>
-    <button class="btn" type="button" onclick="seguirNome()">Seguir</button>`, c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
+    <button class="btn" type="button" onclick="seguirNome()">Seguir</button>`, c=>{ const m=c.querySelector("#mesc");
+      /* 30/11 · prévia: a mandala da tela do nome fica acesa, colorida e pulsando (antes ficava apagada/opaca) */
+      if(PREVIA){ m.closest(".escmdl").classList.add("viva"); requestAnimationFrame(()=>requestAnimationFrame(()=>poeMandala(m,{pos:TODOS,luz:TODOS,miolo:true}))); }
+      else poeMandala(m,{pos:TODOS,luz:[],miolo:false}); });
 }
 
 /* ============ 28/11 · DATA DE NASCIMENTO (Fase 1, antes de ganhar a plantinha) ============
@@ -1329,11 +1356,11 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
       <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
       <label>Ano<select id="na"><option value="">--</option>${anos}</select></label>
     </div>
-    <label class="nasch">Se souber, a hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>
+    ${PREVIA?"":`<label class="nasch">Se souber, a hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
     <p class="apoio">Fica só no seu celular.</p><p class="averr" id="nerr"></p>
     <button class="btn" type="button" onclick="seguirNasc()">Ganhar a minha plantinha</button>
     <div><button class="slink" type="button" style="margin-top:14px" onclick="pularNasc()">Prefiro não dizer</button></div>`); }
-function seguirNasc(){ const g=id=>document.getElementById(id).value, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
+function seguirNasc(){ const g=id=>{ const e=document.getElementById(id); return e?e.value:""; }, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
   if(!d||!m||!a){ document.getElementById("nerr").textContent="Escolha o dia, o mês e o ano."; return; }
   const dt=new Date(a,m-1,d); if(dt.getMonth()!==m-1){ document.getElementById("nerr").textContent="Essa data não existe. Confira o dia."; return; }
   click(); const sg=signoDe(d,m);
@@ -2735,7 +2762,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=2"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=5"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -2769,10 +2796,10 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script src="/js/consentimento.js?v=20261118"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=3" id="acessivelcss">
-<script src="acessivel.js?v=1"></script>
+<script src="acessivel.js?v=2"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=3"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=2"><\/script>')</script>
 </body>
 </html>

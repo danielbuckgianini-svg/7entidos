@@ -53,7 +53,8 @@ window.ouvirBrisa=function(){ const b=document.getElementById("ouvirbrisa");
   if(!fala){ paraDeFalar(); return; }
   try{ fala.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; if(vozPT||achaVoz()) u.voice=vozPT; u.rate=.92; u.pitch=1.05; u.onend=paraDeFalar; u.onerror=paraDeFalar; fala.speak(u); }catch(e){ paraDeFalar(); } };
 const ob=document.createElement("button"); ob.id="ouvirbrisa"; ob.type="button"; ob.className="ouvirbrisa"; ob.textContent="🔊 Ouvir a Brisa"; ob.setAttribute("aria-label","Ouvir a Brisa ler a tela"); ob.onclick=()=>{ try{ click(); }catch(e){} ouvirBrisa(); };
-document.body.appendChild(ob);
+/* 30/11 · prévia: o botão "Ouvir a Brisa" do canto de cima, à direita, sai de todas as telas (não ficava claro para que servia) */
+if(!(typeof PREVIA!=="undefined" && PREVIA)) document.body.appendChild(ob);
 
 /* ---------- Bloco 10 · 2. Internet fraca: as respostas ficam guardadas no celular e vão quando a internet voltar ---------- */
 const FILA="7e_fila_envio";
