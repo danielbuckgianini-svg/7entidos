@@ -12,59 +12,196 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/previa-presente/estilo.css?v=2">
+<link rel="stylesheet" href="/previa-presente/estilo.css?v=3">
 </head>
 <body>
 <main>
   <a class="marca" href="/"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="40" height="40"><span>7entidos</span></a>
 
-  <h1>Dê um presente</h1>
-  <p class="apoio">1 mês do 7entidos Premium, para quem você gosta.</p>
+  <!-- 1. Começo -->
+  <section id="tela-inicio">
+    <h1>Dê um presente</h1>
+    <p class="apoio">1 mês do 7entidos Premium.</p>
+    <p class="apoio">Para quem você gosta.</p>
 
-  <section class="cartao" aria-labelledby="como">
-    <h2 id="como">Como funciona</h2>
-    <ol class="passos">
-      <li>Toque em “Pagar com Pix”.</li>
-      <li>Pague o Pix no app do seu banco.</li>
-      <li>Você recebe um código de presente.</li>
-    </ol>
+    <section class="cartao" aria-labelledby="como">
+      <h2 id="como">Como funciona</h2>
+      <ol class="passos">
+        <li>Toque em “Pagar com Pix”.</li>
+        <li>Pague no app do seu banco.</li>
+        <li>Receba o código do presente.</li>
+      </ol>
+    </section>
+
+    <p class="preco" id="preco" hidden>Valor: <b id="preco-valor"></b></p>
+    <button class="botao" id="pagar" type="button">Pagar com Pix</button>
+    <p class="erro" id="erro" role="alert"></p>
+    <p class="pe">Sem cadastro. Sem senha. Só o Pix.</p>
+  </section>
+
+  <!-- 2. O Pix na tela -->
+  <section id="tela-pix" hidden>
+    <h1>Seu Pix está pronto</h1>
+    <p class="preco">Valor: <b id="pix-valor"></b></p>
+
+    <div class="qr" id="qr-caixa"><img id="qr" alt="QR Code do Pix" width="280" height="280"></div>
+
+    <button class="botao" id="copiar-pix" type="button">Copiar código Pix</button>
+    <textarea id="pix-texto" class="pix-texto" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
+
+    <section class="cartao" aria-labelledby="passos-pix">
+      <h2 id="passos-pix">Faça assim</h2>
+      <ol class="passos">
+        <li>Copie o código.</li>
+        <li>Abra o app do seu banco e escolha “Pix copia e cola”.</li>
+        <li>Volte aqui. A confirmação aparece sozinha.</li>
+      </ol>
+    </section>
+
+    <div class="esperando" aria-live="polite">
+      <div class="giro pequeno" aria-hidden="true"></div>
+      <p>Esperando o seu Pix…</p>
+    </div>
+    <p class="relogio" id="relogio" aria-live="off"></p>
+  </section>
+
+  <!-- 3. Pago -->
+  <section id="tela-pago" class="cartao centro" hidden aria-live="polite">
+    <h1 class="ok">Pagamento confirmado</h1>
+    <p class="apoio">Este é o código do seu presente:</p>
+    <p class="codigo" id="codigo"></p>
+    <button class="botao" id="copiar-codigo" type="button">Copiar o código</button>
+    <p class="apoio" style="margin-top:16px">Guarde este código.</p>
+    <p class="apoio">Ele vale 1 mês de Premium.</p>
+  </section>
+
+  <!-- 4. Venceu -->
+  <section id="tela-vencido" class="cartao centro" hidden aria-live="polite">
+    <h1>Este Pix venceu</h1>
+    <p class="apoio">Nada foi cobrado.</p>
+    <p class="apoio">Gere um Pix novo para continuar.</p>
+    <button class="botao" id="novo-pix" type="button">Gerar novo Pix</button>
+    <button class="botao claro" id="ja-paguei" type="button" style="margin-top:12px">Já paguei. Conferir de novo</button>
   </section>
 
   <div class="avisos">
     <p class="aviso">Pagamento único. Não renova sozinho.</p>
     <p class="aviso">Não recomendado para menores de 18 anos.</p>
   </div>
-
-  <p class="preco" id="preco" hidden>Valor: <b id="preco-valor"></b></p>
-  <button class="botao" id="pagar" type="button">Pagar com Pix</button>
-  <p class="erro" id="erro" role="alert"></p>
-
-  <p class="pe">O pagamento é feito na tela segura do Mercado Pago.</p>
 </main>
 <script>
 (function () {
   var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
-  var botao = document.getElementById("pagar");
-  var erro = document.getElementById("erro");
-  // Mostra o valor (vem do PRECO_PRESENTE do servidor). Se não vier, a página segue sem ele.
+  var GUARDA = "presente7_pix"; // só neste aparelho: o Pix em andamento (para não perder se a página recarregar)
+  var VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
+  var pix = null, timerConferir = null, timerRelogio = null, conferindo = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function ver(tela) {
+    ["tela-inicio", "tela-pix", "tela-pago", "tela-vencido"].forEach(function (t) { $(t).hidden = t !== tela; });
+    window.scrollTo(0, 0);
+  }
+  function salvar() { try { pix ? localStorage.setItem(GUARDA, JSON.stringify(pix)) : localStorage.removeItem(GUARDA); } catch (e) {} }
+  function lerSalvo() { try { return JSON.parse(localStorage.getItem(GUARDA) || "null"); } catch (e) { return null; } }
+  function parar() { clearTimeout(timerConferir); clearInterval(timerRelogio); }
+
+  // Copiar com reserva para celulares antigos
+  function copiar(texto, botao, rotulo) {
+    function feito() { botao.textContent = "Copiado!"; setTimeout(function () { botao.textContent = rotulo; }, 2500); }
+    function reserva() {
+      var t = document.createElement("textarea"); t.value = texto; t.setAttribute("readonly", "");
+      t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t);
+      t.select(); t.setSelectionRange(0, texto.length);
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(t); feito();
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(feito, reserva); else reserva();
+  }
+
+  // Valor antes do botão
   fetch(SERVIDOR + "/presente/preco", { cache: "no-store" })
     .then(function (r) { return r.json(); })
-    .then(function (d) {
-      if (d && d.ok && d.texto) { document.getElementById("preco-valor").textContent = d.texto; document.getElementById("preco").hidden = false; }
-    })
+    .then(function (d) { if (d && d.ok && d.texto) { $("preco-valor").textContent = d.texto; $("preco").hidden = false; } })
     .catch(function () {});
-  function mostrarErro(t) { erro.textContent = t; erro.className = "erro ver"; botao.disabled = false; botao.textContent = "Pagar com Pix"; }
-  botao.addEventListener("click", function () {
-    erro.className = "erro"; botao.disabled = true; botao.textContent = "Abrindo o Pix…";
+
+  function mostrarErro(t) { $("erro").textContent = t; $("erro").className = "erro ver"; $("pagar").disabled = false; $("pagar").textContent = "Pagar com Pix"; }
+
+  function gerarPix(botao) {
+    $("erro").className = "erro"; botao.disabled = true; botao.textContent = "Gerando o Pix…";
     fetch(SERVIDOR + "/presente/criar", { method: "POST" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || !d.ok || !d.link || !d.codigo) throw new Error((d && d.erro) || "sem_link");
-        try { localStorage.setItem("presente7_codigo", d.codigo); } catch (e) {}
-        location.href = d.link;
+        if (!d || !d.ok || !d.pix_copia_e_cola || !VALIDO.test(d.codigo)) throw new Error((d && d.erro) || "sem_pix");
+        pix = { codigo: d.codigo, copia: d.pix_copia_e_cola, imagem: d.qr_code_imagem || "", vence: Date.parse(d.expira_em), valor: d.valor || "" };
+        salvar(); botao.disabled = false; mostrarPix();
       })
-      .catch(function () { mostrarErro("Não deu certo agora. Espere um minuto e toque de novo."); });
+      .catch(function () {
+        botao.disabled = false;
+        if (botao.id === "novo-pix") { botao.textContent = "Gerar novo Pix"; ver("tela-inicio"); }
+        mostrarErro("Não deu certo agora. Espere um minuto e toque de novo.");
+      });
+  }
+
+  function mostrarPix() {
+    $("pix-valor").textContent = pix.valor;
+    if (pix.imagem) { $("qr").src = "data:image/png;base64," + pix.imagem; $("qr-caixa").hidden = false; } else { $("qr-caixa").hidden = true; }
+    $("pix-texto").value = pix.copia;
+    ver("tela-pix");
+    parar();
+    relogio(); timerRelogio = setInterval(relogio, 1000);
+    conferir();
+  }
+
+  function relogio() {
+    var falta = Math.max(0, Math.floor((pix.vence - Date.now()) / 1000));
+    var m = Math.floor(falta / 60), s = falta % 60;
+    $("relogio").textContent = "Este Pix vence em " + m + ":" + (s < 10 ? "0" : "") + s + " minutos.";
+    if (falta <= 0) { conferir(true); }
+  }
+
+  // Pergunta ao servidor "já foi pago?". Na última conferência (Pix vencido), mostra a tela de vencido.
+  function conferir(ultima) {
+    if (!pix || conferindo) return;
+    conferindo = true; clearTimeout(timerConferir);
+    fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(pix.codigo), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { conferindo = false; if (d && d.ok && d.pago) return pago(); seguir(ultima); })
+      .catch(function () { conferindo = false; seguir(ultima); });
+  }
+  function seguir(ultima) {
+    if (ultima || Date.now() >= pix.vence) { parar(); ver("tela-vencido"); return; }
+    timerConferir = setTimeout(conferir, 4000);
+  }
+
+  function pago() {
+    parar();
+    $("codigo").textContent = pix.codigo;
+    try { localStorage.setItem("presente7_ultimo_pago", pix.codigo); } catch (e) {}
+    pix = null; salvar();
+    ver("tela-pago");
+  }
+
+  $("pagar").addEventListener("click", function () { gerarPix(this); });
+  $("novo-pix").addEventListener("click", function () { pix = null; salvar(); gerarPix(this); });
+  $("ja-paguei").addEventListener("click", function () {
+    var b = this; b.textContent = "Conferindo…";
+    fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(pix ? pix.codigo : ""), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { b.textContent = "Já paguei. Conferir de novo"; if (d && d.ok && d.pago) pago(); else b.textContent = "Ainda não chegou. Tente em 1 minuto"; })
+      .catch(function () { b.textContent = "Já paguei. Conferir de novo"; });
   });
+  $("copiar-pix").addEventListener("click", function () { if (pix) copiar(pix.copia, this, "Copiar código Pix"); });
+  $("copiar-codigo").addEventListener("click", function () { copiar($("codigo").textContent, this, "Copiar o código"); });
+
+  // Quando ela volta do app do banco, confere na hora.
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && pix && !$("tela-pix").hidden) conferir(); });
+
+  // Se a página recarregar com um Pix em andamento, continua de onde parou.
+  var salvo = lerSalvo();
+  if (salvo && VALIDO.test(salvo.codigo) && salvo.copia && salvo.vence) {
+    pix = salvo;
+    if (Date.now() < pix.vence) mostrarPix(); else conferir(true);
+  }
 })();
 </script>
 </body>
