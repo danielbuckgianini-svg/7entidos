@@ -40,6 +40,7 @@ assert.strictEqual(c.items[0].title, "Presente 7entidos: 1 mês de Premium");
 const fora = c.payment_methods.excluded_payment_types.map(x => x.id);
 for (const t of ["credit_card", "debit_card", "ticket"]) assert.ok(fora.includes(t), t);
 assert.ok(!fora.includes("bank_transfer"), "Pix (bank_transfer) não pode ser excluído");
+assert.strictEqual(c.payment_methods.default_payment_method_id, "pix", "Pix vem sugerido");
 // 5. o código vai junto como referência
 assert.strictEqual(c.external_reference, d.codigo);
 // 2. páginas de volta no nosso site

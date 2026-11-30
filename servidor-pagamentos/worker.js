@@ -25,6 +25,9 @@ const VOLTA = {
 };
 
 // Tudo que não é Pix fica de fora (cartões, boleto, lotérica, crédito do MP).
+// ATENÇÃO (documentação oficial, "Excluir meios de pagamento"): "O meio de pagamento Dinheiro em conta
+// não pode ser excluído." Por isso o saldo do Mercado Pago pode aparecer para quem entra com conta.
+// Para diminuir isso, o Pix vem marcado como a opção sugerida (default_payment_method_id).
 const TIPOS_EXCLUIDOS = ["credit_card", "debit_card", "prepaid_card", "ticket", "atm", "digital_currency"];
 
 // Código do presente: 8 letras/números, sem os confusos 0, O, 1, I, L. Ex.: K7HM-4QRT
@@ -99,6 +102,7 @@ async function criarPagamento(env, origem) {
     }],
     payment_methods: {
       excluded_payment_types: TIPOS_EXCLUIDOS.map((id) => ({ id })),
+      default_payment_method_id: "pix",
       installments: 1,
     },
     back_urls: VOLTA,
