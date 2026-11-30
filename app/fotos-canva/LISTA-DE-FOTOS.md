@@ -536,3 +536,30 @@ Três opções do Ouvir ainda não têm som; o cartão mostra "som em breve". Co
 | ouvir-risada-de-crianca.mp3 | Risada de criança |
 | ouvir-voz-de-quem-voce-ama.mp3 | Voz de quem você ama (decidir: uma voz genérica ou tirar o som) |
 | ouvir-torcida-no-gol.mp3 | Torcida no gol |
+
+## Fase 1 · Tesouro escondido (30/11, prévia) — 20 fotos a fazer no Canva
+
+Formato deitado (3:2). Foto real, adulta (45+), luz natural. Lista de cartões proposta pelo Daniel (pode trocar).
+
+| Arquivo | Cartão | Buscar no Canva |
+|---|---|---|
+| tesouro-cafe-passado-na-hora.png | Café passado na hora | café coado sendo passado na cozinha |
+| tesouro-banho-quente-e-demorado.png | Banho quente e demorado | mulher madura banho quente vapor |
+| tesouro-cheiro-de-roupa-limpa.png | Cheiro de roupa limpa | roupa limpa dobrada varal |
+| tesouro-musica-tocando-enquanto-faco-as-coisas.png | Música tocando enquanto faço as coisas | mulher ouvindo música fazendo tarefas de casa |
+| tesouro-novela-ou-serie-no-sofa.png | Novela ou série no sofá | mulher assistindo TV no sofá com manta |
+| tesouro-bater-papo-com-uma-amiga.png | Bater papo com uma amiga | duas amigas maduras conversando rindo |
+| tesouro-cozinhar-para-quem-eu-gosto.png | Cozinhar para quem eu gosto | mulher cozinhando para a família |
+| tesouro-cochilo-depois-do-almoco.png | Cochilo depois do almoço | mulher cochilando no sofá à tarde |
+| tesouro-caminhar-ao-ar-livre.png | Caminhar ao ar livre | mulher caminhando no parque |
+| tesouro-cuidar-de-plantas.png | Cuidar de plantas | mulher regando plantas em vasos |
+| tesouro-barulho-de-chuva-no-telhado.png | Barulho de chuva no telhado | chuva caindo no telhado janela |
+| tesouro-lencol-limpinho-na-cama.png | Lençol limpinho na cama | cama arrumada lençol branco |
+| tesouro-dancar-sozinha-em-casa.png | Dançar sozinha em casa | mulher madura dançando sozinha na sala |
+| tesouro-um-momento-de-silencio-so-meu.png | Um momento de silêncio só meu | mulher em silêncio tomando chá na janela |
+| tesouro-ver-fotos-antigas.png | Ver fotos antigas | mãos segurando álbum de fotos antigas |
+| tesouro-pao-quentinho-da-padaria.png | Pão quentinho da padaria | pão francês quentinho padaria |
+| tesouro-abraco-apertado.png | Abraço apertado | abraço apertado mulheres maduras |
+| tesouro-passear-na-feira.png | Passear na feira | feira livre frutas e verduras |
+| tesouro-casa-arrumada-e-cheirosa.png | Casa arrumada e cheirosa | sala arrumada limpa com flores |
+| tesouro-ver-o-por-do-sol.png | Ver o pôr do sol | pôr do sol no horizonte |

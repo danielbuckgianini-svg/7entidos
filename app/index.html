@@ -975,6 +975,8 @@ const TEMPO_LIM = [3,6,10,Infinity];
 /* 28/11 · Sala 21, Bloco 6: o vaso saiu do começo da Fase 1 (agora fica dentro do jogo do Olhar, na Fase 2, com uma frase de contexto) */
 const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"nasc",f:1},{t:"escala",id:"chegada",f:1}];  /* 28/11: data de nascimento antes de ganhar a plantinha */
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
+/* 30/11 · Fase 1 · Tesouro escondido (SÓ NA PRÉVIA): 20 cartões depois das 7 perguntas de gosto, antes da nota de saída e do resumo. Lógica em fase1-tesouro.js */
+if(PREVIA) R.push({t:"tesouro",f:1});
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
 /* 18/11: na Fase 2 o Olfato (viagem da brisa do mar) vem antes do Paladar (limão → milkshake). A Fase 1 continua na ordem de sempre. */
@@ -1170,7 +1172,7 @@ function desenha(){
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
-  window.VOLTA_SUB=null; ({brisa,nome,nasc,vaso,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t](p);
+  window.VOLTA_SUB=null; (({brisa,nome,nasc,vaso,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
 }
 
 /* ============ NOME (fica SÓ no celular da pessoa; nunca vai para a planilha) ============ */
@@ -2770,5 +2772,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script src="acessivel.js?v=1"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=3"><\/script>')</script>
+<!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=1"><\/script>')</script>
 </body>
 </html>

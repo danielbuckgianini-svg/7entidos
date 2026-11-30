@@ -1,0 +1,170 @@
+/* =====================================================================
+   7entidos · FASE 1 · TESOURO ESCONDIDO (30/11) · SÓ NA PRÉVIA
+   Depois das 7 perguntas de gosto e antes da nota de saída e do resumo da Fase 1.
+   1. 20 cartões de coisas do dia a dia, um por tela (lista proposta pelo Daniel em 30/11, pode trocar depois).
+   2. Rodada 1: "Amo · Gosto · Tanto faz".
+   3. Rodada 2, só nos cartões em que ela tocou "Amo": "Quanto você faz isso?" → Sempre · Às vezes · Quase nunca.
+   4. Fim: as (até) 3 coisas que ela ama e quase nunca faz + "O que atrapalha?" com botões (opções PROVISÓRIAS).
+      Se não houver nenhuma, o fim é pulado sem erro.
+   Fotos: fotos-canva/tesouro-<nome>.png. Enquanto a foto não existir, fica o espaço reservado (fundo liso).
+   Respostas (só no celular, por enquanto): resp.tesouro_r1, resp.tesouro_r2, resp.tesouro_atrapalha.
+   A ficha (gaveta "Gostos") entra no Bloco 4.
+   ===================================================================== */
+(function(){
+if(typeof PREVIA==="undefined" || !PREVIA) return;
+
+const CARTOES = [
+  "Café passado na hora", "Banho quente e demorado", "Cheiro de roupa limpa", "Música tocando enquanto faço as coisas",
+  "Novela ou série no sofá", "Bater papo com uma amiga", "Cozinhar para quem eu gosto", "Cochilo depois do almoço",
+  "Caminhar ao ar livre", "Cuidar de plantas", "Barulho de chuva no telhado", "Lençol limpinho na cama",
+  "Dançar sozinha em casa", "Um momento de silêncio só meu", "Ver fotos antigas", "Pão quentinho da padaria",
+  "Abraço apertado", "Passear na feira", "Casa arrumada e cheirosa", "Ver o pôr do sol"
+];
+const R1 = [["amo","Amo"],["gosto","Gosto"],["tanto_faz","Tanto faz"]];
+const R2 = [["sempre","Sempre"],["as_vezes","Às vezes"],["quase_nunca","Quase nunca"]];
+/* PROVISÓRIO: o Daniel aprova */
+const ATRAPALHA = ["Falta de tempo","Cansaço","Falta de dinheiro","Não tenho companhia","Esqueço de fazer","Outra coisa"];
+
+const slug = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const IDS = CARTOES.map(slug);
+const arqFoto = k => "tesouro-"+IDS[k]+".png";
+window.TESOURO_FOTOS = IDS.map((_,k)=>arqFoto(k));   /* lista das 20 fotos a fazer no Canva */
+
+const r1 = () => resp.tesouro_r1 || (resp.tesouro_r1 = {});
+const r2 = () => resp.tesouro_r2 || (resp.tesouro_r2 = {});
+const amados = () => IDS.map((id,k)=>k).filter(k=>r1()[IDS[k]]==="amo");
+const amaQuaseNunca = () => amados().filter(k=>r2()[IDS[k]]==="quase_nunca").slice(0,3);
+
+const css = document.createElement("style");
+css.textContent = `
+#palco .rot.ts-rot{display:block;text-align:center;font-size:18px!important}
+.ts-foto{display:block;width:min(300px,100%);aspect-ratio:3/2;max-height:26vh;margin:2px auto 12px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1.5px solid rgba(245,197,66,.35)}
+.ts-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.ts-foto .ph-canva{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ts-nome{font-size:clamp(26px,7vw,34px)!important;line-height:1.2;text-align:center;margin:0 0 8px}
+.ts-q{text-align:center;font-size:21px;margin:0 0 14px;color:var(--creme,#f4ecdc)}
+.ts-ops{display:grid;gap:12px;width:min(420px,100%);margin:0 auto}
+.ts-ops .btn{width:100%;box-sizing:border-box;min-height:72px;font-size:23px}
+.ts-ops .btn.sel{outline:4px solid #fff;outline-offset:2px}
+.ts-ops.atr .btn{min-height:64px;font-size:20px}
+.ts-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
+.ts-trio span{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:18px;font-weight:700;line-height:1.25}
+.ts-trio .ts-foto{aspect-ratio:1;margin:0;border-radius:16px}
+.ts-trio .ts-foto .ph-canva b{font-size:12px}.ts-trio .ts-foto .ph-canva code{font-size:10px;word-break:break-all}
+/* a barra "Modo teste" da régua (só na prévia) cobria o "Pular": some nas telas do tesouro */
+body.ts-on #rgbarra,body.ts-on #rgteste{display:none!important}
+/* o "Pular" de canto cobria o último botão: no tesouro ele fica dentro da tela, logo abaixo das respostas */
+body.ts-on #pularbtn{display:none!important}
+.ts-pula{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:min(420px,100%);min-height:64px;margin:18px auto 0;border-radius:999px;border:1.5px solid rgba(228,232,246,.55);color:#f4ecdc;font:800 19px Manrope,system-ui,sans-serif}
+.ts-pula:focus-visible{outline:3px solid #f5c542;outline-offset:3px}
+.ts-conta{display:block;text-align:center;font-size:18px;color:#a9b3d1;margin-top:14px}
+`;
+document.head.appendChild(css);
+
+const foto = (k,alt) => `<span class="ts-foto"><img src="${CANVA_F+arqFoto(k)}" alt="${alt?esc(CARTOES[k]):""}" draggable="false"></span>`;
+
+/* ---------- telas ---------- */
+/* abertura: uma frase só */
+function abertura(){
+  window.VOLTA_SUB = null;
+  mostra(`<div class="rot ts-rot">Tesouro escondido</div>
+    <h2>Agora, 20 coisas do dia a dia.</h2>
+    <p class="sub">Diga o quanto você gosta de cada uma.</p>
+    <div class="ts-ops"><button class="btn" type="button" onclick="tsVai('r1',0)">Começar</button></div>
+    <button class="ts-pula" type="button" onclick="pular()">Pular o tesouro →</button>`);
+}
+/* rodada 1: um cartão por tela */
+function rodada1(k){
+  window.VOLTA_SUB = () => k>0 ? rodada1(k-1) : abertura();
+  const atual = r1()[IDS[k]];
+  mostra(`<div class="rot ts-rot">Tesouro escondido · ${k+1} de ${CARTOES.length}</div>
+    ${foto(k,true)}<h2 class="ts-nome">${esc(CARTOES[k])}</h2>
+    <div class="ts-ops">${R1.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR1(${k},'${v}')">${t}</button>`).join("")}</div>
+    <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
+}
+/* rodada 2: só os que ela ama */
+function rodada2(n){
+  const L = amados(), k = L[n];
+  window.VOLTA_SUB = () => n>0 ? rodada2(n-1) : rodada1(CARTOES.length-1);
+  const atual = r2()[IDS[k]];
+  mostra(`<div class="rot ts-rot">${n===0?"Agora, só o que você ama":"O que você ama · "+(n+1)+" de "+L.length}</div>
+    ${foto(k,true)}<h2 class="ts-nome">${esc(CARTOES[k])}</h2>
+    <p class="ts-q">Quanto você faz isso?</p>
+    <div class="ts-ops">${R2.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR2(${n},'${v}')">${t}</button>`).join("")}</div>
+    <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
+}
+/* fim: ama e quase nunca faz → "O que atrapalha?" */
+function fimTesouro(){
+  const T = amaQuaseNunca();
+  if(!T.length){ return sair(); }
+  const L = amados();
+  window.VOLTA_SUB = () => L.length ? rodada2(L.length-1) : rodada1(CARTOES.length-1);
+  const atual = resp.tesouro_atrapalha;
+  mostra(`<div class="rot ts-rot">Seu tesouro escondido</div>
+    <h2>${T.length===1?"Você ama isto e quase nunca faz.":"Você ama estas coisas e quase nunca faz."}</h2>
+    <div class="ts-trio" style="grid-template-columns:repeat(${T.length},1fr)">${T.map(k=>`<span>${foto(k,false)}${esc(CARTOES[k])}</span>`).join("")}</div>
+    <p class="ts-q"><b>O que atrapalha?</b></p>
+    <div class="ts-ops atr">${ATRAPALHA.map(t=>`<button class="btn sec ${atual===t?"sel":""}" type="button" onclick="tsAtrapalha(this)">${esc(t)}</button>`).join("")}</div>
+    <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
+}
+function sair(){ resp.tesouro_completo = true; window.VOLTA_SUB = null; salvaLocal(); avanca(); }
+
+/* ---------- respostas ---------- */
+window.tsVai = (f,n) => { click(); f==="r1" ? rodada1(n) : rodada2(n); };
+window.tsR1 = (k,v) => { if(ocupado) return; click(); vibra(8);
+  r1()[IDS[k]] = v; if(v!=="amo") delete r2()[IDS[k]];
+  salvaLocal();
+  if(k < CARTOES.length-1) return rodada1(k+1);
+  amados().length ? rodada2(0) : fimTesouro(); };
+window.tsR2 = (n,v) => { if(ocupado) return; click(); vibra(8);
+  const L = amados(); r2()[IDS[L[n]]] = v; salvaLocal();
+  if(n < L.length-1) return rodada2(n+1);
+  fimTesouro(); };
+window.tsAtrapalha = b => { if(ocupado) return; click(); vibra(8);
+  resp.tesouro_atrapalha = b.textContent; resp.tesouro_atrapalha_de = amaQuaseNunca().map(k=>IDS[k]);
+  sair(); };
+
+/* "Pular" no Tesouro pula só o cartão da tela (sem a pergunta "por quê?") */
+const pularOriginal = window.pular;
+window.pular = function(){
+  const p = R[pos]; if(!p || p.t!=="tesouro") return pularOriginal();
+  click();
+  const em = window.TS_TELA || {};
+  if(em.f==="r1"){ r1()[IDS[em.k]] = "pulou"; delete r2()[IDS[em.k]]; salvaLocal(); return em.k<CARTOES.length-1 ? rodada1(em.k+1) : (amados().length ? rodada2(0) : fimTesouro()); }
+  if(em.f==="r2"){ const L=amados(); r2()[IDS[L[em.n]]] = "pulou"; salvaLocal(); return em.n<L.length-1 ? rodada2(em.n+1) : fimTesouro(); }
+  if(em.f==="fim"){ resp.tesouro_atrapalha = "pulou"; return sair(); }
+  resp.pulou_tesouro = true; sair();   /* na abertura: pula o tesouro inteiro */
+};
+/* guarda em que tela do tesouro ela está (para o "Pular") */
+const marca = (f,o) => { window.TS_TELA = Object.assign({f},o); };
+const _ab=abertura, _r1=rodada1, _r2=rodada2, _fim=fimTesouro;
+abertura = () => { marca("abertura"); _ab(); };
+rodada1 = k => { marca("r1",{k}); _r1(k); };
+rodada2 = n => { marca("r2",{n}); _r2(n); };
+fimTesouro = () => { marca("fim"); _fim(); };
+
+/* a tela do roteiro: continua de onde parou */
+if(!PULAVEIS.includes("tesouro")) PULAVEIS.push("tesouro");   /* o botão "Pular" aparece em todas as telas do tesouro */
+/* marca o corpo da página enquanto a tela do roteiro for o tesouro (some com a barra "Modo teste") */
+const desenhaOriginal = window.desenha;
+window.desenha = function(){ document.body.classList.toggle("ts-on", !!(R[pos] && R[pos].t==="tesouro")); return desenhaOriginal.apply(this, arguments); };
+window.tela_tesouro = function(){
+  const a = r1(), feitos = IDS.filter(id=>a[id]).length;
+  if(!feitos) return abertura();
+  if(feitos < IDS.length) return rodada1(IDS.findIndex(id=>!a[id]));
+  const L = amados(), b = r2(), n = L.findIndex(k=>!b[IDS[k]]);
+  if(n >= 0) return rodada2(n);
+  return fimTesouro();
+};
+
+/* ---------- prévia: atalho direto para o Tesouro (#tesouro) ---------- */
+function irTesouro(){ try{ document.querySelectorAll("#rgmodal,.cresceov,#porque,#flowov").forEach(e=>e.remove()); }catch(e){}
+  entrou = true; ir(R.findIndex(x=>x.t==="tesouro")); window.scrollTo(0,0); }
+window.irTesouro = irTesouro;
+const poeBotao = () => { const bar=document.getElementById("prevnav"); if(!bar||bar.querySelector(".ts-atalho")) return;
+  const b=document.createElement("button"); b.type="button"; b.className="ts-atalho"; b.textContent="Fase 1 · Tesouro escondido";
+  b.onclick=()=>{ try{ click(); }catch(e){} bar.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); irTesouro(); try{ history.replaceState(null,"","#tesouro"); }catch(e){} };
+  const f1=bar.querySelector('button[data-i="1"]'); f1 ? f1.after(b) : bar.appendChild(b); };
+poeBotao(); setTimeout(poeBotao,500);
+if(location.hash==="#tesouro") setTimeout(irTesouro,450);
+})();
