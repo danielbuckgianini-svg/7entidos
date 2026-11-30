@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/presente/natal.css?v=2">
+<link rel="stylesheet" href="/presente/natal.css?v=3">
 </head>
 <body>
 <div class="luzes" aria-hidden="true"></div>
@@ -91,7 +91,7 @@
   <!-- Tela 5: presente de cuidado (preço) -->
   <section id="t5" aria-labelledby="t5-titulo" hidden>
     <button class="voltar" type="button" data-volta="t4">← Voltar</button>
-    <h1 id="t5-titulo">Presente de cuidado</h1>
+    <h1 id="t5-titulo">Um presente para duas pessoas</h1>
     <div class="cartao centro">
       <p class="destaque">1 mês de um tempo só para essa pessoa.</p>
       <p>E mais 1 mês para passar adiante.</p>
@@ -129,14 +129,31 @@
     <button class="secundario" type="button" id="ja-paguei">Já paguei. Conferir de novo</button>
   </section>
 
-  <!-- Tela 8: pago (o envio pelo WhatsApp entra no Bloco 4) -->
+  <!-- Tela 8: pago -> enviar e comprovante -->
   <section id="t8" aria-labelledby="t8-titulo" hidden>
     <h1 id="t8-titulo" class="ok">Pagamento confirmado</h1>
-    <p class="centro">Seu presente está pronto para enviar.</p>
+    <p class="centro">Seu presente está pronto. Agora é só enviar.</p>
+    <p class="centro destaque" id="aviso-natal" hidden>Ele só abre no dia 25 de dezembro. Pode enviar agora.</p>
+    <a class="whatsapp" id="whatsapp" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button class="secundario" type="button" id="copiar-link">Copiar o link do presente</button>
+
+    <section class="comprovante" aria-labelledby="comp-titulo">
+      <h2 id="comp-titulo">Comprovante</h2>
+      <dl>
+        <dt>O que foi comprado</dt><dd>Um presente para duas pessoas: 1 mês de Premium do 7entidos para quem recebe e mais 1 mês para passar adiante.</dd>
+        <dt>Para</dt><dd id="comp-para"></dd>
+        <dt>Valor</dt><dd id="comp-valor"></dd>
+        <dt>Data</dt><dd id="comp-data"></dd>
+        <dt>Quando abre</dt><dd id="comp-quando"></dd>
+        <dt>Link do presente</dt><dd id="comp-link" class="link"></dd>
+      </dl>
+      <p class="apoio">Tire um print desta tela para guardar.</p>
+    </section>
+    <p class="centro"><a class="linkzinho" href="/presente/reabrir/">Perdeu a mensagem? Reabrir meus presentes</a></p>
   </section>
 
   <button class="secundario" type="button" id="recomecar" hidden>Começar de novo</button>
 </main>
-<script src="/presente/montagem.js?v=2"></script>
+<script src="/presente/montagem.js?v=3"></script>
 </body>
 </html>

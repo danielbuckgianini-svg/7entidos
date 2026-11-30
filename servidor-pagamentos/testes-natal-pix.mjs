@@ -91,6 +91,17 @@ const o4 = JSON.parse(KV.get("presente:" + c3novo.codigo)).pedido; pagar(o4);
 const st = await (await servidor.fetch(new Request("https://w/presente/status?codigo=" + c3novo.codigo), ENV, ctx)).json();
 assert.strictEqual(st.pago, true); assert.strictEqual(natal(c3novo.token).situacao, "pago");
 
+// Enviar pelo WhatsApp: pago -> enviado; só do nosso site; não pago continua aguardando
+const enviar = async (t, origem = "https://7entidos.com.br") => { const r = await servidor.fetch(new Request("https://w/natal/enviado", { method: "POST", headers: { Origin: origem, "Content-Type": "application/json" }, body: JSON.stringify({ t }) }), ENV, ctx); return { s: r.status, d: await r.json() }; };
+assert.strictEqual((await enviar(c1.token, "https://exemplo.com")).s, 403);
+assert.strictEqual(natal(c1.token).situacao, "pago");
+assert.ok((await enviar(c1.token.toLowerCase())).d.ok); assert.strictEqual(natal(c1.token).situacao, "enviado");
+assert.ok((await enviar(c1.token)).d.ok); assert.strictEqual(natal(c1.token).situacao, "enviado"); // repetir não estraga
+assert.strictEqual((await enviar("AAAAAAAAAAAA")).s, 404);
+const c5 = (await criar({ compra: crypto.randomUUID(), montagem })).d; await enviar(c5.token);
+assert.strictEqual(natal(c5.token).situacao, "aguardando", "não pago não vira enviado");
+assert.deepStrictEqual(await ver(c1.token), { ok: true, situacao: "fechado", de_nome: "Bia", embrulho: "aconchego", pode_abrir: true, abre_em: "" });
+
 // Nada de telefone, e-mail ou CPF em nenhum registro do Natal
 for (const [k, val] of KV) if (k.startsWith("natal:")) assert.ok(!/@|telefone|whats|cpf/i.test(val), k);
-console.log("ok: pagamento do Natal testado (só do site, R$ 35, mesmo Pix no clique duplo, aviso falso recusado, pago só depois de conferir, 1 pagamento = 1 presente, Pix vencido gera outro).");
+console.log("ok: pagamento do Natal testado (só do site, R$ 35, mesmo Pix no clique duplo, aviso falso recusado, pago só depois de conferir, 1 pagamento = 1 presente, Pix vencido gera outro, enviado).");

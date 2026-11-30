@@ -22,8 +22,10 @@
     m.tela = tela; salvar();
     if (tela === "t5") mostrarPreco();
     if (tela === "t6") mostrarPix();
+    if (tela === "t8") mostrarPronto();
     TELAS.forEach(function (t) { $(t).hidden = t !== tela; });
     $("recomecar").hidden = (tela === "t1" && !m.de_nome && !m.para) || tela === "t6"; // com Pix na tela, não dá para recomeçar
+    $("recomecar").textContent = tela === "t8" ? "Dar outro presente" : "Começar de novo";
     window.scrollTo(0, 0);
     if (tela === "t4") previa();
     var h = $(tela).querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -148,7 +150,38 @@
     if (ultima || Date.now() >= m.pix.vence) { pararPix(); return ir("t7"); }
     if (m.tela === "t6") timerConferir = setTimeout(conferir, 4000);
   }
-  function pago() { pararPix(); m.pago = true; salvar(); ir("t8"); }
+  function pago() { pararPix(); m.pago = true; if (!m.pago_em) m.pago_em = Date.now(); salvar(); ir("t8"); }
+
+  // ---------- Bloco 4: enviar pelo WhatsApp e comprovante ----------
+  var MEUS = "presente7_natal_meus"; // lista dos presentes que ESTE celular deu (só aqui, para reabrir o link)
+  function linkDoPresente() { return "https://7entidos.com.br/p/#" + m.token; }
+  function lembrarPresente() {
+    try {
+      var lista = JSON.parse(localStorage.getItem(MEUS) || "[]");
+      if (!lista.some(function (x) { return x.token === m.token; })) {
+        lista.unshift({ token: m.token, para_nome: limpo(m.para_nome), quando: m.quando || "agora", data: m.pago_em || Date.now() });
+        localStorage.setItem(MEUS, JSON.stringify(lista.slice(0, 30)));
+      }
+    } catch (e) {}
+  }
+  function mostrarPronto() {
+    if (!m.token) return;
+    lembrarPresente();
+    var link = linkDoPresente();
+    var msg = limpo(m.para_nome) + ", tenho um presente de Natal pra você 🎁 Agora é a sua vez. Toca aqui: " + link;
+    $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("aviso-natal").hidden = m.quando !== "natal";
+    $("comp-para").textContent = limpo(m.para_nome);
+    $("comp-valor").textContent = (m.pix && m.pix.valor) || "";
+    $("comp-data").textContent = new Date(m.pago_em || Date.now()).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    $("comp-quando").textContent = m.quando === "natal" ? "No dia 25 de dezembro" : "Na hora em que a pessoa tocar no link";
+    $("comp-link").textContent = link;
+  }
+  $("whatsapp").addEventListener("click", function () {
+    // Anota no servidor que foi enviado (não guarda nada novo; se falhar, não atrapalha).
+    try { fetch(SERVIDOR + "/natal/enviado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: m.token }), keepalive: true }).catch(function () {}); } catch (e) {}
+  });
+  $("copiar-link").addEventListener("click", function () { copiar(linkDoPresente(), this, "Copiar o link do presente"); });
 
   $("pagar").addEventListener("click", function () { gerarPix(this, "t5-erro"); });
   $("novo-pix").addEventListener("click", function () { gerarPix(this, "t7-erro"); });

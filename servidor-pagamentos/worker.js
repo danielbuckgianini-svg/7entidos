@@ -417,6 +417,14 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
   return { status: 200, dados };
 }
 
+// Quem deu tocou em "Enviar pelo WhatsApp": pago -> enviado (só anota; não muda nada para quem recebe).
+export async function marcarNatalEnviado(env, token) {
+  const r = await lerNatal(env, token);
+  if (!r) return { ok: false, erro: "nao_encontrado" };
+  if (r.situacao === "pago") await guardarNatal(env, { ...r, situacao: "enviado" });
+  return { ok: true };
+}
+
 // O que o link mostra, conforme a situação. Nunca mostra recado/qualidades antes de abrir.
 export function visaoPublica(r, agora = Date.now()) {
   if (!r || r.situacao === "aguardando") return { ok: false, erro: "nao_disponivel" };
@@ -516,6 +524,21 @@ export default {
       try {
         const r = await criarNatalPix(env, corpo);
         return resposta(r.dados, r.status, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: quem deu enviou o link
+    if (url.pathname === "/natal/enviado") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await marcarNatalEnviado(env, String((corpo && corpo.t) || "").toUpperCase());
+        return resposta(r, r.ok ? 200 : 404, origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
