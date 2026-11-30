@@ -150,6 +150,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-5-dobrar-as-roupas-do-varal.jpg | https://www.canva.com/M/MAHcWcfkIcM |
 | regua-ruim-um-dia-cinza.jpg | https://www.canva.com/M/MAHcWZf8QtA |
 | regua-ruim-musica-de-elevador.jpg | https://www.canva.com/M/MAHcWTLPmyo |
+| regua-ruim-casa-com-cheiro-de-fechado.jpg | https://www.canva.com/M/MAHcWfbxLwY |
+| regua-ruim-ar-condicionado-gelado-sem-casaco.jpg | https://www.canva.com/M/MAHcWhcP6KU |
+| regua-ruim-sentir-se-sozinha-num-domingo-a-noite.jpg | https://www.canva.com/M/MAHcWi5h4No |
+| regua-ruim-alguem-mastigando-de-boca-aberta.jpg | https://www.canva.com/M/MAHcWqmahDI |
+| regua-ruim-calcada-esburacada.jpg | https://www.canva.com/M/MAHcWre34sA |
+| regua-ruim-fruta-azeda.jpg | https://www.canva.com/M/MAHcWtnE3VU |
+| regua-ruim-banco-de-tras-em-estrada-de-curvas.jpg | https://www.canva.com/M/MAHcW1uud54 |
+| regua-ruim-gosto-amargo-que-nao-sai-da-boca.jpg | https://www.canva.com/M/MAHcW7O6GCA |
+| regua-ruim-roupa-que-pinica.jpg | https://www.canva.com/M/MAHcW4fIM0Q |
+| regua-ruim-muito-tempo-sentada-na-mesma-posicao.jpg | https://www.canva.com/M/MAHcW4fqm7w |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
