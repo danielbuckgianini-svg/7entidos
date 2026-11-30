@@ -3,21 +3,18 @@
 Servidor novo e separado. **Não é o "7entidos-ia"** (esse não muda).
 Nenhuma chave fica escrita aqui: as chaves ficam só como **segredo** no Cloudflare.
 
-## O que ele faz hoje (Bloco 2)
-- Endereço `/presente/criar`: o site pede, ele cria a cobrança no Mercado Pago
-  ("Presente 7entidos: 1 mês de Premium"), só Pix, com o valor de `PRECO_PRESENTE`,
-  e devolve o link da tela de Pix e o código do presente (ex.: `K7HM-4QRT`).
+## O que ele faz (Pix direto na nossa página, desde 30/11)
+- `/presente/criar`: o site pede e ele cria um **Pix** no Mercado Pago (Checkout Transparente, "Orders API"),
+  "Presente 7entidos: 1 mês de Premium", no valor de `PRECO_PRESENTE`, válido por **30 minutos**.
+  Devolve para a página: o QR Code, o "Pix copia e cola", a hora em que vence e o código do presente.
+  Sem login e sem conta no Mercado Pago. Só Pix.
+- O Mercado Pago exige um e-mail de comprador: usamos o da empresa (`contato@bsgianini.com`), nenhum dado da pessoa.
 - Só aceita pedidos de `https://7entidos.com.br` e `https://www.7entidos.com.br`.
-- Páginas de volta: `7entidos.com.br/previa-presente/volta/?resultado=aprovado | pendente | recusado`.
-
-## O que ele faz a partir do Bloco 3
-- Endereço `/presente/aviso`: recebe o aviso do Mercado Pago (Webhook, evento "Pagamentos"),
-  confere a assinatura com `MP_WEBHOOK_SECRET` e, em seguida, pergunta direto ao Mercado Pago
-  se o pagamento está aprovado. Só então marca o presente como "pago".
-- Endereço `/presente/status?codigo=XXXX-XXXX`: responde se aquele presente já foi pago.
-  Se o aviso ainda não chegou, ele mesmo pergunta ao Mercado Pago.
-- Endereço `/presente/preco`: devolve o preço atual (do `PRECO_PRESENTE`), para a página mostrar antes do botão.
-- No armazenamento (KV `PRESENTES`) fica só: código, status, valor e data. Nada de nome, e-mail ou telefone.
+- `/presente/aviso`: recebe o aviso do Mercado Pago (Webhook, evento **"Order (Mercado Pago)"**), confere a
+  assinatura com `MP_WEBHOOK_SECRET` e pergunta direto ao Mercado Pago se o pedido foi pago. Só então marca "pago".
+- `/presente/status?codigo=XXXX-XXXX`: "já foi pago?". Se o aviso ainda não chegou, ele mesmo pergunta.
+- `/presente/preco`: o preço atual, para a página mostrar antes do botão.
+- No armazenamento (KV `PRESENTES`) fica só: código, status, valor, data e o número do pedido no Mercado Pago.
 
 ## Configurações no Cloudflare
 
@@ -27,6 +24,7 @@ Nenhuma chave fica escrita aqui: as chaves ficam só como **segredo** no Cloudfl
 | `MP_ACCESS_TOKEN` | **Segredo** | o Access Token do Mercado Pago (primeiro o de TESTE) |
 | `MP_WEBHOOK_SECRET` | **Segredo** | a "Assinatura secreta" dos Webhooks do Mercado Pago |
 | `PRESENTES` | **Ligação KV** | o armazenamento `7entidos-presentes` |
+| `MP_MODO_TESTE` | Texto (**só no teste**) | `sim` = o Mercado Pago aprova o Pix de teste sozinho. **Apagar antes da produção.** |
 
 ### Como criar o servidor (uma vez só)
 1. Entre em **dash.cloudflare.com** e clique em **Workers e Pages** (menu da esquerda, em "Computação").
@@ -65,7 +63,7 @@ Settings · Variables and Secrets · Add · Type: Secret / Text.)
 **D. Avisos do Mercado Pago (no painel do Mercado Pago)**
 1. **Suas integrações** > **7entidos Presente** > menu da esquerda **Webhooks** > **Configurar notificações**.
 2. Na aba **Modo de teste**, em URL, cole: `https://7entidos-pagamentos.buck-0ab.workers.dev/presente/aviso`
-3. Em eventos, marque só **Pagamentos**. **Salvar configurações**.
+3. Em eventos, marque **Order (Mercado Pago)**. **Salvar configurações**.
 4. Vai aparecer a **Assinatura secreta**. Clique para revelar e copie (não cole em nenhuma conversa).
 
 **E. Colar a assinatura secreta no Cloudflare**
