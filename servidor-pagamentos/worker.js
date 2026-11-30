@@ -279,6 +279,114 @@ async function usarPresente(env, codigo, origem) {
   return resposta({ ok: true, codigo, meses: 1 }, 200, origem);
 }
 
+// ---------- 5. Presente de Natal (montagem, link e abertura) ----------
+// Cada presente de Natal tem um registro "natal:TOKEN" no mesmo armazenamento (KV).
+// TOKEN = 12 letras/números (difícil de adivinhar). O link fica 7entidos.com.br/p/#TOKEN
+// (o "#" faz o código não ir para nenhum servidor nem aparecer em relatórios de visita).
+// Regra de dados mínimos (decisão do Daniel, 30/11): nome de quem dá, nome de quem recebe, recado e
+// qualidades ficam guardados SÓ até o presente ser aberto. Na abertura eles são apagados.
+// Nunca guardamos telefone, e-mail ou CPF.
+export const NATAL = {
+  relacoes: ["filho", "mae", "conjuge", "pai", "irmao"],
+  embrulhos: ["classico", "aconchego", "brilho"],
+  qualidades: ["Forte", "Generosa", "Sábia", "Carinhosa", "Batalhadora", "Alegre", "Corajosa", "Paciente", "Divertida", "Inspiradora"],
+  maxQualidades: 3,
+  recadoPadrao: "Feliz Natal! Agora é a sua vez.",
+  maxNome: 40,
+  maxRecado: 200,
+  dataNatal: Date.parse("2026-12-25T00:00:00-03:00"), // 25/12, meia-noite no horário de Brasília
+  diasAguardando: 3,   // presente não pago some sozinho depois de 3 dias
+  diasDepoisDeAberto: 90, // depois de aberto, o registro (já sem nomes) some em 90 dias
+};
+const TOKEN_VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/;
+const chaveNatal = (t) => "natal:" + t;
+
+export function gerarToken() {
+  const letras = [];
+  const sorteio = new Uint8Array(1);
+  while (letras.length < 12) {
+    crypto.getRandomValues(sorteio);
+    if (sorteio[0] < 248) letras.push(ALFABETO[sorteio[0] % ALFABETO.length]);
+  }
+  return letras.join("");
+}
+
+// Tira símbolos de controle e espaços repetidos, e corta no tamanho máximo.
+export function limparTexto(t, max) {
+  return String(t == null ? "" : t).replace(/[\u0000-\u001F\u007F<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+// Confere o que a pessoa montou. Devolve { ok, erro } ou { ok, dados }.
+export function validarMontagem(m) {
+  m = m || {};
+  const para = String(m.para || "");
+  if (!NATAL.relacoes.includes(para)) return { ok: false, erro: "para_invalido" };
+  const de_nome = limparTexto(m.de_nome, NATAL.maxNome);
+  const para_nome = limparTexto(m.para_nome, NATAL.maxNome);
+  if (!de_nome) return { ok: false, erro: "falta_seu_nome" };
+  if (!para_nome) return { ok: false, erro: "falta_nome_de_quem_recebe" };
+  const embrulho = NATAL.embrulhos.includes(m.embrulho) ? m.embrulho : "classico"; // "Pular este passo" = clássico
+  const recado = limparTexto(m.recado, NATAL.maxRecado) || NATAL.recadoPadrao;
+  const qualidades = [...new Set(Array.isArray(m.qualidades) ? m.qualidades : [])].filter((q) => NATAL.qualidades.includes(q));
+  if (qualidades.length > NATAL.maxQualidades) return { ok: false, erro: "qualidades_demais" };
+  const quando = m.quando === "natal" ? "natal" : "agora";
+  return { ok: true, dados: { para, de_nome, para_nome, embrulho, recado, qualidades, quando } };
+}
+
+async function guardarNatal(env, r) {
+  const ttlDias = r.situacao === "aguardando" ? NATAL.diasAguardando : (r.situacao === "aberto" || r.situacao === "ativado") ? NATAL.diasDepoisDeAberto : 0;
+  const opcoes = ttlDias ? { expirationTtl: ttlDias * 86400 } : undefined;
+  await env.PRESENTES.put(chaveNatal(r.token), JSON.stringify(r), opcoes);
+}
+export async function lerNatal(env, token) {
+  if (!TOKEN_VALIDO.test(String(token || ""))) return null;
+  const t = await env.PRESENTES.get(chaveNatal(token));
+  return t ? JSON.parse(t) : null;
+}
+
+// Cria o registro (situação "aguardando pagamento"). "codigo" e "pedido" vêm do Pix (Bloco 3).
+export async function criarNatal(env, montagem, extras) {
+  const v = validarMontagem(montagem);
+  if (!v.ok) return v;
+  let token = gerarToken();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get(chaveNatal(token))); i++) token = gerarToken();
+  const r = {
+    token, ...v.dados,
+    situacao: "aguardando",         // aguardando -> pago -> enviado -> aberto -> ativado
+    codigo: (extras && extras.codigo) || "", // código principal do "presente para duas"
+    criado: new Date((extras && extras.agora) || Date.now()).toISOString(),
+    ativado_em: "", fim_premium: "",
+  };
+  await guardarNatal(env, r);
+  return { ok: true, registro: r };
+}
+
+// O que o link mostra, conforme a situação. Nunca mostra recado/qualidades antes de abrir.
+export function visaoPublica(r, agora = Date.now()) {
+  if (!r || r.situacao === "aguardando") return { ok: false, erro: "nao_disponivel" };
+  if (r.situacao === "aberto" || r.situacao === "ativado") return { ok: true, situacao: "aberto" };
+  const fechadoAteNatal = r.quando === "natal" && agora < NATAL.dataNatal;
+  return {
+    ok: true, situacao: "fechado", de_nome: r.de_nome, embrulho: r.embrulho,
+    pode_abrir: !fechadoAteNatal,
+    abre_em: fechadoAteNatal ? new Date(NATAL.dataNatal).toISOString() : "",
+  };
+}
+
+// Abre o presente UMA vez: devolve o conteúdo e apaga nomes, recado e qualidades do servidor.
+export async function abrirNatal(env, token, agora = Date.now()) {
+  const r = await lerNatal(env, token);
+  const v = visaoPublica(r, agora);
+  if (!v.ok) return v;
+  if (v.situacao === "aberto") return { ok: false, erro: "ja_aberto" };
+  if (!v.pode_abrir) return { ok: false, erro: "ainda_nao", abre_em: v.abre_em };
+  const conteudo = { de_nome: r.de_nome, para_nome: r.para_nome, para: r.para, embrulho: r.embrulho, recado: r.recado, qualidades: r.qualidades };
+  const limpo = { token: r.token, para: r.para, embrulho: r.embrulho, quando: r.quando, situacao: "aberto",
+    codigo: r.codigo, criado: r.criado, aberto_em: new Date(agora).toISOString(), ativado_em: "", fim_premium: "" };
+  await guardarNatal(env, limpo);
+  return { ok: true, conteudo };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -337,6 +445,18 @@ export default {
       try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
       try {
         return await usarPresente(env, String((corpo && corpo.codigo) || "").toUpperCase(), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: o que o link mostra (nunca lista presentes; só abre com o código certo).
+    if (url.pathname === "/natal/ver" && request.method === "GET") {
+      try {
+        const r = await lerNatal(env, (url.searchParams.get("t") || "").toUpperCase());
+        const v = visaoPublica(r);
+        return resposta(v, v.ok ? 200 : 404, origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
