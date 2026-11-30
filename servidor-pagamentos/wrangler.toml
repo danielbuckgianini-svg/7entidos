@@ -1,0 +1,23 @@
+# Servidor de pagamento do Presente 7entidos (Worker separado do "7entidos-ia").
+# NENHUMA chave fica aqui. As chaves ficam como "Segredo" no painel do Cloudflare.
+#
+# Hoje o código é publicado colando o worker.js no painel do Cloudflare ("Editar código").
+# Este arquivo só é usado se um dia o servidor for publicado pelo Wrangler ou ligado ao GitHub.
+#
+# O que fica no painel (e NÃO aqui):
+#   PRECO_PRESENTE     texto    (mantido pelo keep_vars abaixo)
+#   MP_ACCESS_TOKEN    segredo  (segredos nunca são apagados pelo Wrangler)
+#   MP_WEBHOOK_SECRET  segredo
+name = "7entidos-pagamentos"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Mantém as variáveis criadas no painel (ex.: PRECO_PRESENTE) ao publicar código novo.
+keep_vars = true
+
+# Armazenamento dos presentes (KV). O "id" NÃO é segredo: é só o número do armazenamento,
+# que aparece no painel em Armazenamento e bancos de dados > Workers KV.
+# Se um dia publicar pelo Wrangler, tire o "#" das 3 linhas abaixo (o id já está certo).
+# [[kv_namespaces]]
+# binding = "PRESENTES"
+# id = "6e81bfc02d79481f86e8d68ce006b1fb"   # 7entidos-presentes (não é segredo)
