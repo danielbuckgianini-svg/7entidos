@@ -215,6 +215,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-ultimo-com-as-amigas.jpg | https://www.canva.com/M/MAHcYRMaJ9Q |
 | regua-ultimo-sem-hora-para-acabar.jpg | https://www.canva.com/M/MAHcY0URt0A |
 | regua-ultimo-depois-de-um-dia-cheio.jpg | https://www.canva.com/M/MAHcY4OKCK0 |
+| teste-ser-servida-num-restaurante.jpg | https://www.canva.com/M/MAHcaHnMojc |
+| teste-abraco-de-reconciliacao.jpg | https://www.canva.com/M/MAHcaKxGCRI |
+| teste-dizer-nao-com-firmeza.jpg | https://www.canva.com/M/MAHcaYZc1WE |
+| teste-tranquila-olhando-a-chuva-forte.jpg | https://www.canva.com/M/MAHcaSuvg94 |
+| teste-chorando-de-emocao-num-filme.jpg | https://www.canva.com/M/MAHcaRiCcp8 |
+| teste-lendo-calma-no-aviao.jpg | https://www.canva.com/M/MAHcaVPN7VU |
+| teste-segurando-a-mao-de-alguem-no-aviao.jpg | https://www.canva.com/M/MAHcaTkU2eI |
+| teste-fila-longa-sem-pressa.jpg | https://www.canva.com/M/MAHcagtnOMU |
+| teste-olhando-o-relogio-na-fila.jpg | https://www.canva.com/M/MAHcaqYc77s |
+| teste-meditando-numa-pedra-a-beira-mar.jpg | https://www.canva.com/M/MAHcavNNdUk |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
