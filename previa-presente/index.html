@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PÁGINA DE TESTE, escondida: fora do Google e sem link em nenhuma outra página do site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Presente 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/previa-presente/estilo.css?v=2">
+</head>
+<body>
+<main>
+  <a class="marca" href="/"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="40" height="40"><span>7entidos</span></a>
+
+  <h1>Dê um presente</h1>
+  <p class="apoio">1 mês do 7entidos Premium, para quem você gosta.</p>
+
+  <section class="cartao" aria-labelledby="como">
+    <h2 id="como">Como funciona</h2>
+    <ol class="passos">
+      <li>Toque em “Pagar com Pix”.</li>
+      <li>Pague o Pix no app do seu banco.</li>
+      <li>Você recebe um código de presente.</li>
+    </ol>
+  </section>
+
+  <div class="avisos">
+    <p class="aviso">Pagamento único. Não renova sozinho.</p>
+    <p class="aviso">Não recomendado para menores de 18 anos.</p>
+  </div>
+
+  <p class="preco" id="preco" hidden>Valor: <b id="preco-valor"></b></p>
+  <button class="botao" id="pagar" type="button">Pagar com Pix</button>
+  <p class="erro" id="erro" role="alert"></p>
+
+  <p class="pe">O pagamento é feito na tela segura do Mercado Pago.</p>
+</main>
+<script>
+(function () {
+  var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
+  var botao = document.getElementById("pagar");
+  var erro = document.getElementById("erro");
+  // Mostra o valor (vem do PRECO_PRESENTE do servidor). Se não vier, a página segue sem ele.
+  fetch(SERVIDOR + "/presente/preco", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.ok && d.texto) { document.getElementById("preco-valor").textContent = d.texto; document.getElementById("preco").hidden = false; }
+    })
+    .catch(function () {});
+  function mostrarErro(t) { erro.textContent = t; erro.className = "erro ver"; botao.disabled = false; botao.textContent = "Pagar com Pix"; }
+  botao.addEventListener("click", function () {
+    erro.className = "erro"; botao.disabled = true; botao.textContent = "Abrindo o Pix…";
+    fetch(SERVIDOR + "/presente/criar", { method: "POST" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !d.link || !d.codigo) throw new Error((d && d.erro) || "sem_link");
+        try { localStorage.setItem("presente7_codigo", d.codigo); } catch (e) {}
+        location.href = d.link;
+      })
+      .catch(function () { mostrarErro("Não deu certo agora. Espere um minuto e toque de novo."); });
+  });
+})();
+</script>
+</body>
+</html>
