@@ -1,527 +1,602 @@
 [
-[
-"teste-ser-servida-num-restaurante.jpg",
-"Foto realista: ser servida num restaurante. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-abraco-de-reconciliacao.jpg",
-"Foto realista: abraço de reconciliação. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-dizer-nao-com-firmeza.jpg",
-"Foto realista: dizer \"não\" com firmeza. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-tranquila-olhando-a-chuva-forte.jpg",
-"Foto realista: tranquila olhando a chuva forte. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-chorando-de-emocao-num-filme.jpg",
-"Foto realista: chorando de emoção num filme. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-lendo-calma-no-aviao.jpg",
-"Foto realista: lendo calma no avião. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-segurando-a-mao-de-alguem-no-aviao.jpg",
-"Foto realista: segurando a mão de alguém no avião. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-fila-longa-sem-pressa.jpg",
-"Foto realista: fila longa, sem pressa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-olhando-o-relogio-na-fila.jpg",
-"Foto realista: olhando o relógio na fila. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-meditando-numa-pedra-a-beira-mar.jpg",
-"Foto realista: meditando numa pedra à beira-mar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-gritando-na-montanha-russa.jpg",
-"Foto realista: gritando na montanha-russa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"teste-tipo-sol-de-verao.jpg",
-"Foto realista: sol de verão praia alegre. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"LANDSCAPE_16_9"
-],
-[
-"teste-tipo-mar-aberto.jpg",
-"Foto realista: mar aberto horizonte. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"LANDSCAPE_16_9"
-],
-[
-"teste-tipo-jardim.jpg",
-"Foto realista: jardim florido. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"LANDSCAPE_16_9"
-],
-[
-"teste-tipo-raiz.jpg",
-"Foto realista: raiz de árvore forte. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"LANDSCAPE_16_9"
-],
-[
-"teste-tipo-lago-calmo.jpg",
-"Foto realista: lago calmo amanhecer. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"LANDSCAPE_16_9"
-],
-[
-"regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo.jpg",
-"Foto realista: Abraçar alguém que eu amo depois de muito tempo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-dia-inteiro-sem-compromisso-nenhum.jpg",
-"Foto realista: Um dia inteiro sem compromisso nenhum. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ver-o-por-do-sol-de-frente-para-o-mar.jpg",
-"Foto realista: Ver o pôr do sol de frente para o mar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ganhar-uma-surpresa-que-eu-queria-muito.jpg",
-"Foto realista: Ganhar uma surpresa que eu queria muito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-uma-viagem-planejada-do-meu-jeito.jpg",
-"Foto realista: Uma viagem planejada do meu jeito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-uma-festa-com-as-pessoas-que-eu-mais-amo.jpg",
-"Foto realista: Uma festa com as pessoas que eu mais amo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ferias-longe-de-tudo.jpg",
-"Foto realista: Férias longe de tudo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-banho-de-mar-num-dia-quente.jpg",
-"Foto realista: Um banho de mar num dia quente. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-minha-comida-preferida-feita-com-carinho.jpg",
-"Foto realista: Minha comida preferida feita com carinho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-realizar-um-sonho-antigo.jpg",
-"Foto realista: Realizar um sonho antigo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-rir-muito-com-as-amigas.jpg",
-"Foto realista: Rir muito com as amigas. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-fim-de-semana-sem-pressa.jpg",
-"Foto realista: Um fim de semana sem pressa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ouvir-a-minha-musica-preferida-ao-vivo.jpg",
-"Foto realista: Ouvir a minha música preferida ao vivo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ganhar-um-presente-bonito.jpg",
-"Foto realista: Ganhar um presente bonito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-terminar-algo-que-eu-fiz-com-as-minhas-maos.jpg",
-"Foto realista: Terminar algo que eu fiz com as minhas mãos. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-almoco-de-domingo-com-a-familia-toda.jpg",
-"Foto realista: Almoço de domingo com a família toda. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-uma-tarde-inteira-na-rede.jpg",
-"Foto realista: Uma tarde inteira na rede. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-mergulhar-no-mar.jpg",
-"Foto realista: Mergulhar no mar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-comer-num-restaurante-especial.jpg",
-"Foto realista: Comer num restaurante especial. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-conhecer-um-lugar-novo-do-meu-jeito.jpg",
-"Foto realista: Conhecer um lugar novo do meu jeito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-conversar-com-uma-amiga-no-portao.jpg",
-"Foto realista: Conversar com uma amiga no portão. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-banho-demorado-depois-do-trabalho.jpg",
-"Foto realista: Um banho demorado depois do trabalho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-achar-uma-promocao-boa-na-feira.jpg",
-"Foto realista: Achar uma promoção boa na feira. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-arrumar-a-casa-do-meu-jeito.jpg",
-"Foto realista: Arrumar a casa do meu jeito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-receber-uma-mensagem-carinhosa.jpg",
-"Foto realista: Receber uma mensagem carinhosa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-cochilar-a-tarde.jpg",
-"Foto realista: Cochilar à tarde. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-dancar-uma-musica-que-eu-gosto.jpg",
-"Foto realista: Dançar uma música que eu gosto. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-pao-quentinho-no-cafe-da-manha.jpg",
-"Foto realista: Pão quentinho no café da manhã. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-caminhar-no-meu-ritmo.jpg",
-"Foto realista: Caminhar no meu ritmo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-tomar-um-cafe-com-a-vizinha.jpg",
-"Foto realista: Tomar um café com a vizinha. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-sentar-na-praca-e-olhar-o-movimento.jpg",
-"Foto realista: Sentar na praça e olhar o movimento. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ouvir-a-chuva-no-telhado.jpg",
-"Foto realista: Ouvir a chuva no telhado. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-fazer-um-lanche-gostoso.jpg",
-"Foto realista: Fazer um lanche gostoso. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-escolher-a-roupa-do-dia-com-calma.jpg",
-"Foto realista: Escolher a roupa do dia com calma. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ver-novela-comentando-com-alguem.jpg",
-"Foto realista: Ver novela comentando com alguém. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-fechar-os-olhos-uns-minutinhos.jpg",
-"Foto realista: Fechar os olhos uns minutinhos. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-sentir-o-sol-da-manha-na-pele.jpg",
-"Foto realista: Sentir o sol da manhã na pele. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ver-a-casa-limpinha-no-fim-do-dia.jpg",
-"Foto realista: Ver a casa limpinha no fim do dia. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-cuidar-das-plantas-sem-pressa.jpg",
-"Foto realista: Cuidar das plantas sem pressa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-dar-bom-dia-para-o-pessoal-do-bairro.jpg",
-"Foto realista: Dar bom-dia para o pessoal do bairro. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-copo-d-agua-gelada-no-calor.jpg",
-"Foto realista: Um copo d'água gelada no calor. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-vento-fresquinho-na-janela.jpg",
-"Foto realista: Um vento fresquinho na janela. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-comer-uma-fruta-docinha.jpg",
-"Foto realista: Comer uma fruta docinha. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-mudar-um-movel-de-lugar.jpg",
-"Foto realista: Mudar um móvel de lugar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-uma-conversa-rapida-na-fila.jpg",
-"Foto realista: Uma conversa rápida na fila. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-sentar-um-pouco-depois-de-andar.jpg",
-"Foto realista: Sentar um pouco depois de andar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-cheiro-de-roupa-limpa.jpg",
-"Foto realista: Cheiro de roupa limpa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-achar-uma-coisa-que-eu-tinha-perdido.jpg",
-"Foto realista: Achar uma coisa que eu tinha perdido. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ouvir-o-radio-na-estacao-que-eu-gosto.jpg",
-"Foto realista: Ouvir o rádio na estação que eu gosto. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-cumprimentar-alguem-no-elevador.jpg",
-"Foto realista: Cumprimentar alguém no elevador. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-esperar-o-onibus-chegar.jpg",
-"Foto realista: Esperar o ônibus chegar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ouvir-o-barulho-da-geladeira.jpg",
-"Foto realista: Ouvir o barulho da geladeira. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-pegar-a-correspondencia.jpg",
-"Foto realista: Pegar a correspondência. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-escolher-entre-dois-pacotes-de-arroz-iguais.jpg",
-"Foto realista: Escolher entre dois pacotes de arroz iguais. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-responder-uma-mensagem-do-grupo.jpg",
-"Foto realista: Responder uma mensagem do grupo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-esperar-na-fila-do-mercado.jpg",
-"Foto realista: Esperar na fila do mercado. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-um-dia-nublado-sem-chuva.jpg",
-"Foto realista: Um dia nublado, sem chuva. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-lavar-a-louca-do-almoco.jpg",
-"Foto realista: Lavar a louça do almoço. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-arrumar-a-cama-de-manha.jpg",
-"Foto realista: Arrumar a cama de manhã. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-motivo-soc.jpg",
-"Foto realista: duas pessoas juntas conversando, companhia. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-motivo-pau.jpg",
-"Foto realista: pausa na correria, xícara e respiro. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-motivo-sen.jpg",
-"Foto realista: sensação gostosa no corpo, mãos e textura. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-motivo-con.jpg",
-"Foto realista: algo bom que se ganha, presente simples. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-motivo-jei.jpg",
-"Foto realista: fazer do próprio jeito, mãos escolhendo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-gente-nova-para-conhecer.jpg",
-"Foto realista: mulher aproveitando um momento bom, com gente nova para conhecer. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-alguem-para-conversar.jpg",
-"Foto realista: mulher aproveitando um momento bom, com alguém para conversar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-meu-bichinho-por-perto.jpg",
-"Foto realista: mulher aproveitando um momento bom, com meu bichinho por perto. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-longe-do-celular.jpg",
-"Foto realista: mulher aproveitando um momento bom, longe do celular. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-sem-ninguem-me-chamar.jpg",
-"Foto realista: mulher aproveitando um momento bom, sem ninguém me chamar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-num-dia-de-folga.jpg",
-"Foto realista: mulher aproveitando um momento bom, num dia de folga. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-em-silencio.jpg",
-"Foto realista: mulher aproveitando um momento bom, em silêncio. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-pelo-que-eu-vejo.jpg",
-"Foto realista: mulher aproveitando um momento bom, pelo que eu vejo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-pelo-som.jpg",
-"Foto realista: mulher aproveitando um momento bom, pelo som. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-pelo-cheiro.jpg",
-"Foto realista: mulher aproveitando um momento bom, pelo cheiro. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-pelo-sabor.jpg",
-"Foto realista: mulher aproveitando um momento bom, pelo sabor. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-pelo-toque-na-pele.jpg",
-"Foto realista: mulher aproveitando um momento bom, pelo toque na pele. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-pelo-movimento-do-corpo.jpg",
-"Foto realista: mulher aproveitando um momento bom, pelo movimento do corpo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-uma-comida-gostosa.jpg",
-"Foto realista: mulher aproveitando um momento bom, com uma comida gostosa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-ganhando-um-presentinho.jpg",
-"Foto realista: mulher aproveitando um momento bom, ganhando um presentinho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-levando-algo-para-casa.jpg",
-"Foto realista: mulher aproveitando um momento bom, levando algo para casa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-uma-foto-para-guardar.jpg",
-"Foto realista: mulher aproveitando um momento bom, com uma foto para guardar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-algo-pronto-no-fim.jpg",
-"Foto realista: mulher aproveitando um momento bom, com algo pronto no fim. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-com-uma-lembranca-para-mostrar.jpg",
-"Foto realista: mulher aproveitando um momento bom, com uma lembrança para mostrar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-na-hora-que-eu-escolho.jpg",
-"Foto realista: mulher aproveitando um momento bom, na hora que eu escolho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-no-meu-ritmo.jpg",
-"Foto realista: mulher aproveitando um momento bom, no meu ritmo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-do-jeito-que-eu-inventei.jpg",
-"Foto realista: mulher aproveitando um momento bom, do jeito que eu inventei. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-sem-ninguem-dar-palpite.jpg",
-"Foto realista: mulher aproveitando um momento bom, sem ninguém dar palpite. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-no-lugar-que-eu-escolhi.jpg",
-"Foto realista: mulher aproveitando um momento bom, no lugar que eu escolhi. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-],
-[
-"regua-ultimo-decidindo-tudo-sozinha.jpg",
-"Foto realista: mulher aproveitando um momento bom, decidindo tudo sozinha. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
-"PORTRAIT_4_5"
-]
+ [
+  "teste-ser-servida-num-restaurante.jpg",
+  "Foto realista: ser servida num restaurante. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-abraco-de-reconciliacao.jpg",
+  "Foto realista: abraço de reconciliação. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-dizer-nao-com-firmeza.jpg",
+  "Foto realista: dizer \"não\" com firmeza. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-tranquila-olhando-a-chuva-forte.jpg",
+  "Foto realista: tranquila olhando a chuva forte. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-chorando-de-emocao-num-filme.jpg",
+  "Foto realista: chorando de emoção num filme. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-lendo-calma-no-aviao.jpg",
+  "Foto realista: lendo calma no avião. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-segurando-a-mao-de-alguem-no-aviao.jpg",
+  "Foto realista: segurando a mão de alguém no avião. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-fila-longa-sem-pressa.jpg",
+  "Foto realista: fila longa, sem pressa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-olhando-o-relogio-na-fila.jpg",
+  "Foto realista: olhando o relógio na fila. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-meditando-numa-pedra-a-beira-mar.jpg",
+  "Foto realista: meditando numa pedra à beira-mar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-gritando-na-montanha-russa.jpg",
+  "Foto realista: gritando na montanha-russa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "teste-tipo-sol-de-verao.jpg",
+  "Foto realista: sol de verão praia alegre. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "LANDSCAPE_16_9"
+ ],
+ [
+  "teste-tipo-mar-aberto.jpg",
+  "Foto realista: mar aberto horizonte. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "LANDSCAPE_16_9"
+ ],
+ [
+  "teste-tipo-jardim.jpg",
+  "Foto realista: jardim florido. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "LANDSCAPE_16_9"
+ ],
+ [
+  "teste-tipo-raiz.jpg",
+  "Foto realista: raiz de árvore forte. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "LANDSCAPE_16_9"
+ ],
+ [
+  "teste-tipo-lago-calmo.jpg",
+  "Foto realista: lago calmo amanhecer. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "LANDSCAPE_16_9"
+ ],
+ [
+  "regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo.jpg",
+  "Foto realista: Abraçar alguém que eu amo depois de muito tempo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-dia-inteiro-sem-compromisso-nenhum.jpg",
+  "Foto realista: Um dia inteiro sem compromisso nenhum. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ver-o-por-do-sol-de-frente-para-o-mar.jpg",
+  "Foto realista: Ver o pôr do sol de frente para o mar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ganhar-uma-surpresa-que-eu-queria-muito.jpg",
+  "Foto realista: Ganhar uma surpresa que eu queria muito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-uma-viagem-planejada-do-meu-jeito.jpg",
+  "Foto realista: Uma viagem planejada do meu jeito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-uma-festa-com-as-pessoas-que-eu-mais-amo.jpg",
+  "Foto realista: Uma festa com as pessoas que eu mais amo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ferias-longe-de-tudo.jpg",
+  "Foto realista: Férias longe de tudo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-banho-de-mar-num-dia-quente.jpg",
+  "Foto realista: Um banho de mar num dia quente. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-minha-comida-preferida-feita-com-carinho.jpg",
+  "Foto realista: Minha comida preferida feita com carinho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-realizar-um-sonho-antigo.jpg",
+  "Foto realista: Realizar um sonho antigo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-rir-muito-com-as-amigas.jpg",
+  "Foto realista: Rir muito com as amigas. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-fim-de-semana-sem-pressa.jpg",
+  "Foto realista: Um fim de semana sem pressa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ouvir-a-minha-musica-preferida-ao-vivo.jpg",
+  "Foto realista: Ouvir a minha música preferida ao vivo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ganhar-um-presente-bonito.jpg",
+  "Foto realista: Ganhar um presente bonito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-terminar-algo-que-eu-fiz-com-as-minhas-maos.jpg",
+  "Foto realista: Terminar algo que eu fiz com as minhas mãos. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-almoco-de-domingo-com-a-familia-toda.jpg",
+  "Foto realista: Almoço de domingo com a família toda. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-uma-tarde-inteira-na-rede.jpg",
+  "Foto realista: Uma tarde inteira na rede. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-mergulhar-no-mar.jpg",
+  "Foto realista: Mergulhar no mar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-comer-num-restaurante-especial.jpg",
+  "Foto realista: Comer num restaurante especial. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-conhecer-um-lugar-novo-do-meu-jeito.jpg",
+  "Foto realista: Conhecer um lugar novo do meu jeito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-conversar-com-uma-amiga-no-portao.jpg",
+  "Foto realista: Conversar com uma amiga no portão. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-banho-demorado-depois-do-trabalho.jpg",
+  "Foto realista: Um banho demorado depois do trabalho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-achar-uma-promocao-boa-na-feira.jpg",
+  "Foto realista: Achar uma promoção boa na feira. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-arrumar-a-casa-do-meu-jeito.jpg",
+  "Foto realista: Arrumar a casa do meu jeito. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-receber-uma-mensagem-carinhosa.jpg",
+  "Foto realista: Receber uma mensagem carinhosa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-cochilar-a-tarde.jpg",
+  "Foto realista: Cochilar à tarde. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-dancar-uma-musica-que-eu-gosto.jpg",
+  "Foto realista: Dançar uma música que eu gosto. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-pao-quentinho-no-cafe-da-manha.jpg",
+  "Foto realista: Pão quentinho no café da manhã. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-caminhar-no-meu-ritmo.jpg",
+  "Foto realista: Caminhar no meu ritmo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-tomar-um-cafe-com-a-vizinha.jpg",
+  "Foto realista: Tomar um café com a vizinha. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-sentar-na-praca-e-olhar-o-movimento.jpg",
+  "Foto realista: Sentar na praça e olhar o movimento. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ouvir-a-chuva-no-telhado.jpg",
+  "Foto realista: Ouvir a chuva no telhado. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-fazer-um-lanche-gostoso.jpg",
+  "Foto realista: Fazer um lanche gostoso. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-escolher-a-roupa-do-dia-com-calma.jpg",
+  "Foto realista: Escolher a roupa do dia com calma. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ver-novela-comentando-com-alguem.jpg",
+  "Foto realista: Ver novela comentando com alguém. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-fechar-os-olhos-uns-minutinhos.jpg",
+  "Foto realista: Fechar os olhos uns minutinhos. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-sentir-o-sol-da-manha-na-pele.jpg",
+  "Foto realista: Sentir o sol da manhã na pele. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ver-a-casa-limpinha-no-fim-do-dia.jpg",
+  "Foto realista: Ver a casa limpinha no fim do dia. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-cuidar-das-plantas-sem-pressa.jpg",
+  "Foto realista: Cuidar das plantas sem pressa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-dar-bom-dia-para-o-pessoal-do-bairro.jpg",
+  "Foto realista: Dar bom-dia para o pessoal do bairro. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-copo-d-agua-gelada-no-calor.jpg",
+  "Foto realista: Um copo d'água gelada no calor. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-vento-fresquinho-na-janela.jpg",
+  "Foto realista: Um vento fresquinho na janela. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-comer-uma-fruta-docinha.jpg",
+  "Foto realista: Comer uma fruta docinha. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-mudar-um-movel-de-lugar.jpg",
+  "Foto realista: Mudar um móvel de lugar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-uma-conversa-rapida-na-fila.jpg",
+  "Foto realista: Uma conversa rápida na fila. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-sentar-um-pouco-depois-de-andar.jpg",
+  "Foto realista: Sentar um pouco depois de andar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-cheiro-de-roupa-limpa.jpg",
+  "Foto realista: Cheiro de roupa limpa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-achar-uma-coisa-que-eu-tinha-perdido.jpg",
+  "Foto realista: Achar uma coisa que eu tinha perdido. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ouvir-o-radio-na-estacao-que-eu-gosto.jpg",
+  "Foto realista: Ouvir o rádio na estação que eu gosto. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-cumprimentar-alguem-no-elevador.jpg",
+  "Foto realista: Cumprimentar alguém no elevador. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-esperar-o-onibus-chegar.jpg",
+  "Foto realista: Esperar o ônibus chegar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ouvir-o-barulho-da-geladeira.jpg",
+  "Foto realista: Ouvir o barulho da geladeira. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-pegar-a-correspondencia.jpg",
+  "Foto realista: Pegar a correspondência. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-escolher-entre-dois-pacotes-de-arroz-iguais.jpg",
+  "Foto realista: Escolher entre dois pacotes de arroz iguais. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-responder-uma-mensagem-do-grupo.jpg",
+  "Foto realista: Responder uma mensagem do grupo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-esperar-na-fila-do-mercado.jpg",
+  "Foto realista: Esperar na fila do mercado. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-um-dia-nublado-sem-chuva.jpg",
+  "Foto realista: Um dia nublado, sem chuva. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-lavar-a-louca-do-almoco.jpg",
+  "Foto realista: Lavar a louça do almoço. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-arrumar-a-cama-de-manha.jpg",
+  "Foto realista: Arrumar a cama de manhã. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-motivo-soc.jpg",
+  "Foto realista: duas pessoas juntas conversando, companhia. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-motivo-pau.jpg",
+  "Foto realista: pausa na correria, xícara e respiro. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-motivo-sen.jpg",
+  "Foto realista: sensação gostosa no corpo, mãos e textura. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-motivo-con.jpg",
+  "Foto realista: algo bom que se ganha, presente simples. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-motivo-jei.jpg",
+  "Foto realista: fazer do próprio jeito, mãos escolhendo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-gente-nova-para-conhecer.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com gente nova para conhecer. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-alguem-para-conversar.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com alguém para conversar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-meu-bichinho-por-perto.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com meu bichinho por perto. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-longe-do-celular.jpg",
+  "Foto realista: mulher aproveitando um momento bom, longe do celular. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-sem-ninguem-me-chamar.jpg",
+  "Foto realista: mulher aproveitando um momento bom, sem ninguém me chamar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-num-dia-de-folga.jpg",
+  "Foto realista: mulher aproveitando um momento bom, num dia de folga. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-em-silencio.jpg",
+  "Foto realista: mulher aproveitando um momento bom, em silêncio. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-pelo-que-eu-vejo.jpg",
+  "Foto realista: mulher aproveitando um momento bom, pelo que eu vejo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-pelo-som.jpg",
+  "Foto realista: mulher aproveitando um momento bom, pelo som. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-pelo-cheiro.jpg",
+  "Foto realista: mulher aproveitando um momento bom, pelo cheiro. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-pelo-sabor.jpg",
+  "Foto realista: mulher aproveitando um momento bom, pelo sabor. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-pelo-toque-na-pele.jpg",
+  "Foto realista: mulher aproveitando um momento bom, pelo toque na pele. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-pelo-movimento-do-corpo.jpg",
+  "Foto realista: mulher aproveitando um momento bom, pelo movimento do corpo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-uma-comida-gostosa.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com uma comida gostosa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-ganhando-um-presentinho.jpg",
+  "Foto realista: mulher aproveitando um momento bom, ganhando um presentinho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-levando-algo-para-casa.jpg",
+  "Foto realista: mulher aproveitando um momento bom, levando algo para casa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-uma-foto-para-guardar.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com uma foto para guardar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-algo-pronto-no-fim.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com algo pronto no fim. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-com-uma-lembranca-para-mostrar.jpg",
+  "Foto realista: mulher aproveitando um momento bom, com uma lembrança para mostrar. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-na-hora-que-eu-escolho.jpg",
+  "Foto realista: mulher aproveitando um momento bom, na hora que eu escolho. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-no-meu-ritmo.jpg",
+  "Foto realista: mulher aproveitando um momento bom, no meu ritmo. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-do-jeito-que-eu-inventei.jpg",
+  "Foto realista: mulher aproveitando um momento bom, do jeito que eu inventei. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-sem-ninguem-dar-palpite.jpg",
+  "Foto realista: mulher aproveitando um momento bom, sem ninguém dar palpite. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-no-lugar-que-eu-escolhi.jpg",
+  "Foto realista: mulher aproveitando um momento bom, no lugar que eu escolhi. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "regua-ultimo-decidindo-tudo-sozinha.jpg",
+  "Foto realista: mulher aproveitando um momento bom, decidindo tudo sozinha. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-praia.jpg",
+  "Foto realista: mulher ir à praia. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-cafe.jpg",
+  "Foto realista: mulher tomar um café da tarde. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-samba.jpg",
+  "Foto realista: mulher ir a uma roda de samba ou a um show. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-plantas.jpg",
+  "Foto realista: mulher cuidar das plantas. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-bike.jpg",
+  "Foto realista: mulher andar de bicicleta. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-feira.jpg",
+  "Foto realista: mulher ir à feira. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-salao.jpg",
+  "Foto realista: mulher ir ao salão de beleza. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-novela.jpg",
+  "Foto realista: mulher ver novela ou série. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-hidro.jpg",
+  "Foto realista: mulher fazer hidroginástica. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-cozinhar.jpg",
+  "Foto realista: mulher cozinhar uma receita especial. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-orla.jpg",
+  "Foto realista: mulher caminhar na orla. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-padaria.jpg",
+  "Foto realista: mulher ir à padaria de manhã. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-decorar.jpg",
+  "Foto realista: mulher arrumar um cantinho da casa. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-viagem.jpg",
+  "Foto realista: mulher fazer uma viagem curta. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ],
+ [
+  "sit-compras.jpg",
+  "Foto realista: mulher passear numa loja ou no shopping. Cena real no Brasil, luz natural, sem texto, sem desenho; se aparecer gente, adultos de 45 a 60 anos",
+  "PORTRAIT_4_5"
+ ]
 ]

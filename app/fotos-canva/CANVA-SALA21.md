@@ -210,6 +210,11 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | teste-cuidar-das-plantas.jpg | https://www.canva.com/M/MAHcZTBTKwQ |
 | teste-ganhar-um-jogo-de-tabuleiro.jpg | https://www.canva.com/M/MAHcZX9YdpM |
 | teste-cozinhar-para-os-outros.jpg | https://www.canva.com/M/MAHcZndvn30 |
+| regua-ultimo-com-quem-eu-amo-do-lado.jpg | https://www.canva.com/M/MAHcYZeqrqg |
+| regua-ultimo-com-a-familia-reunida.jpg | https://www.canva.com/M/MAHcYZXk4H0 |
+| regua-ultimo-com-as-amigas.jpg | https://www.canva.com/M/MAHcYRMaJ9Q |
+| regua-ultimo-sem-hora-para-acabar.jpg | https://www.canva.com/M/MAHcY0URt0A |
+| regua-ultimo-depois-de-um-dia-cheio.jpg | https://www.canva.com/M/MAHcY4OKCK0 |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
