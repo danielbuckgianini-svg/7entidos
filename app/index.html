@@ -1476,9 +1476,9 @@ const PALAVRA_SENT={visao:"Para os olhos",audicao:"Para ouvir",tato:"Na pele",pa
 function fim1(){
   resp.fase1_completa=true; pararSom();
   const esc7=SENT.map((s,i)=>({s,i,j:s.o.indexOf(resp["gosto_"+s.id])})).filter(x=>x.j>=0);
-  const falas=[{t:comNome("Parabéns, {n}! Esse é o seu retrato rápido.","Parabéns! Esse é o seu retrato rápido."),i:-1}]
-    .concat(esc7.map(x=>({t:PALAVRA_SENT[x.s.id]+": "+x.s.o[x.j].toLowerCase()+".",i:x.i})))
-    .concat([{t:"Na Fase 2, você vai viver essas escolhas em pequenos jogos.",i:-2}]);
+  const falas=[{t:comNome("Parabéns, {n}! Esse é o seu retrato rápido.","Parabéns! Esse é o seu retrato rápido."),i:-1,a:"abertura"}]
+    .concat(esc7.map(x=>({t:PALAVRA_SENT[x.s.id]+": "+x.s.o[x.j].toLowerCase()+".",i:x.i,a:x.s.id+"-"+slugBR(x.s.o[x.j])})))
+    .concat([{t:"Na Fase 2, você vai viver essas escolhas em pequenos jogos.",i:-2,a:"fim"}]);
   mostra(`<div class="rot pisca2">Fase 1 completa</div><h2 class="retratotit">Seu retrato <em>rápido</em></h2>
     <div class="rt-brisa"><img src="${BRISA}" alt="Brisa"><p class="rt-leg" id="rtleg" aria-live="polite"></p></div>
     <div class="rt-ouvir"><button type="button" class="btn sec" id="rtvoz">▶ Ouvir a Brisa</button></div>
@@ -1489,7 +1489,9 @@ function fim1(){
   salvaLocal();
 }
 let rtTm=null, rtVez=0;
-function rtPara(){ clearTimeout(rtTm); rtVez++; try{ speechSynthesis.cancel(); }catch(e){} }
+let rtAudio=null;
+const slugBR=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function rtPara(){ clearTimeout(rtTm); rtVez++; try{ speechSynthesis.cancel(); }catch(e){} try{ if(rtAudio){ rtAudio.pause(); rtAudio=null; } }catch(e){} }
 function rtNarra(c,falas){ rtPara(); const minha=rtVez, leg=c.querySelector("#rtleg"), bt=c.querySelector("#rtvoz"), voz=window.speechSynthesis;
   let k=0, comVoz=!!voz, narrando=true;
   c.querySelectorAll(".mosaico .pc").forEach(x=>x.classList.remove("rt-on")); c.querySelector("#rtfim").classList.remove("on"); bt.textContent="■ Parar";
@@ -1499,9 +1501,10 @@ function rtNarra(c,falas){ rtPara(); const minha=rtVez, leg=c.querySelector("#rt
     leg.textContent=f.t; leg.classList.remove("on"); void leg.offsetWidth; leg.classList.add("on");
     if(f.i>=0){ const pc=c.querySelector(`.mosaico .pc[data-i="${f.i}"]`); if(pc){ pc.classList.add("rt-on"); vibra(8); } }
     const segue=()=>{ if(minha===rtVez) rtTm=setTimeout(proxima,f.i>=0?350:500); };
-    if(comVoz){ try{ const u=new SpeechSynthesisUtterance(f.t); u.lang="pt-BR"; const v=(voz.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.95; u.pitch=1.05;
-        let foi=false; const ok=()=>{ if(foi) return; foi=true; clearTimeout(rtTm); segue(); }; u.onend=ok; u.onerror=()=>{ comVoz=false; ok(); };
-        rtTm=setTimeout(ok,Math.max(2600,f.t.split(/\s+/).length*520)+1500); voz.speak(u); return; }catch(e){ comVoz=false; } }
+    /* 30/11 · Sala 30: a voz é a da Brisa, gravada (pasta brisa-retrato/); sem voz do celular */
+    if(f.a){ try{ const au=new Audio((NO_SITE?"/app/":"")+"brisa-retrato/"+f.a+".mp3"); rtAudio=au; let foi=false; const ok=()=>{ if(foi) return; foi=true; clearTimeout(rtTm); segue(); };
+        au.onended=ok; au.onerror=()=>{ foi=true; rtTm=setTimeout(proxima,Math.max(1800,f.t.split(/\s+/).length*420)); };
+        rtTm=setTimeout(ok,9000); const pr=au.play(); if(pr&&pr.catch) pr.catch(()=>{ if(!foi){ foi=true; clearTimeout(rtTm); rtTm=setTimeout(proxima,Math.max(1800,f.t.split(/\s+/).length*420)); } }); return; }catch(e){} }
     rtTm=setTimeout(proxima,Math.max(1800,f.t.split(/\s+/).length*420)); };
   /* começa sozinho (a pessoa acabou de tocar na última foto); se a voz não sair, as escolhas aparecem do mesmo jeito, com a legenda */
   rtTm=setTimeout(proxima,500); }
