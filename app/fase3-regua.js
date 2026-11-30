@@ -589,7 +589,7 @@ function rgColoque(){
   rgTopo("coloque na régua"); window.RG_TELA="coloque"; fundoCor(k); brilho(k);
   mostra(`<div class="rot">Coloque na régua · ${esc(s.s)}</div>
     <div class="rg-pontos" style="--k:${k}">${de.map(x=>`<i class="${RG.col[x.sid]!=null||x===c?"on":""}"></i>`).join("")}</div>
-    <div class="rg-colfoto">${rgFotoHTML(CANVA+"regua-coloque-"+c.sid+".jpg","regua-coloque-"+c.sid+".jpg")}</div>
+    <div class="rg-colfoto">${rgFotoHTML(CANVA+"regua-coloque-"+c.sid+".png","regua-coloque-"+c.sid+".png")}</div>
     <h2 class="rg-sit">${esc(c.txt)}</h2>
     <p class="rg-dica">Onde isso fica na sua régua, de 0 a 10?</p>
     <div class="rg-esc" style="--k:${k}">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" onclick="rgColNota(this,'${c.sid}',${n})" aria-label="${n}">${n}</button>`).join("")}</div>
@@ -787,7 +787,10 @@ const slug = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(
 function rgArqFoto(x){ if(!x) return null;
   if((x.o==="f1"||x.o==="nao") && x.s){ const s=SENT.find(k=>k.id===x.s), j=s?s.o.indexOf(x.t):-1; if(j>=0) return {src:foto(s.id,j)}; }
   if(x.o==="eu") return null;
-  const arq = (x.o==="porque"||x.o==="duelo") ? "regua-motivo-"+x.m+".jpg" : x.o==="ultimo" ? "regua-ultimo-"+slug(x.t)+".jpg" : x.o==="ruim" ? "regua-ruim-"+slug(x.t)+".jpg" : "regua-"+slug(x.t)+".jpg";
+  /* 30/11 · as fotos do Canva chegam no app como .png (800x800). Algumas do "último degrau" usam a foto já feita com outro nome. */
+  const ULT_FOTO = {"com-quem-eu-amo-do-lado":"regua-companhia-com-alguem-que-voce-ama","com-a-familia-reunida":"regua-companhia-em-familia","com-as-amigas":"regua-companhia-com-amigos","sem-hora-para-acabar":"regua-hora-sem-hora-para-acabar","depois-de-um-dia-cheio":"regua-estado-depois-de-um-dia-cheio"};
+  const base = (x.o==="porque"||x.o==="duelo") ? "regua-motivo-"+x.m : x.o==="ultimo" ? (ULT_FOTO[slug(x.t)]||"regua-ultimo-"+slug(x.t)) : x.o==="ruim" ? "regua-ruim-"+slug(x.t) : "regua-"+slug(x.t);
+  const arq = base+".png";
   return {src:CANVA+arq,arq}; }
 function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" ${arq?`onerror="rgSemFoto(this,'${arq}')"`:""}></span>`; }
 window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML=`<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>`; };
