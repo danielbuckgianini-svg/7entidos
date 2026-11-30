@@ -1480,7 +1480,10 @@ function abrePerto(i,j){ const s=SENT[i]; click(); vibra(10); const d=document.c
   if(s.sons){ const x=document.createElement("span"); x.className="ouvir"; tocarAmbiente(s.sons[j],x); }
   const kk="segurou_"+s.id; resp[kk]=[...new Set([...(resp[kk]||[]),s.o[j]])];
   const fecha=()=>{ d.remove(); pararSom(); }; d.querySelector("button").onclick=()=>{ click(); fecha(); }; d.onclick=e=>{ if(e.target===d) fecha(); }; }
-function escolheFoto(b,k,i,j){ if(ocupado) return; resp[k]=SENT[i].o[j]; click(); pararSom(); palco.querySelectorAll(".g22 .foto").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); resp["gosto_pag_"+SENT[i].id]=j>=6?2:1;
+function escolheFoto(b,k,i,j){ if(ocupado) return;
+  /* 30/11 · prévia: um segundo toque (antes de a tela trocar) fazia o app avançar duas vezes e pular a tela seguinte (na última foto, pulava o Tesouro) */
+  if(PREVIA){ const cn=b.closest(".cena"); if(cn){ if(cn.dataset.escolheu) return; cn.dataset.escolheu="1"; } }
+  resp[k]=SENT[i].o[j]; click(); pararSom(); palco.querySelectorAll(".g22 .foto").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); resp["gosto_pag_"+SENT[i].id]=j>=6?2:1;
   /* a foto encolhe e voa até o seu pedaço do mosaico */
   const alvo=palco.querySelector(`.mosaico .pc[data-i="${i}"]`), img=b.querySelector("img");
   if(alvo&&img){ const r1=img.getBoundingClientRect(), r2=alvo.getBoundingClientRect(), v=img.cloneNode(); v.className="voa"; v.style.cssText=`left:${r1.left}px;top:${r1.top}px;width:${r1.width}px;height:${r1.height}px`; document.body.appendChild(v);
@@ -2800,6 +2803,8 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=3"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=3"><\/script>')</script>
+<!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=1"><\/script>')</script>
 </body>
 </html>
