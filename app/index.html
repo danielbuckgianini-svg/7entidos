@@ -1011,10 +1011,18 @@ function ruido(c,seg,tipo){ const n=Math.floor(c.sampleRate*seg), b=c.createBuff
 function corda(c,f,q,dest){ const sr=c.sampleRate,n=Math.floor(sr*2.2),b=c.createBuffer(1,n,sr),d=b.getChannelData(0),p=Math.round(sr/f); for(let i=0;i<p;i++) d[i]=Math.random()*2-1; for(let i=p;i<n;i++) d[i]=.996*.5*(d[i-p]+d[i-p+1]); const s=c.createBufferSource(); s.buffer=b; const g=c.createGain(); g.gain.value=.35; s.connect(g).connect(dest); s.start(q); return s; }
 let somAtual=null;
 function pararSom(){ if(!somAtual) return; try{ somAtual.parar(); }catch(e){} somAtual=null; document.querySelectorAll(".ouvir.tocando").forEach(b=>{ b.classList.remove("tocando"); b.textContent="Ouvir"; }); document.querySelectorAll(".ouvir3.tocando").forEach(b=>{ b.classList.remove("tocando"); const t=b.querySelector(".txt"); if(t) t.textContent="Ouvir"; const i=b.querySelector(".ico"); if(i) i.textContent="▶"; }); }
-/* sons do "▶ Ouvir" feitos no próprio app (Sala 21). Risada de criança, voz de quem você ama e torcida no gol ainda não têm som. */
-const SONS_OK=["mar","chuva","musica","samba","violao","silencio","passaros","fogos","gato","vento"];
+/* sons do "▶ Ouvir" feitos no próprio app (Sala 21). Risada de criança vem de arquivo; voz de quem você ama e torcida no gol ainda não têm som. */
+/* sons gravados (arquivos em sons/), baixados do Pixabay pelo Daniel (30/11) */
+const SONS_ARQ={risada:"risada.mp3"};
+const SONS_OK=["mar","chuva","musica","samba","violao","silencio","passaros","fogos","gato","vento",...Object.keys(SONS_ARQ)];
+function tocarArquivo(qual,btn){ try{ const au=new Audio((NO_SITE?"/app/":"")+"sons/"+SONS_ARQ[qual]); au.volume=.9; au.play().catch(()=>{});
+    btn.classList.add("tocando"); if(btn.classList.contains("ouvir3")){ btn.querySelector(".txt").textContent="Parar"; btn.querySelector(".ico").textContent="■"; } else btn.textContent="Parar";
+    const fim=()=>{ if(somAtual&&somAtual.au===au) pararSom(); }; au.onended=fim; au.onerror=fim;
+    somAtual={au,parar(){ au.onended=null; au.onerror=null; try{ au.pause(); }catch(e){} }};
+  }catch(e){} }
 function tocarAmbiente(qual,btn){
   const era=btn.classList.contains("tocando"); pararSom(); if(era) return;
+  if(SONS_ARQ[qual]) return tocarArquivo(qual,btn);
   somPronto().then(c=>{ const t0=c.currentTime, dur=5, m=c.createGain(); m.gain.setValueAtTime(0,t0); m.gain.linearRampToValueAtTime(.9,t0+.4); m.gain.setValueAtTime(.9,t0+dur-.6); m.gain.linearRampToValueAtTime(0,t0+dur); m.connect(c.destination); const F=[];
     if(qual==="mar"){ const s=c.createBufferSource(); s.buffer=ruido(c,dur,"marrom"); const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=700; const g=c.createGain(); g.gain.setValueAtTime(.15,t0); [0,2.4].forEach(o=>{ g.gain.linearRampToValueAtTime(1,t0+o+1.1); g.gain.linearRampToValueAtTime(.18,t0+o+2.4); }); s.connect(lp).connect(g).connect(m); s.start(t0); F.push(s); }
     if(qual==="chuva"){ const s=c.createBufferSource(); s.buffer=ruido(c,dur,"branco"); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=.5; const g=c.createGain(); g.gain.value=.35; s.connect(bp).connect(g).connect(m); s.start(t0); F.push(s);
