@@ -235,6 +235,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | sit-feira.jpg | reaproveitada de olhar-feira-de-frutas-colorida.png (já no app, validado pelo Daniel 30/11) |
 | sit-hidro.jpg | reaproveitada de movimento-hidroginastica.png (já no app, validado pelo Daniel 30/11) |
 | sit-cafe.jpg | reaproveitada de teste-cafe-sozinha-na-varanda.jpg (já no app, validado pelo Daniel 30/11) |
+| teste-tipo-sol-de-verao.jpg | https://www.canva.com/M/MAHcagCNDTA |
+| teste-tipo-mar-aberto.jpg | https://www.canva.com/M/MAHcajnEWHc |
+| teste-tipo-jardim.jpg | https://www.canva.com/M/MAHca2-ahRg |
+| teste-tipo-raiz.jpg | https://www.canva.com/M/MAHca8qU1mQ |
+| teste-tipo-lago-calmo.jpg | https://www.canva.com/M/MAHca8AXxhU |
+| regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo.jpg | https://www.canva.com/M/MAHcazQN8nY |
+| regua-um-dia-inteiro-sem-compromisso-nenhum.jpg | https://www.canva.com/M/MAHcax79fXQ |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
