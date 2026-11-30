@@ -225,6 +225,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | teste-fila-longa-sem-pressa.jpg | https://www.canva.com/M/MAHcagtnOMU |
 | teste-olhando-o-relogio-na-fila.jpg | https://www.canva.com/M/MAHcaqYc77s |
 | teste-meditando-numa-pedra-a-beira-mar.jpg | https://www.canva.com/M/MAHcavNNdUk |
+| teste-gritando-na-montanha-russa.jpg | https://www.canva.com/M/MAHcapqkBxs |
+| regua-cheiro-de-roupa-limpa.jpg | reaproveitada de cheiro-roupa-limpa.png (já no app, validado pelo Daniel 30/11) |
+| regua-almoco-de-domingo-com-a-familia-toda.jpg | reaproveitada de teste-almoco-de-familia-com-mesa-grande.jpg (já no app, validado pelo Daniel 30/11) |
+| regua-uma-tarde-inteira-na-rede.jpg | reaproveitada de corpo-deitar-na-rede.png (já no app, validado pelo Daniel 30/11) |
+| sit-praia.jpg | reaproveitada de movimento-caminhar-na-praia.png (já no app, validado pelo Daniel 30/11) |
+| sit-samba.jpg | reaproveitada de teste-roda-de-samba-ao-vivo.jpg (já no app, validado pelo Daniel 30/11) |
+| sit-novela.jpg | reaproveitada de teste-ver-a-novela-preferida.jpg (já no app, validado pelo Daniel 30/11) |
+| sit-feira.jpg | reaproveitada de olhar-feira-de-frutas-colorida.png (já no app, validado pelo Daniel 30/11) |
+| sit-hidro.jpg | reaproveitada de movimento-hidroginastica.png (já no app, validado pelo Daniel 30/11) |
+| sit-cafe.jpg | reaproveitada de teste-cafe-sozinha-na-varanda.jpg (já no app, validado pelo Daniel 30/11) |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
