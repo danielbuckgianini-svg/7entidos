@@ -200,6 +200,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-estado-ja-tranquila.jpg | https://www.canva.com/M/MAHcY8mpMWk |
 | regua-estado-com-uma-lembranca-boa-junto.jpg | https://www.canva.com/M/MAHcY7fwAio |
 | regua-estado-de-surpresa.jpg | https://www.canva.com/M/MAHcZN2WWxU |
+| teste-roupas-para-dobrar-depois.jpg | https://www.canva.com/M/MAHcZEn1YDo |
+| teste-lista-de-compras-pronta.jpg | https://www.canva.com/M/MAHcZAqWesw |
+| teste-escolher-no-mercado-na-hora.jpg | https://www.canva.com/M/MAHcZNcjmNI |
+| teste-viagem-com-roteiro.jpg | https://www.canva.com/M/MAHcZLOajHI |
+| teste-mochila-pronta-sem-destino.jpg | https://www.canva.com/M/MAHcZcpxK6c |
+| teste-ajudar-a-vizinha-com-as-sacolas.jpg | https://www.canva.com/M/MAHcZXp_vLk |
+| teste-defender-sua-opiniao-numa-reuniao.jpg | https://www.canva.com/M/MAHcZSipQEY |
+| teste-cuidar-das-plantas.jpg | https://www.canva.com/M/MAHcZTBTKwQ |
+| teste-ganhar-um-jogo-de-tabuleiro.jpg | https://www.canva.com/M/MAHcZX9YdpM |
+| teste-cozinhar-para-os-outros.jpg | https://www.canva.com/M/MAHcZndvn30 |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
