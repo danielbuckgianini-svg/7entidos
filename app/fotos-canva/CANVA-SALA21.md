@@ -180,6 +180,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-ruim-onibus-lotado-e-abafado.jpg | https://www.canva.com/M/MAHcX7SSAi8 |
 | regua-ruim-esgoto-entrando-em-casa.jpg | https://www.canva.com/M/MAHcX-77UQU |
 | regua-ruim-comer-algo-que-da-nojo.jpg | https://www.canva.com/M/MAHcYLzmShE |
+| regua-ruim-barco-em-mar-agitado.jpg | https://www.canva.com/M/MAHcYE0uKEM |
+| regua-ruim-ficar-presa-no-elevador.jpg | https://www.canva.com/M/MAHcYDz0rrc |
+| regua-ruim-briga-feia-com-a-familia.jpg | https://www.canva.com/M/MAHcYKCCalM |
+| regua-ruim-contas-atrasadas.jpg | https://www.canva.com/M/MAHcYcWXXzw |
+| regua-companhia-sozinha.jpg | https://www.canva.com/M/MAHcYfpFIwE |
+| regua-companhia-com-alguem-que-voce-ama.jpg | https://www.canva.com/M/MAHcYZeqrqg |
+| regua-companhia-com-amigos.jpg | https://www.canva.com/M/MAHcYRMaJ9Q |
+| regua-companhia-em-familia.jpg | https://www.canva.com/M/MAHcYZXk4H0 |
+| regua-lugar-num-lugar-conhecido.jpg | https://www.canva.com/M/MAHcYprcIDY |
+| regua-lugar-pertinho-de-casa.jpg | https://www.canva.com/M/MAHcYim5Q5U |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
