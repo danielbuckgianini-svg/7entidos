@@ -48,7 +48,10 @@ assert.ok(!(await assinaturaValida(SEGREDO, "lixo", "r", "ORD01X")));
 // Pix criado, ainda não pago
 const c1 = await criar(); const o1 = guardado(c1).pedido;
 assert.strictEqual(guardado(c1).status, "aguardando");
-assert.deepStrictEqual(await status(c1), { ok: true, codigo: c1, pago: false });
+assert.deepStrictEqual(await status(c1), { ok: true, codigo: c1, pago: false, usado: false });
+const p1 = guardado(c1).par;
+assert.ok(!KV.has("presente:" + p1), "o código para passar adiante só nasce depois do pagamento");
+assert.strictEqual((await status(p1)).erro, "nao_encontrado");
 
 // Aviso falso: recusado, e o Mercado Pago nem é consultado
 pagar(o1); consultas = 0;
@@ -61,9 +64,14 @@ assert.strictEqual((await aviso(o1, assinar(o1, "req-1", "1700"))).status, 200);
 await esperar(); assert.strictEqual(consultas, 1);
 const g1 = guardado(c1);
 assert.strictEqual(g1.status, "pago");
-assert.deepStrictEqual(Object.keys(g1).sort(), ["codigo", "data", "pedido", "status", "valor"]);
+assert.deepStrictEqual(Object.keys(g1).sort(), ["codigo", "data", "par", "pedido", "status", "valor"]);
+const gp = guardado(p1);
+assert.deepStrictEqual(Object.keys(gp).sort(), ["codigo", "data", "pedido", "status", "valor"]);
+assert.strictEqual(gp.status, "pago"); assert.strictEqual(gp.valor, 0); assert.strictEqual(gp.pedido, o1);
+assert.ok(!KV.get("presente:" + p1).includes("@"), "nenhum e-mail guardado no segundo código");
 assert.ok(!KV.get("presente:" + c1).includes("@"), "nenhum e-mail guardado");
-assert.deepStrictEqual(await status(c1), { ok: true, codigo: c1, pago: true });
+assert.deepStrictEqual(await status(c1), { ok: true, codigo: c1, pago: true, usado: false, codigo_adiante: p1 });
+assert.deepStrictEqual(await status(p1), { ok: true, codigo: p1, pago: true, usado: false }); // o segundo não revela outro código
 // Aviso repetido não estraga nada
 await aviso(o1, assinar(o1, "req-2", "1800"), "req-2"); await esperar();
 assert.strictEqual(guardado(c1).status, "pago");
@@ -95,7 +103,38 @@ pagar(o2);
 assert.strictEqual((await status(c2)).pago, true);
 assert.strictEqual(guardado(c2).status, "pago");
 
+// Atraso do aviso: o segundo código também nasce pelo "já foi pago?"
+assert.ok(KV.has("presente:" + guardado(c2).par));
+assert.strictEqual((await status(c2)).codigo_adiante, guardado(c2).par);
+// Pagamento recusado ou vencido não cria o segundo código
+assert.ok(!KV.has("presente:" + guardado(c3).par)); assert.ok(!KV.has("presente:" + guardado(c5).par));
+
+// Usar o código: uma vez só, cada um dos dois
+const usar = async (c, origem = "https://7entidos.com.br") => {
+  const r = await servidor.fetch(new Request("https://w/presente/usar", { method: "POST",
+    headers: { Origin: origem, "Content-Type": "application/json" }, body: JSON.stringify({ codigo: c }) }), ENV, ctx);
+  return { s: r.status, d: await r.json() };
+};
+assert.strictEqual((await usar(c1, "https://exemplo.com")).s, 403);          // só do nosso site
+assert.deepStrictEqual((await usar(c1)).d, { ok: true, codigo: c1, meses: 1 }); // principal: 1ª vez ok
+assert.strictEqual((await usar(c1)).d.erro, "ja_usado");                       // 2ª vez: recusado
+assert.deepStrictEqual((await usar(p1.toLowerCase())).d, { ok: true, codigo: p1, meses: 1 }); // adiante: ok
+assert.strictEqual((await usar(p1)).d.erro, "ja_usado");
+assert.strictEqual((await usar(c5)).d.erro, "nao_pago");                       // não pago: recusado
+assert.strictEqual((await usar("2222-2222")).d.erro, "nao_encontrado");
+assert.strictEqual((await usar("lixo")).d.erro, "codigo_invalido");
+// Depois de usado: continua aparecendo como pago (para a tela), e um aviso repetido não "desusa"
+assert.deepStrictEqual(await status(c1), { ok: true, codigo: c1, pago: true, usado: true, codigo_adiante: p1 });
+consultas = 0;
+await aviso(o1, assinar(o1, "req-9", "2900"), "req-9"); await esperar();
+assert.strictEqual(guardado(c1).status, "usado"); assert.strictEqual(guardado(p1).status, "usado");
+await status(c1); assert.strictEqual(consultas, 1, "status de código usado não consulta o Mercado Pago de novo");
+
+// Códigos antigos (de antes dos 2 códigos, sem par) continuam funcionando
+KV.set("presente:DVK7-2JXU", JSON.stringify({ codigo: "DVK7-2JXU", status: "pago", valor: 1, data: "2026-11-30T19:43:50Z", pedido: "ORD01ANTIGO" }));
+assert.deepStrictEqual(await status("DVK7-2JXU"), { ok: true, codigo: "DVK7-2JXU", pago: true, usado: false });
+
 // Códigos inválidos ou desconhecidos
 assert.strictEqual((await status("abc")).erro, "codigo_invalido");
 assert.strictEqual((await status("2222-2222")).erro, "nao_encontrado");
-console.log("ok: confirmação testada (assinatura, evento order, conferência no Mercado Pago, vencido, valor, nada pessoal guardado, 'já foi pago?').");
+console.log("ok: confirmação testada (assinatura, evento order, conferência no Mercado Pago, vencido, valor, nada pessoal guardado, 'já foi pago?', 2 códigos por compra, usar uma vez só).");
