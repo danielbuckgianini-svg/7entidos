@@ -252,6 +252,13 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-realizar-um-sonho-antigo.jpg | https://www.canva.com/M/MAHcbIH1cqk |
 | regua-rir-muito-com-as-amigas.jpg | https://www.canva.com/M/MAHcbNZwNDI |
 | regua-um-fim-de-semana-sem-pressa.jpg | https://www.canva.com/M/MAHcbPGqnts |
+| regua-ouvir-a-minha-musica-preferida-ao-vivo.jpg | https://www.canva.com/M/MAHcbOX0Kjs |
+| regua-ganhar-um-presente-bonito.jpg | https://www.canva.com/M/MAHcbHXgLD0 |
+| regua-terminar-algo-que-eu-fiz-com-as-minhas-maos.jpg | https://www.canva.com/M/MAHcbbCP9HQ |
+| regua-mergulhar-no-mar.jpg | https://www.canva.com/M/MAHcbUTvZ6E |
+| regua-comer-num-restaurante-especial.jpg | https://www.canva.com/M/MAHcbQswFQ4 |
+| regua-conhecer-um-lugar-novo-do-meu-jeito.jpg | https://www.canva.com/M/MAHcbdgjlVY |
+| regua-conversar-com-uma-amiga-no-portao.jpg | https://www.canva.com/M/MAHcbfg09xw |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
