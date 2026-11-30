@@ -1,0 +1,8 @@
+# Servidor de pagamento do Presente 7entidos (Worker separado do "7entidos-ia").
+# NENHUMA chave fica aqui. As chaves ficam como "Segredo" no painel do Cloudflare.
+name = "7entidos-pagamentos"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Mantém as variáveis criadas no painel (ex.: PRECO_PRESENTE) ao publicar código novo.
+keep_vars = true
