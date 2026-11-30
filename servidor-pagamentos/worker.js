@@ -51,6 +51,12 @@ export function lerPreco(texto) {
   return valor >= 1 ? valor : null; // nunca menos de R$ 1,00
 }
 
+// 1234.5 -> "R$ 1.234,50"
+export function precoEmTexto(valor) {
+  const [inteiro, centavos] = valor.toFixed(2).split(".");
+  return "R$ " + inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + centavos;
+}
+
 function cabecalhosCors(origem) {
   const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin" };
   if (ORIGENS_PERMITIDAS.includes(origem)) {
@@ -237,6 +243,13 @@ export default {
 
     if (url.pathname === "/" && request.method === "GET") {
       return resposta({ ok: true, servico: "7entidos-pagamentos" }, 200, origem);
+    }
+
+    // Preço atual (vem do PRECO_PRESENTE), para a página mostrar antes do botão.
+    if (url.pathname === "/presente/preco" && request.method === "GET") {
+      const valor = lerPreco(env.PRECO_PRESENTE);
+      if (valor === null) return resposta({ ok: false, erro: "preco_nao_configurado" }, 503, origem);
+      return resposta({ ok: true, valor, texto: precoEmTexto(valor) }, 200, origem);
     }
 
     if (url.pathname === "/presente/criar") {

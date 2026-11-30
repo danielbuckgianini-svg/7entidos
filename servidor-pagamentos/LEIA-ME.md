@@ -16,6 +16,7 @@ Nenhuma chave fica escrita aqui: as chaves ficam só como **segredo** no Cloudfl
   se o pagamento está aprovado. Só então marca o presente como "pago".
 - Endereço `/presente/status?codigo=XXXX-XXXX`: responde se aquele presente já foi pago.
   Se o aviso ainda não chegou, ele mesmo pergunta ao Mercado Pago.
+- Endereço `/presente/preco`: devolve o preço atual (do `PRECO_PRESENTE`), para a página mostrar antes do botão.
 - No armazenamento (KV `PRESENTES`) fica só: código, status, valor e data. Nada de nome, e-mail ou telefone.
 
 ## Configurações no Cloudflare

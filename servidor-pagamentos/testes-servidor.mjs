@@ -63,4 +63,10 @@ assert.ok(ruim.includes("mercadopago_recusou") && !ruim.includes("CHAVE"));
 const g = JSON.parse(KV.get("presente:" + d.codigo));
 assert.deepStrictEqual(Object.keys(g).sort(), ["codigo", "data", "status", "valor"]);
 assert.strictEqual(g.status, "aguardando"); assert.strictEqual(g.valor, 1);
+// preço para a página
+const preco = async (env) => (await servidor.fetch(new Request("https://w/presente/preco", { headers: { Origin: "https://7entidos.com.br" } }), env)).json();
+assert.deepStrictEqual(await preco(ENV), { ok: true, valor: 1, texto: "R$ 1,00" });
+assert.deepStrictEqual(await preco({ PRECO_PRESENTE: "19,9" }), { ok: true, valor: 19.9, texto: "R$ 19,90" });
+assert.deepStrictEqual(await preco({ PRECO_PRESENTE: "1.234,56" }), { ok: true, valor: 1234.56, texto: "R$ 1.234,56" });
+assert.strictEqual((await preco({})).erro, "preco_nao_configurado");
 console.log("ok: Bloco 2 testado (origens, valor, só Pix, nome, páginas de volta, código, erros, guardado).");
