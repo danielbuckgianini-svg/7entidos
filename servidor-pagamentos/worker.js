@@ -88,6 +88,7 @@ async function lerPresente(env, codigo) {
 async function guardar(env, p) {
   const limpo = { codigo: p.codigo, status: p.status, valor: p.valor, data: p.data, pedido: p.pedido };
   if (p.par) limpo.par = p.par;
+  if (p.natal) limpo.natal = p.natal; // token do presente de Natal (não é dado pessoal)
   await env.PRESENTES.put(chaveKV(p.codigo), JSON.stringify(limpo));
 }
 
@@ -115,11 +116,13 @@ export function montarPedido(codigo, preco, modoTeste) {
   };
 }
 
-async function criarPix(env, origem) {
+// Cria o Pix no Mercado Pago e guarda o código (e o "par"). Devolve { ok, ... } ou { ok:false, status, erro }.
+// "extra.natal": o token do presente de Natal ligado a esta compra (só o token, nenhum dado pessoal).
+async function gerarPix(env, extra = {}) {
   const preco = lerPreco(env.PRECO_PRESENTE);
-  if (preco === null) return resposta({ ok: false, erro: "preco_nao_configurado" }, 503, origem);
-  if (!env.MP_ACCESS_TOKEN) return resposta({ ok: false, erro: "chave_nao_configurada" }, 503, origem);
-  if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
+  if (preco === null) return { ok: false, status: 503, erro: "preco_nao_configurado" };
+  if (!env.MP_ACCESS_TOKEN) return { ok: false, status: 503, erro: "chave_nao_configurada" };
+  if (!env.PRESENTES) return { ok: false, status: 503, erro: "armazenamento_nao_configurado" };
 
   // Dois códigos únicos: sorteia de novo se, por acaso, já existir ou se os dois saírem iguais.
   const sortear = async (evitar) => {
@@ -145,7 +148,7 @@ async function criarPix(env, origem) {
     // Registra só o erro do Mercado Pago (nunca a chave). Se ele recusar o e-mail, aparece aqui.
     const detalhe = await r.text().catch(() => "");
     console.log("mercadopago_erro", r.status, detalhe.slice(0, 800));
-    return resposta({ ok: false, erro: "mercadopago_recusou" }, 502, origem);
+    return { ok: false, status: 502, erro: "mercadopago_recusou" };
   }
 
   const pedido = await r.json();
@@ -153,11 +156,13 @@ async function criarPix(env, origem) {
   const pm = pag.payment_method || {};
   if (!pm.qr_code) {
     console.log("mercadopago_sem_qr", pedido.id, pedido.status, pedido.status_detail);
-    return resposta({ ok: false, erro: "mercadopago_sem_qr" }, 502, origem);
+    return { ok: false, status: 502, erro: "mercadopago_sem_qr" };
   }
 
-  await guardar(env, { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par });
-  return resposta({
+  const registro = { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par };
+  if (extra.natal) registro.natal = extra.natal;
+  await guardar(env, registro);
+  return {
     ok: true,
     codigo,
     valor: precoEmTexto(preco),
@@ -165,7 +170,13 @@ async function criarPix(env, origem) {
     qr_code_imagem: pm.qr_code_base64 || "",
     expira_em: new Date(criadoEm + VALIDADE_MINUTOS * 60 * 1000).toISOString(),
     validade_minutos: VALIDADE_MINUTOS,
-  }, 200, origem);
+  };
+}
+
+async function criarPix(env, origem) {
+  const g = await gerarPix(env);
+  if (!g.ok) return resposta({ ok: false, erro: g.erro }, g.status, origem);
+  return resposta(g, 200, origem);
 }
 
 // ---------- 2. Confirmar o pagamento ----------
@@ -202,12 +213,13 @@ export async function confirmarPedido(env, pedido) {
   const p = await lerPresente(env, codigo);
   if (!p) return false;
   if (p.pedido && pedido.id !== p.pedido) { console.log("pedido_diferente", codigo); return false; }
-  if (p.status === "pago" || p.status === "usado") { await garantirPar(env, p); return true; }
+  if (p.status === "pago" || p.status === "usado") { await garantirPar(env, p); await marcarNatalPago(env, p); return true; }
   const pago = Number(pedido.total_paid_amount != null ? pedido.total_paid_amount : pedido.total_amount);
   if (!(pago + 0.001 >= Number(p.valor))) { console.log("pagamento_valor_diferente", codigo); return false; }
   const agora = new Date().toISOString();
   await garantirPar(env, { ...p, data: agora }); // primeiro o "para passar adiante", depois o principal
   await guardar(env, { ...p, status: "pago", data: agora });
+  await marcarNatalPago(env, p);
   console.log("presente_pago", codigo);
   return true;
 }
@@ -289,7 +301,8 @@ async function usarPresente(env, codigo, origem) {
 export const NATAL = {
   relacoes: ["filho", "mae", "conjuge", "pai", "irmao"],
   embrulhos: ["classico", "aconchego", "brilho"],
-  qualidades: ["Forte", "Generosa", "Sábia", "Carinhosa", "Batalhadora", "Alegre", "Corajosa", "Paciente", "Divertida", "Inspiradora"],
+  // Sem gênero (decisão do Daniel, 30/11): quem recebe pode ser homem ou mulher.
+  qualidades: ["Força", "Generosidade", "Sabedoria", "Carinho", "Garra", "Alegria", "Coragem", "Paciência", "Bom humor", "Inspiração"],
   maxQualidades: 3,
   recadoPadrao: "Feliz Natal! Agora é a sua vez.",
   maxNome: 40,
@@ -297,6 +310,7 @@ export const NATAL = {
   dataNatal: Date.parse("2026-12-25T00:00:00-03:00"), // 25/12, meia-noite no horário de Brasília
   diasAguardando: 3,   // presente não pago some sozinho depois de 3 dias
   diasDepoisDeAberto: 90, // depois de aberto, o registro (já sem nomes) some em 90 dias
+  diasPagoSemAbrir: 120,  // pago e nunca aberto: some em 120 dias
 };
 const TOKEN_VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/;
 const chaveNatal = (t) => "natal:" + t;
@@ -334,7 +348,8 @@ export function validarMontagem(m) {
 }
 
 async function guardarNatal(env, r) {
-  const ttlDias = r.situacao === "aguardando" ? NATAL.diasAguardando : (r.situacao === "aberto" || r.situacao === "ativado") ? NATAL.diasDepoisDeAberto : 0;
+  const ttlDias = r.situacao === "aguardando" ? NATAL.diasAguardando
+    : (r.situacao === "aberto" || r.situacao === "ativado") ? NATAL.diasDepoisDeAberto : NATAL.diasPagoSemAbrir;
   const opcoes = ttlDias ? { expirationTtl: ttlDias * 86400 } : undefined;
   await env.PRESENTES.put(chaveNatal(r.token), JSON.stringify(r), opcoes);
 }
@@ -344,12 +359,17 @@ export async function lerNatal(env, token) {
   return t ? JSON.parse(t) : null;
 }
 
+async function tokenNovo(env) {
+  let token = gerarToken();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get(chaveNatal(token))); i++) token = gerarToken();
+  return token;
+}
+
 // Cria o registro (situação "aguardando pagamento"). "codigo" e "pedido" vêm do Pix (Bloco 3).
 export async function criarNatal(env, montagem, extras) {
   const v = validarMontagem(montagem);
   if (!v.ok) return v;
-  let token = gerarToken();
-  for (let i = 0; i < 5 && (await env.PRESENTES.get(chaveNatal(token))); i++) token = gerarToken();
+  const token = (extras && extras.token) || (await tokenNovo(env));
   const r = {
     token, ...v.dados,
     situacao: "aguardando",         // aguardando -> pago -> enviado -> aberto -> ativado
@@ -359,6 +379,42 @@ export async function criarNatal(env, montagem, extras) {
   };
   await guardarNatal(env, r);
   return { ok: true, registro: r };
+}
+
+// Quando o Pix é confirmado: o presente de Natal ligado a ele passa de "aguardando" para "pago".
+async function marcarNatalPago(env, p) {
+  if (!p.natal) return;
+  const r = await lerNatal(env, p.natal);
+  if (!r || r.codigo !== p.codigo || r.situacao !== "aguardando") return; // um pagamento só libera o SEU presente
+  await guardarNatal(env, { ...r, situacao: "pago" });
+  console.log("natal_pago", p.natal);
+}
+
+// Pagar o presente de Natal: confere a montagem, cria o Pix e o registro.
+// "compra" = número que a página sorteia uma vez por montagem. Com o mesmo número, enquanto o Pix vale,
+// devolve o MESMO Pix (clique duplo, página recarregada): o presente nunca é cobrado duas vezes.
+const COMPRA_VALIDA = /^[A-Za-z0-9-]{16,64}$/;
+async function criarNatalPix(env, corpo, agora = Date.now()) {
+  const v = validarMontagem(corpo && corpo.montagem);
+  if (!v.ok) return { status: 400, dados: { ok: false, erro: v.erro } };
+  const compra = String((corpo && corpo.compra) || "");
+  if (!COMPRA_VALIDA.test(compra)) return { status: 400, dados: { ok: false, erro: "compra_invalida" } };
+  const chaveCompra = "natalcompra:" + compra;
+  const antes = await env.PRESENTES.get(chaveCompra);
+  if (antes) {
+    const a = JSON.parse(antes);
+    const pago = await lerPresente(env, a.codigo);
+    if (pago && (pago.status === "pago" || pago.status === "usado")) return { status: 200, dados: { ok: true, ja_pago: true, token: a.token, codigo: a.codigo } };
+    if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
+  }
+  const token = await tokenNovo(env);
+  const g = await gerarPix(env, { natal: token });
+  if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
+  await criarNatal(env, v.dados, { token, codigo: g.codigo, agora });
+  const dados = { ok: true, token, codigo: g.codigo, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
+    qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
+  await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
+  return { status: 200, dados };
 }
 
 // O que o link mostra, conforme a situação. Nunca mostra recado/qualidades antes de abrir.
@@ -445,6 +501,21 @@ export default {
       try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
       try {
         return await usarPresente(env, String((corpo && corpo.codigo) || "").toUpperCase(), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: pagar (só pedidos vindos do nosso site).
+    if (url.pathname === "/natal/criar") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await criarNatalPix(env, corpo);
+        return resposta(r.dados, r.status, origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);

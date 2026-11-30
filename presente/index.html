@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/presente/natal.css?v=1">
+<link rel="stylesheet" href="/presente/natal.css?v=2">
 </head>
 <body>
 <div class="luzes" aria-hidden="true"></div>
@@ -73,8 +73,8 @@
   <section id="t4" aria-labelledby="t4-titulo" hidden>
     <button class="voltar" type="button" data-volta="t3">← Voltar</button>
     <p class="passo">Passo 4 de 4</p>
-    <h1 id="t4-titulo">Quando ela recebe?</h1>
-    <div class="opcoes" role="group" aria-label="Quando ela recebe" id="quando">
+    <h1 id="t4-titulo">Quando a pessoa recebe?</h1>
+    <div class="opcoes" role="group" aria-label="Quando a pessoa recebe" id="quando">
       <button class="opcao" type="button" data-v="agora" aria-pressed="false">Agora</button>
       <button class="opcao" type="button" data-v="natal" aria-pressed="false">No Natal (dia 25)</button>
     </div>
@@ -88,15 +88,55 @@
     <button class="secundario" type="button" id="t4-pular">Pular a prévia</button>
   </section>
 
-  <!-- Depois do passo 4: pagamento (Bloco 3) -->
-  <section id="t5" hidden>
+  <!-- Tela 5: presente de cuidado (preço) -->
+  <section id="t5" aria-labelledby="t5-titulo" hidden>
     <button class="voltar" type="button" data-volta="t4">← Voltar</button>
-    <h1>Tudo pronto!</h1>
-    <p class="apoio" style="text-align:center">O pagamento no Pix entra aqui (próxima etapa).</p>
+    <h1 id="t5-titulo">Presente de cuidado</h1>
+    <div class="cartao centro">
+      <p class="destaque">1 mês de um tempo só para essa pessoa.</p>
+      <p>E mais 1 mês para passar adiante.</p>
+      <p class="preco" id="preco" hidden><b id="preco-valor"></b></p>
+    </div>
+    <p class="aviso">1 mês, pagamento único, não renova sozinho.</p>
+    <p class="erro" id="t5-erro" role="alert"></p>
+    <button class="continuar" type="button" id="pagar">Pagar com Pix</button>
+    <p class="apoio centro" style="margin-top:14px">Sem cadastro. Sem senha. Só o Pix.</p>
+  </section>
+
+  <!-- Tela 6: o Pix -->
+  <section id="t6" aria-labelledby="t6-titulo" hidden>
+    <h1 id="t6-titulo">Seu Pix está pronto</h1>
+    <p class="preco"><b id="pix-valor"></b></p>
+    <div class="qr" id="qr-caixa"><img id="qr" alt="QR Code do Pix" width="260" height="260"></div>
+    <button class="continuar" type="button" id="copiar-pix" style="margin-top:8px">Copiar código</button>
+    <textarea id="pix-texto" class="pix-texto" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
+    <ol class="passos-pix">
+      <li>Copie o código.</li>
+      <li>No app do banco, escolha “Pix copia e cola”.</li>
+      <li>Volte aqui. A tela muda sozinha.</li>
+    </ol>
+    <div class="esperando" aria-live="polite"><span class="giro" aria-hidden="true"></span><span>Esperando o seu Pix...</span></div>
+    <p class="relogio" id="relogio"></p>
+    <p class="dica">💡 Mande antes um áudio avisando que vai chegar um presente seu.</p>
+  </section>
+
+  <!-- Tela 7: o Pix venceu -->
+  <section id="t7" aria-labelledby="t7-titulo" hidden>
+    <h1 id="t7-titulo">Este Pix venceu</h1>
+    <p class="centro">Nada foi cobrado.</p>
+    <p class="erro" id="t7-erro" role="alert"></p>
+    <button class="continuar" type="button" id="novo-pix">Gerar outro Pix</button>
+    <button class="secundario" type="button" id="ja-paguei">Já paguei. Conferir de novo</button>
+  </section>
+
+  <!-- Tela 8: pago (o envio pelo WhatsApp entra no Bloco 4) -->
+  <section id="t8" aria-labelledby="t8-titulo" hidden>
+    <h1 id="t8-titulo" class="ok">Pagamento confirmado</h1>
+    <p class="centro">Seu presente está pronto para enviar.</p>
   </section>
 
   <button class="secundario" type="button" id="recomecar" hidden>Começar de novo</button>
 </main>
-<script src="/presente/montagem.js?v=1"></script>
+<script src="/presente/montagem.js?v=2"></script>
 </body>
 </html>

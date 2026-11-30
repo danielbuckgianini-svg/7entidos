@@ -8,7 +8,7 @@ const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v, o) =>
 const ENV = { PRESENTES };
 const ctx = { waitUntil() {} };
 const ver = async (t) => { const r = await servidor.fetch(new Request("https://w/natal/ver?t=" + t), ENV, ctx); return { s: r.status, d: await r.json() }; };
-const base = { para: "mae", de_nome: "Ana", para_nome: "Lúcia", embrulho: "brilho", recado: "Te amo, mãe", qualidades: ["Forte", "Sábia"], quando: "agora" };
+const base = { para: "mae", de_nome: "Ana", para_nome: "Lúcia", embrulho: "brilho", recado: "Te amo, mãe", qualidades: ["Força", "Sabedoria"], quando: "agora" };
 
 // Token difícil de adivinhar: 12 letras, sem 0/O/1/I/L, todos diferentes
 const ts = new Set(); for (let i = 0; i < 5000; i++) { const t = gerarToken(); assert.match(t, /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/); ts.add(t); }
@@ -18,11 +18,11 @@ assert.strictEqual(ts.size, 5000);
 assert.strictEqual(validarMontagem({ ...base, para: "tio" }).erro, "para_invalido");
 assert.strictEqual(validarMontagem({ ...base, de_nome: "  " }).erro, "falta_seu_nome");
 assert.strictEqual(validarMontagem({ ...base, para_nome: "" }).erro, "falta_nome_de_quem_recebe");
-assert.strictEqual(validarMontagem({ ...base, qualidades: ["Forte", "Sábia", "Alegre", "Paciente"] }).erro, "qualidades_demais");
-const v = validarMontagem({ ...base, embrulho: "outro", recado: "", qualidades: ["Forte", "Inventada", "Forte"], quando: "qualquer" }).dados;
+assert.strictEqual(validarMontagem({ ...base, qualidades: ["Força", "Sabedoria", "Alegria", "Paciência"] }).erro, "qualidades_demais");
+const v = validarMontagem({ ...base, embrulho: "outro", recado: "", qualidades: ["Força", "Inventada", "Força"], quando: "qualquer" }).dados;
 assert.strictEqual(v.embrulho, "classico");           // pular = clássico
 assert.strictEqual(v.recado, NATAL.recadoPadrao);      // recado já escrito
-assert.deepStrictEqual(v.qualidades, ["Forte"]);       // só da lista, sem repetir
+assert.deepStrictEqual(v.qualidades, ["Força"]);       // só da lista, sem repetir
 assert.strictEqual(v.quando, "agora");
 assert.strictEqual(limparTexto("<b>Ana</b>\n  Maria", 40), "b Ana /b Maria"); // sem código escondido
 assert.strictEqual(limparTexto("x".repeat(90), 40).length, 40);
@@ -50,9 +50,9 @@ assert.ok(!JSON.stringify(vis).includes("Te amo"));
 
 // Abrir: devolve tudo UMA vez e apaga nomes, recado e qualidades; depois some em 90 dias
 const a = await abrirNatal(ENV, r.token);
-assert.deepStrictEqual(a.conteudo, { de_nome: "Ana", para_nome: "Lúcia", para: "mae", embrulho: "brilho", recado: "Te amo, mãe", qualidades: ["Forte", "Sábia"] });
+assert.deepStrictEqual(a.conteudo, { de_nome: "Ana", para_nome: "Lúcia", para: "mae", embrulho: "brilho", recado: "Te amo, mãe", qualidades: ["Força", "Sabedoria"] });
 const depois = KV.get("natal:" + r.token);
-assert.ok(!/Ana|Lúcia|Te amo|Forte/.test(depois), "nomes e recado apagados");
+assert.ok(!/Ana|Lúcia|Te amo|Força/.test(depois), "nomes e recado apagados");
 assert.strictEqual(JSON.parse(depois).situacao, "aberto");
 assert.strictEqual(TTL.get("natal:" + r.token), 90 * 86400);
 assert.strictEqual((await abrirNatal(ENV, r.token)).erro, "ja_aberto");

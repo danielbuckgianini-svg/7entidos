@@ -76,3 +76,20 @@ textarea{resize:vertical;min-height:120px}
 .abre-em{font-weight:800;color:var(--verde-escuro)}
 [hidden]{display:none!important}
 @media (max-width:360px){ main{padding:8px 28px 48px} .opcoes.duas{grid-template-columns:1fr} }
+/* Bloco 3: pagamento */
+.centro{text-align:center}
+.destaque{font:600 26px/1.3 Fraunces,Georgia,serif;color:var(--texto)}
+.preco{text-align:center;margin:10px 0 0}
+.preco b{display:block;font:700 46px/1.1 Fraunces,Georgia,serif;color:var(--verde-escuro)}
+.qr{background:#fff;border:3px solid var(--ouro-claro);border-radius:20px;padding:12px;margin:12px auto 8px;width:min(280px,100%);aspect-ratio:1}
+.qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pix-texto{display:block;width:100%;margin:12px 0 0;padding:12px;border-radius:14px;border:2px solid var(--linha);background:#fff;color:var(--apoio);font:22px/1.4 ui-monospace,monospace;resize:none;word-break:break-all}
+.passos-pix{margin:18px 0 0;padding-left:28px}
+.passos-pix li{margin-bottom:8px}
+.esperando{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;font-weight:800;color:var(--verde-escuro)}
+.giro{width:28px;height:28px;border-radius:50%;border:4px solid var(--linha);border-top-color:var(--verde);animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.giro{animation-duration:3s}}
+.relogio{text-align:center;font-weight:800;color:var(--vermelho);margin:8px 0 0}
+.dica{background:#fff;border:2px dashed var(--ouro);border-radius:16px;padding:14px 16px;margin-top:20px;font-weight:700}
+.ok{color:var(--verde-escuro)}

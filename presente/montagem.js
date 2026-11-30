@@ -3,10 +3,12 @@
 // Nada vai para o servidor antes do pagamento (Bloco 3).
 (function () {
   var GUARDA = "presente7_natal_montagem";
-  var QUALIDADES = ["Forte", "Generosa", "Sábia", "Carinhosa", "Batalhadora", "Alegre", "Corajosa", "Paciente", "Divertida", "Inspiradora"];
+  // Sem gênero: quem recebe pode ser homem ou mulher.
+  var QUALIDADES = ["Força", "Generosidade", "Sabedoria", "Carinho", "Garra", "Alegria", "Coragem", "Paciência", "Bom humor", "Inspiração"];
+  var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
   var MAX_Q = 3, RECADO_PADRAO = "Feliz Natal! Agora é a sua vez.";
   var NATAL = Date.parse("2026-12-25T00:00:00-03:00");
-  var TELAS = ["t1", "t2", "t3", "t4", "t5"];
+  var TELAS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"];
   var $ = function (id) { return document.getElementById(id); };
 
   var m = ler() || { tela: "t1", para: "", de_nome: "", para_nome: "", embrulho: "", recado: RECADO_PADRAO, qualidades: [], quando: "", inicio: Date.now() };
@@ -14,9 +16,14 @@
   function salvar() { try { localStorage.setItem(GUARDA, JSON.stringify(m)); } catch (e) {} }
 
   function ir(tela) {
+    // Com um Pix gerado e ainda valendo, a montagem fica travada (não dá para mudar o que já vai ser pago).
+    if (m.pago) tela = "t8";
+    else if (m.pix && ["t1", "t2", "t3", "t4", "t5"].indexOf(tela) >= 0) tela = Date.now() < m.pix.vence ? "t6" : "t7";
     m.tela = tela; salvar();
+    if (tela === "t5") mostrarPreco();
+    if (tela === "t6") mostrarPix();
     TELAS.forEach(function (t) { $(t).hidden = t !== tela; });
-    $("recomecar").hidden = tela === "t1" && !m.de_nome && !m.para;
+    $("recomecar").hidden = (tela === "t1" && !m.de_nome && !m.para) || tela === "t6"; // com Pix na tela, não dá para recomeçar
     window.scrollTo(0, 0);
     if (tela === "t4") previa();
     var h = $(tela).querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -83,6 +90,83 @@
     $("previa-abre").textContent = m.quando === "natal" && dias > 0 ? (dias === 1 ? "Abre amanhã" : "Abre em " + dias + " dias") : "Abre na hora";
   }
   function fim() { if (!m.quando) m.quando = "agora"; m.fim_montagem = Date.now(); ir("t5"); }
+
+  // ---------- Bloco 3: pagamento no Pix ----------
+  var timerConferir = null, timerRelogio = null, conferindo = false;
+  function mostrarPreco() {
+    fetch(SERVIDOR + "/presente/preco", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok && d.texto) { $("preco-valor").textContent = d.texto; $("preco").hidden = false; } }).catch(function () {});
+  }
+  function novaCompra() {
+    var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function gerarPix(botao, erroId) {
+    if (!m.compra) { m.compra = novaCompra(); salvar(); } // um número por montagem: clique duplo nunca cobra duas vezes
+    var rotulo = botao.textContent; botao.disabled = true; botao.textContent = "Gerando o Pix...";
+    $(erroId).className = "erro";
+    fetch(SERVIDOR + "/natal/criar", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ compra: m.compra, montagem: window.presenteMontado() }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        botao.disabled = false; botao.textContent = rotulo;
+        if (d && d.ok && d.ja_pago) { m.token = d.token; m.pago = true; salvar(); return ir("t8"); }
+        if (!d || !d.ok || !d.pix_copia_e_cola) throw new Error((d && d.erro) || "sem_pix");
+        m.token = d.token;
+        m.pix = { codigo: d.codigo, copia: d.pix_copia_e_cola, imagem: d.qr_code_imagem || "", vence: Date.parse(d.expira_em), valor: d.valor || "" };
+        salvar(); ir("t6");
+      })
+      .catch(function () {
+        botao.disabled = false; botao.textContent = rotulo;
+        $(erroId).textContent = "Não deu certo agora. Espere um minuto e toque de novo."; $(erroId).className = "erro ver";
+      });
+  }
+  function mostrarPix() {
+    $("pix-valor").textContent = m.pix.valor;
+    if (m.pix.imagem) { $("qr").src = "data:image/png;base64," + m.pix.imagem; $("qr-caixa").hidden = false; } else $("qr-caixa").hidden = true;
+    $("pix-texto").value = m.pix.copia;
+    pararPix(); relogio(); timerRelogio = setInterval(relogio, 1000); conferir();
+  }
+  function pararPix() { clearTimeout(timerConferir); clearInterval(timerRelogio); }
+  function relogio() {
+    var falta = Math.max(0, Math.floor((m.pix.vence - Date.now()) / 1000));
+    var mm = Math.floor(falta / 60), ss = falta % 60;
+    $("relogio").textContent = "Este Pix vence em " + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    if (falta <= 0) conferir(true);
+  }
+  // Pergunta ao servidor "já foi pago?". Só o servidor diz "pago" (depois de conferir no Mercado Pago).
+  function conferir(ultima, depois) {
+    if (!m.pix || conferindo) return;
+    conferindo = true; clearTimeout(timerConferir);
+    fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(m.pix.codigo), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { conferindo = false; if (d && d.ok && d.pago) return pago(); seguir(ultima, depois); })
+      .catch(function () { conferindo = false; seguir(ultima, depois); });
+  }
+  function seguir(ultima, depois) {
+    if (depois) return depois();
+    if (ultima || Date.now() >= m.pix.vence) { pararPix(); return ir("t7"); }
+    if (m.tela === "t6") timerConferir = setTimeout(conferir, 4000);
+  }
+  function pago() { pararPix(); m.pago = true; salvar(); ir("t8"); }
+
+  $("pagar").addEventListener("click", function () { gerarPix(this, "t5-erro"); });
+  $("novo-pix").addEventListener("click", function () { gerarPix(this, "t7-erro"); });
+  $("ja-paguei").addEventListener("click", function () {
+    var b = this; b.textContent = "Conferindo...";
+    conferir(false, function () { b.textContent = "Ainda não chegou. Tente em 1 minuto"; });
+  });
+  $("copiar-pix").addEventListener("click", function () { copiar(m.pix.copia, this, "Copiar código"); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && m.pix && m.tela === "t6") conferir(); });
+  function copiar(texto, botao, rotulo) {
+    function feito() { botao.textContent = "Copiado!"; setTimeout(function () { botao.textContent = rotulo; }, 2500); }
+    function reserva() {
+      var t = document.createElement("textarea"); t.value = texto; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, texto.length);
+      try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); feito();
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(feito, reserva); else reserva();
+  }
   $("t4-ok").addEventListener("click", fim);
   $("t4-pular").addEventListener("click", fim);
 
