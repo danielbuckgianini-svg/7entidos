@@ -170,6 +170,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-ruim-banco-apertado-de-aviao.jpg | https://www.canva.com/M/MAHcXVui4Lk |
 | regua-ruim-lixo-no-calor.jpg | https://www.canva.com/M/MAHcXfs9mWo |
 | regua-ruim-bichinhos-na-comida.jpg | https://www.canva.com/M/MAHcXpPhB60 |
+| regua-ruim-faca-raspando-na-garrafa.jpg | https://www.canva.com/M/MAHcXvo8BdY |
+| regua-ruim-pisar-em-algo-gosmento.jpg | https://www.canva.com/M/MAHcXrQO7fM |
+| regua-ruim-chule.jpg | https://www.canva.com/M/MAHcXiluqsM |
+| regua-ruim-enjoo-no-onibus-de-serra.jpg | https://www.canva.com/M/MAHcXs4ANXE |
+| regua-ruim-sapato-apertado-o-dia-inteiro.jpg | https://www.canva.com/M/MAHcXw1cdOU |
+| regua-ruim-casa-baguncada.jpg | https://www.canva.com/M/MAHcX4L7yJs |
+| regua-ruim-alarme-tocando-a-noite-toda.jpg | https://www.canva.com/M/MAHcX78eQkI |
+| regua-ruim-onibus-lotado-e-abafado.jpg | https://www.canva.com/M/MAHcX7SSAi8 |
+| regua-ruim-esgoto-entrando-em-casa.jpg | https://www.canva.com/M/MAHcX-77UQU |
+| regua-ruim-comer-algo-que-da-nojo.jpg | https://www.canva.com/M/MAHcYLzmShE |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
