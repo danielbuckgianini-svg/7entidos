@@ -1048,6 +1048,10 @@ function avisoFim(){ tom(660,.6); setTimeout(()=>tom(880,.9),220); vibra([15,60,
 /* aro de luz que se fecha devagar (no lugar dos segundos) */
 function aroLuz(cor,seg,miolo){ return `<div class="aro" style="--c:${cor};--seg:${seg}s"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="trilho"/><circle cx="100" cy="100" r="92" class="fecha"/></svg>${miolo||""}</div>`; }
 /* SOM DE FUNDO dos jogos (bem baixinho); liga/desliga vale para todos. Na Audição fica pausado para não atrapalhar a comparação dos sons. */
+/* 30/11 · falas gravadas da Brisa nos jogos do corpo (arquivo enviado pelo Daniel, recortado em 32 falas) */
+const CORPO_AUD={"Sente-se com as mãos no colo. Você vai apertar e soltar 3 vezes.": "01", "Feche as mãos com força.": "02", "Aperte bem forte...": "03", "Agora solte. Sente a diferença?": "04", "De novo: aperte bem forte...": "05", "Mais uma vez, as mãos.": "06", "Agora os ombros.": "07", "Agora suba os ombros até as orelhas... bem forte...": "08", "Isso é o seu corpo respondendo a você.": "09", "Agora esfregue uma mão na outra, bem gostoso.": "10", "Com o polegar, aperte devagar a palma da outra mão, fazendo bolinhas.": "11", "Agora puxe devagar cada dedo, do polegar até o mindinho.": "12", "Ponha o celular no colo. Mão direita no peito, mão esquerda na barriga.": "13", "Puxe o ar devagar...": "14", "...e solte bem devagar.": "15", "Pode tirar as mãos. Toque na tela para terminar.": "16", "Passe a ponta dos dedos no braço, bem devagar, junto com a bolinha.": "17", "Agora uma vez, rápido!": "18", "Qual foi mais gostoso?": "19", "Arraste o dedo bem devagar...": "20", "Que calma! A luz ficou inteira.": "21", "Muito bem. Já deu para sentir.": "22", "Toque na tela e esfregue as mãos, bem rápido.": "23", "Esfregue, esfregue, bem rápido!": "24", "Agora feche os olhos e ponha as palmas nas bochechas. Sinta o calor.": "25", "Pode abrir os olhos.": "26", "Encoste o polegar no dedo que acender.": "27", "Mais rápido!": "28", "Agora a outra mão.": "29", "Que bom. O seu corpo agradece a pausa.": "30", "Tudo bem. Só de reparar, você já esteve aqui.": "31", "Obrigada por contar. Perceber o corpo já é um bom começo.": "32"};
+let corpoVoz=null, corpoVozVez=0;
+function paraVozCorpo(){ corpoVozVez++; try{ speechSynthesis.cancel(); }catch(e){} try{ if(corpoVoz){ corpoVoz.onended=null; corpoVoz.onerror=null; corpoVoz.pause(); corpoVoz=null; } }catch(e){} }
 let fundoOn=true; try{ fundoOn=localStorage.getItem("7e_fundo")!=="0"; }catch(e){}
 function fundo(s){ if(fundoOn && s && s.id!=="audicao" && s.id!=="tato" && s.id!=="corpo") somSuave(s.cor,.035); } /* Bloco 7: jogos do corpo sem música, só a voz da Brisa */
 function botaoFundo(s){ const b=document.getElementById("fundobtn"); if(!b) return; b.hidden=!s; if(!s) return; b.textContent="♪ Som de fundo: "+(s.id==="audicao"||s.id==="tato"||s.id==="corpo"?"pausado neste jogo":fundoOn?"ligado":"desligado"); b.disabled=s.id==="audicao"||s.id==="corpo";
@@ -1807,10 +1811,14 @@ const JOGOS={
     const vivo=()=>vez===CORPO_VEZ&&aindaNoJogo(s);
     const T=(fn,ms)=>{ const v=vez; tms.push(setTimeout(()=>{ if(v===CORPO_VEZ&&aindaNoJogo(s)) fn(); },ms)); };
     const I=(fn,ms)=>{ const id=setInterval(()=>{ if(!vivo()){ clearInterval(id); return; } fn(); },ms); ivs.push(id); return id; };
-    const para=()=>{ tms.forEach(clearTimeout); ivs.forEach(clearInterval); cancelAnimationFrame(raf); tms=[]; ivs=[]; vibra(0); try{ speechSynthesis.cancel(); }catch(e){} };
-    /* voz da Brisa (voz do celular em português) + a mesma frase escrita na tela */
-    const fala=(c,t)=>{ const el=c&&c.querySelector("#cjfala"); if(el){ el.textContent=t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
-      try{ const v=window.speechSynthesis; if(!v) return; v.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const vz=(v.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(vz) u.voice=vz; u.rate=.95; u.pitch=1.05; v.speak(u); }catch(e){} };
+    const para=()=>{ tms.forEach(clearTimeout); ivs.forEach(clearInterval); cancelAnimationFrame(raf); tms=[]; ivs=[]; vibra(0); paraVozCorpo(); };
+    /* 30/11: voz GRAVADA da Brisa (brisa-corpo/NN.mp3) + a mesma frase escrita na tela. Pode receber uma lista: fala uma frase depois da outra.
+       Frase sem gravação: só aparece escrita (sem voz de robô). */
+    const fala=(c,t)=>{ const lista=Array.isArray(t)?t:[t]; paraVozCorpo(); const minha=++corpoVozVez;
+      const um=i=>{ if(i>=lista.length||minha!==corpoVozVez) return; const f=lista[i]; const el=c&&c.querySelector("#cjfala"); if(el){ el.textContent=f; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+        if(!CORPO_AUD[f]) return T(()=>um(i+1),1400);
+        try{ const au=new Audio((NO_SITE?"/app/":"")+"brisa-corpo/"+CORPO_AUD[f]+".mp3"); corpoVoz=au; au.onended=()=>um(i+1); au.onerror=()=>T(()=>um(i+1),1400); au.play().catch(()=>T(()=>um(i+1),1400)); }catch(e){} };
+      um(0); };
     const luz=(c,m)=>{ const l=c&&c.querySelector("#cjluz"); if(!l||VB) return; l.className="cj-luz"+(m?" "+m:""); };
     const forte=(c,ms)=>{ if(VB) vibra(ms); else luz(c,"forte"); };      /* vibra sem parar / luz forte */
     const suave=c=>{ if(VB) vibra(0); else luz(c,"suave"); };              /* vibração para / luz suave */
@@ -1824,21 +1832,22 @@ const JOGOS={
     const abre=(dica,depois)=>mostra(`${cabLongo(s,dica)}<div class="cj" style="--c:${s.cor}"><p class="cj-sub">${VB?"O celular vibra de leve para te guiar.":"Uma luz pulsa na tela para te guiar."} Sem música: só a voz da Brisa.</p></div>
       <button class="btn" id="cjvai">Começar</button>${trocar()}`, c=>{
       const tb=c.querySelector("#cjtroca"); if(tb) tb.onclick=()=>{ click(); para(); CORPO_VEZ++; corpoTroca(); JOGOS.corpo(s,fim); };
-      c.querySelector("#cjvai").onclick=()=>{ somJogo(); resp.corpo_t0=Date.now(); depois(); }; });
+      if(CORPO_AUD[dica]) fala(c,dica); c.querySelector("#cjvai").onclick=()=>{ paraVozCorpo(); somJogo(); resp.corpo_t0=Date.now(); depois(); }; });
     /* fim de todo jogo: "Como está o seu corpo agora?" → vai para a gaveta "Jeito de jogar" da ficha */
     const agora=()=>{ if(!vivo()) return; para(); resp.corpo_jogo_seg=Math.round((Date.now()-(resp.corpo_t0||Date.now()))/1000);
       tela(`<h2 class="mudou">Como está o seu corpo agora?</h2><div class="opts">${["Relaxado","Tenso","Mais solto","Igual"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`, c=>{
         c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.parentNode.dataset.ok) return; b.parentNode.dataset.ok=1; somJogo(); resp.corpo_agora=b.dataset.o; b.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true);
           const tb=document.getElementById("cjtroca"); if(tb) tb.remove();
-          c.querySelector("#cj").insertAdjacentHTML("beforeend",`<p class="fala2">${{Relaxado:"Que bom. O seu corpo agradece a pausa.","Mais solto":"Isso é o seu corpo respondendo a você.",Igual:"Tudo bem. Só de reparar, você já esteve aqui.",Tenso:"Obrigada por contar. Perceber o corpo já é um bom começo."}[b.dataset.o]}</p>`);
+          const resposta={Relaxado:"Que bom. O seu corpo agradece a pausa.","Mais solto":"Isso é o seu corpo respondendo a você.",Igual:"Tudo bem. Só de reparar, você já esteve aqui.",Tenso:"Obrigada por contar. Perceber o corpo já é um bom começo."}[b.dataset.o];
+          c.querySelector("#cj").insertAdjacentHTML("beforeend",`<p class="fala2">${resposta}</p>`); fala(c,resposta);
           vibra([10,40,10]); corpoFeito(J.id); fim(); }); }); };
     const R={
       /* 1 · Aperta e solta (45 s): 3 voltas de 15 s — mãos, mãos de novo, ombros. Aperta 5 s (vibra sem parar / luz forte), solta e sente 10 s. */
       aperta(){ const V=[["maos","Aperte bem forte...","Agora solte. Sente a diferença?","Feche as mãos com força."],["maos","De novo: aperte bem forte...","Agora solte. Sente a diferença?","Mais uma vez, as mãos."],["ombros","Agora suba os ombros até as orelhas... bem forte...","Agora solte. Sente a diferença?","Agora os ombros."]];
-        abre("Sentada, com as mãos no colo. Você vai apertar e soltar 3 vezes.",()=>{ let k=0;
+        abre("Sente-se com as mãos no colo. Você vai apertar e soltar 3 vezes.",()=>{ let k=0;
           const volta=()=>{ if(k>=V.length) return agora(); const [p,ap,so,sub]=V[k++]; let n=5;
             tela(`${foto(p+"-aperta",sub)}<p class="cj-fala" id="cjfala"></p><p class="cj-sub">${esc(sub)}</p><div class="cj-conta" id="cjn">5</div>`, c=>{
-              fala(c,ap); forte(c,5000); const it=I(()=>{ n--; const e=c.querySelector("#cjn"); if(e) e.textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
+              fala(c,[sub,ap]); forte(c,5000); const it=I(()=>{ n--; const e=c.querySelector("#cjn"); if(e) e.textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
               T(()=>{ suave(c); trocaFoto(c,p+"-solta","Mãos e ombros soltos");
                 c.querySelector("#cjn").textContent=""; fala(c,so); T(volta,10000); },5000); }); };
           volta(); }); },
