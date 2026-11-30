@@ -55,7 +55,7 @@ function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), prime
       ${fo?`<span class="pl-folha">${foto(ARQ_FOLHA,"pl-pq","Folhinha")}<em>${fo===1?"1 folhinha nova":fo+" folhinhas novas"}</em></span>`:""}
     </button>
     <p class="pl-frase">${esc(frase(k))}</p>
-    ${primeira?`<div class="rg-reforco pl-brisa"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vamos plantar juntas? Esta é a sua plantinha. Ela cresce a cada fase e nunca murcha.</p></div>`:""}
+    ${primeira?`<div class="rg-reforco pl-brisa"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vamos plantar juntas(os)? Esta é a sua plantinha. Ela cresce a cada fase e nunca murcha.</p></div>`:""}
     ${nFr?`<button class="linkflow pl-escrevi" type="button" onclick="fichaTelaFrases()">O que eu escrevi</button>`:""}
   </div>`; }
 window.plantaHTML = plantaHTML;

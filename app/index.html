@@ -859,6 +859,8 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .nasc select,.nasch input{min-height:64px;border-radius:14px;border:1.5px solid var(--linha);background:rgba(5,9,26,.6);color:var(--creme);font-size:20px;padding:0 10px}
 .nasch{max-width:440px;margin:8px auto;font-size:17px;font-weight:600}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
+#voltar{font-size:19px!important;font-weight:800;padding:12px 20px!important;border:2px solid rgba(255,255,255,.35)!important;color:#f4ecdc!important;min-height:52px;box-sizing:border-box} /* 30/11 · Sala 30 */
+.jeito-fr2{font-size:19px;line-height:1.5;margin:10px 0;text-align:left} /* 30/11 · Sala 30 */
 </style>
 </head>
 <body>
@@ -867,7 +869,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 <main id="palco"></main>
 <div id="vinheta" aria-hidden="true"></div>
 <button class="fundobtn" id="fundobtn" type="button" hidden></button>
-<button class="voltar" id="voltar" type="button" onclick="voltar()" hidden>← voltar</button>
+<button class="voltar" id="voltar" type="button" onclick="voltar()" hidden>← Voltar</button>
 <button class="pularbtn" id="pularbtn" type="button" onclick="pular()" hidden>Pular →</button>
 
 <script>/* prévia: abre direto na Fase 3 em modo teste. O botão "Ver a Fase 1" (só na prévia) desliga isso nesta aba. */
@@ -1324,14 +1326,19 @@ function seguirNasc(){ const g=id=>document.getElementById(id).value, d=+g("nd")
   try{ localStorage.setItem("7e_nasc",JSON.stringify({d,m,a,h:h||""})); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
   resp.local_nasc={d,m,a,h:h||""}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
   try{ if(window.FICHA) FICHA.escreve(1,{id:"f1:signo",tipo:"signo",item:sg,rotulo:sg,forca:"fraca",extra:{hipotese:true,validar:"fase6",com_hora:!!h}}); }catch(e){}
-  avanca(); }
+  ganhouPlanta(); }
+/* 30/11 · Sala 30: a plantinha aparece logo depois da data de nascimento */
+function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
+  mostra(`<div class="rot">Fase 1</div><h2>Esta é a sua plantinha!</h2><div class="entramdl"></div>
+    <button class="btn" type="button" onclick="click();avanca()">Continuar</button>`); }
 function pularNasc(){ click(); try{ localStorage.setItem("7e_nasc_ok","pulou"); }catch(e){} resp.pulou_nasc=true; avanca(); }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
 /* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"
    Ordem nova: primeiro a pessoa toca numa PALAVRA (com foto), depois diz de 0 a 10 O QUANTO.
    Vale para a entrada e para a saída de cada fase (Fase 1: chegada → saida1; Fase 2: entrada2 → saida).
    As fotos são do Canva (fotos-canva/sentir-*.png); enquanto não chegam, fica o espaço reservado. */
-const SENTIR=[["feliz","Feliz"],["tranquila","Tranquila"],["cansada","Cansada"],["triste","Triste"],["preocupada","Preocupada"],["com-raiva","Com raiva"]];
+/* 30/11 · Sala 30: 12 palavras (antes 6); palavras com gênero levam "(o)" */
+const SENTIR=[["feliz","Feliz"],["tranquila","Tranquila(o)"],["animada","Animada(o)"],["grata","Grata(o)"],["esperancosa","Esperançosa(o)"],["com-saudade","Com saudade"],["cansada","Cansada(o)"],["triste","Triste"],["preocupada","Preocupada(o)"],["sobrecarregada","Sobrecarregada(o)"],["entediada","Entediada(o)"],["com-raiva","Com raiva"]];
 const fotoSentir=k=>(NO_SITE?"/app/":"")+"fotos-canva/sentir-"+k+".png";
 const PAR_ESC={saida1:"chegada",saida:"entrada2"};           /* saída → entrada da mesma fase */
 const ENTRADAS=["chegada","entrada2"];
@@ -1343,7 +1350,7 @@ function escala(p){
   mostra(`<div class="escmdl">${mandala(110,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
     <div class="escbloco" id="escbloco"><div class="rot">${rot}</div><h2>Como você está se sentindo agora?</h2>
     <p class="sub">Toque na palavra que mais combina com você.</p>
-    <div class="sx-grid">${SENTIR.map(([kk,w])=>`<button type="button" class="sx-card ${sel===w?"sel":""}" onclick="escolhePalavra(this,'${k}','${w}')"><span class="sx-ft"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><span class="sx-w">${w}</span>${antes&&antes.w===w?`<em class="sx-antes">você chegou assim</em>`:""}</button>`).join("")}</div></div>`,
+    <div class="sx-grid">${SENTIR.map(([kk,w])=>`<button type="button" class="sx-card ${sel===w?"sel":""}" onclick="escolhePalavra(this,'${k}','${w}')"><span class="sx-ft"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><span class="sx-w">${w}</span></button>`).join("")}</div></div>`,
     c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
 }
 function escolhePalavra(b,k,w){ if(ocupado) return; click(); vibra(10); const ant=resp["sent_"+k];
@@ -1354,8 +1361,7 @@ function telaQuanto(p,w){ const id=p.id, k="escala_"+id, v=resp[k], antes=PAR_ES
   mostra(`<div class="escmdl">${mandala(110,"mesc")}</div><div class="escbloco" id="escbloco">
     <div class="sx-esc"><span class="sx-ft pq"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><b>${w}</b></div>
     <h2>Quanto você está ${w.toLowerCase()} agora?</h2><p class="sub">De 0 a 10. 0 é nada, 10 é muito.</p>
-    ${antes?`<p class="sx-marca"><i>▼</i> Você chegou aqui: <b>${esc(escTxt(antes))}</b></p>`:""}
-    <div class="escala e11 sx">${Array.from({length:11},(_,n)=>`<button class="${v===n?"sel":""} ${antes&&antes.n===n?"antes":""}" style="--k:${corNum(n)}" onpointerenter="visor(${n})" onclick="escolheQuanto(this,'${k}',${n})" aria-label="${n}${antes&&antes.n===n?", onde você chegou":""}">${n}${antes&&antes.n===n?`<i class="sx-pin" aria-hidden="true">▼</i>`:""}</button>`).join("")}</div>
+    <div class="escala e11 sx">${Array.from({length:11},(_,n)=>`<button class="${v===n?"sel":""}" style="--k:${corNum(n)}" onpointerenter="visor(${n})" onclick="escolheQuanto(this,'${k}',${n})" aria-label="${n}">${n}</button>`).join("")}</div>
     <div class="palavra" id="vpal"></div></div>`, c=>{ poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}); if(v!=null) visor(v); });
   window.VOLTA_SUB=()=>escala(p); }
 function escolheQuanto(b,k,n){ if(ocupado) return; const id=k.replace("escala_",""), w=(resp["sent_"+k]||{}).palavra||"";
@@ -1408,15 +1414,14 @@ let pagGosto=0;
 function gosto(p,pg){
   const s=SENT[p.i], k="gosto_"+s.id, nPag=Math.ceil(s.o.length/6);
   if(pg==null){ const j=s.o.indexOf(resp[k]); pg=j>=6?1:0; }
-  pagGosto=Math.min(pg,nPag-1); const ini=pagGosto*6, js=s.o.map((_,j)=>j).slice(ini,ini+6), cresce=CRESCE.includes(s.id);
+  pagGosto=0; const js=s.o.map((_,j)=>j), cresce=CRESCE.includes(s.id);  /* 30/11 · Sala 30: as 12 numa tela só, rolando */
   const card=j=>{ const o=s.o[j], som=s.sons&&s.sons[j];
     return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="${cresce?`cresceFoto(this,${p.i},${j})`:`escolheFoto(this,'${k}',${p.i},${j})`}"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
       ${s.id==="audicao"?(som&&SONS_OK.includes(som)?`<button type="button" class="ouvir3" onclick="event.stopPropagation();tocarAmbiente('${som}',this)" aria-label="Ouvir: ${esc(o)}"><span class="ico">▶</span><span class="txt">Ouvir</span><svg class="onda3" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8 Q5 1 10 8 T20 8 T30 8 T40 8"/></svg></button>`:`<span class="ouvir3 semsom" aria-hidden="true">som em breve</span>`):""}
       ${cresce||s.id==="audicao"?"":`<div class="fbtns"><button type="button" class="perto2" onclick="abrePerto(${p.i},${j})">Ver de perto</button></div>`}</div>`; };
   mostra(`${p.i===4?'<div style="text-align:center"><span class="faltam">Faltam só 3</span></div>':""}${mosaico(false,p.i)}<p class="brisafrase" style="--c:${s.cor}">${esc(fraseGosto(s,p.i))}</p><div class="rot" style="color:${claro(s.cor)}">${s.s}</div><h2>${s.q}</h2>
     ${cresce?`<p class="sub dica-toque">Toque na foto para ver maior.</p>`:""}
-    <div class="g22 g6">${js.map(card).join("")}</div>
-    ${nPag>1?`<div class="vermais">${pagGosto===0?`<button type="button" class="btn sec vm" onclick="click();gosto(R[pos],1)">Ver mais 6</button>`:`<button type="button" class="btn sec vm" onclick="click();gosto(R[pos],0)">← Voltar às 6 primeiras</button>`}<small>${pagGosto+1} de ${nPag}</small></div>`:""}`);
+    <div class="g22 g6">${js.map(card).join("")}</div>`);
 }
 /* Olhar e Sabor: a foto cresce no toque; outro toque volta ao normal. O botão embaixo escolhe. */
 function cresceFoto(b,i,j){ const s=SENT[i], k="gosto_"+s.id; click(); vibra(8); pararSom(); resp["cresceu_"+s.id]=[...new Set([...(resp["cresceu_"+s.id]||[]),s.o[j]])];
@@ -1461,8 +1466,8 @@ function resumoBrisa(fase,dest,titulo){ const vid=RESUMO_VID[fase]; dest=(dest||
     ${dest.length?`<div class="rsm-d"><b>${esc(titulo||"Você escolheu")}</b><div class="rsm-dl">${dest.map(x=>`<span>${x.img?`<img src="${x.img}" alt="">`:""}<em>${esc(x.t)}</em></span>`).join("")}</div><p>${esc((titulo||"Você escolheu")+": "+listaE(dest.map(x=>x.t.charAt(0).toLowerCase()+x.t.slice(1))))+"."}</p></div>`:""}</div>`; }
 function ligaResumo(c){ const r=c&&c.querySelector(".rsm"); if(!r||!r.dataset.vid) return; const f=+r.dataset.fase; ligaVideo(c,RESUMO_LEG[f]||[],()=>{},(NO_SITE?"/app/":"")+r.dataset.vid); }
 function destFase1(){ return SENT.map(s=>{ const j=s.o.indexOf(resp["gosto_"+s.id]); return j<0?null:{t:s.o[j],img:foto(s.id,j)}; }).filter(Boolean).slice(0,3); }
-function destFase2(){ const v=SENT.map((s,i)=>({s,i,v:+(resp["curtiu_"+s.id]||0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i).slice(0,3);
-  return v.map(x=>{ const j=x.s.o.indexOf(resp["gosto_"+x.s.id]); return {t:x.s.jogo, img:j>=0?foto(x.s.id,j):""}; }); }
+/* 30/11 · Sala 30: no fim da Fase 2, "Sua Fase 2 em 3 momentos" (sem fotos da Fase 1, que confundiam) */
+function destFase2(){ return (typeof jeitoDados==="function"?jeitoDados():[]).map(x=>({t:x.ic+" "+x.t+": "+x.v})); }
 
 /* fim da Fase 1: retrato rápido das 7 escolhas
    28/11 · Sala 21, Bloco 4, item 5: SEM música de fundo, só a voz da Brisa. Cada escolha aparece na tela no momento em que a Brisa fala dela, com pouco texto.
@@ -1699,20 +1704,21 @@ const JOGOS={
     rod(); },
   /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
   /* Carinho: toque e deslize o dedo nas texturas; vibra de leve e cada uma tem um som suave */
-  tato(s,fim){ const T=[["areia","Areia",0],["cobertor","Cobertor macio",1],["agua","Água gelada",2],["abraco","Abraço",3]], prog=[0,0,0,0];
+  /* 30/11 · Sala 30: o Tato da Fase 2 usa as mesmas 12 opções da Fase 1; ela faz carinho em 4 que quiser */
+  tato(s,fim){ const KS=["areia","cobertor","agua","abraco"], T=s.o.map((n,j)=>[KS[j%4],n,j]), prog=T.map(()=>0), META=4;
     /* cada textura vibra de um jeito: areia = tremidinha; cobertor = longa e macia; água = picadinha; abraço = pulsos firmes */
     const VIBT={areia:[6,22,6,22,6,22,6],cobertor:[70],agua:[4,60,4],abraco:[45,35,45]};
     const MAO='<span class="mao" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M22 8c0-3 5-3 5 0v20l3-1V22c0-3 5-3 5 0v6l3-1v-3c0-3 5-3 5 0v5l3-1c0-3 5-3 5 0v12c0 10-6 18-16 18h-2c-6 0-10-3-13-8L12 36c-2-3 2-6 5-3l5 5z" fill="#f4ecdc" stroke="#15110a" stroke-width="2" stroke-linejoin="round"/></svg></span>';
-    mostra(`${cabLongo(s,"Encoste o dedo na foto e arraste de um lado para o outro, como um carinho.")}<p class="dica2">Arraste o dedo, ou toque 2 vezes em cada foto.</p><div class="texturas">${T.map(([k,n,j],i)=>`<div class="tex" data-i="${i}" data-k="${k}"><img src="${IMG}tato-${j+1}.jpg" alt=""><span class="barra"><b></b></span><span class="nm">${n}</span><span class="rastro"></span>${i===0?MAO:""}</div>`).join("")}</div><div class="res" id="res"></div>`, c=>{
+    mostra(`${cabLongo(s,"Escolha 4 fotos e faça carinho: encoste o dedo e arraste de um lado para o outro.")}<p class="dica2">Arraste o dedo, ou toque 2 vezes em cada foto.</p><div class="texturas">${T.map(([k,n,j],i)=>`<div class="tex" data-i="${i}" data-k="${k}"><img src="${foto("tato",j)}" alt=""><span class="barra"><b></b></span><span class="nm">${n}</span><span class="rastro"></span>${i===0?MAO:""}</div>`).join("")}</div><div class="res" id="res"></div>`, c=>{
       let terminou=false;
       c.querySelectorAll(".tex").forEach(el=>{ const i=+el.dataset.i, k=el.dataset.k, ras=el.querySelector(".rastro"); let ult=null, down=false;
         const mexe=e=>{ if(!down&&e.pointerType!=="mouse") return; const r=el.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; ras.style.left=x+"px"; ras.style.top=y+"px"; ras.style.opacity=1;
           if(ult){ const d=Math.hypot(x-ult[0],y-ult[1]); if(d>2){ prog[i]=Math.min(100,prog[i]+d/(r.width*.95)*100); /* ~1 passada de ponta a ponta completa; 2 passadas curtas também */ el.querySelector(".barra b").style.width=prog[i]+"%"; somTextura(k); const ag=Date.now(); if(ag-(el._vb||0)>240){ el._vb=ag; vibra(VIBT[k]); } } } ult=[x,y];
           if(prog[i]>=100&&!el.classList.contains("feita")){ el.classList.add("feita"); vibra([10,40,10]); tom(988,.5); setTimeout(()=>tom(1319,.7),120); }
-          if(!terminou&&prog.every(v=>v>=100)){ terminou=true; resp.tato_texturas="4 de 4"; avisoFim();
+          if(!terminou&&prog.filter(v=>v>=100).length>=META){ terminou=true; const fe=T.filter((_,q)=>prog[q]>=100); resp.tato_texturas=fe.map(x=>x[1]).join(", "); avisoFim();
             /* 18/11: "Qual foi a mais gostosa?" só faz sentido se o celular vibrou. Sem vibração (ex.: iPhone), segue direto. */
-            if(!VIBRA_OK){ resp.tato_sem_vibracao=true; c.querySelector("#res").innerHTML='<span class="bom">Você sentiu as quatro.</span>'; setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },1400); return; }
-            c.querySelector("#res").innerHTML=`<span class="bom">Você sentiu as quatro.</span><h3 class="bonusq">Qual foi a mais gostosa?</h3><div class="opts" style="margin-bottom:70px">${T.map(([kk,nn])=>`<button class="opt" data-n="${nn}">${nn}</button>`).join("")}</div>`;
+            if(!VIBRA_OK){ resp.tato_sem_vibracao=true; c.querySelector("#res").innerHTML='<span class="bom">Você sentiu quatro.</span>'; setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },1400); return; }
+            c.querySelector("#res").innerHTML=`<span class="bom">Você sentiu quatro.</span><h3 class="bonusq">Qual foi a mais gostosa?</h3><div class="opts" style="margin-bottom:70px">${fe.map(([kk,nn])=>`<button class="opt" data-n="${nn}">${nn}</button>`).join("")}</div>`;
             c.querySelectorAll("#res .opt").forEach(b=>b.onclick=()=>{ somJogo(); resp.tato_favorita=b.dataset.n; b.classList.add("sel"); c.querySelectorAll("#res .opt").forEach(y=>y.disabled=true); vibra([10,40,10]); setTimeout(fim,500); });
             try{ c.querySelector("#res").scrollIntoView({behavior:"smooth",block:"center"}); }catch(_){} } };
         el.addEventListener("pointerdown",e=>{ down=true; ult=null; c.querySelector(".texturas").classList.add("tocou"); somPronto().catch(()=>{}); try{ el.setPointerCapture(e.pointerId); }catch(_){}
@@ -1982,7 +1988,7 @@ function grafico(){
   const rot=SENT.map((s,k)=>{ const ang=MC[k][2], x=50+Math.cos(ang)*RL/W*100, y=50+Math.sin(ang)*RL/W*100;
     return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":`<span class="lz3">${[1,2,3].map(n=>`<i class="${v[k]>=n?"on":""}" style="--c:${s.cor}"></i>`).join("")}</span>`}</div>`; }).join("");
   const cd=resp.carta_dourada, sd=cd&&SENT.find(x=>x.s===cd.sentido);
-  mostra(`<div class="rot">Fase 2 completa</div>${resumoBrisa(2,destFase2(),"Os jogos que você mais curtiu")}${cartaoJeito()}<h2 class="infotit">${comNome("{n}, seus 7 sentidos hoje","Seus 7 sentidos hoje")}</h2>
+  mostra(`<div class="rot">Fase 2 completa</div>${resumoBrisa(2,destFase2(),"Sua Fase 2 em 3 momentos")}${cartaoJeito()}<h2 class="infotit">${comNome("{n}, seus 7 sentidos hoje","Seus 7 sentidos hoje")}</h2>
     <div class="infog">${mandala(TM,"minfo")}${rot}</div>
     <div class="infolegenda"><span><i></i>&nbsp;curti pouco</span><span><i></i><i></i>&nbsp;curti</span><span><i></i><i></i><i></i>&nbsp;curti muito</span></div>
     ${forte.length?`<p class="infoforte">${forte.length>3?`Empate no topo: <b style="color:${claro(forte[0].cor)}">${forte.length} sentidos</b> brilharam igual hoje`:`Mais forte hoje: <b style="color:${claro(forte[0].cor)}">${forte.length===1?forte[0].s:forte.slice(0,-1).map(s=>s.s).join(", ")+" e "+forte[forte.length-1].s}</b>`}</p>`:`<p class="infoforte">Você passou pelos 7 sentidos <b>no seu ritmo</b>.</p>`}
@@ -2010,9 +2016,19 @@ function jeitoDados(){ const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="complet
   return [ rap?{ic:"⚡",t:"Fez mais rápido",v:rap.jogo}:null,
            cu?{ic:"♥",t:"Gostou mais",v:cu.s.jogo}:null,
            corpo?{ic:"✦",t:"No corpo",v:corpo==="Igual"?"Ficou igual":corpo}:null ].filter(Boolean); }
-function cartaoJeito(){ const d=jeitoDados(), fr=fraseChegouSaiu("entrada2","saida");
+/* 30/11 · Sala 30: "Seu jeito de sentir" em 3 frases com o que ela fez e o que isso diz */
+function jeitoFrases(){ const seg=s=>Math.round(+resp["jogo_"+s.id+"_seg"]||0);
+  const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&seg(s)>0).sort((a,b)=>seg(a)-seg(b));
+  const cu=SENT.map((s,i)=>({s,i,v:+(resp["curtiu_"+s.id]||0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i)[0], F=[];
+  const rap=feitos[0], dev=feitos.length>1?feitos[feitos.length-1]:null;
+  if(rap) F.push(`No jogo "${rap.jogo}" (${rap.s}), você foi direto ao ponto: ${seg(rap)} segundos. Esse sentido responde rápido em você.`);
+  if(dev) F.push(`Em "${dev.jogo}" (${dev.s}), você foi com calma: ${seg(dev)} segundos. É um sentido em que você gosta de demorar e aproveitar.`);
+  if(cu) F.push(`O jogo de que você mais gostou foi "${cu.s.jogo}". ${cu.s.s} é uma boa porta para as suas boas sensações.`);
+  else if(resp.corpo_agora) F.push(`No fim, o seu corpo ficou: ${String(resp.corpo_agora).toLowerCase()}.`);
+  return F; }
+function cartaoJeito(){ const d=jeitoDados(), F=jeitoFrases(), fr=fraseChegouSaiu("entrada2","saida");
   return `<div class="jeito" id="jeito"><div class="jeito-rot">Seu jeito de sentir</div>
-    ${d.length?`<div class="jeito-lista">${d.map(x=>`<div class="jeito-it"><span class="jeito-ic">${x.ic}</span><small>${esc(x.t)}</small><b>${esc(x.v)}</b></div>`).join("")}</div>`:`<p class="sub">Jogue a Fase 2 para ver o seu jeito de sentir.</p>`}
+    ${F.length?`<div class="jeito-lista">${F.map(t=>`<p class="jeito-fr2">${esc(t)}</p>`).join("")}</div>`:`<p class="sub">Jogue a Fase 2 para ver o seu jeito de sentir.</p>`}
     ${fr?`<p class="jeito-fr">${esc(fr)}</p>`:""}
     <div class="jeito-bts"><button type="button" class="btn sec" id="jeitosalva">⬇ Salvar</button><button type="button" class="btn sec" id="jeitozap">📲 Mandar no WhatsApp</button></div></div>`; }
 function imagemJeito(){ const d=jeitoDados(), fr=fraseChegouSaiu("entrada2","saida"), W=1080,H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
