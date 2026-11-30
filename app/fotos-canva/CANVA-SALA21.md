@@ -190,6 +190,16 @@ Corpo FAHcQigM7rU · Sentir FAHcQhOyaB8 · Olhar FAHcQvpoKPM · Ouvir FAHcQmXqYz
 | regua-companhia-em-familia.jpg | https://www.canva.com/M/MAHcYZXk4H0 |
 | regua-lugar-num-lugar-conhecido.jpg | https://www.canva.com/M/MAHcYprcIDY |
 | regua-lugar-pertinho-de-casa.jpg | https://www.canva.com/M/MAHcYim5Q5U |
+| regua-lugar-viajando.jpg | https://www.canva.com/M/MAHcYkza5Tk |
+| regua-lugar-num-lugar-novo.jpg | https://www.canva.com/M/MAHcYg8-KcU |
+| regua-hora-de-manha-cedo.jpg | https://www.canva.com/M/MAHcY-FMr7g |
+| regua-hora-no-fim-da-tarde.jpg | https://www.canva.com/M/MAHcY_FVlQ0 |
+| regua-hora-a-noite.jpg | https://www.canva.com/M/MAHcY1BZkKw |
+| regua-hora-sem-hora-para-acabar.jpg | https://www.canva.com/M/MAHcY0URt0A |
+| regua-estado-depois-de-um-dia-cheio.jpg | https://www.canva.com/M/MAHcY4OKCK0 |
+| regua-estado-ja-tranquila.jpg | https://www.canva.com/M/MAHcY8mpMWk |
+| regua-estado-com-uma-lembranca-boa-junto.jpg | https://www.canva.com/M/MAHcY7fwAio |
+| regua-estado-de-surpresa.jpg | https://www.canva.com/M/MAHcZN2WWxU |
 
 ## Baixar para o app (29-11-2026)
 As 40 fotos das Fases 1 e 2 que ainda não estão no app foram juntadas na pasta "Baixar para o app – 40 fotos (Fases 1 e 2)": https://www.canva.com/folder/FAHcS6v1gN0
