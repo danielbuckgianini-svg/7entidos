@@ -742,6 +742,11 @@ function rgOpcoesD1(A){ const n=A.num;
   if(n===10){ const f=rgDasFases(A); if(f.length>=4) return f.slice(0,4).concat(rgNovidade(A)); }
   const sets=B.degrau1[n]||[]; if(!sets.length) return [];
   let it=sets[A.set%sets.length].map(x=>Object.assign({o:"banco"},x));
+  /* 01/12 · rede de segurança (app do ar): situação sem foto não aparece. O lugar dela fica com uma situação do outro grupo
+     do MESMO número e do MESMO motivo, que tenha foto. Quando a foto chega, a situação volta sozinha. */
+  if(RG_SEM_FOTO.size){ const comFoto=sets.flat().map(x=>Object.assign({o:"banco"},x)).filter(rgTemFoto);
+    it=it.filter(rgTemFoto);
+    MOTS.forEach(m=>{ if(!it.some(x=>x.m===m)){ const y=comFoto.find(x=>x.m===m&&!it.some(z=>z.t===x.t)); if(y) it.push(y); } }); }
   if(n<=5){ const boas=rgBoasDela(); it=it.filter(x=>!boas.has(slug(x.t))); }
   return rgEmbaralha(it,"d1|"+n+"|"+A.set); }
 /* degrau 2: o porquê. "Nenhuma dessas" troca pelas frases do último degrau (outro jeito de dizer o mesmo motivo) */
@@ -796,7 +801,19 @@ function rgArqFoto(x){ if(!x) return null;
   const arq = base+".png";
   return {src:CANVA+arq,arq}; }
 function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" ${arq?`onerror="rgSemFoto(this,'${arq}')"`:""}></span>`; }
-window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML=`<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>`; };
+/* 01/12: no app do ar, a foto que ainda não chegou fica só como um espaço vazio (sem "foto a fazer no Canva" nem nome de arquivo) */
+/* 01/12 · rede de segurança: fotos da régua que ainda não chegaram. No app do ar, a situação delas fica escondida.
+   Ao abrir, o app confere se a foto já chegou (um pedido pequeno por foto); se chegou, a situação volta sozinha.
+   Quando todas chegarem, esta lista pode ficar vazia. Na prévia (sem ?publico) nada se esconde, para ver o que falta. */
+const RG_SEM_FOTO = new Set(PREVIA ? [] : [
+ "regua-um-vento-fresquinho-na-janela.png","regua-comer-uma-fruta-docinha.png","regua-mudar-um-movel-de-lugar.png",
+ "regua-uma-conversa-rapida-na-fila.png","regua-sentar-um-pouco-depois-de-andar.png","regua-achar-uma-coisa-que-eu-tinha-perdido.png",
+ "regua-ouvir-o-radio-na-estacao-que-eu-gosto.png","regua-fechar-os-olhos-uns-minutinhos.png","regua-sentir-o-sol-da-manha-na-pele.png",
+ "regua-ver-a-casa-limpinha-no-fim-do-dia.png","regua-cuidar-das-plantas-sem-pressa.png"]);
+RG_SEM_FOTO.forEach(a=>{ try{ const im=new Image(); im.onload=()=>RG_SEM_FOTO.delete(a); im.src=CANVA+a; }catch(e){} });
+function rgTemFoto(x){ const f=rgArqFoto(x); return !(f&&f.arq&&RG_SEM_FOTO.has(f.arq)); }
+window.rgOpcoesD1 = rgOpcoesD1;   /* exposto para conferir as opções de cada número */
+window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML = PREVIA ? `<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>` : `<span class="rg-ph" aria-hidden="true"></span>`; };
 window.rgFotoHTML = rgFotoHTML; window.rgSlug = slug; window.RG_CANVA = CANVA;
 /* o cartão de cima: a escolha dela (com foto) e o porquê, quando já tem */
 function rgCartaoFoco(A){ const f=rgArqFoto(A.foco);
@@ -1123,7 +1140,7 @@ window.rgLembrete = function(){ click(); RG.lembrete=true; rgSalva();
 /* Não revela o que a Brisa descobriu. O palpite da Brisa e "Suas pistas" ficam para a Fase 4. */
 function rgFimFase(){ rgTopo("régua montada");
   mostra(`<div class="rot">Fase 3 · A sua régua</div>${rgEstrela()}${rgBarra()}
-    <h2>Sua régua está montada.</h2><p class="sub">Na próxima fase, você confere o que eu percebi.</p>
+    <h2>Sua régua está montada.</h2>${FASES_SEPARADAS?"":`<p class="sub">Na próxima fase, você confere o que eu percebi.</p>`}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();${FASES_SEPARADAS?"rgFimFase3()":"f3Mapa3()"}">Seguir</button></div>
     ${rgPreviaBotoes()}`); }
 
@@ -1390,7 +1407,7 @@ window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=!FASES_S
   const dest = window.FICHA&&FICHA.destaques ? FICHA.destaques(3) : [];
   const resumo = typeof resumoBrisa==="function" ? resumoBrisa(3,dest,"Você escolheu")+(window.FICHA?FICHA.htmlPrimeiraVisao():"") : "";
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 3 · A sua régua</div>${resumo}${rgEstrela(true)}
-    <h2>Sua régua está montada.</h2>${resumo?"":`<p class="sub">Na próxima fase, você confere o que eu percebi.</p>`}
+    <h2>Sua régua está montada.</h2>${resumo||FASES_SEPARADAS?"":`<p class="sub">Na próxima fase, você confere o que eu percebi.</p>`}
     ${window.plantaFestaHTML?plantaFestaHTML(3):""}
     ${temTipo?`<h2 class="rg-h3">O seu tipo no teste de imagens</h2>${temTipo}<div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar o meu tipo</button></div>`:""}
     ${FASES_SEPARADAS?`<div style="margin-top:18px"><button class="btn" type="button" onclick="click();f4Motivos()">Seguir para a Fase 4</button></div>`:`<div class="porta3" style="margin-top:22px"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com luz dourada escapando pela fresta" width="720" height="892"></div>
