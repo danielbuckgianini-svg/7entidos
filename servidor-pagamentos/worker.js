@@ -91,6 +91,7 @@ async function guardar(env, p) {
   const limpo = { codigo: p.codigo, status: p.status, valor: p.valor, data: p.data, pedido: p.pedido };
   if (p.par) limpo.par = p.par;
   if (p.natal) limpo.natal = p.natal; // token do presente de Natal (não é dado pessoal)
+  if (p.teste) limpo.teste = true;    // 02/12: Pix de teste (R$ 1,00 com o código de revisão): não entra na conta das vendas
   await env.PRESENTES.put(chaveKV(p.codigo), JSON.stringify(limpo));
 }
 
@@ -163,6 +164,7 @@ async function gerarPix(env, extra = {}) {
 
   const registro = { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par };
   if (extra.natal) registro.natal = extra.natal;
+  if (extra.teste) registro.teste = true;
   await guardar(env, registro);
   return {
     ok: true,
@@ -222,7 +224,7 @@ export async function confirmarPedido(env, pedido) {
   await garantirPar(env, { ...p, data: agora }); // primeiro o "para passar adiante", depois o principal
   await guardar(env, { ...p, status: "pago", data: agora });
   await marcarNatalPago(env, p);
-  console.log("presente_pago", codigo);
+  console.log(p.teste ? "presente_pago_teste" : "presente_pago", codigo);
   return true;
 }
 
@@ -230,7 +232,7 @@ export async function confirmarPedido(env, pedido) {
 async function garantirPar(env, p) {
   if (!p.par || !CODIGO_VALIDO.test(p.par)) return;
   if (await lerPresente(env, p.par)) return;
-  await guardar(env, { codigo: p.par, status: "pago", valor: 0, data: p.data, pedido: p.pedido });
+  await guardar(env, { codigo: p.par, status: "pago", valor: 0, data: p.data, pedido: p.pedido, teste: p.teste });
 }
 
 async function consultarPedido(env, id) {
@@ -293,6 +295,30 @@ async function statusPresente(env, codigo, origem) {
 export function ehCodigoRevisao(env, codigo) {
   const rev = String((env && env.CODIGO_REVISAO) || "").trim().toUpperCase();
   return CODIGO_VALIDO.test(rev) && codigo === rev;
+}
+
+// 02/12 · Conta as vendas a partir de uma data. Venda real = código principal pago (ou já usado), não marcado como teste
+// e com valor maior que R$ 1,00 (os Pix de R$ 1,00 de antes da marca "teste" também ficam de fora).
+export async function resumoVendas(env, desde) {
+  const inicio = Date.parse(desde + "T00:00:00-03:00") || Date.parse("2026-12-01T00:00:00-03:00");
+  const r = { ok: true, desde: new Date(inicio).toISOString().slice(0, 10), pagos_reais: 0, soma_reais: 0, por_valor: {}, testes_pagos: 0, aguardando: 0 };
+  let cursor;
+  do {
+    const l = await env.PRESENTES.list({ prefix: "presente:", cursor });
+    for (const k of l.keys) {
+      const t = await env.PRESENTES.get(k.name); if (!t) continue;
+      let p; try { p = JSON.parse(t); } catch (e) { continue; }
+      if (!p.valor || Number(p.valor) <= 0) continue;            // o "para passar adiante" tem valor 0: não é outra venda
+      if ((Date.parse(p.data) || 0) < inicio) continue;
+      if (p.status === "aguardando") { r.aguardando++; continue; }
+      if (p.status !== "pago" && p.status !== "usado") continue;
+      if (p.teste || Number(p.valor) <= 1.01) { r.testes_pagos++; continue; }
+      r.pagos_reais++; r.soma_reais = Math.round((r.soma_reais + Number(p.valor)) * 100) / 100;
+      const v = Number(p.valor).toFixed(2); r.por_valor[v] = (r.por_valor[v] || 0) + 1;
+    }
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return r;
 }
 
 // ---------- 4. Usar o código (uma vez só) ----------
@@ -446,6 +472,7 @@ export async function criarNatal(env, montagem, extras) {
     codigo_presente,                // 7S-XXXX (comprovante e atendimento)
     token_meu_mes,                  // chave do link "Ativar o meu mês" de quem comprou
     criado: new Date(agora).toISOString(),
+    ...((extras && extras.teste) ? { teste: true } : {}),   // 02/12: presente de teste (R$ 1,00)
     ativado_em: "", fim_premium: "",
   };
   await guardarNatal(env, r);
@@ -490,9 +517,9 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
   // Sem o código certo, nada muda: vale o preço do painel (PRECO_PRESENTE).
   const teste = !!(corpo && corpo.teste && ehCodigoRevisao(env, String(corpo.teste).trim().toUpperCase()));   // aceita minúsculas e espaços
   if (teste) console.log("natal_teste_1_real");
-  const g = await gerarPix(env, teste ? { natal: token, preco: 1 } : { natal: token });
+  const g = await gerarPix(env, teste ? { natal: token, preco: 1, teste: true } : { natal: token });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
-  const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora });
+  const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora, teste });
   const dados = { ok: true, token, codigo: g.codigo, codigo_presente: criado.registro.codigo_presente, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
     qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
   await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
@@ -652,6 +679,14 @@ export default {
 
     if (url.pathname === "/" && request.method === "GET") {
       return resposta({ ok: true, servico: "7entidos-pagamentos" }, 200, origem);
+    }
+
+    // 02/12 · Resumo das vendas, só números (nenhum dado pessoal). Protegido pelo código de revisão (segredo CODIGO_REVISAO).
+    // Ex.: /presente/resumo?codigo=SEU-CODIGO&desde=2026-12-01
+    if (url.pathname === "/presente/resumo" && request.method === "GET") {
+      const cod = String(url.searchParams.get("codigo") || "").trim().toUpperCase();
+      if (!ehCodigoRevisao(env, cod)) return resposta({ ok: false, erro: "nao_autorizado" }, 403, origem);
+      return resposta(await resumoVendas(env, url.searchParams.get("desde") || "2026-12-01"), 200, origem);
     }
 
     // Preço atual (vem do PRECO_PRESENTE), para a página mostrar antes do botão.
