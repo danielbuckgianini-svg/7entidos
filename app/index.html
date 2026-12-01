@@ -1385,8 +1385,10 @@ function seguirNasc(){ const g=id=>{ const e=document.getElementById(id); return
   ganhouPlanta(); }
 /* 30/11 · Sala 30: a plantinha aparece logo depois da data de nascimento */
 function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
-  mostra(`<div class="rot">Fase 1</div><h2>Esta é a sua plantinha!</h2><div class="entramdl"></div>
-    <button class="btn" type="button" onclick="click();avanca()">Continuar</button>`); }
+  /* 01/12 · sem o quadro da Brisa: "▶ Ouvir a Brisa" (brisa-001.mp3) e "Ler o que ela disse" */
+  mostra(`<div class="rot">Fase 1</div><h2>Esta é a sua plantinha!</h2><div class="entramdl pl-ganhou"></div>
+    ${window.plantaGanhouHTML?plantaGanhouHTML():""}
+    <button class="btn" type="button" onclick="click();brisaPara&&brisaPara();avanca()">Continuar</button>`, ()=>{ try{ plantaGanhouPronto(); }catch(e){} }); }
 function pularNasc(){ click(); try{ localStorage.setItem("7e_nasc_ok","pulou"); }catch(e){} resp.pulou_nasc=true; avanca(); }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
 /* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"
@@ -2797,7 +2799,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=4"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=11"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
