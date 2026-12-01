@@ -322,9 +322,9 @@ body.foco #vinheta{opacity:.55}
 .aud-nv{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px auto 12px;padding:10px 16px;border-radius:999px;background:rgba(5,9,26,.75);border:1.5px solid rgba(245,197,66,.7);width:max-content;max-width:100%}
 .aud-nv b{font:800 calc(22px * var(--tam-letra,1)) Manrope,system-ui,sans-serif;color:#fff}
 .aud-bol{display:flex;gap:8px}.aud-bol i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);transition:background .4s,box-shadow .4s}
-.aud-bol i.on{background:#f5c542;border-color:#f5c542;box-shadow:0 0 10px rgba(245,197,66,.85)}
+.aud-bol i.on{background:var(--nv,#f5c542);border-color:var(--nv,#f5c542);box-shadow:0 0 10px var(--nv,#f5c542)}.aud-nv{border-color:var(--nv,#f5c542)!important}.aud-nv b{color:var(--nv,#fff)!important}
 .aud-aviso{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,9,26,.55);pointer-events:none;animation:audEntra .25s ease-out both}
-.aud-aviso div{max-width:520px;text-align:center;font:800 calc(28px * var(--tam-letra,1))/1.3 Manrope,system-ui,sans-serif;color:#fff;background:#121a3c;border:2px solid #f5c542;border-radius:22px;padding:22px 24px;box-shadow:0 0 0 0 rgba(245,197,66,.6)}
+.aud-aviso div{max-width:520px;text-align:center;font:800 calc(28px * var(--tam-letra,1))/1.3 Manrope,system-ui,sans-serif;color:#fff;background:#121a3c;border:3px solid var(--nv,#f5c542);border-radius:22px;padding:22px 24px;box-shadow:0 0 0 0 rgba(245,197,66,.6)}
 .aud-aviso.sobe div{animation:audBrilho 1.2s ease-out 2}
 .aud-aviso.desce div{border-color:#8fd3ff;color:#fff}
 .aud-aviso.sai{opacity:0;transition:opacity .4s}
@@ -499,7 +499,11 @@ body.foco #vinheta{opacity:.55}
 /* Bloco 4: bolinha no ritmo, mudou?, saborear simples, compara, flow */
 .trilha{position:relative;height:60px;width:min(440px,100%);margin:16px auto 14px;border-radius:999px;background:rgba(180,140,255,.12);border:1px solid rgba(180,140,255,.45);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
 .trilha .meio{position:absolute;left:41%;width:18%;top:7px;bottom:7px;border-radius:999px;background:rgba(245,197,66,.16);border:1px dashed rgba(245,197,66,.7)}
-.trilha .bola2{position:absolute;top:50%;left:6%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e3d1ff,#7b52d9 70%);box-shadow:0 0 18px #b48cff;pointer-events:none}
+.trilha /* 01/12 (Paola): a cor do nível na bolinha no ritmo */
+#nv{border-color:var(--nv,rgba(74,168,255,.45))!important;color:var(--nv,inherit)!important}
+.trilha{border-color:var(--nv,rgba(180,140,255,.45))!important;box-shadow:0 0 16px -4px var(--nv,transparent)}
+.trilha .bola2{background:radial-gradient(circle at 40% 35%,#fff,var(--nv,#7b52d9) 70%)!important;box-shadow:0 0 18px var(--nv,#b48cff)!important}
+.bola2{position:absolute;top:50%;left:6%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e3d1ff,#7b52d9 70%);box-shadow:0 0 18px #b48cff;pointer-events:none}
 .trilha .bola2.acertou{background:radial-gradient(circle at 40% 35%,#fff3c4,#f5c542 70%);box-shadow:0 0 26px #f5c542}
 .mudou{font-size:clamp(28px,7vw,36px);margin:6px 0 14px}
 .saborear .sabseg{margin-top:18px;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -946,7 +950,7 @@ const SENT = [
  {id:"visao", missao:"achar o quadrado de cor diferente · até errar · revela o quanto seus olhos pegam detalhes.", s:"Visão", cor:"#f5c542", q:"O que te faz bem de olhar?", o:["Pôr do sol na praia","Céu estrelado","Um mural colorido de grafite","Fotos antigas de família"], brisa:"Comece pelos olhos.", jogo:"Olho de águia"},
  {id:"audicao", missao:"dizer qual som é mais fino · até errar · revela o quanto seu ouvido separa sons parecidos.", s:"Audição", cor:"#dcb6ff", q:"O que te faz bem ouvir?", o:["Som do mar","Música ao vivo","Chuva no telhado","Silêncio total"], sons:["mar","musica","chuva","silencio"], brisa:"Agora, feche os olhos e escute.", jogo:"Qual som é mais fino?"},
  {id:"tato", missao:"fazer carinho nas 4 fotos · 1 passada em cada · revela que toque a sua pele prefere.", s:"Tato", cor:"#ff86c0", q:"O que te faz bem de sentir na pele?", o:["Areia nos pés","Cobertor macio","Água gelada","Abraço apertado"], brisa:"Sinta com a ponta dos dedos.", jogo:"Tato"},
- {id:"paladar", missao:"montar um prato com 3 comidas e viver o Momento do sabor · revela os sabores que te atraem.", s:"Paladar", cor:"#ff8a3d", q:"Que sabor te faz bem?", o:["Comida de vó","Doce de padaria","Fruta fresca","Café passado na hora"], brisa:"Pense no sabor que te acolhe.", jogo:"Monte o seu prato"},
+ {id:"paladar", missao:"montar um prato com 4 comidas e viver o Momento do sabor · revela os sabores que te atraem.", s:"Paladar", cor:"#ff8a3d", q:"Que sabor te faz bem?", o:["Comida de vó","Doce de padaria","Fruta fresca","Café passado na hora"], brisa:"Pense no sabor que te acolhe.", jogo:"Monte o seu prato"},
  {id:"olfato", missao:"um Momento de sentir de olhos fechados, guiado pela Brisa · revela o quanto a sua imaginação sente cheiros.", s:"Olfato", cor:"#5ccf8a", q:"Que cheiro te faz bem?", o:["Terra molhada","Pão saindo do forno","Perfume de alguém querido","Cheiro de café"], brisa:"Respire fundo. O cheiro também lembra.", jogo:"Momento do cheiro"},
  {id:"equilibrio", missao:"pegar a bolinha e segurar · ela fica mais rápida a cada acerto · revela o seu ritmo.", s:"Equilíbrio", cor:"#7fd3ff", q:"Que movimento te faz bem?", o:["Dançar","Balançar numa rede","Andar de bicicleta","Ficar de pé numa prancha"], brisa:"Encontre o seu centro.", jogo:"Bolinha no ritmo"},
  {id:"corpo", missao:"", s:"Noção do corpo", cor:"#a78bfa", q:"O que te faz bem no corpo?", o:["Alongar","Correr","Nadar","Deitar e respirar fundo"], brisa:"Por último, perceba o seu corpo.", jogo:"Aperta e solta"}
@@ -1664,8 +1668,12 @@ const cabLongo=(s,dica)=>`<p class="brisafrase" style="--c:${s.cor}">${esc(frase
 const cabSabor=dica=>`<h2 class="jtit">Momento do sabor</h2><p class="dica curta">${dica}</p>`;
 const cab=(s,dica)=>`<h2 class="jtit">${s.jogo}</h2><p class="dica curta">${dica}</p>`;
 /* luzinhas de retorno (uma por rodada): 1 = acertou (acesa), 0 = errou (apagada), null = ainda não jogou */
+/* 01/12 (Paola): quando ela não consegue acertar ou terminar um jogo, nunca "errou": uma frase carinhosa, sem cara de derrota */
+const TREINOU="Você treinou hoje, e isso já te deixa melhor. Um dia você consegue!";
+/* 01/12 (Paola): cada nível com uma cor própria (jogo do som e bolinha no ritmo) */
+const COR_NIVEL=["#4aa8ff","#3fd68a","#f5c542","#ff8a3d","#e86fd8","#a78bfa","#ff6b7d","#7fe0ff"];
 function fraseNivel(o,n,max){ const f=n>=Math.ceil(max*.7)?`Seu ${o} pega detalhes que pouca gente percebe.`:n>=Math.ceil(max*.4)?`Seu ${o} é atento aos detalhes.`:`Seu ${o} gosta mais do todo do que dos detalhes.`;
-  return `<div class="fimnivel"><b>Nível ${n}</b><p>${f}</p></div>`; }
+  return `<div class="fimnivel"><b>Nível ${Math.max(1,n)}</b><p>${f}</p></div>`; }   /* 01/12: nunca "Nível 0" */
 const luzes=(s,arr)=>`<div class="luzes" style="--c:${s.cor}" aria-label="acertos">${arr.map(v=>`<i class="${v===1?"on":v===0?"off":""}"></i>`).join("")}</div>`;
 function acende(c,i,ok,s){ const el=c.querySelectorAll(".luzes i")[i]; if(!el) return; if(ok){ el.classList.add("on","pop"); somJogo(); vibra(12); } else el.classList.add("off"); }
 /* convite para a rodada bônus (só para quem acertou as 3) */
@@ -1736,10 +1744,10 @@ const JOGOS={
       mostra(`${cab(s,"Ache o quadrado de cor diferente.")}<div class="nivel">Nível ${lv+1}</div>
         <div class="grade4">${Array.from({length:16},(_,i)=>`<button data-i="${i}" aria-label="quadrado ${i+1}" style="background:hsl(${x.hu},55%,${i===x.k?46+d:46}%)"></button>`).join("")}</div><div class="res" id="res"></div>`, c=>{
         c.querySelectorAll(".grade4 button").forEach(b=>b.onclick=()=>{ if(x.feito) return; x.feito=true; const okk=+b.dataset.i===x.k; somJogo();
-          c.querySelectorAll(".grade4 button").forEach(y=>{ if(+y.dataset.i===x.k) y.classList.add("ok"); else if(y===b) y.classList.add("bad"); });
+          c.querySelectorAll(".grade4 button").forEach(y=>{ if(+y.dataset.i===x.k) y.classList.add("ok"); });   /* 01/12: sem marca vermelha de erro */
           if(okk&&lv<DIF.length-1){ c.querySelector("#res").innerHTML='<span class="bom">Achou! Agora fica mais parecido.</span>'; vibra(12); lv++; setTimeout(()=>{ if(aindaNoJogo(s)) rod(); },1000); return; }
           const nivel=okk?DIF.length:lv; resp.visao_nivel=nivel; resp.visao_acertos=nivel; const nb=c.querySelector(".nivel"); if(nb) nb.remove();
-          c.querySelector("#res").innerHTML=(okk?'<span class="bom">Achou até o último!</span>':'<span class="nao">Era o quadrado marcado de verde.</span>')+fraseNivel("olhar",nivel,DIF.length);
+          c.querySelector("#res").innerHTML=(okk?'<span class="bom">Achou até o último!</span>':`<span class="bom">${TREINOU}</span>`)+fraseNivel("olhar",nivel,DIF.length);
           setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* Qual som é mais fino? A diferença diminui a cada acerto, até a pessoa errar; o ponto onde parou vira o nível (sem bolinhas de rodada) */
@@ -1748,9 +1756,9 @@ const JOGOS={
      - errou: "Quase! Vamos ouvir de novo." (sem bronca); 2 erros seguidos: volta 1 nível com "Vamos com calma: sons um pouco mais diferentes";
      - termina ao acertar o nível 5 ou com 3 erros no total; o resultado é o maior nível que ela acertou.
      A barrinha com 5 bolinhas e "Nível X" fica o tempo todo no alto. O aviso só aparece quando o nível muda. */
-  audicao(s,fim){ const PARES=[[1046,349],[880,440],[784,494],[698,587],[640,587]], MAXE=3; let lv=0, seguidos=0, erros=0, melhor=0;
-    const barra=()=>`<div class="aud-nv" role="status" aria-label="Nível ${lv+1} de 5"><span class="aud-bol">${PARES.map((_,k)=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><b>Nível ${lv+1}</b></div>`;
-    const aviso=(txt,tipo)=>{ const a=document.createElement("div"); a.className="aud-aviso "+tipo; a.setAttribute("role","alert"); a.innerHTML=`<div>${txt}</div>`; document.body.appendChild(a);
+  audicao(s,fim){ const PARES=[[1046,262],[880,330],[784,440],[698,494],[659,554]], MAXE=3;   /* 01/12 (Paola): sons bem mais diferentes, principalmente nos primeiros níveis */ let lv=0, seguidos=0, erros=0, melhor=0;
+    const barra=()=>`<div class="aud-nv" role="status" aria-label="Nível ${lv+1} de 5" style="--nv:${COR_NIVEL[lv]}"><span class="aud-bol">${PARES.map((_,k)=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><b>Nível ${lv+1}</b></div>`;
+    const aviso=(txt,tipo)=>{ const a=document.createElement("div"); a.className="aud-aviso "+tipo; a.style.setProperty("--nv",COR_NIVEL[lv]); a.setAttribute("role","alert"); a.innerHTML=`<div>${txt}</div>`; document.body.appendChild(a);
       if(tipo==="sobe"){ try{ [523,659,784].forEach((f,k)=>setTimeout(()=>tocaTom(f,.16),k*120)); }catch(e){} vibra([12,40,20]); }
       setTimeout(()=>a.classList.add("sai"),1700); setTimeout(()=>a.remove(),2100); };
     const rod=(mudou)=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
@@ -1769,11 +1777,11 @@ const JOGOS={
         else { erros++; seguidos++;
           if(erros<MAXE){ let mudou=null;
             if(seguidos>=2 && lv>0){ lv--; seguidos=0; mudou="desce"; }
-            res.innerHTML=`<span class="nao">Quase! O mais fino era o ${primeiroFino?"primeiro":"segundo"}. Vamos ouvir de novo.</span>`;
+            res.innerHTML=`<span class="bom">Quase! Vamos ouvir de novo.</span>`;
             setTimeout(()=>{ if(aindaNoJogo(s)) rod(mudou); },1500); return; } }
         const nivel=okk?PARES.length:melhor; resp.audicao_nivel=nivel; resp.audicao_acertos=nivel; resp.audicao_niveis=PARES.length;
         const nb=c.querySelector(".aud-nv"); if(nb) nb.remove();
-        res.innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="nao">O mais fino era o ${primeiroFino?"primeiro":"segundo"}.</span>`)+fraseNivel("ouvido",nivel,PARES.length);
+        res.innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="bom">${TREINOU}</span>`)+fraseNivel("ouvido",nivel,PARES.length);
         setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
@@ -1790,11 +1798,9 @@ const JOGOS={
           if(ult){ const d=Math.hypot(x-ult[0],y-ult[1]); if(d>2){ prog[i]=Math.min(100,prog[i]+d/(r.width*.95)*100); /* ~1 passada de ponta a ponta completa; 2 passadas curtas também */ el.querySelector(".barra b").style.width=prog[i]+"%"; somTextura(k); const ag=Date.now(); if(ag-(el._vb||0)>240){ el._vb=ag; vibra(VIBT[k]); } } } ult=[x,y];
           if(prog[i]>=100&&!el.classList.contains("feita")){ el.classList.add("feita"); vibra([10,40,10]); tom(988,.5); setTimeout(()=>tom(1319,.7),120); }
           if(!terminou&&prog.filter(v=>v>=100).length>=META){ terminou=true; const fe=T.filter((_,q)=>prog[q]>=100); resp.tato_texturas=fe.map(x=>x[1]).join(", "); avisoFim();
-            /* 18/11: "Qual foi a mais gostosa?" só faz sentido se o celular vibrou. Sem vibração (ex.: iPhone), segue direto. */
-            if(!VIBRA_OK){ resp.tato_sem_vibracao=true; c.querySelector("#res").innerHTML='<span class="bom">Você sentiu quatro.</span>'; setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },1400); return; }
-            c.querySelector("#res").innerHTML=`<span class="bom">Você sentiu quatro.</span><h3 class="bonusq">Qual foi a mais gostosa?</h3><div class="opts" style="margin-bottom:70px">${fe.map(([kk,nn])=>`<button class="opt" data-n="${nn}">${nn}</button>`).join("")}</div>`;
-            c.querySelectorAll("#res .opt").forEach(b=>b.onclick=()=>{ somJogo(); resp.tato_favorita=b.dataset.n; b.classList.add("sel"); c.querySelectorAll("#res .opt").forEach(y=>y.disabled=true); vibra([10,40,10]); setTimeout(fim,500); });
-            try{ c.querySelector("#res").scrollIntoView({behavior:"smooth",block:"center"}); }catch(_){} } };
+            /* 01/12 (Paola): sem "Qual foi a mais gostosa?": ela não sentiu nada de verdade, então não tem como responder */
+            if(!VIBRA_OK) resp.tato_sem_vibracao=true;
+            c.querySelector("#res").innerHTML='<span class="bom">Pronto, carinho nas quatro!</span>'; setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },1400); } };
         el.addEventListener("pointerdown",e=>{ down=true; ult=null; c.querySelector(".texturas").classList.add("tocou"); somPronto().catch(()=>{}); try{ el.setPointerCapture(e.pointerId); }catch(_){}
           /* V4 (Bloco 9): quem não quiser arrastar pode tocar — 2 toques enchem a foto */
           if(prog[i]<100){ prog[i]=Math.min(100,prog[i]+50); el.querySelector(".barra b").style.width=prog[i]+"%"; somTextura(k); vibra(VIBT[k]); }
@@ -1807,18 +1813,18 @@ const JOGOS={
   paladar(s,fim){ const G=[["Base",[["arroz","Arroz","🍚"],["feijao","Feijão","🫘"],["macarrao","Macarrão","🍝"],["pure","Purê","🥔"],["farofa","Farofa","🥣"],["mandioca","Mandioca","🍠"],["salada","Salada","🥗"]]],
       ["Principal",[["bife","Bife","🥩"],["frango-assado","Frango assado","🍗"],["peixe","Peixe","🐟"],["carne-de-panela","Carne de panela","🍲"],["ovo-frito","Ovo frito","🍳"],["linguica","Linguiça","🌭"],["strogonoff","Strogonoff","🍛"]]],
       ["Especial",[["churrasco","Churrasco","🍖"],["feijoada","Feijoada","🍲"],["pizza","Pizza","🍕"],["lasanha","Lasanha","🧀"],["sushi","Sushi","🍣"],["moqueca","Moqueca","🥘"],["pastel","Pastel","🥟"]]]];
-    const I=G.flatMap(g=>g[1]), sel=[], LUG=[["14%","16%"],["50%","20%"],["32%","50%"]];
+    const I=G.flatMap(g=>g[1]), sel=[], NPR=4, LUG=[["12%","12%"],["54%","10%"],["14%","50%"],["54%","48%"]];   /* 01/12 (Paola): 4 comidas no prato */
     /* fotos que já existem (feitas no Canva IA em 17/11, recortadas); as que faltam vêm de fotos-canva/prato-<nome>.png */
     const IMG_COMIDA={macarrao:"comida-massa.webp",salada:"comida-salada.webp","frango-assado":"comida-frango.webp",peixe:"comida-peixe.webp","carne-de-panela":"comida-apimentada.webp?v=2",churrasco:"comida-carne.webp",pizza:"comida-pizza.webp",sushi:"comida-japonesa.webp",moqueca:"comida-baiana.webp"};
     const vis=(k,e)=>IMG_COMIDA[k]?`<img src="${IMG}${IMG_COMIDA[k]}" alt="">`:`<img src="${CANVA_F}prato-${k}.png" alt="">`;
-    mostra(`${cab(s,"Monte um prato com 3 comidas.")}<div class="mesa" id="mesa"></div><div class="pratonome" id="pn">0 de 3</div>
+    mostra(`${cab(s,"Monte um prato com 4 comidas.")}<div class="mesa" id="mesa"></div><div class="pratonome" id="pn">0 de 4</div>
       ${G.map(([gn,L])=>`<div class="grupoc">${gn}</div><div class="ingr">${L.map(([k,n,e])=>`<button data-k="${k}">${vis(k,e)}${n}</button>`).join("")}</div>`).join("")}`, c=>{
       const mesa=c.querySelector("#mesa"), pn=c.querySelector("#pn"), achar=k=>I.find(x=>x[0]===k);
       const pinta=()=>{ mesa.innerHTML=sel.map((k,j)=>`<span class="ing" style="left:${LUG[j][0]};top:${LUG[j][1]}">${vis(k,achar(k)[2])}</span>`).join("");
-        pn.textContent = sel.length===3 ? "Seu prato: "+sel.map(k=>achar(k)[1].toLowerCase()).join(", ").replace(/, ([^,]*)$/," e $1")+"." : sel.length+" de 3"; };
-      c.querySelectorAll(".ingr button").forEach(b=>b.onclick=()=>{ if(sel.length===3) return; const k=b.dataset.k, p=sel.indexOf(k); somJogo();
+        pn.textContent = sel.length===NPR ? "Seu prato: "+sel.map(k=>achar(k)[1].toLowerCase()).join(", ").replace(/, ([^,]*)$/," e $1")+"." : sel.length+" de "+NPR; };
+      c.querySelectorAll(".ingr button").forEach(b=>b.onclick=()=>{ if(sel.length===NPR) return; const k=b.dataset.k, p=sel.indexOf(k); somJogo();
         if(p>=0){ sel.splice(p,1); b.classList.remove("sel"); } else { sel.push(k); b.classList.add("sel"); }
-        pinta(); if(sel.length===3){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)) limao(); },1800); } });
+        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)) limao(); },1800); } });
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
       function limao(){ let volta=false; try{ volta=localStorage.getItem("7e_paladar_viagem")==="1"; }catch(_){} resp.paladar_viagem=volta?"completa":"curta";
         const pergunta=c3=>{ if(!aindaNoJogo(s)) return; try{ localStorage.setItem("7e_paladar_viagem","1"); }catch(_){} fundo(s);
@@ -1841,8 +1847,8 @@ const JOGOS={
           c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(); }); },"Momento do cheiro"); }); }); },
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
   equilibrio(s,fim){ const VEL=[1700,1450,1250,1080,940,820,720,640]; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
-    mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv">Nível 1</div>
-      <div class="trilha" id="tr" aria-label="Trilha da bolinha: toque na bolinha e segure"><span class="bola2" id="b2"><i class="anelb" id="ab"></i></span></div><div class="res" id="res"></div>
+    mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1</div>
+      <div class="trilha" id="tr" style="--nv:${COR_NIVEL[0]}" aria-label="Trilha da bolinha: toque na bolinha e segure"><span class="bola2" id="b2"><i class="anelb" id="ab"></i></span></div><div class="res" id="res"></div>
       <button class="btn sec" id="sotoque" type="button" style="margin-top:12px">Prefiro só tocar</button>`, c=>{
       let soToque=false; const st=c.querySelector("#sotoque"); if(st) st.onclick=()=>{ click(); soToque=!soToque; resp.equilibrio_so_toque=soToque; st.textContent=soToque?"Voltar a segurar":"Prefiro só tocar"; };
       const tr=c.querySelector("#tr"), b2=c.querySelector("#b2"), ab=c.querySelector("#ab"), res=c.querySelector("#res"), nv=c.querySelector("#nv");
@@ -1851,14 +1857,14 @@ const JOGOS={
       raf=requestAnimationFrame(anda);
       const termina=ok=>{ acabou=true; cancelAnimationFrame(raf); clearInterval(htm); const nivel=ok?VEL.length:lv; resp.equilibrio_nivel=nivel; nv.remove();
         const fr=nivel>=Math.ceil(VEL.length*.7)?"Você acompanha até o ritmo mais rápido.":nivel>=Math.ceil(VEL.length*.4)?"Você segue o ritmo com firmeza.":"Você gosta de um ritmo mais calmo.";
-        res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':'<span class="nao">A bolinha escapou.</span>')+`<div class="fimnivel"><b>Nível ${nivel}</b><p>${fr}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); };
+        res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':`<span class="bom">${TREINOU}</span>`)+`<div class="fimnivel"><b>Nível ${Math.max(1,nivel)}</b><p>${fr}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); };
       tr.addEventListener("pointerdown",e=>{ e.preventDefault(); if(acabou||preso) return; somPronto().catch(()=>{}); const r=tr.getBoundingClientRect(), bx=r.left+r.width*(6+x*88)/100;
         if(Math.abs(e.clientX-bx)>Math.max(30,r.width*.07)){ somJogo(); return termina(false); }
-        if(soToque){ somJogo(); vibra(14); if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1} <small>mais rápida agora</small>`; res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; return; }
+        if(soToque){ somJogo(); vibra(14); if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; return; }
         try{ tr.setPointerCapture(e.pointerId); }catch(_){} preso=true; hold=0; b2.classList.add("presa"); res.textContent="Segure…"; vibra(8);
         htm=setInterval(()=>{ hold+=50; ab.style.setProperty("--p",Math.min(100,hold/10)+"%"); if(hold>=1000){ clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); somJogo(); vibra(14);
-          if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1} <small>mais rápida agora</small>`; res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; } },50); });
-      const solta=()=>{ if(!preso) return; clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); if(!acabou) res.innerHTML='<span class="nao">Soltou cedo. Pegue de novo e segure.</span>'; };
+          if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; } },50); });
+      const solta=()=>{ if(!preso) return; clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); if(!acabou) res.innerHTML='<span class="bom">Quase! Pegue de novo e segure mais um pouquinho.</span>'; };
       tr.addEventListener("pointerup",solta); tr.addEventListener("pointercancel",solta);
     }); },
   /* 28/11 · Bloco 7: o "Sinta o corpo" saiu. No lugar, 7 jogos curtos de mãos e braços, pessoa sentada, até 1 minuto, SEM música (só a voz da Brisa).
