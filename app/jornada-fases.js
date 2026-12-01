@@ -54,14 +54,14 @@ function espera(n){
   var sub = n === 7 ? "" : '<p class="jf-quando">Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';
   mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou a Fase " + (n-1) + ". Até lá!") +
-    '<h2>' + h2 + '</h2>' + sub);
+    '<h2>' + h2 + '</h2>' + sub + extrasEspera(n), ligaNota);
   vigia(n);
 }
 
 /* ---------- para onde ela vai agora (quem volta, ou quem termina uma fase) ---------- */
 var ABRE = {};                                              /* as entradas originais de cada fase */
 function abreFase(n){ if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }   /* sai do modo da Fase 4 (o topo diz a fase certa) */
-  var f = ABRE[n]; if(typeof f === "function") return f(); }
+  var f = ABRE[n]; if(typeof f === "function"){ comecou(n); return f(); } }
 window.jfAbre = function(n){ tq(); if(LIB.aberta(n)) abreFase(n); else espera(n); };
 function segue(){
   var n = LIB.atual();
@@ -81,6 +81,7 @@ function porta(n, nome, antes){
     if(antes) antes();
     if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
     if(!livre() && !LIB.aberta(n)) return espera(n);
+    comecou(n);
     return orig.apply(window, arguments);
   };
 }
@@ -92,6 +93,7 @@ porta(3, "rgComeca"); window.f3DaBrisa = window.rgComeca;
   window.f3Abre = function(){
     if(!livre() && LIB.info(3).terminou) return segue();
     if(!livre() && !LIB.aberta(3)) return espera(3);
+    if(window.RG && RG.intro) comecou(3);
     return orig.apply(window, arguments); }; })();
 porta(4, "f4Motivos");
 porta(5, "tiAbre");
@@ -147,4 +149,100 @@ window.f7Abre = f7Entrada; ABRE[7] = f7Entrada; porta(7, "f7Abre");
 
 /* as entradas originais das Fases 3, 4 e 5 (para o "Começar a Fase N" da tela de espera) */
 ABRE[3] = function(){ window.LIB_PULA = 1; try{ return window.f3Abre(); } finally { window.LIB_PULA = 0; } };
+/* =====================================================================
+   BLOCO 3 (01/12) · o Dia 1 e os dias de espera
+   1. No fim da Fase 2 (dia 1): 1 sensação de amostra, segura (tirada do que ELA escolheu na Fase 1),
+      com a frase "Essa sensação saiu de 2 das 7 fases. Imagine com as 7."
+   2. Nos dias de espera: a nota do dia (1 minuto). Ela pinta o dia de uma cor e dá uma nota de 0 a 10.
+      Fica só no celular. NÃO adianta fase: a próxima continua abrindo no mesmo dia e hora.
+   3. O girassol (a plantinha da tela inicial) mostra "A Fase N abriu" quando a fase nova abriu e ela ainda não começou.
+   ===================================================================== */
+var KC = "7e_liberacao_comecou";
+function comecouLista(){ try{ return JSON.parse(localStorage.getItem(KC) || "{}") || {}; }catch(x){ return {}; } }
+function comecou(n){ var c = comecouLista(); if(c[n] == null){ c[n] = LIB.agora(); try{ localStorage.setItem(KC, JSON.stringify(c)); }catch(x){} } }
+window.jfComecou = function(n){ return comecouLista()[n] != null; };
+
+/* ---------- 1 · a sensação de amostra (fim da Fase 2) ---------- */
+var SENT_NOME = { visao:"Visão", audicao:"Audição", tato:"Tato", paladar:"Paladar", olfato:"Olfato", equilibrio:"Equilíbrio", corpo:"Corpo" };
+function amostra(){
+  var g = [], j = {};
+  try{ var F = FICHA.carrega(); g = (F.gavetas.gostos || []).filter(function(p){ return p.tipo === "gosto" && p.rotulo; });
+    (F.gavetas.jogo || []).forEach(function(p){ var sid = (p.pecas && p.pecas.sentidos || [])[0]; if(sid && p.extra && p.extra.curtiu != null) j[sid] = +p.extra.curtiu; }); }catch(x){}
+  if(!g.length) return null;
+  /* a mais segura: algo que ela mesma escolheu, do sentido que ela mais curtiu nos jogos da Fase 2 */
+  g.sort(function(a, b){ var sa = (a.pecas.sentidos || [])[0], sb = (b.pecas.sentidos || [])[0]; return (j[sb] || 0) - (j[sa] || 0); });
+  var p = g[0]; return { item:p.rotulo, sentido:(p.pecas.sentidos || [])[0] };
+}
+function amostraHTML(n){
+  if(n !== 3) return "";
+  var f2 = LIB.info(2).fimEm; if(f2 == null || LIB.diaDe(f2) !== LIB.hoje()) return "";   /* só no dia 1, logo depois da Fase 2 */
+  var a = amostra(); if(!a) return "";
+  return '<div class="jf-amostra"><small>Uma sensação para hoje</small><b>' + e(a.item) + '</b>' +
+    (SENT_NOME[a.sentido] ? '<span>' + SENT_NOME[a.sentido] + '</span>' : '') +
+    '<p>Essa sensação saiu de 2 das 7 fases. Imagine com as 7.</p></div>';
+}
+
+/* ---------- 2 · a nota do dia (dias de espera) ---------- */
+var KN = "7e_nota_dia";
+var CORES = [["Calma","#5AB8FF"],["Alegria","#FFD23F"],["Energia","#FF8A5C"],["Leveza","#3FE0D0"],["Curiosidade","#A98BFF"],["Saudade","#FF6FA3"],["Cansaço","#8C93B5"]];
+function notas(){ try{ return JSON.parse(localStorage.getItem(KN) || "{}") || {}; }catch(x){ return {}; } }
+function salvaNota(o){ var t = notas(), d = LIB.hoje(); t[d] = Object.assign(t[d] || {}, o, { quando:LIB.agora() }); try{ localStorage.setItem(KN, JSON.stringify(t)); }catch(x){} }
+/* dia de espera = hoje ela não terminou nenhuma fase */
+function diaDeEspera(){ var s = LIB._estado(), h = LIB.hoje(); for(var k in s.fim){ if(LIB.diaDe(s.fim[k]) === h) return false; } return true; }
+var notaPasso = null;                                        /* "cor" → "nota" enquanto ela preenche */
+function notaHTML(){
+  var hoje = notas()[LIB.hoje()] || {}, i;
+  var dias = []; for(i = 6; i >= 0; i--){ var d = notas()[LIB.hoje() - i]; dias.push(d && d.cor != null ? CORES[d.cor][1] : ""); }
+  var fita = '<div class="jf-fita" aria-label="Seus últimos 7 dias">' + dias.map(function(c){ return '<i' + (c ? ' style="background:' + c + '"' : '') + '></i>'; }).join("") + '</div>';
+  if(hoje.nota != null && notaPasso == null){
+    var c = CORES[hoje.cor] || CORES[0];
+    return '<small>Nota do dia</small><p class="jf-nt">Seu dia de hoje: <i class="jf-bola" style="background:' + c[1] + '"></i> <b>' + c[0] + '</b>, nota <b>' + hoje.nota + '</b>.</p>' + fita +
+      '<button class="jf-trocar" type="button" onclick="jfNota(\'trocar\')">Trocar a nota de hoje</button>';
+  }
+  if(notaPasso === "nota" || (hoje.cor != null && hoje.nota == null)){
+    return '<small>Nota do dia · 1 minuto</small><p class="jf-nt">E que nota você dá para o seu dia?</p><div class="jf-notas">' +
+      [0,1,2,3,4,5,6,7,8,9,10].map(function(k){ return '<button type="button" onclick="jfNota(\'n\',' + k + ')">' + k + '</button>'; }).join("") + '</div>';
+  }
+  return '<small>Nota do dia · 1 minuto</small><p class="jf-nt">De que cor foi o seu dia?</p><div class="jf-cores">' +
+    CORES.map(function(c, k){ return '<button type="button" onclick="jfNota(\'c\',' + k + ')"><i style="background:' + c[1] + '"></i>' + c[0] + '</button>'; }).join("") + '</div>' + fita;
+}
+window.jfNota = function(acao, v){ tq();
+  if(acao === "c"){ salvaNota({ cor:v }); notaPasso = "nota"; }
+  else if(acao === "n"){ salvaNota({ nota:v }); notaPasso = null; try{ vibra([10,40,10]); }catch(x){} }
+  else if(acao === "trocar"){ notaPasso = "cor"; }
+  var el = document.getElementById("jf-nota"); if(el) el.innerHTML = notaHTML();
+};
+function ligaNota(){ notaPasso = null; }
+function extrasEspera(n){
+  var h = amostraHTML(n);
+  if(!h && diaDeEspera()) h = '<div class="jf-nota" id="jf-nota">' + notaHTML() + '</div>' +
+    '<p class="jf-obs">A nota do dia é só sua e fica só no seu celular. Ela não muda quando a próxima fase abre.</p>';
+  return h;
+}
+
+/* ---------- 3 · o girassol da tela inicial: "A Fase N abriu" ---------- */
+function avisoGirassol(){
+  if(!LIB.info(2).terminou) return "";
+  var n = LIB.atual(), i = LIB.info(n);
+  if(n < 3 || !i.aberta || i.terminou || window.jfComecou(n)) return "";
+  return '<p class="jf-abriu">🌻 ' + (n === 7 ? "Suas sensações estão prontas" : "A Fase " + n + " abriu") + '</p>';
+}
+window.jfAvisoGirassol = avisoGirassol;
+function poeAviso(c){ try{ var bv = c && c.querySelector(".bvolta"); if(bv && !bv.querySelector(".jf-abriu")){ var a = avisoGirassol(); if(a){ var h = bv.querySelector("h2"); var d = document.createElement("div"); d.innerHTML = a; if(h) h.before(d.firstChild); } } }catch(x){} }
+(function(){ var m0 = window.mostra;
+  window.mostra = function(html, depois){ return m0(html, function(c){ if(depois) depois(c); poeAviso(c); }); };
+  poeAviso(document.body);                                   /* o "Que bom te ver" aparece antes deste arquivo carregar */
+})();
+css.textContent +=
+ ".jf-amostra{margin:16px 0;padding:16px 16px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(245,197,66,.20),rgba(245,197,66,.05));border:1.5px solid rgba(245,197,66,.6)}" +
+ ".jf-amostra small{display:block;font:700 12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#f5c542}" +
+ ".jf-amostra b{display:block;font:600 24px/1.25 Fraunces,Georgia,serif;margin:6px 0 4px}.jf-amostra span{font-size:14px;opacity:.8}.jf-amostra p{margin:10px 0 0;font-size:17px;line-height:1.45}" +
+ ".jf-nota{margin:16px 0 6px;padding:14px;border-radius:18px;border:1.5px solid rgba(169,179,209,.35);background:rgba(32,48,100,.35)}" +
+ ".jf-nota small{display:block;font:700 12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#f5c542}.jf-nt{font-size:18px;margin:6px 0 10px}" +
+ ".jf-cores{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jf-cores button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(169,179,209,.35);font-weight:700;font-size:16px}" +
+ ".jf-cores i,.jf-bola{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:-5px}" +
+ ".jf-notas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.jf-notas button{all:unset;cursor:pointer;text-align:center;min-height:46px;line-height:46px;border-radius:12px;border:1.5px solid rgba(169,179,209,.35);font-weight:800;font-size:18px}" +
+ ".jf-fita{display:flex;gap:6px;margin-top:12px}.jf-fita i{flex:1;height:12px;border-radius:6px;background:rgba(169,179,209,.18)}" +
+ ".jf-obs{font-size:14.5px;opacity:.8;margin:6px 0 0}.jf-trocar{all:unset;cursor:pointer;margin-top:12px;font-weight:700;font-size:16px;color:#f5c542;text-decoration:underline;min-height:40px;display:inline-flex;align-items:center}" +
+ ".jf-abriu{display:inline-block;margin:0 0 10px;padding:8px 14px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:17px}";
 })();
