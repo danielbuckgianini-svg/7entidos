@@ -1024,7 +1024,7 @@ let somAtual=null;
 function pararSom(){ if(!somAtual) return; try{ somAtual.parar(); }catch(e){} somAtual=null; document.querySelectorAll(".ouvir.tocando").forEach(b=>{ b.classList.remove("tocando"); b.textContent="Ouvir"; }); document.querySelectorAll(".ouvir3.tocando").forEach(b=>{ b.classList.remove("tocando"); const t=b.querySelector(".txt"); if(t) t.textContent="Ouvir"; const i=b.querySelector(".ico"); if(i) i.textContent="▶"; }); }
 /* sons do "▶ Ouvir": os que têm arquivo gravado tocam o arquivo (sons/); os outros são feitos no próprio app (Sala 21). */
 /* sons gravados (arquivos em sons/), baixados do Pixabay pelo Daniel (30/11 e 01/12). Cada um com ~15 s, início e fim suaves, leve para internet fraca. */
-const SONS_ARQ={risada:"risada.mp3", mar:"mar.mp3", chuva:"chuva.mp3", passaros:"passaros.mp3", gato:"gato.mp3", fogos:"fogos.mp3"};
+const SONS_ARQ={risada:"risada.mp3", mar:"mar.mp3", chuva:"chuva.mp3", passaros:"passaros.mp3", samba:"samba.mp3", violao:"violao.mp3", fogos:"fogos.mp3", gato:"gato.mp3", vento:"vento.mp3", torcida:"torcida.mp3"};   /* o Silêncio da madrugada continua feito pelo app */
 /* 01/12: a Torcida no gol toca para todos (antes só na prévia) */
 const SONS_OK=["mar","chuva","musica","samba","violao","silencio","passaros","fogos","gato","vento","torcida",...Object.keys(SONS_ARQ)];
 function tocarArquivo(qual,btn){ try{ const au=new Audio((NO_SITE?"/app/":"")+"sons/"+SONS_ARQ[qual]); au.volume=.9; au.play().catch(()=>{});
