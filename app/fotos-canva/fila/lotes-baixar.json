@@ -1,914 +1,359 @@
-[
- {
-  "arquivo": "regua-coloque-visao.jpg",
-  "media_id": "MAHcSXJNTGI",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-coloque-audicao.jpg",
-  "media_id": "MAHcSXDDQso",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-coloque-tato.jpg",
-  "media_id": "MAHcSpEsVVg",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-coloque-olfato.jpg",
-  "media_id": "MAHcSrPyUEg",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-coloque-paladar.jpg",
-  "media_id": "MAHcSj-N_Wg",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-coloque-equilibrio.jpg",
-  "media_id": "MAHcSpR_Pyg",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-coloque-corpo.jpg",
-  "media_id": "MAHcS8PnsW8",
-  "sala": "1. Coloque na régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-ver-o-nascer-do-sol.jpg",
-  "media_id": "MAHcS0uLYak",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-olhar-as-estrelas-deitada.jpg",
-  "media_id": "MAHcS8b59OE",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-ouvir-passarinhos-de-manha.jpg",
-  "media_id": "MAHcTMhR88E",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-ouvir-uma-musica-antiga-que-marcou.jpg",
-  "media_id": "MAHcTPYrGXk",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-ouvir-o-mar-de-olhos-fechados.jpg",
-  "media_id": "MAHcTB1w9C8",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-banho-morno-demorado.jpg",
-  "media_id": "MAHcTH-clnY",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-pes-na-grama.jpg",
-  "media_id": "MAHcTA4EpsY",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-carinho-no-cabelo.jpg",
-  "media_id": "MAHcTQpvhYc",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-lencol-que-secou-no-sol.jpg",
-  "media_id": "MAHcTa8l_rM",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-maos-na-massa-de-pao.jpg",
-  "media_id": "MAHcTQaGK_g",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-cheiro-de-bolo-saindo-do-forno.jpg",
-  "media_id": "MAHcTRpX1Yc",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-cheiro-de-terra-molhada.jpg",
-  "media_id": "MAHcTaIfygA",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-flor-de-laranjeira.jpg",
-  "media_id": "MAHcTZMLjG0",
-  "sala": "2. Novidades da régua",
-  "lote": 1,
-  "pasta_lote": "FAHcejyCQvk",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-cheiro-de-livro-novo.jpg",
-  "media_id": "MAHcTmgW1zI",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-cafe-coado-na-hora.jpg",
-  "media_id": "MAHcTviU4eo",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-manga-bem-madura.jpg",
-  "media_id": "MAHcT2PJVQQ",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-chocolate-derretendo-devagar-na-boca.jpg",
-  "media_id": "MAHcT1xgif8",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-sorvete-num-dia-de-calor.jpg",
-  "media_id": "MAHcUOqEJlA",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-pao-quentinho-com-manteiga.jpg",
-  "media_id": "MAHcUM2x7TY",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-cha-de-canela.jpg",
-  "media_id": "MAHcUJ-SYkg",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-balancar-na-rede.jpg",
-  "media_id": "MAHcUJfv83Q",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-dancar-sozinha-na-sala.jpg",
-  "media_id": "MAHcUVY9nT8",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-caminhar-descalca-na-areia.jpg",
-  "media_id": "MAHcUQkmV9I",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-alongar-o-corpo-devagar.jpg",
-  "media_id": "MAHcUc463Vw",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-boiar-no-mar.jpg",
-  "media_id": "MAHcUW4cbq4",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-andar-de-bicicleta.jpg",
-  "media_id": "MAHcUcN8BhU",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-respirar-fundo-na-janela.jpg",
-  "media_id": "MAHcUnEfLh4",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-deitar-na-grama-e-olhar-o-ceu.jpg",
-  "media_id": "MAHcUuuBvg0",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-massagem-nos-pes.jpg",
-  "media_id": "MAHcUjoKfS4",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-rir-ate-a-barriga-doer.jpg",
-  "media_id": "MAHcWJcS8AA",
-  "sala": "2. Novidades da régua",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-tomar-um-cafe-com-a-vizinha.jpg",
-  "media_id": "MAHcbtXHBs8",
-  "sala": "3c. Régua do 7 (coisas boas)",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-sentar-na-praca-e-olhar-o-movimento.jpg",
-  "media_id": "MAHcbrnIH74",
-  "sala": "3c. Régua do 7 (coisas boas)",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-ouvir-a-chuva-no-telhado.jpg",
-  "media_id": "MAHcb_XoJVo",
-  "sala": "3c. Régua do 7 (coisas boas)",
-  "lote": 2,
-  "pasta_lote": "FAHcep60QQc",
-  "ja_na_pasta_do_lote": true
- },
- {
-  "arquivo": "regua-fazer-um-lanche-gostoso.jpg",
-  "media_id": "MAHcb83DWwU",
-  "sala": "3c. Régua do 7 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-escolher-a-roupa-do-dia-com-calma.jpg",
-  "media_id": "MAHcb4EekNk",
-  "sala": "3c. Régua do 7 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ver-novela-comentando-com-alguem.jpg",
-  "media_id": "MAHcb8MqmDU",
-  "sala": "3c. Régua do 7 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-conversar-com-uma-amiga-no-portao.jpg",
-  "media_id": "MAHcbfg09xw",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-um-banho-demorado-depois-do-trabalho.jpg",
-  "media_id": "MAHcbTSe8Ik",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-achar-uma-promocao-boa-na-feira.jpg",
-  "media_id": "MAHcbXf4oLA",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-arrumar-a-casa-do-meu-jeito.jpg",
-  "media_id": "MAHcbRrB7sw",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-receber-uma-mensagem-carinhosa.jpg",
-  "media_id": "MAHcboOnJbU",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-cochilar-a-tarde.jpg",
-  "media_id": "MAHcbpyqtXI",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-dancar-uma-musica-que-eu-gosto.jpg",
-  "media_id": "MAHcbqU3EBk",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-pao-quentinho-no-cafe-da-manha.jpg",
-  "media_id": "MAHcblGXuE8",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-caminhar-no-meu-ritmo.jpg",
-  "media_id": "MAHcbjObxh4",
-  "sala": "3c. Régua do 8 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-rir-muito-com-as-amigas.jpg",
-  "media_id": "MAHcbNZwNDI",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-um-fim-de-semana-sem-pressa.jpg",
-  "media_id": "MAHcbPGqnts",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ouvir-a-minha-musica-preferida-ao-vivo.jpg",
-  "media_id": "MAHcbOX0Kjs",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ganhar-um-presente-bonito.jpg",
-  "media_id": "MAHcbHXgLD0",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-terminar-algo-que-eu-fiz-com-as-minhas-maos.jpg",
-  "media_id": "MAHcbbCP9HQ",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-mergulhar-no-mar.jpg",
-  "media_id": "MAHcbUTvZ6E",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-comer-num-restaurante-especial.jpg",
-  "media_id": "MAHcbQswFQ4",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-conhecer-um-lugar-novo-do-meu-jeito.jpg",
-  "media_id": "MAHcbdgjlVY",
-  "sala": "3c. Régua do 9 (coisas boas)",
-  "lote": 3,
-  "pasta_lote": "FAHces6HrEM",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo.jpg",
-  "media_id": "MAHcazQN8nY",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-um-dia-inteiro-sem-compromisso-nenhum.jpg",
-  "media_id": "MAHcax79fXQ",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ver-o-por-do-sol-de-frente-para-o-mar.jpg",
-  "media_id": "MAHca70Eutw",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ganhar-uma-surpresa-que-eu-queria-muito.jpg",
-  "media_id": "MAHca5iE3iA",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-uma-viagem-planejada-do-meu-jeito.jpg",
-  "media_id": "MAHca_Pnkv0",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-uma-festa-com-as-pessoas-que-eu-mais-amo.jpg",
-  "media_id": "MAHcbIgsC64",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ferias-longe-de-tudo.jpg",
-  "media_id": "MAHcbHr_f9A",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-um-banho-de-mar-num-dia-quente.jpg",
-  "media_id": "MAHcbIYmJHQ",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-minha-comida-preferida-feita-com-carinho.jpg",
-  "media_id": "MAHcbEP_ISc",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-realizar-um-sonho-antigo.jpg",
-  "media_id": "MAHcbIH1cqk",
-  "sala": "3c. Régua do 10 (coisas boas)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-esgoto-entrando-em-casa.jpg",
-  "media_id": "MAHcX-77UQU",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-roupa-que-pinica.jpg",
-  "media_id": "MAHcW4fIM0Q",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-muito-tempo-sentada-na-mesma-posicao.jpg",
-  "media_id": "MAHcW4fqm7w",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-alguem-mastigando-de-boca-aberta.jpg",
-  "media_id": "MAHcWqmahDI",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-calcada-esburacada.jpg",
-  "media_id": "MAHcWre34sA",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-fruta-azeda.jpg",
-  "media_id": "MAHcWtnE3VU",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-banco-de-tras-em-estrada-de-curvas.jpg",
-  "media_id": "MAHcW1uud54",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-gosto-amargo-que-nao-sai-da-boca.jpg",
-  "media_id": "MAHcW7O6GCA",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-um-dia-cinza.jpg",
-  "media_id": "MAHcWZf8QtA",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-musica-de-elevador.jpg",
-  "media_id": "MAHcWTLPmyo",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 4,
-  "pasta_lote": "FAHcejmhEEE",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-casa-com-cheiro-de-fechado.jpg",
-  "media_id": "MAHcWfbxLwY",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-ar-condicionado-gelado-sem-casaco.jpg",
-  "media_id": "MAHcWhcP6KU",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ruim-sentir-se-sozinha-num-domingo-a-noite.jpg",
-  "media_id": "MAHcWi5h4No",
-  "sala": "3b. Sala do Péssimo (4 ao 0)",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ultimo-com-quem-eu-amo-do-lado.jpg",
-  "media_id": "MAHcYZeqrqg",
-  "sala": "4. Rodadas fundas",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ultimo-com-a-familia-reunida.jpg",
-  "media_id": "MAHcYZXk4H0",
-  "sala": "4. Rodadas fundas",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ultimo-com-as-amigas.jpg",
-  "media_id": "MAHcYRMaJ9Q",
-  "sala": "4. Rodadas fundas",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ultimo-sem-hora-para-acabar.jpg",
-  "media_id": "MAHcY0URt0A",
-  "sala": "4. Rodadas fundas",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "regua-ultimo-depois-de-um-dia-cheio.jpg",
-  "media_id": "MAHcY4OKCK0",
-  "sala": "4. Rodadas fundas",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-roupas-para-dobrar-depois.jpg",
-  "media_id": "MAHcZEn1YDo",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-lista-de-compras-pronta.jpg",
-  "media_id": "MAHcZAqWesw",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-escolher-no-mercado-na-hora.jpg",
-  "media_id": "MAHcZNcjmNI",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-viagem-com-roteiro.jpg",
-  "media_id": "MAHcZLOajHI",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-mochila-pronta-sem-destino.jpg",
-  "media_id": "MAHcZcpxK6c",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-ajudar-a-vizinha-com-as-sacolas.jpg",
-  "media_id": "MAHcZXp_vLk",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-defender-sua-opiniao-numa-reuniao.jpg",
-  "media_id": "MAHcZSipQEY",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-cuidar-das-plantas.jpg",
-  "media_id": "MAHcZTBTKwQ",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-ganhar-um-jogo-de-tabuleiro.jpg",
-  "media_id": "MAHcZX9YdpM",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-cozinhar-para-os-outros.jpg",
-  "media_id": "MAHcZndvn30",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-ser-servida-num-restaurante.jpg",
-  "media_id": "MAHcaHnMojc",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-abraco-de-reconciliacao.jpg",
-  "media_id": "MAHcaKxGCRI",
-  "sala": "5. Teste de imagens",
-  "lote": 5,
-  "pasta_lote": "FAHcejamvcg",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-dizer-nao-com-firmeza.jpg",
-  "media_id": "MAHcaYZc1WE",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-tranquila-olhando-a-chuva-forte.jpg",
-  "media_id": "MAHcaSuvg94",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-chorando-de-emocao-num-filme.jpg",
-  "media_id": "MAHcaRiCcp8",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-lendo-calma-no-aviao.jpg",
-  "media_id": "MAHcaVPN7VU",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-segurando-a-mao-de-alguem-no-aviao.jpg",
-  "media_id": "MAHcaTkU2eI",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-fila-longa-sem-pressa.jpg",
-  "media_id": "MAHcagtnOMU",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-olhando-o-relogio-na-fila.jpg",
-  "media_id": "MAHcaqYc77s",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-meditando-numa-pedra-a-beira-mar.jpg",
-  "media_id": "MAHcavNNdUk",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-gritando-na-montanha-russa.jpg",
-  "media_id": "MAHcapqkBxs",
-  "sala": "5. Teste de imagens",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-tipo-sol-de-verao.jpg",
-  "media_id": "MAHcagCNDTA",
-  "sala": "6. Resultado do teste",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-tipo-mar-aberto.jpg",
-  "media_id": "MAHcajnEWHc",
-  "sala": "6. Resultado do teste",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-tipo-jardim.jpg",
-  "media_id": "MAHca2-ahRg",
-  "sala": "6. Resultado do teste",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-tipo-raiz.jpg",
-  "media_id": "MAHca8qU1mQ",
-  "sala": "6. Resultado do teste",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- },
- {
-  "arquivo": "teste-tipo-lago-calmo.jpg",
-  "media_id": "MAHca8AXxhU",
-  "sala": "6. Resultado do teste",
-  "lote": 6,
-  "pasta_lote": "FAHceq30EII",
-  "ja_na_pasta_do_lote": false
- }
-]
+{
+ "explicacao": "Fotos que o app de verdade (branch main) ainda NAO tem e que ja foram feitas no Canva. Regua usa .png; teste-* usa .jpg. Os lotes antigos 1 e 2 (pastas Lote 1 e Lote 2) eram de fotos que o main ja tinha: ignorar.",
+ "fotos": [
+  {
+   "arquivo_no_app": "regua-tomar-um-cafe-com-a-vizinha.png",
+   "media_id": "MAHcbtXHBs8",
+   "sala": "3c. Régua do 7 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-sentar-na-praca-e-olhar-o-movimento.png",
+   "media_id": "MAHcbrnIH74",
+   "sala": "3c. Régua do 7 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-ouvir-a-chuva-no-telhado.png",
+   "media_id": "MAHcb_XoJVo",
+   "sala": "3c. Régua do 7 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-fazer-um-lanche-gostoso.png",
+   "media_id": "MAHcb83DWwU",
+   "sala": "3c. Régua do 7 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-escolher-a-roupa-do-dia-com-calma.png",
+   "media_id": "MAHcb4EekNk",
+   "sala": "3c. Régua do 7 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-ver-novela-comentando-com-alguem.png",
+   "media_id": "MAHcb8MqmDU",
+   "sala": "3c. Régua do 7 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-conversar-com-uma-amiga-no-portao.png",
+   "media_id": "MAHcbfg09xw",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-um-banho-demorado-depois-do-trabalho.png",
+   "media_id": "MAHcbTSe8Ik",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-achar-uma-promocao-boa-na-feira.png",
+   "media_id": "MAHcbXf4oLA",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-arrumar-a-casa-do-meu-jeito.png",
+   "media_id": "MAHcbRrB7sw",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-receber-uma-mensagem-carinhosa.png",
+   "media_id": "MAHcboOnJbU",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-cochilar-a-tarde.png",
+   "media_id": "MAHcbpyqtXI",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-dancar-uma-musica-que-eu-gosto.png",
+   "media_id": "MAHcbqU3EBk",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-pao-quentinho-no-cafe-da-manha.png",
+   "media_id": "MAHcblGXuE8",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-caminhar-no-meu-ritmo.png",
+   "media_id": "MAHcbjObxh4",
+   "sala": "3c. Régua do 8 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-rir-muito-com-as-amigas.png",
+   "media_id": "MAHcbNZwNDI",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-um-fim-de-semana-sem-pressa.png",
+   "media_id": "MAHcbPGqnts",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-ouvir-a-minha-musica-preferida-ao-vivo.png",
+   "media_id": "MAHcbOX0Kjs",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-ganhar-um-presente-bonito.png",
+   "media_id": "MAHcbHXgLD0",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-terminar-algo-que-eu-fiz-com-as-minhas-maos.png",
+   "media_id": "MAHcbbCP9HQ",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 1
+  },
+  {
+   "arquivo_no_app": "regua-mergulhar-no-mar.png",
+   "media_id": "MAHcbUTvZ6E",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-comer-num-restaurante-especial.png",
+   "media_id": "MAHcbQswFQ4",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-conhecer-um-lugar-novo-do-meu-jeito.png",
+   "media_id": "MAHcbdgjlVY",
+   "sala": "3c. Régua do 9 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo.png",
+   "media_id": "MAHcazQN8nY",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-um-dia-inteiro-sem-compromisso-nenhum.png",
+   "media_id": "MAHcax79fXQ",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-ver-o-por-do-sol-de-frente-para-o-mar.png",
+   "media_id": "MAHca70Eutw",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-ganhar-uma-surpresa-que-eu-queria-muito.png",
+   "media_id": "MAHca5iE3iA",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-uma-viagem-planejada-do-meu-jeito.png",
+   "media_id": "MAHca_Pnkv0",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-uma-festa-com-as-pessoas-que-eu-mais-amo.png",
+   "media_id": "MAHcbIgsC64",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-ferias-longe-de-tudo.png",
+   "media_id": "MAHcbHr_f9A",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-um-banho-de-mar-num-dia-quente.png",
+   "media_id": "MAHcbIYmJHQ",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-minha-comida-preferida-feita-com-carinho.png",
+   "media_id": "MAHcbEP_ISc",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "regua-realizar-um-sonho-antigo.png",
+   "media_id": "MAHcbIH1cqk",
+   "sala": "3c. Régua do 10 (coisas boas)",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-roupas-para-dobrar-depois.png",
+   "media_id": "MAHcZEn1YDo",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-lista-de-compras-pronta.png",
+   "media_id": "MAHcZAqWesw",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-escolher-no-mercado-na-hora.png",
+   "media_id": "MAHcZNcjmNI",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-viagem-com-roteiro.png",
+   "media_id": "MAHcZLOajHI",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-mochila-pronta-sem-destino.png",
+   "media_id": "MAHcZcpxK6c",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-ajudar-a-vizinha-com-as-sacolas.png",
+   "media_id": "MAHcZXp_vLk",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-defender-sua-opiniao-numa-reuniao.png",
+   "media_id": "MAHcZSipQEY",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 2
+  },
+  {
+   "arquivo_no_app": "teste-cuidar-das-plantas.png",
+   "media_id": "MAHcZTBTKwQ",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-ganhar-um-jogo-de-tabuleiro.png",
+   "media_id": "MAHcZX9YdpM",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-cozinhar-para-os-outros.png",
+   "media_id": "MAHcZndvn30",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-ser-servida-num-restaurante.png",
+   "media_id": "MAHcaHnMojc",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-abraco-de-reconciliacao.png",
+   "media_id": "MAHcaKxGCRI",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-dizer-nao-com-firmeza.png",
+   "media_id": "MAHcaYZc1WE",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-tranquila-olhando-a-chuva-forte.png",
+   "media_id": "MAHcaSuvg94",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-chorando-de-emocao-num-filme.png",
+   "media_id": "MAHcaRiCcp8",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-lendo-calma-no-aviao.png",
+   "media_id": "MAHcaVPN7VU",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-segurando-a-mao-de-alguem-no-aviao.png",
+   "media_id": "MAHcaTkU2eI",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-fila-longa-sem-pressa.png",
+   "media_id": "MAHcagtnOMU",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-olhando-o-relogio-na-fila.png",
+   "media_id": "MAHcaqYc77s",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-meditando-numa-pedra-a-beira-mar.png",
+   "media_id": "MAHcavNNdUk",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-gritando-na-montanha-russa.png",
+   "media_id": "MAHcapqkBxs",
+   "sala": "5. Teste de imagens",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-tipo-sol-de-verao.png",
+   "media_id": "MAHcagCNDTA",
+   "sala": "6. Resultado do teste",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-tipo-mar-aberto.png",
+   "media_id": "MAHcajnEWHc",
+   "sala": "6. Resultado do teste",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-tipo-jardim.png",
+   "media_id": "MAHca2-ahRg",
+   "sala": "6. Resultado do teste",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-tipo-raiz.png",
+   "media_id": "MAHca8qU1mQ",
+   "sala": "6. Resultado do teste",
+   "lote_novo": 3
+  },
+  {
+   "arquivo_no_app": "teste-tipo-lago-calmo.png",
+   "media_id": "MAHca8AXxhU",
+   "sala": "6. Resultado do teste",
+   "lote_novo": 3
+  }
+ ]
+}
