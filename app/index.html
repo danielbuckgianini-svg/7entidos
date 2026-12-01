@@ -1548,6 +1548,7 @@ function fim1(){
     <div class="rt-ouvir"><button type="button" class="btn sec" id="rtvoz">▶ Ouvir a Brisa</button></div>
     ${mosaico(true).replace('class="mosaico grande','class="mosaico grande rt-esconde')}
     <div class="rt-fim" id="rtfim"><p class="mapaex">Essas escolhas, somadas às próximas fases, vão formar o seu <em style="color:var(--ouro);font-style:normal">mapa exclusivo</em>.</p>
+    <button class="btn sec" type="button" onclick="rtPara();compartilhaRetrato()">Compartilhar meu retrato</button>
     <button class="btn" onclick="rtPara();comecar2()">Começar a Fase 2</button>
     <p class="miud mini">Se quiser parar agora, pode fechar: a Fase 2 fica esperando aqui.</p></div>`, c=>rtNarra(c,falas));
   salvaLocal();
@@ -2124,9 +2125,14 @@ function imagemJeito(){ const d=jeitoDados(), fr=fraseChegouSaiu("entrada2","sai
     g.fillStyle="#f5c542"; g.font="700 40px Manrope, system-ui, sans-serif"; g.fillText(x.t.toUpperCase(),W/2,y+62); g.fillStyle="#f4ecdc"; g.font="800 54px Manrope, system-ui, sans-serif"; g.fillText(x.v,W/2,y+128); });
   if(fr){ g.fillStyle="#e4e8f6"; g.font="600 42px Manrope, system-ui, sans-serif"; const w=fr.split(" "), L=[]; let l=""; w.forEach(p=>{ const t=l?l+" "+p:p; if(g.measureText(t).width>900&&l){ L.push(l); l=p; } else l=t; }); if(l) L.push(l); L.forEach((t,i)=>g.fillText(t,W/2,1060+i*56)); }
   g.fillStyle="#f4ecdc"; g.font="600 38px Manrope, system-ui, sans-serif"; g.fillText("A vida é feita de boas sensações.",W/2,1210);
-  g.fillStyle="#f5c542"; g.font="700 34px Manrope, system-ui, sans-serif"; g.fillText("Assista no YouTube: youtube.com/@7Entidos",W/2,1280);
+  g.fillStyle="#f5c542"; g.font="800 44px Manrope, system-ui, sans-serif"; g.fillText("7entidos.com.br",W/2,1285);   /* 01/12: o link do 7entidos */
   return new Promise(ok=>cv.toBlob(b=>ok(b),"image/png")); }
 function ligaCartaoJeito(c){ const s1=c.querySelector("#jeitosalva"), s2=c.querySelector("#jeitozap"); if(!s1) return; const nome="meu-jeito-de-sentir-7entidos.png";
+  /* 01/12 (Paola): os dois botões abrem o cartão na tela primeiro (compartilhar.js); a imagem certa vai junto com o link */
+  const abre=()=>cartaoMostra({titulo:"Meu jeito de sentir", gerar:()=>(jeitoDados().length||!window.imagemRetrato)?imagemJeito():imagemRetrato(),   /* nunca um cartão vazio */ nome:"Meu-jeito-de-sentir-7entidos.png", texto:"Descobri o meu jeito de sentir no 7entidos:"});
+  s1.onclick=()=>{ click(); resp.jeito_salvou=(resp.jeito_salvou||0)+1; abre(); };
+  s2.onclick=()=>{ click(); resp.jeito_zap=(resp.jeito_zap||0)+1; abre(); }; }
+function ligaCartaoJeitoAntigo(c){ const s1=c.querySelector("#jeitosalva"), s2=c.querySelector("#jeitozap"); if(!s1) return; const nome="meu-jeito-de-sentir-7entidos.png";
   s1.onclick=()=>{ click(); resp.jeito_salvou=(resp.jeito_salvou||0)+1; imagemJeito().then(b=>{ if(!b) return;
     if(window.claude && claude.use && !NO_SITE){ claude.use("downloads").then(dl=>dl?dl.save({filename:nome,data:b}).catch(()=>{}):baixaComum(b,nome)).catch(()=>baixaComum(b,nome)); return; } baixaComum(b,nome); }); };
   s2.onclick=()=>{ click(); resp.jeito_zap=(resp.jeito_zap||0)+1; const txt="Descobri o meu jeito de sentir no 7entidos. Tem mais lá no YouTube: "+YT_7E;
@@ -2793,11 +2799,13 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 </script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=4"><\/script>')</script>
+<!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=22"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=6"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=6"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
