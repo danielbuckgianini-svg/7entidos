@@ -108,7 +108,7 @@ window.f7Home = function(){
     if(i + 1 <= per){ if(!d[sl]) d[sl] = escolhe(sl, s, doDia(s)); if(d[sl]) html += cartao(d[sl], "Sua sensação da " + SLOT[sl].nome); }
     else falta.push("A da " + SLOT[sl].nome + " chega às " + SLOT[sl].hora + "h.");
   });
-  d.extras.forEach(function(k){ html += cartao(k, "Mais uma para hoje"); });
+  if(L.mais > 0) d.extras.forEach(function(k){ html += cartao(k, "Mais uma para hoje"); });   /* Bloco 5: quando o plano acaba, as extras do dia saem junto com o "Pedir mais" */
   grava(s);
   var resta = L.mais - d.pediu, mais;
   if(L.mais > 0 && resta > 0) mais = '<div class="f7-mais"><button class="btn" type="button" onclick="f7PedeMais()">Pedir mais uma</button><p class="sub">Você ainda pode pedir mais ' + resta + ' hoje.</p></div>';

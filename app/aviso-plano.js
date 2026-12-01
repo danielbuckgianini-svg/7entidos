@@ -4,6 +4,7 @@
    "Seu plano acaba em 2 dias, no dia DD/MM." + o que continua com ela.
    Regra do Google Play: sem preço, sem botão de compra, sem link para o site. Só o texto e "Fechar".
    Mostra uma vez por fim de plano (localStorage "7e_aviso_fim_plano" guarda o fim já avisado).
+   Item 2: quando o plano acaba, uma tela "Seu plano terminou." (localStorage "7e_aviso_plano_acabou").
    ===================================================================== */
 (function(){
 if(typeof window.LIB === "undefined") return;
@@ -31,7 +32,30 @@ css.textContent = "#aviso-fim-plano{position:fixed;inset:0;z-index:9995;backgrou
   ".afp-t{display:block;font:600 22px/1.3 Fraunces,Georgia,serif;margin-bottom:10px}.afp-cx p{margin:0 0 16px}" +
   ".afp-ok{all:unset;cursor:pointer;min-height:48px;padding:0 28px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:17px;display:inline-flex;align-items:center}";
 document.head.appendChild(css);
-if(document.readyState !== "loading") setTimeout(confere, 1500); else addEventListener("DOMContentLoaded", function(){ setTimeout(confere, 1500); });
-document.addEventListener("visibilitychange", function(){ if(!document.hidden) confere(); });
-window.avisoFimPlanoConfere = confere;
+/* ---------- Bloco 5, item 2 · quando o Pro ou o Premium acaba ----------
+   Uma tela, uma vez: o que continua com ela e quando a próxima fase abre (régua sem castigo, de liberacao.js).
+   Só texto e "Fechar": sem preço, sem compra, sem link para o site, sem nome de plano. */
+var K2 = "7e_aviso_plano_acabou";
+function confereFim(){
+  var p = LIB.plano(), a = p.anterior; if(p.tipo !== "gratis" || !a) return;
+  if(LIB.agora() - a.ate > 60*DIA) return;                       /* só para quem acabou de perder o plano */
+  var ja = null; try{ ja = localStorage.getItem(K2); }catch(e){}
+  if(ja === String(a.ate) || document.getElementById("aviso-fim-plano")) return;
+  try{ localStorage.setItem(K2, String(a.ate)); }catch(e){}
+  var n = LIB.atual(), i = LIB.info(n), prox = "";
+  if(n >= 3 && !i.terminou && !i.aberta && i.abreEm != null) prox = '<p>A Fase ' + n + ' abre ' + LIB.quando(i.abreEm) + '.</p>';
+  else if(n >= 3 && i.aberta && n < 7 && !i.terminou) prox = '<p>A Fase ' + n + ' já está aberta para você.</p>';
+  var f7 = LIB.info(7).aberta ? '<p>Na Fase 7, você continua recebendo a sua sensação da manhã.</p>' : '';
+  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu plano terminou.</b>' +
+    '<p>Tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' + prox + f7 +
+    '<button type="button" class="afp-ok">Fechar</button></div>';
+  d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
+  document.body.appendChild(d);
+}
+function confereTudo(){ confere(); confereFim(); }
+window.avisoFimPlanoConfere = confereTudo;
+if(document.readyState !== "loading") setTimeout(confereTudo, 1500); else addEventListener("DOMContentLoaded", function(){ setTimeout(confereTudo, 1500); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) confereTudo(); });
+
 })();
