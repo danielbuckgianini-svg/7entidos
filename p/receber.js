@@ -136,6 +136,8 @@
           recebido = { conteudo: d.conteudo, fim_premium: d.fim_premium, ativado_em: d.ativado_em, linhas: [], etapa: "r-mes" };
           guardar(GUARDA, recebido); // guarda primeiro: se a tela fechar agora, nada se perde neste celular
           if (window.Premium7) window.Premium7.ativarAte(d.fim_premium, "presente-natal"); // aqui o Premium liga neste aparelho
+          // Boas-vindas da 1ª semana no app (só neste celular): o nome de quem deu e quando abriu.
+          guardar("7e_presente_boasvindas", { de: limpo((d.conteudo || {}).de_nome).slice(0, 40), desde: new Date().toISOString() });
           return mostrarMes();
         }
         if (d && d.erro === "ja_aberto") return jaAberto(d);
