@@ -145,8 +145,12 @@ window.f7Refazer = function(){ tq(); topo(); noFim();
   [3,4,5,6].forEach(function(n){ if(LIB.info(n).terminou) L.push([n, "Fase " + n + " · " + NOMES[n], ""]); });
   mostra('<div class="rot">Refazer uma fase</div><h2>Qual fase você quer fazer de novo?</h2>' +
     '<p class="sub">As respostas daquela fase são apagadas e você faz de novo. O resto da sua jornada continua igual.</p>' +
-    '<div class="f7-ext">' + L.map(function(x){ return '<button class="f7-it" type="button" onclick="f7RefazerConfirma(' + x[0] + ')"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>'; }).join("") + '</div>' +
+    '<div class="f7-ext">' + L.map(function(x){ return '<button class="f7-it" type="button" onclick="' + (x[0] <= 2 ? 'f7Refaz12()' : 'f7RefazerConfirma(' + x[0] + ')') + '"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>'; }).join("") + '</div>' +
     '<button class="btn sec" type="button" onclick="f7Home()">Voltar</button>'); };
+/* 01/12 (decisão do Daniel): antes de recomeçar as Fases 1 e 2, um aviso simples com "Sim" e "Não" */
+window.f7Refaz12 = function(){ tq(); topo();
+  mostra('<div class="rot">Refazer uma fase</div><h2>Isso recomeça as Fases 1 e 2. Quer continuar?</h2>' +
+    '<div class="f7-ext"><button class="btn" type="button" onclick="f7RefazerConfirma(1)">Sim</button><button class="btn sec" type="button" onclick="f7Refazer()">Não</button></div>'); };
 window.f7RefazerConfirma = function(n){ tq(); var s = ler(), L = lim(); if(L.refazer - daSemana(s.refazer) <= 0) return f7Home();
   s.refazer.push(LIB.agora()); grava(s);
   try{
@@ -163,8 +167,11 @@ var PERGUNTAS = ["Qual cheiro te leva para a infância?","Que música te faz dan
 var DESAFIOS = (typeof OFERTAS !== "undefined" ? OFERTAS : []).map(function(o){ return [o.id, o.t]; });
 var rodada = null;
 window.f7Coringa = function(){ tq(); var s = ler(), L = lim(); if(L.coringa - daSemana(s.coringa.rodadas) <= 0) return f7Home();
-  var qs = PERGUNTAS.filter(function(q){ return !(q in s.coringa.perguntas); }).slice(0, 2);
-  var ds = DESAFIOS.filter(function(x){ return !(x[0] in s.coringa.desafios); }).slice(0, 1);
+  /* 01/12 (decisão do Daniel): primeiro as que ela nunca viu; quando acabarem, voltam as vistas há mais tempo */
+  var vis = s.coringa.vistos || {};
+  var quando = function(k, antigo){ return vis[k] != null ? vis[k] : (antigo ? 0 : -1); };
+  var qs = PERGUNTAS.slice().sort(function(a, b){ return quando(a, a in s.coringa.perguntas) - quando(b, b in s.coringa.perguntas); }).slice(0, 2);
+  var ds = DESAFIOS.slice().sort(function(a, b){ return quando(a[0], a[0] in s.coringa.desafios) - quando(b[0], b[0] in s.coringa.desafios); }).slice(0, 1);
   if(!qs.length && !ds.length){ topo(); return mostra('<div class="rot">Rodada do Coringa</div><h2>Você já viu todas as perguntas e desafios por enquanto.</h2><p class="sub">Logo chegam novos.</p><button class="btn" type="button" onclick="f7Home()">Voltar</button>'); }
   s.coringa.rodadas.push(LIB.agora()); grava(s);
   rodada = { passos:qs.map(function(q){ return ["q", q]; }).concat(ds.map(function(x){ return ["d", x[0], x[1]]; })), i:0 };
@@ -179,8 +186,8 @@ function coringaPasso(){ topo(); noFim(); var p = rodada && rodada.passos[rodada
 }
 window.f7CoringaResp = function(ok){ tq(); var p = rodada.passos[rodada.i], s = ler(), t = ok ? ((document.getElementById("f7resp") || {}).value || "").trim() : "";
   var sent = []; try{ if(t && window.FICHA && FICHA.pecasDe) sent = FICHA.pecasDe(t).sentidos || []; if(t && FICHA.frases) FICHA.frases.guarda(t, { onde:"coringa", fase:7 }); }catch(x){}
-  s.coringa.perguntas[p[1]] = t ? { sentidos:sent, quando:LIB.agora() } : null; grava(s); rodada.i++; coringaPasso(); };
-window.f7CoringaDes = function(ok){ tq(); var p = rodada.passos[rodada.i], s = ler(); s.coringa.desafios[p[1]] = ok ? "topo" : "agora-nao"; grava(s); rodada.i++; coringaPasso(); };
+  s.coringa.perguntas[p[1]] = t ? { sentidos:sent, quando:LIB.agora() } : (s.coringa.perguntas[p[1]] || null); s.coringa.vistos = s.coringa.vistos || {}; s.coringa.n = (s.coringa.n || 0) + 1; s.coringa.vistos[p[1]] = LIB.agora() + s.coringa.n / 1000;   /* desempata na ordem em que viu */ grava(s); rodada.i++; coringaPasso(); };
+window.f7CoringaDes = function(ok){ tq(); var p = rodada.passos[rodada.i], s = ler(); s.coringa.desafios[p[1]] = ok ? "topo" : "agora-nao"; s.coringa.vistos = s.coringa.vistos || {}; s.coringa.n = (s.coringa.n || 0) + 1; s.coringa.vistos[p[1]] = LIB.agora() + s.coringa.n / 1000;   /* desempata na ordem em que viu */ grava(s); rodada.i++; coringaPasso(); };
 function coringaFim(){ rodada = null; try{ vibra([10,40,10]); }catch(x){}
   mostra('<div class="rot">Rodada do Coringa</div>' + brisa("Obrigada! Com isso, as suas próximas sensações vão chegar mais certeiras.") +
     '<h2>Rodada feita.</h2><button class="btn" type="button" onclick="f7Home()">Ver as minhas sensações</button>'); }
