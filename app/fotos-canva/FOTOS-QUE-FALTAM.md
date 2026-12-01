@@ -13,7 +13,7 @@ Pasta do Canva com as fotos feitas pelo Claude: https://www.canva.com/folder/FAH
 Pasta no Canva (conta 2): https://www.canva.com/folder/FAHcat_yyTs
 
 ⬜ Ainda faltam:
-- regua-ultimo-com-uma-lembranca-para-mostrar · refazer (a foto gerada mostrava uma criança no porta-retratos)
+- (regua-ultimo-com-uma-lembranca-para-mostrar refeita e colocada em 01/12 · https://www.canva.com/M/MAHcdx0gVdQ)
 - (sit-padaria, sit-decorar e sit-viagem entraram em 01/12)
 
 ✅ Também entraram em 01/12: regua-responder-uma-mensagem-do-grupo, regua-esperar-na-fila-do-mercado, regua-um-dia-nublado-sem-chuva, regua-lavar-a-louca-do-almoco e sit-orla.
