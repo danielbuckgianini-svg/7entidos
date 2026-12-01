@@ -321,7 +321,7 @@ async function usarPresente(env, codigo, origem) {
 // qualidades ficam guardados SÓ até o presente ser aberto. Na abertura eles são apagados.
 // Nunca guardamos telefone, e-mail ou CPF.
 export const NATAL = {
-  relacoes: ["filho", "mae", "conjuge", "pai", "irmao"],
+  relacoes: ["filho", "mae", "conjuge", "pai", "irmao", "amigo"], // "amigo" = Amiga / Amigo (01/12: o comercial de Natal mostra o presente para uma amiga)
   embrulhos: ["classico", "aconchego", "brilho"],
   // Sem gênero (decisão do Daniel, 30/11): quem recebe pode ser homem ou mulher.
   qualidades: ["Força", "Generosidade", "Sabedoria", "Carinho", "Garra", "Alegria", "Coragem", "Paciência", "Bom humor", "Inspiração"],
