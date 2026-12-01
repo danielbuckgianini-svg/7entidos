@@ -48,7 +48,7 @@ function daEpoca(nome){ var d = new Date(LIB.agora()), m = d.getMonth(), dia = d
   if(nome === "Árvore de Natal acesa") return m === 11;
   if(nome === "Fogos de Ano Novo") return (m === 11 && dia >= 26) || (m === 0 && dia <= 1);
   return true; }
-function todas(){ var L = []; SENT.forEach(function(s){ (s.o || []).forEach(function(nome, j){ L.push({ k:s.id + "|" + nome, sid:s.id, j:j, nome:nome, som:(s.sons || [])[j] || "" }); }); }); return L; }
+function todas(){ var L = []; SENT.forEach(function(s){ (window.f1Vis ? f1Vis(s.id) : (s.o || []).map(function(_, j){ return j; })).forEach(function(j){ var nome = s.o[j]; L.push({ k:s.id + "|" + nome, sid:s.id, j:j, nome:nome, som:(s.sons || [])[j] || "" }); }); }); return L; }
 function porChave(k){ var p = String(k).split("|"), s = SENT.find(function(x){ return x.id === p[0]; }); if(!s) return null; var j = s.o.indexOf(p[1]); return j < 0 ? null : { k:k, sid:s.id, j:j, nome:p[1], som:(s.sons || [])[j] || "" }; }
 
 /* ---------- o que ela mostrou (a ficha) ---------- */
