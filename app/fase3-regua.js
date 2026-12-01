@@ -740,6 +740,11 @@ function rgOpcoesD1(A){ const n=A.num;
   if(n===10){ const f=rgDasFases(A); if(f.length>=4) return f.slice(0,4).concat(rgNovidade(A)); }
   const sets=B.degrau1[n]||[]; if(!sets.length) return [];
   let it=sets[A.set%sets.length].map(x=>Object.assign({o:"banco"},x));
+  /* 01/12 · rede de segurança (app do ar): situação sem foto não aparece. O lugar dela fica com uma situação do outro grupo
+     do MESMO número e do MESMO motivo, que tenha foto. Quando a foto chega, a situação volta sozinha. */
+  if(RG_SEM_FOTO.size){ const comFoto=sets.flat().map(x=>Object.assign({o:"banco"},x)).filter(rgTemFoto);
+    it=it.filter(rgTemFoto);
+    MOTS.forEach(m=>{ if(!it.some(x=>x.m===m)){ const y=comFoto.find(x=>x.m===m&&!it.some(z=>z.t===x.t)); if(y) it.push(y); } }); }
   if(n<=5){ const boas=rgBoasDela(); it=it.filter(x=>!boas.has(slug(x.t))); }
   return rgEmbaralha(it,"d1|"+n+"|"+A.set); }
 /* degrau 2: o porquê. "Nenhuma dessas" troca pelas frases do último degrau (outro jeito de dizer o mesmo motivo) */
@@ -795,6 +800,17 @@ function rgArqFoto(x){ if(!x) return null;
   return {src:CANVA+arq,arq}; }
 function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" ${arq?`onerror="rgSemFoto(this,'${arq}')"`:""}></span>`; }
 /* 01/12: no app do ar, a foto que ainda não chegou fica só como um espaço vazio (sem "foto a fazer no Canva" nem nome de arquivo) */
+/* 01/12 · rede de segurança: fotos da régua que ainda não chegaram. No app do ar, a situação delas fica escondida.
+   Ao abrir, o app confere se a foto já chegou (um pedido pequeno por foto); se chegou, a situação volta sozinha.
+   Quando todas chegarem, esta lista pode ficar vazia. Na prévia (sem ?publico) nada se esconde, para ver o que falta. */
+const RG_SEM_FOTO = new Set(PREVIA ? [] : [
+ "regua-um-vento-fresquinho-na-janela.png","regua-comer-uma-fruta-docinha.png","regua-mudar-um-movel-de-lugar.png",
+ "regua-uma-conversa-rapida-na-fila.png","regua-sentar-um-pouco-depois-de-andar.png","regua-achar-uma-coisa-que-eu-tinha-perdido.png",
+ "regua-ouvir-o-radio-na-estacao-que-eu-gosto.png","regua-fechar-os-olhos-uns-minutinhos.png","regua-sentir-o-sol-da-manha-na-pele.png",
+ "regua-ver-a-casa-limpinha-no-fim-do-dia.png","regua-cuidar-das-plantas-sem-pressa.png"]);
+RG_SEM_FOTO.forEach(a=>{ try{ const im=new Image(); im.onload=()=>RG_SEM_FOTO.delete(a); im.src=CANVA+a; }catch(e){} });
+function rgTemFoto(x){ const f=rgArqFoto(x); return !(f&&f.arq&&RG_SEM_FOTO.has(f.arq)); }
+window.rgOpcoesD1 = rgOpcoesD1;   /* exposto para conferir as opções de cada número */
 window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML = PREVIA ? `<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>` : `<span class="rg-ph" aria-hidden="true"></span>`; };
 window.rgFotoHTML = rgFotoHTML; window.rgSlug = slug; window.RG_CANVA = CANVA;
 /* o cartão de cima: a escolha dela (com foto) e o porquê, quando já tem */
