@@ -274,6 +274,13 @@ async function statusPresente(env, codigo, origem) {
   const pago = p.status === "pago" || p.status === "usado";
   const dados = { ok: true, codigo, pago, usado: p.status === "usado" };
   if (pago && p.par) dados.codigo_adiante = p.par; // só o principal tem par, e só aparece depois de pago
+  // Presente de Natal: depois de pago, devolve o código 7S-XXXX e o link "Ativar o meu mês" de quem comprou.
+  if (pago && p.natal) {
+    const r = await lerNatal(env, p.natal);
+    if (r && r.codigo === p.codigo) {
+      dados.natal = { codigo_presente: r.codigo_presente || "", meu_mes: linksDoPresente(r).meu_mes, pago_em: p.data || "" };
+    }
+  }
   return resposta(dados, 200, origem);
 }
 
@@ -439,8 +446,8 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
   const token = await tokenNovo(env);
   const g = await gerarPix(env, { natal: token });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
-  await criarNatal(env, v.dados, { token, codigo: g.codigo, agora });
-  const dados = { ok: true, token, codigo: g.codigo, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
+  const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora });
+  const dados = { ok: true, token, codigo: g.codigo, codigo_presente: criado.registro.codigo_presente, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
     qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
   await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
   return { status: 200, dados };

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/presente/natal.css?v=5">
+<link rel="stylesheet" href="/presente/natal.css?v=6">
 </head>
 <body>
 <div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
@@ -103,39 +103,39 @@
     <button class="secundario" type="button" id="t4-pular">Pular este passo</button>
   </section>
 
-  <!-- Tela 5: presente de cuidado (preço) -->
+  <!-- Tela 5 · o que vem no presente (antes de gerar o Pix) -->
   <section id="t5" aria-labelledby="t5-titulo" hidden>
     <button class="voltar" type="button" data-volta="t4">← Voltar</button>
-    <h1 id="t5-titulo">Um presente para duas pessoas</h1>
-    <div class="cartao centro">
-      <p class="destaque">1 mês de um tempo só para essa pessoa.</p>
-      <p>E mais 1 mês para passar adiante.</p>
-      <p class="preco" id="preco" hidden><b id="preco-valor"></b></p>
+    <h1 id="t5-titulo">Seu presente para <span class="nome-r"></span></h1>
+    <div class="cartao-oferta">
+      <p class="oferta-grande">2 presentes</p>
+      <p class="oferta-linha">1 mês pra você + 1 mês pra dar</p>
+      <p class="oferta-preco preco-valor">R$ 35</p>
+      <p class="oferta-pe">Pagamento único. Não renova sozinho.</p>
     </div>
-    <p class="aviso">1 mês, pagamento único, não renova sozinho.</p>
     <p class="erro" id="t5-erro" role="alert"></p>
     <button class="continuar" type="button" id="pagar">Pagar com Pix</button>
     <p class="apoio centro" style="margin-top:14px">Sem cadastro. Sem senha. Só o Pix.</p>
   </section>
 
-  <!-- Tela 6: o Pix -->
+  <!-- Tela 6 · o Pix (sem WhatsApp nesta tela) -->
   <section id="t6" aria-labelledby="t6-titulo" hidden>
-    <h1 id="t6-titulo">Seu Pix está pronto</h1>
-    <p class="preco"><b id="pix-valor"></b></p>
+    <h1 id="t6-titulo">Pague com Pix</h1>
+    <div class="cartao-oferta">
+      <p class="oferta-grande">2 presentes</p>
+      <p class="oferta-linha">1 mês pra você + 1 mês pra dar</p>
+      <p class="oferta-preco" id="pix-valor"></p>
+      <p class="oferta-pe">Pagamento único. Não renova sozinho.</p>
+    </div>
     <div class="qr" id="qr-caixa"><img id="qr" alt="QR Code do Pix" width="260" height="260"></div>
-    <button class="continuar" type="button" id="copiar-pix" style="margin-top:8px">Copiar código</button>
+    <button class="continuar sem-seta" type="button" id="copiar-pix">Copiar código</button>
     <textarea id="pix-texto" class="pix-texto" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
-    <ol class="passos-pix">
-      <li>Copie o código.</li>
-      <li>No app do banco, escolha “Pix copia e cola”.</li>
-      <li>Volte aqui. A tela muda sozinha.</li>
-    </ol>
+    <p class="cair">Assim que o Pix cair, seu presente fica pronto.</p>
     <div class="esperando" aria-live="polite"><span class="giro" aria-hidden="true"></span><span>Esperando o seu Pix...</span></div>
     <p class="relogio" id="relogio"></p>
-    <p class="dica">💡 Mande antes um áudio avisando que vai chegar um presente seu.</p>
   </section>
 
-  <!-- Tela 7: o Pix venceu -->
+  <!-- Tela 7 · o Pix venceu -->
   <section id="t7" aria-labelledby="t7-titulo" hidden>
     <h1 id="t7-titulo">Este Pix venceu</h1>
     <p class="centro">Nada foi cobrado.</p>
@@ -144,31 +144,34 @@
     <button class="secundario" type="button" id="ja-paguei">Já paguei. Conferir de novo</button>
   </section>
 
-  <!-- Tela 8: pago -> enviar e comprovante -->
+  <!-- Tela 8 · Presente pronto! -->
   <section id="t8" aria-labelledby="t8-titulo" hidden>
-    <h1 id="t8-titulo" class="ok">Pagamento confirmado</h1>
-    <p class="centro">Seu presente está pronto. Agora é só enviar.</p>
+    <h1 id="t8-titulo">Presente pronto!</h1>
+    <p class="instrucao">Pix recebido. Agora é só enviar para <span class="nome-r"></span>.</p>
     <p class="centro destaque" id="aviso-natal" hidden>Ele só abre no dia 25 de dezembro. Pode enviar agora.</p>
-    <a class="whatsapp" id="whatsapp" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
-    <button class="secundario" type="button" id="copiar-link">Copiar o link do presente</button>
 
-    <section class="comprovante" aria-labelledby="comp-titulo">
-      <h2 id="comp-titulo">Comprovante</h2>
+    <section class="comprovante" id="comprovante" aria-labelledby="comp-titulo">
+      <h2 id="comp-titulo">Resumo</h2>
       <dl>
-        <dt>O que foi comprado</dt><dd>Um presente para duas pessoas: 1 mês de Premium do 7entidos para quem recebe e mais 1 mês para passar adiante.</dd>
-        <dt>Para</dt><dd id="comp-para"></dd>
-        <dt>Valor</dt><dd id="comp-valor"></dd>
-        <dt>Data</dt><dd id="comp-data"></dd>
-        <dt>Quando abre</dt><dd id="comp-quando"></dd>
-        <dt>Link do presente</dt><dd id="comp-link" class="link"></dd>
+        <div><dt>Compra</dt><dd>2 presentes</dd></div>
+        <div><dt>Valor</dt><dd id="comp-valor"></dd></div>
+        <div><dt>Pagamento</dt><dd>Pix</dd></div>
+        <div><dt>Data</dt><dd id="comp-data"></dd></div>
+        <div><dt>Código</dt><dd id="comp-codigo" class="codigo"></dd></div>
       </dl>
-      <p class="apoio">Tire um print desta tela para guardar.</p>
+      <button class="link-pequeno reto" type="button" id="salvar-comprovante">Salvar comprovante</button>
     </section>
+
+    <a class="whatsapp" id="whatsapp" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <p class="dica">Dica: mande antes um áudio avisando que vai chegar um presente seu.</p>
+    <a class="secundario menor" id="meu-mes" href="#">Ativar o meu mês</a>
+    <button class="link-pequeno reto" type="button" id="copiar-link">Copiar o link do presente</button>
     <p class="centro"><a class="linkzinho" href="/presente/reabrir/">Perdeu a mensagem? Reabrir meus presentes</a></p>
   </section>
 
   <button class="secundario" type="button" id="recomecar" hidden>Começar de novo</button>
+  <p class="rodape">Compra feita no site 7entidos.com.br</p>
 </main>
-<script src="/presente/montagem.js?v=5"></script>
+<script src="/presente/montagem.js?v=6"></script>
 </body>
 </html>

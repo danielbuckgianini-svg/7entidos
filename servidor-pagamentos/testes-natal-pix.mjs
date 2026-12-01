@@ -102,6 +102,19 @@ const c5 = (await criar({ compra: crypto.randomUUID(), montagem })).d; await env
 assert.strictEqual(natal(c5.token).situacao, "aguardando", "não pago não vira enviado");
 assert.deepStrictEqual(await ver(c1.token), { ok: true, situacao: "fechado", de_nome: "Bia", embrulho: "aconchego", pode_abrir: true, abre_em: "" });
 
+// Bloco 3 (01/12): o Pix já devolve o código 7S-XXXX; depois de pago, o "já foi pago?" devolve o link "Ativar o meu mês"
+assert.match(c1.codigo_presente, /^7S-[23456789A-HJKMNP-Z]{4}$/);
+assert.strictEqual(natal(c1.token).codigo_presente, c1.codigo_presente);
+assert.deepStrictEqual(st.natal, { codigo_presente: natal(c3novo.token).codigo_presente,
+  meu_mes: "https://7entidos.com.br/presente/meu-mes/#" + natal(c3novo.token).token_meu_mes, pago_em: JSON.parse(KV.get("presente:" + c3novo.codigo)).data });
+const naoPago = await (await servidor.fetch(new Request("https://w/presente/status?codigo=" + c5.codigo), ENV, ctx)).json();
+assert.strictEqual(naoPago.pago, false); assert.strictEqual(naoPago.natal, undefined, "link do mês só depois de pago");
+// Preço de teste (R$ 1,00): o Pix sai com o valor do PRECO_PRESENTE
+ENV.PRECO_PRESENTE = "1,00";
+const barato = (await criar({ compra: crypto.randomUUID(), montagem })).d;
+assert.strictEqual(barato.valor, "R$ 1,00");
+ENV.PRECO_PRESENTE = "35";
+
 // Nada de telefone, e-mail ou CPF em nenhum registro do Natal
 for (const [k, val] of KV) if (k.startsWith("natal:")) assert.ok(!/@|telefone|whats|cpf/i.test(val), k);
 console.log("ok: pagamento do Natal testado (só do site, R$ 35, mesmo Pix no clique duplo, aviso falso recusado, pago só depois de conferir, 1 pagamento = 1 presente, Pix vencido gera outro, enviado).");

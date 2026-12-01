@@ -133,7 +133,11 @@
   var timerConferir = null, timerRelogio = null, conferindo = false;
   function mostrarPreco() {
     fetch(SERVIDOR + "/presente/preco", { cache: "no-store" }).then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.ok && d.texto) { $("preco-valor").textContent = d.texto; $("preco").hidden = false; } }).catch(function () {});
+      .then(function (d) {
+        if (!d || !d.ok || !d.texto) return;
+        m.preco_texto = d.texto.replace(/,00$/, ""); salvar(); // "R$ 35" (ou "R$ 1" no teste)
+        document.querySelectorAll(".preco-valor").forEach(function (el) { el.textContent = m.preco_texto; });
+      }).catch(function () {});
   }
   function novaCompra() {
     var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
@@ -151,6 +155,7 @@
         if (d && d.ok && d.ja_pago) { m.token = d.token; m.pago = true; salvar(); return ir("t8"); }
         if (!d || !d.ok || !d.pix_copia_e_cola) throw new Error((d && d.erro) || "sem_pix");
         m.token = d.token;
+        if (d.codigo_presente) m.codigo_presente = d.codigo_presente;
         m.pix = { codigo: d.codigo, copia: d.pix_copia_e_cola, imagem: d.qr_code_imagem || "", vence: Date.parse(d.expira_em), valor: d.valor || "" };
         salvar(); ir("t6");
       })
@@ -178,13 +183,20 @@
     conferindo = true; clearTimeout(timerConferir);
     fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(m.pix.codigo), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (d) { conferindo = false; if (d && d.ok && d.pago) return pago(); seguir(ultima, depois); })
+      .then(function (d) { conferindo = false; if (d && d.ok && d.pago) { guardarNatal(d.natal); return pago(); } seguir(ultima, depois); })
       .catch(function () { conferindo = false; seguir(ultima, depois); });
   }
   function seguir(ultima, depois) {
     if (depois) return depois();
     if (ultima || Date.now() >= m.pix.vence) { pararPix(); return ir("t7"); }
     if (m.tela === "t6") timerConferir = setTimeout(conferir, 4000);
+  }
+  function guardarNatal(n) {
+    if (!n) return;
+    if (n.codigo_presente) m.codigo_presente = n.codigo_presente;
+    if (n.meu_mes) m.meu_mes = n.meu_mes;
+    if (n.pago_em && !m.pago_em) m.pago_em = Date.parse(n.pago_em) || m.pago_em;
+    salvar();
   }
   function pago() { pararPix(); m.pago = true; if (!m.pago_em) m.pago_em = Date.now(); salvar(); ir("t8"); }
 
@@ -203,16 +215,77 @@
   function mostrarPronto() {
     if (!m.token) return;
     lembrarPresente();
-    var link = linkDoPresente();
-    var msg = limpo(m.para_nome) + ", tenho um presente de Natal pra você 🎁 Agora é a sua vez. Toca aqui: " + link;
+    var link = linkDoPresente(), para = limpo(m.para_nome), de = limpo(m.de_nome);
+    // Mensagem curta e carinhosa, sem "ele/ela".
+    var msg = para + ", tenho um presente de Natal pra você 🎁 Agora é a sua vez. É só tocar aqui: " + link + (de ? "\nCom carinho, " + de : "");
     $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     $("aviso-natal").hidden = m.quando !== "natal";
-    $("comp-para").textContent = limpo(m.para_nome);
-    $("comp-valor").textContent = (m.pix && m.pix.valor) || "";
+    $("comp-valor").textContent = valorCheio();
     $("comp-data").textContent = new Date(m.pago_em || Date.now()).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
-    $("comp-quando").textContent = m.quando === "natal" ? "No dia 25 de dezembro" : "Na hora em que a pessoa tocar no link";
-    $("comp-link").textContent = link;
+    $("comp-codigo").textContent = m.codigo_presente || "…";
+    $("meu-mes").href = m.meu_mes || "#";
+    $("meu-mes").setAttribute("aria-disabled", String(!m.meu_mes));
+    // Se a página foi recarregada e ainda falta o código ou o link do mês, pergunta ao servidor de novo.
+    if ((!m.meu_mes || !m.codigo_presente) && m.pix && m.pix.codigo && !m.buscou_natal) {
+      m.buscou_natal = true;
+      fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(m.pix.codigo), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.natal) { guardarNatal(d.natal); m.buscou_natal = false; mostrarPronto(); } })
+        .catch(function () { m.buscou_natal = false; });
+    }
   }
+  function valorCheio() { // "R$ 35,00"
+    var v = (m.pix && m.pix.valor) || "";
+    return /,\d\d$/.test(v) ? v : (v ? v + ",00" : "");
+  }
+  $("meu-mes").addEventListener("click", function (e) { if (!m.meu_mes) e.preventDefault(); });
+
+  // "Salvar comprovante": desenha o comprovante numa imagem e baixa (nada vai para o servidor).
+  function salvarComprovante() {
+    var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFF8EA"); g.addColorStop(1, "#EFE3CC");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#C9962E"; x.lineWidth = 8; x.strokeRect(40, 40, W - 80, H - 80);
+    function texto(t, y, fonte, cor) { x.font = fonte; x.fillStyle = cor; x.textAlign = "center"; x.fillText(t, W / 2, y); }
+    function linha(rotulo, valor, y) {
+      x.textAlign = "left"; x.font = "700 40px Nunito, sans-serif"; x.fillStyle = "#6B4A3F"; x.fillText(rotulo, 120, y);
+      x.textAlign = "right"; x.font = "800 42px Nunito, sans-serif"; x.fillStyle = "#3B2414"; x.fillText(valor, W - 120, y);
+      x.strokeStyle = "rgba(201,150,46,.35)"; x.lineWidth = 2; x.beginPath(); x.moveTo(120, y + 30); x.lineTo(W - 120, y + 30); x.stroke();
+    }
+    function desenhar(logo) {
+      if (logo) {
+        var lw = 560, lh = lw * logo.naturalHeight / logo.naturalWidth;
+        x.save(); x.shadowColor = "rgba(74,36,18,.85)"; x.shadowBlur = 3; x.shadowOffsetY = 2; // letras claras do logo legíveis no creme
+        x.drawImage(logo, (W - lw) / 2, 90, lw, lh); x.restore();
+      }
+      texto("Comprovante", 420, "800 76px 'Playfair Display', Georgia, serif", "#4A2412");
+      texto("Presente de Natal", 490, "700 44px 'Playfair Display', Georgia, serif", "#B3262F");
+      linha("Compra", "2 presentes", 620);
+      linha("", "1 mês pra você + 1 mês pra dar", 700);
+      linha("Valor", valorCheio(), 800);
+      linha("Pagamento", "Pix", 900);
+      linha("Data", $("comp-data").textContent, 1000);
+      linha("Código", m.codigo_presente || "", 1100);
+      texto("Pagamento único. Não renova sozinho.", 1200, "600 34px Nunito, sans-serif", "#6B4A3F");
+      texto("Compra feita no site 7entidos.com.br", 1260, "700 34px Nunito, sans-serif", "#1E5A40");
+      c.toBlob(function (blob) {
+        if (!blob) return;
+        var nome = "comprovante-7entidos-" + (m.codigo_presente || "presente") + ".png";
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        var b = $("salvar-comprovante"); b.textContent = "Comprovante salvo"; setTimeout(function () { b.textContent = "Salvar comprovante"; }, 3000);
+      }, "image/png");
+    }
+    var fontes = document.fonts && document.fonts.load ? Promise.all([
+      document.fonts.load("800 76px 'Playfair Display'"), document.fonts.load("800 42px Nunito")]) : Promise.resolve();
+    fontes.catch(function () {}).then(function () {
+      var logo = new Image(); logo.onload = function () { desenhar(logo); }; logo.onerror = function () { desenhar(null); };
+      logo.src = "/assets/home/logo-7entidos.png";
+    });
+  }
+  $("salvar-comprovante").addEventListener("click", salvarComprovante);
   $("whatsapp").addEventListener("click", function () {
     // Anota no servidor que foi enviado (não guarda nada novo; se falhar, não atrapalha).
     try { fetch(SERVIDOR + "/natal/enviado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: m.token }), keepalive: true }).catch(function () {}); } catch (e) {}
