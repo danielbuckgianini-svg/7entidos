@@ -23,7 +23,7 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
 <!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=5"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=1"><\/script>')</script>
 <!-- 01/12 · Presente de Natal: boas-vindas na 1ª semana para quem recebeu (sem preço, sem compra, sem pedir avaliação). -->
@@ -2819,5 +2819,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=9"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=6"><\/script>')</script>
+<!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=1"><\/script>')</script>
 </body>
 </html>

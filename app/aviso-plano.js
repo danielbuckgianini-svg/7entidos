@@ -1,0 +1,37 @@
+/* =====================================================================
+   7entidos · AVISO DE FIM DO PLANO · Bloco 5, item 1 (01/12, branch liberacao-fases)
+   2 dias antes de o Pro ou o Premium (pago ou de presente) acabar, o app avisa uma vez:
+   "Seu plano acaba em 2 dias, no dia DD/MM." + o que continua com ela.
+   Regra do Google Play: sem preço, sem botão de compra, sem link para o site. Só o texto e "Fechar".
+   Mostra uma vez por fim de plano (localStorage "7e_aviso_fim_plano" guarda o fim já avisado).
+   ===================================================================== */
+(function(){
+if(typeof window.LIB === "undefined") return;
+var K = "7e_aviso_fim_plano", DIA = 864e5;
+function dataBR(ts){ var d = new Date(ts); return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
+function quandoAcaba(ate){ var a = new Date(LIB.agora()), d = new Date(ate);
+  var dc = Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) - Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())) / DIA);
+  return dc <= 0 ? "hoje" : dc === 1 ? "amanhã, no dia " + dataBR(ate) : "em " + dc + " dias, no dia " + dataBR(ate); }
+function confere(){
+  var p = LIB.plano(); if(p.tipo === "gratis" || !p.ate) return;
+  var falta = p.ate - LIB.agora(); if(falta <= 0 || falta > 2*DIA) return;
+  var ja = null; try{ ja = localStorage.getItem(K); }catch(e){}
+  if(ja === String(p.ate) || document.getElementById("aviso-fim-plano")) return;
+  try{ localStorage.setItem(K, String(p.ate)); }catch(e){}
+  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu plano acaba ' + quandoAcaba(p.ate) + '.</b>' +
+    '<p>Tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
+    '<button type="button" class="afp-ok">Fechar</button></div>';
+  d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
+  document.body.appendChild(d);
+}
+var css = document.createElement("style");
+css.textContent = "#aviso-fim-plano{position:fixed;inset:0;z-index:9995;background:rgba(5,9,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}" +
+  ".afp-cx{width:100%;max-width:440px;background:#111b3d;border:1.5px solid rgba(245,197,66,.6);border-radius:20px;padding:22px 20px;color:#f6efe2;font:17px/1.5 Manrope,system-ui,sans-serif;text-align:center}" +
+  ".afp-t{display:block;font:600 22px/1.3 Fraunces,Georgia,serif;margin-bottom:10px}.afp-cx p{margin:0 0 16px}" +
+  ".afp-ok{all:unset;cursor:pointer;min-height:48px;padding:0 28px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:17px;display:inline-flex;align-items:center}";
+document.head.appendChild(css);
+if(document.readyState !== "loading") setTimeout(confere, 1500); else addEventListener("DOMContentLoaded", function(){ setTimeout(confere, 1500); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) confere(); });
+window.avisoFimPlanoConfere = confere;
+})();

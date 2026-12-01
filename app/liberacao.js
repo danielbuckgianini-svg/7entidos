@@ -187,7 +187,7 @@ function desenhaPainel(){
     '<small>Relógio da prévia: <b>' + dataHora(agora()) + '</b>' + (pv.desloc ? ' (adiantado)' : '') + ' · dia ' + (s.fim[1] != null ? diaDaJornada(agora()) : 1) + ' da jornada</small>' +
     '<div class="rot">Plano</div><div class="lin">' +
       ["gratis","pro","premium"].map(function(k){ return '<button type="button" data-plano="' + k + '" class="' + (pv.plano === k ? "on" : "") + '">' + PLANO_NOME[k] + '</button>'; }).join("") +
-      '<button type="button" data-acao="fimplano">Plano acaba agora</button><button type="button" data-acao="planoreal" class="' + (pv.plano ? "" : "on") + '">Plano de verdade</button></div>' +
+      '<button type="button" data-acao="fim2d">Plano acaba em 2 dias</button><button type="button" data-acao="fimplano">Plano acaba agora</button><button type="button" data-acao="planoreal" class="' + (pv.plano ? "" : "on") + '">Plano de verdade</button></div>' +
     '<small>Agora: ' + planoTxt + '</small>' +
     '<div class="rot">Teste da Fase 7 no Grátis</div><div class="lin">' +
       '<button type="button" data-grupo="d14" class="' + (g === "d14" ? "on" : "") + '">Dia 14</button><button type="button" data-grupo="d10" class="' + (g === "d10" ? "on" : "") + '">Dia 10 (3h depois da Fase 6)</button></div>' +
@@ -207,6 +207,7 @@ function abrePainel(){
     var pv = previa(), a = b.dataset.acao;
     if(b.dataset.plano) return salvaPrevia({ plano:b.dataset.plano, planoAte:null });
     if(b.dataset.grupo) return salvaPrevia({ grupoF7:b.dataset.grupo });
+    if(a === "fim2d"){ var p2 = plano(); if(p2.tipo === "gratis") return; try{ localStorage.removeItem("7e_aviso_fim_plano"); }catch(x){} return salvaPrevia({ plano:p2.tipo, planoAte:agora() + 2*DIA - 60e3 }); }
     if(a === "fimplano"){ var p = plano(); if(p.tipo === "gratis") return; return salvaPrevia({ plano:p.tipo, planoAte:agora() - 1000 }); }
     if(a === "planoreal") return salvaPrevia({ plano:null, planoAte:null });
     if(a === "h3") return salvaPrevia({ desloc:(pv.desloc || 0) + 3*HORA });
