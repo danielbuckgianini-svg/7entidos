@@ -903,7 +903,9 @@ const VID3 = NO_SITE ? "/app/brisa-fase3.mp4" : "brisa-fase3.mp4";
 const LEG3 = [];
 const LEG1 = [[0.8,3.0,"Oi! Eu sou a Brisa."],[3.0,6.9,"Aqui não tem resposta certa nem errada, só o que você sente."],[6.9,9.6,"A cada passo, a gente te conhece melhor:"],[9.6,13.6,"suas escolhas, seus desafios, suas sensações."],[13.6,17.5,"Com as suas respostas e com base em muito estudo e pesquisa,"],[17.5,19.5,"o app encontra os seus padrões"],[19.5,23.1,"e te propõe coisas novas, que você nem imaginava,"],[23.1,24.4,"para sentir o que te faz bem."],[24.4,27.0,"Por isso, responda com o coração."],[27.0,28.9,"Vamos começar?"]];
 const LEG2 = [[1.0,3.0,"Você já me contou do que gosta."],[3.0,4.7,"Agora vem a outra metade:"],[4.7,7.3,"desafios rápidos para os seus sentidos, um para cada."],[7.3,10.9,"Eles mostram como você sente, e não só o que escolhe."],[10.9,13.3,"Cada um revela um pouco mais de você."],[13.3,15.9,"Se entregue, e repare no que acontece."],[15.9,17.5,"Vamos?"]];
-const PREVIA = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search) || false;
+/* 01/12: na prévia, "?publico" no fim do link mostra o app como uma pessoa comum vê (só o botão de adiantar o relógio continua) */
+const PREVIA_SITE = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search) || false;
+const PREVIA = PREVIA_SITE && !/[?&]publico/.test(location.search);
 const ENDPOINT = window.PESQUISA_URL || "";
 const VERSAO = "app-v22";
 
@@ -1501,7 +1503,7 @@ function escolheFoto(b,k,i,j){ if(ocupado) return;
 const RESUMO_TXT = {
  1:"Parabéns! Você escolheu, com calma, uma imagem para cada um dos 7 sentidos, e não é todo mundo que chega até aqui. A Fase 1 serve para eu conhecer do que você gosta. Na Fase 2, você vai viver essas escolhas em pequenos jogos, e eu vou te entender ainda melhor.",
  2:"Que bom! Você jogou e sentiu cada sentido de perto. A Fase 2 serve para eu ver como você reage na prática, e não só no que escolhe. Na Fase 3, a gente monta a sua régua de 0 a 10, usando tudo o que você me mostrou até aqui.",
- 3:"Você montou a sua régua, número por número, e isso pede atenção. Você fez! A Fase 3 serve para eu entender o que é um 10 e o que é um 0 para você, do seu jeito. Na próxima fase, você confere o que eu percebi."
+ 3:"Você montou a sua régua, número por número, e isso pede atenção. Você fez! A Fase 3 serve para eu entender o que é um 10 e o que é um 0 para você, do seu jeito."   /* 01/12: sem promessa da próxima fase (a Fase 4 ainda está em preparação) */
 };
 const RESUMO_VID = {1:"",2:"",3:""};
 const RESUMO_LEG = {1:[],2:[],3:[]};
@@ -2127,7 +2129,8 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
         try{ localStorage.setItem("7e_aviso_fases34","1"); }catch(_){}
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
 /* 26/11: a Fase 3 ainda está sendo decidida. Para o público, o fim da Fase 2 mostra uma porta trancada; na prévia (Daniel) ela abre. */
-const F3_ABERTA = PREVIA;
+/* 01/12 · a Fase 3 abre para todos, às 5h do dia seguinte ao fim da Fase 2 (fase3-abre.js). As Fases 4 a 7 continuam fechadas. */
+const F3_ABERTA = true;
 function porta3HTML(avisado){
   return `<div class="porta3"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com a mandala dos 7 sentidos e luz dourada escapando pela fresta" width="720" height="892"></div>
   <div class="pt-rot">Fase 3 · em preparação</div><h2>${comNome("{n}, a próxima porta já tem o seu nome.","A próxima porta já tem o seu nome.")}</h2>
@@ -2747,6 +2750,8 @@ try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.re
 try{ val=JSON.parse(localStorage.getItem("7e_app_novo_val_b4")||"{}")||{}; }catch(e){}
 if(PREVIA){ const b=document.createElement("button"); b.className="vbtn"; b.type="button"; b.textContent="Validar a prévia"; b.onclick=()=>{ click(); painel(); }; document.body.appendChild(b); }
 let f3Ativa=false; try{ f3Ativa=localStorage.getItem("7e_fase3_ativa")==="1"; }catch(e){}
+/* 01/12: quem já terminou a Fase 2 volta para a Fase 3 (ou para a espera dela) */
+try{ if(!f3Ativa){ const a=JSON.parse(localStorage.getItem("7e_fase3_abre")||"{}")||{}, fi=JSON.parse(localStorage.getItem("7e_ficha")||"{}")||{}; f3Ativa=!!(a.fimF2||(fi.marcos&&fi.marcos.f2)); } }catch(e){}
 /* 19/11 · Boas-vindas de volta: quem volta no meio do caminho vê "Que bom te ver" e continua de onde parou (sem contagem de dias, sem culpa) */
 const voltou = f3Ativa || pos>0;
 function seguirDeOnde(){ click(); if(f3Ativa) f3Abre(); else { entrou=true; desenha(); } }
@@ -2765,11 +2770,13 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=2"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=16"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=17"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=2"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=5"><\/script>')</script>
+<!-- 01/12 · a Fase 3 abre para todos às 5h do dia seguinte ao fim da Fase 2, com a tela de espera (só a Fase 3; as Fases 4 a 7 continuam fechadas) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-abre.js?v=3"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
