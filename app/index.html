@@ -904,7 +904,7 @@ document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="
   im.dataset.semfoto="1"; const arq=im.dataset.canva||src.split("/").pop().split("?")[0]; const ph=document.createElement("span"); ph.className="ph-canva"+(window.PREVIA===false||/^(www\.)?7entidos\.com\.br$/i.test(location.hostname)&&!/[?&]previa/.test(location.search)?" ph-pub":""); if(!ph.classList.contains("ph-pub")){ ph.innerHTML="<b>foto do Canva</b><code></code>"; ph.querySelector("code").textContent=arq; } im.replaceWith(ph); },true);
 /* ============ CONFIGURAÇÃO ============ */
 const NO_SITE = /7entidos\.com\.br$/i.test(location.hostname) || false;
-const IMG = NO_SITE ? "/pesquisa/opcoes/" : "opcoes/";
+const IMG = NO_SITE ? "/pesquisa/opcoes/" : "../pesquisa/opcoes/";   /* 01/12: na prévia (githack etc.) a pasta fica ao lado de /app/, em /pesquisa/opcoes/ */
 const BRISA = NO_SITE ? "/app/brisa.jpg" : "brisa.jpg";
 const LOGO = NO_SITE ? "/app/logo-7entidos.png" : "logo-7entidos.png"; /* logo comercial (a marca) */
 const MANDALA = NO_SITE ? "/app/mandala-7.webp" : "mandala-7.webp"; /* mandala oficial de 7 círculos do 7entidos */
@@ -2831,7 +2831,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=26"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=27"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=6"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -2873,9 +2873,9 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=6"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=5"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=11"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->

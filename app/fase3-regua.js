@@ -408,7 +408,8 @@ const css=document.createElement("style"); css.textContent=`
 .rg-foco span{display:block;font-size:16px;color:#fff3c4}
 .rg-ft{display:block;position:relative;overflow:hidden;background:rgba(5,9,26,.6)}
 .rg-ft img{display:block;width:100%;height:100%;object-fit:cover}
-.rg-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;padding:8px;box-sizing:border-box;background:repeating-linear-gradient(45deg,rgba(169,179,209,.10) 0 10px,rgba(169,179,209,.05) 10px 20px);border:1.5px dashed rgba(169,179,209,.45);border-radius:inherit;text-align:center}
+.rg-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;padding:8px;box-sizing:border-box;position:relative;background:radial-gradient(circle at 30% 25%,rgba(245,197,66,.40),transparent 60%),radial-gradient(circle at 75% 80%,rgba(232,140,170,.32),transparent 60%),linear-gradient(135deg,#2b3a6b,#4a3570);border:0;border-radius:inherit}
+.rg-ph::after{content:"✦";font-size:22px;color:rgba(255,236,190,.8)}   /* 01/12: foto que ainda não chegou = um fundo bonito, sem cara de erro */
 .rg-ph b{font:700 13px "Space Mono",monospace;color:var(--azul);text-transform:uppercase;letter-spacing:.05em}
 .rg-ph code{font:400 11px "Space Mono",monospace;color:#cdd5f0;word-break:break-all;line-height:1.3}
 /* modo teste */

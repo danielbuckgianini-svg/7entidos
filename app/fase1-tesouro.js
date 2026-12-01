@@ -14,7 +14,7 @@
 if(typeof PREVIA==="undefined" || !PREVIA) return;
 
 const CARTOES = [   /* 01/12: só estes 10, nesta ordem (os outros 10 saíram do jogo) */
-  "Bater papo com uma amiga", "Dançar sozinha em casa", "Um momento de silêncio só meu", "Cozinhar para quem eu gosto",
+  "Bater papo com alguém querido", "Dançar em casa, do meu jeito", "Um momento de silêncio só meu", "Cozinhar para quem eu gosto",
   "Caminhar ao ar livre", "Música tocando enquanto faço as coisas", "Cuidar de plantas", "Passear na feira",
   "Ver fotos antigas", "Abraço apertado"
 ];
@@ -28,8 +28,11 @@ const IDS = CARTOES.map(slug);
 const arqFoto = k => "tesouro-"+IDS[k]+".png";
 window.TESOURO_FOTOS = IDS.map((_,k)=>arqFoto(k));   /* lista das 10 fotos a fazer no Canva */
 
-const r1 = () => resp.tesouro_r1 || (resp.tesouro_r1 = {});
-const r2 = () => resp.tesouro_r2 || (resp.tesouro_r2 = {});
+/* 01/12: 2 cartões mudaram de nome; quem já respondeu continua com a resposta, no nome novo */
+const NOMES_ANTIGOS = {"bater-papo-com-uma-amiga":"bater-papo-com-alguem-querido","dancar-sozinha-em-casa":"dancar-em-casa-do-meu-jeito"};
+function migra(o){ if(!o) return o; Object.keys(NOMES_ANTIGOS).forEach(a=>{ if(o[a]!=null){ if(o[NOMES_ANTIGOS[a]]==null) o[NOMES_ANTIGOS[a]]=o[a]; delete o[a]; } }); return o; }
+const r1 = () => migra(resp.tesouro_r1 || (resp.tesouro_r1 = {}));
+const r2 = () => migra(resp.tesouro_r2 || (resp.tesouro_r2 = {}));
 const amados = () => IDS.map((id,k)=>k).filter(k=>r1()[IDS[k]]==="amo");
 const amaQuaseNunca = () => amados().filter(k=>r2()[IDS[k]]==="quase_nunca").slice(0,3);
 
