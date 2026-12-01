@@ -135,7 +135,7 @@
     fetch(SERVIDOR + "/presente/preco", { cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !d.texto) return;
-        m.preco_texto = d.texto.replace(/,00$/, ""); salvar(); // "R$ 35" (ou "R$ 1" no teste)
+        m.preco_texto = d.texto.replace(/,00$/, ""); salvar(); // "R$ 34,90" (o valor vem do PRECO_PRESENTE)
         document.querySelectorAll(".preco-valor").forEach(function (el) { el.textContent = m.preco_texto; });
       }).catch(function () {});
   }
@@ -242,7 +242,7 @@
       localStorage.setItem(MEUS, JSON.stringify(lista));
     } catch (e) {}
   }
-  function valorCheio() { // "R$ 35,00"
+  function valorCheio() { // "R$ 34,90"
     var v = (m.pix && m.pix.valor) || "";
     return /,\d\d$/.test(v) ? v : (v ? v + ",00" : "");
   }
