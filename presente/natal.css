@@ -243,3 +243,15 @@ body:has(#aviso-estatisticas) main{padding-bottom:140px}
 .selo-ra{display:none}
 .selo-ra.ok{display:flex;justify-content:center;align-items:center;margin:18px auto 4px;min-height:0}
 .selo-ra img{height:auto;width:auto;max-width:100%}
+
+/* 02/12 · tela de pagar mais curta: o "Pagar com Pix" aparece sem rolar no iPhone pequeno (375 x 667).
+   Só diminui enfeite e espaço (logo, "Apresenta", margens); preço e regras continuam iguais. */
+body:has(#t5:not([hidden])) .topo{width:min(150px,46%);margin:4px auto 0}
+body:has(#t5:not([hidden])) .apresenta{font-size:12px;margin:0 0 4px}
+#t5 .voltar{min-height:40px;font-size:19px;margin:0}
+#t5 h1{font-size:clamp(26px,7.4vw,34px);margin:0 0 8px}
+#t5 .cartao-oferta{margin:4px auto 6px;padding:10px 14px 10px}
+#t5 .oferta-grande{font-size:26px}
+#t5 .oferta-preco{font-size:42px;margin-top:2px!important}
+#t5 .oferta-pe{font-size:18px;margin-top:2px!important}
+#t5 .continuar{margin-top:12px}
