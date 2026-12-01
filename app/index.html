@@ -979,6 +979,9 @@ const LISTAS={
  paladar:[["Arroz com feijão","comida-arroz-feijao.webp"],["Churrasco","comida-carne.webp"],["Feijoada",""],["Pizza","comida-pizza.webp"],["Lasanha",""],["Sushi","comida-japonesa.webp"],
         ["Pão de queijo","comida-pao-queijo.webp"],["Chocolate","comida-chocolate.webp"],["Sorvete","comida-sorvete.webp"],["Açaí",""],["Fruta gelada",""],["Sonho de padaria",""]]
 };
+/* 01/12: as listas ANTIGAS da Fase 1 (4 opções por sentido, fotos <sentido>-1..4.jpg). Quem escolheu um nome antigo (ex.: "Som do mar")
+   continua com a mesma foto que viu na Fase 1, também na Fase 3. */
+const SENT_ANTIGO={}; SENT.forEach(s=>{ SENT_ANTIGO[s.id]=(s.o||[]).slice(); });
 Object.keys(LISTAS).forEach(id=>{ const s=SENT.find(x=>x.id===id); if(!s) return; const L=LISTAS[id];
   s.o=L.map(x=>x[0]); s.f=L.map(x=>x[1]||""); if(id==="audicao") s.sons=L.map(x=>x[2]||""); });
 /* 01/12 · Fase 1 (pedido do Daniel): só estas opções APARECEM, nesta ordem. As outras ficam ocultas, mas não somem da lista:
@@ -999,6 +1002,10 @@ function f1Vis(sid){ const s=SENT.find(x=>x.id===sid); if(!s||!s.o) return []; c
   const V=F1_VISIVEIS[sid]; return (V?V.map(n=>s.o.indexOf(n)):s.o.map((_,j)=>j)).filter(ok); }
 window.f1Vis=f1Vis;
 /* foto de uma opção: a que já existe, ou a do Canva (espaço reservado até chegar) */
+/* a foto de uma escolha da Fase 1 pelo NOME (lista de hoje ou lista antiga); null se não existir */
+function fotoF1(sid,nome){ const s=SENT.find(x=>x.id===sid); if(!s||!nome) return null; const j=s.o.indexOf(nome); if(j>=0) return foto(sid,j);
+  const k=(SENT_ANTIGO[sid]||[]).indexOf(nome); return k>=0 ? IMG+sid+"-"+(k+1)+".jpg" : null; }
+window.fotoF1=fotoF1;
 function foto(sid,i){ const s=SENT.find(x=>x.id===sid); if(!s||!s.f) return IMG+sid+"-"+(i+1)+".jpg"; const f=s.f[i]; return f?IMG+f:CANVA_F+arqCanva(sid,s.o[i]); }
 const TEMPOS = ["Menos de 3 minutos","De 3 a 6 minutos","De 6 a 10 minutos","10 minutos ou mais"];
 const TEMPO_LIM = [3,6,10,Infinity];
@@ -1401,7 +1408,13 @@ const PAR_ESC={saida1:"chegada",saida:"entrada2"};           /* saída → entra
 const ENTRADAS=["chegada","entrada2"];
 const escDe=id=>{ const n=resp["escala_"+id], w=resp["sent_escala_"+id]; return n==null?null:{n,w:w&&w.palavra?w.palavra:""}; };
 const escTxt=e=>e?e.n+(e.w?" · "+e.w.toLowerCase():""):"";
+/* 01/12 · antes da primeira nota da Fase 1, uma tela curta da Brisa explicando a escala de 0 a 10 (aparece uma vez) */
+function telaNotas(p){ mostra(`<div class="rot">Fase 1</div><div class="rt-brisa"><img src="${BRISA}" alt="Brisa"><p class="rt-leg on">Aqui a gente usa notas de 0 a 10.</p></div>
+    <p class="sub notas-exp" style="margin-top:18px"><b>10</b> é um momento raro em que você esquece de tudo em volta, o tempo parece parar.</p>
+    <p class="sub notas-exp"><b>0</b> é nada, você quase não sente.</p><button class="btn" type="button" id="notasok">Entendi</button>`,
+    c=>{ c.querySelector("#notasok").onclick=()=>{ click(); resp.viu_notas=true; salvaLocal(); escala(p); }; }); }
 function escala(p){
+  if(p.id==="chegada" && !resp.viu_notas) return telaNotas(p);
   const id=p.id, k="escala_"+id, ent=ENTRADAS.includes(id), antes=PAR_ESC[id]?escDe(PAR_ESC[id]):null, sel=resp["sent_"+k]&&resp["sent_"+k].palavra;
   const rot=id==="chegada"?"Antes de começar":id==="entrada2"?"Antes dos jogos":id==="saida1"?"Fim da Fase 1":"Depois dos 7 sentidos";
   mostra(`<div class="escmdl">${mandala(110,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
@@ -2789,7 +2802,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=22"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=24"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=4"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
