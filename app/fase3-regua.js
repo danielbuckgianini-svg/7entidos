@@ -750,7 +750,11 @@ function rgOpcoesD1(A){ const n=A.num;
   if(n<=5){ const boas=rgBoasDela(); it=it.filter(x=>!boas.has(slug(x.t))); }
   return rgEmbaralha(it,"d1|"+n+"|"+A.set); }
 /* degrau 2: o porquê. "Nenhuma dessas" troca pelas frases do último degrau (outro jeito de dizer o mesmo motivo) */
+function rgTemPorque(A){ const f=A&&A.foco; return !!(f && f.o==="banco" && f.sit && typeof OPCOES_MOT!=="undefined" && OPCOES_MOT[f.sit]); }
 function rgOpcoesPorque(A){ const n=A.num, d2=B.degrau2[n]||{}, alt=A.porqueAlt||0;
+  /* 01/12: a lista própria da situação (OPCOES_MOT), na ordem dos motivos; "Nenhuma dessas" troca pelas frases do último degrau, como antes */
+  const L=rgTemPorque(A)?OPCOES_MOT[A.foco.sit]:null;
+  if(L && !alt) return rgEmbaralha(MOTS.map((m,k)=>({t:cap(L[k]),m,o:"porque"})).filter(x=>x.t),"pq|"+n+"|"+A.foco.sit);
   const it=MOTS.map(m=>({t:alt?cap((B.ultimo[m]||[])[(alt-1)%((B.ultimo[m]||[]).length||1)]||""):d2[m],m,o:"porque"})).filter(x=>x.t);
   return rgEmbaralha(it,"pq|"+n+"|"+alt); }
 /* desempate: os 2 motivos da frente */
@@ -767,6 +771,10 @@ function rgMontaRodada(A){ const n=A.num;
   if(!A.foco){ const it=rgOpcoesD1(A); return it.length?{tipo:"mm",itens:it}:null; }
   /* 27/11 · do 4 ao 1: uma rodada só ("o mais e o menos"); as outras perguntas foram feitas para coisas boas */
   if(n<=4) return null;
+  /* 01/12: "O que mais pesa para isso ser nota N?" só aparece para situações com lista própria em OPCOES_MOT.
+     Escolha que veio da Fase 1 (uma sensação, ex.: "Som do mar"), novidade ou situação sem lista: essa pergunta é pulada
+     e o número segue como antes (as outras perguntas continuam). */
+  if(!A.porqueFeito && !rgTemPorque(A)) A.porqueFeito=true;
   if(!A.porqueFeito) return {tipo:"porque",itens:rgOpcoesPorque(A)};
   const [a]=ordemP(A.P), resta=MAX_RODADAS(n)-A.rodadas;
   if(!A.ultimoFeito){
@@ -793,14 +801,14 @@ const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.
 const CANVA = (NO_SITE?"/app/":"")+"fotos-canva/";
 const slug = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function rgArqFoto(x){ if(!x) return null;
-  if((x.o==="f1"||x.o==="nao") && x.s){ const s=SENT.find(k=>k.id===x.s), j=s?s.o.indexOf(x.t):-1; if(j>=0) return {src:foto(s.id,j)}; }
+  if((x.o==="f1"||x.o==="nao") && x.s){ const f=window.fotoF1&&fotoF1(x.s,x.t); if(f) return {src:f}; }   /* 01/12: a mesma foto da Fase 1 (também nomes antigos) */
   if(x.o==="eu") return null;
   /* 30/11 · as fotos do Canva chegam no app como .png (800x800). Algumas do "último degrau" usam a foto já feita com outro nome. */
   const ULT_FOTO = {"com-quem-eu-amo-do-lado":"regua-companhia-com-alguem-que-voce-ama","com-a-familia-reunida":"regua-companhia-em-familia","com-as-amigas":"regua-companhia-com-amigos","sem-hora-para-acabar":"regua-hora-sem-hora-para-acabar","depois-de-um-dia-cheio":"regua-estado-depois-de-um-dia-cheio"};
   const base = (x.o==="porque"||x.o==="duelo") ? "regua-motivo-"+x.m : x.o==="ultimo" ? (ULT_FOTO[slug(x.t)]||"regua-ultimo-"+slug(x.t)) : x.o==="ruim" ? "regua-ruim-"+slug(x.t) : "regua-"+slug(x.t);
   const arq = base+".png";
   return {src:CANVA+arq,arq}; }
-function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" ${arq?`onerror="rgSemFoto(this,'${arq}')"`:""}></span>`; }
+function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" data-semfoto="1" onerror="rgSemFoto(this,'${esc(arq||"")}')"></span>`; }   /* 01/12: nunca o quadro "foto do Canva" na Fase 3 */
 /* 01/12: no app do ar, a foto que ainda não chegou fica só como um espaço vazio (sem "foto a fazer no Canva" nem nome de arquivo) */
 /* 01/12 · rede de segurança: fotos da régua que ainda não chegaram. No app do ar, a situação delas fica escondida.
    Ao abrir, o app confere se a foto já chegou (um pedido pequeno por foto); se chegou, a situação volta sozinha.
@@ -808,8 +816,8 @@ function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img sr
 const RG_SEM_FOTO = new Set(PREVIA ? [] : []);   /* 01/12 · Lote D: as 167 fotos da régua chegaram. Se faltar alguma no futuro, ponha o nome do arquivo aqui. */
 RG_SEM_FOTO.forEach(a=>{ try{ const im=new Image(); im.onload=()=>RG_SEM_FOTO.delete(a); im.src=CANVA+a; }catch(e){} });
 function rgTemFoto(x){ const f=rgArqFoto(x); return !(f&&f.arq&&RG_SEM_FOTO.has(f.arq)); }
-window.rgOpcoesD1 = rgOpcoesD1;   /* exposto para conferir as opções de cada número */
-window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML = PREVIA ? `<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>` : `<span class="rg-ph" aria-hidden="true"></span>`; };
+window.rgArqFoto = rgArqFoto; window.RG_RUIM = BANCO_RUIM; window.rgOpcoesD1 = rgOpcoesD1;   /* exposto para conferir as opções de cada número */
+window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML = `<span class="rg-ph" aria-hidden="true"></span>`; if(PREVIA&&arq) console.warn("Fase 3 · foto que não chegou:",arq); };   /* 01/12: só um fundo, também na prévia */
 window.rgFotoHTML = rgFotoHTML; window.rgSlug = slug; window.RG_CANVA = CANVA;
 /* o cartão de cima: a escolha dela (com foto) e o porquê, quando já tem */
 function rgCartaoFoco(A){ const f=rgArqFoto(A.foco);

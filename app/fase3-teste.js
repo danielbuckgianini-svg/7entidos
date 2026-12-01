@@ -239,18 +239,8 @@ function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g
     const gera=()=>new Promise((ok,er)=>{ try{ cv.toBlob(b=>b?ok(b):er(),"image/png"); }catch(e){ er(e); } });
     desenha(foto0,mand0); return gera().catch(()=>{ desenha(null,null); return gera(); }); }); }
 const textoShare = () => { const T=TIPOS[TI.tipo||tiTipo()]; return `Fiz o teste de imagens do 7entidos e deu: ${T.e} ${T.n}! ${T.f} Descubra o seu. Assista aos episódios no nosso canal: ${YT}`; };
-window.tiCompartilha = function(){ click(); tiCartao().then(blob=>{ const nome="7entidos-meu-tipo.png";
-  try{ const fl=new File([blob],nome,{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[fl]})){ navigator.share({files:[fl],text:textoShare()}).catch(()=>{}); return; } }catch(e){}
-  const url=URL.createObjectURL(blob);
-  window.rgModal(`<h3>Compartilhar o seu tipo</h3><img src="${url}" alt="Cartão com o seu tipo" style="width:100%;border-radius:16px;margin-bottom:12px">
-    <div class="col"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(textoShare())}" target="_blank" rel="noopener">Mandar no WhatsApp</a>
-    <button class="btn sec" type="button" id="tibaixa">Baixar a imagem (para o Instagram)</button>
-    <p style="font-size:18px;margin:4px 0 0">No Instagram, poste a imagem e escreva "link na bio" ou "procure 7Entidos no YouTube".</p>
-    <button class="rg-volta" type="button" onclick="rgFechaModal()">fechar</button></div>`);
-  document.getElementById("tibaixa").onclick=()=>{ click();
-    if(window.claude&&claude.use&&!NO_SITE){ claude.use("downloads").then(dl=>{ if(dl) return dl.save({filename:nome,data:blob}).catch(()=>{}); baixaComum(blob,nome); }).catch(()=>baixaComum(blob,nome)); return; }
-    const a=document.createElement("a"); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500); };
-}).catch(e=>{ try{ console.warn("cartao",e); }catch(_){} window.rgAviso("Não deu para montar o cartão agora."); }); };
+/* 01/12 (Paola): abre o cartão na tela primeiro e manda a imagem certa com o link do 7entidos (compartilhar.js) */
+window.tiCompartilha = function(){ click(); tiCarrega(); if(window.cartaoMostra) return cartaoMostra({ titulo:"Meu tipo", gerar:tiCartao, nome:"Meu-tipo-7entidos.png", texto:textoShare() }); };
 
 if(typeof window.f3Mapa3!=="function") window.f3Mapa3 = () => window.rgTela();
 
