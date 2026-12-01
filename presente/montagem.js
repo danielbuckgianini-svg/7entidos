@@ -10,6 +10,7 @@
   var NATAL = Date.parse("2026-12-25T00:00:00-03:00");
   var TELAS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"];
   var $ = function (id) { return document.getElementById(id); };
+  var mede = function (nome, extra) { try { window.presenteMede && window.presenteMede(nome, extra); } catch (e) {} };   // 02/12: funil (só depois do "OK")
 
   var m = ler() || { tela: "t1", para: "", de_nome: "", para_nome: "", embrulho: "", recado: RECADO_PADRAO, qualidades: [], quando: "", inicio: Date.now() };
   function ler() { try { return JSON.parse(localStorage.getItem(GUARDA) || "null"); } catch (e) { return null; } }
@@ -20,7 +21,7 @@
     if (m.pago) tela = "t8";
     else if (m.pix && ["t1", "t2", "t3", "t4", "t5"].indexOf(tela) >= 0) tela = Date.now() < m.pix.vence ? "t6" : "t7";
     m.tela = tela; salvar();
-    if (tela === "t5") mostrarPreco();
+    if (tela === "t5") { mostrarPreco(); mede("presente_viu_preco"); }
     if (tela === "t6") mostrarPix();
     if (tela === "t8") mostrarPronto();
     TELAS.forEach(function (t) { $(t).hidden = t !== tela; });
@@ -50,7 +51,7 @@
   $("t1-ok").addEventListener("click", function () {
     var erro = !m.para ? "Toque em para quem é o presente." : !limpo(m.de_nome) ? "Escreva o seu nome." : !limpo(m.para_nome) ? "Escreva o nome de quem vai receber." : "";
     $("t1-erro").textContent = erro; $("t1-erro").className = erro ? "erro ver" : "erro";
-    if (!erro) ir("t2");
+    if (!erro) { mede("presente_para_quem", { relacao: m.para }); ir("t2"); }
   });
 
   // O nome de quem recebe aparece nos títulos ("Quando Ana recebe?"). Sem nome ainda: "essa pessoa".
@@ -126,7 +127,7 @@
     var d = Math.floor(falta / 86400000), h = Math.floor(falta % 86400000 / 3600000);
     $("previa-conta").textContent = natal ? d + (d === 1 ? " dia" : " dias") + " e " + h + (h === 1 ? " hora" : " horas") : "";
   }
-  function fim() { if (!m.quando) m.quando = "agora"; m.fim_montagem = Date.now(); ir("t5"); }
+  function fim() { if (!m.quando) m.quando = "agora"; m.fim_montagem = Date.now(); mede("presente_montou", { relacao: m.para, quando: m.quando }); ir("t5"); }
   $("t4-pular").addEventListener("click", function () { m.quando = "agora"; }, true); // pular = chega agora
 
   // ---------- Bloco 3: pagamento no Pix ----------
@@ -155,12 +156,12 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         botao.disabled = false; botao.textContent = rotulo;
-        if (d && d.ok && d.ja_pago) { m.token = d.token; m.pago = true; salvar(); return ir("t8"); }
+        if (d && d.ok && d.ja_pago) { m.token = d.token; m.pago = true; salvar(); medePago(); return ir("t8"); }
         if (!d || !d.ok || !d.pix_copia_e_cola) throw new Error((d && d.erro) || "sem_pix");
         m.token = d.token;
         if (d.codigo_presente) m.codigo_presente = d.codigo_presente;
         m.pix = { codigo: d.codigo, copia: d.pix_copia_e_cola, imagem: d.qr_code_imagem || "", vence: Date.parse(d.expira_em), valor: d.valor || "" };
-        salvar(); ir("t6");
+        salvar(); mede("presente_gerou_pix", { valor: valorNumero(m.pix.valor), currency: "BRL" }); ir("t6");
       })
       .catch(function () {
         botao.disabled = false; botao.textContent = rotulo;
@@ -201,7 +202,10 @@
     if (n.pago_em && !m.pago_em) m.pago_em = Date.parse(n.pago_em) || m.pago_em;
     salvar();
   }
-  function pago() { pararPix(); m.pago = true; if (!m.pago_em) m.pago_em = Date.now(); salvar(); ir("t8"); }
+  function pago() { pararPix(); m.pago = true; if (!m.pago_em) m.pago_em = Date.now(); salvar(); medePago(); ir("t8"); }
+  /* conta o pagamento uma vez só por presente (mesmo que a tela de pronto abra de novo) */
+  function medePago() { if (m.medido_pago) return; m.medido_pago = true; salvar(); mede("presente_pagou", { valor: valorNumero(m.pix && m.pix.valor), currency: "BRL", relacao: m.para }); }
+  function valorNumero(v) { var n = parseFloat(String(v || "").replace(/[^0-9,]/g, "").replace(",", ".")); return isNaN(n) ? undefined : n; }
 
   // ---------- Bloco 4: enviar pelo WhatsApp e comprovante ----------
   var MEUS = "presente7_natal_meus"; // lista dos presentes que ESTE celular deu (só aqui, para reabrir o link)

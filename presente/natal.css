@@ -234,3 +234,7 @@ textarea{resize:vertical;min-height:120px}
 .comp-caixa .continuar,.comp-caixa .secundario{font-size:21px;min-height:54px;padding:10px 18px;margin-top:6px}
 .comp-dica{color:var(--apoio);font-size:15px;margin:8px 0 2px}
 body.comp-aberto{overflow:hidden}
+
+/* 02/12 · aviso de estatísticas (consentimento): não cobre os botões do fim da tela */
+body:has(#aviso-estatisticas) main{padding-bottom:140px}
+.rodape-idade a{color:inherit}
