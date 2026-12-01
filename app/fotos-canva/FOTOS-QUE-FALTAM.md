@@ -6,6 +6,18 @@ Pasta do Canva com as fotos feitas pelo Claude: https://www.canva.com/folder/FAH
 
 **Resumo:** 19 já no app · 5 feitas no Canva (falta baixar) · 209 por fazer.
 
+
+## Novas em 01/12 · Fase 3 (motivos, último degrau e situações)
+
+✅ Entraram no app: 5 fotos dos motivos (regua-motivo-soc, pau, sen, con, jei), 24 do último degrau (regua-ultimo-…) e 5 situações (sit-plantas, sit-bike, sit-salao, sit-cozinhar, sit-compras), além de regua-arrumar-a-cama-de-manha.
+Pasta no Canva (conta 2): https://www.canva.com/folder/FAHcat_yyTs
+
+⬜ Ainda faltam:
+- (regua-ultimo-com-uma-lembranca-para-mostrar refeita e colocada em 01/12 · https://www.canva.com/M/MAHcdx0gVdQ)
+- (sit-padaria, sit-decorar e sit-viagem entraram em 01/12)
+
+✅ Também entraram em 01/12: regua-responder-uma-mensagem-do-grupo, regua-esperar-na-fila-do-mercado, regua-um-dia-nublado-sem-chuva, regua-lavar-a-louca-do-almoco e sit-orla.
+
 ## 1. Coloque na régua (dia 1) · faltam 7 de 7
 
 | | Arquivo | Onde / o quê |

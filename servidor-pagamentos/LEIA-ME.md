@@ -72,9 +72,23 @@ Settings · Variables and Secrets · Add · Type: Secret / Text.)
 
 (Inglês: Storage & Databases > Workers KV > Create · Bindings > Add binding > KV namespace.)
 
+## Resgatar código no app (01/12)
+- O app (7entidos.com.br/app, o mesmo que abre no app Android) tem o link **"Resgatar código"** na tela de entrada
+  e na tela "Que bom te ver". Ele chama `/presente/usar`. Código válido = +1 mês de Premium, guardado só no celular.
+- Regra do Google Play: dentro do app **não** aparece preço, botão de comprar, link para comprar código nem pedido de pagamento.
+
+### Código de revisão do Google Play (`CODIGO_REVISAO`)
+Um código só para a equipe do Google. Funciona quantas vezes for usado, não é gravado no armazenamento e não guarda
+nada de quem usou. **Não escreva esse código no GitHub** (o repositório é público): ele fica só no Cloudflare e no Play Console.
+1. **Workers e Pages** > **7entidos-pagamentos** > **Configurações** > **Variáveis e segredos** > **+ Adicionar**.
+2. **Tipo**: Segredo. **Nome**: `CODIGO_REVISAO`. **Valor**: o código (formato `XXXX-XXXX`). **Implantar**.
+3. Para trocar o código: lápis ao lado de `CODIGO_REVISAO`, novo valor, **Implantar**, e atualize o Play Console no mesmo dia.
+Se o segredo não existir, o código de revisão simplesmente não funciona (os códigos normais continuam funcionando).
+
 ## Testes locais (sem chave e sem chamar o Mercado Pago)
 ```
 node servidor-pagamentos/testes.mjs
 node servidor-pagamentos/testes-servidor.mjs
 node servidor-pagamentos/testes-aviso.mjs
+node servidor-pagamentos/testes-resgatar.mjs
 ```

@@ -22,6 +22,8 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
+<!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=1"><\/script>')</script>
 <style>
 /* ===== APP NOVO 7ENTIDOS · Fase 1 (a partir da pesquisa "Monte o app") ===== */
 :root{--noite:#0a1128;--noite2:#111b3d;--ouro:#f5c542;--creme:#f4ecdc;--azul:#a9b3d1;--linha:rgba(169,179,209,.18)}
@@ -1239,7 +1241,7 @@ function fraseAbertura(){ let i=0; if(PREVIA){ try{ const k=+localStorage.getIte
 function brisa(){
   if(!entrou){
     document.getElementById("pularbtn").hidden=true;
-    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">PRIMEIRA VISITA · UNS 7 MINUTOS</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p></div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
+    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">PRIMEIRA VISITA · UNS 7 MINUTOS</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
     return;
   }
   mostra(`${videoBrisa(VID1,LEG1)}
@@ -2751,7 +2753,7 @@ function boasVindas(){ const r=R[pos]||{}, sx=r.i!=null?SENT[r.i]:null;
   mostra(`<div class="bvolta"><img class="bvmand" src="${MANDALA}" alt=""><h2>${comNome("Que bom te ver, {n}.","Que bom te ver.")}</h2>
     <p class="sub">Vamos continuar de onde você parou.</p><p class="bvonde">Você parou em: <b>${esc(onde)}</b></p>
     <button class="btn" type="button" onclick="seguirDeOnde()">Continuar</button>
-    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecar()">Prefiro começar do zero</button></div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
+    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecar()">Prefiro começar do zero</button></div><div style="margin-top:18px">${window.linkResgatar?linkResgatar():""}</div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
 if(resp.inicio && resp.local_campanha==null) resp.local_campanha=etiquetaApp;
 if(voltou) boasVindas(); else desenha();
 registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
