@@ -711,7 +711,7 @@ function rgCurtiu(sid){ if(window.FICHA){ try{ const p=(FICHA.le(3).jogo||[]).fi
 function rgDasFases(A){
   const g=rgGostos();
   const esc1=SENT.map((s,i)=>({t:g[i],s:s.id,o:"f1",p:rgCurtiu(s.id)})).filter(x=>x.t).sort((a,b)=>b.p-a.p);
-  const nao=SENT.flatMap((s,i)=>s.o.filter(o=>o!==g[i]).map(o=>({t:o,s:s.id,o:"nao",p:0})));
+  const nao=SENT.flatMap((s,i)=>(window.f1Vis?f1Vis(s.id).map(j=>s.o[j]):s.o).filter(o=>o!==g[i]).map(o=>({t:o,s:s.id,o:"nao",p:0})));   /* 01/12: só as opções que ela viu */
   const usados=Object.values(RG.reg).map(r=>r&&r.base).filter(Boolean);
   return esc1.concat(nao).filter(x=>!A.shown.includes(x.t)).sort((a,b)=>(usados.includes(a.t)?1:0)-(usados.includes(b.t)?1:0)); }
 function rgNovidade(A){ const usadas=(A&&A.shown)||[];

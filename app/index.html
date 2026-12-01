@@ -964,11 +964,13 @@ const LISTAS={
         /* 01/12: "Voz de quem você ama" saiu da Audição (agora são 11 sons) */
         ["Fogos de Ano Novo","","fogos"],["Gato ronronando","","gato"],["Vento nas folhas","","vento"],["Torcida no gol","","torcida"],["Silêncio da madrugada","","silencio"]],
  tato:[["Abraço apertado","tato-4.jpg"],["Lençol limpo",""],["Areia nos pés","tato-1.jpg"],["Banho morno",""],["Pelo do cachorro ou gato",""],["Mão dada",""],
-        ["Massagem nos ombros",""],["Cobertor no frio","tato-2.jpg"],["Toalha quentinha",""],["Brisa no rosto",""],["Grama nos pés",""],["Cafuné",""]],
+        ["Massagem nos ombros",""],["Cobertor no frio","tato-2.jpg"],["Toalha quentinha",""],["Brisa no rosto",""],["Grama nos pés",""],["Cafuné",""],
+        ["Mãos dadas",""]],   /* 01/12: "Mão dada" aparece como "Mãos dadas" (a antiga fica guardada para quem já escolheu) */
  olfato:[["Café passando","olfato-4.jpg"],["Bolo no forno",""],["Roupa limpa",""],["Terra molhada","olfato-1.jpg"],["Grama cortada",""],["Maresia",""],
         ["Perfume de quem você ama","olfato-3.jpg"],["Rosas",""],["Pão quentinho","olfato-2.jpg"],["Pipoca",""],["Cheirinho de bebê",""],["Churrasco",""]],
  equilibrio:[["Dançar","equilibrio-1.jpg"],["Caminhar na praia",""],["Andar de bicicleta","equilibrio-3.jpg"],["Nadar no mar",""],["Balançar na rede","equilibrio-2.jpg"],["Pular ondas",""],
-        ["Hidroginástica",""],["Alongar","corpo-1.jpg"],["Correr","corpo-2.jpg"],["Subir uma trilha",""],["Dançar forró",""],["Brincar com criança",""]],
+        ["Hidroginástica",""],["Alongar","corpo-1.jpg"],["Correr","corpo-2.jpg"],["Subir uma trilha",""],["Dançar forró",""],["Brincar com criança",""],
+        ["Parque de diversões",""]],   /* 01/12: nova (foto: fotos-canva/movimento-parque-de-diversoes.png) */
  corpo:[["Espreguiçar ao acordar",""],["Respirar fundo",""],["Banho quente relaxando",""],["Pés para cima no fim do dia",""],["Cansaço bom depois de exercício",""],["Ombros soltando",""],
         ["Cochilo da tarde",""],["Deitar na grama","corpo-4.jpg"],["Coração acelerado de alegria",""],["Alongamento","corpo-1.jpg"],["Massagem",""],["Deitar na rede",""]],
  paladar:[["Arroz com feijão","comida-arroz-feijao.webp"],["Churrasco","comida-carne.webp"],["Feijoada",""],["Pizza","comida-pizza.webp"],["Lasanha",""],["Sushi","comida-japonesa.webp"],
@@ -976,6 +978,23 @@ const LISTAS={
 };
 Object.keys(LISTAS).forEach(id=>{ const s=SENT.find(x=>x.id===id); if(!s) return; const L=LISTAS[id];
   s.o=L.map(x=>x[0]); s.f=L.map(x=>x[1]||""); if(id==="audicao") s.sons=L.map(x=>x[2]||""); });
+/* 01/12 · Fase 1 (pedido do Daniel): só estas opções APARECEM, nesta ordem. As outras ficam ocultas, mas não somem da lista:
+   quem já escolheu uma opção oculta continua com a resposta guardada, e as fases seguintes continuam funcionando.
+   As ocultas também não entram nas sugestões da Fase 7 nem nas opções "vistas e não escolhidas" da régua.
+   Paladar e Olfato ficam como estão (as 12). Opção nova sem foto fica oculta até a foto chegar (rede de segurança). */
+const F1_VISIVEIS={
+ visao:["Pôr do sol na praia","Céu estrelado","Montanha com neblina","Cachoeira","Arco-íris","Foto antiga da família","Flores coloridas","Feira de frutas colorida"],
+ audicao:["Barulho do mar","Chuva no telhado","Passarinhos de manhã","Risada de criança","Roda de samba","Violão","Vento nas folhas","Silêncio da madrugada"],
+ tato:["Abraço apertado","Lençol limpo","Areia nos pés","Banho morno","Massagem nos ombros","Brisa no rosto","Grama nos pés","Mãos dadas"],
+ equilibrio:["Dançar","Caminhar na praia","Andar de bicicleta","Nadar no mar","Balançar na rede","Alongar","Subir uma trilha","Parque de diversões"],
+ corpo:["Espreguiçar ao acordar","Respirar fundo","Banho quente relaxando","Cansaço bom depois de exercício","Deitar na grama","Alongamento","Pés para cima no fim do dia","Deitar na rede"]
+};
+const F1_FOTO_PENDENTE=new Set(PREVIA?[]:["equilibrio|Parque de diversões"]);
+F1_FOTO_PENDENTE.forEach(k=>{ try{ const [sid,n]=k.split("|"), im=new Image(); im.onload=()=>F1_FOTO_PENDENTE.delete(k); im.src=CANVA_F+arqCanva(sid,n); }catch(e){} });
+/* as posições (na lista completa) das opções que aparecem, na ordem certa */
+function f1Vis(sid){ const s=SENT.find(x=>x.id===sid); if(!s||!s.o) return []; const ok=j=>j>=0&&!F1_FOTO_PENDENTE.has(sid+"|"+s.o[j]);
+  const V=F1_VISIVEIS[sid]; return (V?V.map(n=>s.o.indexOf(n)):s.o.map((_,j)=>j)).filter(ok); }
+window.f1Vis=f1Vis;
 /* foto de uma opção: a que já existe, ou a do Canva (espaço reservado até chegar) */
 function foto(sid,i){ const s=SENT.find(x=>x.id===sid); if(!s||!s.f) return IMG+sid+"-"+(i+1)+".jpg"; const f=s.f[i]; return f?IMG+f:CANVA_F+arqCanva(sid,s.o[i]); }
 const TEMPOS = ["Menos de 3 minutos","De 3 a 6 minutos","De 6 a 10 minutos","10 minutos ou mais"];
@@ -1387,8 +1406,13 @@ function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm")
    Vale para a entrada e para a saída de cada fase (Fase 1: chegada → saida1; Fase 2: entrada2 → saida).
    As fotos são do Canva (fotos-canva/sentir-*.png); enquanto não chegam, fica o espaço reservado. */
 /* 30/11 · Sala 30: 12 palavras (antes 6); palavras com gênero levam "(o)" */
-const SENTIR=[["feliz","Feliz"],["tranquila","Tranquila(o)"],["animada","Animada(o)"],["grata","Grata(o)"],["esperancosa","Esperançosa(o)"],["com-saudade","Com saudade"],["cansada","Cansada(o)"],["triste","Triste"],["preocupada","Preocupada(o)"],["sobrecarregada","Sobrecarregada(o)"],["entediada","Entediada(o)"],["com-raiva","Com raiva"]];
+const SENTIR=[["feliz","Feliz"],["tranquila","Tranquila(o)"],["animada","Animada(o)"],["grata","Grata(o)"],["esperancosa","Esperançosa(o)"],["com-saudade","Com saudade"],["cansada","Cansada(o)"],["triste","Triste"],["preocupada","Preocupada(o)"],["sobrecarregada","Sobrecarregada(o)"],["entediada","Entediada(o)"],["com-raiva","Com raiva"],["medo","Medo"],["ansiosa","Ansiosa(o)"]];
+/* 01/12 · só estas 8 palavras aparecem, nesta ordem (as outras ficam guardadas para quem já escolheu). Medo e Ansiosa(o) são novas:
+   sem a foto (fotos-canva/sentir-medo.png e sentir-ansiosa.png), ficam ocultas até a foto chegar. */
+const SENTIR_VIS=["feliz","triste","com-raiva","medo","grata","entediada","com-saudade","ansiosa"];
+const SENTIR_PENDENTE=new Set(PREVIA?[]:["medo","ansiosa"]);
 const fotoSentir=k=>(NO_SITE?"/app/":"")+"fotos-canva/sentir-"+k+".png";
+SENTIR_PENDENTE.forEach(k=>{ try{ const im=new Image(); im.onload=()=>SENTIR_PENDENTE.delete(k); im.src=fotoSentir(k); }catch(e){} });
 const PAR_ESC={saida1:"chegada",saida:"entrada2"};           /* saída → entrada da mesma fase */
 const ENTRADAS=["chegada","entrada2"];
 const escDe=id=>{ const n=resp["escala_"+id], w=resp["sent_escala_"+id]; return n==null?null:{n,w:w&&w.palavra?w.palavra:""}; };
@@ -1399,7 +1423,7 @@ function escala(p){
   mostra(`<div class="escmdl">${mandala(110,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
     <div class="escbloco" id="escbloco"><div class="rot">${rot}</div><h2>Como você está se sentindo agora?</h2>
     <p class="sub">Toque na palavra que mais combina com você.</p>
-    <div class="sx-grid">${SENTIR.map(([kk,w])=>`<button type="button" class="sx-card ${sel===w?"sel":""}" onclick="escolhePalavra(this,'${k}','${w}')"><span class="sx-ft"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><span class="sx-w">${w}</span></button>`).join("")}</div></div>`,
+    <div class="sx-grid">${SENTIR_VIS.filter(kk=>!SENTIR_PENDENTE.has(kk)).map(kk=>SENTIR.find(x=>x[0]===kk)).map(([kk,w])=>`<button type="button" class="sx-card ${sel===w?"sel":""}" onclick="escolhePalavra(this,'${k}','${w}')"><span class="sx-ft"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><span class="sx-w">${w}</span></button>`).join("")}</div></div>`,
     c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
 }
 function escolhePalavra(b,k,w){ if(ocupado) return; click(); vibra(10); const ant=resp["sent_"+k];
@@ -1461,9 +1485,9 @@ function mosaico(grande,atual=-1){ return `<div class="mosaico ${grande?"grande"
 const CRESCE=["visao","paladar"];
 let pagGosto=0;
 function gosto(p,pg){
-  const s=SENT[p.i], k="gosto_"+s.id, nPag=Math.ceil(s.o.length/6);
-  if(pg==null){ const j=s.o.indexOf(resp[k]); pg=j>=6?1:0; }
-  pagGosto=0; const js=s.o.map((_,j)=>j), cresce=CRESCE.includes(s.id);  /* 30/11 · Sala 30: as 12 numa tela só, rolando */
+  const s=SENT[p.i], k="gosto_"+s.id, jsVis=f1Vis(s.id), nPag=Math.ceil(jsVis.length/6);   /* 01/12: só as opções visíveis */
+  if(pg==null){ const j=jsVis.indexOf(s.o.indexOf(resp[k])); pg=j>=6?1:0; }
+  pagGosto=0; const js=jsVis, cresce=CRESCE.includes(s.id);  /* 30/11 · Sala 30: as 12 numa tela só, rolando */
   const card=j=>{ const o=s.o[j], som=s.sons&&s.sons[j];
     return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="${cresce?`cresceFoto(this,${p.i},${j})`:`escolheFoto(this,'${k}',${p.i},${j})`}"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
       ${s.id==="audicao"?(som&&SONS_OK.includes(som)?`<button type="button" class="ouvir3" onclick="event.stopPropagation();tocarAmbiente('${som}',this)" aria-label="Ouvir: ${esc(o)}"><span class="ico">▶</span><span class="txt">Ouvir</span><svg class="onda3" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8 Q5 1 10 8 T20 8 T30 8 T40 8"/></svg></button>`:`<span class="ouvir3 semsom" aria-hidden="true">som em breve</span>`):""}
@@ -1760,7 +1784,7 @@ const JOGOS={
   /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
   /* Carinho: toque e deslize o dedo nas texturas; vibra de leve e cada uma tem um som suave */
   /* 30/11 · Sala 30: o Tato da Fase 2 usa as mesmas 12 opções da Fase 1; ela faz carinho em 4 que quiser */
-  tato(s,fim){ const KS=["areia","cobertor","agua","abraco"], T=s.o.map((n,j)=>[KS[j%4],n,j]), prog=T.map(()=>0), META=4;
+  tato(s,fim){ const KS=["areia","cobertor","agua","abraco"], T=f1Vis(s.id).map((j,x)=>[KS[x%4],s.o[j],j]), prog=T.map(()=>0), META=4;   /* 01/12: só as opções visíveis */
     /* cada textura vibra de um jeito: areia = tremidinha; cobertor = longa e macia; água = picadinha; abraço = pulsos firmes */
     const VIBT={areia:[6,22,6,22,6,22,6],cobertor:[70],agua:[4,60,4],abraco:[45,35,45]};
     const MAO='<span class="mao" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M22 8c0-3 5-3 5 0v20l3-1V22c0-3 5-3 5 0v6l3-1v-3c0-3 5-3 5 0v5l3-1c0-3 5-3 5 0v12c0 10-6 18-16 18h-2c-6 0-10-3-13-8L12 36c-2-3 2-6 5-3l5 5z" fill="#f4ecdc" stroke="#15110a" stroke-width="2" stroke-linejoin="round"/></svg></span>';
@@ -2770,7 +2794,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=3"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=21"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=22"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=4"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -2814,11 +2838,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=3"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=2"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=10"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=8"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=2"><\/script>')</script>
 </body>
