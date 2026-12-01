@@ -207,14 +207,14 @@
     try {
       var lista = JSON.parse(localStorage.getItem(MEUS) || "[]");
       if (!lista.some(function (x) { return x.token === m.token; })) {
-        lista.unshift({ token: m.token, para_nome: limpo(m.para_nome), quando: m.quando || "agora", data: m.pago_em || Date.now() });
+        lista.unshift({ token: m.token, para_nome: limpo(m.para_nome), quando: m.quando || "agora", data: m.pago_em || Date.now(), meu_mes: m.meu_mes || "" });
         localStorage.setItem(MEUS, JSON.stringify(lista.slice(0, 30)));
       }
     } catch (e) {}
   }
   function mostrarPronto() {
     if (!m.token) return;
-    lembrarPresente();
+    lembrarPresente(); atualizarMeuMesNaLista();
     var link = linkDoPresente(), para = limpo(m.para_nome), de = limpo(m.de_nome);
     // Mensagem curta e carinhosa, sem "ele/ela".
     var msg = para + ", tenho um presente de Natal pra você 🎁 Agora é a sua vez. É só tocar aqui: " + link + (de ? "\nCom carinho, " + de : "");
@@ -233,6 +233,14 @@
         .then(function (d) { if (d && d.natal) { guardarNatal(d.natal); m.buscou_natal = false; mostrarPronto(); } })
         .catch(function () { m.buscou_natal = false; });
     }
+  }
+  function atualizarMeuMesNaLista() { // o link do mês pode chegar depois (quando o servidor confirma)
+    if (!m.meu_mes) return;
+    try {
+      var lista = JSON.parse(localStorage.getItem(MEUS) || "[]");
+      lista.forEach(function (x) { if (x.token === m.token) x.meu_mes = m.meu_mes; });
+      localStorage.setItem(MEUS, JSON.stringify(lista));
+    } catch (e) {}
   }
   function valorCheio() { // "R$ 35,00"
     var v = (m.pix && m.pix.valor) || "";

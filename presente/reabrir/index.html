@@ -42,7 +42,7 @@
   try { lista = JSON.parse(localStorage.getItem("presente7_natal_meus") || "[]"); } catch (e) {}
   lista = lista.filter(function (x) { return x && VALIDO.test(x.token); });
 
-  function cartao(token, para, quando, data) {
+  function cartao(token, para, quando, data, meuMes) {
     var link = "https://7entidos.com.br/p/#" + token;
     var div = document.createElement("div"); div.className = "comprovante";
     var h = document.createElement("h2"); h.textContent = para ? "Para " + para : "Seu presente"; div.appendChild(h);
@@ -54,9 +54,13 @@
     var c = document.createElement("button"); c.type = "button"; c.className = "secundario"; c.textContent = "Copiar o link";
     c.addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { c.textContent = "Copiado!"; }); });
     div.appendChild(c);
+    if (meuMes && /^https:\/\/7entidos\.com\.br\/presente\/meu-mes\/#[A-Z0-9]{12}$/.test(meuMes)) { // o mês de quem comprou (e o recado, se chegou)
+      var mm = document.createElement("a"); mm.className = "secundario menor"; mm.href = meuMes.replace("https://7entidos.com.br", ""); mm.textContent = "Ativar o meu mês";
+      div.appendChild(mm);
+    }
     return div;
   }
-  if (lista.length) { $("lista-caixa").hidden = false; lista.forEach(function (x) { $("lista").appendChild(cartao(x.token, x.para_nome, x.quando, x.data)); }); }
+  if (lista.length) { $("lista-caixa").hidden = false; lista.forEach(function (x) { $("lista").appendChild(cartao(x.token, x.para_nome, x.quando, x.data, x.meu_mes)); }); }
   else $("vazio").hidden = false;
 
   $("abrir").addEventListener("click", function () {

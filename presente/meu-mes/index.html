@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PRESENTE DE NATAL · "Ativar o meu mês" de quem comprou. Escondida do Google e sem link no site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Ativar o meu mês · 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=7">
+<style>
+  .codigo-mes{font:700 34px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--verde-escuro);text-align:center;
+    border:2px dashed var(--ouro);border-radius:14px;padding:12px 6px;margin:10px 0 0;background:#FFFDF8;user-select:all}
+  .ou{text-align:center;font-weight:800;color:var(--apoio);margin:22px 0 0}
+  a.continuar,a.secundario{text-decoration:none}
+</style>
+</head>
+<body>
+<div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
+<main>
+  <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
+  <span class="apresenta">Apresenta</span>
+
+  <section id="carregando" class="centro"><span class="giro" aria-hidden="true"></span><p>Abrindo...</p></section>
+
+  <section id="livre" hidden>
+    <h1>O seu mês</h1>
+    <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+    <div class="cartao-oferta">
+      <p class="oferta-grande">1 mês de Premium</p>
+      <p class="oferta-linha">um tempo só seu</p>
+      <p class="oferta-pe">Não renova sozinho.</p>
+    </div>
+    <p class="erro" id="erro-ativar" role="alert"></p>
+    <button class="continuar" type="button" id="ativar">Ativar neste celular</button>
+    <p class="ou">Prefere usar no app do 7entidos?</p>
+    <p class="centro">Toque em “Resgatar código” e use:</p>
+    <p class="codigo-mes" id="codigo"></p>
+    <button class="link-pequeno reto" type="button" id="copiar">Copiar o código</button>
+    <p class="apoio centro pequeno">O código vale uma vez só: aqui ou no app.</p>
+  </section>
+
+  <section id="ativo" hidden>
+    <h1>Pronto!</h1>
+    <p class="instrucao" id="ativo-texto"></p>
+    <a class="continuar" href="/app/">Abrir o 7entidos</a>
+  </section>
+
+  <section id="usado" hidden>
+    <h1>Seu mês já foi ativado</h1>
+    <p class="centro" id="usado-texto">Este mês já foi usado, aqui ou no app.</p>
+    <a class="continuar" href="/app/">Abrir o 7entidos</a>
+  </section>
+
+  <section id="erro" hidden>
+    <h1 id="erro-titulo">Link não encontrado</h1>
+    <p class="centro" id="erro-texto">Confira se o link chegou inteiro.</p>
+  </section>
+
+  <div id="caixa-recado" hidden>
+    <a class="secundario" id="ouvir-recado" href="#">Ouvir o recado que você recebeu</a>
+  </div>
+</main>
+<script src="/js/premium.js?v=3"></script>
+<script>
+(function () {
+  var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
+  var m = (location.hash || "").replace("#", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var $ = function (id) { return document.getElementById(id); };
+  var dados = null;
+  function mostrar(id) { ["carregando", "livre", "ativo", "usado", "erro"].forEach(function (t) { $(t).hidden = t !== id; }); window.scrollTo(0, 0); }
+  function erro(t, x) { $("erro-titulo").textContent = t; $("erro-texto").textContent = x; mostrar("erro"); }
+  function data(d) { return new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/.test(m)) return erro("Link não encontrado", "Confira se o link chegou inteiro.");
+
+  fetch(SERVIDOR + "/natal/meu-mes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ m: m }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok) return d && d.erro === "nao_pago"
+        ? erro("Ainda não está pronto", "Assim que o Pix cair, o seu mês fica pronto. Abra este link de novo em alguns minutos.")
+        : erro("Link não encontrado", "Confira se o link chegou inteiro.");
+      dados = d;
+      if (d.recado) { $("ouvir-recado").href = "/presente/recado/#" + d.recado.token_recado; $("caixa-recado").hidden = false; }
+      if (d.usado) {
+        if (window.Premium7 && Premium7.ativo()) $("usado-texto").textContent = "O Premium está ativo neste celular até " + data(Premium7.ate()) + ".";
+        return mostrar("usado");
+      }
+      $("codigo").textContent = d.codigo;
+      mostrar("livre");
+    })
+    .catch(function () { erro("Sem internet agora", "Confira a internet e abra o link de novo."); });
+
+  // Ativar neste celular: usa o código (uma vez só) e liga +1 mês neste aparelho. Nada renova sozinho.
+  $("ativar").addEventListener("click", function () {
+    var b = this; b.disabled = true; b.textContent = "Ativando...";
+    fetch(SERVIDOR + "/presente/usar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo: dados.codigo }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) {
+          var fim = window.Premium7 ? Premium7.somarUmMes("presente-natal-comprador") : null;
+          $("ativo-texto").textContent = "Seu mês de Premium está ativo neste celular" + (fim ? " até " + data(fim) : "") + ".";
+          return mostrar("ativo");
+        }
+        if (d && d.erro === "ja_usado") return mostrar("usado");
+        throw new Error("x");
+      })
+      .catch(function () { b.disabled = false; b.textContent = "Ativar neste celular"; $("erro-ativar").textContent = "Não deu certo agora. Tente de novo em 1 minuto."; $("erro-ativar").className = "erro ver"; });
+  });
+  $("copiar").addEventListener("click", function () {
+    var b = this, t = dados && dados.codigo; if (!t) return;
+    function feito() { b.textContent = "Copiado!"; setTimeout(function () { b.textContent = "Copiar o código"; }, 2500); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(feito, feito); else feito();
+  });
+})();
+</script>
+</body>
+</html>

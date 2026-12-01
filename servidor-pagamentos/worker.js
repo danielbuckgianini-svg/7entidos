@@ -589,6 +589,25 @@ export async function lerRecadoAudio(env, token_recado, agora = Date.now()) {
   return { ok: true, chave: a.chave, tipo: a.tipo, gravado_em: a.gravado_em, apaga_em: new Date(apagaEm(a.gravado_em)).toISOString() };
 }
 
+// ---------- 7. "Ativar o meu mês" (quem comprou) ----------
+// O link /presente/meu-mes/#TOKEN_MEU_MES mostra o código do 2º mês (o "par") SÓ para quem tem esse link,
+// e só depois de pago. O código vale 1 mês, uma vez só: ou "Ativar neste celular" (a página chama /presente/usar)
+// ou "Resgatar código" dentro do app. Também mostra o recado em áudio, se quem recebeu mandou um.
+export async function meuMes(env, tokenMeuMes, agora = Date.now()) {
+  if (!TOKEN_VALIDO.test(String(tokenMeuMes || ""))) return { ok: false, erro: "nao_encontrado" };
+  const token = await env.PRESENTES.get("natalmeumes:" + tokenMeuMes);
+  const r = token ? await lerNatal(env, token) : null;
+  if (!r || r.token_meu_mes !== tokenMeuMes) return { ok: false, erro: "nao_encontrado" };
+  if (r.situacao === "aguardando") return { ok: false, erro: "nao_pago" };
+  const p = r.codigo ? await lerPresente(env, r.codigo) : null;
+  const par = p && p.par ? await lerPresente(env, p.par) : null;
+  if (!par) return { ok: false, erro: "nao_pago" };
+  const dados = { ok: true, codigo: par.codigo, usado: par.status === "usado", codigo_presente: r.codigo_presente || "" };
+  const a = r.recado_audio;
+  if (a && agora < apagaEm(a.gravado_em)) dados.recado = { token_recado: a.token_recado, apaga_em: new Date(apagaEm(a.gravado_em)).toISOString() };
+  return dados;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -705,6 +724,21 @@ export default {
         const r = await lerNatal(env, (url.searchParams.get("t") || "").toUpperCase());
         const v = visaoPublica(r);
         return resposta(v, v.ok ? 200 : 404, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // "Ativar o meu mês": quem comprou (só do nosso site)
+    if (url.pathname === "/natal/meu-mes") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await meuMes(env, String((corpo && corpo.m) || "").toUpperCase());
+        return resposta(r, r.ok ? 200 : (r.erro === "nao_pago" ? 402 : 404), origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
