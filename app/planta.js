@@ -44,8 +44,9 @@ function ondeEsta(k){ if(k>=7) return "Você chegou ao topo: onde tudo muda.";
   if(k===6) return "Agora falta só o último andar: onde tudo muda.";
   if(k===5) return "Agora é o Hall da Fama.";
   const fase=k+1; return "Você está na Fase "+fase+"."+(fase>=4?" Ela chega em breve.":""); }
-function foto(arq,cls,alt){ return `<span class="pl-ft ${cls||""}"><img src="${PASTA+arq}" alt="${alt||""}" onerror="plantaSemFoto(this,'${arq}')"></span>`; }
-window.plantaSemFoto = function(img,arq){ const p=img.parentNode; if(!PREVIA){ const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; return; } if(p) p.innerHTML=`<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>`; };
+function foto(arq,cls,alt){ return `<span class="pl-ft ${cls||""}"><img src="${PASTA+arq}" alt="${alt||""}" data-semfoto="1" onerror="plantaSemFoto(this,'${arq}')"></span>`; }
+/* 01/12: nunca o quadro "foto do Canva" (também na prévia): sem a foto, o selo da folhinha some e a planta fica só com o fundo */
+window.plantaSemFoto = function(img,arq){ const p=img.parentNode; const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; };
 
 /* o bloco da planta (tela inicial) */
 function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), primeira=!f.planta.plantou;
