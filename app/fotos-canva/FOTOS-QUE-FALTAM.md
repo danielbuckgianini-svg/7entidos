@@ -14,7 +14,7 @@ Pasta no Canva (conta 2): https://www.canva.com/folder/FAHcat_yyTs
 
 ⬜ Ainda faltam:
 - regua-ultimo-com-uma-lembranca-para-mostrar · refazer (a foto gerada mostrava uma criança no porta-retratos)
-- sit-decorar · sit-viagem (sit-padaria entrou em 01/12)
+- sit-viagem (sit-padaria e sit-decorar entraram em 01/12)
 - regua-lavar-a-louca-do-almoco · trocar pela versão grande (a que entrou veio pequena, 441x549)
 
 ✅ Também entraram em 01/12: regua-responder-uma-mensagem-do-grupo, regua-esperar-na-fila-do-mercado, regua-um-dia-nublado-sem-chuva, regua-lavar-a-louca-do-almoco e sit-orla.
