@@ -8,6 +8,7 @@
 #   PRECO_PRESENTE     texto    (mantido pelo keep_vars abaixo)
 #   MP_ACCESS_TOKEN    segredo  (segredos nunca são apagados pelo Wrangler)
 #   MP_WEBHOOK_SECRET  segredo
+#   CODIGO_REVISAO     segredo
 name = "7entidos-pagamentos"
 main = "worker.js"
 compatibility_date = "2026-11-01"
@@ -21,3 +22,8 @@ keep_vars = true
 # [[kv_namespaces]]
 # binding = "PRESENTES"
 # id = "6e81bfc02d79481f86e8d68ce006b1fb"   # 7entidos-presentes (não é segredo)
+
+# Recados em áudio do Presente de Natal (R2). Se um dia publicar pelo Wrangler, tire o "#" das 3 linhas abaixo.
+# [[r2_buckets]]
+# binding = "RECADOS"
+# bucket_name = "7entidos-recados"

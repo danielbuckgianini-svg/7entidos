@@ -16,6 +16,18 @@ Nenhuma chave fica escrita aqui: as chaves ficam só como **segredo** no Cloudfl
 - `/presente/preco`: o preço atual, para a página mostrar antes do botão.
 - No armazenamento (KV `PRESENTES`) fica só: código, status, valor, data e o número do pedido no Mercado Pago.
 
+## Presente de Natal (01/12)
+Loja em **7entidos.com.br/presente/** (escondida do Google). Detalhes de uso e de atendimento: `MANUAL.md`.
+- `/natal/criar`: confere o que a pessoa montou e cria o Pix + o registro `natal:TOKEN` (com o código 7S-XXXX e
+  os 2 links). O mesmo número de compra devolve o mesmo Pix: nunca cobra duas vezes.
+- `/presente/status`: depois de pago, devolve também o 7S-XXXX e o link "Ativar o meu mês" de quem comprou.
+- `/natal/ver` e `/natal/abrir`: o link de quem recebe. Abre uma vez só; na abertura usa o código principal,
+  liga 1 mês e **apaga** nomes, qualidades e recado do servidor. Antes do dia 25 (presente "No Natal") não abre.
+- `/natal/enviado`: anota que quem deu tocou em "Enviar pelo WhatsApp".
+- `/natal/meu-mes`: o link de quem comprou mostra o código do 2º mês (vale uma vez: no site ou no "Resgatar código").
+- `/natal/recado-audio`: recado em áudio (até 60 s) de quem recebeu para quem deu, guardado no **R2** (`RECADOS`),
+  um por presente, nunca entregue depois de 30 dias. `/natal/recado`: recado em texto, só se autorizado para as redes.
+
 ## Configurações no Cloudflare
 
 | Nome | Tipo | O que colocar |
@@ -25,6 +37,17 @@ Nenhuma chave fica escrita aqui: as chaves ficam só como **segredo** no Cloudfl
 | `MP_WEBHOOK_SECRET` | **Segredo** | a "Assinatura secreta" dos Webhooks do Mercado Pago |
 | `PRESENTES` | **Ligação KV** | o armazenamento `7entidos-presentes` |
 | `MP_MODO_TESTE` | Texto (**só no teste**) | `sim` = o Mercado Pago aprova o Pix de teste sozinho. **Apagar antes da produção.** |
+| `RECADOS` | **Ligação R2** | o bucket `7entidos-recados` (recados em áudio do Presente de Natal) |
+| `CODIGO_REVISAO` | **Segredo** | o código da revisão do Google Play (ver abaixo) |
+
+Hoje (01/12): produção, `PRECO_PRESENTE` = `34,90`, sem `MP_MODO_TESTE`.
+
+### Recados em áudio: R2 (uma vez só, já feito em 01/12)
+1. **Armazenamento e bancos de dados** > **R2** > **Criar bucket**. Nome: `7entidos-recados`. Local: Automático.
+2. No bucket: **Configurações** > **Regras de ciclo de vida** > **Adicionar regra**: prefixo `recado/`,
+   **excluir objetos 30 dias** depois de criados. (A política de privacidade promete 30 dias.)
+3. **Workers e Pages** > **7entidos-pagamentos** > **Ligações** > **Adicionar ligação** > **Bucket R2**.
+   Nome da variável: `RECADOS`. Bucket: `7entidos-recados`.
 
 ### Como criar o servidor (uma vez só)
 1. Entre em **dash.cloudflare.com** e clique em **Workers e Pages** (menu da esquerda, em "Computação").
@@ -91,4 +114,9 @@ node servidor-pagamentos/testes.mjs
 node servidor-pagamentos/testes-servidor.mjs
 node servidor-pagamentos/testes-aviso.mjs
 node servidor-pagamentos/testes-resgatar.mjs
+node servidor-pagamentos/testes-natal.mjs
+node servidor-pagamentos/testes-natal-pix.mjs
+node servidor-pagamentos/testes-natal-abrir.mjs
+node servidor-pagamentos/testes-natal-meumes.mjs
+node servidor-pagamentos/testes-natal-recado.mjs
 ```

@@ -11,6 +11,7 @@
 //   PRESENTES         (ligação KV)  onde ficam só: código, status, valor, data, número do pedido no Mercado Pago
 //                                   e, no código principal, qual é o código "para passar adiante" (par)
 //   MP_MODO_TESTE     (texto, só no teste) "sim" = o Mercado Pago aprova o Pix de teste sozinho. APAGAR na produção.
+//   RECADOS           (ligação R2)  recados em áudio do Presente de Natal (bucket "7entidos-recados"; regra: apagar em 30 dias)
 //   CODIGO_REVISAO    (segredo)     código XXXX-XXXX só para a revisão do Google Play; funciona várias vezes
 // Nenhuma chave fica escrita neste arquivo.
 
@@ -89,6 +90,7 @@ async function lerPresente(env, codigo) {
 async function guardar(env, p) {
   const limpo = { codigo: p.codigo, status: p.status, valor: p.valor, data: p.data, pedido: p.pedido };
   if (p.par) limpo.par = p.par;
+  if (p.natal) limpo.natal = p.natal; // token do presente de Natal (não é dado pessoal)
   await env.PRESENTES.put(chaveKV(p.codigo), JSON.stringify(limpo));
 }
 
@@ -116,11 +118,13 @@ export function montarPedido(codigo, preco, modoTeste) {
   };
 }
 
-async function criarPix(env, origem) {
+// Cria o Pix no Mercado Pago e guarda o código (e o "par"). Devolve { ok, ... } ou { ok:false, status, erro }.
+// "extra.natal": o token do presente de Natal ligado a esta compra (só o token, nenhum dado pessoal).
+async function gerarPix(env, extra = {}) {
   const preco = lerPreco(env.PRECO_PRESENTE);
-  if (preco === null) return resposta({ ok: false, erro: "preco_nao_configurado" }, 503, origem);
-  if (!env.MP_ACCESS_TOKEN) return resposta({ ok: false, erro: "chave_nao_configurada" }, 503, origem);
-  if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
+  if (preco === null) return { ok: false, status: 503, erro: "preco_nao_configurado" };
+  if (!env.MP_ACCESS_TOKEN) return { ok: false, status: 503, erro: "chave_nao_configurada" };
+  if (!env.PRESENTES) return { ok: false, status: 503, erro: "armazenamento_nao_configurado" };
 
   // Dois códigos únicos: sorteia de novo se, por acaso, já existir ou se os dois saírem iguais.
   const sortear = async (evitar) => {
@@ -146,7 +150,7 @@ async function criarPix(env, origem) {
     // Registra só o erro do Mercado Pago (nunca a chave). Se ele recusar o e-mail, aparece aqui.
     const detalhe = await r.text().catch(() => "");
     console.log("mercadopago_erro", r.status, detalhe.slice(0, 800));
-    return resposta({ ok: false, erro: "mercadopago_recusou" }, 502, origem);
+    return { ok: false, status: 502, erro: "mercadopago_recusou" };
   }
 
   const pedido = await r.json();
@@ -154,11 +158,13 @@ async function criarPix(env, origem) {
   const pm = pag.payment_method || {};
   if (!pm.qr_code) {
     console.log("mercadopago_sem_qr", pedido.id, pedido.status, pedido.status_detail);
-    return resposta({ ok: false, erro: "mercadopago_sem_qr" }, 502, origem);
+    return { ok: false, status: 502, erro: "mercadopago_sem_qr" };
   }
 
-  await guardar(env, { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par });
-  return resposta({
+  const registro = { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par };
+  if (extra.natal) registro.natal = extra.natal;
+  await guardar(env, registro);
+  return {
     ok: true,
     codigo,
     valor: precoEmTexto(preco),
@@ -166,7 +172,13 @@ async function criarPix(env, origem) {
     qr_code_imagem: pm.qr_code_base64 || "",
     expira_em: new Date(criadoEm + VALIDADE_MINUTOS * 60 * 1000).toISOString(),
     validade_minutos: VALIDADE_MINUTOS,
-  }, 200, origem);
+  };
+}
+
+async function criarPix(env, origem) {
+  const g = await gerarPix(env);
+  if (!g.ok) return resposta({ ok: false, erro: g.erro }, g.status, origem);
+  return resposta(g, 200, origem);
 }
 
 // ---------- 2. Confirmar o pagamento ----------
@@ -203,12 +215,13 @@ export async function confirmarPedido(env, pedido) {
   const p = await lerPresente(env, codigo);
   if (!p) return false;
   if (p.pedido && pedido.id !== p.pedido) { console.log("pedido_diferente", codigo); return false; }
-  if (p.status === "pago" || p.status === "usado") { await garantirPar(env, p); return true; }
+  if (p.status === "pago" || p.status === "usado") { await garantirPar(env, p); await marcarNatalPago(env, p); return true; }
   const pago = Number(pedido.total_paid_amount != null ? pedido.total_paid_amount : pedido.total_amount);
   if (!(pago + 0.001 >= Number(p.valor))) { console.log("pagamento_valor_diferente", codigo); return false; }
   const agora = new Date().toISOString();
   await garantirPar(env, { ...p, data: agora }); // primeiro o "para passar adiante", depois o principal
   await guardar(env, { ...p, status: "pago", data: agora });
+  await marcarNatalPago(env, p);
   console.log("presente_pago", codigo);
   return true;
 }
@@ -263,6 +276,13 @@ async function statusPresente(env, codigo, origem) {
   const pago = p.status === "pago" || p.status === "usado";
   const dados = { ok: true, codigo, pago, usado: p.status === "usado" };
   if (pago && p.par) dados.codigo_adiante = p.par; // só o principal tem par, e só aparece depois de pago
+  // Presente de Natal: depois de pago, devolve o código 7S-XXXX e o link "Ativar o meu mês" de quem comprou.
+  if (pago && p.natal) {
+    const r = await lerNatal(env, p.natal);
+    if (r && r.codigo === p.codigo) {
+      dados.natal = { codigo_presente: r.codigo_presente || "", meu_mes: linksDoPresente(r).meu_mes, pago_em: p.data || "" };
+    }
+  }
   return resposta(dados, 200, origem);
 }
 
@@ -291,6 +311,301 @@ async function usarPresente(env, codigo, origem) {
   await guardar(env, { ...p, status: "usado" });
   console.log("presente_usado", codigo);
   return resposta({ ok: true, codigo, meses: 1 }, 200, origem);
+}
+
+// ---------- 5. Presente de Natal (montagem, link e abertura) ----------
+// Cada presente de Natal tem um registro "natal:TOKEN" no mesmo armazenamento (KV).
+// TOKEN = 12 letras/números (difícil de adivinhar). O link fica 7entidos.com.br/p/#TOKEN
+// (o "#" faz o código não ir para nenhum servidor nem aparecer em relatórios de visita).
+// Regra de dados mínimos (decisão do Daniel, 30/11): nome de quem dá, nome de quem recebe, recado e
+// qualidades ficam guardados SÓ até o presente ser aberto. Na abertura eles são apagados.
+// Nunca guardamos telefone, e-mail ou CPF.
+export const NATAL = {
+  relacoes: ["filho", "mae", "conjuge", "pai", "irmao"],
+  embrulhos: ["classico", "aconchego", "brilho"],
+  // Sem gênero (decisão do Daniel, 30/11): quem recebe pode ser homem ou mulher.
+  qualidades: ["Força", "Generosidade", "Sabedoria", "Carinho", "Garra", "Alegria", "Coragem", "Paciência", "Bom humor", "Inspiração"],
+  maxQualidades: 3,
+  recadoPadrao: "Feliz Natal! Agora é a sua vez.",
+  maxNome: 40,
+  maxRecado: 140, // cartão "Escrever do meu jeito" (decisão do Daniel, 01/12)
+  dataNatal: Date.parse("2026-12-25T00:00:00-03:00"), // 25/12, meia-noite no horário de Brasília
+  diasAguardando: 3,   // presente não pago some sozinho depois de 3 dias
+  diasDepoisDeAberto: 90, // depois de aberto, o registro (já sem nomes) some em 90 dias
+  diasPagoSemAbrir: 120,  // pago e nunca aberto: some em 120 dias
+};
+const TOKEN_VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/;
+const chaveNatal = (t) => "natal:" + t;
+
+export function gerarToken() {
+  const letras = [];
+  const sorteio = new Uint8Array(1);
+  while (letras.length < 12) {
+    crypto.getRandomValues(sorteio);
+    if (sorteio[0] < 248) letras.push(ALFABETO[sorteio[0] % ALFABETO.length]);
+  }
+  return letras.join("");
+}
+
+// Tira símbolos de controle e espaços repetidos, e corta no tamanho máximo.
+export function limparTexto(t, max) {
+  return String(t == null ? "" : t).replace(/[\u0000-\u001F\u007F<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+// Confere o que a pessoa montou. Devolve { ok, erro } ou { ok, dados }.
+export function validarMontagem(m) {
+  m = m || {};
+  const para = String(m.para || "");
+  if (!NATAL.relacoes.includes(para)) return { ok: false, erro: "para_invalido" };
+  const de_nome = limparTexto(m.de_nome, NATAL.maxNome);
+  const para_nome = limparTexto(m.para_nome, NATAL.maxNome);
+  if (!de_nome) return { ok: false, erro: "falta_seu_nome" };
+  if (!para_nome) return { ok: false, erro: "falta_nome_de_quem_recebe" };
+  const embrulho = NATAL.embrulhos.includes(m.embrulho) ? m.embrulho : "classico"; // "Pular este passo" = clássico
+  const recado = limparTexto(m.recado, NATAL.maxRecado) || NATAL.recadoPadrao;
+  const qualidades = [...new Set(Array.isArray(m.qualidades) ? m.qualidades : [])].filter((q) => NATAL.qualidades.includes(q));
+  if (qualidades.length > NATAL.maxQualidades) return { ok: false, erro: "qualidades_demais" };
+  const quando = m.quando === "natal" ? "natal" : "agora";
+  return { ok: true, dados: { para, de_nome, para_nome, embrulho, recado, qualidades, quando } };
+}
+
+async function guardarNatal(env, r) {
+  const ttlDias = r.situacao === "aguardando" ? NATAL.diasAguardando
+    : (r.situacao === "aberto" || r.situacao === "ativado") ? NATAL.diasDepoisDeAberto : NATAL.diasPagoSemAbrir;
+  const opcoes = ttlDias ? { expirationTtl: ttlDias * 86400 } : undefined;
+  await env.PRESENTES.put(chaveNatal(r.token), JSON.stringify(r), opcoes);
+}
+export async function lerNatal(env, token) {
+  if (!TOKEN_VALIDO.test(String(token || ""))) return null;
+  const t = await env.PRESENTES.get(chaveNatal(token));
+  return t ? JSON.parse(t) : null;
+}
+
+async function tokenNovo(env) {
+  let token = gerarToken();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get(chaveNatal(token))); i++) token = gerarToken();
+  return token;
+}
+
+// Código do presente que a pessoa vê no comprovante e usa para falar com a gente: 7S-XXXX.
+// Ele NÃO abre o presente (é curto, daria para adivinhar). Quem abre são os links, com token de 12 letras.
+export const CODIGO_PRESENTE = /^7S-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
+export function gerarCodigoPresente() { return "7S-" + gerarToken().slice(0, 4); }
+
+// Os 2 links de cada compra: o de quem recebe e o "Ativar o meu mês" de quem comprou.
+export function linksDoPresente(r) {
+  return {
+    quem_recebe: "https://7entidos.com.br/p/#" + r.token,
+    meu_mes: r.token_meu_mes ? "https://7entidos.com.br/presente/meu-mes/#" + r.token_meu_mes : "",
+  };
+}
+
+// Quando abre: "agora" = já; "natal" = 25/12 meia-noite de Brasília (ou já, se o Natal passou).
+export function abreEmDe(quando, agora) {
+  return new Date(quando === "natal" && agora < NATAL.dataNatal ? NATAL.dataNatal : agora).toISOString();
+}
+
+// Cria o registro (situação "aguardando pagamento"). "codigo" e "pedido" vêm do Pix (Bloco 3).
+export async function criarNatal(env, montagem, extras) {
+  const v = validarMontagem(montagem);
+  if (!v.ok) return v;
+  const agora = (extras && extras.agora) || Date.now();
+  const token = (extras && extras.token) || (await tokenNovo(env));
+  let token_meu_mes = await tokenNovo(env);
+  if (token_meu_mes === token) token_meu_mes = await tokenNovo(env);
+  let codigo_presente = gerarCodigoPresente();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get("natalcodigo:" + codigo_presente)); i++) codigo_presente = gerarCodigoPresente();
+  const r = {
+    token, ...v.dados,
+    abre_em: abreEmDe(v.dados.quando, agora),
+    situacao: "aguardando",         // aguardando -> pago -> enviado -> aberto -> ativado (status do pagamento + do presente)
+    codigo: (extras && extras.codigo) || "", // código principal do "presente para duas" (ligação com o Pix e o app)
+    codigo_presente,                // 7S-XXXX (comprovante e atendimento)
+    token_meu_mes,                  // chave do link "Ativar o meu mês" de quem comprou
+    criado: new Date(agora).toISOString(),
+    ativado_em: "", fim_premium: "",
+  };
+  await guardarNatal(env, r);
+  // Índices para achar o presente pelo código do comprovante e pelo link de quem comprou (só o token, nada pessoal).
+  await env.PRESENTES.put("natalcodigo:" + codigo_presente, token, { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
+  await env.PRESENTES.put("natalmeumes:" + token_meu_mes, token, { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
+  return { ok: true, registro: r, links: linksDoPresente(r) };
+}
+
+// Quando o Pix é confirmado: o presente de Natal ligado a ele passa de "aguardando" para "pago".
+async function marcarNatalPago(env, p) {
+  if (!p.natal) return;
+  const r = await lerNatal(env, p.natal);
+  if (!r || r.codigo !== p.codigo || r.situacao !== "aguardando") return; // um pagamento só libera o SEU presente
+  await guardarNatal(env, { ...r, situacao: "pago" });
+  console.log("natal_pago", p.natal);
+}
+
+// Pagar o presente de Natal: confere a montagem, cria o Pix e o registro.
+// "compra" = número que a página sorteia uma vez por montagem. Com o mesmo número, enquanto o Pix vale,
+// devolve o MESMO Pix (clique duplo, página recarregada): o presente nunca é cobrado duas vezes.
+const COMPRA_VALIDA = /^[A-Za-z0-9-]{16,64}$/;
+async function criarNatalPix(env, corpo, agora = Date.now()) {
+  const v = validarMontagem(corpo && corpo.montagem);
+  if (!v.ok) return { status: 400, dados: { ok: false, erro: v.erro } };
+  const compra = String((corpo && corpo.compra) || "");
+  if (!COMPRA_VALIDA.test(compra)) return { status: 400, dados: { ok: false, erro: "compra_invalida" } };
+  const chaveCompra = "natalcompra:" + compra;
+  const antes = await env.PRESENTES.get(chaveCompra);
+  if (antes) {
+    const a = JSON.parse(antes);
+    const pago = await lerPresente(env, a.codigo);
+    if (pago && (pago.status === "pago" || pago.status === "usado")) return { status: 200, dados: { ok: true, ja_pago: true, token: a.token, codigo: a.codigo } };
+    if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
+  }
+  const token = await tokenNovo(env);
+  const g = await gerarPix(env, { natal: token });
+  if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
+  const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora });
+  const dados = { ok: true, token, codigo: g.codigo, codigo_presente: criado.registro.codigo_presente, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
+    qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
+  await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
+  return { status: 200, dados };
+}
+
+// Abrir + ativar (o que a página de quem recebe chama quando a caixa abre):
+// 1) abre UMA vez (devolve nomes/recado/qualidades e apaga do servidor);
+// 2) usa o código principal (vira "usado": não serve para mais ninguém);
+// 3) anota ativado_em e fim_premium (1 mês a partir de hoje). O 2º mês fica com quem comprou.
+export function somarUmMes(ms) {
+  const d = new Date(ms); const dia = d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  if (d.getUTCDate() < dia) d.setUTCDate(0); // 31/01 -> 28/02 (último dia do mês)
+  return d.getTime();
+}
+export async function abrirEAtivar(env, token, agora = Date.now()) {
+  const a = await abrirNatal(env, token, agora);
+  if (!a.ok) {
+    if (a.erro === "ja_aberto") { // já foi aberto: devolve só o que não é pessoal (para quem perdeu a tela no meio)
+      const r = await lerNatal(env, token);
+      return { ok: false, erro: "ja_aberto", fim_premium: (r && r.fim_premium) || "" };
+    }
+    return a;
+  }
+  const r = await lerNatal(env, token);
+  const p = r.codigo ? await lerPresente(env, r.codigo) : null;
+  if (p && p.status === "pago") await guardar(env, { ...p, status: "usado" });
+  const ativado = new Date(agora).toISOString(), fim = new Date(somarUmMes(agora)).toISOString();
+  await guardarNatal(env, { ...r, situacao: "ativado", ativado_em: ativado, fim_premium: fim });
+  console.log("natal_ativado", token);
+  // O 2º mês (par) é de quem COMPROU (link "Ativar o meu mês"): nunca vai para quem recebe.
+  return { ok: true, conteudo: a.conteudo, ativado_em: ativado, fim_premium: fim };
+}
+
+// Recado de volta: vai pelo WhatsApp de quem recebe (o servidor não vê). SÓ se a pessoa marcar
+// "Autorizo usar nas redes", o texto é guardado, sem nomes e sem ligação com o presente.
+export async function guardarRecadoRedes(env, token, texto, agora = Date.now()) {
+  const r = await lerNatal(env, token);
+  if (!r || (r.situacao !== "aberto" && r.situacao !== "ativado")) return { ok: false, erro: "nao_disponivel" };
+  if (r.recado_redes) return { ok: true }; // um por presente
+  const recado = limparTexto(texto, 300);
+  if (!recado) return { ok: false, erro: "recado_vazio" };
+  await env.PRESENTES.put("recado_redes:" + gerarToken(), JSON.stringify({ recado, data: new Date(agora).toISOString().slice(0, 10) }), { expirationTtl: RECADO.dias * 86400 }); // 30 dias, como o áudio
+  await guardarNatal(env, { ...r, recado_redes: true });
+  return { ok: true };
+}
+
+// Quem deu tocou em "Enviar pelo WhatsApp": pago -> enviado (só anota; não muda nada para quem recebe).
+export async function marcarNatalEnviado(env, token) {
+  const r = await lerNatal(env, token);
+  if (!r) return { ok: false, erro: "nao_encontrado" };
+  if (r.situacao === "pago") await guardarNatal(env, { ...r, situacao: "enviado" });
+  return { ok: true };
+}
+
+// O que o link mostra, conforme a situação. Nunca mostra recado/qualidades antes de abrir.
+export function visaoPublica(r, agora = Date.now()) {
+  if (!r || r.situacao === "aguardando") return { ok: false, erro: "nao_disponivel" };
+  if (r.situacao === "aberto" || r.situacao === "ativado") return { ok: true, situacao: "aberto" };
+  const fechadoAteNatal = r.quando === "natal" && agora < NATAL.dataNatal;
+  return {
+    ok: true, situacao: "fechado", de_nome: r.de_nome, embrulho: r.embrulho,
+    pode_abrir: !fechadoAteNatal,
+    abre_em: fechadoAteNatal ? new Date(NATAL.dataNatal).toISOString() : "",
+  };
+}
+
+// Abre o presente UMA vez: devolve o conteúdo e apaga nomes, recado e qualidades do servidor.
+export async function abrirNatal(env, token, agora = Date.now()) {
+  const r = await lerNatal(env, token);
+  const v = visaoPublica(r, agora);
+  if (!v.ok) return v;
+  if (v.situacao === "aberto") return { ok: false, erro: "ja_aberto" };
+  if (!v.pode_abrir) return { ok: false, erro: "ainda_nao", abre_em: v.abre_em };
+  const conteudo = { de_nome: r.de_nome, para_nome: r.para_nome, para: r.para, embrulho: r.embrulho, recado: r.recado, qualidades: r.qualidades };
+  const limpo = { token: r.token, para: r.para, embrulho: r.embrulho, quando: r.quando, situacao: "aberto",
+    codigo: r.codigo, codigo_presente: r.codigo_presente, token_meu_mes: r.token_meu_mes, abre_em: r.abre_em, criado: r.criado, aberto_em: new Date(agora).toISOString(), ativado_em: "", fim_premium: "" };
+  await guardarNatal(env, limpo);
+  return { ok: true, conteudo };
+}
+
+// ---------- 6. Recado em áudio (Bloco 5) ----------
+// Quem recebeu grava um áudio curto (até 60 s) para quem deu. Ele fica no R2 (ligação RECADOS) e se apaga
+// sozinho 30 dias depois de gravado (regra de ciclo de vida do R2 + o servidor nunca entrega depois disso).
+// Quem deu ouve e pode baixar pelo link /presente/recado/#TOKEN_RECADO. Sem nomes, sem telefone.
+export const RECADO = {
+  maxBytes: 2 * 1024 * 1024, // ~60 s de áudio com folga
+  dias: 30,
+  tipos: { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/mpeg": "mp3" },
+};
+const apagaEm = (gravado) => Date.parse(gravado) + RECADO.dias * 86400000;
+
+export async function guardarRecadoAudio(env, token, corpo, tipo, autorizo, agora = Date.now()) {
+  if (!env.RECADOS) return { status: 503, dados: { ok: false, erro: "armazenamento_nao_configurado" } };
+  const r = await lerNatal(env, token);
+  if (!r || (r.situacao !== "aberto" && r.situacao !== "ativado")) return { status: 404, dados: { ok: false, erro: "nao_disponivel" } };
+  if (r.recado_audio) return { status: 409, dados: { ok: false, erro: "ja_enviado" } }; // um recado por presente
+  const t = String(tipo || "").split(";")[0].trim().toLowerCase();
+  const ext = RECADO.tipos[t];
+  if (!ext) return { status: 415, dados: { ok: false, erro: "tipo_invalido" } };
+  const n = corpo ? corpo.byteLength : 0;
+  if (n < 500) return { status: 400, dados: { ok: false, erro: "audio_vazio" } };
+  if (n > RECADO.maxBytes) return { status: 413, dados: { ok: false, erro: "audio_grande" } };
+  let token_recado = gerarToken();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get("natalrecado:" + token_recado)); i++) token_recado = gerarToken();
+  const gravado_em = new Date(agora).toISOString();
+  // Autorizou as redes? fica numa "pasta" separada, para a equipe achar. As duas se apagam em 30 dias.
+  const chave = "recado/" + (autorizo ? "redes/" : "privado/") + token_recado + "." + ext;
+  await env.RECADOS.put(chave, corpo, { httpMetadata: { contentType: t }, customMetadata: { gravado_em, autorizo: autorizo ? "sim" : "nao" } });
+  await env.PRESENTES.put("natalrecado:" + token_recado, token, { expirationTtl: RECADO.dias * 86400 });
+  await guardarNatal(env, { ...r, recado_audio: { chave, tipo: t, gravado_em, token_recado, autorizo: !!autorizo } });
+  console.log("recado_audio", autorizo ? "redes" : "privado", n);
+  return { status: 200, dados: { ok: true, token_recado, apaga_em: new Date(apagaEm(gravado_em)).toISOString() } };
+}
+
+// Acha o recado pelo link de quem deu. Depois de 30 dias: "apagado".
+export async function lerRecadoAudio(env, token_recado, agora = Date.now()) {
+  if (!TOKEN_VALIDO.test(String(token_recado || ""))) return { ok: false, erro: "nao_encontrado" };
+  const token = await env.PRESENTES.get("natalrecado:" + token_recado);
+  const r = token ? await lerNatal(env, token) : null;
+  const a = r && r.recado_audio;
+  if (!a || a.token_recado !== token_recado) return { ok: false, erro: "nao_encontrado" };
+  if (agora >= apagaEm(a.gravado_em)) return { ok: false, erro: "apagado" };
+  return { ok: true, chave: a.chave, tipo: a.tipo, gravado_em: a.gravado_em, apaga_em: new Date(apagaEm(a.gravado_em)).toISOString() };
+}
+
+// ---------- 7. "Ativar o meu mês" (quem comprou) ----------
+// O link /presente/meu-mes/#TOKEN_MEU_MES mostra o código do 2º mês (o "par") SÓ para quem tem esse link,
+// e só depois de pago. O código vale 1 mês, uma vez só: ou "Ativar neste celular" (a página chama /presente/usar)
+// ou "Resgatar código" dentro do app. Também mostra o recado em áudio, se quem recebeu mandou um.
+export async function meuMes(env, tokenMeuMes, agora = Date.now()) {
+  if (!TOKEN_VALIDO.test(String(tokenMeuMes || ""))) return { ok: false, erro: "nao_encontrado" };
+  const token = await env.PRESENTES.get("natalmeumes:" + tokenMeuMes);
+  const r = token ? await lerNatal(env, token) : null;
+  if (!r || r.token_meu_mes !== tokenMeuMes) return { ok: false, erro: "nao_encontrado" };
+  if (r.situacao === "aguardando") return { ok: false, erro: "nao_pago" };
+  const p = r.codigo ? await lerPresente(env, r.codigo) : null;
+  const par = p && p.par ? await lerPresente(env, p.par) : null;
+  if (!par) return { ok: false, erro: "nao_pago" };
+  const dados = { ok: true, codigo: par.codigo, usado: par.status === "usado", codigo_presente: r.codigo_presente || "" };
+  const a = r.recado_audio;
+  if (a && agora < apagaEm(a.gravado_em)) dados.recado = { token_recado: a.token_recado, apaga_em: new Date(apagaEm(a.gravado_em)).toISOString() };
+  return dados;
 }
 
 export default {
@@ -351,6 +666,113 @@ export default {
       try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
       try {
         return await usarPresente(env, String((corpo && corpo.codigo) || "").toUpperCase(), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: pagar (só pedidos vindos do nosso site).
+    if (url.pathname === "/natal/criar") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await criarNatalPix(env, corpo);
+        return resposta(r.dados, r.status, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: abrir e ativar / recado para as redes (só do nosso site)
+    if (url.pathname === "/natal/abrir" || url.pathname === "/natal/recado") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      const t = String((corpo && corpo.t) || "").toUpperCase();
+      try {
+        const r = url.pathname === "/natal/abrir" ? await abrirEAtivar(env, t) : await guardarRecadoRedes(env, t, corpo && corpo.recado);
+        return resposta(r, r.ok || r.erro === "ja_aberto" || r.erro === "ainda_nao" ? 200 : 404, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: quem deu enviou o link
+    if (url.pathname === "/natal/enviado") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await marcarNatalEnviado(env, String((corpo && corpo.t) || "").toUpperCase());
+        return resposta(r, r.ok ? 200 : 404, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Presente de Natal: o que o link mostra (nunca lista presentes; só abre com o código certo).
+    if (url.pathname === "/natal/ver" && request.method === "GET") {
+      try {
+        const r = await lerNatal(env, (url.searchParams.get("t") || "").toUpperCase());
+        const v = visaoPublica(r);
+        return resposta(v, v.ok ? 200 : 404, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // "Ativar o meu mês": quem comprou (só do nosso site)
+    if (url.pathname === "/natal/meu-mes") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await meuMes(env, String((corpo && corpo.m) || "").toUpperCase());
+        return resposta(r, r.ok ? 200 : (r.erro === "nao_pago" ? 402 : 404), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Recado em áudio: quem recebeu envia (só do nosso site). Corpo = o áudio; ?t=TOKEN&autorizo=1
+    if (url.pathname === "/natal/recado-audio" && request.method === "POST") {
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      try {
+        const tam = Number(request.headers.get("Content-Length") || 0);
+        if (tam > RECADO.maxBytes) return resposta({ ok: false, erro: "audio_grande" }, 413, origem);
+        const corpo = await request.arrayBuffer();
+        const r = await guardarRecadoAudio(env, (url.searchParams.get("t") || "").toUpperCase(), corpo,
+          request.headers.get("Content-Type"), url.searchParams.get("autorizo") === "1");
+        return resposta(r.dados, r.status, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+    // Recado em áudio: quem deu ouve (info, ou o próprio áudio com ?ouvir=1, ou baixar com ?baixar=1)
+    if (url.pathname === "/natal/recado-audio" && request.method === "GET") {
+      try {
+        const info = await lerRecadoAudio(env, (url.searchParams.get("r") || "").toUpperCase());
+        if (!info.ok) return resposta(info, info.erro === "apagado" ? 410 : 404, origem);
+        if (url.searchParams.get("ouvir") !== "1" && url.searchParams.get("baixar") !== "1") {
+          return resposta({ ok: true, gravado_em: info.gravado_em, apaga_em: info.apaga_em }, 200, origem);
+        }
+        const obj = env.RECADOS ? await env.RECADOS.get(info.chave) : null;
+        if (!obj) return resposta({ ok: false, erro: "apagado" }, 410, origem);
+        const h = { "Content-Type": info.tipo, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+        if (url.searchParams.get("baixar") === "1") h["Content-Disposition"] = 'attachment; filename="recado-7entidos.' + info.chave.split(".").pop() + '"';
+        return new Response(obj.body, { status: 200, headers: h });
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
