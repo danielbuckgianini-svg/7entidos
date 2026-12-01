@@ -316,6 +316,13 @@ body.foco #vinheta{opacity:.55}
 .grade4 button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .grade4 button.ok{box-shadow:0 0 0 4px #9be7b0}
 .grade4 button.bad{box-shadow:0 0 0 4px #ff8a80}
+.grade4 button.aqui{box-shadow:0 0 0 4px #f5c542,0 0 18px rgba(245,197,66,.6)}
+.res .olha{color:#f5c542;font-weight:800}.res .neutro{color:#f4ecdc}
+/* 01/12: no fim do jogo o "Pular" do canto não cobre o "Jogar de novo" (ali já tem "Continuar") */
+body:has(.curtiu-in) #pularbtn{display:none!important}
+.curtiu-in{display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:24px}
+.curtiu-in .btn{width:min(420px,100%)}
+.rotulo .nvres{display:block;font-size:13px;font-weight:800;color:var(--c);margin-top:2px}
 .res{min-height:30px;margin-top:14px;font-weight:700}
 .res .bom{color:#9be7b0}.res .nao{color:#ffb3ab}
 /* 01/12 · jogo do som: barrinha de nível e aviso quando o nível muda (letra mínima 22 px, alto contraste; acompanha --tam-letra se existir) */
@@ -1197,7 +1204,7 @@ function desenhaMini(){
   if(!document.getElementById("mtopo")){ el.innerHTML=mandala(72,"mtopo")+`<span class="xde7" id="xde7"></span>`; }
   const f=p.f;
   const fez1=s=>resp["gosto_"+s.id]!=null||resp["pulou_gosto_"+s.id];
-  const fez2=s=>resp["curtiu_"+s.id]!=null||resp["jogo_"+s.id]==="pulado";
+  const fez2=s=>resp["jogo_"+s.id]==="completou"||resp["jogo_"+s.id]==="pulado";   /* 01/12: antes contava o "quanto curtiu" (saiu) */
   let lug=SENT.map((s,i)=>fez1(s)?i:-1).filter(i=>i>=0), luz=[];
   if(f===2){ lug=TODOS; luz=SENT.map((s,i)=>fez2(s)?i:-1).filter(i=>i>=0); if(["saborear","chute","flow","revela","grafico","trava3"].includes(p.t)||(p.t==="escala"&&p.id==="saida")) luz=TODOS; }
   else if(p.t==="fim1") lug=TODOS;
@@ -1472,7 +1479,7 @@ function demoCampos(){ entrou=true; pos=R.length-1; f3Topo("régua");
   mostra(`<div class="rot">Bloco 4 · dois campos, a mesma régua</div>${reguaHTML("estado","demo_estado")}${reguaHTML("gosto","demo_gosto")}<p class="sub" style="margin-top:14px">Os dois são guardados separados: um diz como você está, o outro diz o quanto você gosta de algo.</p><button class="btn sec" type="button" onclick="painel()">Voltar ao painel</button>`); }
 
 function passagem(p){
-  const s=SENT[p.i], chave=p.f===1?"gosto_":"curtiu_", feitos=SENT.map((x,i)=>resp[chave+x.id]!=null?i:-1).filter(i=>i>=0);
+  const s=SENT[p.i], feitos=SENT.map((x,i)=>(p.f===1?resp["gosto_"+x.id]!=null:resp["jogo_"+x.id]==="completou"||resp["jogo_"+x.id]==="pulado")?i:-1).filter(i=>i>=0);
   const fala = p.f===1 ? (p.i===0&&NOME()?"Boa, "+NOME()+"! "+s.brisa:p.i===6&&NOME()?NOME()+", "+s.brisa.charAt(0).toLowerCase()+s.brisa.slice(1):s.brisa) : `Agora, o jogo ${["tato","paladar","olfato","equilibrio"].includes(s.id)?"do":"da"} ${s.s}: ${s.jogo}${/\?$/.test(s.jogo)?"":"."}`;
   mostra(`${anel("", p.i, feitos)}<div class="nomesent" style="color:${s.cor}">${p.i+1} · ${s.s}</div><p class="fala" style="margin-top:12px">${esc(fala)}</p>`);
   setTimeout(()=>{ if(R[pos]===p) avanca(); }, 2600);
@@ -1604,8 +1611,10 @@ function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp[
 function mostraCurtiu(p){
   const cena=palco.querySelector(".cena"); if(!cena||cena.querySelector(".curtiu-in")) return;
   const s=SENT[p.i], k="curtiu_"+s.id, ok=cena.querySelector("#ok"); if(ok) ok.remove();
-  foco(null); pararSom(); botaoFundo(null); const d=document.createElement("div"); d.className="curtiu-in";
-  d.innerHTML=`<h3>Quanto você curtiu as atividades até agora?</h3><div class="curtiu" style="--c:${s.cor}">${[["Curti pouco",1],["Curti",2],["Curti muito",3]].map(([n,v])=>`<button class="${resp[k]===v?"sel":""}" onclick="escolheCurtiu(this,'${k}',${v})"><span class="lz">${"<i></i>".repeat(v)}</span>${n}</button>`).join("")}</div>`;
+  foco(null); pararSom(); botaoFundo(null); try{ desenhaMini(); }catch(e){}   /* 01/12: o "N de 7" do topo já conta o jogo que acabou */
+  const d=document.createElement("div"); d.className="curtiu-in";
+  /* 01/12: sem a pergunta "Quanto você curtiu…": o fim do jogo tem só "Continuar" e "Jogar de novo" (o "Pular" do canto some aqui) */
+  d.innerHTML=`<button class="btn" type="button" onclick="click();desenhaMini();avanca()">Continuar</button>`;
   d.insertAdjacentHTML("beforeend",`<button class="denovojogo" type="button" onclick="jogarDeNovo()">↻ Jogar de novo</button>`);
   cena.appendChild(d); try{ d.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
 }
@@ -1615,7 +1624,7 @@ function jogarDeNovo(){ const p=R[pos]; if(!p||p.t!=="jogo") return; const s=SEN
 let saborTm=null;
 /* monta a composição do Saborear (usada na tela e na imagem para baixar no fim) */
 function montaSabor(){
-  const v=SENT.map(s=>resp["curtiu_"+s.id]||0), max=Math.max(...v);
+  const v=SENT.map(()=>0), max=0;   /* 01/12: o "quanto curtiu" saiu: vale a primeira escolha da Fase 1 */
   let i=v.indexOf(max); if(SENT[i] && SENT[i].o.indexOf(resp["gosto_"+SENT[i].id])<0) i=SENT.findIndex(s=>s.o.indexOf(resp["gosto_"+s.id])>=0);
   if(i<0) return null;
   const s=SENT[i], j=Math.max(0,s.o.indexOf(resp["gosto_"+s.id]));
@@ -1758,10 +1767,10 @@ const JOGOS={
       mostra(`${cab(s,"Ache o quadrado de cor diferente.")}<div class="nivel">Nível ${lv+1}</div>
         <div class="grade4">${Array.from({length:16},(_,i)=>`<button data-i="${i}" aria-label="quadrado ${i+1}" style="background:hsl(${x.hu},55%,${i===x.k?46+d:46}%)"></button>`).join("")}</div><div class="res" id="res"></div>`, c=>{
         c.querySelectorAll(".grade4 button").forEach(b=>b.onclick=()=>{ if(x.feito) return; x.feito=true; const okk=+b.dataset.i===x.k; somJogo();
-          c.querySelectorAll(".grade4 button").forEach(y=>{ if(+y.dataset.i===x.k) y.classList.add("ok"); });   /* 01/12: sem marca vermelha de erro */
+          c.querySelectorAll(".grade4 button").forEach(y=>{ if(+y.dataset.i===x.k) y.classList.add(okk?"ok":"aqui"); });   /* 01/12: sem vermelho; quando não acha, borda dourada */
           if(okk&&lv<DIF.length-1){ c.querySelector("#res").innerHTML='<span class="bom">Achou! Agora fica mais parecido.</span>'; vibra(12); lv++; setTimeout(()=>{ if(aindaNoJogo(s)) rod(); },1000); return; }
           const nivel=okk?DIF.length:lv; resp.visao_nivel=nivel; resp.visao_acertos=nivel; const nb=c.querySelector(".nivel"); if(nb) nb.remove();
-          c.querySelector("#res").innerHTML=(okk?'<span class="bom">Achou até o último!</span>':`<span class="bom">${TREINOU}</span>`)+fraseNivel("olhar",nivel,DIF.length);
+          c.querySelector("#res").innerHTML=(okk?'<span class="bom">Achou até o último!</span>':`<span class="olha">Olha onde ele estava.</span> <span class="neutro">${TREINOU}</span>`)+fraseNivel("olhar",nivel,DIF.length);
           setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* Qual som é mais fino? A diferença diminui a cada acerto, até a pessoa errar; o ponto onde parou vira o nível (sem bolinhas de rodada) */
@@ -2081,16 +2090,18 @@ function revela(){
 function grafico(){
   /* 18/11 · uma página só: a mandala de 7 no meio (cada círculo acende pelo quanto a pessoa curtiu o jogo daquele sentido)
      e os 7 sentidos em volta, cada um com 1 a 3 luzes. Pouco texto. (Substitui os 3 cartões e o anel de bolinhas.) */
-  const v=SENT.map(s=>resp["curtiu_"+s.id]||0), max=Math.max(...v), forte=SENT.filter((s,i)=>v[i]===max&&max>0);
-  const pul=s=>resp["jogo_"+s.id]==="pulado";
+  /* 01/12: sem o "quanto curtiu": cada sentido mostra o nível do jogo (ou "feito"/"pulado"); todos os jogos feitos acendem na mandala */
+  const pul=s=>resp["jogo_"+s.id]==="pulado", feito=s=>resp["jogo_"+s.id]==="completou";
+  const v=SENT.map(s=>feito(s)?2:0);
+  const NIVEL_MAX={visao:typeof DIF!=="undefined"?DIF.length:null};
+  const nivelTxt=s=>{ const n=resp[s.id+"_nivel"]; return n!=null&&n!==""?"Nível "+n:"feito ✓"; };
   const W=Math.min(370,window.innerWidth*.94), TM=Math.round(W*.52), RL=W*.415;
   const rot=SENT.map((s,k)=>{ const ang=MC[k][2], x=50+Math.cos(ang)*RL/W*100, y=50+Math.sin(ang)*RL/W*100;
-    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":`<span class="lz3">${[1,2,3].map(n=>`<i class="${v[k]>=n?"on":""}" style="--c:${s.cor}"></i>`).join("")}</span>`}</div>`; }).join("");
+    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":feito(s)?`<span class="nvres">${nivelTxt(s)}</span>`:"<em>—</em>"}</div>`; }).join("");
   const cd=resp.carta_dourada, sd=cd&&SENT.find(x=>x.s===cd.sentido);
   mostra(`<div class="rot">Fase 2 completa</div>${resumoBrisa(2,destFase2(),"Sua Fase 2 em 3 momentos")}${cartaoJeito()}<h2 class="infotit">${comNome("{n}, seus 7 sentidos hoje","Seus 7 sentidos hoje")}</h2>
     <div class="infog">${mandala(TM,"minfo")}${rot}</div>
-    <div class="infolegenda"><span><i></i>&nbsp;curti pouco</span><span><i></i><i></i>&nbsp;curti</span><span><i></i><i></i><i></i>&nbsp;curti muito</span></div>
-    ${forte.length?`<p class="infoforte">${forte.length>3?`Empate no topo: <b style="color:${claro(forte[0].cor)}">${forte.length} sentidos</b> brilharam igual hoje`:`Mais forte hoje: <b style="color:${claro(forte[0].cor)}">${forte.length===1?forte[0].s:forte.slice(0,-1).map(s=>s.s).join(", ")+" e "+forte[forte.length-1].s}</b>`}</p>`:`<p class="infoforte">Você passou pelos 7 sentidos <b>no seu ritmo</b>.</p>`}
+    ${false?`<p class="infoforte">${forte.length>3?`Empate no topo: <b style="color:${claro(forte[0].cor)}">${forte.length} sentidos</b> brilharam igual hoje`:`Mais forte hoje: <b style="color:${claro(forte[0].cor)}">${forte.length===1?forte[0].s:forte.slice(0,-1).map(s=>s.s).join(", ")+" e "+forte[forte.length-1].s}</b>`}</p>`:`<p class="infoforte">Você passou pelos 7 sentidos <b>no seu ritmo</b>.</p>`}
     ${cd&&sd?`<div class="infocarta"><img src="${foto(sd.id,cd.foto)}" alt=""><span>Sua carta dourada: <b>${esc(cd.escolha)}</b></span></div>`:""}
     <button class="btn" onclick="click();destravaVideo(VID3);avanca()">Continuar</button>
     <button class="btn sec" style="margin-top:16px" onclick="recomecar()">Fazer de novo</button>`, c=>{
@@ -2110,7 +2121,7 @@ function grafico(){
 const YT_7E="https://www.youtube.com/@7Entidos";
 function jeitoDados(){ const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&resp["jogo_"+s.id+"_seg"]>0);
   const rap=feitos.sort((a,b)=>resp["jogo_"+a.id+"_seg"]-resp["jogo_"+b.id+"_seg"])[0];
-  const cu=SENT.map((s,i)=>({s,i,v:+(resp["curtiu_"+s.id]||0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i)[0];
+  const cu=null;   /* 01/12: o "quanto curtiu" saiu */
   const corpo=resp.corpo_agora;
   return [ rap?{ic:"⚡",t:"Fez mais rápido",v:rap.jogo}:null,
            cu?{ic:"♥",t:"Gostou mais",v:cu.s.jogo}:null,
@@ -2118,7 +2129,7 @@ function jeitoDados(){ const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="complet
 /* 30/11 · Sala 30: "Seu jeito de sentir" em 3 frases com o que ela fez e o que isso diz */
 function jeitoFrases(){ const seg=s=>Math.round(+resp["jogo_"+s.id+"_seg"]||0);
   const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&seg(s)>0).sort((a,b)=>seg(a)-seg(b));
-  const cu=SENT.map((s,i)=>({s,i,v:+(resp["curtiu_"+s.id]||0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i)[0], F=[];
+  const cu=null, F=[];   /* 01/12: o "quanto curtiu" saiu */
   const rap=feitos[0], dev=feitos.length>1?feitos[feitos.length-1]:null;
   if(rap) F.push(`No jogo "${rap.jogo}" (${rap.s}), você foi direto ao ponto: ${seg(rap)} segundos. Esse sentido responde rápido em você.`);
   if(dev) F.push(`Em "${dev.jogo}" (${dev.s}), você foi com calma: ${seg(dev)} segundos. É um sentido em que você gosta de demorar e aproveitar.`);
