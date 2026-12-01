@@ -4,7 +4,7 @@
 (function(){
 if(typeof PREVIA==="undefined" || !PREVIA) return;
 const ok = f => typeof f==="function";
-const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#porque,#flowov").forEach(e=>e.remove()); }catch(e){} try{ sessionStorage.setItem("7e_previa_fase1","1"); }catch(e){} window.F3_TESTE=0; try{ fn(); }catch(e){ console.error(e); } };
+const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#porque,#flowov").forEach(e=>e.remove()); }catch(e){} try{ sessionStorage.setItem("7e_previa_fase1","1"); }catch(e){} window.F3_TESTE=0; window.LIB_PULA=1; /* 01/12: a barra da prévia pula a espera da liberação */ try{ fn(); }catch(e){ console.error(e); } window.LIB_PULA=0; };
 const idx = (t,id) => R.findIndex(x=>x.t===t&&(id==null||x.id===id));
 const FASES = [
  {n:"Início", f:()=>{ entrou=false; ir(-1); }},
@@ -13,8 +13,8 @@ const FASES = [
  {n:"Fase 3 · Régua", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.f3DaBrisa)) window.f3DaBrisa(); }},
  {n:"Fase 4 · Motivos", f:()=>{ if(ok(window.f4Motivos)) window.f4Motivos(); }},
  {n:"Fase 5 · Testes", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.tiAbre)) window.tiAbre(); }},
- {n:"Fase 6 · Validação", f:null, obs:"em breve"},
- {n:"Fase 7 · Sugestões (rascunho)", f:()=>{ ir("f5"); }}
+ {n:"Fase 6 · Validação", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.f6Abre)) window.f6Abre(); }},
+ {n:"Fase 7 · Sensações (rascunho)", f:()=>{ if(ok(window.f7Abre)) window.f7Abre(); else ir("f5"); }}
 ];
 const css=document.createElement("style");
 css.textContent=`#prevnav{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:rgba(5,9,26,.96);border-bottom:1px solid rgba(245,197,66,.45);scrollbar-width:none}

@@ -187,7 +187,8 @@ const rgFeitos = () => ORDEM.filter(n=>RG.feitos[n]!=null);
 const rgColFeito = () => COLOQUE.every(c=>RG.col[c.sid]!=null);
 /* V4 (Bloco 11): para não cansar, o "Coloque na régua" vem em 2 dias: 4 situações no 1º dia (antes do 10) e 3 no 2º dia */
 const COL_DIA1 = 4;
-const rgColHoje = () => COLOQUE.slice(0, rgDia()<=1 ? COL_DIA1 : COLOQUE.length).filter(c=>RG.col[c.sid]==null);
+/* 01/12: cada fase é feita de uma vez → com as travas desligadas, as 7 situações vêm juntas */
+const rgColHoje = () => COLOQUE.slice(0, (!LIVRE && rgDia()<=1) ? COL_DIA1 : COLOQUE.length).filter(c=>RG.col[c.sid]==null);
 /* um bloco abre quando todos os números dos blocos anteriores estão fechados (no modo teste, tudo aberto) */
 /* (os números "em construção" não contam para abrir o bloco seguinte) */
 function rgBlocoAberto(){ for(let b=0;b<BLOCOS.length;b++){ if(BLOCOS[b].some(n=>JOGAVEIS.includes(n)&&RG.feitos[n]==null)) return b; } return BLOCOS.length; }
@@ -431,10 +432,12 @@ window.rgFechaModal = rgFechaModal; window.rgAviso = rgAviso; window.rgModal = r
 /* ---------- topo e mandala ---------- */
 window.rgTopo = function(t){ return rgTopo(t); };
 function rgTopo(txt){
+  /* 01/12 · liberação: o topo diz a fase certa (antes dizia "Fase 3 · hoje" também nas Fases 5, 6 e 7) */
+  const t=String(txt||""), rotTopo = RG&&RG.modo==="f4" ? "Fase 4 · motivos" : /^fase \d/i.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : /^(teste de imagens|seu tipo)/.test(t) ? "Fase 5 · testes" : "Fase 3 · hoje", so3 = rotTopo==="Fase 3 · hoje";
   const el=document.getElementById("const"); el.hidden=false;
   if(!document.getElementById("mtopo")) el.innerHTML=mandala(72,"mtopo")+`<span class="xde7" id="xde7"></span>`;
   const m=document.getElementById("mtopo"); requestAnimationFrame(()=>poeMandala(m,{pos:TODOS,luz:TODOS,miolo:true}));
-  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b><small>${RG&&RG.modo==="f4"?"Fase 4 · motivos":"Fase 3 · hoje"}</small>${RG&&RG.modo!=="f4"?rgDots():""}`;
+  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b><small>${rotTopo}</small>${so3?rgDots():""}`;
   ["pularbtn","fundobtn"].forEach(id=>{ const b=document.getElementById(id); if(b) b.hidden=true; }); document.body.classList.add("emf3");
   const vb=document.getElementById("voltar"); if(vb) vb.hidden=false;
   foco(null); brilho(null); fundoCor(null); pararSom(); rgTesteBarra();
@@ -1121,7 +1124,7 @@ window.rgLembrete = function(){ click(); RG.lembrete=true; rgSalva();
 function rgFimFase(){ rgTopo("régua montada");
   mostra(`<div class="rot">Fase 3 · A sua régua</div>${rgEstrela()}${rgBarra()}
     <h2>Sua régua está montada.</h2><p class="sub">Na próxima fase, você confere o que eu percebi.</p>
-    <div style="margin-top:14px"><button class="btn" type="button" onclick="click();f3Mapa3()">Seguir</button></div>
+    <div style="margin-top:14px"><button class="btn" type="button" onclick="click();${FASES_SEPARADAS?"rgFimFase3()":"f3Mapa3()"}">Seguir</button></div>
     ${rgPreviaBotoes()}`); }
 
 /* =================== BLOCO 7 (V4) · FASE 3 MAIS VIVA =================== */
@@ -1341,7 +1344,7 @@ window.f3Mapa3 = function(){ rgCarrega(); rgFechaModal(); entrou=true; pos=R.len
   const item=(k,num,tit,sub,acao,ok,extra)=>{ const ab=aberta(k)&&!ok; const hoje=!LIVRE&&k===hojeMec&&!ok;
     return `<button class="f3m-it${ok?" ok":""}${ab?"":" fecha"}${hoje?" hoje":""}" type="button" ${ab||ok?`onclick="${acao}"`:"disabled"}>
       <span class="f3m-n">${ok?"✓":num}</span><span class="f3m-t"><b>${tit}</b><small>${sub}</small></span>${hoje?`<em>hoje</em>`:!ab&&!ok?`<em>🔒 Trancado</em>`:""}${extra||""}</button>`; };
-  const fimOk = rOk && t.pronto && (mOk||MOTIVOS_SEPARADOS);
+  const fimOk = FASES_SEPARADAS ? rOk : rOk && t.pronto && (mOk||MOTIVOS_SEPARADOS);
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 3 · hoje</div>
     <h2>O mapa da Fase 3</h2>
     <p class="sub">${LIVRE?"Escolha por onde seguir.":"Uma atividade por dia. A de hoje está marcada."}</p>
@@ -1349,8 +1352,8 @@ window.f3Mapa3 = function(){ rgCarrega(); rgFechaModal(); entrou=true; pos=R.len
     ${CURINGA_LIGADA?`<div class="f3m-cur"><small>Pergunta curinga do dia</small><b>${esc(cur.q)}</b></div>`:""}
     <div class="f3m">
       ${item("regua","1","A sua régua", rOk&&(mOk||MOTIVOS_SEPARADOS)?"Pronta, do 10 ao 0":rOk?"Falta pouco":(Object.keys(RG.col).length?"Em andamento":"Começa pelo “Coloque na régua”"),"click();rgTela()",rOk&&(mOk||MOTIVOS_SEPARADOS))}
-      ${item("teste","2","Teste de imagens", t.pronto?"Pronto · seu tipo saiu":"Dia "+Math.min(4,t.diasFeitos+1)+" de 4 · 5 duplas","click();tiAbre()",t.pronto)}
-      <div class="f3m-it fecha"><span class="f3m-n">3</span><span class="f3m-t"><b>Validação</b><small>Em breve</small></span><em>🔒 Em breve</em></div>
+      ${FASES_SEPARADAS?"":item("teste","2","Teste de imagens", t.pronto?"Pronto · seu tipo saiu":"Dia "+Math.min(4,t.diasFeitos+1)+" de 4 · 5 duplas","click();tiAbre()",t.pronto)}
+      ${FASES_SEPARADAS?"":`<div class="f3m-it fecha"><span class="f3m-n">3</span><span class="f3m-t"><b>Validação</b><small>Em breve</small></span><em>🔒 Em breve</em></div>`}
     </div>
     ${fimOk||LIVRE&&PREVIA?`<div style="margin-top:16px"><button class="btn${fimOk?"":" sec"}" type="button" onclick="click();rgFimFase3()">${fimOk?"Ver o fim da Fase 3":"Ver o fim da Fase 3 (só na prévia)"}</button></div>`:""}
     ${PREVIA?`<div class="rg-previa"><small class="sub" style="margin:0;font-size:18px">Só na prévia: resumos das fases anteriores</small>
@@ -1380,7 +1383,7 @@ window.rgVerResumo = function(f){ click(); rgExemploF1(); try{ localStorage.remo
 /* ---------- FIM DA FASE 3: vídeo-resumo da Brisa + o tipo divertido com o cartão + a porta da Fase 4 "em breve" ---------- */
 /* ---------- FIM DA FASE 3 (V4): tela NEUTRA. Nada de palpites, "Suas pistas" ou "Cérebro da Brisa". ----------
    O tipo do teste de imagens continua aqui (decisão do Daniel em 27/11: manter o teste junto com a régua). */
-window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=typeof tiResultadoHTML==="function" && tiResultadoHTML();
+window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=!FASES_SEPARADAS && typeof tiResultadoHTML==="function" && tiResultadoHTML();
   RG.fase3Fim=RG.fase3Fim||rgHoje(); rgSalva(); rgParaFicha();
   /* V5 · Bloco 9: o resumo do fim da fase (Brisa + 3 destaques) mostra SÓ o que ela escolheu, tirado da ficha, sem interpretar,
      com a frase da "primeira visão". Nada de força das pistas ou gavetas. */
@@ -1390,9 +1393,9 @@ window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=typeof t
     <h2>Sua régua está montada.</h2>${resumo?"":`<p class="sub">Na próxima fase, você confere o que eu percebi.</p>`}
     ${window.plantaFestaHTML?plantaFestaHTML(3):""}
     ${temTipo?`<h2 class="rg-h3">O seu tipo no teste de imagens</h2>${temTipo}<div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar o meu tipo</button></div>`:""}
-    <div class="porta3" style="margin-top:22px"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com luz dourada escapando pela fresta" width="720" height="892"></div>
+    ${FASES_SEPARADAS?`<div style="margin-top:18px"><button class="btn" type="button" onclick="click();f4Motivos()">Seguir para a Fase 4</button></div>`:`<div class="porta3" style="margin-top:22px"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com luz dourada escapando pela fresta" width="720" height="892"></div>
       <div class="pt-rot">Fase 4 · em breve</div></div>
-    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`, c=>{ vibra([10,40,10]); somVitoria&&somVitoria(); }); };
+    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`}`, c=>{ vibra([10,40,10]); somVitoria&&somVitoria(); }); };
 /* depois dos Motivos, o "Seguir para a Fase 4" leva de volta ao mapa (a Fase 4 nova ainda não começou) */
 if(F3_ABERTA && typeof f4Abre==="function"){ const f4Antigo=f4Abre; window.f4Abre = function(){ if(RG&&RG.intro) return f3Mapa3(); return f4Antigo(); }; }
 
@@ -1402,6 +1405,8 @@ if(F3_ABERTA && typeof f4Abre==="function"){ const f4Antigo=f4Abre; window.f4Abr
    primeiro as situações das fotos que ela escolheu na Fase 1, depois as gerais; para quando tem certeza (mín. 6, máx. 15);
    1ª escolha obrigatória e 2ª opcional; "Nenhuma dessas". No fim, a festa da plantinha e o caminho para a Fase 5. */
 const MOTIVOS_SEPARADOS = true;
+/* 01/12 · mapa de liberação: a Fase 3 é SÓ a régua. O teste de imagens virou a Fase 5 (Testes) e a Validação, a Fase 6. */
+const FASES_SEPARADAS = true;
 window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
 function rgF4Tela(){ rgTopo("motivos");
   if(!temF3()) return rgF4Fim();

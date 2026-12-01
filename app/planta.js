@@ -17,7 +17,8 @@
 (function(){
 if(typeof PREVIA==="undefined" || !window.FICHA) return;   /* 28/11: vale também no app oficial */
 const PASTA = (NO_SITE?"/app/":"")+"fotos-canva/";
-const ANDARES = ["Fase 1","Fase 2","Fase 3","Fase 4","Fase 5","Hall da Fama","Onde tudo muda"];
+/* 01/12 · mapa de liberação: os 7 andares são as 7 fases (a 6 é a Validação e a 7, as Sensações do dia) */
+const ANDARES = ["Fase 1","Fase 2","Fase 3","Fase 4","Fase 5","Fase 6","Fase 7"];
 /* 28/11 · as 7 fotos da plantinha (feitas pelo Daniel no Canva): uma por andar, desde o começo da Fase 1 */
 const FOTOS_PLANTA=["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
 const arqPlanta = k => FOTOS_PLANTA[Math.max(0,Math.min(6,k))];
@@ -37,7 +38,7 @@ function folhasAgora(){ const f=I.carrega(), k=andares(), fase=k+1, fl=f.planta.
   return 0; }
 function frase(k){ if(k<=0) return "Sua plantinha acabou de nascer.";
   if(k>=7) return "Você fez os 7 andares.";
-  if(k>=5) return "Faltam só "+(7-k)+".";
+  if(k>=5) return 7-k===1 ? "Falta só 1." : "Faltam só "+(7-k)+".";
   return "Você já fez "+k+" de 7."; }
 function ondeEsta(k){ if(k>=7) return "Você chegou ao topo: onde tudo muda.";
   if(k===6) return "Agora falta só o último andar: onde tudo muda.";

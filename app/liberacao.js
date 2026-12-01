@@ -21,14 +21,15 @@
    ===================================================================== */
 (function(){
 var HORA = 3600e3, DIA = 864e5, VIRADA = 5;                 /* o dia vira às 5h */
-var EH_PREVIA = (typeof PREVIA !== "undefined" && PREVIA) || (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE);
+/* Bloco 2: este arquivo carrega no começo da página, antes de PREVIA existir; por isso a prévia é conferida na hora de usar */
+function ehPrevia(){ return (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE) || (typeof PREVIA !== "undefined" && PREVIA); }
 var K = "7e_liberacao", K_PREVIA = "7e_liberacao_previa", K_GRUPO = "7e_liberacao_grupo_f7";
 
 function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
 /* ---------- relógio (na prévia dá para adiantar) ---------- */
-function previa(){ return EH_PREVIA ? (ler(K_PREVIA) || {}) : {}; }
+function previa(){ return ehPrevia() ? (ler(K_PREVIA) || {}) : {}; }
 function agora(){ return Date.now() + (previa().desloc || 0); }
 
 /* número do "dia" (o dia começa às 5h): dias contados no calendário local */
@@ -39,7 +40,9 @@ function inicioDia(dn){ var u = new Date(dn*DIA); return new Date(u.getUTCFullYe
 function semanaDe(ts){ var dn = diaDe(ts), dow = new Date(dn*DIA).getUTCDay(); return dn - ((dow + 6) % 7); }
 
 /* ---------- o que fica guardado ---------- */
-function estado(){ var s = ler(K); if(!s || s.v !== 1) s = { v:1, fim:{}, abriu:{} }; s.fim = s.fim || {}; s.abriu = s.abriu || {}; return s; }
+var migrado = false;
+function estado(){ var s = ler(K); if(!s || s.v !== 1) s = { v:1, fim:{}, abriu:{} }; s.fim = s.fim || {}; s.abriu = s.abriu || {};
+  if(!migrado && window.FICHA){ migrado = true; migra(s); } return s; }
 function salva(s){ grava(K, s); }
 
 /* quem já tinha terminado fases antes deste motor: usa a data guardada na ficha (meio-dia daquele dia) */
@@ -146,10 +149,10 @@ window.LIB = {
   terminou:terminou, quando:quando, hora:hora,
   _estado:estado, _previa:previa
 };
-migra(estado());
 
 /* =================== SÓ NA PRÉVIA · painel de teste da liberação =================== */
-if(!EH_PREVIA) return;
+function montaPainel(){
+if(!ehPrevia()) return;
 function salvaPrevia(o){ grava(K_PREVIA, Object.assign(previa(), o)); desenhaPainel(); }
 var NOMES = ["","Escolhas","Jogos","Régua","Motivos","Testes","Validação","Sensações do dia"];
 var PLANO_NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
@@ -209,7 +212,7 @@ function abrePainel(){
     if(a === "h3") return salvaPrevia({ desloc:(pv.desloc || 0) + 3*HORA });
     if(a === "d1") return salvaPrevia({ desloc:(pv.desloc || 0) + DIA });
     if(a === "real") return salvaPrevia({ desloc:0 });
-    if(a === "termina"){ terminou(atual()); return desenhaPainel(); }
+    if(a === "termina"){ var n = atual(); try{ if(window.FICHA && FICHA.marcaFase) FICHA.marcaFase(n); }catch(x){} terminou(n); return desenhaPainel(); }
     if(a === "zera"){ salva({ v:1, fim:{}, abriu:{} }); return desenhaPainel(); }
     if(a === "fecha") return el.remove();
   });
@@ -220,5 +223,7 @@ function poeBotao(){
   var b = document.createElement("button"); b.id = "libbtn"; b.type = "button"; b.textContent = "⏱ Liberação"; b.setAttribute("aria-label","Painel de teste da liberação das fases (só na prévia)");
   b.onclick = abrePainel; document.body.appendChild(b);
 }
-if(document.body) poeBotao(); else addEventListener("DOMContentLoaded", poeBotao);
+poeBotao();
+}
+if(document.readyState !== "loading") montaPainel(); else addEventListener("DOMContentLoaded", montaPainel);
 })();

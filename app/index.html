@@ -22,6 +22,8 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
+<!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=3"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=1"><\/script>')</script>
 <!-- 01/12 · Presente de Natal: boas-vindas na 1ª semana para quem recebeu (sem preço, sem compra, sem pedir avaliação). -->
@@ -2129,7 +2131,8 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
         try{ localStorage.setItem("7e_aviso_fases34","1"); }catch(_){}
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
 /* 26/11: a Fase 3 ainda está sendo decidida. Para o público, o fim da Fase 2 mostra uma porta trancada; na prévia (Daniel) ela abre. */
-const F3_ABERTA = PREVIA;
+/* 01/12 · liberação das fases: a Fase 3 (e as seguintes) abrem para todos, cada uma no dia certo da régua (liberacao.js + jornada-fases.js). */
+const F3_ABERTA = true;
 function porta3HTML(avisado){
   return `<div class="porta3"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com a mandala dos 7 sentidos e luz dourada escapando pela fresta" width="720" height="892"></div>
   <div class="pt-rot">Fase 3 · em preparação</div><h2>${comNome("{n}, a próxima porta já tem o seu nome.","A próxima porta já tem o seu nome.")}</h2>
@@ -2748,12 +2751,12 @@ function salvaVal(){ try{ localStorage.setItem("7e_app_novo_val_b4",JSON.stringi
 try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length&&s.pos>0&&s.pos<R.length-2){ resp=s.resp; pos=s.pos; inicio=s.inicio||Date.now(); inicio2=s.inicio2||null; } }catch(e){}
 try{ val=JSON.parse(localStorage.getItem("7e_app_novo_val_b4")||"{}")||{}; }catch(e){}
 if(PREVIA){ const b=document.createElement("button"); b.className="vbtn"; b.type="button"; b.textContent="Validar a prévia"; b.onclick=()=>{ click(); painel(); }; document.body.appendChild(b); }
-let f3Ativa=false; try{ f3Ativa=localStorage.getItem("7e_fase3_ativa")==="1"; }catch(e){}
+let f3Ativa=false; try{ f3Ativa=localStorage.getItem("7e_fase3_ativa")==="1" || !!(window.LIB&&LIB.info(2).terminou); }catch(e){}   /* 01/12: quem já terminou a Fase 2 volta para a jornada */
 /* 19/11 · Boas-vindas de volta: quem volta no meio do caminho vê "Que bom te ver" e continua de onde parou (sem contagem de dias, sem culpa) */
 const voltou = f3Ativa || pos>0;
 function seguirDeOnde(){ click(); if(f3Ativa) f3Abre(); else { entrou=true; desenha(); } }
 function boasVindas(){ const r=R[pos]||{}, sx=r.i!=null?SENT[r.i]:null;
-  const onde = f3Ativa ? "Fase 3 · a sua régua" : (r.f===2||r.t==="jogo") ? `Fase 2${sx?" · "+sx.s:""}` : `Fase 1${sx?" · "+sx.s:""}`;
+  const onde = f3Ativa ? (window.LIB ? (n=>"Fase "+n+" · "+["","Escolhas","Jogos","A sua régua","Motivos","Testes","Validação","Sensações do dia"][n])(LIB.atual()) : "Fase 3 · a sua régua") : (r.f===2||r.t==="jogo") ? `Fase 2${sx?" · "+sx.s:""}` : `Fase 1${sx?" · "+sx.s:""}`;
   mostra(`<div class="bvolta"><img class="bvmand" src="${MANDALA}" alt=""><h2>${comNome("Que bom te ver, {n}.","Que bom te ver.")}</h2>
     <p class="sub">Vamos continuar de onde você parou.</p><p class="bvonde">Você parou em: <b>${esc(onde)}</b></p>
     <button class="btn" type="button" onclick="seguirDeOnde()">Continuar</button>
@@ -2763,17 +2766,15 @@ if(voltou) boasVindas(); else desenha();
 registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
-<!-- 01/12 · liberação das fases (o motor do mapa de liberação). Vem antes da ficha, que avisa quando cada fase termina. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'liberacao.js?v=1"><\/script>')</script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=3"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=16"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=18"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=4"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=6"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -2809,10 +2810,12 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <link rel="stylesheet" href="acessivel.css?v=3" id="acessivelcss">
 <script src="acessivel.js?v=3"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=4"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=3"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=1"><\/script>')</script>
+<!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=4"><\/script>')</script>
 </body>
 </html>
