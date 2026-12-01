@@ -1,24 +1,22 @@
 /* =====================================================================
    7entidos · FASE 1 · TESOURO ESCONDIDO (30/11) · SÓ NA PRÉVIA
    Depois das 7 perguntas de gosto e antes da nota de saída e do resumo da Fase 1.
-   1. 20 cartões de coisas do dia a dia, um por tela (lista proposta pelo Daniel em 30/11, pode trocar depois).
+   1. 10 cartões de coisas do dia a dia, um por tela (lista fechada em 01/12).
    2. Rodada 1: "Amo · Gosto · Tanto faz".
    3. Rodada 2, só nos cartões em que ela tocou "Amo": "Quanto você faz isso?" → Sempre · Às vezes · Quase nunca.
    4. Fim: as (até) 3 coisas que ela ama e quase nunca faz + "O que atrapalha?" com botões (opções PROVISÓRIAS).
       Se não houver nenhuma, o fim é pulado sem erro.
-   Fotos: fotos-canva/tesouro-<nome>.png. Enquanto a foto não existir, fica o espaço reservado (fundo liso).
+   Fotos: fotos-canva/tesouro-<nome>.png. Enquanto a foto não existir, fica um fundo bonito (nunca imagem quebrada).
    Respostas (só no celular, por enquanto): resp.tesouro_r1, resp.tesouro_r2, resp.tesouro_atrapalha.
    A ficha (gaveta "Gostos") entra no Bloco 4.
    ===================================================================== */
 (function(){
 if(typeof PREVIA==="undefined" || !PREVIA) return;
 
-const CARTOES = [
-  "Café passado na hora", "Banho quente e demorado", "Cheiro de roupa limpa", "Música tocando enquanto faço as coisas",
-  "Novela ou série no sofá", "Bater papo com uma amiga", "Cozinhar para quem eu gosto", "Cochilo depois do almoço",
-  "Caminhar ao ar livre", "Cuidar de plantas", "Barulho de chuva no telhado", "Lençol limpinho na cama",
-  "Dançar sozinha em casa", "Um momento de silêncio só meu", "Ver fotos antigas", "Pão quentinho da padaria",
-  "Abraço apertado", "Passear na feira", "Casa arrumada e cheirosa", "Ver o pôr do sol"
+const CARTOES = [   /* 01/12: só estes 10, nesta ordem (os outros 10 saíram do jogo) */
+  "Bater papo com uma amiga", "Dançar sozinha em casa", "Um momento de silêncio só meu", "Cozinhar para quem eu gosto",
+  "Caminhar ao ar livre", "Música tocando enquanto faço as coisas", "Cuidar de plantas", "Passear na feira",
+  "Ver fotos antigas", "Abraço apertado"
 ];
 const R1 = [["amo","Amo"],["gosto","Gosto"],["tanto_faz","Tanto faz"]];
 const R2 = [["sempre","Sempre"],["as_vezes","Às vezes"],["quase_nunca","Quase nunca"]];
@@ -28,7 +26,7 @@ const ATRAPALHA = ["Falta de tempo","Cansaço","Falta de dinheiro","Não tenho c
 const slug = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const IDS = CARTOES.map(slug);
 const arqFoto = k => "tesouro-"+IDS[k]+".png";
-window.TESOURO_FOTOS = IDS.map((_,k)=>arqFoto(k));   /* lista das 20 fotos a fazer no Canva */
+window.TESOURO_FOTOS = IDS.map((_,k)=>arqFoto(k));   /* lista das 10 fotos a fazer no Canva */
 
 const r1 = () => resp.tesouro_r1 || (resp.tesouro_r1 = {});
 const r2 = () => resp.tesouro_r2 || (resp.tesouro_r2 = {});
@@ -39,7 +37,11 @@ const css = document.createElement("style");
 css.textContent = `
 #palco .rot.ts-rot{display:block;text-align:center;font-size:18px!important}
 .ts-foto{display:block;width:min(300px,100%);aspect-ratio:3/2;max-height:26vh;margin:2px auto 12px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1.5px solid rgba(245,197,66,.35)}
-.ts-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.ts-foto{position:relative;background:radial-gradient(circle at 30% 25%,rgba(245,197,66,.45),transparent 55%),radial-gradient(circle at 75% 80%,rgba(232,140,170,.40),transparent 60%),linear-gradient(135deg,#2b3a6b,#4a3570)}
+.ts-foto::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:rgba(255,236,190,.75)}
+.ts-foto img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
+.ts-foto img.ok{opacity:1}
+.ts-trio .ts-foto::after{font-size:28px}
 .ts-foto .ph-canva{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .ts-nome{font-size:clamp(26px,7vw,34px)!important;line-height:1.2;text-align:center;margin:0 0 8px}
 .ts-q{text-align:center;font-size:21px;margin:0 0 14px;color:var(--creme,#f4ecdc)}
@@ -63,14 +65,14 @@ body.ts-on #pularbtn{display:none!important}
 `;
 document.head.appendChild(css);
 
-const foto = (k,alt) => `<span class="ts-foto"><img src="${CANVA_F+arqFoto(k)}" alt="${alt?esc(CARTOES[k]):""}" draggable="false"></span>`;
+const foto = (k,alt) => `<span class="ts-foto"><img src="${CANVA_F+arqFoto(k)}" alt="${alt?esc(CARTOES[k]):""}" draggable="false" data-semfoto="1" onload="this.classList.add('ok')" onerror="this.remove()"></span>`;
 
 /* ---------- telas ---------- */
 /* abertura: uma frase só */
 function abertura(){
   window.VOLTA_SUB = null;
   mostra(`<div class="rot ts-rot">Tesouro escondido</div>
-    <h2>Agora, 20 coisas do dia a dia.</h2>
+    <h2>Agora, 10 coisas do dia a dia.</h2>
     <p class="sub">Diga o quanto você gosta de cada uma.</p>
     <div class="ts-ops"><button class="btn" type="button" onclick="tsVai('r1',0)">Começar</button></div>
     <button class="ts-pula" type="button" onclick="pular()">Pular o tesouro →</button>`);

@@ -1010,7 +1010,7 @@ const TEMPO_LIM = [3,6,10,Infinity];
 /* 28/11 · Sala 21, Bloco 6: o vaso saiu do começo da Fase 1. 01/12: saiu também do jogo do Olhar (Fase 2). */
 const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"nasc",f:1},{t:"escala",id:"chegada",f:1}];  /* 28/11: data de nascimento antes de ganhar a plantinha */
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
-/* 30/11 · Fase 1 · Tesouro escondido (SÓ NA PRÉVIA): 20 cartões depois das 7 perguntas de gosto, antes da nota de saída e do resumo. Lógica em fase1-tesouro.js */
+/* 30/11 · Fase 1 · Tesouro escondido (SÓ NA PRÉVIA): 10 cartões (01/12) depois das 7 perguntas de gosto, antes da nota de saída e do resumo. Lógica em fase1-tesouro.js */
 if(PREVIA) R.push({t:"tesouro",f:1});
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
@@ -2831,7 +2831,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=3"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
