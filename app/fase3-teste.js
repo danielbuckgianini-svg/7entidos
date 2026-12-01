@@ -109,6 +109,7 @@ window.tiAbre = function(){ tiCarrega(); entrou=true; pos=R.length-1;
 function tiIntro(){ window.rgTopo("teste de imagens");
   mostra(`<div class="rot">Fase 5 · Testes</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div>
+    ${window.RG_LIVRE&&window.botaoBrisa?botaoBrisa("brisa-012.mp3","Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você. Não tem certo nem errado: os dois lados são bons. São quatro partes curtas. Se precisar parar, você continua de onde parou."):""}
     <h2 class="rg-q">Duelo das sensações</h2>
     <p class="sub">Não tem certo nem errado: os dois lados são bons. ${window.RG_LIVRE?"São 4 partes curtas. Se precisar parar, você continua de onde parou.":"São 5 duplas por dia, em 4 dias."}</p>
     <div class="ti-par" aria-hidden="true">${fotoDe("praia cheia num domingo de sol","")}${fotoDe("praia vazia de manhã cedo","")}</div>

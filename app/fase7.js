@@ -121,6 +121,7 @@ window.f7Home = function(){
   if(L.mais > 0 && resta > 0) mais = '<div class="f7-mais"><button class="btn" type="button" onclick="f7PedeMais()">Pedir mais uma</button><p class="sub">Você ainda pode pedir mais ' + resta + ' hoje.</p></div>';
   else mais = (falta.length ? "" : '<p class="f7-fim">' + FIM_LIMITE + '</p>');
   mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Escolhi estas pensando em tudo o que você me mostrou. Quando puder, vá atrás delas.") +
+    (window.botaoBrisa ? botaoBrisa("brisa-014.mp3", "Escolhi estas pensando em tudo o que você me mostrou. Quando puder, vá atrás delas.") : "") +
     '<h2>Suas sensações de hoje</h2>' + html + (falta.length ? '<p class="f7-falta">' + falta.join(" ") + '</p>' : "") + mais + missaoHTML() + flowHTML() + extrasHTML(),
     function(){ try{ document.querySelectorAll(".f7-c").forEach(function(c){ c.classList.add("on"); }); }catch(x){} });
 };

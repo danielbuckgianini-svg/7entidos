@@ -186,6 +186,9 @@ window.brisaFala = function(t,bt,arq){ try{ window.click&&window.click(); }catch
   let caiu=false; const cai=()=>{ if(caiu) return; caiu=true; plAudio=null; if(plBt===bt) plVozCelular(t); };
   try{ const au=new Audio(PASTA_BRISA+arq); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); }; au.onerror=cai;
     const pr=au.play(); if(pr&&pr.catch) pr.catch(cai); }catch(e){ cai(); } };
+/* 01/12 · botão "▶ Ouvir a Brisa" (mesmo visual do "Ouvir" da tela da data de nascimento) para as telas com fala gravada */
+window.botaoBrisa = function(arq,texto){ return `<div class="pl-ouvir-lin"><button class="btn sec pl-ouvir" type="button" data-t="${esc(texto)}" onclick="brisaFala(this.dataset.t,this,'${arq}')">▶ Ouvir a Brisa</button></div>`; };
+{ const fm0=window.rgFechaModal; if(typeof fm0==="function"){ window.rgFechaModal=function(){ try{ window.brisaPara(); }catch(e){} return fm0.apply(this,arguments); }; } }
 /* a gravação já chegou? (para decidir se o texto aparece aberto ou atrás do "Ler o que ela disse") */
 const plTem={};
 window.brisaTemAudio = function(arq){ if(plTem[arq]) return plTem[arq];
@@ -204,11 +207,12 @@ window.plantaGanhouPronto = function(){ brisaTemAudio(FALA_GANHOU.arq).then(tem=
 
 /* 11.2 a festa: a planta sobe um andar com uma luz, som de vitória, vibração e uma frase da Brisa */
 function luz(){ const d=document.createElement("div"); d.className="rg-luz pl-luz"; d.style.setProperty("--k","#f5c542"); document.body.appendChild(d); setTimeout(()=>d.remove(),1400); }
+const FALA_016 = "Sua plantinha subiu um andar! Ela cresce a cada fase, junto com você.";   /* brisa-016 (o número "N de 7" fica só escrito) */
 const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua plantinha subiu um andar! Agora ela tem "+k+" de 7.";
 function festa(k,naTela){ const f=I.carrega(); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
   luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
   if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${foto(arqPlanta(k),"pl-media","Sua plantinha")}</div>
-    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>
+    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
 function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)) setTimeout(()=>festa(k,false),700); }
@@ -217,7 +221,7 @@ window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fa
   if(k<=(f.planta.visto||0)) return "";
   setTimeout(()=>festa(k,true),500);
   return `<div class="pl-festa">${foto(arqPlanta(k),"pl-media","Sua plantinha")}
-    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div></div>`; };
+    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}</div>`; };
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
 window.plantaFolhaHTML = function(chave){ FICHA.folha(chave);
@@ -230,7 +234,7 @@ function poeNaTela(c){ if(!c) return; if(!nascOk()) return; let ok=false;
   const bv=c.querySelector("img.bvmand"); if(bv){ const d=document.createElement("div"); d.innerHTML=plantaHTML(); bv.replaceWith(d.firstElementChild); ok=true; }
   if(ok){ const f=I.carrega(); if(!f.planta.plantou){ f.planta.plantou=I.hoje(); I.salva(); } confereFesta(); } }
 const mostra0=window.mostra;
-window.mostra=function(html,depois){ return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} }); };
+window.mostra=function(html,depois){ try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} }); };
 try{ poeNaTela(document.querySelector("#palco .cena")); }catch(e){}
 
 /* 27/11 (pedido do Daniel, depois da V5): a plantinha também entra NO TOPO das Fases 1 e 2, no lugar da mandala que se monta.
@@ -258,6 +262,7 @@ const css=document.createElement("style"); css.textContent=`
 .pl-apresenta p{margin:0 0 10px;font:600 19px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc}
 .pl-apft{flex:none;width:92px;height:115px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(127,211,138,.35),rgba(17,27,61,.6))}
 .pl-apft img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-ouvir-lin{display:flex;justify-content:center;margin:2px auto 12px}
 .pl-ouvir{min-height:56px!important;padding:0 22px!important;font-size:19px!important;width:auto!important}
 /* 01/12 · folhinha desenhada no app */
 .pl-svgfolha{display:inline-block;flex:none}
