@@ -22,7 +22,8 @@ const ANDARES = ["Fase 1","Fase 2","Fase 3","Fase 4","Fase 5","Fase 6","Fase 7"]
 /* 28/11 · as 7 fotos da plantinha (feitas pelo Daniel no Canva): uma por andar, desde o começo da Fase 1 */
 const FOTOS_PLANTA=["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
 const arqPlanta = k => FOTOS_PLANTA[Math.max(0,Math.min(6,k))];
-const ARQ_FOLHA = "planta-folhinha.png";
+const ARQ_FOLHA = "planta-folhinha.png";   /* 01/12: não é mais usada (a folhinha é desenhada no app: FOLHA_SVG) */
+const FOLHA_SVG = (cls) => `<span class="pl-svgfolha ${cls||""}" aria-hidden="true"><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M8 33 C8 17 18 7 34 6 C34 22 24 32 8 33 Z" fill="#7fd38a"/><path d="M8 33 C15 25 22 18 30 11" stroke="#2f7a45" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 25 L14 18 M21 20 L20 13 M19 23 L26 22 M24 17 L30 16" stroke="#2f7a45" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
 const I = FICHA._interno;
 /* 28/11: ela ganha a plantinha depois da data de nascimento (ou do "Prefiro não dizer"). Quem já tinha a planta continua com ela. */
 const nascOk = () => { try{ return !!localStorage.getItem("7e_nasc_ok") || !!(I.carrega().planta||{}).plantou; }catch(e){ return true; } };
@@ -40,12 +41,20 @@ function frase(k){ if(k<=0) return "Sua plantinha acabou de nascer.";
   if(k>=7) return "Você fez os 7 andares.";
   if(k>=5) return 7-k===1 ? "Falta só 1." : "Faltam só "+(7-k)+".";
   return "Você já fez "+k+" de 7."; }
-function ondeEsta(k){ if(k>=7) return "Você chegou ao topo: onde tudo muda.";
-  if(k===6) return "Agora falta só o último andar: onde tudo muda.";
-  if(k===5) return "Agora é o Hall da Fama.";
-  const fase=k+1; return "Você está na Fase "+fase+"."+(fase>=4?" Ela chega em breve.":""); }
-function foto(arq,cls,alt){ return `<span class="pl-ft ${cls||""}"><img src="${PASTA+arq}" alt="${alt||""}" onerror="plantaSemFoto(this,'${arq}')"></span>`; }
-window.plantaSemFoto = function(img,arq){ const p=img.parentNode; if(!PREVIA){ const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; return; } if(p) p.innerHTML=`<span class="rg-ph"><b>foto a fazer no Canva</b><code>${esc(arq)}</code></span>`; };
+/* 01/12: as frases velhas ("Hall da Fama", "Ela chega em breve") saíram: o toque na plantinha usa FALA_FASE (Bloco 2) */
+/* 01/12 · Bloco 3: a plantinha viva. Nas fotos da planta, a parte de cima (folhas e flor) balança devagar, como com vento,
+   e o vaso fica parado. Tudo em CSS (sem vídeo, leve para internet fraca); quem pediu menos movimento no celular vê a planta parada.
+   EMENDA = altura da terra em cada foto (%): a parte de cima gira em volta desse ponto e se mistura com a de baixo. */
+const EMENDA = {"plantinha-1-broto.jpg":57,"plantinha-2-muda.jpg":60};
+function foto(arq,cls,alt){ const img=(c,a)=>`<img class="${c}" src="${PASTA+arq}" alt="${a}" data-semfoto="1" onerror="plantaSemFoto(this,'${arq}')">`;
+  if(!/^plantinha-/.test(arq)) return `<span class="pl-ft ${cls||""}">${img("",alt||"")}</span>`;
+  const e=EMENDA[arq]||66;
+  return `<span class="pl-ft pl-viva ${cls||""}" style="--em:${e}%">${img("pl-base",alt||"")}${img("pl-topo","")}</span>`; }
+/* a festa: a planta do andar anterior some e a nova cresce no lugar, com brilhos */
+function fotoCresce(kAntes,k,cls){ const antes=arqPlanta(Math.max(0,kAntes)), brilhos=Array.from({length:8},(_,i)=>`<i style="--a:${i*45}deg;--d:${(i%3)*.12}s"></i>`).join("");
+  return `<span class="pl-cresce ${cls||""}">${kAntes<k?`<span class="pl-antes">${foto(antes,cls,"")}</span>`:""}<span class="pl-nova">${foto(arqPlanta(k),cls,"Sua plantinha")}</span><span class="pl-brilhos" aria-hidden="true">${brilhos}</span></span>`; }
+/* 01/12: nunca o quadro "foto do Canva" (também na prévia): sem a foto, o selo da folhinha some e a planta fica só com o fundo */
+window.plantaSemFoto = function(img,arq){ const p=img.parentNode; const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; };
 
 /* o bloco da planta (tela inicial) */
 function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), primeira=!f.planta.plantou;
@@ -53,7 +62,7 @@ function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), prime
   return `<div class="pl-bloco">
     <button class="pl-planta" type="button" onclick="plantaToca()" aria-label="Sua plantinha, ${k} de 7 andares. Toque para a Brisa dizer em que fase você está.">
       ${foto(arqPlanta(k),"pl-grande","Sua plantinha")}
-      ${fo?`<span class="pl-folha">${foto(ARQ_FOLHA,"pl-pq","Folhinha")}<em>${fo===1?"1 folhinha nova":fo+" folhinhas novas"}</em></span>`:""}
+      ${fo?`<span class="pl-folha">${FOLHA_SVG("pl-sf")}<em>${fo===1?"1 folhinha nova":fo+" folhinhas novas"}</em></span>`:""}
     </button>
     <p class="pl-frase">${esc(frase(k))}</p>
     ${primeira?`<div class="rg-reforco pl-brisa"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${PREVIA?"Vamos plantar? Esta é a sua plantinha. Ela cresce a cada fase e nunca murcha.":"Vamos plantar juntas(os)? Esta é a sua plantinha. Ela cresce a cada fase e nunca murcha."}</p></div>`:""}
@@ -62,47 +71,181 @@ function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), prime
 window.plantaHTML = plantaHTML;
 
 /* 4. tocar na planta: a Brisa diz em que fase ela está */
+/* 01/12 · plantinha, Bloco 2: a plantinha É a Brisa.
+   Tocar nela: ela diz em que fase a pessoa está, o que fazer agora e o que vem depois (falas aprovadas brisa-004 a brisa-010,
+   com a voz gravada quando o arquivo chegar; até lá, a voz do celular).
+   "Tenho uma dúvida": a pessoa escreve ou fala; a resposta vem da inteligência (servidor 7entidos-ia), curta e sem nunca falar de preço.
+   Se demorar mais de 8 segundos (ou não vier), aparece uma resposta pronta de ajuda. */
+const FALA_FASE = {
+  1:"Você está na Fase 1. Aqui você me conta do que gosta, com fotos e escolhas. Depois vem a Fase 2, com jogos rápidos para os seus sentidos.",
+  2:"Você está na Fase 2. Agora você brinca com os seus sentidos em jogos rápidos. Depois vem a Fase 3, onde você dá notas de 0 a 10.",
+  3:"Você está na Fase 3. Agora você dá notas de 0 a 10 para o que sente. Depois vem a Fase 4, onde a gente descobre o que mais te move.",
+  4:"Você está na Fase 4. Agora a gente descobre o que mais te move. Depois vem a Fase 5, com testes rápidos de imagens.",
+  5:"Você está na Fase 5. Agora são testes rápidos com imagens, para conhecer o seu jeito. Depois vem a Fase 6, onde a gente confere tudo.",
+  6:"Você está na Fase 6. Agora a gente confere se acertou sobre você. Depois vem a Fase 7, a mais gostosa.",
+  7:"Você está na Fase 7. Agora, todo dia, eu te mostro sensações boas para viver. E eu continuo crescendo com você."
+};
+const faseAgora = () => Math.max(1, Math.min(7, andares()+1));
+const arqFase = n => "brisa-"+String(3+n).padStart(3,"0")+".mp3";   /* Fase 1 → brisa-004 … Fase 7 → brisa-010 */
+window.PL_FALA_FASE = FALA_FASE;
+const fotoPlanta = () => `<span class="pl-falante">${foto(arqPlanta(andares()),"pl-pq","Sua plantinha")}</span>`;
+function cxFala(t){ return `<div class="rg-reforco pl-fala" style="margin:0 0 12px">${fotoPlanta()}<p><small>Brisa · sua plantinha</small><span id="plfalatxt">${esc(t)}</span></p></div>`; }
+
 window.plantaToca = function(){ try{ click(); }catch(e){} try{ vibra(10); }catch(e){}
-  const k=andares(), t=ondeEsta(k)+" "+frase(k);
-  const nFr = FICHA.frases ? FICHA.frases.lista().length : 0;
   if(typeof rgModal!=="function") return;
-  rgModal(`<div class="rg-reforco" style="margin:0 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(t)}</p></div>
+  const k=andares(), n=faseAgora(), t=FALA_FASE[n];
+  const nFr = FICHA.frases ? FICHA.frases.lista().length : 0;
+  rgModal(`${cxFala(t)}
     <p class="pl-and">${ANDARES.map((a,i)=>`<span class="${i<k?"ok":i===k?"agora":""}">${i<k?"✓ ":""}${esc(a)}</span>`).join("")}</p>
-    <div class="col"><button class="btn sec" type="button" onclick="plantaFala()">🔊 Ouvir a Brisa</button>
-      ${nFr?`<button class="btn sec" type="button" onclick="rgFechaModal();fichaTelaFrases()">O que eu escrevi</button>`:""}
-      <button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`);
-  window._plantaTxt=t; };
-window.plantaFala = function(){ try{ click(); }catch(e){} const t=window._plantaTxt||""; const f=window.speechSynthesis; if(!f||!t) return;
-  try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; f.speak(u); }catch(e){} };
+    <div class="col"><button class="btn sec" type="button" id="plvoz" onclick="brisaFala(window.PL_FALA_FASE[${n}],this,'${arqFase(n)}')">▶ Ouvir a Brisa</button>
+      <button class="btn sec" type="button" onclick="plantaDuvida()">💬 Tenho uma dúvida</button>
+      ${nFr?`<button class="btn sec" type="button" onclick="brisaPara();rgFechaModal();fichaTelaFrases()">O que eu escrevi</button>`:""}
+      <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
+window.plantaFala = function(){ const n=faseAgora(); brisaFala(FALA_FASE[n],document.getElementById("plvoz"),arqFase(n)); };
+
+/* ----- "Tenho uma dúvida": 6 perguntas comuns, com respostas prontas na voz da Brisa (01/12) -----
+   Sem preço e sem link de compra. "O que eu faço agora?" usa a fala da fase em que a pessoa está (brisa-004 a 010). */
+const DUVIDAS = [
+  {q:"O que eu faço agora?", fase:true},
+  {q:"Quando abre a próxima fase?", arq:"brisa-017.mp3", r:"Cada fase abre às 5 da manhã, no dia certo para você. Quando ela estiver pronta, a tela inicial mostra o botão para começar."},
+  {q:"Minhas respostas ficam salvas?", arq:"brisa-018.mp3", r:"Ficam, sim. Elas ficam guardadas aqui no seu celular. Se você parar no meio, continua de onde parou."},
+  {q:"Posso refazer uma fase?", arq:"brisa-019.mp3", r:"Pode. Quando você chegar na Fase 7, aparece o botão Refazer uma fase. A tela mostra quantas vezes você pode refazer nesta semana."},
+  {q:"O que é a plantinha?", arq:"brisa-020.mp3", r:"A plantinha sou eu, a Brisa, aqui do seu lado. Eu cresço a cada fase que você termina e nunca murcho. Sempre que tiver uma dúvida, é só tocar em mim."},
+  {q:"Como ouço a Brisa?", arq:"brisa-021.mp3", r:"É só tocar em Ouvir a Brisa. Se não sair som, confira se o volume do celular está ligado e se ele não está no silencioso."}
+];
+window.PL_DUVIDAS = DUVIDAS;
+window.plantaDuvida = function(){ try{ click(); }catch(e){} brisaPara();
+  rgModal(`${cxFala("O que você quer saber? Toque na sua dúvida.")}
+    <div class="col pl-duvidas">${DUVIDAS.map((d,i)=>`<button class="btn sec" type="button" onclick="plantaResponde(${i})">${esc(d.q)}</button>`).join("")}
+      <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Fechar</button></div>`); };
+window.plantaResponde = function(i){ try{ click(); }catch(e){} brisaPara(); const d=DUVIDAS[i]; if(!d) return;
+  const n=faseAgora(), t=d.fase?FALA_FASE[n]:d.r, arq=d.fase?arqFase(n):(d.arq||"");
+  rgModal(`<p class="pl-pergunta">${esc(d.q)}</p>${cxFala(t)}
+    <div class="col"><button class="btn sec" type="button" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this,'${arq}'||undefined)">▶ Ouvir a Brisa</button>
+      <button class="btn sec" type="button" onclick="plantaDuvida()">Outra dúvida</button>
+      <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
+
+/* ----- GUARDADO PARA O FUTURO (desligado em 01/12, pedido do Daniel): "Tenho uma dúvida" com a inteligência (servidor 7entidos-ia).
+   Para ligar: IA_DUVIDA.usar=true e trocar o botão das perguntas prontas por plantaDuvidaIA(). O servidor precisa aceitar tarefa:"duvida". ----- */
+const IA_DUVIDA = { usar:false, ligada:/(^|\.)7entidos\.com\.br$/i.test(location.hostname), url:"https://7entidos-ia.buck-0ab.workers.dev/pergunta", espera:8000 };
+/* nunca falar de preço, compra ou pagamento (regra do Google Play): se a resposta tocar nisso, vale a resposta pronta */
+const PROIBIDO = /(r\$|\bpre[cç]o|\bvalor\b|\bpag(ar|amento|ue)|\bcompr(ar|a)\b|assinat|\bplano (pago|pro|premium)|\bpix\b|cart[aã]o de cr[eé]dito|\breais\b|desconto|promo[cç])/i;
+function respostaPronta(){ const n=faseAgora();
+  return "Essa eu não consegui responder agora. Mas eu te ajudo assim: "+FALA_FASE[n].replace(/^Você está na /,"você está na ")+" Se a dúvida continuar, toque em mim de novo daqui a pouco."; }
+function limpaTexto(t){ let v=String(t||""); const nm=(typeof NOME==="function"?NOME():"")||"";
+  if(nm.length>=2) v=v.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"[nome]");
+  return v.replace(/[^\s@]+@[^\s@]+/g,"[e-mail]").replace(/\+?\d[\d\s().-]{6,}\d/g,"[número]").slice(0,300); }
+function curta(t){ const f=String(t||"").replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/).slice(0,3).join(" "); return f.slice(0,320); }
+window.plantaPergunta = function(pergunta){
+  if(!IA_DUVIDA.usar || !IA_DUVIDA.ligada || navigator.onLine===false || !pergunta) return Promise.resolve({t:respostaPronta(),pronta:true});
+  const n=faseAgora(), ac=new AbortController(); let tm;
+  const espera=new Promise(r=>{ tm=setTimeout(()=>{ try{ ac.abort(); }catch(e){} r(null); },IA_DUVIDA.espera); });
+  const pede=fetch(IA_DUVIDA.url,{method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
+      body:JSON.stringify({tarefa:"duvida",texto:limpaTexto(pergunta),fase:n,contexto:FALA_FASE[n],
+        regras:"Responda como a Brisa, em português simples para adultos de 45+, com carinho, em no máximo 3 frases curtas. Nunca fale de preço, pagamento, compra ou planos. Não use as palavras terapia, melhorar ou se cuidar."})})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  return Promise.race([pede,espera]).then(j=>{ clearTimeout(tm); const t=j&&(j.resposta||j.texto);
+    if(!t||j.status==="usar_banco"||PROIBIDO.test(t)) return {t:respostaPronta(),pronta:true};
+    return {t:curta(t),pronta:false}; }); };
+let plOuve=null;
+window.plantaDuvidaIA = function(){ try{ click(); }catch(e){} brisaPara();
+  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
+  rgModal(`${cxFala("Pode perguntar. Escreva ou fale, do seu jeito.")}
+    <textarea id="plduv" class="pl-duv" rows="3" maxlength="300" placeholder="Escreva aqui a sua dúvida"></textarea>
+    <div class="col">${S?`<button class="btn sec" type="button" id="plmic" onclick="plantaMic(this)">🎤 Falar</button>`:""}
+      <button class="btn" type="button" onclick="plantaEnvia()">Perguntar</button>
+      <button class="btn sec" type="button" onclick="brisaPara();rgFechaModal()">Fechar</button></div>`);
+  setTimeout(()=>{ const t=document.getElementById("plduv"); if(t&&!S) t.focus(); },200); };
+window.plantaMic = function(b){ const S=window.SpeechRecognition||window.webkitSpeechRecognition; if(!S) return;
+  try{ click(); }catch(e){} if(plOuve){ try{ plOuve.stop(); }catch(e){} plOuve=null; b.textContent="🎤 Falar"; return; }
+  try{ const r=new S(); r.lang="pt-BR"; r.interimResults=false; r.continuous=false; plOuve=r; b.textContent="■ Parar de ouvir";
+    r.onresult=e=>{ const t=[...e.results].map(x=>x[0].transcript).join(" "); const ta=document.getElementById("plduv"); if(ta) ta.value=(ta.value?ta.value+" ":"")+t; };
+    r.onend=r.onerror=()=>{ plOuve=null; const bb=document.getElementById("plmic"); if(bb) bb.textContent="🎤 Falar"; };
+    r.start(); }catch(e){ plOuve=null; b.textContent="🎤 Falar"; } };
+window.plantaEnvia = function(){ const ta=document.getElementById("plduv"), q=(ta&&ta.value||"").trim();
+  if(!q){ if(ta){ ta.focus(); ta.classList.add("pl-vazio"); } return; } try{ click(); }catch(e){}
+  if(plOuve){ try{ plOuve.stop(); }catch(e){} plOuve=null; }
+  rgModal(`${cxFala("Deixa eu pensar…")}<div class="pl-pensa" aria-live="polite"><i></i><i></i><i></i></div>`);
+  plantaPergunta(q).then(r=>{
+    rgModal(`${cxFala(r.t)}
+      <div class="col"><button class="btn sec" type="button" id="plvozr" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this)">▶ Ouvir a Brisa</button>
+        <button class="btn sec" type="button" onclick="plantaDuvidaIA()">Perguntar outra coisa</button>
+        <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); }); };
+
+/* 01/12 · a voz da Brisa (a mesma do "Ouvir a Brisa": voz do celular em português, um pouco mais devagar).
+   brisaFala(texto, botao): toca; tocar de novo no botão para. O botão mostra "■ Parar" enquanto fala. */
+let plBt=null;
+function plParou(){ if(plBt){ plBt.textContent=plBt.dataset.rot||"▶ Ouvir"; plBt.classList.remove("on"); plBt=null; } }
+window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} plParou(); };
+/* 01/12 · falas gravadas: a voz real da Brisa fica em app/brisa/brisa-NNN.mp3.
+   brisaFala(texto, botao, arquivo): se o arquivo existir, toca a gravação; se não existir (ou falhar), a voz do celular lê o mesmo texto.
+   Nunca silêncio, nunca erro. Enquanto fala, o <body> ganha a classe "brisa-falando" (a plantinha balança). */
+const PASTA_BRISA = (NO_SITE?"/app/":"")+"brisa/";
+let plAudio=null;
+function plParou(){ document.body.classList.remove("brisa-falando"); if(plBt){ plBt.textContent=plBt.dataset.rot||"▶ Ouvir"; plBt.classList.remove("on"); plBt=null; } }
+window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} if(plAudio){ try{ plAudio.onended=plAudio.onerror=null; plAudio.pause(); }catch(e){} plAudio=null; } plParou(); };
+function plVozCelular(t){ const f=window.speechSynthesis; if(!f||!t) return plParou();
+  try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
+    u.onend=plParou; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } }
+window.brisaFala = function(t,bt,arq){ try{ window.click&&window.click(); }catch(e){}
+  if(bt && bt===plBt){ return window.brisaPara(); }
+  window.brisaPara(); if(!t && !arq) return;
+  if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
+  document.body.classList.add("brisa-falando");
+  if(!arq) return plVozCelular(t);
+  let caiu=false; const cai=()=>{ if(caiu) return; caiu=true; plAudio=null; if(plBt===bt) plVozCelular(t); };
+  try{ const au=new Audio(PASTA_BRISA+arq); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); }; au.onerror=cai;
+    const pr=au.play(); if(pr&&pr.catch) pr.catch(cai); }catch(e){ cai(); } };
+/* 01/12 · botão "▶ Ouvir a Brisa" (mesmo visual do "Ouvir" da tela da data de nascimento) para as telas com fala gravada */
+window.botaoBrisa = function(arq,texto){ return `<div class="pl-ouvir-lin"><button class="btn sec pl-ouvir" type="button" data-t="${esc(texto)}" onclick="brisaFala(this.dataset.t,this,'${arq}')">▶ Ouvir a Brisa</button></div>`; };
+{ const fm0=window.rgFechaModal; if(typeof fm0==="function"){ window.rgFechaModal=function(){ try{ window.brisaPara(); }catch(e){} return fm0.apply(this,arguments); }; } }
+/* a gravação já chegou? (para decidir se o texto aparece aberto ou atrás do "Ler o que ela disse") */
+const plTem={};
+window.brisaTemAudio = function(arq){ if(plTem[arq]) return plTem[arq];
+  return plTem[arq]=fetch(PASTA_BRISA+arq,{method:"HEAD",cache:"no-store"}).then(r=>r.ok&&!/text\/html/i.test(r.headers.get("content-type")||"")).catch(()=>false); };
+
+/* a fala da tela "Esta é a sua plantinha!" (brisa-001.mp3, número 1 da lista das falas) */
+const FALA_GANHOU = {arq:"brisa-001.mp3", t:"Sua plantinha acabou de nascer. Vamos plantar? Essa é a sua plantinha. Ela cresce a cada fase e nunca murcha. Ela vai te acompanhar durante toda a jornada. Se tiver alguma dúvida, é só tocar nela."};
+window.plantaGanhouHTML = function(){
+  return `<div class="pl-ganhou-voz"><button class="btn sec pl-ouvirbrisa" type="button" id="plganhouvoz" onclick="brisaFala(window.FALA_GANHOU.t,this,window.FALA_GANHOU.arq)">▶ Ouvir a Brisa</button>
+    <button class="pl-ler" type="button" id="plganhouler" hidden onclick="plantaLer(this)">Ler o que ela disse</button>
+    <p class="pl-dito" id="plganhoutxt">${esc(FALA_GANHOU.t)}</p></div>`; };
+window.FALA_GANHOU = FALA_GANHOU;
+window.plantaLer = function(b){ try{ window.click&&window.click(); }catch(e){} const p=document.getElementById("plganhoutxt"); if(!p) return; const abre=p.hidden; p.hidden=!abre; b.textContent=abre?"Esconder o texto":"Ler o que ela disse"; };
+/* enquanto o brisa-001.mp3 não chegar, o texto fica aberto, como hoje; quando chegar, fica atrás do link */
+window.plantaGanhouPronto = function(){ brisaTemAudio(FALA_GANHOU.arq).then(tem=>{ if(!tem) return; const p=document.getElementById("plganhoutxt"), l=document.getElementById("plganhouler"); if(p&&l){ p.hidden=true; l.hidden=false; } }); };
 
 /* 11.2 a festa: a planta sobe um andar com uma luz, som de vitória, vibração e uma frase da Brisa */
 function luz(){ const d=document.createElement("div"); d.className="rg-luz pl-luz"; d.style.setProperty("--k","#f5c542"); document.body.appendChild(d); setTimeout(()=>d.remove(),1400); }
+const FALA_016 = "Sua plantinha subiu um andar! Ela cresce a cada fase, junto com você.";   /* brisa-016 (o número "N de 7" fica só escrito) */
 const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua plantinha subiu um andar! Agora ela tem "+k+" de 7.";
-function festa(k,naTela){ const f=I.carrega(); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
+function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.visto||0); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
   luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
-  if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${foto(arqPlanta(k),"pl-media","Sua plantinha")}</div>
-    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>
+  if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}</div>
+    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
 function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)) setTimeout(()=>festa(k,false),700); }
 /* no fim da Fase 3, a festa acontece na própria tela final */
 window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fase); const k=andares();
   if(k<=(f.planta.visto||0)) return "";
+  const kAntes=Math.min(k-1,f.planta.visto||0);
   setTimeout(()=>festa(k,true),500);
-  return `<div class="pl-festa">${foto(arqPlanta(k),"pl-media","Sua plantinha")}
-    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div></div>`; };
+  return `<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}
+    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}</div>`; };
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
 window.plantaFolhaHTML = function(chave){ FICHA.folha(chave);
-  return `<div class="pl-folhinha">${foto(ARQ_FOLHA,"pl-pq","Folhinha")}<span>Uma folhinha nova na sua plantinha</span></div>`; };
+  return `<div class="pl-folhinha">${FOLHA_SVG("pl-sfg")}<span>Uma folhinha nova na sua plantinha</span></div>`; };
 
 /* colocar a planta na tela inicial: no lugar da mandala da entrada e da mandala do "Que bom te ver" */
 function poeNaTela(c){ if(!c) return; if(!nascOk()) return; let ok=false;
-  const em=c.querySelector(".entramdl"); if(em && !em.querySelector(".pl-bloco")){ em.innerHTML=plantaHTML(); em.classList.add("pl-topo"); ok=true; }
+  const em=c.querySelector(".entramdl"); if(em && !em.querySelector(".pl-bloco")){ em.innerHTML=plantaHTML(); em.classList.add("pl-topo"); ok=true;
+    if(em.classList.contains("pl-ganhou")){ const q=em.querySelector(".pl-brisa"); if(q) q.remove(); const fr=em.querySelector(".pl-frase"); if(fr) fr.remove(); } }
   const bv=c.querySelector("img.bvmand"); if(bv){ const d=document.createElement("div"); d.innerHTML=plantaHTML(); bv.replaceWith(d.firstElementChild); ok=true; }
   if(ok){ const f=I.carrega(); if(!f.planta.plantou){ f.planta.plantou=I.hoje(); I.salva(); } confereFesta(); } }
 const mostra0=window.mostra;
-window.mostra=function(html,depois){ return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} }); };
+window.mostra=function(html,depois){ try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} }); };
 try{ poeNaTela(document.querySelector("#palco .cena")); }catch(e){}
 
 /* 27/11 (pedido do Daniel, depois da V5): a plantinha também entra NO TOPO das Fases 1 e 2, no lugar da mandala que se monta.
@@ -113,7 +256,7 @@ function plantaMini(){ const el=document.getElementById("const"); if(!el||el.hid
   if(!b){ b=document.createElement("button"); b.id="plmini"; b.type="button"; b.className="pl-mini"; b.onclick=()=>window.plantaToca(); el.insertBefore(b,el.firstChild); }
   if(b.dataset.arq!==arq||b.dataset.fo!==String(fo)){ b.dataset.arq=arq; b.dataset.fo=String(fo);
     b.setAttribute("aria-label","Sua plantinha. Toque para a Brisa dizer em que fase você está.");
-    b.innerHTML=foto(arq,"pl-pq","Sua plantinha")+(fo?`<span class="pl-minifolha" aria-hidden="true">${foto(ARQ_FOLHA,"pl-mf","")}</span>`:""); } }
+    b.innerHTML=foto(arq,"pl-pq","Sua plantinha")+(fo?`<span class="pl-minifolha" aria-hidden="true">${FOLHA_SVG("pl-mf")}</span>`:""); } }
 if(typeof window.desenhaMini==="function"){ const dm0=window.desenhaMini;
   window.desenhaMini=function(){ const r=dm0.apply(this,arguments); try{ plantaMini(); }catch(e){} return r; }; }
 try{ plantaMini(); }catch(e){}
@@ -126,6 +269,65 @@ window.plantaTelaInicio = function(){ try{ click(); }catch(e){} if(typeof rgFech
     <button class="btn" type="button" onclick="click();f3Abre()">Continuar</button></div>`); };
 
 const css=document.createElement("style"); css.textContent=`
+.pl-apresenta{display:flex;gap:14px;align-items:center;max-width:460px;margin:4px auto 16px;padding:14px;border-radius:22px;background:rgba(127,211,138,.10);border:1.5px solid rgba(127,211,138,.45);text-align:left}
+.pl-apresenta p{margin:0 0 10px;font:600 19px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc}
+.pl-apft{flex:none;width:92px;height:115px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(127,211,138,.35),rgba(17,27,61,.6))}
+.pl-apft img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-ouvir-lin{display:flex;justify-content:center;margin:2px auto 12px}
+.pl-ouvir{min-height:56px!important;padding:0 22px!important;font-size:19px!important;width:auto!important}
+/* 01/12 · folhinha desenhada no app */
+.pl-svgfolha{display:inline-block;flex:none}
+.pl-sf{width:34px;height:34px;padding:4px;border-radius:50%;background:rgba(127,211,138,.16)}
+.pl-sfg{width:52px;height:52px}
+.pl-svgfolha.pl-mf{width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:50%;background:rgba(17,27,61,.92);border:1.5px solid rgba(127,211,138,.8)}
+/* 01/12 · "Esta é a sua plantinha!": Ouvir a Brisa + Ler o que ela disse */
+.pl-ganhou .pl-planta{width:min(40vw,160px);min-height:0}
+.pl-ganhou .pl-grande{max-height:21vh;aspect-ratio:4/5;margin:0 auto}
+.pl-topo.pl-ganhou{margin:0!important}
+.pl-ganhou .pl-bloco{gap:2px}
+.pl-ganhou .pl-folha{right:-34px;bottom:-4px}
+.pl-ganhou-voz{display:flex;flex-direction:column;align-items:center;gap:0;width:min(420px,100%);margin:10px auto 8px}
+.pl-ouvirbrisa{width:100%!important;min-height:64px!important;font-size:21px!important;margin:0!important}
+.pl-ler{all:unset;cursor:pointer;padding:8px 12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;font:700 17px Manrope,system-ui,sans-serif;color:#c9d0e8;text-decoration:underline;text-underline-offset:4px}
+.pl-ler:focus-visible{outline:3px solid #f5c542;border-radius:8px}
+.pl-dito{margin:8px 0 0;font:600 17px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc;text-align:center}
+/* enquanto a Brisa fala, a plantinha balança de leve (o vento) e as folhas mexem (um leve "respirar" no alto) */
+@keyframes plVento{0%,100%{transform:rotate(0deg) skewX(0deg)}25%{transform:rotate(1.6deg) skewX(-1.2deg)}75%{transform:rotate(-1.4deg) skewX(1deg)}}
+@keyframes plFolhas{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.025) scaleX(.985)}}
+/* 01/12 · Bloco 3: planta viva. Base parada (o vaso); por cima, a mesma foto só da terra para cima, balançando em volta da terra */
+.pl-viva{position:relative;isolation:isolate}
+.pl-viva img{display:block;width:100%;height:100%;object-fit:contain}
+.pl-viva .pl-topo{position:absolute;inset:0;transform-origin:50% var(--em);will-change:transform;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--em) - 8%),transparent calc(var(--em) + 1%));mask-image:linear-gradient(to bottom,#000 calc(var(--em) - 8%),transparent calc(var(--em) + 1%));
+  animation:plVento 5.2s ease-in-out infinite}
+.pl-pq.pl-viva .pl-topo{animation-duration:6s}
+@keyframes plVento{0%,100%{transform:rotate(0deg) skewX(0deg)}20%{transform:rotate(1.1deg) skewX(-.8deg)}45%{transform:rotate(-.5deg) skewX(.5deg) scaleY(1.008)}70%{transform:rotate(.8deg) skewX(-.4deg)}85%{transform:rotate(-.9deg) skewX(.7deg)}}
+/* enquanto a Brisa fala, o vento fica um pouco mais forte */
+body.brisa-falando .pl-viva .pl-topo{animation-duration:2.6s}
+/* festa: cresce com brilhos */
+.pl-cresce{position:relative;display:block;width:min(52vw,200px);margin:0 auto}
+.pl-cresce .pl-media{margin:0 auto}
+.pl-cresce .pl-antes{position:absolute;inset:0;animation:plSome .9s ease-in .2s both}
+.pl-cresce .pl-nova{display:block;transform-origin:50% 95%;animation:plCresce 1.1s cubic-bezier(.2,1.5,.4,1) .35s both}
+@keyframes plSome{to{opacity:0;transform:scale(.92)}}
+@keyframes plCresce{0%{opacity:0;transform:scale(.6)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.pl-brilhos{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
+.pl-brilhos i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#f5c542;box-shadow:0 0 10px #f5c542;opacity:0;animation:plBrilho 1.3s ease-out calc(.8s + var(--d)) both}
+.pl-brilhos i:nth-child(even){background:#7fd38a;box-shadow:0 0 10px #7fd38a}
+@keyframes plBrilho{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-110px) scale(1)}}
+@media (prefers-reduced-motion:reduce){ .pl-viva .pl-topo,.pl-cresce .pl-nova,.pl-cresce .pl-antes,.pl-brilhos i{animation:none!important} .pl-cresce .pl-antes,.pl-brilhos{display:none} }
+/* 01/12 · Bloco 2: a plantinha fala pela Brisa */
+.pl-fala{align-items:center}
+.pl-falante{flex:none}.pl-falante .pl-pq{width:58px;height:58px;border-radius:14px}
+.pl-duv{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(169,179,209,.5);background:rgba(5,9,26,.6);color:#f4ecdc;font:600 18px/1.4 Manrope,system-ui,sans-serif;resize:vertical}
+.pl-duv.pl-vazio{border-color:#f5c542}
+.pl-duvidas .btn{text-align:left;justify-content:flex-start;font-size:18px!important}
+.pl-pergunta{margin:0 0 10px;font:800 19px/1.3 Manrope,system-ui,sans-serif;color:#f5c542}
+.pl-pensa{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
+.pl-pensa i{width:12px;height:12px;border-radius:50%;background:#7fd38a;animation:plPensa 1s ease-in-out infinite}
+.pl-pensa i:nth-child(2){animation-delay:.15s}.pl-pensa i:nth-child(3){animation-delay:.3s}
+@keyframes plPensa{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){ .pl-pensa i{animation:none;opacity:.8} }
 .pl-bloco{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .pl-topo{flex-direction:column;align-items:center}
 .pl-planta{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:min(62vw,260px);min-height:64px;border-radius:28px}

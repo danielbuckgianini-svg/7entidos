@@ -882,6 +882,31 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .nasc label,.nasch{display:grid;gap:6px;font-weight:700;font-size:18px;text-align:left}
 .nasc select,.nasch input{min-height:64px;border-radius:14px;border:1.5px solid var(--linha);background:rgba(5,9,26,.6);color:var(--creme);font-size:20px;padding:0 10px}
 .nasch{max-width:440px;margin:8px auto;font-size:17px;font-weight:600}
+/* 01/12 · a tela da data de nascimento cabe inteira no celular (o botão "Ganhar a minha plantinha" aparece sem rolar) */
+.nasc-tela h2{font-size:clamp(22px,6vw,27px)!important;line-height:1.2;margin:4px 0 8px!important}
+.nasc-tela .rot{margin-bottom:2px!important}
+.nasc-tela .pl-apresenta{gap:10px;padding:10px 12px;margin:0 auto 8px;border-radius:18px}
+.nasc-tela .pl-apresenta p{font-size:15.5px;line-height:1.35;margin:0 0 6px}
+.nasc-tela .pl-apcol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.nasc-tela .pl-apresenta p{margin:0}
+.nasc-tela .pl-apft{width:64px;height:62px;border-radius:12px}
+.nasc-tela .pl-apft img{object-position:50% 80%}
+.nasc-tela .pl-ouvir{min-height:44px!important;padding:0 12px!important;font-size:16px!important;margin:0!important}
+.nasc-tela .nasc-so{font-size:15px;color:#a9b3d1}
+.nasc-tela>.rot{display:none}
+.nasc-tela .sub{font-size:16px!important;line-height:1.35}
+.nasc-tela .slink.nasc-hlink{min-height:40px!important;height:40px;padding:0 8px}
+.nasc-tela .pl-apresenta p{font-size:15px;line-height:1.32}
+.nasc-tela .nasch[hidden],.nasc-tela .slink[hidden]{display:none!important}
+.nasc-tela .nasc-hlink{min-height:44px;display:inline-flex;align-items:center}
+.nasc-tela .sub{font-size:17px!important;margin:4px 0 0!important}
+.nasc-tela .nasc{margin:8px auto 4px;gap:8px}
+.nasc-tela .nasc label{font-size:15px;gap:3px}
+.nasc-tela .nasc select{min-height:50px;font-size:18px}
+.nasc-tela .btn{margin-top:4px}
+.nasc-tela .nasc-hlink{font-size:15px;margin:0}
+.nasc-tela .apoio{margin:4px 0!important;font-size:15px}
+.nasc-tela .averr:empty{display:none}
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 #voltar{font-size:19px!important;font-weight:800;padding:12px 20px!important;border:2px solid rgba(255,255,255,.35)!important;color:#f4ecdc!important;min-height:52px;box-sizing:border-box} /* 30/11 · Sala 30 */
 .jeito-fr2{font-size:19px;line-height:1.5;margin:10px 0;text-align:left} /* 30/11 · Sala 30 */
@@ -1378,17 +1403,22 @@ function nascFeito(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(e
 function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}"); }catch(e){}
   const anoMax=new Date().getFullYear()-18, opt=(a,b,sel,f)=>{ let h=""; for(let i=a;i<=b;i++) h+=`<option value="${i}" ${+sel===i?"selected":""}>${f?f(i):i}</option>`; return h; };
   let anos=""; for(let a=anoMax;a>=anoMax-82;a--) anos+=`<option value="${a}" ${+v.a===a?"selected":""}>${a}</option>`;
-  mostra(`<div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
-    <p class="sub">Para isso, me conta: qual é a sua data de nascimento?</p>
+  /* 01/12 · plantinha, Bloco 1: o que ela é, em frase curta, com "Ouvir" */
+  const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
+  mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
+    <div class="pl-apresenta"><div class="pl-apcol"><span class="pl-apft"><img src="${(NO_SITE?"/app/":"")}fotos-canva/plantinha-1-broto.jpg" alt="Sua plantinha" data-semfoto="1" onerror="this.remove()"></span>
+      <button class="btn sec pl-ouvir" type="button" id="plouvir" onclick="brisaFala(this.dataset.t,this,'brisa-015.mp3')" data-t="${PL_TXT}">▶ Ouvir</button></div><p>${PL_TXT}</p></div>
+    <p class="sub">Para isso, me conta: qual é a sua data de nascimento? <span class="nasc-so">Fica só no seu celular.</span></p>
     <div class="nasc">
       <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
       <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
       <label>Ano<select id="na"><option value="">--</option>${anos}</select></label>
     </div>
-    ${PREVIA?"":`<label class="nasch">Se souber, a hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
-    <p class="apoio">Fica só no seu celular.</p><p class="averr" id="nerr"></p>
+    ${PREVIA?"":`<button class="slink nasc-hlink" type="button" id="nhlink" ${v.h?"hidden":""} onclick="this.hidden=true;document.getElementById('nhcx').hidden=false">Sei a hora em que nasci</button>
+      <label class="nasch" id="nhcx" ${v.h?"":"hidden"}>A hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
+    <p class="averr" id="nerr"></p>
     <button class="btn" type="button" onclick="seguirNasc()">Ganhar a minha plantinha</button>
-    <div><button class="slink" type="button" style="margin-top:14px" onclick="pularNasc()">Prefiro não dizer</button></div>`); }
+    <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNasc()">Prefiro não dizer</button></div></div>`); }
 function seguirNasc(){ const g=id=>{ const e=document.getElementById(id); return e?e.value:""; }, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
   if(!d||!m||!a){ document.getElementById("nerr").textContent="Escolha o dia, o mês e o ano."; return; }
   const dt=new Date(a,m-1,d); if(dt.getMonth()!==m-1){ document.getElementById("nerr").textContent="Essa data não existe. Confira o dia."; return; }
@@ -1399,8 +1429,10 @@ function seguirNasc(){ const g=id=>{ const e=document.getElementById(id); return
   ganhouPlanta(); }
 /* 30/11 · Sala 30: a plantinha aparece logo depois da data de nascimento */
 function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
-  mostra(`<div class="rot">Fase 1</div><h2>Esta é a sua plantinha!</h2><div class="entramdl"></div>
-    <button class="btn" type="button" onclick="click();avanca()">Continuar</button>`); }
+  /* 01/12 · sem o quadro da Brisa: "▶ Ouvir a Brisa" (brisa-001.mp3) e "Ler o que ela disse" */
+  mostra(`<div class="rot">Fase 1</div><h2>Esta é a sua plantinha!</h2><div class="entramdl pl-ganhou"></div>
+    ${window.plantaGanhouHTML?plantaGanhouHTML():""}
+    <button class="btn" type="button" onclick="click();brisaPara&&brisaPara();avanca()">Continuar</button>`, ()=>{ try{ plantaGanhouPronto(); }catch(e){} }); }
 function pularNasc(){ click(); try{ localStorage.setItem("7e_nasc_ok","pulou"); }catch(e){} resp.pulou_nasc=true; avanca(); }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
 /* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"
@@ -2182,6 +2214,8 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
       f.addEventListener("submit",e=>{ e.preventDefault(); const n=c.querySelector("#av-nome").value.trim(), m=c.querySelector("#av-email").value.trim(), ok=c.querySelector("#av-ok").checked, er=c.querySelector("#av-err");
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ er.textContent="Confira o e-mail."; return; } if(!ok){ er.textContent="Marque a caixinha para continuar."; return; }
         click(); /* vai SEPARADO das respostas anônimas (mesmo caminho da lista de espera da pesquisa) */
+        /* PENDÊNCIA (01/12, anotada a pedido do Daniel, ainda sem mudança): esta lista de espera das Fases 3 e 4 manda NOME e E-MAIL
+           para a planilha. Falta um aviso curto de LGPD nesta tela (o que guardamos, para quê e como pedir para apagar). */
         try{ if(ENDPOINT) fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({evento:"espera",origem:"app-fases-3-4",nome:n,email:m,lgpd:true,quando:new Date().toISOString()})}).catch(()=>{}); }catch(_){}
         try{ localStorage.setItem("7e_aviso_fases34","1"); }catch(_){}
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
@@ -2839,11 +2873,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=28"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=29"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=7"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=16"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -2887,9 +2921,9 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=11"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=11"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=12"><\/script>')</script>
 <!-- 01/12 · Bloco B: a Fase 6 (Validação) com as 6 mecânicas da Sala 23, feita de uma vez -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6.js?v=2"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=2"><\/script>')</script>
 </body>

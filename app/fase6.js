@@ -125,6 +125,7 @@ window.f6Validacao = function(){
 };
 function intro(){ topo();
   mostra('<div class="rot">Fase 6 · Validação</div>' + brisa("Agora eu confiro com você o que percebi até aqui. Uns 9 minutos, e dá para pausar quando quiser.") +
+    (window.botaoBrisa ? botaoBrisa("brisa-013.mp3", "Agora eu confiro com você o que percebi até aqui. Uns nove minutos, e dá para pausar quando quiser. Vamos conferir juntas? Não tem resposta certa. É só escolher o que tem mais a ver com você hoje.") : "") +
     '<h2>Vamos conferir juntas?</h2><p class="sub">Não tem resposta certa. É só escolher o que tem mais a ver com você hoje.</p>' +
     '<button class="btn" type="button" onclick="f6Comeca()">Começar</button>'); }
 window.f6Comeca = function(){ tq(); passo(); };

@@ -839,6 +839,7 @@ const INTRO = {
 };
 function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false; window.RG_TELA="intro";
   const I=INTRO[k]; mostra(`<div class="rot">${esc(I.t)}</div>${I.p.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
+    ${k==="mot"&&window.botaoBrisa?botaoBrisa("brisa-011.mp3","Agora eu quero entender por que as coisas te fazem bem. Para cada coisa que você escolheu, me conte o que mais te agrada nela. Você escolhe duas: a primeira e a segunda."):""}   <!-- 01/12: abertura da Fase 4 -->
     <div style="margin-top:22px"><button class="btn" type="button" onclick="rgIntroOk('${k}')">Entendi, vamos lá</button></div>`);
   rgIntroDepois=depois; return true; }
 let rgIntroDepois=null;
