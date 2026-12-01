@@ -91,8 +91,14 @@ small{display:block;margin-top:16px;color:#a9b3d1}
     if(aparelho==="android") location.replace(PLAY);
     else if(aparelho==="iphone") location.replace(IPHONE);
   }
+  /* 02/12: também conta no Google Analytics como "baixar_app" (o mesmo evento da página inicial), com origem e campanha.
+     Só conta para quem já tocou "OK" no aviso de estatísticas; espera no máximo 1,2 s antes de seguir para a loja. */
+  var foi=false; function segue(){ if(foi) return; foi=true; ir(); }
+  function contaEsegue(){
+    try{ if(window.gtag&&aparelho!=="computador"){ window.gtag("event","baixar_app",{botao:"pagina_baixar",aparelho:aparelho,origem:anuncio?(fonte||"anuncio"):"qr_video",campanha:etiqueta||campanha||"(nenhuma)",transport_type:"beacon",event_callback:segue}); setTimeout(segue,1200); return; } }catch(e){}
+    segue(); }
   /* espera um instante para o recado sair antes de trocar de página */
-  if(URL) setTimeout(ir,400); else ir();
+  setTimeout(contaEsegue, URL?400:50);
 })();
 </script>
 <script src="/js/consentimento.js?v=20261118"></script>
