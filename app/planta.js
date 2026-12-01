@@ -93,8 +93,31 @@ window.plantaToca = function(){ try{ click(); }catch(e){} try{ vibra(10); }catch
       <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
 window.plantaFala = function(){ const n=faseAgora(); brisaFala(FALA_FASE[n],document.getElementById("plvoz"),arqFase(n)); };
 
-/* ----- "Tenho uma dúvida" ----- */
-const IA_DUVIDA = { ligada:/(^|\.)7entidos\.com\.br$/i.test(location.hostname), url:"https://7entidos-ia.buck-0ab.workers.dev/pergunta", espera:8000 };
+/* ----- "Tenho uma dúvida": 6 perguntas comuns, com respostas prontas na voz da Brisa (01/12) -----
+   Sem preço e sem link de compra. "O que eu faço agora?" usa a fala da fase em que a pessoa está (brisa-004 a 010). */
+const DUVIDAS = [
+  {q:"O que eu faço agora?", fase:true},
+  {q:"Quando abre a próxima fase?", r:"Cada fase abre às 5 da manhã, no dia certo para você. Quando ela estiver pronta, a tela inicial mostra o botão para começar."},
+  {q:"Minhas respostas ficam salvas?", r:"Ficam, sim. Elas ficam guardadas aqui no seu celular. Se você parar no meio, continua de onde parou."},
+  {q:"Posso refazer uma fase?", r:"Pode. Quando você chegar na Fase 7, aparece o botão Refazer uma fase. A tela mostra quantas vezes você pode refazer nesta semana."},
+  {q:"O que é a plantinha?", r:"A plantinha sou eu, a Brisa, aqui do seu lado. Eu cresço a cada fase que você termina e nunca murcho. Sempre que tiver uma dúvida, é só tocar em mim."},
+  {q:"Como ouço a Brisa?", r:"É só tocar em Ouvir a Brisa. Se não sair som, confira se o volume do celular está ligado e se ele não está no silencioso."}
+];
+window.PL_DUVIDAS = DUVIDAS;
+window.plantaDuvida = function(){ try{ click(); }catch(e){} brisaPara();
+  rgModal(`${cxFala("O que você quer saber? Toque na sua dúvida.")}
+    <div class="col pl-duvidas">${DUVIDAS.map((d,i)=>`<button class="btn sec" type="button" onclick="plantaResponde(${i})">${esc(d.q)}</button>`).join("")}
+      <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Fechar</button></div>`); };
+window.plantaResponde = function(i){ try{ click(); }catch(e){} brisaPara(); const d=DUVIDAS[i]; if(!d) return;
+  const n=faseAgora(), t=d.fase?FALA_FASE[n]:d.r, arq=d.fase?arqFase(n):(d.arq||"");
+  rgModal(`<p class="pl-pergunta">${esc(d.q)}</p>${cxFala(t)}
+    <div class="col"><button class="btn sec" type="button" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this,'${arq}'||undefined)">▶ Ouvir a Brisa</button>
+      <button class="btn sec" type="button" onclick="plantaDuvida()">Outra dúvida</button>
+      <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
+
+/* ----- GUARDADO PARA O FUTURO (desligado em 01/12, pedido do Daniel): "Tenho uma dúvida" com a inteligência (servidor 7entidos-ia).
+   Para ligar: IA_DUVIDA.usar=true e trocar o botão das perguntas prontas por plantaDuvidaIA(). O servidor precisa aceitar tarefa:"duvida". ----- */
+const IA_DUVIDA = { usar:false, ligada:/(^|\.)7entidos\.com\.br$/i.test(location.hostname), url:"https://7entidos-ia.buck-0ab.workers.dev/pergunta", espera:8000 };
 /* nunca falar de preço, compra ou pagamento (regra do Google Play): se a resposta tocar nisso, vale a resposta pronta */
 const PROIBIDO = /(r\$|\bpre[cç]o|\bvalor\b|\bpag(ar|amento|ue)|\bcompr(ar|a)\b|assinat|\bplano (pago|pro|premium)|\bpix\b|cart[aã]o de cr[eé]dito|\breais\b|desconto|promo[cç])/i;
 function respostaPronta(){ const n=faseAgora();
@@ -104,7 +127,7 @@ function limpaTexto(t){ let v=String(t||""); const nm=(typeof NOME==="function"?
   return v.replace(/[^\s@]+@[^\s@]+/g,"[e-mail]").replace(/\+?\d[\d\s().-]{6,}\d/g,"[número]").slice(0,300); }
 function curta(t){ const f=String(t||"").replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/).slice(0,3).join(" "); return f.slice(0,320); }
 window.plantaPergunta = function(pergunta){
-  if(!IA_DUVIDA.ligada || navigator.onLine===false || !pergunta) return Promise.resolve({t:respostaPronta(),pronta:true});
+  if(!IA_DUVIDA.usar || !IA_DUVIDA.ligada || navigator.onLine===false || !pergunta) return Promise.resolve({t:respostaPronta(),pronta:true});
   const n=faseAgora(), ac=new AbortController(); let tm;
   const espera=new Promise(r=>{ tm=setTimeout(()=>{ try{ ac.abort(); }catch(e){} r(null); },IA_DUVIDA.espera); });
   const pede=fetch(IA_DUVIDA.url,{method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
@@ -115,7 +138,7 @@ window.plantaPergunta = function(pergunta){
     if(!t||j.status==="usar_banco"||PROIBIDO.test(t)) return {t:respostaPronta(),pronta:true};
     return {t:curta(t),pronta:false}; }); };
 let plOuve=null;
-window.plantaDuvida = function(){ try{ click(); }catch(e){} brisaPara();
+window.plantaDuvidaIA = function(){ try{ click(); }catch(e){} brisaPara();
   const S=window.SpeechRecognition||window.webkitSpeechRecognition;
   rgModal(`${cxFala("Pode perguntar. Escreva ou fale, do seu jeito.")}
     <textarea id="plduv" class="pl-duv" rows="3" maxlength="300" placeholder="Escreva aqui a sua dúvida"></textarea>
@@ -136,7 +159,7 @@ window.plantaEnvia = function(){ const ta=document.getElementById("plduv"), q=(t
   plantaPergunta(q).then(r=>{
     rgModal(`${cxFala(r.t)}
       <div class="col"><button class="btn sec" type="button" id="plvozr" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this)">▶ Ouvir a Brisa</button>
-        <button class="btn sec" type="button" onclick="plantaDuvida()">Perguntar outra coisa</button>
+        <button class="btn sec" type="button" onclick="plantaDuvidaIA()">Perguntar outra coisa</button>
         <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); }); };
 
 /* 01/12 · a voz da Brisa (a mesma do "Ouvir a Brisa": voz do celular em português, um pouco mais devagar).
@@ -263,6 +286,8 @@ body.brisa-falando .pl-ganhou .pl-grande img{animation:plVento 2.6s ease-in-out 
 .pl-falante{flex:none}.pl-falante .pl-pq{width:58px;height:58px;border-radius:14px}
 .pl-duv{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(169,179,209,.5);background:rgba(5,9,26,.6);color:#f4ecdc;font:600 18px/1.4 Manrope,system-ui,sans-serif;resize:vertical}
 .pl-duv.pl-vazio{border-color:#f5c542}
+.pl-duvidas .btn{text-align:left;justify-content:flex-start;font-size:18px!important}
+.pl-pergunta{margin:0 0 10px;font:800 19px/1.3 Manrope,system-ui,sans-serif;color:#f5c542}
 .pl-pensa{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
 .pl-pensa i{width:12px;height:12px;border-radius:50%;background:#7fd38a;animation:plPensa 1s ease-in-out infinite}
 .pl-pensa i:nth-child(2){animation-delay:.15s}.pl-pensa i:nth-child(3){animation-delay:.3s}
