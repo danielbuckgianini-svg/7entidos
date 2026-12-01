@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PRESENTE DE NATAL · reabrir o link. Escondida do Google e sem link no site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Reabrir meus presentes · 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=4">
+</head>
+<body>
+<div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
+<main>
+  <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
+  <h1>Reabrir meus presentes</h1>
+
+  <section id="lista-caixa" hidden>
+    <p class="centro">Presentes dados neste celular:</p>
+    <div id="lista"></div>
+  </section>
+  <p class="centro apoio" id="vazio" hidden>Nenhum presente foi dado neste celular.</p>
+
+  <section class="cartao">
+    <label for="codigo" style="font-weight:800;display:block;margin-bottom:8px">Tem o print do comprovante?</label>
+    <p class="apoio">Escreva as 12 letras e números que aparecem depois de “/p/#” no link.</p>
+    <input type="text" id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="erro" id="erro" role="alert"></p>
+    <button class="continuar" type="button" id="abrir">Mostrar o link</button>
+  </section>
+
+  <p class="centro"><a class="linkzinho" href="/presente/">Dar um presente</a></p>
+</main>
+<script>
+(function () {
+  var VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/;
+  var $ = function (id) { return document.getElementById(id); };
+  var lista = [];
+  try { lista = JSON.parse(localStorage.getItem("presente7_natal_meus") || "[]"); } catch (e) {}
+  lista = lista.filter(function (x) { return x && VALIDO.test(x.token); });
+
+  function cartao(token, para, quando, data, meuMes) {
+    var link = "https://7entidos.com.br/p/#" + token;
+    var div = document.createElement("div"); div.className = "comprovante";
+    var h = document.createElement("h2"); h.textContent = para ? "Para " + para : "Seu presente"; div.appendChild(h);
+    if (data) { var d = document.createElement("p"); d.className = "apoio"; d.textContent = "Comprado em " + new Date(data).toLocaleDateString("pt-BR") + (quando === "natal" ? " · abre no dia 25/12" : ""); div.appendChild(d); }
+    var l = document.createElement("p"); l.className = "link"; l.textContent = link; div.appendChild(l);
+    var w = document.createElement("a"); w.className = "whatsapp"; w.target = "_blank"; w.rel = "noopener"; w.textContent = "Enviar pelo WhatsApp";
+    var msg = (para ? para + ", " : "") + "tenho um presente de Natal pra você 🎁 Agora é a sua vez. Toca aqui: " + link;
+    w.href = "https://wa.me/?text=" + encodeURIComponent(msg); div.appendChild(w);
+    var c = document.createElement("button"); c.type = "button"; c.className = "secundario"; c.textContent = "Copiar o link";
+    c.addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { c.textContent = "Copiado!"; }); });
+    div.appendChild(c);
+    if (meuMes && /^https:\/\/7entidos\.com\.br\/presente\/meu-mes\/#[A-Z0-9]{12}$/.test(meuMes)) { // o mês de quem comprou (e o recado, se chegou)
+      var mm = document.createElement("a"); mm.className = "secundario menor"; mm.href = meuMes.replace("https://7entidos.com.br", ""); mm.textContent = "Ativar o meu mês";
+      div.appendChild(mm);
+    }
+    return div;
+  }
+  if (lista.length) { $("lista-caixa").hidden = false; lista.forEach(function (x) { $("lista").appendChild(cartao(x.token, x.para_nome, x.quando, x.data, x.meu_mes)); }); }
+  else $("vazio").hidden = false;
+
+  $("abrir").addEventListener("click", function () {
+    var t = $("codigo").value.toUpperCase().replace(/.*\/P\/#?/, "").replace(/[^A-Z0-9]/g, "");
+    if (!VALIDO.test(t)) { $("erro").textContent = "Confira as letras. São 12, sem espaços."; $("erro").className = "erro ver"; return; }
+    $("erro").className = "erro";
+    var antigo = document.getElementById("digitado"); if (antigo) antigo.remove();
+    var c = cartao(t, "", "", 0); c.id = "digitado"; this.parentNode.after(c);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+/* Presente de Natal · quem recebe (visual "Natal de casa"; a contagem do Natal é a tela escura) */
+.caixa-presente.grande{width:160px;max-width:none;margin:46px auto 18px;cursor:default}
+.caixa-presente.aberta{animation:abrir .9s ease-out both}
+.caixa-presente.aberta::after{animation:tampa .9s ease-out both}
+@keyframes abrir{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes tampa{0%{transform:translateX(-50%)}100%{transform:translateX(-50%) translateY(-18px) rotate(-10deg)}}
+.opcional{font-weight:600;color:var(--apoio)}
+.pequeno{font-size:20px;margin:8px 0 0}
+a.continuar,a.secundario{text-decoration:none}
+
+/* ---------- 1 · Contagem até o Natal: tela escura ---------- */
+body.noite{background:#0B1430;color:#F7F1E6}
+body.noite .cenario{background:radial-gradient(120% 70% at 50% 15%,#23304F 0%,#0B1430 60%,#060B1C 100%)}
+body.noite .cenario .bokeh{opacity:.35}
+body.noite .cenario .cortina{filter:brightness(.55)}
+body.noite .cenario .arvore{filter:brightness(.6)}
+body.noite .apresenta,body.noite h1{color:#F7F1E6;text-shadow:none}
+body.noite .topo img{filter:none}
+body.noite .aviso{background:rgba(255,255,255,.08);border-color:rgba(241,212,136,.35);color:#F7F1E6}
+.abre-natal{text-align:center;font:800 34px/1.1 "Playfair Display",Georgia,serif;color:var(--ouro-claro);margin:0 0 14px}
+.contagem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
+.contagem div{display:flex;flex-direction:column;align-items:center;padding:12px 2px;border-radius:16px;
+  background:rgba(255,255,255,.07);border:2px solid rgba(241,212,136,.45)}
+.contagem b{font:800 clamp(30px,9vw,42px)/1 "Playfair Display",Georgia,serif;color:#fff;font-variant-numeric:tabular-nums}
+.contagem span{font:700 18px Nunito,sans-serif;color:var(--ouro-claro);margin-top:6px}
+.guarde{text-align:center;font-weight:700;margin:0 0 6px}
+
+/* ---------- 2 · As 7 luzes em volta da mandala ---------- */
+.pular{margin:0 0 10px;min-height:56px;font-size:21px}
+.roda{position:relative;width:min(330px,100%);aspect-ratio:1;margin:8px auto 6px}
+.roda .mandala{position:absolute;left:50%;top:50%;width:62%;margin:0;transform:translate(-50%,-50%);transition:filter .6s}
+.roda.completa .mandala{filter:drop-shadow(0 0 26px rgba(255,214,120,.95)) drop-shadow(0 12px 20px rgba(74,36,18,.35))}
+.orbe{position:absolute;width:17%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(200,190,175,.55) 40%,rgba(120,110,100,.55));
+  box-shadow:inset 0 -4px 8px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.2);transition:background .4s,box-shadow .4s,transform .4s}
+.orbe.acesa{background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--cor) 45%,color-mix(in srgb,var(--cor) 60%,#000));
+  box-shadow:0 0 18px 6px var(--cor),0 0 40px 10px color-mix(in srgb,var(--cor) 45%,transparent)}
+.orbe.proxima{animation:chama 1.2s ease-in-out infinite}
+@keyframes chama{50%{transform:translate(-50%,-50%) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.orbe.proxima,.caixa-presente.aberta,.caixa-presente.aberta::after{animation:none}}
+
+/* ---------- 3 · 1 mês ---------- */
+#r-mes .cartao-natal{margin-bottom:14px}
+.cartao.guardar{background:rgba(255,253,248,.92);border-style:solid}
+.cartao.guardar .campo{margin-top:0}
+input[type=tel]{width:100%;font:22px/1.4 Nunito,sans-serif;color:var(--texto);background:#FFFDF8;border:2px solid var(--linha);border-radius:16px;padding:14px 16px}
+input[type=tel]:focus{outline:3px solid var(--ouro-claro);border-color:var(--ouro)}
+
+/* ---------- 4 · Fase 1: 7 linhas com bolinhas coloridas ---------- */
+.fase{text-align:center;font:800 18px Nunito,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--vermelho);margin:0}
+.sete-linhas{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.sete-linhas li{display:flex;align-items:center;gap:10px}
+.bolinha{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 20px Nunito,sans-serif;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.2)}
+.sete-linhas input{flex:1;min-width:0;font:22px/1.3 Nunito,sans-serif;color:var(--texto);background:#FFFDF8;border:2px solid var(--linha);
+  border-radius:14px;padding:10px 12px}
+.sete-linhas input:focus{outline:3px solid var(--ouro-claro);border-color:var(--ouro)}
+
+/* ---------- 5 · Revelação ---------- */
+.h1-menor{font-size:clamp(28px,8vw,38px)}
+.cartao.escreveu{background:linear-gradient(180deg,#FFFBF2,var(--creme2));border:2px solid var(--ouro);margin-top:6px}
+.rotulo{font:800 24px "Playfair Display",Georgia,serif;color:var(--marrom);margin:0 0 8px}
+.linhas{list-style:none;margin:0;padding:0}
+.linhas li{position:relative;padding:4px 0 4px 28px}
+.linhas li::before{content:"";position:absolute;left:0;top:13px;width:16px;height:16px;border-radius:50%;background:var(--cor)}
+.cartao-vermelho{position:relative;margin-top:22px;padding:30px 18px 22px;border-radius:22px;text-align:center;color:#FFF3D6;
+  background:linear-gradient(170deg,#D0404A,var(--vermelho) 50%,var(--vermelho-escuro));border:3px solid var(--ouro);
+  box-shadow:0 14px 26px -12px rgba(90,20,20,.6)}
+.cartao-vermelho .rotulo{color:#FFF3D6}
+.etiqueta{position:absolute;top:-16px;right:16px;padding:4px 14px;border-radius:8px;transform:rotate(3deg);
+  background:var(--creme);color:var(--marrom);font:800 20px Nunito,sans-serif;border:2px solid var(--ouro);box-shadow:0 4px 8px rgba(0,0,0,.25)}
+.qualidades-grandes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qualidades-grandes li{font:800 clamp(34px,10vw,46px)/1.15 "Playfair Display",Georgia,serif;color:#FFE7A3;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.qualidades-grandes li.sem{font:600 32px/1.2 Caveat,cursive;color:#FFF3D6}
+.cantinho{text-align:center;font-weight:700;color:var(--apoio);margin:18px 0 0}
+
+.caixinha{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;font-weight:700}
+.caixinha input{width:32px;height:32px;flex:0 0 32px;margin:2px 0 0;accent-color:var(--verde)}
+.continuar{text-align:center}
+
+/* ---------- Bloco 5 · recado em áudio ---------- */
+.microfone{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:140px;height:140px;margin:18px auto 8px;border-radius:50%;
+  color:#FFF3D6;background:radial-gradient(circle at 35% 30%,#E0525B,var(--vermelho) 55%,var(--vermelho-escuro));border:5px solid var(--ouro);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 14px 26px -10px rgba(90,20,20,.7)}
+.microfone svg{width:64px;height:64px}
+.microfone:focus-visible{outline:4px solid var(--texto);outline-offset:4px}
+.microfone.gravando{animation:pulso 1.2s ease-in-out infinite;background:radial-gradient(circle at 35% 30%,#FF6B73,#D12632 55%,#8E1720)}
+@keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(179,38,47,.55)}50%{box-shadow:0 0 0 18px rgba(179,38,47,0)}}
+@media (prefers-reduced-motion:reduce){.microfone.gravando{animation:none;outline:4px solid var(--vermelho)}}
+.gravar-texto{text-align:center;font-weight:800;color:var(--marrom);margin:0 0 8px}
+.ouvir audio{display:block;width:100%;margin:6px 0}
+.continuar[disabled]{filter:grayscale(.6) opacity(.55);cursor:not-allowed}
+#r-enviado .whatsapp{margin-top:10px}

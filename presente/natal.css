@@ -1,0 +1,228 @@
+/* Presente de Natal 7entidos · visual "Natal de casa" (modelo: telas do Canva).
+   Letra mínima 22 px, botões grandes. Cores num lugar só. */
+:root{
+  --creme:#F7F1E6; --creme2:#EFE3CC; --texto:#3B2414; --apoio:#6B4A3F; --marrom:#4A2412;
+  --ouro:#C9962E; --ouro-claro:#F1D488; --verde:#1E5A40; --verde-escuro:#0F3B29;
+  --vermelho:#B3262F; --vermelho-escuro:#7E1820; --linha:#E2CFA8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--creme)}
+h1[tabindex]:focus{outline:none}
+body{margin:0;min-height:100vh;background:var(--creme);color:var(--texto);
+  font:22px/1.5 Nunito,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* Cenário: cortina de veludo à esquerda, árvore com bolas à direita, luzes desfocadas ao fundo (tudo em código). */
+.cenario{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 18%,#FFF8EA 0%,var(--creme) 45%,#EAD9B9 100%)}
+.cenario .bokeh{position:absolute;inset:0;opacity:.75;filter:blur(6px);background:
+  radial-gradient(circle at 18% 12%,rgba(255,214,140,.55) 0 18px,transparent 19px),
+  radial-gradient(circle at 30% 30%,rgba(255,226,170,.45) 0 26px,transparent 27px),
+  radial-gradient(circle at 72% 8%,rgba(255,220,150,.5) 0 22px,transparent 23px),
+  radial-gradient(circle at 64% 40%,rgba(255,232,185,.35) 0 34px,transparent 35px),
+  radial-gradient(circle at 24% 62%,rgba(255,214,140,.35) 0 20px,transparent 21px),
+  radial-gradient(circle at 80% 70%,rgba(255,226,170,.4) 0 28px,transparent 29px)}
+.cenario .cortina{position:absolute;top:-2%;left:0;bottom:0;width:clamp(22px,7vw,200px);
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 6%,rgba(255,255,255,.08) 10%,rgba(0,0,0,.18) 16%,rgba(0,0,0,.32) 22%),
+    linear-gradient(180deg,#C2303A,#8E1A23 60%,#6E1219);
+  border-bottom-right-radius:60% 20%;box-shadow:8px 0 24px rgba(90,20,20,.35)}
+.cenario .arvore{position:absolute;top:0;right:0;bottom:0;width:clamp(24px,8vw,240px);background:
+  radial-gradient(ellipse 90% 14% at 100% 8%,#1E5A40 60%,transparent 61%),
+  radial-gradient(ellipse 110% 16% at 100% 26%,#174A34 60%,transparent 61%),
+  radial-gradient(ellipse 120% 17% at 100% 46%,#1E5A40 60%,transparent 61%),
+  radial-gradient(ellipse 130% 18% at 100% 66%,#143F2C 60%,transparent 61%),
+  radial-gradient(ellipse 140% 18% at 100% 86%,#1E5A40 60%,transparent 61%)}
+.cenario .bola{position:absolute;width:clamp(12px,3vw,40px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FF9C9C,#C3202B 45%,#6E0C12);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.cenario .bola.ouro{background:radial-gradient(circle at 35% 30%,#FFF1C2,#D7A63C 45%,#7A5512)}
+.cenario .b1{top:12%;right:18%}.cenario .b2{top:30%;right:40%}.cenario .b3{top:48%;right:14%}
+.cenario .b4{top:64%;right:44%}.cenario .b5{top:80%;right:20%}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:8px clamp(34px,10vw,64px) 56px}
+.topo{display:block;width:min(240px,72%);margin:14px auto 4px}
+.topo img{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px rgba(74,36,18,.55)) drop-shadow(0 0 1px rgba(74,36,18,.6))}
+.apresenta{display:block;text-transform:uppercase;text-align:center;letter-spacing:.5em;padding-left:.5em;font-size:16px;font-weight:700;color:var(--marrom);margin:0 0 14px}
+.passo{font:700 22px Nunito,sans-serif;color:var(--apoio);text-align:center;margin:0 0 6px;letter-spacing:.04em}
+h1{font:800 clamp(34px,9.5vw,48px)/1.08 "Playfair Display",Georgia,serif;color:var(--marrom);text-align:center;margin:0 0 18px;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.mandala{display:block;width:min(280px,76%);height:auto;margin:6px auto 14px;border-radius:50%;filter:drop-shadow(0 12px 20px rgba(74,36,18,.35))}
+p{margin:0 0 14px}
+.apoio{color:var(--apoio)}
+label.campo{display:block;font-weight:800;margin:18px 0 8px}
+input[type=text],textarea{width:100%;font:22px/1.4 Nunito,sans-serif;color:var(--texto);background:#FFFDF8;border:2px solid var(--linha);border-radius:16px;padding:14px 16px}
+input[type=text]:focus,textarea:focus{outline:3px solid var(--ouro-claro);border-color:var(--ouro)}
+textarea{resize:vertical;min-height:120px}
+/* Botões de escolha: verdes com borda dourada */
+.opcoes{display:grid;gap:12px}
+.opcoes.duas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opcoes.duas .opcao{font-weight:700;letter-spacing:-.01em}
+.opcao{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;
+  min-width:0;min-height:64px;padding:12px 6px;border-radius:999px;hyphens:none;color:#FFF3D6;font:700 22px "Playfair Display",Georgia,serif;
+  background:linear-gradient(180deg,#2C7656,var(--verde) 50%,var(--verde-escuro));text-shadow:0 1px 2px rgba(0,0,0,.35);
+  border:3px solid var(--ouro);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 6px 14px -8px rgba(0,0,0,.5)}
+.opcao[aria-pressed=true]{color:var(--marrom);text-shadow:none;background:linear-gradient(180deg,#FBE7A6,#E2BC5C 50%,var(--ouro));border-color:#A87A1E}
+.opcao[aria-pressed=true]::before{content:"✓";font-weight:900;color:var(--marrom)}
+.opcao:focus-visible{outline:4px solid var(--texto);outline-offset:3px}
+.opcao[disabled]{opacity:.45;cursor:not-allowed}
+/* Botão de continuar: vermelho */
+.continuar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;margin-top:26px;
+  padding:14px 22px;border-radius:999px;color:#FFF3D6;font:700 28px "Playfair Display",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#D0404A,var(--vermelho) 50%,var(--vermelho-escuro));border:3px solid var(--ouro);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -4px 8px rgba(0,0,0,.25),0 8px 18px -8px rgba(60,20,10,.6)}
+.continuar::after{content:" ›";white-space:pre}
+.continuar:focus-visible,.secundario:focus-visible,.voltar:focus-visible{outline:4px solid var(--texto);outline-offset:3px}
+.secundario{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;margin-top:14px;
+  border-radius:999px;color:#FFF3D6;font:700 23px "Playfair Display",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#2C7656,var(--verde) 50%,var(--verde-escuro));border:3px solid var(--ouro);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 6px 14px -8px rgba(0,0,0,.5);max-width:88%;margin-left:auto;margin-right:auto}
+.voltar{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px;font:700 22px Nunito,sans-serif;color:var(--apoio);margin:0 0 6px}
+.erro{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;background:#FBE3E1;color:var(--vermelho-escuro);font-weight:800}
+.erro.ver{display:block}
+.aviso{display:flex;align-items:center;gap:12px;background:rgba(255,253,248,.85);border:2px solid var(--linha);border-radius:16px;padding:12px 14px;font-weight:700;margin-top:22px}
+.aviso::before{content:"18+";flex:0 0 46px;height:46px;display:grid;place-items:center;border-radius:50%;border:4px solid var(--vermelho);
+  background:#fff;color:var(--vermelho);font:900 17px Nunito,sans-serif}
+.contador{text-align:center;font-weight:800;color:var(--verde-escuro);margin:14px 0 0}
+/* Embrulhos (desenho provisório) */
+.embrulhos{display:grid;grid-template-columns:1fr;gap:12px}
+.embrulho{justify-content:flex-start;gap:18px;min-height:84px;font-size:24px;padding:10px 20px}
+.caixa{width:60px;height:52px;flex:0 0 60px;border-radius:8px;position:relative}
+.caixa::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:var(--ouro-claro)}
+.caixa::after{content:"";position:absolute;top:50%;left:0;right:0;height:12px;margin-top:-6px;background:var(--ouro-claro)}
+.e-classico{background:#B3261E} .e-aconchego{background:#7A5230} .e-brilho{background:linear-gradient(135deg,#2E6B3E,#5FA36E)}
+.cartao{background:linear-gradient(180deg,#FFFBF2,var(--creme2));border:2px solid var(--ouro);border-radius:22px;padding:16px;margin-top:22px;box-shadow:0 10px 26px -12px rgba(74,36,18,.45)}
+.cartao label{font-weight:800;display:block;margin-bottom:8px}
+/* Prévia de como chega */
+.previa{background:#fff;border:2px solid var(--linha);border-radius:22px;padding:22px 18px;text-align:center;margin-top:22px}
+.previa .de{font:600 28px/1.2 "Playfair Display",Georgia,serif;color:var(--ouro);margin-bottom:14px}
+.presente-caixa{width:120px;height:100px;margin:26px auto 16px;position:relative;border-radius:10px;background:var(--vermelho)}
+.presente-caixa::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:var(--ouro-claro)}
+.presente-caixa::after{content:"";position:absolute;left:50%;top:-26px;width:56px;height:30px;margin-left:-28px;border:8px solid var(--ouro-claro);border-radius:50% 50% 0 0;border-bottom:0}
+.abre-em{font-weight:800;color:var(--verde-escuro)}
+[hidden]{display:none!important}
+@media (max-width:360px){ main{padding:8px 28px 48px} .opcoes.duas{grid-template-columns:1fr} }
+/* Bloco 3: pagamento */
+.centro{text-align:center}
+.destaque{font:600 26px/1.3 "Playfair Display",Georgia,serif;color:var(--texto)}
+.preco{text-align:center;margin:10px 0 0}
+.preco b{display:block;font:700 46px/1.1 "Playfair Display",Georgia,serif;color:var(--verde-escuro)}
+.qr{background:#fff;border:3px solid var(--ouro-claro);border-radius:20px;padding:12px;margin:12px auto 8px;width:min(280px,100%);aspect-ratio:1}
+.qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pix-texto{display:block;width:100%;margin:12px 0 0;padding:12px;border-radius:14px;border:2px solid var(--linha);background:#fff;color:var(--apoio);font:22px/1.4 ui-monospace,monospace;resize:none;word-break:break-all}
+.passos-pix{margin:18px 0 0;padding-left:28px}
+.passos-pix li{margin-bottom:8px}
+.esperando{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;font-weight:800;color:var(--verde-escuro)}
+.giro{width:28px;height:28px;border-radius:50%;border:4px solid var(--linha);border-top-color:var(--verde);animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.giro{animation-duration:3s}}
+.relogio{text-align:center;font-weight:800;color:var(--vermelho);margin:8px 0 0}
+.dica{background:#fff;border:2px dashed var(--ouro);border-radius:16px;padding:14px 16px;margin-top:20px;font-weight:700}
+.ok{color:var(--verde-escuro)}
+/* Bloco 4: enviar e comprovante */
+.whatsapp{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:76px;margin-top:22px;padding:14px 22px;border-radius:20px;
+  background:#1F8A4C;color:#fff;font:800 25px Nunito,sans-serif;text-decoration:none;border:3px solid var(--ouro-claro);box-shadow:0 5px 0 #146236}
+.whatsapp::before{content:"";width:30px;height:30px;flex:0 0 30px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.7-.4z'/%3E%3C/svg%3E")}
+.whatsapp:focus-visible{outline:4px solid var(--texto);outline-offset:3px}
+.comprovante{background:#fff;border:2px solid var(--linha);border-radius:20px;padding:18px 18px 8px;margin-top:26px}
+.comprovante h2{font:600 28px "Playfair Display",Georgia,serif;color:var(--ouro);margin:0 0 10px}
+.comprovante dt{font-weight:800;margin-top:12px}
+.comprovante dd{margin:2px 0 0}
+.comprovante .link{word-break:break-all;color:var(--verde-escuro);font-weight:700}
+.linkzinho{display:inline-block;margin-top:22px;color:var(--texto);font-weight:700;text-decoration:underline;min-height:48px}
+
+/* ===== Bloco 2 (01/12): telas de quem dá no visual do Canva ===== */
+.instrucao{font:700 22px/1.3 "Playfair Display",Georgia,serif;color:var(--marrom);text-align:center;margin:4px 0 10px}
+/* 3 colunas em telas largas; no celular comum, 2 (letra mínima 22 px). A última sozinha fica no meio. */
+.opcoes.tres{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opcoes.tres .opcao{font-size:22px;padding:10px 6px}
+.opcoes.tres .opcao:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+@media (min-width:520px){
+  .opcoes.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opcoes.tres .opcao:last-child:nth-child(odd){grid-column:auto;width:auto}
+  .opcoes.tres .opcao:last-child:nth-child(3n+1){grid-column:2}
+}
+#embrulhos.opcoes.tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#embrulhos .opcao{font-size:clamp(17px,4.6vw,22px);padding:10px 2px;gap:4px}
+#embrulhos .opcao:last-child{grid-column:auto;width:auto}
+
+/* Vitrine: a mandala atrás e as 3 caixas na frente */
+.vitrine{position:relative;margin:0 auto 6px;padding-top:4px}
+.vitrine .mandala{width:min(250px,70%);margin:0 auto}
+.caixas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin-top:-30%}
+.caixa-presente{position:relative;display:block;justify-self:center;width:100%;max-width:120px;aspect-ratio:1/.9;border-radius:6px;cursor:pointer;
+  box-shadow:inset 0 -10px 18px rgba(0,0,0,.25),0 10px 16px -6px rgba(60,25,10,.55);transition:transform .15s ease,filter .15s ease}
+.caixa-presente::before{content:"";position:absolute;inset:0;border-radius:inherit}
+.caixa-presente::after{content:"";position:absolute;left:50%;top:-22%;width:62%;height:30%;transform:translateX(-50%);
+  border-radius:50% 50% 40% 40%/80% 80% 20% 20%}
+.caixa-presente.escolhida{transform:translateY(-6px);filter:drop-shadow(0 0 10px rgba(241,212,136,.95))}
+/* Clássico: vermelho, fita dourada */
+.cp-classico{background:linear-gradient(160deg,#D33A42,#A71F27 60%,#7E1820)}
+.cp-classico::before{background:linear-gradient(90deg,transparent 42%,#E8C266 42% 58%,transparent 58%),linear-gradient(0deg,transparent 40%,#D9AE4E 40% 52%,transparent 52%)}
+.cp-classico::after{background:radial-gradient(ellipse at 25% 60%,#F3D586 0 30%,#C9962E 31% 46%,transparent 47%),radial-gradient(ellipse at 75% 60%,#F3D586 0 30%,#C9962E 31% 46%,transparent 47%)}
+/* Aconchego: papel kraft, barbante vermelho e branco, estrela */
+.cp-aconchego{background:linear-gradient(160deg,#E3C9A0,#C8A579 60%,#A9865C)}
+.cp-aconchego::before{background:
+  radial-gradient(circle at 50% 66%,#C3202B 0 9%,transparent 10%),
+  repeating-linear-gradient(90deg,transparent 0 47%,#fff 47% 48.5%,#C3202B 48.5% 50%,#fff 50% 51.5%,#C3202B 51.5% 53%,transparent 53% 100%)}
+.cp-aconchego::after{width:44%;background:radial-gradient(ellipse at 28% 60%,transparent 0 26%,#C3202B 27% 36%,transparent 37%),radial-gradient(ellipse at 72% 60%,transparent 0 26%,#C3202B 27% 36%,transparent 37%)}
+/* Brilho: verde com estrelinhas douradas, fita vermelha */
+.cp-brilho{background:
+  radial-gradient(circle at 20% 25%,#E2BC5C 0 2.5%,transparent 3%),radial-gradient(circle at 70% 18%,#E2BC5C 0 2%,transparent 2.5%),
+  radial-gradient(circle at 30% 75%,#E2BC5C 0 2%,transparent 2.5%),radial-gradient(circle at 82% 70%,#E2BC5C 0 2.5%,transparent 3%),
+  linear-gradient(160deg,#2C6B4E,#1E5A40 60%,#123A29)}
+.cp-brilho::before{background:linear-gradient(90deg,transparent 42%,#C3202B 42% 58%,transparent 58%),linear-gradient(0deg,transparent 40%,#A71F27 40% 52%,transparent 52%)}
+.cp-brilho::after{background:radial-gradient(ellipse at 25% 60%,#E0424B 0 30%,#A71F27 31% 46%,transparent 47%),radial-gradient(ellipse at 75% 60%,#E0424B 0 30%,#A71F27 31% 46%,transparent 47%)}
+
+/* Cartão "Feliz Natal! Agora é a sua vez." (letra de mão) */
+.cartao-natal{position:relative;margin:22px auto 4px;padding:20px 18px 14px;max-width:420px;text-align:center;
+  background:linear-gradient(180deg,#FFFDF6,#F6ECD8);border-radius:6px;transform:rotate(-2deg);
+  box-shadow:0 14px 24px -12px rgba(74,36,18,.55),0 0 0 1px rgba(201,150,46,.25)}
+.manuscrito{font:600 34px/1.15 Caveat,"Segoe Script",cursive;color:#2A1A10;margin:0}
+.filete{display:block;margin:8px auto 4px;width:80%;color:var(--ouro);font-size:20px;line-height:1;
+  background:linear-gradient(90deg,transparent,var(--ouro) 20% 40%,transparent 40% 60%,var(--ouro) 60% 80%,transparent) center/100% 2px no-repeat}
+.cartao-natal label{display:block;font-weight:800;text-align:left;margin-bottom:6px;transform:rotate(2deg)}
+.cartao-natal textarea.manuscrito{min-height:110px;font-size:30px;background:#FFFDF8;transform:rotate(2deg)}
+.conta-letras{margin:6px 0 0;text-align:right;font-weight:700;color:var(--apoio);transform:rotate(2deg)}
+.link-pequeno{all:unset;cursor:pointer;display:inline-block;margin-top:6px;min-height:44px;line-height:44px;
+  font:700 20px Nunito,sans-serif;color:var(--verde-escuro);text-decoration:underline;text-underline-offset:4px;transform:rotate(2deg)}
+.link-pequeno:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+
+/* Prévia: desenho de celular */
+.celular{width:min(250px,78%);margin:4px auto 0;padding:12px 10px 18px;border-radius:34px;background:#1A1A1A;
+  box-shadow:0 18px 30px -14px rgba(0,0,0,.6),inset 0 0 0 2px #444}
+.tela-celular{border-radius:24px;min-height:330px;padding:28px 14px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(120% 80% at 50% 10%,#FFF8EA,var(--creme) 60%,#EAD9B9);transition:background .3s ease}
+.tela-celular.escura{background:radial-gradient(120% 80% at 50% 10%,#23304F,#0B1430 70%)}
+.pc-de{font:800 24px/1.15 "Playfair Display",Georgia,serif;color:var(--marrom);margin:0}
+.pc-caixa{width:110px;max-width:none;cursor:default;margin:24px auto 6px}
+.pc-abre{font:700 22px Nunito,sans-serif;color:var(--verde-escuro);margin:0}
+.pc-conta{font:800 22px Nunito,sans-serif;color:var(--ouro-claro);margin:0}
+.pc-conta:empty{display:none}
+.tela-celular.escura .pc-de{color:#F7F1E6}
+.tela-celular.escura .pc-abre{color:var(--ouro-claro)}
+/* Ajuste: nas grades de 3 (embrulho e qualidades) o ✓ vira um selinho no canto, para a palavra caber inteira. */
+.opcoes.tres .opcao{position:relative;overflow:visible}
+.opcoes.tres .opcao[aria-pressed=true]::before{position:absolute;left:-4px;top:-8px;width:28px;height:28px;display:grid;place-items:center;
+  border-radius:50%;background:#FFF8E4;border:2px solid #A87A1E;font:900 16px Nunito,sans-serif;color:var(--marrom);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+#embrulhos .opcao,#embrulhos .opcao:last-child{justify-self:stretch;width:auto;grid-column:auto}
+
+/* ===== Bloco 3 (01/12): Pix e "Presente pronto!" ===== */
+.cartao-oferta{margin:8px auto 14px;padding:16px 16px 14px;max-width:380px;border-radius:22px;text-align:center;
+  background:linear-gradient(180deg,#FFFBF2,var(--creme2));border:2px solid var(--ouro);box-shadow:0 10px 26px -12px rgba(74,36,18,.45)}
+.cartao-oferta p{margin:0}
+.oferta-grande{font:800 32px/1.1 "Playfair Display",Georgia,serif;color:var(--vermelho)}
+.oferta-linha{font-weight:800;margin-top:4px!important}
+.oferta-preco{font:800 50px/1.1 "Playfair Display",Georgia,serif;color:var(--verde);margin-top:6px!important}
+.oferta-pe{font-size:22px;color:var(--apoio);margin-top:4px!important}
+.continuar.sem-seta::after{content:none}
+.cair{text-align:center;font:700 24px/1.3 "Playfair Display",Georgia,serif;color:var(--marrom);margin:18px 0 0}
+.rodape{text-align:center;color:var(--apoio);font-size:20px;margin:26px 0 0}
+/* Resumo (comprovante) */
+.comprovante{background:linear-gradient(180deg,#FFFBF2,var(--creme2));border:2px solid var(--ouro);border-radius:22px;padding:16px 18px 10px;margin-top:18px}
+.comprovante h2{text-align:center}
+.comprovante dl{margin:0}
+.comprovante dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(201,150,46,.35)}
+.comprovante dl div:last-child{border-bottom:0}
+.comprovante dt{margin:0;color:var(--apoio);font-weight:700}
+.comprovante dd{margin:0;text-align:right;font-weight:800}
+.comprovante .codigo{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--verde-escuro)}
+.link-pequeno.reto{transform:none;display:block;margin:6px auto 0;text-align:center}
+.secundario.menor{text-decoration:none;min-height:56px;font-size:21px;max-width:72%}
+.secundario[aria-disabled=true]{filter:grayscale(.5) opacity(.6);cursor:wait}
+#t8 .dica{background:rgba(255,253,248,.9);border:2px dashed var(--ouro);border-radius:16px;padding:12px 14px;margin-top:14px;font-weight:700;text-align:center}
+.continuar{text-align:center}

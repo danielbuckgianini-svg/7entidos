@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PRESENTE DE NATAL · em teste. Escondida do Google e sem link no site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Presente de Natal · 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=6">
+</head>
+<body>
+<div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
+<main>
+  <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
+  <span class="apresenta">Apresenta</span>
+
+  <!-- Tela 1 · Para quem é o presente? -->
+  <section id="t1" aria-labelledby="t1-titulo">
+    <h1 id="t1-titulo">Para quem é o presente?</h1>
+    <div class="opcoes duas" role="group" aria-label="Para quem é o presente" id="relacoes">
+      <button class="opcao" type="button" data-v="filho" aria-pressed="false">Filho</button>
+      <button class="opcao" type="button" data-v="mae" aria-pressed="false">Mãe</button>
+      <button class="opcao" type="button" data-v="conjuge" aria-pressed="false">Cônjuge</button>
+      <button class="opcao" type="button" data-v="pai" aria-pressed="false">Pai</button>
+      <button class="opcao" type="button" data-v="irmao" aria-pressed="false">Irmão</button>
+    </div>
+    <label class="campo" for="de_nome">Seu nome</label>
+    <input type="text" id="de_nome" maxlength="40" autocomplete="given-name" enterkeyhint="next">
+    <label class="campo" for="para_nome">Nome de quem vai receber</label>
+    <input type="text" id="para_nome" maxlength="40" autocomplete="off" enterkeyhint="done">
+    <p class="aviso">Não recomendado para menores de 18 anos.</p>
+    <p class="erro" id="t1-erro" role="alert"></p>
+    <button class="continuar" type="button" id="t1-ok">Continuar</button>
+  </section>
+
+  <!-- Tela 2 · Escolha o embrulho -->
+  <section id="t2" aria-labelledby="t2-titulo" hidden>
+    <button class="voltar" type="button" data-volta="t1">← Voltar</button>
+    <h1 id="t2-titulo">Escolha o embrulho</h1>
+    <div class="vitrine" aria-hidden="true">
+      <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+      <div class="caixas">
+        <span class="caixa-presente cp-classico" data-v="classico"></span>
+        <span class="caixa-presente cp-aconchego" data-v="aconchego"></span>
+        <span class="caixa-presente cp-brilho" data-v="brilho"></span>
+      </div>
+    </div>
+    <div class="opcoes tres" role="group" aria-label="Embrulho" id="embrulhos">
+      <button class="opcao" type="button" data-v="classico" aria-pressed="false">Clássico</button>
+      <button class="opcao" type="button" data-v="aconchego" aria-pressed="false">Aconchego</button>
+      <button class="opcao" type="button" data-v="brilho" aria-pressed="false">Brilho</button>
+    </div>
+    <div class="cartao-natal" id="cartao-fixo">
+      <p class="manuscrito">Feliz Natal!<br>Agora é a sua vez.</p>
+      <span class="filete" aria-hidden="true">♥</span>
+      <button class="link-pequeno" type="button" id="meu-jeito">Escrever do meu jeito</button>
+    </div>
+    <div class="cartao-natal" id="cartao-livre" hidden>
+      <label for="recado">Sua mensagem</label>
+      <textarea id="recado" class="manuscrito" maxlength="140" rows="3"></textarea>
+      <p class="conta-letras" id="recado-conta" aria-live="polite"></p>
+      <button class="link-pequeno" type="button" id="usar-fixo">Usar o cartão pronto</button>
+    </div>
+    <button class="continuar" type="button" id="t2-ok">Continuar</button>
+    <button class="secundario" type="button" id="t2-pular">Pular este passo</button>
+  </section>
+
+  <!-- Tela 3 · Como você vê essa pessoa? -->
+  <section id="t3" aria-labelledby="t3-titulo" hidden>
+    <button class="voltar" type="button" data-volta="t2">← Voltar</button>
+    <h1 id="t3-titulo">Como você vê essa pessoa?</h1>
+    <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+    <p class="instrucao">Marque até 3. <span class="nome-r"></span> vai ver isso depois.</p>
+    <div class="opcoes tres qualidades" role="group" aria-label="Qualidades" id="qualidades"></div>
+    <p class="contador" id="contador" aria-live="polite"></p>
+    <button class="continuar" type="button" id="t3-ok">Continuar</button>
+  </section>
+
+  <!-- Tela 4 · Quando [Nome] recebe? -->
+  <section id="t4" aria-labelledby="t4-titulo" hidden>
+    <button class="voltar" type="button" data-volta="t3">← Voltar</button>
+    <h1 id="t4-titulo">Quando <span class="nome-r"></span> recebe?</h1>
+    <div class="opcoes duas" role="group" aria-label="Quando recebe" id="quando">
+      <button class="opcao" type="button" data-v="agora" aria-pressed="false">Agora</button>
+      <button class="opcao" type="button" data-v="natal" aria-pressed="false">No Natal – dia 25</button>
+    </div>
+    <p class="instrucao">Assim vai chegar no celular:</p>
+    <div class="celular" id="previa" aria-label="Prévia de como o presente vai chegar">
+      <div class="tela-celular" id="previa-tela">
+        <p class="pc-de"><span id="previa-de"></span> te deu um presente</p>
+        <span class="caixa-presente pc-caixa" id="previa-caixa" aria-hidden="true"></span>
+        <p class="pc-abre" id="previa-abre"></p>
+        <p class="pc-conta" id="previa-conta"></p>
+      </div>
+    </div>
+    <button class="continuar" type="button" id="t4-ok">Continuar</button>
+    <button class="secundario" type="button" id="t4-pular">Pular este passo</button>
+  </section>
+
+  <!-- Tela 5 · o que vem no presente (antes de gerar o Pix) -->
+  <section id="t5" aria-labelledby="t5-titulo" hidden>
+    <button class="voltar" type="button" data-volta="t4">← Voltar</button>
+    <h1 id="t5-titulo">Seu presente para <span class="nome-r"></span></h1>
+    <div class="cartao-oferta">
+      <p class="oferta-grande">2 presentes</p>
+      <p class="oferta-linha">1 mês pra você + 1 mês pra dar</p>
+      <p class="oferta-preco preco-valor">R$ 34,90</p>
+      <p class="oferta-pe">Pagamento único. Não renova sozinho.</p>
+    </div>
+    <p class="erro" id="t5-erro" role="alert"></p>
+    <button class="continuar" type="button" id="pagar">Pagar com Pix</button>
+    <p class="apoio centro" style="margin-top:14px">Sem cadastro. Sem senha. Só o Pix.</p>
+  </section>
+
+  <!-- Tela 6 · o Pix (sem WhatsApp nesta tela) -->
+  <section id="t6" aria-labelledby="t6-titulo" hidden>
+    <h1 id="t6-titulo">Pague com Pix</h1>
+    <div class="cartao-oferta">
+      <p class="oferta-grande">2 presentes</p>
+      <p class="oferta-linha">1 mês pra você + 1 mês pra dar</p>
+      <p class="oferta-preco" id="pix-valor"></p>
+      <p class="oferta-pe">Pagamento único. Não renova sozinho.</p>
+    </div>
+    <div class="qr" id="qr-caixa"><img id="qr" alt="QR Code do Pix" width="260" height="260"></div>
+    <button class="continuar sem-seta" type="button" id="copiar-pix">Copiar código</button>
+    <textarea id="pix-texto" class="pix-texto" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
+    <p class="cair">Assim que o Pix cair, seu presente fica pronto.</p>
+    <div class="esperando" aria-live="polite"><span class="giro" aria-hidden="true"></span><span>Esperando o seu Pix...</span></div>
+    <p class="relogio" id="relogio"></p>
+  </section>
+
+  <!-- Tela 7 · o Pix venceu -->
+  <section id="t7" aria-labelledby="t7-titulo" hidden>
+    <h1 id="t7-titulo">Este Pix venceu</h1>
+    <p class="centro">Nada foi cobrado.</p>
+    <p class="erro" id="t7-erro" role="alert"></p>
+    <button class="continuar" type="button" id="novo-pix">Gerar outro Pix</button>
+    <button class="secundario" type="button" id="ja-paguei">Já paguei. Conferir de novo</button>
+  </section>
+
+  <!-- Tela 8 · Presente pronto! -->
+  <section id="t8" aria-labelledby="t8-titulo" hidden>
+    <h1 id="t8-titulo">Presente pronto!</h1>
+    <p class="instrucao">Pix recebido. Agora é só enviar para <span class="nome-r"></span>.</p>
+    <p class="centro destaque" id="aviso-natal" hidden>O presente só abre no dia 25 de dezembro. Pode enviar agora.</p>
+
+    <section class="comprovante" id="comprovante" aria-labelledby="comp-titulo">
+      <h2 id="comp-titulo">Resumo</h2>
+      <dl>
+        <div><dt>Compra</dt><dd>2 presentes</dd></div>
+        <div><dt>Valor</dt><dd id="comp-valor"></dd></div>
+        <div><dt>Pagamento</dt><dd>Pix</dd></div>
+        <div><dt>Data</dt><dd id="comp-data"></dd></div>
+        <div><dt>Código</dt><dd id="comp-codigo" class="codigo"></dd></div>
+      </dl>
+      <button class="link-pequeno reto" type="button" id="salvar-comprovante">Salvar comprovante</button>
+    </section>
+
+    <a class="whatsapp" id="whatsapp" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <p class="dica">Dica: mande antes um áudio avisando que vai chegar um presente seu.</p>
+    <a class="secundario menor" id="meu-mes" href="#">Ativar o meu mês</a>
+    <button class="link-pequeno reto" type="button" id="copiar-link">Copiar o link do presente</button>
+    <p class="centro"><a class="linkzinho" href="/presente/reabrir/">Perdeu a mensagem? Reabrir meus presentes</a></p>
+  </section>
+
+  <button class="secundario" type="button" id="recomecar" hidden>Começar de novo</button>
+  <p class="rodape">Compra feita no site 7entidos.com.br</p>
+</main>
+<script src="/presente/montagem.js?v=6"></script>
+</body>
+</html>

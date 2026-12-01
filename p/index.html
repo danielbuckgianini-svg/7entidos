@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PRESENTE DE NATAL · quem recebe. Escondida do Google e sem link no site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Você ganhou um presente · 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=7">
+<link rel="stylesheet" href="/p/receber.css?v=3">
+</head>
+<body>
+<div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
+<main>
+  <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
+  <span class="apresenta">Apresenta</span>
+
+  <section id="r-carregando" class="centro"><span class="giro" aria-hidden="true"></span><p>Abrindo...</p></section>
+
+  <section id="r-erro" hidden>
+    <h1 id="erro-titulo">Presente não encontrado</h1>
+    <p class="centro" id="erro-texto">Confira se o link chegou inteiro.</p>
+  </section>
+
+  <section id="r-dono" hidden>
+    <h1>Este é o presente que você deu</h1>
+    <p class="centro">O presente só abre uma vez. Deixe para quem vai receber.</p>
+    <a class="continuar" href="/presente/reabrir/">Ver meus presentes</a>
+    <button class="secundario" type="button" id="sou-eu">Este presente é para mim</button>
+  </section>
+
+  <!-- 1 · Chegou o presente. "No Natal" antes do dia 25: tela escura com a contagem. -->
+  <section id="r-inicio" hidden>
+    <h1><span class="de-nome"></span> te deu um presente</h1>
+    <span class="caixa-presente grande" id="caixa-inicio" aria-hidden="true"></span>
+    <div id="espera-natal" hidden>
+      <p class="abre-natal">Abre no Natal</p>
+      <div class="contagem" id="contagem" role="timer" aria-label="Quanto falta para o Natal">
+        <div><b id="c-dias">0</b><span>dias</span></div>
+        <div><b id="c-horas">0</b><span>horas</span></div>
+        <div><b id="c-min">0</b><span>min</span></div>
+        <div><b id="c-seg">0</b><span>seg</span></div>
+      </div>
+      <p class="guarde">Guarde este link. No dia 25 é só tocar de novo.</p>
+      <a class="continuar sem-seta" id="lembrar" href="#">Me lembre no dia 25</a>
+      <p class="apoio centro" id="lembrar-ok" hidden>Pronto! Confira o lembrete na agenda do seu celular.</p>
+    </div>
+    <p class="aviso">Não recomendado para menores de 18 anos.</p>
+    <button class="continuar" type="button" id="abrir">Abrir o presente</button>
+  </section>
+
+  <!-- 2 · As 7 luzes -->
+  <section id="r-luzes" hidden>
+    <button class="secundario pular" type="button" id="pular">Pular e abrir agora</button>
+    <h1>Acenda as 7 luzes</h1>
+    <div class="roda" id="roda" aria-hidden="true">
+      <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+    </div>
+    <p class="centro contador" id="contador-luzes" aria-live="polite"></p>
+    <button class="continuar sem-seta" type="button" id="acender">Acender a próxima luz</button>
+  </section>
+
+  <!-- 3 · 1 mês de um tempo só seu -->
+  <section id="r-mes" hidden>
+    <span class="caixa-presente grande aberta" id="caixa-aberta" aria-hidden="true"></span>
+    <h1>1 mês de um tempo só seu</h1>
+    <p class="instrucao">Presente de <span class="de-nome"></span>. Agora é a sua vez.</p>
+    <div class="cartao-natal" id="cartao-recado" hidden><p class="manuscrito" id="recado"></p></div>
+    <p class="centro ok destaque" id="premium-ate"></p>
+    <div class="cartao guardar">
+      <label class="campo" for="meu-zap">Quer guardar seu presente? <span class="opcional">(opcional)</span></label>
+      <input type="tel" id="meu-zap" inputmode="tel" autocomplete="tel" placeholder="Seu WhatsApp com DDD" maxlength="20">
+      <p class="apoio pequeno">Abrimos o seu WhatsApp para você mandar o link do presente para você mesmo. O 7entidos não guarda o seu número.</p>
+      <p class="erro" id="zap-erro" role="alert"></p>
+    </div>
+    <button class="continuar" type="button" id="comecar">Começar</button>
+    <button class="secundario" type="button" id="agora-nao">Agora não</button>
+  </section>
+
+  <!-- 4 · Fase 1: Como você se vê? -->
+  <section id="r-fase1" hidden>
+    <p class="fase">Fase 1</p>
+    <h1>Como você se vê?</h1>
+    <p class="instrucao">Escreva 7 linhas curtas sobre você.</p>
+    <ol class="sete-linhas" id="sete-linhas"></ol>
+    <p class="erro" id="fase1-erro" role="alert"></p>
+    <button class="continuar" type="button" id="ver-revelacao"><span>Ver o que <span class="de-nome"></span> vê em você</span></button>
+  </section>
+
+  <!-- 5 · A revelação -->
+  <section id="r-revela" hidden>
+    <h1 class="h1-menor">O que <span class="de-nome"></span> vê em você que você ainda não tinha visto</h1>
+    <div class="cartao escreveu">
+      <p class="rotulo">Você escreveu</p>
+      <ol class="linhas" id="linhas"></ol>
+    </div>
+    <div class="cartao-vermelho">
+      <span class="etiqueta">De: <span class="de-nome"></span></span>
+      <p class="rotulo"><span class="de-nome"></span> vê</p>
+      <ul class="qualidades-grandes" id="qualidades"></ul>
+    </div>
+    <p class="cantinho">Seu cantinho fica guardado aqui, só para você.</p>
+    <button class="continuar" type="button" id="agradecer"><span>Agradecer a <span class="de-nome"></span></span></button>
+    <p class="centro"><a class="linkzinho" href="/app/">Abrir o 7entidos</a></p>
+  </section>
+
+  <!-- Recado de volta: áudio curto (até 60 s). Sem microfone: texto pelo WhatsApp. -->
+  <section id="r-volta" hidden>
+    <button class="voltar" type="button" data-volta="r-revela">← Voltar</button>
+    <h1>Mande um recado para <span class="de-nome"></span></h1>
+
+    <div id="modo-audio">
+      <button class="microfone" type="button" id="gravar" aria-describedby="gravar-texto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a.9.9 0 0 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 0 0-1.8 0 6 6 0 0 0 5.1 5.9V20H8.6a.9.9 0 0 0 0 1.8h6.8a.9.9 0 0 0 0-1.8h-2.5v-2.6a6 6 0 0 0 5.1-5.9z"/></svg>
+      </button>
+      <p class="gravar-texto" id="gravar-texto" aria-live="polite">Toque para gravar (até 1 minuto)</p>
+      <div class="ouvir" id="ouvir" hidden>
+        <audio id="previa-audio" controls preload="metadata"></audio>
+        <button class="link-pequeno reto" type="button" id="regravar">Gravar de novo</button>
+      </div>
+    </div>
+
+    <div id="modo-texto" hidden>
+      <p class="apoio centro" id="texto-motivo">Este celular não deixou gravar áudio. Escreva o seu recado:</p>
+      <label class="campo" for="recado-volta">Seu recado</label>
+      <textarea id="recado-volta" maxlength="300" rows="4"></textarea>
+    </div>
+
+    <label class="caixinha"><input type="checkbox" id="autorizo"> <span>Autorizo o 7entidos a usar meu recado nas redes. (Opcional)</span></label>
+    <p class="erro" id="volta-erro" role="alert"></p>
+    <button class="continuar" type="button" id="enviar-recado" disabled>Enviar recado</button>
+    <a class="whatsapp" id="enviar-volta" href="#" target="_blank" rel="noopener" hidden>Enviar pelo WhatsApp</a>
+    <button class="secundario" type="button" id="recado-agora-nao">Agora não</button>
+    <p class="apoio centro pequeno">O áudio se apaga sozinho 30 dias depois de gravado.</p>
+  </section>
+
+  <!-- Recado enviado: avisar quem deu -->
+  <section id="r-enviado" hidden>
+    <h1>Recado enviado!</h1>
+    <p class="instrucao">Agora avise <span class="de-nome"></span> que tem um recado esperando.</p>
+    <a class="whatsapp" id="avisar" href="#" target="_blank" rel="noopener">Avisar pelo WhatsApp</a>
+    <p class="apoio centro pequeno" id="apaga-texto"></p>
+    <a class="secundario" href="/app/">Abrir o 7entidos</a>
+  </section>
+
+  <!-- Fim (sem recado) -->
+  <section id="r-fim" hidden>
+    <h1>Aproveite o seu mês</h1>
+    <p class="instrucao">Presente de <span class="de-nome"></span>. Agora é a sua vez.</p>
+    <a class="continuar" href="/app/">Abrir o 7entidos</a>
+    <button class="secundario" type="button" data-volta="r-volta">Quero mandar um recado</button>
+  </section>
+
+  <section id="r-ja" hidden>
+    <h1>Este presente já foi aberto</h1>
+    <p class="centro" id="ja-texto"></p>
+  </section>
+</main>
+<script src="/js/premium.js?v=3"></script>
+<script src="/p/receber.js?v=3"></script>
+</body>
+</html>
