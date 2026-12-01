@@ -323,6 +323,19 @@ body.foco #vinheta{opacity:.55}
 .grade4 button.bad{box-shadow:0 0 0 4px #ff8a80}
 .res{min-height:30px;margin-top:14px;font-weight:700}
 .res .bom{color:#9be7b0}.res .nao{color:#ffb3ab}
+/* 01/12 · jogo do som: barrinha de nível e aviso quando o nível muda (letra mínima 22 px, alto contraste; acompanha --tam-letra se existir) */
+.aud-nv{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px auto 12px;padding:10px 16px;border-radius:999px;background:rgba(5,9,26,.75);border:1.5px solid rgba(245,197,66,.7);width:max-content;max-width:100%}
+.aud-nv b{font:800 calc(22px * var(--tam-letra,1)) Manrope,system-ui,sans-serif;color:#fff}
+.aud-bol{display:flex;gap:8px}.aud-bol i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);transition:background .4s,box-shadow .4s}
+.aud-bol i.on{background:#f5c542;border-color:#f5c542;box-shadow:0 0 10px rgba(245,197,66,.85)}
+.aud-aviso{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,9,26,.55);pointer-events:none;animation:audEntra .25s ease-out both}
+.aud-aviso div{max-width:520px;text-align:center;font:800 calc(28px * var(--tam-letra,1))/1.3 Manrope,system-ui,sans-serif;color:#fff;background:#121a3c;border:2px solid #f5c542;border-radius:22px;padding:22px 24px;box-shadow:0 0 0 0 rgba(245,197,66,.6)}
+.aud-aviso.sobe div{animation:audBrilho 1.2s ease-out 2}
+.aud-aviso.desce div{border-color:#8fd3ff;color:#fff}
+.aud-aviso.sai{opacity:0;transition:opacity .4s}
+@keyframes audEntra{from{opacity:0}to{opacity:1}}
+@keyframes audBrilho{0%{box-shadow:0 0 0 0 rgba(245,197,66,.75)}60%{box-shadow:0 0 34px 10px rgba(245,197,66,.35)}100%{box-shadow:0 0 0 0 rgba(245,197,66,0)}}
+@media (prefers-reduced-motion:reduce){.aud-aviso,.aud-aviso.sobe div{animation:none}}
 .nivel{display:inline-flex;align-items:center;gap:10px;font:700 16px "Space Mono",monospace;color:var(--creme);background:rgba(74,168,255,.12);border:1px solid rgba(74,168,255,.45);border-radius:999px;padding:8px 18px;margin:4px 0 10px}
 .nivel small{font:400 13px Manrope,sans-serif;color:var(--azul)}
 .fimnivel{margin-top:16px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--linha)}
@@ -1716,19 +1729,37 @@ const JOGOS={
           setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* Qual som é mais fino? A diferença diminui a cada acerto, até a pessoa errar; o ponto onde parou vira o nível (sem bolinhas de rodada) */
-  audicao(s,fim){ const PARES=[[1046,349],[880,440],[784,494],[740,554],[698,587],[659,587],[640,587]]; let lv=0;
-    const rod=()=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
-    mostra(`${cab(s,"Diga qual som é mais fino.")}<div class="nivel">Nível ${lv+1}</div>
+  /* 01/12 · Qual som é mais fino? com 5 níveis e aviso claro quando muda:
+     - acertou: sobe 1 nível e mostra por 2 s "Nível N · Agora os sons estão mais parecidos" (brilho dourado + som de subir de nível);
+     - errou: "Quase! Vamos ouvir de novo." (sem bronca); 2 erros seguidos: volta 1 nível com "Vamos com calma: sons um pouco mais diferentes";
+     - termina ao acertar o nível 5 ou com 3 erros no total; o resultado é o maior nível que ela acertou.
+     A barrinha com 5 bolinhas e "Nível X" fica o tempo todo no alto. O aviso só aparece quando o nível muda. */
+  audicao(s,fim){ const PARES=[[1046,349],[880,440],[784,494],[698,587],[640,587]], MAXE=3; let lv=0, seguidos=0, erros=0, melhor=0;
+    const barra=()=>`<div class="aud-nv" role="status" aria-label="Nível ${lv+1} de 5"><span class="aud-bol">${PARES.map((_,k)=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><b>Nível ${lv+1}</b></div>`;
+    const aviso=(txt,tipo)=>{ const a=document.createElement("div"); a.className="aud-aviso "+tipo; a.setAttribute("role","alert"); a.innerHTML=`<div>${txt}</div>`; document.body.appendChild(a);
+      if(tipo==="sobe"){ try{ [523,659,784].forEach((f,k)=>setTimeout(()=>tocaTom(f,.16),k*120)); }catch(e){} vibra([12,40,20]); }
+      setTimeout(()=>a.classList.add("sai"),1700); setTimeout(()=>a.remove(),2100); };
+    const rod=(mudou)=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
+    mostra(`${cab(s,"Diga qual som é mais fino.")}${barra()}
       <div class="sons"><button class="som um" id="s1"><span class="nsom">1</span><svg class="onda" viewBox="0 0 72 36"><path d="M0 18 Q9 2 18 18 T36 18 T54 18 T72 18" fill="none" stroke="#4aa8ff" stroke-width="3"/></svg>Ouvir o primeiro</button>
       <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18" fill="none" stroke="#f5c542" stroke-width="3"/></svg>Ouvir o segundo</button></div>
       <div class="opts"><button class="opt" data-k="1">O primeiro é mais fino</button><button class="opt" data-k="2">O segundo é mais fino</button></div><div class="res" id="res"></div>`, c=>{
+      if(mudou==="sobe") aviso(`Nível ${lv+1} · Agora os sons estão mais parecidos`,"sobe");
+      if(mudou==="desce") aviso("Vamos com calma: sons um pouco mais diferentes","desce");
       const toca=(b,f)=>{ tocaTom(f,.3); vibra(8); b.classList.add("tocando"); setTimeout(()=>b.classList.remove("tocando"),350); }; /* som curto (18/11): 0,3 s */
       c.querySelector("#s1").onclick=e=>toca(e.currentTarget,fA); c.querySelector("#s2").onclick=e=>toca(e.currentTarget,fB);
       let feito=false; c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(feito) return; feito=true; somJogo(); b.classList.add("sel");
-        const okk=(b.dataset.k==="1")===primeiroFino;
-        if(okk&&lv<PARES.length-1){ c.querySelector("#res").innerHTML='<span class="bom">Acertou! Agora fica mais parecido.</span>'; vibra(12); lv++; setTimeout(()=>{ if(aindaNoJogo(s)) rod(); },1000); return; }
-        const nivel=okk?PARES.length:lv; resp.audicao_nivel=nivel; const nb=c.querySelector(".nivel"); if(nb) nb.remove(); resp.audicao_acertos=nivel;
-        c.querySelector("#res").innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="nao">O mais fino era o ${primeiroFino?"primeiro":"segundo"}.</span>`)+fraseNivel("ouvido",nivel,PARES.length);
+        const okk=(b.dataset.k==="1")===primeiroFino, res=c.querySelector("#res");
+        if(okk){ seguidos=0; melhor=Math.max(melhor,lv+1);
+          if(lv<PARES.length-1){ res.innerHTML='<span class="bom">Acertou!</span>'; vibra(12); lv++; setTimeout(()=>{ if(aindaNoJogo(s)) rod("sobe"); },900); return; } }
+        else { erros++; seguidos++;
+          if(erros<MAXE){ let mudou=null;
+            if(seguidos>=2 && lv>0){ lv--; seguidos=0; mudou="desce"; }
+            res.innerHTML=`<span class="nao">Quase! O mais fino era o ${primeiroFino?"primeiro":"segundo"}. Vamos ouvir de novo.</span>`;
+            setTimeout(()=>{ if(aindaNoJogo(s)) rod(mudou); },1500); return; } }
+        const nivel=okk?PARES.length:melhor; resp.audicao_nivel=nivel; resp.audicao_acertos=nivel; resp.audicao_niveis=PARES.length;
+        const nb=c.querySelector(".aud-nv"); if(nb) nb.remove();
+        res.innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="nao">O mais fino era o ${primeiroFino?"primeiro":"segundo"}.</span>`)+fraseNivel("ouvido",nivel,PARES.length);
         setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
