@@ -20,6 +20,16 @@ var BRISA_IMG = PASTA + "brisa.jpg";
 function e(t){ return typeof esc === "function" ? esc(t) : String(t); }
 function tq(){ try{ click(); }catch(x){} }
 function livre(){ return !!window.LIB_PULA; }                 /* a barra da prévia pula a espera */
+/* 01/12 · Bloco A: as fases que já estão no ar. Se a régua de alguém chegar numa fase que ainda não está no ar,
+   ela vê "A Fase N está quase pronta. Volte amanhã!" (sem quebrar nada, sem preço). Para pôr uma fase no ar, some o número aqui. */
+var NO_AR = [1, 2, 3, 4];
+function noAr(n){ return NO_AR.indexOf(n) >= 0; }
+window.JF_NO_AR = NO_AR;
+function quasePronta(n){
+  noFim(); topo("fase " + n + " · " + NOME[n].toLowerCase());
+  mostra(planta() + '<div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' + brisa("Estou terminando de preparar esta fase para você.") +
+    '<h2>A Fase ' + n + ' está quase pronta. Volte amanhã!</h2><p class="jf-quando">Tudo o que você já fez continua guardado.</p>');
+}
 function planta(){ try{ return typeof plantaHTML === "function" ? plantaHTML() : ""; }catch(x){ return ""; } }
 function brisa(txt){ return '<div class="rg-reforco"><img src="' + BRISA_IMG + '" alt="Brisa"><p><small>Brisa</small>' + txt + '</p></div>'; }
 function noFim(){ try{ entrou = true; pos = R.length - 1; }catch(x){} }
@@ -43,6 +53,7 @@ function vigia(n){ clearInterval(relogio); relogio = setInterval(function(){
 function espera(n){
   noFim(); var i = LIB.info(n);
   if(i.abreEm == null) return segue();                      /* a anterior ainda não terminou: volta para ela */
+  if(i.aberta && !noAr(n) && !livre()) return quasePronta(n);
   topo("fase " + n + " · " + NOME[n].toLowerCase());
   if(i.aberta){                                             /* abriu enquanto ela esperava */
     return mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
@@ -60,7 +71,8 @@ function espera(n){
 
 /* ---------- para onde ela vai agora (quem volta, ou quem termina uma fase) ---------- */
 var ABRE = {};                                              /* as entradas originais de cada fase */
-function abreFase(n){ if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }   /* sai do modo da Fase 4 (o topo diz a fase certa) */
+function abreFase(n){ if(!livre() && !noAr(n)) return quasePronta(n);
+  if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }   /* sai do modo da Fase 4 (o topo diz a fase certa) */
   var f = ABRE[n]; if(typeof f === "function"){ comecou(n); return f(); } }
 window.jfAbre = function(n){ tq(); if(LIB.aberta(n)) abreFase(n); else espera(n); };
 function segue(){
@@ -81,6 +93,7 @@ function porta(n, nome, antes){
     if(antes) antes();
     if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
     if(!livre() && !LIB.aberta(n)) return espera(n);
+    if(!livre() && !noAr(n)) return quasePronta(n);
     comecou(n);
     return orig.apply(window, arguments);
   };
@@ -225,7 +238,7 @@ function extrasEspera(n){
 function avisoGirassol(){
   if(!LIB.info(2).terminou) return "";
   var n = LIB.atual(), i = LIB.info(n);
-  if(n < 3 || !i.aberta || i.terminou || window.jfComecou(n)) return "";
+  if(n < 3 || !i.aberta || i.terminou || window.jfComecou(n) || !noAr(n)) return "";
   return '<p class="jf-abriu">🌻 ' + (n === 7 ? "Suas sensações estão prontas" : "A Fase " + n + " abriu") + '</p>';
 }
 window.jfAvisoGirassol = avisoGirassol;

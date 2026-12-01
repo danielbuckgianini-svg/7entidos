@@ -805,11 +805,7 @@ function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img sr
 /* 01/12 · rede de segurança: fotos da régua que ainda não chegaram. No app do ar, a situação delas fica escondida.
    Ao abrir, o app confere se a foto já chegou (um pedido pequeno por foto); se chegou, a situação volta sozinha.
    Quando todas chegarem, esta lista pode ficar vazia. Na prévia (sem ?publico) nada se esconde, para ver o que falta. */
-const RG_SEM_FOTO = new Set(PREVIA ? [] : [
- "regua-um-vento-fresquinho-na-janela.png","regua-comer-uma-fruta-docinha.png","regua-mudar-um-movel-de-lugar.png",
- "regua-uma-conversa-rapida-na-fila.png","regua-sentar-um-pouco-depois-de-andar.png","regua-achar-uma-coisa-que-eu-tinha-perdido.png",
- "regua-ouvir-o-radio-na-estacao-que-eu-gosto.png","regua-fechar-os-olhos-uns-minutinhos.png","regua-sentir-o-sol-da-manha-na-pele.png",
- "regua-ver-a-casa-limpinha-no-fim-do-dia.png","regua-cuidar-das-plantas-sem-pressa.png"]);
+const RG_SEM_FOTO = new Set(PREVIA ? [] : []);   /* 01/12 · Lote D: as 167 fotos da régua chegaram. Se faltar alguma no futuro, ponha o nome do arquivo aqui. */
 RG_SEM_FOTO.forEach(a=>{ try{ const im=new Image(); im.onload=()=>RG_SEM_FOTO.delete(a); im.src=CANVA+a; }catch(e){} });
 function rgTemFoto(x){ const f=rgArqFoto(x); return !(f&&f.arq&&RG_SEM_FOTO.has(f.arq)); }
 window.rgOpcoesD1 = rgOpcoesD1;   /* exposto para conferir as opções de cada número */
@@ -1227,9 +1223,23 @@ function rgMotivosOk(){ if(!temF3()) return true; const P=rgMotChances(), [a]=or
 /* a situação ligada à escolha daquele número */
 function rgSitDe(n){ const r=RG.reg[n]; if(!r) return null; if(r.sit&&SIT[r.sit]) return r.sit;
   const f1=typeof SIT_FASE1!=="undefined"&&r.base?SIT_FASE1[r.base]:null; return f1&&SIT[f1]?f1:null; }
+/* 01/12 · Fase 4 no ar · rede de segurança das fotos (igual à da régua):
+   1. a foto da Fase 1 que ELA escolheu e leva a esta situação (como antes);
+   2. a foto da situação (fotos-canva/sit-<id>.jpg), se já existe;
+   3. senão, a foto da Fase 1 com o mesmo assunto (céu, mar, chuva, abraço...);
+   4. sem nenhuma foto, a situação não aparece no app do ar (volta sozinha quando a foto sit-<id>.jpg chegar).
+   Na prévia (sem ?publico) nada se esconde. */
+const SIT_SEM_FOTO = new Set(PREVIA ? [] : ["ceu","arte","fotos","mar","chuva","silencio","cobertor","agua","abraco","comidavo","perfume","danca","rede","prancha","alongar","correr","respirar"]);
+SIT_SEM_FOTO.forEach(id=>{ try{ const im=new Image(); im.onload=()=>SIT_SEM_FOTO.delete(id); im.src=CANVA+"sit-"+id+".jpg"; }catch(e){} });
+const SIT_FOTO_F1 = { ceu:"Céu estrelado", fotos:"Foto antiga da família", mar:"Barulho do mar", chuva:"Chuva no telhado", silencio:"Silêncio da madrugada",
+  cobertor:"Cobertor no frio", agua:"Banho morno", abraco:"Abraço apertado", comidavo:"Arroz com feijão", perfume:"Perfume de quem você ama",
+  danca:"Dançar", rede:"Balançar na rede", alongar:"Alongar", correr:"Correr", respirar:"Respirar fundo" };
+function rgFotoF1Sit(id){ const nome=SIT_FOTO_F1[id]; if(!nome) return null; for(const s of SENT){ const j=s.o.indexOf(nome); if(j>=0) return foto(s.id,j); } return null; }
+function rgTemFotoSit(id){ return !SIT_SEM_FOTO.has(id) || !!rgFotoF1Sit(id); }
+function rgFotoSitHTML(id){ if(!SIT_SEM_FOTO.has(id)) return rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg"); const f=rgFotoF1Sit(id); return f ? rgFotoHTML(f) : rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg"); }
 /* candidatas, em ordem: a do número → as das fotos que ela escolheu na Fase 1 → as gerais (começando pelo sentido daquele número) */
 function rgMotCandidatas(n){ const F=rgF3(), ja=new Set(F.seq.concat(Object.keys(F.cob),RG.motFila||[])), lista=[];
-  const poe=id=>{ if(id&&SIT[id]&&!ja.has(id)&&!lista.includes(id)) lista.push(id); };
+  const poe=id=>{ if(id&&SIT[id]&&!ja.has(id)&&!lista.includes(id)&&rgTemFotoSit(id)) lista.push(id); };   /* 01/12: sem foto, não entra */
   if(n!=null) poe(rgSitDe(n));
   rgGostos().forEach(g=>poe(g&&SIT_FASE1[g]));
   const sent=n!=null&&RG.reg[n]?RG.reg[n].sentido:null;
@@ -1282,11 +1292,11 @@ const OPCOES_MOT = {
  respirar:["Ficar deitada perto de alguém querido", "Parar tudo por alguns minutos", "Sentir o ar entrar e sair devagar", "Tomar um chá quentinho depois", "Escolher a hora e o lugar"]
 };
 let rgMSel={a:null,b:null};
-function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s){ RG.motFila.shift(); rgSalva(); return rgTela(); }
+function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
   rgMSel={a:null,b:null}; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
-  const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg");
+  const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
   mostra(`<div class="rg-colfoto">${ft}</div>
     <h2 class="rg-q">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
     <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>

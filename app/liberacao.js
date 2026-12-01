@@ -42,13 +42,15 @@ function semanaDe(ts){ var dn = diaDe(ts), dow = new Date(dn*DIA).getUTCDay(); r
 /* ---------- o que fica guardado ---------- */
 var migrado = false;
 function estado(){ var s = ler(K); if(!s || s.v !== 1) s = { v:1, fim:{}, abriu:{} }; s.fim = s.fim || {}; s.abriu = s.abriu || {};
-  if(!migrado && window.FICHA){ migrado = true; migra(s); } return s; }
+  if(!migrado){ migrado = !!window.FICHA; migra(s); } return s; }
 function salva(s){ grava(K, s); }
 
 /* quem já tinha terminado fases antes deste motor: usa a data guardada na ficha (meio-dia daquele dia) */
 function migra(s){
   try{
-    var m = window.FICHA && FICHA.carrega && FICHA.carrega().marcos; if(!m) return;
+    var m = window.FICHA && FICHA.carrega && FICHA.carrega().marcos;
+    if(!m){ var fi = ler("7e_ficha"); m = fi && fi.marcos; }      /* 01/12: a ficha ainda não carregou (tela "Que bom te ver"): lê direto do celular */
+    if(!m) return;
     var mudou = false;
     for(var n=1; n<=7; n++){ var d = m["f"+n]; if(d && s.fim[n] == null){ var p = String(d).split("-"); s.fim[n] = new Date(+p[0], +p[1]-1, +p[2], 12).getTime(); mudou = true; } }
     if(mudou) salva(s);
@@ -100,10 +102,16 @@ function abreNaRegua(n, tipo, fimAnterior){
   if(!g) return fimAnterior;                                    /* 0 = logo que ela termina a anterior */
   return inicioDia(diaDe(fimAnterior) + g);                     /* dias depois, às 5h */
 }
+/* 01/12 · data de estreia de cada fase no app do ar: nenhuma régua abre a fase antes disso.
+   A Fase 3 estreou para todos em 02/12 às 5h (quem terminou a Fase 2 antes encontra a Fase 3 aberta nessa hora). */
+var ESTREIA = { 3: new Date(2026, 11, 2, VIRADA).getTime() };
 /* quando a fase n abre (timestamp), ou null se a anterior ainda não terminou */
 function abreEm(n, s){
   s = s || estado(); if(n <= 1) return 0;
   if(s.abriu[n] != null) return s.abriu[n];
+  var t = abreEmRegua(n, s); return t == null ? null : Math.max(t, ESTREIA[n] || 0);
+}
+function abreEmRegua(n, s){
   var f = s.fim[n-1]; if(f == null) return null;
   var p = plano();
   if(p.tipo !== "gratis") return abreNaRegua(n, p.tipo, f);
