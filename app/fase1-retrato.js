@@ -11,7 +11,7 @@
    As frases são PROVISÓRIAS (o Daniel aprova).
    ===================================================================== */
 (function(){
-if(typeof PREVIA==="undefined" || !PREVIA) return;
+if(typeof PREVIA==="undefined") return;
 
 /* os 6 temas, cada um com a frase e as peças do guarda-chuva */
 const TEMAS = {
@@ -36,6 +36,9 @@ const TAG = {
   /* tesouro escondido */ "Café passado na hora":"aconchego memoria","Banho quente e demorado":"aconchego calma","Cheiro de roupa limpa":"aconchego","Música tocando enquanto faço as coisas":"alegria","Novela ou série no sofá":"aconchego calma","Bater papo com uma amiga":"pessoas","Cozinhar para quem eu gosto":"pessoas aconchego","Cochilo depois do almoço":"calma","Caminhar ao ar livre":"natureza","Cuidar de plantas":"natureza calma","Barulho de chuva no telhado":"aconchego calma","Lençol limpinho na cama":"aconchego","Dançar sozinha em casa":"alegria","Um momento de silêncio só meu":"calma","Ver fotos antigas":"memoria","Pão quentinho da padaria":"aconchego memoria","Passear na feira":"alegria","Casa arrumada e cheirosa":"aconchego","Ver o pôr do sol":"natureza calma"
 };
 const temasDe = nome => (TAG[nome]||"").split(" ").filter(Boolean);
+/* 01/12 · Bloco B: os temas e as frases também servem para a Fase 6 (Validação), no app do ar. A tela do retrato continua só na prévia. */
+window.F1_TEMAS = { TEMAS, TAG, ORDEM, temasDe };
+if(!PREVIA) return;
 const slugT = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
 /* os 3 temas mais fortes: escolha da Fase 1 vale 1, cartão "Amo" do Tesouro vale 0,5 */
