@@ -365,20 +365,49 @@ async function tokenNovo(env) {
   return token;
 }
 
+// Código do presente que a pessoa vê no comprovante e usa para falar com a gente: 7S-XXXX.
+// Ele NÃO abre o presente (é curto, daria para adivinhar). Quem abre são os links, com token de 12 letras.
+export const CODIGO_PRESENTE = /^7S-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
+export function gerarCodigoPresente() { return "7S-" + gerarToken().slice(0, 4); }
+
+// Os 2 links de cada compra: o de quem recebe e o "Ativar o meu mês" de quem comprou.
+export function linksDoPresente(r) {
+  return {
+    quem_recebe: "https://7entidos.com.br/p/#" + r.token,
+    meu_mes: r.token_meu_mes ? "https://7entidos.com.br/presente/meu-mes/#" + r.token_meu_mes : "",
+  };
+}
+
+// Quando abre: "agora" = já; "natal" = 25/12 meia-noite de Brasília (ou já, se o Natal passou).
+export function abreEmDe(quando, agora) {
+  return new Date(quando === "natal" && agora < NATAL.dataNatal ? NATAL.dataNatal : agora).toISOString();
+}
+
 // Cria o registro (situação "aguardando pagamento"). "codigo" e "pedido" vêm do Pix (Bloco 3).
 export async function criarNatal(env, montagem, extras) {
   const v = validarMontagem(montagem);
   if (!v.ok) return v;
+  const agora = (extras && extras.agora) || Date.now();
   const token = (extras && extras.token) || (await tokenNovo(env));
+  let token_meu_mes = await tokenNovo(env);
+  if (token_meu_mes === token) token_meu_mes = await tokenNovo(env);
+  let codigo_presente = gerarCodigoPresente();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get("natalcodigo:" + codigo_presente)); i++) codigo_presente = gerarCodigoPresente();
   const r = {
     token, ...v.dados,
-    situacao: "aguardando",         // aguardando -> pago -> enviado -> aberto -> ativado
-    codigo: (extras && extras.codigo) || "", // código principal do "presente para duas"
-    criado: new Date((extras && extras.agora) || Date.now()).toISOString(),
+    abre_em: abreEmDe(v.dados.quando, agora),
+    situacao: "aguardando",         // aguardando -> pago -> enviado -> aberto -> ativado (status do pagamento + do presente)
+    codigo: (extras && extras.codigo) || "", // código principal do "presente para duas" (ligação com o Pix e o app)
+    codigo_presente,                // 7S-XXXX (comprovante e atendimento)
+    token_meu_mes,                  // chave do link "Ativar o meu mês" de quem comprou
+    criado: new Date(agora).toISOString(),
     ativado_em: "", fim_premium: "",
   };
   await guardarNatal(env, r);
-  return { ok: true, registro: r };
+  // Índices para achar o presente pelo código do comprovante e pelo link de quem comprou (só o token, nada pessoal).
+  await env.PRESENTES.put("natalcodigo:" + codigo_presente, token, { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
+  await env.PRESENTES.put("natalmeumes:" + token_meu_mes, token, { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
+  return { ok: true, registro: r, links: linksDoPresente(r) };
 }
 
 // Quando o Pix é confirmado: o presente de Natal ligado a ele passa de "aguardando" para "pago".
@@ -488,7 +517,7 @@ export async function abrirNatal(env, token, agora = Date.now()) {
   if (!v.pode_abrir) return { ok: false, erro: "ainda_nao", abre_em: v.abre_em };
   const conteudo = { de_nome: r.de_nome, para_nome: r.para_nome, para: r.para, embrulho: r.embrulho, recado: r.recado, qualidades: r.qualidades };
   const limpo = { token: r.token, para: r.para, embrulho: r.embrulho, quando: r.quando, situacao: "aberto",
-    codigo: r.codigo, criado: r.criado, aberto_em: new Date(agora).toISOString(), ativado_em: "", fim_premium: "" };
+    codigo: r.codigo, codigo_presente: r.codigo_presente, token_meu_mes: r.token_meu_mes, abre_em: r.abre_em, criado: r.criado, aberto_em: new Date(agora).toISOString(), ativado_em: "", fim_premium: "" };
   await guardarNatal(env, limpo);
   return { ok: true, conteudo };
 }

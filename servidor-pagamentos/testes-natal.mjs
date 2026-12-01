@@ -30,7 +30,13 @@ assert.strictEqual(limparTexto("x".repeat(90), 40).length, 40);
 // Registro criado: todos os campos pedidos, nada de telefone/e-mail/CPF, some em 3 dias se não pagar
 const c = await criarNatal(ENV, base, { codigo: "K7HM-4QRT" }); assert.ok(c.ok);
 const r = c.registro;
-assert.deepStrictEqual(Object.keys(r).sort(), ["ativado_em", "codigo", "criado", "de_nome", "embrulho", "fim_premium", "para", "para_nome", "qualidades", "quando", "recado", "situacao", "token"].sort());
+assert.deepStrictEqual(Object.keys(r).sort(), ["abre_em", "ativado_em", "codigo", "codigo_presente", "criado", "de_nome", "embrulho", "fim_premium", "para", "para_nome", "qualidades", "quando", "recado", "situacao", "token", "token_meu_mes"].sort());
+assert.match(r.codigo_presente, /^7S-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/);
+assert.notStrictEqual(r.token_meu_mes, r.token);
+assert.strictEqual(c.links.quem_recebe, "https://7entidos.com.br/p/#" + r.token);
+assert.strictEqual(c.links.meu_mes, "https://7entidos.com.br/presente/meu-mes/#" + r.token_meu_mes);
+assert.strictEqual(KV.get("natalcodigo:" + r.codigo_presente), r.token);
+assert.strictEqual(KV.get("natalmeumes:" + r.token_meu_mes), r.token);
 assert.strictEqual(r.situacao, "aguardando");
 assert.strictEqual(TTL.get("natal:" + r.token), 3 * 86400);
 assert.ok(!/@|telefone|whats|cpf/i.test(KV.get("natal:" + r.token)));
@@ -59,7 +65,9 @@ assert.strictEqual((await abrirNatal(ENV, r.token)).erro, "ja_aberto");
 assert.deepStrictEqual((await ver(r.token)).d, { ok: true, situacao: "aberto" });
 
 // "No Natal": antes de 25/12 mostra contagem e não abre; no dia 25 abre
-const n = (await criarNatal(ENV, { ...base, quando: "natal" })).registro;
+const n = (await criarNatal(ENV, { ...base, quando: "natal" }, { agora: Date.parse("2026-12-01T12:00:00-03:00") })).registro;
+assert.strictEqual(n.abre_em, "2026-12-25T03:00:00.000Z");
+assert.strictEqual((await criarNatal(ENV, { ...base, quando: "natal" }, { agora: Date.parse("2026-12-26T10:00:00Z") })).registro.abre_em, "2026-12-26T10:00:00.000Z");
 KV.set("natal:" + n.token, JSON.stringify({ ...n, situacao: "enviado" }));
 const antes = Date.parse("2026-12-24T23:59:00-03:00"), dia25 = Date.parse("2026-12-25T00:00:00-03:00");
 assert.deepStrictEqual(visaoPublica(await lerNatal(ENV, n.token), antes), { ok: true, situacao: "fechado", de_nome: "Ana", embrulho: "brilho", pode_abrir: false, abre_em: "2026-12-25T03:00:00.000Z" });
