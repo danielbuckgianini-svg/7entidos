@@ -11,6 +11,7 @@
 //   PRESENTES         (ligação KV)  onde ficam só: código, status, valor, data, número do pedido no Mercado Pago
 //                                   e, no código principal, qual é o código "para passar adiante" (par)
 //   MP_MODO_TESTE     (texto, só no teste) "sim" = o Mercado Pago aprova o Pix de teste sozinho. APAGAR na produção.
+//   CODIGO_REVISAO    (segredo)     código XXXX-XXXX só para a revisão do Google Play; funciona várias vezes
 // Nenhuma chave fica escrita neste arquivo.
 
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
@@ -124,7 +125,7 @@ async function criarPix(env, origem) {
   // Dois códigos únicos: sorteia de novo se, por acaso, já existir ou se os dois saírem iguais.
   const sortear = async (evitar) => {
     let c = gerarCodigo();
-    for (let i = 0; i < 5 && (c === evitar || (await env.PRESENTES.get(chaveKV(c)))); i++) c = gerarCodigo();
+    for (let i = 0; i < 5 && (c === evitar || ehCodigoRevisao(env, c) || (await env.PRESENTES.get(chaveKV(c)))); i++) c = gerarCodigo();
     return c;
   };
   const codigo = await sortear("");
@@ -265,10 +266,23 @@ async function statusPresente(env, codigo, origem) {
   return resposta(dados, 200, origem);
 }
 
+// ---------- Código de revisão do Google Play ----------
+// Um código só para a equipe do Google revisar o app (Play Console > Acesso ao app).
+// Fica SÓ como segredo no Cloudflare (CODIGO_REVISAO), nunca aqui, porque este repositório é público.
+// Funciona quantas vezes for usado: não é gravado no armazenamento, não vira "usado" e não guarda nada de quem usou.
+export function ehCodigoRevisao(env, codigo) {
+  const rev = String((env && env.CODIGO_REVISAO) || "").trim().toUpperCase();
+  return CODIGO_VALIDO.test(rev) && codigo === rev;
+}
+
 // ---------- 4. Usar o código (uma vez só) ----------
 // Para o app chamar quando a pessoa digitar o código. Pago -> vira "usado". Usado -> recusa.
 async function usarPresente(env, codigo, origem) {
   if (!CODIGO_VALIDO.test(codigo)) return resposta({ ok: false, erro: "codigo_invalido" }, 400, origem);
+  if (ehCodigoRevisao(env, codigo)) {
+    console.log("codigo_revisao_usado"); // sem o código e sem nada de quem usou
+    return resposta({ ok: true, codigo, meses: 1 }, 200, origem);
+  }
   if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
   const p = await lerPresente(env, codigo);
   if (!p) return resposta({ ok: false, erro: "nao_encontrado" }, 404, origem);
