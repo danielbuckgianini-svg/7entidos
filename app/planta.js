@@ -41,10 +41,7 @@ function frase(k){ if(k<=0) return "Sua plantinha acabou de nascer.";
   if(k>=7) return "Você fez os 7 andares.";
   if(k>=5) return 7-k===1 ? "Falta só 1." : "Faltam só "+(7-k)+".";
   return "Você já fez "+k+" de 7."; }
-function ondeEsta(k){ if(k>=7) return "Você chegou ao topo: onde tudo muda.";
-  if(k===6) return "Agora falta só o último andar: onde tudo muda.";
-  if(k===5) return "Agora é o Hall da Fama.";
-  const fase=k+1; return "Você está na Fase "+fase+"."+(fase>=4?" Ela chega em breve.":""); }
+/* 01/12: as frases velhas ("Hall da Fama", "Ela chega em breve") saíram: o toque na plantinha usa FALA_FASE (Bloco 2) */
 function foto(arq,cls,alt){ return `<span class="pl-ft ${cls||""}"><img src="${PASTA+arq}" alt="${alt||""}" data-semfoto="1" onerror="plantaSemFoto(this,'${arq}')"></span>`; }
 /* 01/12: nunca o quadro "foto do Canva" (também na prévia): sem a foto, o selo da folhinha some e a planta fica só com o fundo */
 window.plantaSemFoto = function(img,arq){ const p=img.parentNode; const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; };
@@ -64,18 +61,83 @@ function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), prime
 window.plantaHTML = plantaHTML;
 
 /* 4. tocar na planta: a Brisa diz em que fase ela está */
+/* 01/12 · plantinha, Bloco 2: a plantinha É a Brisa.
+   Tocar nela: ela diz em que fase a pessoa está, o que fazer agora e o que vem depois (falas aprovadas brisa-004 a brisa-010,
+   com a voz gravada quando o arquivo chegar; até lá, a voz do celular).
+   "Tenho uma dúvida": a pessoa escreve ou fala; a resposta vem da inteligência (servidor 7entidos-ia), curta e sem nunca falar de preço.
+   Se demorar mais de 8 segundos (ou não vier), aparece uma resposta pronta de ajuda. */
+const FALA_FASE = {
+  1:"Você está na Fase 1. Aqui você me conta do que gosta, com fotos e escolhas. Depois vem a Fase 2, com jogos rápidos para os seus sentidos.",
+  2:"Você está na Fase 2. Agora você brinca com os seus sentidos em jogos rápidos. Depois vem a Fase 3, onde você dá notas de 0 a 10.",
+  3:"Você está na Fase 3. Agora você dá notas de 0 a 10 para o que sente. Depois vem a Fase 4, onde a gente descobre o que mais te move.",
+  4:"Você está na Fase 4. Agora a gente descobre o que mais te move. Depois vem a Fase 5, com testes rápidos de imagens.",
+  5:"Você está na Fase 5. Agora são testes rápidos com imagens, para conhecer o seu jeito. Depois vem a Fase 6, onde a gente confere tudo.",
+  6:"Você está na Fase 6. Agora a gente confere se acertou sobre você. Depois vem a Fase 7, a mais gostosa.",
+  7:"Você está na Fase 7. Agora, todo dia, eu te mostro sensações boas para viver. E eu continuo crescendo com você."
+};
+const faseAgora = () => Math.max(1, Math.min(7, andares()+1));
+const arqFase = n => "brisa-"+String(3+n).padStart(3,"0")+".mp3";   /* Fase 1 → brisa-004 … Fase 7 → brisa-010 */
+window.PL_FALA_FASE = FALA_FASE;
+const fotoPlanta = () => `<span class="pl-falante">${foto(arqPlanta(andares()),"pl-pq","Sua plantinha")}</span>`;
+function cxFala(t){ return `<div class="rg-reforco pl-fala" style="margin:0 0 12px">${fotoPlanta()}<p><small>Brisa · sua plantinha</small><span id="plfalatxt">${esc(t)}</span></p></div>`; }
+
 window.plantaToca = function(){ try{ click(); }catch(e){} try{ vibra(10); }catch(e){}
-  const k=andares(), t=ondeEsta(k)+" "+frase(k);
-  const nFr = FICHA.frases ? FICHA.frases.lista().length : 0;
   if(typeof rgModal!=="function") return;
-  rgModal(`<div class="rg-reforco" style="margin:0 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(t)}</p></div>
+  const k=andares(), n=faseAgora(), t=FALA_FASE[n];
+  const nFr = FICHA.frases ? FICHA.frases.lista().length : 0;
+  rgModal(`${cxFala(t)}
     <p class="pl-and">${ANDARES.map((a,i)=>`<span class="${i<k?"ok":i===k?"agora":""}">${i<k?"✓ ":""}${esc(a)}</span>`).join("")}</p>
-    <div class="col"><button class="btn sec" type="button" onclick="plantaFala()">🔊 Ouvir a Brisa</button>
-      ${nFr?`<button class="btn sec" type="button" onclick="rgFechaModal();fichaTelaFrases()">O que eu escrevi</button>`:""}
-      <button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`);
-  window._plantaTxt=t; };
-window.plantaFala = function(){ try{ click(); }catch(e){} const t=window._plantaTxt||""; const f=window.speechSynthesis; if(!f||!t) return;
-  try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; f.speak(u); }catch(e){} };
+    <div class="col"><button class="btn sec" type="button" id="plvoz" onclick="brisaFala(window.PL_FALA_FASE[${n}],this,'${arqFase(n)}')">▶ Ouvir a Brisa</button>
+      <button class="btn sec" type="button" onclick="plantaDuvida()">💬 Tenho uma dúvida</button>
+      ${nFr?`<button class="btn sec" type="button" onclick="brisaPara();rgFechaModal();fichaTelaFrases()">O que eu escrevi</button>`:""}
+      <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
+window.plantaFala = function(){ const n=faseAgora(); brisaFala(FALA_FASE[n],document.getElementById("plvoz"),arqFase(n)); };
+
+/* ----- "Tenho uma dúvida" ----- */
+const IA_DUVIDA = { ligada:/(^|\.)7entidos\.com\.br$/i.test(location.hostname), url:"https://7entidos-ia.buck-0ab.workers.dev/pergunta", espera:8000 };
+/* nunca falar de preço, compra ou pagamento (regra do Google Play): se a resposta tocar nisso, vale a resposta pronta */
+const PROIBIDO = /(r\$|\bpre[cç]o|\bvalor\b|\bpag(ar|amento|ue)|\bcompr(ar|a)\b|assinat|\bplano (pago|pro|premium)|\bpix\b|cart[aã]o de cr[eé]dito|\breais\b|desconto|promo[cç])/i;
+function respostaPronta(){ const n=faseAgora();
+  return "Essa eu não consegui responder agora. Mas eu te ajudo assim: "+FALA_FASE[n].replace(/^Você está na /,"você está na ")+" Se a dúvida continuar, toque em mim de novo daqui a pouco."; }
+function limpaTexto(t){ let v=String(t||""); const nm=(typeof NOME==="function"?NOME():"")||"";
+  if(nm.length>=2) v=v.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"[nome]");
+  return v.replace(/[^\s@]+@[^\s@]+/g,"[e-mail]").replace(/\+?\d[\d\s().-]{6,}\d/g,"[número]").slice(0,300); }
+function curta(t){ const f=String(t||"").replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/).slice(0,3).join(" "); return f.slice(0,320); }
+window.plantaPergunta = function(pergunta){
+  if(!IA_DUVIDA.ligada || navigator.onLine===false || !pergunta) return Promise.resolve({t:respostaPronta(),pronta:true});
+  const n=faseAgora(), ac=new AbortController(); let tm;
+  const espera=new Promise(r=>{ tm=setTimeout(()=>{ try{ ac.abort(); }catch(e){} r(null); },IA_DUVIDA.espera); });
+  const pede=fetch(IA_DUVIDA.url,{method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
+      body:JSON.stringify({tarefa:"duvida",texto:limpaTexto(pergunta),fase:n,contexto:FALA_FASE[n],
+        regras:"Responda como a Brisa, em português simples para adultos de 45+, com carinho, em no máximo 3 frases curtas. Nunca fale de preço, pagamento, compra ou planos. Não use as palavras terapia, melhorar ou se cuidar."})})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  return Promise.race([pede,espera]).then(j=>{ clearTimeout(tm); const t=j&&(j.resposta||j.texto);
+    if(!t||j.status==="usar_banco"||PROIBIDO.test(t)) return {t:respostaPronta(),pronta:true};
+    return {t:curta(t),pronta:false}; }); };
+let plOuve=null;
+window.plantaDuvida = function(){ try{ click(); }catch(e){} brisaPara();
+  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
+  rgModal(`${cxFala("Pode perguntar. Escreva ou fale, do seu jeito.")}
+    <textarea id="plduv" class="pl-duv" rows="3" maxlength="300" placeholder="Escreva aqui a sua dúvida"></textarea>
+    <div class="col">${S?`<button class="btn sec" type="button" id="plmic" onclick="plantaMic(this)">🎤 Falar</button>`:""}
+      <button class="btn" type="button" onclick="plantaEnvia()">Perguntar</button>
+      <button class="btn sec" type="button" onclick="brisaPara();rgFechaModal()">Fechar</button></div>`);
+  setTimeout(()=>{ const t=document.getElementById("plduv"); if(t&&!S) t.focus(); },200); };
+window.plantaMic = function(b){ const S=window.SpeechRecognition||window.webkitSpeechRecognition; if(!S) return;
+  try{ click(); }catch(e){} if(plOuve){ try{ plOuve.stop(); }catch(e){} plOuve=null; b.textContent="🎤 Falar"; return; }
+  try{ const r=new S(); r.lang="pt-BR"; r.interimResults=false; r.continuous=false; plOuve=r; b.textContent="■ Parar de ouvir";
+    r.onresult=e=>{ const t=[...e.results].map(x=>x[0].transcript).join(" "); const ta=document.getElementById("plduv"); if(ta) ta.value=(ta.value?ta.value+" ":"")+t; };
+    r.onend=r.onerror=()=>{ plOuve=null; const bb=document.getElementById("plmic"); if(bb) bb.textContent="🎤 Falar"; };
+    r.start(); }catch(e){ plOuve=null; b.textContent="🎤 Falar"; } };
+window.plantaEnvia = function(){ const ta=document.getElementById("plduv"), q=(ta&&ta.value||"").trim();
+  if(!q){ if(ta){ ta.focus(); ta.classList.add("pl-vazio"); } return; } try{ click(); }catch(e){}
+  if(plOuve){ try{ plOuve.stop(); }catch(e){} plOuve=null; }
+  rgModal(`${cxFala("Deixa eu pensar…")}<div class="pl-pensa" aria-live="polite"><i></i><i></i><i></i></div>`);
+  plantaPergunta(q).then(r=>{
+    rgModal(`${cxFala(r.t)}
+      <div class="col"><button class="btn sec" type="button" id="plvozr" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this)">▶ Ouvir a Brisa</button>
+        <button class="btn sec" type="button" onclick="plantaDuvida()">Perguntar outra coisa</button>
+        <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); }); };
 
 /* 01/12 · a voz da Brisa (a mesma do "Ouvir a Brisa": voz do celular em português, um pouco mais devagar).
    brisaFala(texto, botao): toca; tocar de novo no botão para. O botão mostra "■ Parar" enquanto fala. */
@@ -196,6 +258,16 @@ const css=document.createElement("style"); css.textContent=`
 body.brisa-falando .pl-ganhou .pl-grande{animation:plFolhas 1.6s ease-in-out infinite;transform-origin:50% 100%}
 body.brisa-falando .pl-ganhou .pl-grande img{animation:plVento 2.6s ease-in-out infinite;transform-origin:50% 92%}
 @media (prefers-reduced-motion:reduce){ body.brisa-falando .pl-ganhou .pl-grande, body.brisa-falando .pl-ganhou .pl-grande img{animation:none} }
+/* 01/12 · Bloco 2: a plantinha fala pela Brisa */
+.pl-fala{align-items:center}
+.pl-falante{flex:none}.pl-falante .pl-pq{width:58px;height:58px;border-radius:14px}
+.pl-duv{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(169,179,209,.5);background:rgba(5,9,26,.6);color:#f4ecdc;font:600 18px/1.4 Manrope,system-ui,sans-serif;resize:vertical}
+.pl-duv.pl-vazio{border-color:#f5c542}
+.pl-pensa{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
+.pl-pensa i{width:12px;height:12px;border-radius:50%;background:#7fd38a;animation:plPensa 1s ease-in-out infinite}
+.pl-pensa i:nth-child(2){animation-delay:.15s}.pl-pensa i:nth-child(3){animation-delay:.3s}
+@keyframes plPensa{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){ .pl-pensa i{animation:none;opacity:.8} }
 .pl-bloco{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .pl-topo{flex-direction:column;align-items:center}
 .pl-planta{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:min(62vw,260px);min-height:64px;border-radius:28px}
