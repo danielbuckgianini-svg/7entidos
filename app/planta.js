@@ -97,11 +97,11 @@ window.plantaFala = function(){ const n=faseAgora(); brisaFala(FALA_FASE[n],docu
    Sem preço e sem link de compra. "O que eu faço agora?" usa a fala da fase em que a pessoa está (brisa-004 a 010). */
 const DUVIDAS = [
   {q:"O que eu faço agora?", fase:true},
-  {q:"Quando abre a próxima fase?", r:"Cada fase abre às 5 da manhã, no dia certo para você. Quando ela estiver pronta, a tela inicial mostra o botão para começar."},
-  {q:"Minhas respostas ficam salvas?", r:"Ficam, sim. Elas ficam guardadas aqui no seu celular. Se você parar no meio, continua de onde parou."},
-  {q:"Posso refazer uma fase?", r:"Pode. Quando você chegar na Fase 7, aparece o botão Refazer uma fase. A tela mostra quantas vezes você pode refazer nesta semana."},
-  {q:"O que é a plantinha?", r:"A plantinha sou eu, a Brisa, aqui do seu lado. Eu cresço a cada fase que você termina e nunca murcho. Sempre que tiver uma dúvida, é só tocar em mim."},
-  {q:"Como ouço a Brisa?", r:"É só tocar em Ouvir a Brisa. Se não sair som, confira se o volume do celular está ligado e se ele não está no silencioso."}
+  {q:"Quando abre a próxima fase?", arq:"brisa-017.mp3", r:"Cada fase abre às 5 da manhã, no dia certo para você. Quando ela estiver pronta, a tela inicial mostra o botão para começar."},
+  {q:"Minhas respostas ficam salvas?", arq:"brisa-018.mp3", r:"Ficam, sim. Elas ficam guardadas aqui no seu celular. Se você parar no meio, continua de onde parou."},
+  {q:"Posso refazer uma fase?", arq:"brisa-019.mp3", r:"Pode. Quando você chegar na Fase 7, aparece o botão Refazer uma fase. A tela mostra quantas vezes você pode refazer nesta semana."},
+  {q:"O que é a plantinha?", arq:"brisa-020.mp3", r:"A plantinha sou eu, a Brisa, aqui do seu lado. Eu cresço a cada fase que você termina e nunca murcho. Sempre que tiver uma dúvida, é só tocar em mim."},
+  {q:"Como ouço a Brisa?", arq:"brisa-021.mp3", r:"É só tocar em Ouvir a Brisa. Se não sair som, confira se o volume do celular está ligado e se ele não está no silencioso."}
 ];
 window.PL_DUVIDAS = DUVIDAS;
 window.plantaDuvida = function(){ try{ click(); }catch(e){} brisaPara();

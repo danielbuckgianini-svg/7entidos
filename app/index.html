@@ -1407,7 +1407,7 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
   const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
     <div class="pl-apresenta"><div class="pl-apcol"><span class="pl-apft"><img src="${(NO_SITE?"/app/":"")}fotos-canva/plantinha-1-broto.jpg" alt="Sua plantinha" data-semfoto="1" onerror="this.remove()"></span>
-      <button class="btn sec pl-ouvir" type="button" id="plouvir" onclick="brisaFala(this.dataset.t,this)" data-t="${PL_TXT}">▶ Ouvir</button></div><p>${PL_TXT}</p></div>
+      <button class="btn sec pl-ouvir" type="button" id="plouvir" onclick="brisaFala(this.dataset.t,this,'brisa-015.mp3')" data-t="${PL_TXT}">▶ Ouvir</button></div><p>${PL_TXT}</p></div>
     <p class="sub">Para isso, me conta: qual é a sua data de nascimento? <span class="nasc-so">Fica só no seu celular.</span></p>
     <div class="nasc">
       <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
@@ -2214,6 +2214,8 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
       f.addEventListener("submit",e=>{ e.preventDefault(); const n=c.querySelector("#av-nome").value.trim(), m=c.querySelector("#av-email").value.trim(), ok=c.querySelector("#av-ok").checked, er=c.querySelector("#av-err");
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ er.textContent="Confira o e-mail."; return; } if(!ok){ er.textContent="Marque a caixinha para continuar."; return; }
         click(); /* vai SEPARADO das respostas anônimas (mesmo caminho da lista de espera da pesquisa) */
+        /* PENDÊNCIA (01/12, anotada a pedido do Daniel, ainda sem mudança): esta lista de espera das Fases 3 e 4 manda NOME e E-MAIL
+           para a planilha. Falta um aviso curto de LGPD nesta tela (o que guardamos, para quê e como pedir para apagar). */
         try{ if(ENDPOINT) fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({evento:"espera",origem:"app-fases-3-4",nome:n,email:m,lgpd:true,quando:new Date().toISOString()})}).catch(()=>{}); }catch(_){}
         try{ localStorage.setItem("7e_aviso_fases34","1"); }catch(_){}
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
@@ -2863,7 +2865,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=6"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=13"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=14"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
