@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/presente/natal.css?v=11">
+<link rel="stylesheet" href="/presente/natal.css?v=12">
 </head>
 <body>
 <div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
@@ -116,6 +116,8 @@
     <p class="erro" id="t5-erro" role="alert"></p>
     <button class="continuar" type="button" id="pagar">Pagar com Pix</button>
     <p class="apoio centro" style="margin-top:14px">Sem cadastro. Sem senha. Só o Pix.</p>
+    <!-- 02/12 · selo oficial do Reclame Aqui (o mesmo da página inicial). O script oficial é colocado por /js/selo-ra.js depois que a página carrega; muda para a tela do Pix com seloRaPara() -->
+    <div class="selo-ra-casa" id="selo-t5"><div class="selo-ra" id="selo-ra"><div id="ra-verified-seal"></div></div></div>
   </section>
 
   <!-- Tela 6 · o Pix (sem WhatsApp nesta tela) -->
@@ -130,6 +132,7 @@
     <div class="qr" id="qr-caixa"><img id="qr" alt="QR Code do Pix" width="260" height="260"></div>
     <button class="continuar sem-seta" type="button" id="copiar-pix">Copiar código</button>
     <textarea id="pix-texto" class="pix-texto" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
+    <div class="selo-ra-casa" id="selo-t6"></div>   <!-- 02/12: o selo do Reclame Aqui logo abaixo do QR e do Pix copia e cola -->
     <p class="cair">Assim que o Pix cair, seu presente fica pronto.</p>
     <div class="esperando" aria-live="polite"><span class="giro" aria-hidden="true"></span><span>Esperando o seu Pix...</span></div>
     <p class="relogio" id="relogio"></p>
@@ -176,6 +179,7 @@
 </main>
 <script src="/js/consentimento.js?v=20261103-metricool"></script>
 <script src="/presente/medicao.js?v=1"></script>
-<script src="/presente/montagem.js?v=8"></script>
+<script src="/js/selo-ra.js?v=3"></script>
+<script src="/presente/montagem.js?v=9"></script>
 </body>
 </html>

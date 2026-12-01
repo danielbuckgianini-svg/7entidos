@@ -238,3 +238,8 @@ body.comp-aberto{overflow:hidden}
 /* 02/12 · aviso de estatísticas (consentimento): não cobre os botões do fim da tela */
 body:has(#aviso-estatisticas) main{padding-bottom:140px}
 .rodape-idade a{color:inherit}
+
+/* 02/12 · selo oficial do Reclame Aqui: escondido até carregar (sem buraco com internet fraca) */
+.selo-ra{display:none}
+.selo-ra.ok{display:flex;justify-content:center;align-items:center;margin:18px auto 4px;min-height:0}
+.selo-ra img{height:auto;width:auto;max-width:100%}

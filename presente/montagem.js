@@ -23,6 +23,7 @@
     m.tela = tela; salvar();
     if (tela === "t5") { mostrarPreco(); mede("presente_viu_preco"); }
     if (tela === "t6") mostrarPix();
+    try { if (window.seloRaPara && (tela === "t5" || tela === "t6")) window.seloRaPara(tela === "t6" ? "selo-t6" : "selo-t5"); } catch (e) {}   // 02/12: o selo do Reclame Aqui vai junto
     if (tela === "t8") mostrarPronto();
     TELAS.forEach(function (t) { $(t).hidden = t !== tela; });
     $("recomecar").hidden = (tela === "t1" && !m.de_nome && !m.para) || tela === "t6"; // com Pix na tela, não dá para recomeçar
