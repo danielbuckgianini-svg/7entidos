@@ -505,7 +505,7 @@ export async function guardarRecadoRedes(env, token, texto, agora = Date.now()) 
   if (r.recado_redes) return { ok: true }; // um por presente
   const recado = limparTexto(texto, 300);
   if (!recado) return { ok: false, erro: "recado_vazio" };
-  await env.PRESENTES.put("recado_redes:" + gerarToken(), JSON.stringify({ recado, data: new Date(agora).toISOString().slice(0, 10) }), { expirationTtl: 365 * 86400 });
+  await env.PRESENTES.put("recado_redes:" + gerarToken(), JSON.stringify({ recado, data: new Date(agora).toISOString().slice(0, 10) }), { expirationTtl: RECADO.dias * 86400 }); // 30 dias, como o áudio
   await guardarNatal(env, { ...r, recado_redes: true });
   return { ok: true };
 }
