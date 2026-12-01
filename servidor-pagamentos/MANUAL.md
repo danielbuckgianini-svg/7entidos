@@ -35,7 +35,8 @@ O menor valor aceito é R$ 1,00. Valor escrito errado: a loja mostra "Não deu c
 
 `situacao` do presente: `aguardando` (Pix não pago) → `pago` → `enviado` (quem deu tocou em "Enviar pelo WhatsApp")
 → `aberto`/`ativado` (quem recebeu abriu e ganhou o mês).
-Quanto tempo cada um fica: não pago, 3 dias; pago e nunca aberto, 120 dias; aberto (já sem nomes), 90 dias.
+Quanto tempo cada um fica: não pago, 3 dias; pago e ainda não aberto, **sem prazo** (02/12: sem prazo para ativar), mas os nomes, as qualidades e o recado ficam à parte (`natalpessoal:TOKEN`) e se apagam em 120 dias (depois disso o presente abre com o recado padrão); aberto (já sem nomes), 90 dias.
+Teste de ponta a ponta de R$ 1,00: abra `7entidos.com.br/presente/#teste=` + o segredo `CODIGO_REVISAO`. Sem o código certo, vale o preço do painel.
 
 ## 3. Como achar um presente pelo código 7S-XXXX
 A pessoa manda o código que aparece no comprovante (ex.: `7S-SNC5`).
@@ -52,7 +53,7 @@ Peça um print da tela de quem recebe e veja qual mensagem aparece:
 | A tela mostra | O que é | O que fazer |
 |---|---|---|
 | "Este presente ainda não está pronto" | o Pix ainda não foi confirmado (`situacao: aguardando`) | Veja no Mercado Pago se a venda está **Aprovada**. Se sim, abra no navegador `https://7entidos-pagamentos.buck-0ab.workers.dev/presente/status?codigo=XXXX-XXXX` (o código do Pix): o servidor pergunta de novo ao Mercado Pago e marca como pago. Depois é só abrir o link do presente de novo. Se a venda não está aprovada, o Pix não foi pago. |
-| "Presente não encontrado" | o link chegou cortado, ou o presente passou do prazo (120 dias sem abrir) | Ache o presente pelo 7S-XXXX (item 3) e mande o link inteiro de novo. Se `natal:TOKEN` não existe mais, ele passou do prazo. |
+| "Presente não encontrado" | o link chegou cortado (presente pago não tem mais prazo para abrir) | Ache o presente pelo 7S-XXXX (item 3) e mande o link inteiro de novo. Se `natal:TOKEN` não existe mais, ele passou do prazo. |
 | "Daniel te deu um presente / Abre no Natal" com a contagem | é um presente "No Natal" | Normal. Ele abre sozinho no dia 25 à meia-noite (Brasília). |
 | "Este presente já foi aberto" | já foi aberto em outro celular | O mês de Premium está no celular onde foi aberto. Cada presente abre uma vez só. |
 | "Este é o presente que você deu" | o link foi aberto no celular de quem comprou | Normal: é para não abrir sem querer. Se for mesmo para essa pessoa, ela toca em "Este presente é para mim". |

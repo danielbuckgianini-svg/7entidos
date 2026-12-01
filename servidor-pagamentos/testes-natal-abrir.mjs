@@ -2,7 +2,7 @@
 // Tudo de mentira. Rodar: node servidor-pagamentos/testes-natal-abrir.mjs
 import assert from "node:assert";
 import servidor, { criarNatal, somarUmMes, abrirEAtivar } from "./worker.js";
-const KV = new Map(); const ENV = { PRESENTES: { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); } } };
+const KV = new Map(); const ENV = { PRESENTES: { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); }, delete: async (k) => { KV.delete(k); } } };
 const ctx = { waitUntil() {} };
 const post = async (rota, corpo, origem = "https://7entidos.com.br") => { const r = await servidor.fetch(new Request("https://w" + rota, { method: "POST", headers: { Origin: origem, "Content-Type": "application/json" }, body: JSON.stringify(corpo) }), ENV, ctx); return { s: r.status, d: await r.json() }; };
 const natal = (t) => JSON.parse(KV.get("natal:" + t));

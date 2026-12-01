@@ -4,7 +4,7 @@ import assert from "node:assert";
 import servidor, { criarNatal, guardarRecadoAudio, lerRecadoAudio, RECADO } from "./worker.js";
 
 const KV = new Map();
-const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); } };
+const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); }, delete: async (k) => { KV.delete(k); } };
 const R2 = new Map();
 const RECADOS = {
   put: async (k, v, o) => { R2.set(k, { corpo: new Uint8Array(v), o }); },

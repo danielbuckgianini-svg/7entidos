@@ -4,7 +4,7 @@ import assert from "node:assert";
 import servidor, { criarNatal, meuMes, abrirEAtivar, guardarRecadoAudio } from "./worker.js";
 
 const KV = new Map();
-const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); } };
+const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); }, delete: async (k) => { KV.delete(k); } };
 const R2 = new Map(); const RECADOS = { put: async (k, v) => { R2.set(k, v); }, get: async (k) => null };
 const ENV = { PRESENTES, RECADOS }; const ctx = { waitUntil() {} };
 const natal = (t) => JSON.parse(KV.get("natal:" + t));

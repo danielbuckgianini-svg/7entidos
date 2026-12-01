@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import servidor from "./worker.js";
 
 const KV = new Map(); const TTL = new Map();
-const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v, o) => { KV.set(k, v); TTL.set(k, o && o.expirationTtl); } };
+const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v, o) => { KV.set(k, v); TTL.set(k, o && o.expirationTtl); }, delete: async (k) => { KV.delete(k); TTL.delete(k); } };
 const SEGREDO = "segredo-falso";
 const ENV = { PRECO_PRESENTE: "35", MP_ACCESS_TOKEN: "FALSA", MP_WEBHOOK_SECRET: SEGREDO, PRESENTES };
 const tarefas = []; const ctx = { waitUntil: (p) => tarefas.push(p) }; const esperar = () => Promise.all(tarefas.splice(0));
@@ -63,7 +63,10 @@ assert.strictEqual((await ver(c1.token)).erro, "nao_disponivel");
 // Aviso verdadeiro: confere no Mercado Pago e só então marca "pago"
 assert.strictEqual((await aviso(o1, assinar(o1, "r2", "200"), "r2")).status, 200); await esperar();
 assert.strictEqual(natal(c1.token).situacao, "pago");
-assert.strictEqual(TTL.get("natal:" + c1.token), 120 * 86400);
+assert.strictEqual(TTL.get("natal:" + c1.token), undefined, "02/12: pago fica sem prazo para ativar");
+assert.strictEqual(TTL.get("natalpessoal:" + c1.token), 120 * 86400, "02/12: nomes e recado somem em 120 dias");
+assert.ok(!/de_nome|para_nome|qualidades/.test(KV.get("natal:" + c1.token)), "02/12: o registro sem prazo não guarda nada pessoal");
+assert.strictEqual(TTL.get("natalcodigo:" + natal(c1.token).codigo_presente), undefined, "02/12: índice sem prazo depois de pago");
 assert.deepStrictEqual(await ver(c1.token), { ok: true, situacao: "fechado", de_nome: "Bia", embrulho: "aconchego", pode_abrir: true, abre_em: "" });
 // Mesma compra depois de pago: não gera outro Pix
 const depois = (await criar({ compra, montagem })).d;

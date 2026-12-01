@@ -121,7 +121,7 @@ export function montarPedido(codigo, preco, modoTeste) {
 // Cria o Pix no Mercado Pago e guarda o código (e o "par"). Devolve { ok, ... } ou { ok:false, status, erro }.
 // "extra.natal": o token do presente de Natal ligado a esta compra (só o token, nenhum dado pessoal).
 async function gerarPix(env, extra = {}) {
-  const preco = lerPreco(env.PRECO_PRESENTE);
+  const preco = extra.preco || lerPreco(env.PRECO_PRESENTE);   // extra.preco: só o teste de R$ 1,00 (ver criarNatalPix)
   if (preco === null) return { ok: false, status: 503, erro: "preco_nao_configurado" };
   if (!env.MP_ACCESS_TOKEN) return { ok: false, status: 503, erro: "chave_nao_configurada" };
   if (!env.PRESENTES) return { ok: false, status: 503, erro: "armazenamento_nao_configurado" };
@@ -332,8 +332,11 @@ export const NATAL = {
   dataNatal: Date.parse("2026-12-25T00:00:00-03:00"), // 25/12, meia-noite no horário de Brasília
   diasAguardando: 3,   // presente não pago some sozinho depois de 3 dias
   diasDepoisDeAberto: 90, // depois de aberto, o registro (já sem nomes) some em 90 dias
-  diasPagoSemAbrir: 120,  // pago e nunca aberto: some em 120 dias
+  diasPagoSemAbrir: 120,  // pago e nunca aberto: os NOMES, o recado e as qualidades somem em 120 dias (natalpessoal:TOKEN)
+  // 02/12 (Daniel): sem prazo para ativar. O presente pago (sem os dados pessoais) fica guardado até ser aberto.
+  camposPessoais: ["de_nome", "para_nome", "recado", "qualidades"],
 };
+const chavePessoal = (token) => "natalpessoal:" + token;
 const TOKEN_VALIDO = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/;
 const chaveNatal = (t) => "natal:" + t;
 
@@ -369,16 +372,36 @@ export function validarMontagem(m) {
   return { ok: true, dados: { para, de_nome, para_nome, embrulho, recado, qualidades, quando } };
 }
 
+// 02/12 · Sem prazo para ativar (decisão do Daniel), mantendo a regra de dados mínimos:
+//   aguardando pagamento: tudo junto, some em 3 dias;
+//   pago / enviado: o registro do presente fica SEM prazo, mas sem os dados pessoais; nomes, recado e qualidades
+//     ficam à parte (natalpessoal:TOKEN) e somem sozinhos 120 dias depois do pagamento. Se sumirem, o presente
+//     ainda abre e ativa, com o recado padrão;
+//   aberto / ativado: o registro (já sem nomes) some em 90 dias e a parte pessoal é apagada na hora.
 async function guardarNatal(env, r) {
-  const ttlDias = r.situacao === "aguardando" ? NATAL.diasAguardando
-    : (r.situacao === "aberto" || r.situacao === "ativado") ? NATAL.diasDepoisDeAberto : NATAL.diasPagoSemAbrir;
-  const opcoes = ttlDias ? { expirationTtl: ttlDias * 86400 } : undefined;
-  await env.PRESENTES.put(chaveNatal(r.token), JSON.stringify(r), opcoes);
+  const k = chaveNatal(r.token);
+  if (r.situacao === "aguardando") return env.PRESENTES.put(k, JSON.stringify(r), { expirationTtl: NATAL.diasAguardando * 86400 });
+  const limpo = { ...r }, pessoal = {};
+  NATAL.camposPessoais.forEach((c) => { if (limpo[c] !== undefined) { pessoal[c] = limpo[c]; delete limpo[c]; } });
+  if (r.situacao === "aberto" || r.situacao === "ativado") {
+    await env.PRESENTES.delete(chavePessoal(r.token));
+    return env.PRESENTES.put(k, JSON.stringify(limpo), { expirationTtl: NATAL.diasDepoisDeAberto * 86400 });
+  }
+  // pago / enviado: a parte pessoal só é gravada na primeira vez (o prazo de 120 dias conta do pagamento)
+  if (Object.keys(pessoal).length && !(await env.PRESENTES.get(chavePessoal(r.token))))
+    await env.PRESENTES.put(chavePessoal(r.token), JSON.stringify(pessoal), { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
+  return env.PRESENTES.put(k, JSON.stringify(limpo));
 }
 export async function lerNatal(env, token) {
   if (!TOKEN_VALIDO.test(String(token || ""))) return null;
   const t = await env.PRESENTES.get(chaveNatal(token));
-  return t ? JSON.parse(t) : null;
+  if (!t) return null;
+  const r = JSON.parse(t);
+  if (r.situacao === "pago" || r.situacao === "enviado") {
+    const pp = await env.PRESENTES.get(chavePessoal(r.token));
+    if (pp) Object.assign(r, JSON.parse(pp));
+  }
+  return r;
 }
 
 async function tokenNovo(env) {
@@ -427,8 +450,9 @@ export async function criarNatal(env, montagem, extras) {
   };
   await guardarNatal(env, r);
   // Índices para achar o presente pelo código do comprovante e pelo link de quem comprou (só o token, nada pessoal).
-  await env.PRESENTES.put("natalcodigo:" + codigo_presente, token, { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
-  await env.PRESENTES.put("natalmeumes:" + token_meu_mes, token, { expirationTtl: NATAL.diasPagoSemAbrir * 86400 });
+  // antes de pagar: os índices somem em 3 dias, como o registro; depois de pago, ficam sem prazo (marcarNatalPago)
+  await env.PRESENTES.put("natalcodigo:" + codigo_presente, token, { expirationTtl: NATAL.diasAguardando * 86400 });
+  await env.PRESENTES.put("natalmeumes:" + token_meu_mes, token, { expirationTtl: NATAL.diasAguardando * 86400 });
   return { ok: true, registro: r, links: linksDoPresente(r) };
 }
 
@@ -438,6 +462,9 @@ async function marcarNatalPago(env, p) {
   const r = await lerNatal(env, p.natal);
   if (!r || r.codigo !== p.codigo || r.situacao !== "aguardando") return; // um pagamento só libera o SEU presente
   await guardarNatal(env, { ...r, situacao: "pago" });
+  // sem prazo para ativar: os índices (só o token, nada pessoal) passam a ficar sem prazo
+  if (r.codigo_presente) await env.PRESENTES.put("natalcodigo:" + r.codigo_presente, r.token);
+  if (r.token_meu_mes) await env.PRESENTES.put("natalmeumes:" + r.token_meu_mes, r.token);
   console.log("natal_pago", p.natal);
 }
 
@@ -459,7 +486,11 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
     if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
   }
   const token = await tokenNovo(env);
-  const g = await gerarPix(env, { natal: token });
+  // Teste de ponta a ponta (02/12): com o código de revisão (segredo CODIGO_REVISAO), o Pix sai de R$ 1,00.
+  // Sem o código certo, nada muda: vale o preço do painel (PRECO_PRESENTE).
+  const teste = !!(corpo && corpo.teste && env.CODIGO_REVISAO && String(corpo.teste) === String(env.CODIGO_REVISAO));
+  if (teste) console.log("natal_teste_1_real");
+  const g = await gerarPix(env, teste ? { natal: token, preco: 1 } : { natal: token });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
   const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora });
   const dados = { ok: true, token, codigo: g.codigo, codigo_presente: criado.registro.codigo_presente, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
@@ -524,7 +555,7 @@ export function visaoPublica(r, agora = Date.now()) {
   if (r.situacao === "aberto" || r.situacao === "ativado") return { ok: true, situacao: "aberto" };
   const fechadoAteNatal = r.quando === "natal" && agora < NATAL.dataNatal;
   return {
-    ok: true, situacao: "fechado", de_nome: r.de_nome, embrulho: r.embrulho,
+    ok: true, situacao: "fechado", de_nome: r.de_nome || "", embrulho: r.embrulho,
     pode_abrir: !fechadoAteNatal,
     abre_em: fechadoAteNatal ? new Date(NATAL.dataNatal).toISOString() : "",
   };
@@ -537,7 +568,8 @@ export async function abrirNatal(env, token, agora = Date.now()) {
   if (!v.ok) return v;
   if (v.situacao === "aberto") return { ok: false, erro: "ja_aberto" };
   if (!v.pode_abrir) return { ok: false, erro: "ainda_nao", abre_em: v.abre_em };
-  const conteudo = { de_nome: r.de_nome, para_nome: r.para_nome, para: r.para, embrulho: r.embrulho, recado: r.recado, qualidades: r.qualidades };
+  // se a parte pessoal já sumiu (120 dias sem abrir), o presente abre igual, com o recado padrão
+  const conteudo = { de_nome: r.de_nome || "", para_nome: r.para_nome || "", para: r.para, embrulho: r.embrulho, recado: r.recado || NATAL.recadoPadrao, qualidades: r.qualidades || [] };
   const limpo = { token: r.token, para: r.para, embrulho: r.embrulho, quando: r.quando, situacao: "aberto",
     codigo: r.codigo, codigo_presente: r.codigo_presente, token_meu_mes: r.token_meu_mes, abre_em: r.abre_em, criado: r.criado, aberto_em: new Date(agora).toISOString(), ativado_em: "", fim_premium: "" };
   await guardarNatal(env, limpo);

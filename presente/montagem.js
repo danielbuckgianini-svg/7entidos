@@ -143,12 +143,15 @@
     var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
     return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
   }
+  /* 02/12 · teste de ponta a ponta de R$ 1,00: só com o código de revisão no fim do link (#teste=XXXX-XXXX).
+     O servidor confere o código; sem ele (ou com outro), vale o preço normal. O "#" não vai para nenhum relatório de visita. */
+  function codigoTeste() { var m2 = /(?:^#|&)teste=([A-Za-z0-9-]{4,20})/.exec(location.hash || ""); return m2 ? m2[1] : undefined; }
   function gerarPix(botao, erroId) {
     if (!m.compra) { m.compra = novaCompra(); salvar(); } // um número por montagem: clique duplo nunca cobra duas vezes
     var rotulo = botao.textContent; botao.disabled = true; botao.textContent = "Gerando o Pix...";
     $(erroId).className = "erro";
     fetch(SERVIDOR + "/natal/criar", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ compra: m.compra, montagem: window.presenteMontado() }) })
+      body: JSON.stringify({ compra: m.compra, montagem: window.presenteMontado(), teste: codigoTeste() }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         botao.disabled = false; botao.textContent = rotulo;
