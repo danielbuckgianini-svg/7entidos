@@ -488,7 +488,7 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
   const token = await tokenNovo(env);
   // Teste de ponta a ponta (02/12): com o código de revisão (segredo CODIGO_REVISAO), o Pix sai de R$ 1,00.
   // Sem o código certo, nada muda: vale o preço do painel (PRECO_PRESENTE).
-  const teste = !!(corpo && corpo.teste && env.CODIGO_REVISAO && String(corpo.teste) === String(env.CODIGO_REVISAO));
+  const teste = !!(corpo && corpo.teste && ehCodigoRevisao(env, String(corpo.teste).trim().toUpperCase()));   // aceita minúsculas e espaços
   if (teste) console.log("natal_teste_1_real");
   const g = await gerarPix(env, teste ? { natal: token, preco: 1 } : { natal: token });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };

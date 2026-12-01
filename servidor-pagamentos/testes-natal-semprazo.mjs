@@ -7,7 +7,7 @@ import servidor from "./worker.js";
 const KV = new Map(); const TTL = new Map();
 const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v, o) => { KV.set(k, v); TTL.set(k, o && o.expirationTtl); }, delete: async (k) => { KV.delete(k); TTL.delete(k); } };
 const SEGREDO = "segredo-falso";
-const ENV = { CODIGO_REVISAO: "REVI-SAO9", PRECO_PRESENTE: "34,90", MP_ACCESS_TOKEN: "FALSA", MP_WEBHOOK_SECRET: SEGREDO, PRESENTES };
+const ENV = { CODIGO_REVISAO: "RE7K-SA9X", PRECO_PRESENTE: "34,90", MP_ACCESS_TOKEN: "FALSA", MP_WEBHOOK_SECRET: SEGREDO, PRESENTES };
 const tarefas = []; const ctx = { waitUntil: (p) => tarefas.push(p) }; const esperar = () => Promise.all(tarefas.splice(0));
 const pedidos = {}; let criados = 0;
 globalThis.fetch = async (url, op = {}) => {
@@ -38,8 +38,10 @@ const pagarEConfirmar = async (codigo) => { const id = JSON.parse(KV.get("presen
   const r = await aviso(id, assinar(id, "r-" + id, ts), "r-" + id); assert.strictEqual(r.status, 200); await esperar(); };
 
 // 1) Teste de R$ 1,00: só com o código de revisão certo
-const t1 = (await criar({ compra: crypto.randomUUID(), montagem, teste: "REVI-SAO9" })).d;
+const t1 = (await criar({ compra: crypto.randomUUID(), montagem, teste: "RE7K-SA9X" })).d;
 assert.strictEqual(t1.valor, "R$ 1,00", "com o código certo, o Pix sai de R$ 1,00");
+const t1b = (await criar({ compra: crypto.randomUUID(), montagem, teste: " re7k-sa9x " })).d;
+assert.strictEqual(t1b.valor, "R$ 1,00", "minúsculas e espaços também valem");
 const t2 = (await criar({ compra: crypto.randomUUID(), montagem, teste: "ERRADO-00" })).d;
 assert.strictEqual(t2.valor, "R$ 34,90", "código errado: preço normal");
 const t3 = (await criar({ compra: crypto.randomUUID(), montagem })).d;
@@ -66,7 +68,7 @@ assert.strictEqual(a.fim_premium.slice(0, 10), "2027-06-10");
 assert.strictEqual(TTL.get("natal:" + t1.token), 90 * 86400, "depois de aberto, some em 90 dias");
 
 // 4) Aberto antes dos 120 dias: a parte pessoal é apagada na hora
-const t4 = (await criar({ compra: crypto.randomUUID(), montagem, teste: "REVI-SAO9" })).d; await pagarEConfirmar(t4.codigo);
+const t4 = (await criar({ compra: crypto.randomUUID(), montagem, teste: "RE7K-SA9X" })).d; await pagarEConfirmar(t4.codigo);
 const a4 = await abrirEAtivar(ENV, t4.token, Date.parse("2026-12-10T10:00:00-03:00"));
 assert.strictEqual(a4.conteudo.de_nome, "Bia"); assert.strictEqual(a4.fim_premium.slice(0, 10), "2027-01-10", "10/12 -> 10/01");
 assert.strictEqual(KV.get("natalpessoal:" + t4.token), undefined, "nomes apagados ao abrir");
