@@ -187,7 +187,7 @@ const rgFeitos = () => ORDEM.filter(n=>RG.feitos[n]!=null);
 const rgColFeito = () => COLOQUE.every(c=>RG.col[c.sid]!=null);
 /* V4 (Bloco 11): para não cansar, o "Coloque na régua" vem em 2 dias: 4 situações no 1º dia (antes do 10) e 3 no 2º dia */
 const COL_DIA1 = 4;
-/* 01/12: a fase é feita de uma vez → com as travas desligadas, as 7 situações vêm juntas */
+/* 01/12: cada fase é feita de uma vez → com as travas desligadas, as 7 situações vêm juntas */
 const rgColHoje = () => COLOQUE.slice(0, (!LIVRE && rgDia()<=1) ? COL_DIA1 : COLOQUE.length).filter(c=>RG.col[c.sid]==null);
 /* um bloco abre quando todos os números dos blocos anteriores estão fechados (no modo teste, tudo aberto) */
 /* (os números "em construção" não contam para abrir o bloco seguinte) */
@@ -432,10 +432,12 @@ window.rgFechaModal = rgFechaModal; window.rgAviso = rgAviso; window.rgModal = r
 /* ---------- topo e mandala ---------- */
 window.rgTopo = function(t){ return rgTopo(t); };
 function rgTopo(txt){
+  /* 01/12 · liberação: o topo diz a fase certa (antes dizia "Fase 3 · hoje" também nas Fases 5, 6 e 7) */
+  const t=String(txt||""), rotTopo = RG&&RG.modo==="f4" ? "Fase 4 · motivos" : /^fase \d/i.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : /^(teste de imagens|seu tipo)/.test(t) ? "Fase 5 · testes" : "Fase 3 · hoje", so3 = rotTopo==="Fase 3 · hoje";
   const el=document.getElementById("const"); el.hidden=false;
   if(!document.getElementById("mtopo")) el.innerHTML=mandala(72,"mtopo")+`<span class="xde7" id="xde7"></span>`;
   const m=document.getElementById("mtopo"); requestAnimationFrame(()=>poeMandala(m,{pos:TODOS,luz:TODOS,miolo:true}));
-  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b><small>${RG&&RG.modo==="f4"?"Fase 4 · motivos":"Fase 3 · hoje"}</small>${RG&&RG.modo!=="f4"?rgDots():""}`;
+  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b><small>${rotTopo}</small>${so3?rgDots():""}`;
   ["pularbtn","fundobtn"].forEach(id=>{ const b=document.getElementById(id); if(b) b.hidden=true; }); document.body.classList.add("emf3");
   const vb=document.getElementById("voltar"); if(vb) vb.hidden=false;
   foco(null); brilho(null); fundoCor(null); pararSom(); rgTesteBarra();
@@ -803,11 +805,7 @@ function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img sr
 /* 01/12 · rede de segurança: fotos da régua que ainda não chegaram. No app do ar, a situação delas fica escondida.
    Ao abrir, o app confere se a foto já chegou (um pedido pequeno por foto); se chegou, a situação volta sozinha.
    Quando todas chegarem, esta lista pode ficar vazia. Na prévia (sem ?publico) nada se esconde, para ver o que falta. */
-const RG_SEM_FOTO = new Set(PREVIA ? [] : [
- "regua-um-vento-fresquinho-na-janela.png","regua-comer-uma-fruta-docinha.png","regua-mudar-um-movel-de-lugar.png",
- "regua-uma-conversa-rapida-na-fila.png","regua-sentar-um-pouco-depois-de-andar.png","regua-achar-uma-coisa-que-eu-tinha-perdido.png",
- "regua-ouvir-o-radio-na-estacao-que-eu-gosto.png","regua-fechar-os-olhos-uns-minutinhos.png","regua-sentir-o-sol-da-manha-na-pele.png",
- "regua-ver-a-casa-limpinha-no-fim-do-dia.png","regua-cuidar-das-plantas-sem-pressa.png"]);
+const RG_SEM_FOTO = new Set(PREVIA ? [] : []);   /* 01/12 · Lote D: as 167 fotos da régua chegaram. Se faltar alguma no futuro, ponha o nome do arquivo aqui. */
 RG_SEM_FOTO.forEach(a=>{ try{ const im=new Image(); im.onload=()=>RG_SEM_FOTO.delete(a); im.src=CANVA+a; }catch(e){} });
 function rgTemFoto(x){ const f=rgArqFoto(x); return !(f&&f.arq&&RG_SEM_FOTO.has(f.arq)); }
 window.rgOpcoesD1 = rgOpcoesD1;   /* exposto para conferir as opções de cada número */
@@ -1225,9 +1223,23 @@ function rgMotivosOk(){ if(!temF3()) return true; const P=rgMotChances(), [a]=or
 /* a situação ligada à escolha daquele número */
 function rgSitDe(n){ const r=RG.reg[n]; if(!r) return null; if(r.sit&&SIT[r.sit]) return r.sit;
   const f1=typeof SIT_FASE1!=="undefined"&&r.base?SIT_FASE1[r.base]:null; return f1&&SIT[f1]?f1:null; }
+/* 01/12 · Fase 4 no ar · rede de segurança das fotos (igual à da régua):
+   1. a foto da Fase 1 que ELA escolheu e leva a esta situação (como antes);
+   2. a foto da situação (fotos-canva/sit-<id>.jpg), se já existe;
+   3. senão, a foto da Fase 1 com o mesmo assunto (céu, mar, chuva, abraço...);
+   4. sem nenhuma foto, a situação não aparece no app do ar (volta sozinha quando a foto sit-<id>.jpg chegar).
+   Na prévia (sem ?publico) nada se esconde. */
+const SIT_SEM_FOTO = new Set(PREVIA ? [] : ["ceu","arte","fotos","mar","chuva","silencio","cobertor","agua","abraco","comidavo","perfume","danca","rede","prancha","alongar","correr","respirar"]);
+SIT_SEM_FOTO.forEach(id=>{ try{ const im=new Image(); im.onload=()=>SIT_SEM_FOTO.delete(id); im.src=CANVA+"sit-"+id+".jpg"; }catch(e){} });
+const SIT_FOTO_F1 = { ceu:"Céu estrelado", fotos:"Foto antiga da família", mar:"Barulho do mar", chuva:"Chuva no telhado", silencio:"Silêncio da madrugada",
+  cobertor:"Cobertor no frio", abraco:"Abraço apertado",   /* 01/12: "água bem fresquinha" fica escondida até a foto própria (Banho morno é o oposto) */ comidavo:"Arroz com feijão", perfume:"Perfume de quem você ama",
+  danca:"Dançar", rede:"Balançar na rede", alongar:"Alongar", correr:"Correr", respirar:"Respirar fundo" };
+function rgFotoF1Sit(id){ const nome=SIT_FOTO_F1[id]; if(!nome) return null; for(const s of SENT){ const j=s.o.indexOf(nome); if(j>=0) return foto(s.id,j); } return null; }
+function rgTemFotoSit(id){ return !SIT_SEM_FOTO.has(id) || !!rgFotoF1Sit(id); }
+function rgFotoSitHTML(id){ if(!SIT_SEM_FOTO.has(id)) return rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg"); const f=rgFotoF1Sit(id); return f ? rgFotoHTML(f) : rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg"); }
 /* candidatas, em ordem: a do número → as das fotos que ela escolheu na Fase 1 → as gerais (começando pelo sentido daquele número) */
 function rgMotCandidatas(n){ const F=rgF3(), ja=new Set(F.seq.concat(Object.keys(F.cob),RG.motFila||[])), lista=[];
-  const poe=id=>{ if(id&&SIT[id]&&!ja.has(id)&&!lista.includes(id)) lista.push(id); };
+  const poe=id=>{ if(id&&SIT[id]&&!ja.has(id)&&!lista.includes(id)&&rgTemFotoSit(id)) lista.push(id); };   /* 01/12: sem foto, não entra */
   if(n!=null) poe(rgSitDe(n));
   rgGostos().forEach(g=>poe(g&&SIT_FASE1[g]));
   const sent=n!=null&&RG.reg[n]?RG.reg[n].sentido:null;
@@ -1280,11 +1292,11 @@ const OPCOES_MOT = {
  respirar:["Ficar deitada perto de alguém querido", "Parar tudo por alguns minutos", "Sentir o ar entrar e sair devagar", "Tomar um chá quentinho depois", "Escolher a hora e o lugar"]
 };
 let rgMSel={a:null,b:null};
-function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s){ RG.motFila.shift(); rgSalva(); return rgTela(); }
+function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
   rgMSel={a:null,b:null}; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
-  const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg");
+  const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
   mostra(`<div class="rg-colfoto">${ft}</div>
     <h2 class="rg-q">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
     <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>
@@ -1408,9 +1420,9 @@ window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=!FASES_S
     <h2>Sua régua está montada.</h2>${resumo||FASES_SEPARADAS?"":`<p class="sub">Na próxima fase, você confere o que eu percebi.</p>`}
     ${window.plantaFestaHTML?plantaFestaHTML(3):""}
     ${temTipo?`<h2 class="rg-h3">O seu tipo no teste de imagens</h2>${temTipo}<div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar o meu tipo</button></div>`:""}
-    <div class="porta3" style="margin-top:22px"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com luz dourada escapando pela fresta" width="720" height="892"></div>
-      <div class="pt-rot">Fase 4 · em preparação</div></div>
-    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`, c=>{ vibra([10,40,10]); somVitoria&&somVitoria(); }); };
+    ${FASES_SEPARADAS?`<div style="margin-top:18px"><button class="btn" type="button" onclick="click();f4Motivos()">Seguir para a Fase 4</button></div>`:`<div class="porta3" style="margin-top:22px"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com luz dourada escapando pela fresta" width="720" height="892"></div>
+      <div class="pt-rot">Fase 4 · em breve</div></div>
+    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`}`, c=>{ vibra([10,40,10]); somVitoria&&somVitoria(); }); };
 /* depois dos Motivos, o "Seguir para a Fase 4" leva de volta ao mapa (a Fase 4 nova ainda não começou) */
 if(F3_ABERTA && typeof f4Abre==="function"){ const f4Antigo=f4Abre; window.f4Abre = function(){ if(RG&&RG.intro) return f3Mapa3(); return f4Antigo(); }; }
 
@@ -1420,7 +1432,7 @@ if(F3_ABERTA && typeof f4Abre==="function"){ const f4Antigo=f4Abre; window.f4Abr
    primeiro as situações das fotos que ela escolheu na Fase 1, depois as gerais; para quando tem certeza (mín. 6, máx. 15);
    1ª escolha obrigatória e 2ª opcional; "Nenhuma dessas". No fim, a festa da plantinha e o caminho para a Fase 5. */
 const MOTIVOS_SEPARADOS = true;
-/* 01/12 · a Fase 3 é SÓ a régua (o teste de imagens e a Validação ficam para as próximas fases, ainda fechadas) */
+/* 01/12 · mapa de liberação: a Fase 3 é SÓ a régua. O teste de imagens virou a Fase 5 (Testes) e a Validação, a Fase 6. */
 const FASES_SEPARADAS = true;
 window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
 function rgF4Tela(){ rgTopo("motivos");

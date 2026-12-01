@@ -119,7 +119,8 @@ function anotaComum(gaveta,fase,o){ if(gaveta!=="naos"&&gaveta!=="correcoes") re
   salva(); return copia(p); }
 
 /* ---------- marcos (qual fase ela já terminou) ---------- */
-function marcaFase(fase){ const f=carrega(); if(!f.marcos["f"+fase]){ f.marcos["f"+fase]=hoje(); salva(); } }
+function marcaFase(fase){ const f=carrega(); if(!f.marcos["f"+fase]){ f.marcos["f"+fase]=hoje(); salva(); }
+  if(!TESTE) try{ window.LIB&&LIB.terminou(fase); }catch(e){} }   /* 01/12 · liberação: guarda a HORA em que ela terminou a fase */
 /* as fases vêm em ordem: quem terminou a Fase 3 já passou pela 1 e pela 2 */
 function fasesFeitas(){ const f=carrega(); let k=0; for(let n=1;n<=7;n++){ if(f.marcos["f"+n]) k=n; } return k; }
 
