@@ -711,7 +711,7 @@ body.foco .topo:hover,body.foco #pularbtn:focus-visible,body.foco #voltar:focus-
 .f3orig b{display:block;color:var(--creme);font-size:17px}
 .f3de{display:block;color:var(--azul);font-size:13px;margin:-2px 0 4px}
 .f3mapa{max-width:420px;margin:6px auto 18px;display:grid;gap:5px}
-.f3mcab,.f3mlin{display:grid;grid-template-columns:84px repeat(5,1fr);gap:5px;align-items:center}
+.f3mcab,.f3mlin{display:grid;grid-template-columns:84px repeat(6,1fr);gap:5px;align-items:center}
 .f3mcab b{font-size:11px;line-height:1.15;color:var(--ouro);text-align:center;font-weight:800}
 .f3mcab b small{display:block;font-size:11px;color:var(--azul)}
 .f3mlin span{font-size:13px;font-weight:700;text-align:left;line-height:1.1}
@@ -2215,8 +2215,10 @@ const MOTIVOS = [
  {id:"pau", nome:"Pausa e alívio"},
  {id:"sen", nome:"Prazer sensorial"},
  {id:"con", nome:"Prazer concreto"},
- {id:"jei", nome:"Do meu jeito"}
+ {id:"jei", nome:"Do meu jeito"},
+ {id:"des", nome:"Desafio"}   /* 01/12: 6º motivo, ligado ao Flow */
 ];
+const DES_TXT = "Me desafiar e ver que eu consigo";
 const MOTIVO_NOME = Object.fromEntries(MOTIVOS.map(m=>[m.id,m.nome]));
 /* As 15 situações, em 3 dias de 5. Cada uma tem UMA opção por motivo (na ordem soc, pau, sen, con, jei).
    "sent" = sentidos ligados à situação (vai servir para o Bloco 3, escolher as situações pela Fase 1). */
@@ -2278,7 +2280,7 @@ function irInicio(){ click(); try{ localStorage.removeItem("7e_fase3_ativa"); }c
 /* ordem embaralhada: cada pessoa vê uma ordem diferente, e a mesma pessoa vê sempre a mesma ordem naquela situação */
 function f3Ordem(s){ let h=2166136261; for(const ch of (PID+"|"+s.id)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
   const rnd=()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
-  const a=[0,1,2,3,4]; for(let i=4;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  const a=MOTIVOS.map((m,i)=>i); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 /* contagem: 1ª opção = 1 ponto, 2ª opção = meio ponto, "nenhuma dessas" não conta */
 function f3Pontos(){ const p=Object.fromEntries(MOTIVOS.map(m=>[m.id,0]));
   Object.values(F3.r).forEach(v=>{ if(!v||v.n) return; if(v.a) p[v.a]+=1; if(v.b) p[v.b]+=.5; }); return p; }
@@ -2387,7 +2389,7 @@ function f3TemRepeticao(){ if(!F3.descoberta) return null;
   return cand.find(id=>!feitas.has(id))||cand[0]||null; }
 function f3Repete(id){ const s=SIT[id], alt=SIT_ALT[id]; f3Sel={a:null,b:null}; f3Topo("revisita do mês");
   mostra(`<div class="rot">Uma pergunta do mês</div><h2 class="f3q">${esc(alt.q)}</h2><p class="sub">Sem certo nem errado: só para ver se continua igual.</p>
-    <div class="opts f3opts">${f3Ordem({id:id+"_alt"}).map(k=>`<button class="opt f3op" type="button" data-m="${MOTIVOS[k].id}" onclick="f3TocaRep(this)"><span class="f3t">${esc(alt.o[k])}</span><span class="f3tag"></span></button>`).join("")}</div>
+    <div class="opts f3opts">${f3Ordem({id:id+"_alt"}).map(k=>`<button class="opt f3op" type="button" data-m="${MOTIVOS[k].id}" onclick="f3TocaRep(this)"><span class="f3t">${esc(alt.o[k]||(MOTIVOS[k].id==="des"?DES_TXT:""))}</span><span class="f3tag"></span></button>`).join("")}</div>
     <div style="margin-top:22px"><button class="btn" id="f3seguir" type="button" onclick="f3GuardaRep('${id}')" disabled>Seguir</button></div>`); }
 function f3TocaRep(b){ click(); f3Sel={a:b.dataset.m,b:null}; document.querySelectorAll(".f3op").forEach(x=>{ x.classList.toggle("sel",x===b); x.querySelector(".f3tag").textContent=x===b?"✓":""; }); document.getElementById("f3seguir").disabled=false; }
 function f3GuardaRep(id){ if(!f3Sel.a) return; click(); const igual=F3.r[id].a===f3Sel.a;
@@ -2459,7 +2461,7 @@ function f3Tela(){ f3Carrega(); f3Painel();
   mostra(`<h2 class="f3q">${esc(s.txt.charAt(0).toUpperCase()+s.txt.slice(1))}.</h2><div class="rot">O que mais combina com você?</div>
     ${orig?`<div class="f3orig"><img src="${foto(orig.sid,orig.j)}" alt=""><span>Você escolheu na Fase 1:<b>${esc(orig.foto)}</b></span></div>`:""}
     <p class="sub f3dica" id="f3dica">Toque em uma opção.</p>
-    <div class="opts f3opts">${f3Ordem(s).map(k=>`<button class="opt f3op" type="button" data-m="${MOTIVOS[k].id}" onclick="f3Toca(this)"><span class="f3t">${esc(s.o[k])}</span><span class="f3tag"></span></button>`).join("")}</div>
+    <div class="opts f3opts">${f3Ordem(s).map(k=>`<button class="opt f3op" type="button" data-m="${MOTIVOS[k].id}" onclick="f3Toca(this)"><span class="f3t">${esc(s.o[k]||(MOTIVOS[k].id==="des"?DES_TXT:""))}</span><span class="f3tag"></span></button>`).join("")}</div>
     <button class="f3nenhuma" type="button" onclick="f3Nenhuma()">Nenhuma dessas</button>
     <div style="margin-top:22px"><button class="btn" id="f3seguir" type="button" onclick="f3Seguir()" disabled>Seguir</button></div>
     ${f3HojeN()>0?`<div><button class="linkflow" type="button" onclick="f3Volta()">← voltar uma</button></div>`:""}`, ()=>f3Pinta());
@@ -2504,7 +2506,7 @@ function f3Exemplo(){ f3Zera(); const ex=["jei","pau","sen","pau","jei","pau","p
 /* ============ FASE 3 · BLOCO B (20/11): o palpite da Brisa ============ */
 /* as pistas: até 3 respostas dela em que a 1ª opção foi daquele motivo (as mais recentes) */
 function f3Pistas(m,n){ const k=MOTIVOS.findIndex(x=>x.id===m);
-  return (F3.seq||[]).filter(id=>F3.r[id]&&F3.r[id].a===m).slice(-(n||3)).reverse().map(id=>({sit:SIT[id].txt,op:SIT[id].o[k]})); }
+  return (F3.seq||[]).filter(id=>F3.r[id]&&F3.r[id].a===m).slice(-(n||3)).reverse().map(id=>({sit:SIT[id].txt,op:SIT[id].o[k]||(m==="des"?DES_TXT:"")})); }
 const f3PistasHtml=m=>{ const p=f3Pistas(m); if(!p.length) return ""; return `<div class="f3pistas"><div class="rot">Pensei nisso porque você escolheu…</div>${p.map(x=>`<div class="f3pi"><b>“${esc(x.op)}”</b><small>${esc(x.sit)}</small></div>`).join("")}</div>`; };
 /* "A Brisa está pensando…": a mandala gira até 2 segundos antes do palpite */
 function f3Pensando(depois){ f3Topo("pensando…");
@@ -2552,7 +2554,8 @@ const F3_DES_TXT={
  pau:"Numa tarde livre, ficar no seu canto, sem ninguém te pedir nada, te faz bem?",
  sen:"Sentir algo gostoso no corpo, como um cheiro, uma textura ou um sabor, é o que mais te faz bem?",
  con:"Voltar para casa com algo nas mãos, como uma comida boa ou uma compra, te faz bem?",
- jei:"Fazer as coisas do seu jeito e na sua hora é o que mais te faz bem?"};
+ jei:"Fazer as coisas do seu jeito e na sua hora é o que mais te faz bem?",
+ des:"Encarar um desafio e ver que você consegue é o que mais te faz bem?"};
 const F3_NIVEIS=["Sim, muito","Um pouco","Tanto faz","Pouco","Não"];
 function f3PrecisaDesempate(){ const des=F3.des||[]; if(f3Feitas()<F3_MIN||des.length>=2||F3.ultDes===f3Feitas()) return null;
   const [a,b]=f3Validos(); if(!a||!b||a.p>=F3_CERTEZA||a.p-b.p>=.15) return null;
@@ -2587,6 +2590,7 @@ const ING=[
  {id:"sent",nome:"Um sentido bem aceso",m:"sen",q10:"Um dos seus sentidos estava bem aceso, como um cheiro, um som ou um toque?",q8:"E no seu 8, algum sentido estava bem aceso?"},
  {id:"conq",nome:"Uma conquista sua",m:"con",q10:"Tinha uma conquista sua no meio, algo que você ganhou ou fez acontecer?",q8:"E no seu 8, tinha uma conquista sua?"},
  {id:"esco",nome:"Foi você quem escolheu",m:"jei",q10:"Foi você quem escolheu estar ali, do seu jeito?",q8:"E o seu 8, foi você quem escolheu?"},
+ {id:"desa",nome:"Um desafio vencido",m:"des",q10:"Nesse momento 10, você estava encarando um desafio e viu que conseguia?",q8:"E no seu 8, tinha um desafio assim?"},
  {id:"natu",nome:"Natureza ou céu aberto",q10:"Era ao ar livre, perto da natureza ou do céu aberto?",q8:"E o seu 8 era ao ar livre?"},
  {id:"novi",nome:"Algo novo ou diferente",q10:"Tinha algo novo, que você nunca tinha vivido daquele jeito?",q8:"E no seu 8, tinha algo novo?"},
  {id:"bele",nome:"Beleza para olhar",q10:"Tinha alguma beleza para olhar, como uma paisagem, uma luz ou uma cor?",q8:"E no seu 8, tinha beleza para olhar?"}];
@@ -2722,7 +2726,7 @@ function f5NaoE(id){ click(); F5.nao[id]=(F5.nao[id]||0)+1; F5.recusas=(F5.recus
   mostra(`<div class="rot">Tudo bem</div><h2>E que tal outra?</h2><p class="sub">Vou guardar que essa não serviu.</p><button class="btn" type="button" onclick="click();f5Oferta()">Ver outra ideia</button>`); }
 function f5MeEnsina(){ fTopo("me ensina",5);
   mostra(`<div class="rot">Me ensina</div><h2 class="f3q">Me conta: o que você queria agora?</h2>
-    <div class="opts f3niveis">${MOTIVOS.map(m=>`<button class="opt" type="button" onclick="f5Ensinou('${m.id}')">${({soc:"Ficar com alguém",pau:"Descansar um pouco",sen:"Sentir algo gostoso",con:"Ganhar ou fazer algo concreto",jei:"Fazer do meu jeito"})[m.id]}</button>`).join("")}</div>
+    <div class="opts f3niveis">${MOTIVOS.map(m=>`<button class="opt" type="button" onclick="f5Ensinou('${m.id}')">${({soc:"Ficar com alguém",pau:"Descansar um pouco",sen:"Sentir algo gostoso",con:"Ganhar ou fazer algo concreto",jei:"Fazer do meu jeito",des:"Me desafiar um pouco"})[m.id]}</button>`).join("")}</div>
     <input id="f5txt" class="f5txt" placeholder="Ou escreva com as suas palavras (opcional)"><button class="btn" type="button" onclick="f5Ensinou(null)">Pronto</button>`); }
 function f5Ensinou(m){ click(); const t=(document.getElementById("f5txt")||{}).value||""; F5.ensinou.push({motivo:m,texto:t.slice(0,140),quando:hojeStr()}); F5.recusas=0; f5S();
   if(m){ const o=OFERTAS.filter(x=>x.m===m&&!(F5.vistas||[]).includes(x.id)).sort((a,b)=>f5Nota(b)-f5Nota(a))[0]; if(o){ F5.vistas=(F5.vistas||[]).filter(x=>x!==o.id); OFERTAS.splice(OFERTAS.indexOf(o),1); OFERTAS.unshift(o); F5.agora.forca=o.id; } }
@@ -2822,12 +2826,12 @@ registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=5"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=24"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=26"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=6"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -2871,7 +2875,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=4"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=11"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->

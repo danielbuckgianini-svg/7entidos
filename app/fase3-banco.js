@@ -14,7 +14,7 @@
    Cada opção: t = texto · m = motivo · s = sentido (para a foto e a cor da luz) · sit = situação dos motivos ligada (Bloco 6)
    ===================================================================== */
 window.RG_BANCO = {
- motivos: ["soc","pau","sen","con","jei"],
+ motivos: ["soc","pau","sen","con","jei","des"],   /* 01/12: "des" = Desafio (ligado ao Flow) */
 
  /* DEGRAU 1 · "o mais e o menos": 5 situações do nível, uma por motivo.
     Dois conjuntos por número (o 2º aparece em "Nenhuma dessas").
@@ -99,13 +99,14 @@ window.RG_BANCO = {
 
  /* DEGRAU 2 · o porquê ("escada do porquê"): por que aquela escolha é o número dela.
     Uma frase por motivo, no tom de cada número. Aparece com a escolha dela em cima. */
+ /* 01/12: do 6 ao 10, as 6 frases combinadas com o Daniel (a mesma lista em todos os números bons) */
  degrau2: {
-  10: {soc:"Estar com quem eu amo",pau:"Esquecer de tudo, sem ninguém me pedir nada",sen:"Sentir isso com o corpo inteiro",con:"Ganhar algo gostoso no fim",jei:"Ser do meu jeito, na hora que eu quero"},
-  9:  {soc:"Ter alguém para dividir",pau:"Descansar de verdade",sen:"O que eu vejo, ouço e sinto",con:"O que eu levo de bom",jei:"Fazer do meu jeito"},
-  8:  {soc:"Ter alguém junto",pau:"Uma pausa na correria",sen:"A sensação gostosa",con:"Uma coisa boa que eu ganho",jei:"Poder escolher como"},
-  7:  {soc:"Ter companhia",pau:"Um respiro no meio do dia",sen:"O gostinho do momento",con:"Algo útil ou gostoso",jei:"Fazer no meu ritmo"},
-  6:  {soc:"Um contato com alguém",pau:"Um alívio pequeno",sen:"Uma sensação boa no corpo",con:"Um agrado simples",jei:"Uma escolha minha"},
-  5:  {soc:"Estar ou não com alguém, tanto faz",pau:"Não cansa nem descansa",sen:"Não tem cor, cheiro nem gosto especial",con:"Não ganho nem perco nada",jei:"Não fui eu que escolhi, mas tanto faz"},
+  10: {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
+  9:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
+  8:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
+  7:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
+  6:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
+  5:  {soc:"Estar ou não com alguém, tanto faz",pau:"Não cansa nem descansa",sen:"Não tem cor, cheiro nem gosto especial",con:"Não ganho nem perco nada",jei:"Não fui eu que escolhi, mas tanto faz",des:"Não foi difícil nem fácil, tanto faz"},
   4: {}, 3: {}, 2: {}, 1: {}, 0: {}
  },
 
@@ -120,7 +121,7 @@ window.RG_BANCO = {
  },
 
  /* "Mais ou menos" → "O que faltou para ser um N?" (cada resposta puxa para um motivo; "outra coisa" abre o "Escrever o meu") */
- faltou: [["alguém junto","soc"],["um tempo só para mim","pau"],["sentir mais com o corpo","sen"],["ganhar algo no fim","con"],["ser do meu jeito","jei"],["outra coisa",null]],
+ faltou: [["alguém junto","soc"],["um tempo só para mim","pau"],["sentir mais com o corpo","sen"],["ganhar algo no fim","con"],["ser do meu jeito","jei"],["um desafio para vencer","des"],["outra coisa",null]],
 
  /* as 30 novidades (lista da Sala 3): uma entra no degrau 1 do 10 */
  novidades: [

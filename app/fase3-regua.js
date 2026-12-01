@@ -116,12 +116,13 @@ const palavrasDe = n => PALAVRAS.find(f=>n>=f.de&&n<=f.ate).p;
    4) último degrau · dentro do motivo da frente (lista aprovada; a inteligência do app só escolhe dentro dela)
    O app para quando tem certeza: 2 a 4 rodadas por número, até 6 no 10. */
 const B = window.RG_BANCO || {degrau1:{},degrau2:{},ultimo:{},faltou:[],novidades:[]};
-const MOTS = ["soc","pau","sen","con","jei"];
+const MOTS = ["soc","pau","sen","con","jei","des"];   /* 01/12: 6º motivo "des" = Desafio */
+const DES_GERAL = "Me desafiar e ver que eu consigo";   /* frase do Desafio enquanto a situação não tem a sua própria */
 const NOVIDADES = B.novidades;
 const FALTOU = B.faltou;
 const MAX_RODADAS = n => n===10?6 : n===0?1 : 4;
 const CERTEZA = n => n===10?.7 : .6;
-const P0 = () => Object.fromEntries(MOTS.map(m=>[m,.2]));
+const P0 = () => Object.fromEntries(MOTS.map(m=>[m,1/MOTS.length]));   /* a certeza começa dividida igual entre os 6 */
 const normP = P => { const t=MOTS.reduce((a,m)=>a+P[m],0)||1; MOTS.forEach(m=>P[m]/=t); return P; };
 const ordemP = P => MOTS.slice().sort((a,b)=>P[b]-P[a]);
 const puxa = (P,m,f) => { if(m&&P[m]!=null){ P[m]*=f; normP(P); } };
@@ -754,7 +755,7 @@ function rgTemPorque(A){ const f=A&&A.foco; return !!(f && f.o==="banco" && f.si
 function rgOpcoesPorque(A){ const n=A.num, d2=B.degrau2[n]||{}, alt=A.porqueAlt||0;
   /* 01/12: a lista própria da situação (OPCOES_MOT), na ordem dos motivos; "Nenhuma dessas" troca pelas frases do último degrau, como antes */
   const L=rgTemPorque(A)?OPCOES_MOT[A.foco.sit]:null;
-  if(L && !alt) return rgEmbaralha(MOTS.map((m,k)=>({t:cap(L[k]),m,o:"porque"})).filter(x=>x.t),"pq|"+n+"|"+A.foco.sit);
+  if(L && !alt) return rgEmbaralha(MOTS.map((m,k)=>({t:cap(L[k]||(m==="des"?(d2.des||DES_GERAL):"")),m,o:"porque"})).filter(x=>x.t),"pq|"+n+"|"+A.foco.sit);
   const it=MOTS.map(m=>({t:alt?cap((B.ultimo[m]||[])[(alt-1)%((B.ultimo[m]||[]).length||1)]||""):d2[m],m,o:"porque"})).filter(x=>x.t);
   return rgEmbaralha(it,"pq|"+n+"|"+alt); }
 /* desempate: os 2 motivos da frente */
@@ -780,7 +781,8 @@ function rgMontaRodada(A){ const n=A.num;
   if(!A.ultimoFeito){
     if(A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};
     /* o último degrau só existe do 6 ao 10 (as listas aprovadas são de coisas boas); o 5 termina no porquê */
-    if(n>=6) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)}; }
+    if(n>=6 && (B.ultimo[a]||[]).length) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
+    A.ultimoFeito=true; }   /* 01/12: motivo sem lista de último degrau (o Desafio, até as frases chegarem): pula essa pergunta */
   return (window.rgRodadaExtra && window.rgRodadaExtra(A)) || null; }   /* Bloco 7: confirmação "deslizar" */
 /* perguntas claras (V4): nunca mostrar textos de construção */
 const PERGUNTA = (A,op,parte) => { const n=A.num;
@@ -951,7 +953,8 @@ const PISTA_MOT = {soc:/amig|famil|filh|net[oa]|marido|espos|namor|m[ãa]e\b|pai
   pau:/descans|paz|sossego|sil[êe]ncio|folga|relax|calm|sem pressa|dormir|cochil|ningu[ée]m|longe|respir/i,
   sen:/cheir|sabor|gost(o|inho)|som\b|m[úu]sica|cor(es)?\b|vento|mar\b|sol\b|pele|toque|[áa]gua|vista|luz|perfume/i,
   con:/comid|comer|presente|ganh|compr|dinheir|lanche|bolo|doce|roupa|pr[êe]mio/i,
-  jei:/escolh|meu jeito|minha hora|quando eu quero|livre|liberdade|decid|do meu modo|eu mesma/i};
+  jei:/escolh|meu jeito|minha hora|quando eu quero|livre|liberdade|decid|do meu modo|eu mesma/i,
+  des:/desafi|consegui|conseguir|superar|supera[çc]|vencer|venci|aprend|meta\b|dif[íi]cil|treinar|treino|competi|recorde/i};
 const PISTA_SENT = {visao:/\bver\b|olhar|cor|paisagem|vista|p[ôo]r do sol|c[ée]u/i,audicao:/ouvir|som|m[úu]sica|barulho|cant/i,tato:/toque|pele|abra[çc]|[áa]gua|carinho|areia/i,
   olfato:/cheir|perfume|aroma/i,paladar:/comer|sabor|gost|comida|bolo|caf[ée]|doce/i,equilibrio:/dan[çc]|balan[çc]|bicicleta|rede|surf/i,corpo:/alongar|respir|corpo|caminh|correr|nadar/i};
 function rgPistaLocal(v){ const m=MOTS.filter(k=>PISTA_MOT[k].test(v)), s=Object.keys(PISTA_SENT).filter(k=>PISTA_SENT[k].test(v));
@@ -1308,7 +1311,7 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
   mostra(`<div class="rg-colfoto">${ft}</div>
     <h2 class="rg-q">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
     <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>
-    <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)"><span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k])}</span><span class="rg-mtag"></span></button>`).join("")}</div>
+    <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)"><span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k]||(MOTIVOS[k].id==="des"?DES_GERAL:""))}</span><span class="rg-mtag"></span></button>`).join("")}</div>
     <div class="rg-tres"><button type="button" onclick="rgMotNenhuma()">Nenhuma dessas</button></div>
     <div style="margin-top:10px"><button class="btn" id="rgmseguir" type="button" onclick="rgMotSeguir()" disabled>Seguir</button></div>`); }
 function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m=b.dataset.m; b.classList.toggle("sel",m===rgMSel.a); b.classList.toggle("sel2",m===rgMSel.b);

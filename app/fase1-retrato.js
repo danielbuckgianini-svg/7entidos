@@ -15,6 +15,7 @@ if(typeof PREVIA==="undefined") return;
 
 /* os 6 temas, cada um com a frase e as peças do guarda-chuva */
 const TEMAS = {
+  /* PENDÊNCIA (01/12, pedido do Daniel): ainda não existe tema ligado ao motivo "des" (Desafio). Não criar por enquanto. */
   natureza:  {frase:"Você se sente bem ao ar livre, perto da natureza.",        pecas:{onde:"ao ar livre", motivo:"sen"}},
   pessoas:   {frase:"O que mais te faz bem é estar perto de quem você gosta.", pecas:{quem:"pessoas queridas", motivo:"soc"}},
   aconchego: {frase:"Você se sente bem no aconchego de casa.",                 pecas:{onde:"em casa", motivo:"con"}},

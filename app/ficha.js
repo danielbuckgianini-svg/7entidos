@@ -35,7 +35,7 @@ const GAVETAS = ["gostos","jogo","regua","fase4","fase5","naos","correcoes"];
 const DA_FASE = {1:"gostos",2:"jogo",3:"regua",4:"fase4",5:"fase5"};
 const FASE_DA = {gostos:1,jogo:2,regua:3,fase4:4,fase5:5};
 const FORCAS = ["fraca","media","forte"];
-const MOTIVOS_OK = ["soc","pau","sen","con","jei"];
+const MOTIVOS_OK = ["soc","pau","sen","con","jei","des"];   /* 01/12: "des" = Desafio. Só acrescenta: nada guardado se perde */
 const SENTIDOS_OK = ["visao","audicao","tato","olfato","paladar","equilibrio","corpo"];
 
 const hoje = () => { if(typeof window.rgHojeStr==="function"){ try{ return window.rgHojeStr(); }catch(e){} }
@@ -237,7 +237,8 @@ const P_MOT={soc:/amig|fam[ií]l|filh|net[oa]|marido|espos|namor|m[ãa]e\b|pai\b
   pau:/descans|\bpaz\b|sossego|sil[êe]ncio|folga|relax|calm|sem pressa|dormir|cochil|ningu[ée]m|longe|respir/i,
   sen:/cheir|sabor|gost(o|inho)|\bsom\b|m[úu]sica|\bcor(es)?\b|vento|\bmar\b|\bsol\b|pele|toque|[áa]gua|vista|\bluz\b|perfume/i,
   con:/comid|comer|presente|ganh|compr|dinheir|lanche|bolo|doce|roupa|pr[êe]mio/i,
-  jei:/escolh|meu jeito|minha hora|quando eu quero|livre|liberdade|decid|do meu modo|eu mesma/i};
+  jei:/escolh|meu jeito|minha hora|quando eu quero|livre|liberdade|decid|do meu modo|eu mesma/i,
+  des:/desafi|consegui|conseguir|superar|supera[çc]|vencer|venci|aprend|meta\b|dif[íi]cil|treinar|treino|competi|recorde/i};
 const acha=(L,t)=>{ for(const [re,v] of L) if(re.test(t)) return v; return null; };
 FICHA.pecasDe = function(texto,o){ o=o||{}; const t=String(texto||"");
   const sent=Object.keys(P_SENT).filter(k=>P_SENT[k].test(t)); const mot=MOTIVOS_OK.filter(k=>P_MOT[k].test(t));
