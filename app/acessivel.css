@@ -218,8 +218,7 @@ body.foco .ouvirbrisa{opacity:1}
 .pularbtn{background:rgba(10,17,40,.95)!important;border:1.5px solid rgba(228,232,246,.55)!important;color:#f4ecdc!important;font-weight:800!important;min-height:64px!important;padding:0 20px!important;display:inline-flex!important;align-items:center}
 .pularbtn[hidden]{display:none!important}
 #palco{padding-bottom:150px!important}
-/* 3. vaso: explicação com letra 18 */
-.vaso~.miud,.miud{font-size:18px!important}
+.miud{font-size:18px!important}
 /* 4. escolha por foto: topo sem letra 12 ("Fase 1" com 16) */
 .const .xde7 small{font-size:16px!important;letter-spacing:.06em}
 .entrar{min-height:auto!important;padding-top:8px}

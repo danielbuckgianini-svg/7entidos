@@ -248,7 +248,6 @@ FICHA.pecasDe = function(texto,o){ o=o||{}; const t=String(texto||"");
 function daFase1(r){ if(!r||typeof SENT==="undefined") return 0; let k=0;
   SENT.forEach(s=>{ const v=r["gosto_"+s.id]; if(!v) return; k++;
     escreve(1,{id:"f1:gosto:"+s.id, tipo:"gosto", item:v, rotulo:v, pecas:FICHA.pecasDe(v,{sentido:s.id})}); });
-  if(r.vaso) escreve(1,{id:"f1:olhar", tipo:"olhar", item:"olhar "+r.vaso, rotulo:r.vaso, pecas:{quem:r.vaso==="Dois rostos"?"pessoas":null}});
   if(r.fase1_completa) marcaFase(1);
   if(k>=4) folha("f1");                                             /* Bloco 11: folhinha na metade da fase */
   return k; }
