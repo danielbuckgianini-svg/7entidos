@@ -28,6 +28,7 @@
     $("recomecar").textContent = tela === "t8" ? "Dar outro presente" : "Começar de novo";
     window.scrollTo(0, 0);
     if (tela === "t4") previa();
+    nomes();
     var h = $(tela).querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   }
 
@@ -52,12 +53,41 @@
     if (!erro) ir("t2");
   });
 
-  // Tela 2
-  escolhaUnica("embrulhos", "embrulho");
-  $("recado").value = m.recado || RECADO_PADRAO;
-  $("recado").addEventListener("input", function () { m.recado = $("recado").value; salvar(); });
-  $("t2-ok").addEventListener("click", function () { if (!m.embrulho) { m.embrulho = "classico"; } if (!limpo(m.recado)) m.recado = RECADO_PADRAO; ir("t3"); });
-  $("t2-pular").addEventListener("click", function () { m.embrulho = "classico"; m.recado = RECADO_PADRAO; $("recado").value = RECADO_PADRAO; ir("t3"); });
+  // O nome de quem recebe aparece nos títulos ("Quando Ana recebe?"). Sem nome ainda: "essa pessoa".
+  function nomes() {
+    var n = limpo(m.para_nome) || "Essa pessoa";
+    document.querySelectorAll(".nome-r").forEach(function (el) {
+      // No meio da frase, "essa pessoa" fica em minúscula.
+      el.textContent = !limpo(m.para_nome) && el.closest("h1") ? "essa pessoa" : n;
+    });
+  }
+
+  // Tela 2: embrulho (as caixas também escolhem) + cartão pronto ou "do meu jeito" (até 140 letras)
+  var MAX_RECADO = 140;
+  function pintarCaixas() {
+    document.querySelectorAll(".caixas .caixa-presente").forEach(function (c) { c.classList.toggle("escolhida", c.dataset.v === m.embrulho); });
+  }
+  escolhaUnica("embrulhos", "embrulho", pintarCaixas);
+  document.querySelectorAll(".caixas .caixa-presente").forEach(function (c) {
+    c.addEventListener("click", function () { var b = document.querySelector('#embrulhos [data-v="' + c.dataset.v + '"]'); if (b) b.click(); });
+  });
+  pintarCaixas();
+  function cartao() {
+    $("cartao-fixo").hidden = !!m.recado_livre;
+    $("cartao-livre").hidden = !m.recado_livre;
+    $("recado-conta").textContent = String(m.recado_livre ? ($("recado").value || "").length : 0) + " de " + MAX_RECADO;
+  }
+  $("recado").value = m.recado_livre ? String(m.recado || "").slice(0, MAX_RECADO) : "";
+  $("recado").addEventListener("input", function () { m.recado = $("recado").value.slice(0, MAX_RECADO); salvar(); cartao(); });
+  $("meu-jeito").addEventListener("click", function () { m.recado_livre = true; m.recado = $("recado").value; salvar(); cartao(); $("recado").focus(); });
+  $("usar-fixo").addEventListener("click", function () { m.recado_livre = false; m.recado = RECADO_PADRAO; salvar(); cartao(); $("meu-jeito").focus(); });
+  cartao();
+  $("t2-ok").addEventListener("click", function () {
+    if (!m.embrulho) m.embrulho = "classico";
+    if (!m.recado_livre || !limpo(m.recado)) { m.recado_livre = false; m.recado = RECADO_PADRAO; cartao(); }
+    ir("t3");
+  });
+  $("t2-pular").addEventListener("click", function () { m.embrulho = "classico"; m.recado_livre = false; m.recado = RECADO_PADRAO; salvar(); pintarCaixas(); cartao(); ir("t3"); });
 
   // Tela 3: até 3 qualidades
   var grade = $("qualidades");
@@ -86,12 +116,18 @@
 
   // Tela 4: quando + prévia
   escolhaUnica("quando", "quando", previa);
+  // Prévia no desenho do celular: "No Natal" = tela escura com a contagem; "Agora" = tela clara, toque para abrir.
   function previa() {
     $("previa-de").textContent = limpo(m.de_nome) || "Você";
-    var dias = Math.ceil((NATAL - Date.now()) / 86400000);
-    $("previa-abre").textContent = m.quando === "natal" && dias > 0 ? (dias === 1 ? "Abre amanhã" : "Abre em " + dias + " dias") : "Abre na hora";
+    $("previa-caixa").className = "caixa-presente pc-caixa cp-" + (m.embrulho || "classico");
+    var falta = NATAL - Date.now(), natal = m.quando === "natal" && falta > 0;
+    $("previa-tela").classList.toggle("escura", natal);
+    $("previa-abre").textContent = natal ? "Abre no Natal" : "Toque para abrir";
+    var d = Math.floor(falta / 86400000), h = Math.floor(falta % 86400000 / 3600000);
+    $("previa-conta").textContent = natal ? d + (d === 1 ? " dia" : " dias") + " e " + h + (h === 1 ? " hora" : " horas") : "";
   }
   function fim() { if (!m.quando) m.quando = "agora"; m.fim_montagem = Date.now(); ir("t5"); }
+  $("t4-pular").addEventListener("click", function () { m.quando = "agora"; }, true); // pular = chega agora
 
   // ---------- Bloco 3: pagamento no Pix ----------
   var timerConferir = null, timerRelogio = null, conferindo = false;

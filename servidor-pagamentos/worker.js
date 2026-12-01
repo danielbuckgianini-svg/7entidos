@@ -306,7 +306,7 @@ export const NATAL = {
   maxQualidades: 3,
   recadoPadrao: "Feliz Natal! Agora é a sua vez.",
   maxNome: 40,
-  maxRecado: 200,
+  maxRecado: 140, // cartão "Escrever do meu jeito" (decisão do Daniel, 01/12)
   dataNatal: Date.parse("2026-12-25T00:00:00-03:00"), // 25/12, meia-noite no horário de Brasília
   diasAguardando: 3,   // presente não pago some sozinho depois de 3 dias
   diasDepoisDeAberto: 90, // depois de aberto, o registro (já sem nomes) some em 90 dias

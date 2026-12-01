@@ -124,3 +124,79 @@ textarea{resize:vertical;min-height:120px}
 .comprovante dd{margin:2px 0 0}
 .comprovante .link{word-break:break-all;color:var(--verde-escuro);font-weight:700}
 .linkzinho{display:inline-block;margin-top:22px;color:var(--texto);font-weight:700;text-decoration:underline;min-height:48px}
+
+/* ===== Bloco 2 (01/12): telas de quem dá no visual do Canva ===== */
+.instrucao{font:700 22px/1.3 "Playfair Display",Georgia,serif;color:var(--marrom);text-align:center;margin:4px 0 10px}
+/* 3 colunas em telas largas; no celular comum, 2 (letra mínima 22 px). A última sozinha fica no meio. */
+.opcoes.tres{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opcoes.tres .opcao{font-size:22px;padding:10px 6px}
+.opcoes.tres .opcao:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+@media (min-width:520px){
+  .opcoes.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opcoes.tres .opcao:last-child:nth-child(odd){grid-column:auto;width:auto}
+  .opcoes.tres .opcao:last-child:nth-child(3n+1){grid-column:2}
+}
+#embrulhos.opcoes.tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#embrulhos .opcao{font-size:clamp(17px,4.6vw,22px);padding:10px 2px;gap:4px}
+#embrulhos .opcao:last-child{grid-column:auto;width:auto}
+
+/* Vitrine: a mandala atrás e as 3 caixas na frente */
+.vitrine{position:relative;margin:0 auto 6px;padding-top:4px}
+.vitrine .mandala{width:min(250px,70%);margin:0 auto}
+.caixas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin-top:-30%}
+.caixa-presente{position:relative;display:block;justify-self:center;width:100%;max-width:120px;aspect-ratio:1/.9;border-radius:6px;cursor:pointer;
+  box-shadow:inset 0 -10px 18px rgba(0,0,0,.25),0 10px 16px -6px rgba(60,25,10,.55);transition:transform .15s ease,filter .15s ease}
+.caixa-presente::before{content:"";position:absolute;inset:0;border-radius:inherit}
+.caixa-presente::after{content:"";position:absolute;left:50%;top:-22%;width:62%;height:30%;transform:translateX(-50%);
+  border-radius:50% 50% 40% 40%/80% 80% 20% 20%}
+.caixa-presente.escolhida{transform:translateY(-6px);filter:drop-shadow(0 0 10px rgba(241,212,136,.95))}
+/* Clássico: vermelho, fita dourada */
+.cp-classico{background:linear-gradient(160deg,#D33A42,#A71F27 60%,#7E1820)}
+.cp-classico::before{background:linear-gradient(90deg,transparent 42%,#E8C266 42% 58%,transparent 58%),linear-gradient(0deg,transparent 40%,#D9AE4E 40% 52%,transparent 52%)}
+.cp-classico::after{background:radial-gradient(ellipse at 25% 60%,#F3D586 0 30%,#C9962E 31% 46%,transparent 47%),radial-gradient(ellipse at 75% 60%,#F3D586 0 30%,#C9962E 31% 46%,transparent 47%)}
+/* Aconchego: papel kraft, barbante vermelho e branco, estrela */
+.cp-aconchego{background:linear-gradient(160deg,#E3C9A0,#C8A579 60%,#A9865C)}
+.cp-aconchego::before{background:
+  radial-gradient(circle at 50% 66%,#C3202B 0 9%,transparent 10%),
+  repeating-linear-gradient(90deg,transparent 0 47%,#fff 47% 48.5%,#C3202B 48.5% 50%,#fff 50% 51.5%,#C3202B 51.5% 53%,transparent 53% 100%)}
+.cp-aconchego::after{width:44%;background:radial-gradient(ellipse at 28% 60%,transparent 0 26%,#C3202B 27% 36%,transparent 37%),radial-gradient(ellipse at 72% 60%,transparent 0 26%,#C3202B 27% 36%,transparent 37%)}
+/* Brilho: verde com estrelinhas douradas, fita vermelha */
+.cp-brilho{background:
+  radial-gradient(circle at 20% 25%,#E2BC5C 0 2.5%,transparent 3%),radial-gradient(circle at 70% 18%,#E2BC5C 0 2%,transparent 2.5%),
+  radial-gradient(circle at 30% 75%,#E2BC5C 0 2%,transparent 2.5%),radial-gradient(circle at 82% 70%,#E2BC5C 0 2.5%,transparent 3%),
+  linear-gradient(160deg,#2C6B4E,#1E5A40 60%,#123A29)}
+.cp-brilho::before{background:linear-gradient(90deg,transparent 42%,#C3202B 42% 58%,transparent 58%),linear-gradient(0deg,transparent 40%,#A71F27 40% 52%,transparent 52%)}
+.cp-brilho::after{background:radial-gradient(ellipse at 25% 60%,#E0424B 0 30%,#A71F27 31% 46%,transparent 47%),radial-gradient(ellipse at 75% 60%,#E0424B 0 30%,#A71F27 31% 46%,transparent 47%)}
+
+/* Cartão "Feliz Natal! Agora é a sua vez." (letra de mão) */
+.cartao-natal{position:relative;margin:22px auto 4px;padding:20px 18px 14px;max-width:420px;text-align:center;
+  background:linear-gradient(180deg,#FFFDF6,#F6ECD8);border-radius:6px;transform:rotate(-2deg);
+  box-shadow:0 14px 24px -12px rgba(74,36,18,.55),0 0 0 1px rgba(201,150,46,.25)}
+.manuscrito{font:600 34px/1.15 Caveat,"Segoe Script",cursive;color:#2A1A10;margin:0}
+.filete{display:block;margin:8px auto 4px;width:80%;color:var(--ouro);font-size:20px;line-height:1;
+  background:linear-gradient(90deg,transparent,var(--ouro) 20% 40%,transparent 40% 60%,var(--ouro) 60% 80%,transparent) center/100% 2px no-repeat}
+.cartao-natal label{display:block;font-weight:800;text-align:left;margin-bottom:6px;transform:rotate(2deg)}
+.cartao-natal textarea.manuscrito{min-height:110px;font-size:30px;background:#FFFDF8;transform:rotate(2deg)}
+.conta-letras{margin:6px 0 0;text-align:right;font-weight:700;color:var(--apoio);transform:rotate(2deg)}
+.link-pequeno{all:unset;cursor:pointer;display:inline-block;margin-top:6px;min-height:44px;line-height:44px;
+  font:700 20px Nunito,sans-serif;color:var(--verde-escuro);text-decoration:underline;text-underline-offset:4px;transform:rotate(2deg)}
+.link-pequeno:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+
+/* Prévia: desenho de celular */
+.celular{width:min(250px,78%);margin:4px auto 0;padding:12px 10px 18px;border-radius:34px;background:#1A1A1A;
+  box-shadow:0 18px 30px -14px rgba(0,0,0,.6),inset 0 0 0 2px #444}
+.tela-celular{border-radius:24px;min-height:330px;padding:28px 14px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(120% 80% at 50% 10%,#FFF8EA,var(--creme) 60%,#EAD9B9);transition:background .3s ease}
+.tela-celular.escura{background:radial-gradient(120% 80% at 50% 10%,#23304F,#0B1430 70%)}
+.pc-de{font:800 24px/1.15 "Playfair Display",Georgia,serif;color:var(--marrom);margin:0}
+.pc-caixa{width:110px;max-width:none;cursor:default;margin:24px auto 6px}
+.pc-abre{font:700 22px Nunito,sans-serif;color:var(--verde-escuro);margin:0}
+.pc-conta{font:800 22px Nunito,sans-serif;color:var(--ouro-claro);margin:0}
+.pc-conta:empty{display:none}
+.tela-celular.escura .pc-de{color:#F7F1E6}
+.tela-celular.escura .pc-abre{color:var(--ouro-claro)}
+/* Ajuste: nas grades de 3 (embrulho e qualidades) o ✓ vira um selinho no canto, para a palavra caber inteira. */
+.opcoes.tres .opcao{position:relative;overflow:visible}
+.opcoes.tres .opcao[aria-pressed=true]::before{position:absolute;left:-4px;top:-8px;width:28px;height:28px;display:grid;place-items:center;
+  border-radius:50%;background:#FFF8E4;border:2px solid #A87A1E;font:900 16px Nunito,sans-serif;color:var(--marrom);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+#embrulhos .opcao,#embrulhos .opcao:last-child{justify-self:stretch;width:auto;grid-column:auto}

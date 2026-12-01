@@ -11,8 +11,8 @@
 <link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/presente/natal.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=5">
 </head>
 <body>
 <div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
@@ -20,9 +20,8 @@
   <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
   <span class="apresenta">Apresenta</span>
 
-  <!-- Tela 1 -->
+  <!-- Tela 1 · Para quem é o presente? -->
   <section id="t1" aria-labelledby="t1-titulo">
-    <p class="passo">Passo 1 de 4</p>
     <h1 id="t1-titulo">Para quem é o presente?</h1>
     <div class="opcoes duas" role="group" aria-label="Para quem é o presente" id="relacoes">
       <button class="opcao" type="button" data-v="filho" aria-pressed="false">Filho</button>
@@ -40,52 +39,68 @@
     <button class="continuar" type="button" id="t1-ok">Continuar</button>
   </section>
 
-  <!-- Tela 2 -->
+  <!-- Tela 2 · Escolha o embrulho -->
   <section id="t2" aria-labelledby="t2-titulo" hidden>
     <button class="voltar" type="button" data-volta="t1">← Voltar</button>
-    <p class="passo">Passo 2 de 4</p>
     <h1 id="t2-titulo">Escolha o embrulho</h1>
-    <div class="embrulhos" role="group" aria-label="Embrulho" id="embrulhos">
-      <button class="opcao embrulho" type="button" data-v="classico" aria-pressed="false"><span class="caixa e-classico" aria-hidden="true"></span>Clássico</button>
-      <button class="opcao embrulho" type="button" data-v="aconchego" aria-pressed="false"><span class="caixa e-aconchego" aria-hidden="true"></span>Aconchego</button>
-      <button class="opcao embrulho" type="button" data-v="brilho" aria-pressed="false"><span class="caixa e-brilho" aria-hidden="true"></span>Brilho</button>
+    <div class="vitrine" aria-hidden="true">
+      <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+      <div class="caixas">
+        <span class="caixa-presente cp-classico" data-v="classico"></span>
+        <span class="caixa-presente cp-aconchego" data-v="aconchego"></span>
+        <span class="caixa-presente cp-brilho" data-v="brilho"></span>
+      </div>
     </div>
-    <div class="cartao">
-      <label for="recado">Seu recado (pode mudar)</label>
-      <textarea id="recado" maxlength="200" rows="3"></textarea>
+    <div class="opcoes tres" role="group" aria-label="Embrulho" id="embrulhos">
+      <button class="opcao" type="button" data-v="classico" aria-pressed="false">Clássico</button>
+      <button class="opcao" type="button" data-v="aconchego" aria-pressed="false">Aconchego</button>
+      <button class="opcao" type="button" data-v="brilho" aria-pressed="false">Brilho</button>
+    </div>
+    <div class="cartao-natal" id="cartao-fixo">
+      <p class="manuscrito">Feliz Natal!<br>Agora é a sua vez.</p>
+      <span class="filete" aria-hidden="true">♥</span>
+      <button class="link-pequeno" type="button" id="meu-jeito">Escrever do meu jeito</button>
+    </div>
+    <div class="cartao-natal" id="cartao-livre" hidden>
+      <label for="recado">Sua mensagem</label>
+      <textarea id="recado" class="manuscrito" maxlength="140" rows="3"></textarea>
+      <p class="conta-letras" id="recado-conta" aria-live="polite"></p>
+      <button class="link-pequeno" type="button" id="usar-fixo">Usar o cartão pronto</button>
     </div>
     <button class="continuar" type="button" id="t2-ok">Continuar</button>
     <button class="secundario" type="button" id="t2-pular">Pular este passo</button>
   </section>
 
-  <!-- Tela 3 -->
+  <!-- Tela 3 · Como você vê essa pessoa? -->
   <section id="t3" aria-labelledby="t3-titulo" hidden>
     <button class="voltar" type="button" data-volta="t2">← Voltar</button>
-    <p class="passo">Passo 3 de 4</p>
     <h1 id="t3-titulo">Como você vê essa pessoa?</h1>
-    <p class="apoio" style="text-align:center">Marque até 3.</p>
-    <div class="opcoes duas" role="group" aria-label="Qualidades" id="qualidades"></div>
+    <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+    <p class="instrucao">Marque até 3. <span class="nome-r"></span> vai ver isso depois.</p>
+    <div class="opcoes tres qualidades" role="group" aria-label="Qualidades" id="qualidades"></div>
     <p class="contador" id="contador" aria-live="polite"></p>
     <button class="continuar" type="button" id="t3-ok">Continuar</button>
   </section>
 
-  <!-- Tela 4 -->
+  <!-- Tela 4 · Quando [Nome] recebe? -->
   <section id="t4" aria-labelledby="t4-titulo" hidden>
     <button class="voltar" type="button" data-volta="t3">← Voltar</button>
-    <p class="passo">Passo 4 de 4</p>
-    <h1 id="t4-titulo">Quando a pessoa recebe?</h1>
-    <div class="opcoes" role="group" aria-label="Quando a pessoa recebe" id="quando">
+    <h1 id="t4-titulo">Quando <span class="nome-r"></span> recebe?</h1>
+    <div class="opcoes duas" role="group" aria-label="Quando recebe" id="quando">
       <button class="opcao" type="button" data-v="agora" aria-pressed="false">Agora</button>
-      <button class="opcao" type="button" data-v="natal" aria-pressed="false">No Natal (dia 25)</button>
+      <button class="opcao" type="button" data-v="natal" aria-pressed="false">No Natal – dia 25</button>
     </div>
-    <div class="previa" id="previa" aria-label="Prévia de como o presente vai chegar">
-      <p class="apoio" style="margin:0 0 6px">Assim vai chegar:</p>
-      <p class="de"><span id="previa-de"></span> te deu um presente</p>
-      <div class="presente-caixa" aria-hidden="true"></div>
-      <p class="abre-em" id="previa-abre"></p>
+    <p class="instrucao">Assim vai chegar no celular:</p>
+    <div class="celular" id="previa" aria-label="Prévia de como o presente vai chegar">
+      <div class="tela-celular" id="previa-tela">
+        <p class="pc-de"><span id="previa-de"></span> te deu um presente</p>
+        <span class="caixa-presente pc-caixa" id="previa-caixa" aria-hidden="true"></span>
+        <p class="pc-abre" id="previa-abre"></p>
+        <p class="pc-conta" id="previa-conta"></p>
+      </div>
     </div>
     <button class="continuar" type="button" id="t4-ok">Continuar</button>
-    <button class="secundario" type="button" id="t4-pular">Pular a prévia</button>
+    <button class="secundario" type="button" id="t4-pular">Pular este passo</button>
   </section>
 
   <!-- Tela 5: presente de cuidado (preço) -->
@@ -154,6 +169,6 @@
 
   <button class="secundario" type="button" id="recomecar" hidden>Começar de novo</button>
 </main>
-<script src="/presente/montagem.js?v=3"></script>
+<script src="/presente/montagem.js?v=5"></script>
 </body>
 </html>
