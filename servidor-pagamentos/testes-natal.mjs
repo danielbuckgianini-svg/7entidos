@@ -4,7 +4,7 @@ import assert from "node:assert";
 import servidor, { NATAL, gerarToken, validarMontagem, criarNatal, lerNatal, visaoPublica, abrirNatal, limparTexto } from "./worker.js";
 
 const KV = new Map(); const TTL = new Map();
-const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v, o) => { KV.set(k, v); TTL.set(k, o && o.expirationTtl); } };
+const PRESENTES = { get: async (k) => KV.get(k) ?? null, put: async (k, v, o) => { KV.set(k, v); TTL.set(k, o && o.expirationTtl); }, delete: async (k) => { KV.delete(k); TTL.delete(k); } };
 const ENV = { PRESENTES };
 const ctx = { waitUntil() {} };
 const ver = async (t) => { const r = await servidor.fetch(new Request("https://w/natal/ver?t=" + t), ENV, ctx); return { s: r.status, d: await r.json() }; };
