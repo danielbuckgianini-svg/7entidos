@@ -903,7 +903,9 @@ const VID3 = NO_SITE ? "/app/brisa-fase3.mp4" : "brisa-fase3.mp4";
 const LEG3 = [];
 const LEG1 = [[0.8,3.0,"Oi! Eu sou a Brisa."],[3.0,6.9,"Aqui não tem resposta certa nem errada, só o que você sente."],[6.9,9.6,"A cada passo, a gente te conhece melhor:"],[9.6,13.6,"suas escolhas, seus desafios, suas sensações."],[13.6,17.5,"Com as suas respostas e com base em muito estudo e pesquisa,"],[17.5,19.5,"o app encontra os seus padrões"],[19.5,23.1,"e te propõe coisas novas, que você nem imaginava,"],[23.1,24.4,"para sentir o que te faz bem."],[24.4,27.0,"Por isso, responda com o coração."],[27.0,28.9,"Vamos começar?"]];
 const LEG2 = [[1.0,3.0,"Você já me contou do que gosta."],[3.0,4.7,"Agora vem a outra metade:"],[4.7,7.3,"desafios rápidos para os seus sentidos, um para cada."],[7.3,10.9,"Eles mostram como você sente, e não só o que escolhe."],[10.9,13.3,"Cada um revela um pouco mais de você."],[13.3,15.9,"Se entregue, e repare no que acontece."],[15.9,17.5,"Vamos?"]];
-const PREVIA = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search) || false;
+/* 01/12 · liberação das fases: na prévia, "?publico" no fim do link mostra o app como uma pessoa comum vê (o painel de teste da liberação continua). */
+const PREVIA_SITE = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search) || false;
+const PREVIA = PREVIA_SITE && !/[?&]publico/.test(location.search);
 const ENDPOINT = window.PESQUISA_URL || "";
 const VERSAO = "app-v22";
 
@@ -2761,13 +2763,15 @@ if(voltou) boasVindas(); else desenha();
 registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
+<!-- 01/12 · liberação das fases (o motor do mapa de liberação). Vem antes da ficha, que avisa quando cada fase termina. -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'liberacao.js?v=1"><\/script>')</script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=3"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=16"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=3"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=5"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->

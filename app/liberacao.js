@@ -1,0 +1,224 @@
+/* =====================================================================
+   7entidos · LIBERAÇÃO DAS FASES (o motor) · Bloco 1 (01/12, branch liberacao-fases)
+   Segue o "Mapa de liberação" fechado em 01/12.
+
+   1. O "dia" vira às 5h da manhã (vale para abrir fases e, depois, para zerar limites do dia).
+      A "semana" recomeça toda segunda-feira, às 5h.
+   2. A régua de cada plano (quantos dias depois de TERMINAR a fase anterior a próxima abre):
+        Grátis : Fase 2 na hora · 3 +1 dia · 4 +2 · 5 +3 · 6 +3 · 7 +4      → dias 1,1,2,4,7,10,14
+                 (teste: Fase 7 três horas depois da Fase 6                   → dia 10)
+        Pro    : Fase 2 na hora · 3 +1 · 4 +1 · 5 +1 · 6 +1 · 7 +2         → dias 1,1,2,3,4,5,7
+        Premium: Fase 2 na hora · 3 +1 · 4 na hora · 5 +1 · 6 na hora · 7 três horas depois da 6
+                                                                            → dias 1,1,2,2,3,3,3
+      Quando a espera é de dias, a fase abre às 5h daquele dia.
+   3. Cada fase só abre depois que ela termina a anterior. O app guarda a hora em que ela terminou cada fase.
+      Fase aberta continua aberta para sempre (mesmo se o plano acabar).
+   4. Plano: Grátis, Pro ou Premium, e até quando vale. Quando o Pro/Premium acaba, as próximas fases seguem a
+      régua do Grátis contada da última fase terminada; se essa data já passou, abre no dia seguinte ao fim do plano, às 5h.
+   5. Só na prévia: painel para escolher o plano, avançar o relógio e terminar fases, para testar sem esperar 14 dias.
+
+   Tudo fica só no celular da pessoa (localStorage "7e_liberacao"). Nada de preço, compra ou link de compra.
+   ===================================================================== */
+(function(){
+var HORA = 3600e3, DIA = 864e5, VIRADA = 5;                 /* o dia vira às 5h */
+var EH_PREVIA = (typeof PREVIA !== "undefined" && PREVIA) || (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE);
+var K = "7e_liberacao", K_PREVIA = "7e_liberacao_previa", K_GRUPO = "7e_liberacao_grupo_f7";
+
+function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
+function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+/* ---------- relógio (na prévia dá para adiantar) ---------- */
+function previa(){ return EH_PREVIA ? (ler(K_PREVIA) || {}) : {}; }
+function agora(){ return Date.now() + (previa().desloc || 0); }
+
+/* número do "dia" (o dia começa às 5h): dias contados no calendário local */
+function diaDe(ts){ var d = new Date(ts - VIRADA*HORA); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DIA); }
+/* hora em que o dia "dn" começa (5h) */
+function inicioDia(dn){ var u = new Date(dn*DIA); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), VIRADA).getTime(); }
+/* a semana começa na segunda-feira, às 5h: devolve o número do dia dessa segunda */
+function semanaDe(ts){ var dn = diaDe(ts), dow = new Date(dn*DIA).getUTCDay(); return dn - ((dow + 6) % 7); }
+
+/* ---------- o que fica guardado ---------- */
+function estado(){ var s = ler(K); if(!s || s.v !== 1) s = { v:1, fim:{}, abriu:{} }; s.fim = s.fim || {}; s.abriu = s.abriu || {}; return s; }
+function salva(s){ grava(K, s); }
+
+/* quem já tinha terminado fases antes deste motor: usa a data guardada na ficha (meio-dia daquele dia) */
+function migra(s){
+  try{
+    var m = window.FICHA && FICHA.carrega && FICHA.carrega().marcos; if(!m) return;
+    var mudou = false;
+    for(var n=1; n<=7; n++){ var d = m["f"+n]; if(d && s.fim[n] == null){ var p = String(d).split("-"); s.fim[n] = new Date(+p[0], +p[1]-1, +p[2], 12).getTime(); mudou = true; } }
+    if(mudou) salva(s);
+  }catch(e){}
+}
+
+/* ---------- plano ---------- */
+var ORDEM_PLANO = { gratis:0, pro:1, premium:2 };
+function data(v){ var d = v ? new Date(v) : null; return d && !isNaN(d) ? d.getTime() : null; }
+/* todos os planos que ela já teve neste celular: {tipo, ate} */
+function planosGuardados(){
+  var L = [];
+  var pa = null; try{ pa = data(localStorage.getItem("7e_premium_ate")); }catch(e){}       /* "Resgatar código" (presente ou compra no site) */
+  if(pa) L.push({ tipo:"premium", ate:pa });
+  var p = ler("7e_plano");                                      /* futuro: Pro ou Premium vindo do servidor */
+  if(p && ORDEM_PLANO[p.tipo] && data(p.ate)) L.push({ tipo:p.tipo, ate:data(p.ate) });
+  return L;
+}
+function plano(){
+  var t = agora(), pv = previa();
+  var L = pv.plano ? [ { tipo:pv.plano, ate: pv.planoAte || (t + 3650*DIA) } ].filter(function(x){ return x.tipo !== "gratis"; }) : planosGuardados();
+  var ativo = null, anterior = null;
+  L.forEach(function(x){
+    if(x.ate > t){ if(!ativo || ORDEM_PLANO[x.tipo] > ORDEM_PLANO[ativo.tipo]) ativo = x; }
+    else if(!anterior || x.ate > anterior.ate) anterior = x;
+  });
+  if(ativo) return { tipo:ativo.tipo, ate:ativo.ate, anterior:null };
+  return { tipo:"gratis", ate:null, anterior:anterior };
+}
+
+/* teste do Grátis: Fase 7 no dia 14 (normal) ou no dia 10, 3 horas depois da Fase 6 */
+function grupoF7(){
+  var pv = previa(); if(pv.grupoF7) return pv.grupoF7;
+  var g = ler(K_GRUPO); if(g === "d10" || g === "d14") return g;
+  g = Math.random() < 0.5 ? "d10" : "d14"; grava(K_GRUPO, g); return g;
+}
+
+/* ---------- a régua ---------- */
+var TRES_HORAS = "3h";
+function regua(tipo){
+  if(tipo === "premium") return { 2:0, 3:1, 4:0, 5:1, 6:0, 7:TRES_HORAS };
+  if(tipo === "pro")     return { 2:0, 3:1, 4:1, 5:1, 6:1, 7:2 };
+  return { 2:0, 3:1, 4:2, 5:3, 6:3, 7: grupoF7() === "d10" ? TRES_HORAS : 4 };
+}
+function abreNaRegua(n, tipo, fimAnterior){
+  if(fimAnterior == null) return null;
+  var g = regua(tipo)[n];
+  if(g === TRES_HORAS) return fimAnterior + 3*HORA;
+  if(!g) return fimAnterior;                                    /* 0 = logo que ela termina a anterior */
+  return inicioDia(diaDe(fimAnterior) + g);                     /* dias depois, às 5h */
+}
+/* quando a fase n abre (timestamp), ou null se a anterior ainda não terminou */
+function abreEm(n, s){
+  s = s || estado(); if(n <= 1) return 0;
+  if(s.abriu[n] != null) return s.abriu[n];
+  var f = s.fim[n-1]; if(f == null) return null;
+  var p = plano();
+  if(p.tipo !== "gratis") return abreNaRegua(n, p.tipo, f);
+  var t = abreNaRegua(n, "gratis", f), a = p.anterior;
+  if(a && f < a.ate){                                           /* a espera começou durante o Pro/Premium */
+    var tp = abreNaRegua(n, a.tipo, f);
+    if(tp <= a.ate) return tp;                                  /* já estava aberta antes do plano acabar: continua aberta */
+    t = Math.max(t, inicioDia(diaDe(a.ate) + 1));               /* sem castigo: no máximo, no dia seguinte ao fim do plano, às 5h */
+  }
+  return t;
+}
+function info(n){
+  var s = estado(), t = agora(), em = abreEm(n, s), aberta = em != null && t >= em;
+  if(aberta && n > 1 && s.abriu[n] == null){ s.abriu[n] = em; salva(s); }  /* aberta uma vez, aberta para sempre */
+  return { fase:n, aberta:aberta, abreEm:em, terminou:s.fim[n] != null, fimEm:s.fim[n] == null ? null : s.fim[n] };
+}
+/* a fase que ela deve fazer agora (a primeira não terminada) */
+function atual(){ var s = estado(); for(var n=1; n<=7; n++){ if(s.fim[n] == null) return n; } return 7; }
+
+/* ela terminou a fase n (só a primeira vez conta) */
+function terminou(n){
+  var s = estado(); if(s.fim[n] != null) return false;
+  s.fim[n] = agora(); salva(s);
+  try{ document.dispatchEvent(new CustomEvent("7e-fase-terminou", { detail:{ fase:n } })); }catch(e){}
+  return true;
+}
+
+/* ---------- texto do "quando" (para a Brisa e a tela de espera) ---------- */
+var SEMANA = ["no domingo","na segunda-feira","na terça-feira","na quarta-feira","na quinta-feira","na sexta-feira","no sábado"];
+function hora(ts){ var d = new Date(ts), m = d.getMinutes(); return d.getHours() + "h" + (m ? String(m).padStart(2,"0") : ""); }
+function quando(ts){
+  var t = agora(), a = new Date(t), d = new Date(ts);
+  var dc = Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) - Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())) / DIA);
+  if(dc <= 0) return "hoje às " + hora(ts);
+  if(dc === 1) return "amanhã às " + hora(ts);
+  return SEMANA[d.getDay()];
+}
+
+window.LIB = {
+  VIRADA:VIRADA, agora:agora, diaDe:diaDe, inicioDia:inicioDia, semanaDe:semanaDe, hoje:function(){ return diaDe(agora()); },
+  plano:plano, regua:regua, grupoF7:grupoF7,
+  abreEm:function(n){ return abreEm(n); }, info:info, atual:atual, aberta:function(n){ return info(n).aberta; },
+  terminou:terminou, quando:quando, hora:hora,
+  _estado:estado, _previa:previa
+};
+migra(estado());
+
+/* =================== SÓ NA PRÉVIA · painel de teste da liberação =================== */
+if(!EH_PREVIA) return;
+function salvaPrevia(o){ grava(K_PREVIA, Object.assign(previa(), o)); desenhaPainel(); }
+var NOMES = ["","Escolhas","Jogos","Régua","Motivos","Testes","Validação","Sensações do dia"];
+var PLANO_NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
+function dataHora(ts){ var d = new Date(ts); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" "+hora(ts); }
+function diaDaJornada(ts){ var s = estado(); return s.fim[1] == null && ts == null ? null : (diaDe(ts) - diaDe(s.fim[1] != null ? s.fim[1] : agora()) + 1); }
+
+var css = document.createElement("style");
+css.textContent =
+ "#libbtn{position:fixed;right:10px;top:calc(var(--navh,0px) + 10px);z-index:9990;all:unset;cursor:pointer;font:800 14px Manrope,system-ui,sans-serif;color:#15110a;background:#f5c542;border-radius:999px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}"+
+ "#libpainel{position:fixed;inset:0;z-index:9991;background:rgba(5,9,26,.72);display:flex;align-items:flex-end;justify-content:center}"+
+ "#libpainel .cx{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#101a3a;color:#f4ecdc;border-radius:20px 20px 0 0;padding:18px 16px 26px;font:16px/1.45 Manrope,system-ui,sans-serif;border-top:2px solid #f5c542}"+
+ "#libpainel h3{margin:0 0 4px;font-size:19px}#libpainel .rot{font:700 12px 'Space Mono',monospace;color:#f5c542;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px}"+
+ "#libpainel .lin{display:flex;flex-wrap:wrap;gap:6px}#libpainel button{all:unset;cursor:pointer;min-height:42px;padding:0 14px;border-radius:12px;background:#203064;border:1.5px solid rgba(169,179,209,.35);font-weight:800;font-size:15px;display:inline-flex;align-items:center}"+
+ "#libpainel button.on{background:#f5c542;color:#15110a;border-color:#f5c542}#libpainel table{width:100%;border-collapse:collapse;font-size:14.5px}#libpainel td{padding:6px 4px;border-bottom:1px solid rgba(169,179,209,.18);vertical-align:top}"+
+ "#libpainel .ok{color:#7ddb8b;font-weight:800}#libpainel .esp{color:#f5c542;font-weight:800}#libpainel .fe{color:#a9b3d1}#libpainel small{color:#a9b3d1}";
+document.head.appendChild(css);
+
+function linhaFase(n){
+  var i = info(n), st;
+  if(i.terminou) st = '<span class="ok">terminou</span> <small>' + dataHora(i.fimEm) + '</small>';
+  else if(i.aberta) st = '<span class="ok">aberta</span>';
+  else if(i.abreEm != null) st = '<span class="esp">abre ' + quando(i.abreEm) + '</span> <small>(' + dataHora(i.abreEm) + ', dia ' + diaDaJornada(i.abreEm) + ')</small>';
+  else st = '<span class="fe">fechada (falta terminar a Fase ' + (n-1) + ')</span>';
+  return '<tr><td><b>Fase ' + n + '</b><br><small>' + NOMES[n] + '</small></td><td>' + st + '</td></tr>';
+}
+function desenhaPainel(){
+  var el = document.getElementById("libpainel"); if(!el) return;
+  var pv = previa(), p = plano(), g = grupoF7(), at = atual(), s = estado();
+  var planoTxt = PLANO_NOME[p.tipo] + (p.ate ? (p.ate - agora() > 3000*DIA ? "" : " até " + dataHora(p.ate)) : "") + (p.anterior ? " · antes tinha " + PLANO_NOME[p.anterior.tipo] + " até " + dataHora(p.anterior.ate) : "");
+  el.querySelector(".cx").innerHTML =
+    '<h3>Liberação das fases <small>(só na prévia)</small></h3>' +
+    '<small>Relógio da prévia: <b>' + dataHora(agora()) + '</b>' + (pv.desloc ? ' (adiantado)' : '') + ' · dia ' + (s.fim[1] != null ? diaDaJornada(agora()) : 1) + ' da jornada</small>' +
+    '<div class="rot">Plano</div><div class="lin">' +
+      ["gratis","pro","premium"].map(function(k){ return '<button type="button" data-plano="' + k + '" class="' + (pv.plano === k ? "on" : "") + '">' + PLANO_NOME[k] + '</button>'; }).join("") +
+      '<button type="button" data-acao="fimplano">Plano acaba agora</button><button type="button" data-acao="planoreal" class="' + (pv.plano ? "" : "on") + '">Plano de verdade</button></div>' +
+    '<small>Agora: ' + planoTxt + '</small>' +
+    '<div class="rot">Teste da Fase 7 no Grátis</div><div class="lin">' +
+      '<button type="button" data-grupo="d14" class="' + (g === "d14" ? "on" : "") + '">Dia 14</button><button type="button" data-grupo="d10" class="' + (g === "d10" ? "on" : "") + '">Dia 10 (3h depois da Fase 6)</button></div>' +
+    '<div class="rot">Relógio</div><div class="lin">' +
+      '<button type="button" data-acao="h3">+3 horas</button><button type="button" data-acao="d1">+1 dia</button><button type="button" data-acao="real">Relógio real</button></div>' +
+    '<div class="rot">Fases</div><table>' + [1,2,3,4,5,6,7].map(linhaFase).join("") + '</table>' +
+    '<div class="lin" style="margin-top:10px">' + (s.fim[at] == null && info(at).aberta ? '<button type="button" data-acao="termina">Terminar a Fase ' + at + ' agora (teste)</button>' : '') +
+      '<button type="button" data-acao="zera">Zerar a liberação</button><button type="button" data-acao="fecha">Fechar</button></div>' +
+    '<p><small>Este painel só existe na prévia. "Terminar a Fase N agora" só marca a hora do fim, para testar a régua; não preenche as respostas da fase.</small></p>';
+}
+function abrePainel(){
+  if(document.getElementById("libpainel")) return;
+  var el = document.createElement("div"); el.id = "libpainel"; el.innerHTML = '<div class="cx" role="dialog" aria-label="Liberação das fases"></div>';
+  el.addEventListener("click", function(e){
+    if(e.target === el) return el.remove();
+    var b = e.target.closest("button"); if(!b) return;
+    var pv = previa(), a = b.dataset.acao;
+    if(b.dataset.plano) return salvaPrevia({ plano:b.dataset.plano, planoAte:null });
+    if(b.dataset.grupo) return salvaPrevia({ grupoF7:b.dataset.grupo });
+    if(a === "fimplano"){ var p = plano(); if(p.tipo === "gratis") return; return salvaPrevia({ plano:p.tipo, planoAte:agora() - 1000 }); }
+    if(a === "planoreal") return salvaPrevia({ plano:null, planoAte:null });
+    if(a === "h3") return salvaPrevia({ desloc:(pv.desloc || 0) + 3*HORA });
+    if(a === "d1") return salvaPrevia({ desloc:(pv.desloc || 0) + DIA });
+    if(a === "real") return salvaPrevia({ desloc:0 });
+    if(a === "termina"){ terminou(atual()); return desenhaPainel(); }
+    if(a === "zera"){ salva({ v:1, fim:{}, abriu:{} }); return desenhaPainel(); }
+    if(a === "fecha") return el.remove();
+  });
+  document.body.appendChild(el); desenhaPainel();
+}
+function poeBotao(){
+  if(document.getElementById("libbtn")) return;
+  var b = document.createElement("button"); b.id = "libbtn"; b.type = "button"; b.textContent = "⏱ Liberação"; b.setAttribute("aria-label","Painel de teste da liberação das fases (só na prévia)");
+  b.onclick = abrePainel; document.body.appendChild(b);
+}
+if(document.body) poeBotao(); else addEventListener("DOMContentLoaded", poeBotao);
+})();

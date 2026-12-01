@@ -181,6 +181,7 @@ window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vi
 /* ---------- fim de cada dia do teste ---------- */
 const FRASE_DIA = {1:"Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!",2:"Mais 5! Estou começando a ver o seu jeito.",3:"Falta só um dia. Você está indo muito bem.",4:"Pronto! Você terminou o teste de imagens."};
 function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); delete TI.emCurso; if(TI.dia>=4) TI.tipo=tiTipo(); tiSalva();
+  if(TI.dia>=4){ try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(5); }catch(e){} }   /* 01/12 · liberação: fim da Fase 5 */
   vibra([12,40,20]); somVitoria&&somVitoria();
   if(TI.dia>=4) return tiResultado(true);
   window.rgTopo("teste de imagens");
