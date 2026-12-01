@@ -42,7 +42,17 @@ function frase(k){ if(k<=0) return "Sua plantinha acabou de nascer.";
   if(k>=5) return 7-k===1 ? "Falta só 1." : "Faltam só "+(7-k)+".";
   return "Você já fez "+k+" de 7."; }
 /* 01/12: as frases velhas ("Hall da Fama", "Ela chega em breve") saíram: o toque na plantinha usa FALA_FASE (Bloco 2) */
-function foto(arq,cls,alt){ return `<span class="pl-ft ${cls||""}"><img src="${PASTA+arq}" alt="${alt||""}" data-semfoto="1" onerror="plantaSemFoto(this,'${arq}')"></span>`; }
+/* 01/12 · Bloco 3: a plantinha viva. Nas fotos da planta, a parte de cima (folhas e flor) balança devagar, como com vento,
+   e o vaso fica parado. Tudo em CSS (sem vídeo, leve para internet fraca); quem pediu menos movimento no celular vê a planta parada.
+   EMENDA = altura da terra em cada foto (%): a parte de cima gira em volta desse ponto e se mistura com a de baixo. */
+const EMENDA = {"plantinha-1-broto.jpg":57,"plantinha-2-muda.jpg":60};
+function foto(arq,cls,alt){ const img=(c,a)=>`<img class="${c}" src="${PASTA+arq}" alt="${a}" data-semfoto="1" onerror="plantaSemFoto(this,'${arq}')">`;
+  if(!/^plantinha-/.test(arq)) return `<span class="pl-ft ${cls||""}">${img("",alt||"")}</span>`;
+  const e=EMENDA[arq]||66;
+  return `<span class="pl-ft pl-viva ${cls||""}" style="--em:${e}%">${img("pl-base",alt||"")}${img("pl-topo","")}</span>`; }
+/* a festa: a planta do andar anterior some e a nova cresce no lugar, com brilhos */
+function fotoCresce(kAntes,k,cls){ const antes=arqPlanta(Math.max(0,kAntes)), brilhos=Array.from({length:8},(_,i)=>`<i style="--a:${i*45}deg;--d:${(i%3)*.12}s"></i>`).join("");
+  return `<span class="pl-cresce ${cls||""}">${kAntes<k?`<span class="pl-antes">${foto(antes,cls,"")}</span>`:""}<span class="pl-nova">${foto(arqPlanta(k),cls,"Sua plantinha")}</span><span class="pl-brilhos" aria-hidden="true">${brilhos}</span></span>`; }
 /* 01/12: nunca o quadro "foto do Canva" (também na prévia): sem a foto, o selo da folhinha some e a planta fica só com o fundo */
 window.plantaSemFoto = function(img,arq){ const p=img.parentNode; const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; };
 
@@ -209,9 +219,9 @@ window.plantaGanhouPronto = function(){ brisaTemAudio(FALA_GANHOU.arq).then(tem=
 function luz(){ const d=document.createElement("div"); d.className="rg-luz pl-luz"; d.style.setProperty("--k","#f5c542"); document.body.appendChild(d); setTimeout(()=>d.remove(),1400); }
 const FALA_016 = "Sua plantinha subiu um andar! Ela cresce a cada fase, junto com você.";   /* brisa-016 (o número "N de 7" fica só escrito) */
 const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua plantinha subiu um andar! Agora ela tem "+k+" de 7.";
-function festa(k,naTela){ const f=I.carrega(); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
+function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.visto||0); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
   luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
-  if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${foto(arqPlanta(k),"pl-media","Sua plantinha")}</div>
+  if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}</div>
     <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
@@ -219,8 +229,9 @@ function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto|
 /* no fim da Fase 3, a festa acontece na própria tela final */
 window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fase); const k=andares();
   if(k<=(f.planta.visto||0)) return "";
+  const kAntes=Math.min(k-1,f.planta.visto||0);
   setTimeout(()=>festa(k,true),500);
-  return `<div class="pl-festa">${foto(arqPlanta(k),"pl-media","Sua plantinha")}
+  return `<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}
     <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}</div>`; };
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
@@ -283,9 +294,28 @@ const css=document.createElement("style"); css.textContent=`
 /* enquanto a Brisa fala, a plantinha balança de leve (o vento) e as folhas mexem (um leve "respirar" no alto) */
 @keyframes plVento{0%,100%{transform:rotate(0deg) skewX(0deg)}25%{transform:rotate(1.6deg) skewX(-1.2deg)}75%{transform:rotate(-1.4deg) skewX(1deg)}}
 @keyframes plFolhas{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.025) scaleX(.985)}}
-body.brisa-falando .pl-ganhou .pl-grande{animation:plFolhas 1.6s ease-in-out infinite;transform-origin:50% 100%}
-body.brisa-falando .pl-ganhou .pl-grande img{animation:plVento 2.6s ease-in-out infinite;transform-origin:50% 92%}
-@media (prefers-reduced-motion:reduce){ body.brisa-falando .pl-ganhou .pl-grande, body.brisa-falando .pl-ganhou .pl-grande img{animation:none} }
+/* 01/12 · Bloco 3: planta viva. Base parada (o vaso); por cima, a mesma foto só da terra para cima, balançando em volta da terra */
+.pl-viva{position:relative;isolation:isolate}
+.pl-viva img{display:block;width:100%;height:100%;object-fit:contain}
+.pl-viva .pl-topo{position:absolute;inset:0;transform-origin:50% var(--em);will-change:transform;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--em) - 8%),transparent calc(var(--em) + 1%));mask-image:linear-gradient(to bottom,#000 calc(var(--em) - 8%),transparent calc(var(--em) + 1%));
+  animation:plVento 5.2s ease-in-out infinite}
+.pl-pq.pl-viva .pl-topo{animation-duration:6s}
+@keyframes plVento{0%,100%{transform:rotate(0deg) skewX(0deg)}20%{transform:rotate(1.1deg) skewX(-.8deg)}45%{transform:rotate(-.5deg) skewX(.5deg) scaleY(1.008)}70%{transform:rotate(.8deg) skewX(-.4deg)}85%{transform:rotate(-.9deg) skewX(.7deg)}}
+/* enquanto a Brisa fala, o vento fica um pouco mais forte */
+body.brisa-falando .pl-viva .pl-topo{animation-duration:2.6s}
+/* festa: cresce com brilhos */
+.pl-cresce{position:relative;display:block;width:min(52vw,200px);margin:0 auto}
+.pl-cresce .pl-media{margin:0 auto}
+.pl-cresce .pl-antes{position:absolute;inset:0;animation:plSome .9s ease-in .2s both}
+.pl-cresce .pl-nova{display:block;transform-origin:50% 95%;animation:plCresce 1.1s cubic-bezier(.2,1.5,.4,1) .35s both}
+@keyframes plSome{to{opacity:0;transform:scale(.92)}}
+@keyframes plCresce{0%{opacity:0;transform:scale(.6)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.pl-brilhos{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
+.pl-brilhos i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#f5c542;box-shadow:0 0 10px #f5c542;opacity:0;animation:plBrilho 1.3s ease-out calc(.8s + var(--d)) both}
+.pl-brilhos i:nth-child(even){background:#7fd38a;box-shadow:0 0 10px #7fd38a}
+@keyframes plBrilho{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-110px) scale(1)}}
+@media (prefers-reduced-motion:reduce){ .pl-viva .pl-topo,.pl-cresce .pl-nova,.pl-cresce .pl-antes,.pl-brilhos i{animation:none!important} .pl-cresce .pl-antes,.pl-brilhos{display:none} }
 /* 01/12 · Bloco 2: a plantinha fala pela Brisa */
 .pl-fala{align-items:center}
 .pl-falante{flex:none}.pl-falante .pl-pq{width:58px;height:58px;border-radius:14px}
