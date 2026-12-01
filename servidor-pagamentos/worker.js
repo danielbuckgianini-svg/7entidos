@@ -11,6 +11,7 @@
 //   PRESENTES         (ligação KV)  onde ficam só: código, status, valor, data, número do pedido no Mercado Pago
 //                                   e, no código principal, qual é o código "para passar adiante" (par)
 //   MP_MODO_TESTE     (texto, só no teste) "sim" = o Mercado Pago aprova o Pix de teste sozinho. APAGAR na produção.
+//   RECADOS           (ligação R2)  recados em áudio do Presente de Natal (bucket "7entidos-recados"; regra: apagar em 30 dias)
 //   CODIGO_REVISAO    (segredo)     código XXXX-XXXX só para a revisão do Google Play; funciona várias vezes
 // Nenhuma chave fica escrita neste arquivo.
 
@@ -543,6 +544,51 @@ export async function abrirNatal(env, token, agora = Date.now()) {
   return { ok: true, conteudo };
 }
 
+// ---------- 6. Recado em áudio (Bloco 5) ----------
+// Quem recebeu grava um áudio curto (até 60 s) para quem deu. Ele fica no R2 (ligação RECADOS) e se apaga
+// sozinho 30 dias depois de gravado (regra de ciclo de vida do R2 + o servidor nunca entrega depois disso).
+// Quem deu ouve e pode baixar pelo link /presente/recado/#TOKEN_RECADO. Sem nomes, sem telefone.
+export const RECADO = {
+  maxBytes: 2 * 1024 * 1024, // ~60 s de áudio com folga
+  dias: 30,
+  tipos: { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/mpeg": "mp3" },
+};
+const apagaEm = (gravado) => Date.parse(gravado) + RECADO.dias * 86400000;
+
+export async function guardarRecadoAudio(env, token, corpo, tipo, autorizo, agora = Date.now()) {
+  if (!env.RECADOS) return { status: 503, dados: { ok: false, erro: "armazenamento_nao_configurado" } };
+  const r = await lerNatal(env, token);
+  if (!r || (r.situacao !== "aberto" && r.situacao !== "ativado")) return { status: 404, dados: { ok: false, erro: "nao_disponivel" } };
+  if (r.recado_audio) return { status: 409, dados: { ok: false, erro: "ja_enviado" } }; // um recado por presente
+  const t = String(tipo || "").split(";")[0].trim().toLowerCase();
+  const ext = RECADO.tipos[t];
+  if (!ext) return { status: 415, dados: { ok: false, erro: "tipo_invalido" } };
+  const n = corpo ? corpo.byteLength : 0;
+  if (n < 500) return { status: 400, dados: { ok: false, erro: "audio_vazio" } };
+  if (n > RECADO.maxBytes) return { status: 413, dados: { ok: false, erro: "audio_grande" } };
+  let token_recado = gerarToken();
+  for (let i = 0; i < 5 && (await env.PRESENTES.get("natalrecado:" + token_recado)); i++) token_recado = gerarToken();
+  const gravado_em = new Date(agora).toISOString();
+  // Autorizou as redes? fica numa "pasta" separada, para a equipe achar. As duas se apagam em 30 dias.
+  const chave = "recado/" + (autorizo ? "redes/" : "privado/") + token_recado + "." + ext;
+  await env.RECADOS.put(chave, corpo, { httpMetadata: { contentType: t }, customMetadata: { gravado_em, autorizo: autorizo ? "sim" : "nao" } });
+  await env.PRESENTES.put("natalrecado:" + token_recado, token, { expirationTtl: RECADO.dias * 86400 });
+  await guardarNatal(env, { ...r, recado_audio: { chave, tipo: t, gravado_em, token_recado, autorizo: !!autorizo } });
+  console.log("recado_audio", autorizo ? "redes" : "privado", n);
+  return { status: 200, dados: { ok: true, token_recado, apaga_em: new Date(apagaEm(gravado_em)).toISOString() } };
+}
+
+// Acha o recado pelo link de quem deu. Depois de 30 dias: "apagado".
+export async function lerRecadoAudio(env, token_recado, agora = Date.now()) {
+  if (!TOKEN_VALIDO.test(String(token_recado || ""))) return { ok: false, erro: "nao_encontrado" };
+  const token = await env.PRESENTES.get("natalrecado:" + token_recado);
+  const r = token ? await lerNatal(env, token) : null;
+  const a = r && r.recado_audio;
+  if (!a || a.token_recado !== token_recado) return { ok: false, erro: "nao_encontrado" };
+  if (agora >= apagaEm(a.gravado_em)) return { ok: false, erro: "apagado" };
+  return { ok: true, chave: a.chave, tipo: a.tipo, gravado_em: a.gravado_em, apaga_em: new Date(apagaEm(a.gravado_em)).toISOString() };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -659,6 +705,40 @@ export default {
         const r = await lerNatal(env, (url.searchParams.get("t") || "").toUpperCase());
         const v = visaoPublica(r);
         return resposta(v, v.ok ? 200 : 404, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Recado em áudio: quem recebeu envia (só do nosso site). Corpo = o áudio; ?t=TOKEN&autorizo=1
+    if (url.pathname === "/natal/recado-audio" && request.method === "POST") {
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      try {
+        const tam = Number(request.headers.get("Content-Length") || 0);
+        if (tam > RECADO.maxBytes) return resposta({ ok: false, erro: "audio_grande" }, 413, origem);
+        const corpo = await request.arrayBuffer();
+        const r = await guardarRecadoAudio(env, (url.searchParams.get("t") || "").toUpperCase(), corpo,
+          request.headers.get("Content-Type"), url.searchParams.get("autorizo") === "1");
+        return resposta(r.dados, r.status, origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+    // Recado em áudio: quem deu ouve (info, ou o próprio áudio com ?ouvir=1, ou baixar com ?baixar=1)
+    if (url.pathname === "/natal/recado-audio" && request.method === "GET") {
+      try {
+        const info = await lerRecadoAudio(env, (url.searchParams.get("r") || "").toUpperCase());
+        if (!info.ok) return resposta(info, info.erro === "apagado" ? 410 : 404, origem);
+        if (url.searchParams.get("ouvir") !== "1" && url.searchParams.get("baixar") !== "1") {
+          return resposta({ ok: true, gravado_em: info.gravado_em, apaga_em: info.apaga_em }, 200, origem);
+        }
+        const obj = env.RECADOS ? await env.RECADOS.get(info.chave) : null;
+        if (!obj) return resposta({ ok: false, erro: "apagado" }, 410, origem);
+        const h = { "Content-Type": info.tipo, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+        if (url.searchParams.get("baixar") === "1") h["Content-Disposition"] = 'attachment; filename="recado-7entidos.' + info.chave.split(".").pop() + '"';
+        return new Response(obj.body, { status: 200, headers: h });
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);

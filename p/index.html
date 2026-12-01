@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/presente/natal.css?v=7">
-<link rel="stylesheet" href="/p/receber.css?v=2">
+<link rel="stylesheet" href="/p/receber.css?v=3">
 </head>
 <body>
 <div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
@@ -110,15 +110,51 @@
     <p class="centro"><a class="linkzinho" href="/app/">Abrir o 7entidos</a></p>
   </section>
 
-  <!-- Recado de volta (o visual novo e o áudio entram no Bloco 5) -->
+  <!-- Recado de volta: áudio curto (até 60 s). Sem microfone: texto pelo WhatsApp. -->
   <section id="r-volta" hidden>
     <button class="voltar" type="button" data-volta="r-revela">← Voltar</button>
     <h1>Mande um recado para <span class="de-nome"></span></h1>
-    <label class="campo" for="recado-volta">Seu recado</label>
-    <textarea id="recado-volta" maxlength="300" rows="4"></textarea>
+
+    <div id="modo-audio">
+      <button class="microfone" type="button" id="gravar" aria-describedby="gravar-texto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a.9.9 0 0 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 0 0-1.8 0 6 6 0 0 0 5.1 5.9V20H8.6a.9.9 0 0 0 0 1.8h6.8a.9.9 0 0 0 0-1.8h-2.5v-2.6a6 6 0 0 0 5.1-5.9z"/></svg>
+      </button>
+      <p class="gravar-texto" id="gravar-texto" aria-live="polite">Toque para gravar (até 1 minuto)</p>
+      <div class="ouvir" id="ouvir" hidden>
+        <audio id="previa-audio" controls preload="metadata"></audio>
+        <button class="link-pequeno reto" type="button" id="regravar">Gravar de novo</button>
+      </div>
+    </div>
+
+    <div id="modo-texto" hidden>
+      <p class="apoio centro" id="texto-motivo">Este celular não deixou gravar áudio. Escreva o seu recado:</p>
+      <label class="campo" for="recado-volta">Seu recado</label>
+      <textarea id="recado-volta" maxlength="300" rows="4"></textarea>
+    </div>
+
     <label class="caixinha"><input type="checkbox" id="autorizo"> <span>Autorizo o 7entidos a usar meu recado nas redes. (Opcional)</span></label>
     <p class="erro" id="volta-erro" role="alert"></p>
-    <a class="whatsapp" id="enviar-volta" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button class="continuar" type="button" id="enviar-recado" disabled>Enviar recado</button>
+    <a class="whatsapp" id="enviar-volta" href="#" target="_blank" rel="noopener" hidden>Enviar pelo WhatsApp</a>
+    <button class="secundario" type="button" id="recado-agora-nao">Agora não</button>
+    <p class="apoio centro pequeno">O áudio se apaga sozinho 30 dias depois de gravado.</p>
+  </section>
+
+  <!-- Recado enviado: avisar quem deu -->
+  <section id="r-enviado" hidden>
+    <h1>Recado enviado!</h1>
+    <p class="instrucao">Agora avise <span class="de-nome"></span> que tem um recado esperando.</p>
+    <a class="whatsapp" id="avisar" href="#" target="_blank" rel="noopener">Avisar pelo WhatsApp</a>
+    <p class="apoio centro pequeno" id="apaga-texto"></p>
+    <a class="secundario" href="/app/">Abrir o 7entidos</a>
+  </section>
+
+  <!-- Fim (sem recado) -->
+  <section id="r-fim" hidden>
+    <h1>Aproveite o seu mês</h1>
+    <p class="instrucao">Presente de <span class="de-nome"></span>. Agora é a sua vez.</p>
+    <a class="continuar" href="/app/">Abrir o 7entidos</a>
+    <button class="secundario" type="button" data-volta="r-volta">Quero mandar um recado</button>
   </section>
 
   <section id="r-ja" hidden>
@@ -127,6 +163,6 @@
   </section>
 </main>
 <script src="/js/premium.js?v=2"></script>
-<script src="/p/receber.js?v=2"></script>
+<script src="/p/receber.js?v=3"></script>
 </body>
 </html>

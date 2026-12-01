@@ -15,7 +15,7 @@
   ];
   var CORES_LINHAS = ["#E53935", "#FB8C00", "#FDD835", "#43A047", "#1E88E5", "#8E24AA", "#EC407A"];
   var NATAL = Date.parse("2026-12-25T00:00:00-03:00");
-  var TELAS = ["r-carregando", "r-erro", "r-dono", "r-inicio", "r-luzes", "r-mes", "r-fase1", "r-revela", "r-volta", "r-ja"];
+  var TELAS = ["r-carregando", "r-erro", "r-dono", "r-inicio", "r-luzes", "r-mes", "r-fase1", "r-revela", "r-volta", "r-enviado", "r-fim", "r-ja"];
   var $ = function (id) { return document.getElementById(id); };
   var token = (location.hash || "").replace("#", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   var GUARDA = "presente7_recebido:" + token;
@@ -25,7 +25,7 @@
     TELAS.forEach(function (t) { $(t).hidden = t !== tela; });
     // Contagem do Natal: a página toda fica escura.
     document.body.classList.toggle("noite", tela === "r-inicio" && !!visao && !visao.pode_abrir);
-    if (recebido && ["r-mes", "r-fase1", "r-revela", "r-volta"].indexOf(tela) >= 0) { recebido.etapa = tela; guardar(GUARDA, recebido); }
+    if (recebido && ["r-mes", "r-fase1", "r-revela", "r-volta", "r-enviado", "r-fim"].indexOf(tela) >= 0) { recebido.etapa = tela; guardar(GUARDA, recebido); }
     window.scrollTo(0, 0);
     var h = $(tela).querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   }
@@ -36,24 +36,24 @@
   function limpo(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
   function caixa(id, embrulho) { $(id).className = $(id).className.replace(/\bcp-\w+/g, "").trim() + " cp-" + (embrulho || "classico"); }
 
-  // ---------- começo ----------
-  if (!VALIDO.test(token)) return erro("Presente não encontrado", "Confira se o link chegou inteiro.");
-  recebido = ler(GUARDA);
-  if (recebido) return continuarAberto(); // já aberto neste celular: volta para onde parou, sem perguntar ao servidor
-
-  var meus = ler("presente7_natal_meus") || [];
-  var souDono = meus.some(function (x) { return x && x.token === token; });
-
-  fetch(SERVIDOR + "/natal/ver?t=" + token, { cache: "no-store" })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      if (!d || !d.ok) return erro("Presente não encontrado", d && d.erro === "nao_disponivel" ? "Este presente ainda não está pronto. Tente de novo mais tarde." : "Confira se o link chegou inteiro.");
-      if (d.situacao === "aberto") return abrirNoServidor();
-      visao = d; nomes(d.de_nome); caixa("caixa-inicio", d.embrulho);
-      if (souDono) return ver("r-dono");
-      inicio();
-    })
-    .catch(function () { erro("Sem internet agora", "Confira a internet e abra o link de novo."); });
+  // ---------- começo (roda no fim do arquivo, depois que todos os botões estão ligados) ----------
+  function comecar() {
+    if (!VALIDO.test(token)) return erro("Presente não encontrado", "Confira se o link chegou inteiro.");
+    recebido = ler(GUARDA);
+    if (recebido) return continuarAberto(); // já aberto neste celular: volta para onde parou, sem perguntar ao servidor
+    var meus = ler("presente7_natal_meus") || [];
+    var souDono = meus.some(function (x) { return x && x.token === token; });
+    fetch(SERVIDOR + "/natal/ver?t=" + token, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) return erro("Presente não encontrado", d && d.erro === "nao_disponivel" ? "Este presente ainda não está pronto. Tente de novo mais tarde." : "Confira se o link chegou inteiro.");
+        if (d.situacao === "aberto") return abrirNoServidor();
+        visao = d; nomes(d.de_nome); caixa("caixa-inicio", d.embrulho);
+        if (souDono) return ver("r-dono");
+        inicio();
+      })
+      .catch(function () { erro("Sem internet agora", "Confira a internet e abra o link de novo."); });
+  }
 
   $("sou-eu").addEventListener("click", inicio);
 
@@ -152,6 +152,8 @@
     var c = recebido.conteudo || {}; nomes(c.de_nome);
     var etapa = recebido.etapa;
     if (etapa === "r-fase1") return mostrarFase1();
+    if (etapa === "r-enviado" && recebido.recado_enviado) return mostrarEnviado();
+    if (etapa === "r-fim") return ver("r-fim");
     if (etapa === "r-revela" || etapa === "r-volta") return mostrarRevelacao();
     mostrarMes();
   }
@@ -220,18 +222,100 @@
     if (!qs.length) { var li = document.createElement("li"); li.className = "sem"; li.textContent = c.recado || "Feliz Natal! Agora é a sua vez."; ul.appendChild(li); }
     ver("r-revela");
   }
-  $("agradecer").addEventListener("click", function () { $("autorizo").checked = false; ver("r-volta"); });
+  $("agradecer").addEventListener("click", abrirRecado);
 
-  // ---------- recado de volta (o visual e o áudio entram no Bloco 5) ----------
+  // ---------- Bloco 5 · recado de volta: áudio de até 60 s (R2, apaga em 30 dias). Sem microfone: texto pelo WhatsApp ----------
+  var MAX_SEG = 60, gravador = null, pedacos = [], audioBlob = null, timerGravar = null, inicioGravar = 0, enviando = false;
+  var podeGravar = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  function abrirRecado() {
+    $("autorizo").checked = false; // a autorização sempre começa DESMARCADA
+    $("volta-erro").className = "erro";
+    if (recebido.recado_enviado) return mostrarEnviado();
+    modoTexto(!podeGravar, "Este celular não deixou gravar áudio. Escreva o seu recado:");
+    ver("r-volta");
+  }
+  function modoTexto(sim, motivo) {
+    $("modo-audio").hidden = sim; $("modo-texto").hidden = !sim;
+    $("enviar-recado").hidden = sim; $("enviar-volta").hidden = !sim;
+    if (sim && motivo) $("texto-motivo").textContent = motivo;
+  }
+  function tipoGravacao() {
+    var tipos = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"];
+    for (var i = 0; i < tipos.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(tipos[i])) return tipos[i];
+    return "";
+  }
+  function relogioGravar() {
+    var s = Math.min(MAX_SEG, Math.floor((Date.now() - inicioGravar) / 1000));
+    $("gravar-texto").textContent = "Gravando... 0:" + dois(s) + " de 1:00. Toque para parar.";
+    if (s >= MAX_SEG) pararGravacao();
+  }
+  function pararGravacao() { if (gravador && gravador.state === "recording") gravador.stop(); clearInterval(timerGravar); }
+  $("gravar").addEventListener("click", function () {
+    if (gravador && gravador.state === "recording") return pararGravacao();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (fluxo) {
+      var tipo = tipoGravacao();
+      try { gravador = tipo ? new MediaRecorder(fluxo, { mimeType: tipo }) : new MediaRecorder(fluxo); }
+      catch (e) { fluxo.getTracks().forEach(function (t) { t.stop(); }); return modoTexto(true, "Este celular não deixou gravar áudio. Escreva o seu recado:"); }
+      pedacos = []; audioBlob = null;
+      gravador.ondataavailable = function (e) { if (e.data && e.data.size) pedacos.push(e.data); };
+      gravador.onstop = function () {
+        fluxo.getTracks().forEach(function (t) { t.stop(); });
+        $("gravar").classList.remove("gravando");
+        audioBlob = new Blob(pedacos, { type: (gravador.mimeType || tipo || "audio/webm") });
+        if (audioBlob.size < 500) { audioBlob = null; $("gravar-texto").textContent = "Não deu para ouvir. Toque e grave de novo."; return; }
+        $("previa-audio").src = URL.createObjectURL(audioBlob);
+        $("ouvir").hidden = false; $("gravar").hidden = true;
+        $("gravar-texto").textContent = "Pronto! Ouça antes de enviar.";
+        $("enviar-recado").disabled = false;
+      };
+      gravador.start(1000); inicioGravar = Date.now();
+      $("gravar").classList.add("gravando"); relogioGravar(); timerGravar = setInterval(relogioGravar, 250);
+    }).catch(function () {
+      modoTexto(true, "O microfone não foi liberado. Sem problema: escreva o seu recado.");
+    });
+  });
+  $("regravar").addEventListener("click", function () {
+    audioBlob = null; $("previa-audio").removeAttribute("src"); $("ouvir").hidden = true; $("gravar").hidden = false;
+    $("enviar-recado").disabled = true; $("gravar-texto").textContent = "Toque para gravar (até 1 minuto)";
+  });
+  $("enviar-recado").addEventListener("click", function () {
+    if (!audioBlob || enviando) return;
+    enviando = true; var b = this; b.disabled = true; b.textContent = "Enviando...";
+    fetch(SERVIDOR + "/natal/recado-audio?t=" + token + ($("autorizo").checked ? "&autorizo=1" : ""), {
+      method: "POST", headers: { "Content-Type": audioBlob.type.split(";")[0] || "audio/webm" }, body: audioBlob })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        enviando = false; b.textContent = "Enviar recado";
+        if (d && d.ok) { recebido.recado_enviado = { token_recado: d.token_recado, apaga_em: d.apaga_em }; guardar(GUARDA, recebido); return mostrarEnviado(); }
+        b.disabled = false;
+        var msg = d && d.erro === "ja_enviado" ? "Você já mandou um recado neste presente." : d && d.erro === "audio_grande" ? "O áudio ficou grande demais. Grave um mais curto." : "Não deu certo agora. Tente de novo em 1 minuto.";
+        $("volta-erro").textContent = msg; $("volta-erro").className = "erro ver";
+      })
+      .catch(function () { enviando = false; b.disabled = false; b.textContent = "Enviar recado"; $("volta-erro").textContent = "Sem internet agora. Tente de novo."; $("volta-erro").className = "erro ver"; });
+  });
+  function mostrarEnviado() {
+    var c = recebido.conteudo || {}, r = recebido.recado_enviado;
+    var link = location.origin + "/presente/recado/#" + r.token_recado;
+    var msg = "Gravei um recado pra você 🎧 Ouça aqui: " + link;
+    $("avisar").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("apaga-texto").textContent = "O áudio se apaga sozinho em " + data(r.apaga_em) + ". Até lá, dá para ouvir e baixar.";
+    nomes(c.de_nome); ver("r-enviado");
+  }
+  $("recado-agora-nao").addEventListener("click", function () { pararGravacao(); ver("r-fim"); });
+
+  // Reserva: recado em texto pelo WhatsApp de quem recebeu (o servidor não vê; só guarda se a caixinha for marcada).
   $("enviar-volta").addEventListener("click", function (e) {
     var texto = limpo($("recado-volta").value);
     if (!texto) { e.preventDefault(); $("volta-erro").textContent = "Escreva o seu recado."; $("volta-erro").className = "erro ver"; return; }
     $("volta-erro").className = "erro";
     this.href = "https://wa.me/?text=" + encodeURIComponent(texto);
-    if ($("autorizo").checked) { // só com a caixinha marcada
+    if ($("autorizo").checked) {
       try { fetch(SERVIDOR + "/natal/recado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token, recado: texto }), keepalive: true }).catch(function () {}); } catch (x) {}
     }
+    setTimeout(function () { ver("r-fim"); }, 800);
   });
 
   document.querySelectorAll("[data-volta]").forEach(function (b) { b.addEventListener("click", function () { ver(b.dataset.volta); }); });
+
+  comecar();
 })();

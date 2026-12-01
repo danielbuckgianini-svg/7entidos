@@ -77,3 +77,17 @@ input[type=tel]:focus{outline:3px solid var(--ouro-claro);border-color:var(--our
 .caixinha{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;font-weight:700}
 .caixinha input{width:32px;height:32px;flex:0 0 32px;margin:2px 0 0;accent-color:var(--verde)}
 .continuar{text-align:center}
+
+/* ---------- Bloco 5 · recado em áudio ---------- */
+.microfone{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:140px;height:140px;margin:18px auto 8px;border-radius:50%;
+  color:#FFF3D6;background:radial-gradient(circle at 35% 30%,#E0525B,var(--vermelho) 55%,var(--vermelho-escuro));border:5px solid var(--ouro);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 14px 26px -10px rgba(90,20,20,.7)}
+.microfone svg{width:64px;height:64px}
+.microfone:focus-visible{outline:4px solid var(--texto);outline-offset:4px}
+.microfone.gravando{animation:pulso 1.2s ease-in-out infinite;background:radial-gradient(circle at 35% 30%,#FF6B73,#D12632 55%,#8E1720)}
+@keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(179,38,47,.55)}50%{box-shadow:0 0 0 18px rgba(179,38,47,0)}}
+@media (prefers-reduced-motion:reduce){.microfone.gravando{animation:none;outline:4px solid var(--vermelho)}}
+.gravar-texto{text-align:center;font-weight:800;color:var(--marrom);margin:0 0 8px}
+.ouvir audio{display:block;width:100%;margin:6px 0}
+.continuar[disabled]{filter:grayscale(.6) opacity(.55);cursor:not-allowed}
+#r-enviado .whatsapp{margin-top:10px}

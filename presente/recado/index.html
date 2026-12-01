@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PRESENTE DE NATAL · quem deu ouve o recado em áudio. Escondida do Google e sem link no site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Um recado para você · 7entidos</title>
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=7">
+<style>
+  .player{display:block;width:100%;margin:18px 0 6px}
+  .baixar{text-decoration:none}
+  .apaga{text-align:center;font-weight:700;color:var(--apoio);margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
+<main>
+  <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
+  <span class="apresenta">Apresenta</span>
+
+  <section id="carregando" class="centro"><span class="giro" aria-hidden="true"></span><p>Abrindo o recado...</p></section>
+
+  <section id="ok" hidden>
+    <h1>Você recebeu um recado</h1>
+    <p class="instrucao">Quem ganhou o seu presente gravou isto para você.</p>
+    <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+    <audio class="player" id="audio" controls preload="metadata"></audio>
+    <a class="continuar sem-seta baixar" id="baixar" href="#">Baixar o áudio</a>
+    <p class="apaga" id="apaga"></p>
+  </section>
+
+  <section id="erro" hidden>
+    <h1 id="erro-titulo">Recado não encontrado</h1>
+    <p class="centro" id="erro-texto">Confira se o link chegou inteiro.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
+  var r = (location.hash || "").replace("#", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var $ = function (id) { return document.getElementById(id); };
+  function mostrar(id) { ["carregando", "ok", "erro"].forEach(function (t) { $(t).hidden = t !== id; }); }
+  function erro(t, x) { $("erro-titulo").textContent = t; $("erro-texto").textContent = x; mostrar("erro"); }
+  if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/.test(r)) return erro("Recado não encontrado", "Confira se o link chegou inteiro.");
+  fetch(SERVIDOR + "/natal/recado-audio?r=" + r, { cache: "no-store" })
+    .then(function (x) { return x.json(); })
+    .then(function (d) {
+      if (!d || !d.ok) return d && d.erro === "apagado"
+        ? erro("Este recado já se apagou", "Os recados ficam guardados por 30 dias depois de gravados e depois se apagam sozinhos.")
+        : erro("Recado não encontrado", "Confira se o link chegou inteiro.");
+      $("audio").src = SERVIDOR + "/natal/recado-audio?ouvir=1&r=" + r;
+      $("baixar").href = SERVIDOR + "/natal/recado-audio?baixar=1&r=" + r;
+      var dia = new Date(d.apaga_em).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      $("apaga").textContent = "Este áudio se apaga sozinho em " + dia + ". Se quiser guardar, baixe antes.";
+      mostrar("ok");
+    })
+    .catch(function () { erro("Sem internet agora", "Confira a internet e abra o link de novo."); });
+})();
+</script>
+</body>
+</html>
