@@ -2692,7 +2692,15 @@ const OFERTAS=[
  {id:"o13",t:"Assista ao pôr do sol, nem que seja da janela.",m:"pau",i:["bele","natu"],c:"quieta",l:"fora"},
  {id:"o14",t:"Dance uma música sozinha na sala.",m:"sen",i:["sent","esco"],c:"quieta",l:"casa"},
  {id:"o15",t:"Convide alguém para uma caminhada curta e conversem.",m:"soc",i:["comp","natu"],c:"conversa",l:"fora"},
- {id:"o16",t:"Separe uma roupa bonita e use hoje, só porque sim.",m:"con",i:["bele","esco"],c:"quieta",l:"casa"}];
+ {id:"o16",t:"Separe uma roupa bonita e use hoje, só porque sim.",m:"con",i:["bele","esco"],c:"quieta",l:"casa"},
+ /* 01/12: missões do Desafio (aprovadas pelo Daniel) */
+ {id:"o17",t:"Aprenda uma receita nova e faça hoje.",m:"des",i:["desa","sent"],c:"quieta",l:"casa"},
+ {id:"o18",t:"Caminhe um pouco mais longe do que de costume.",m:"des",i:["desa","natu"],c:"quieta",l:"fora"},
+ {id:"o19",t:"Termine uma palavra cruzada ou um quebra-cabeça.",m:"des",i:["desa","esco"],c:"quieta",l:"casa"},
+ {id:"o20",t:"Aprenda a letra de uma música e cante inteira.",m:"des",i:["desa","sent"],c:"quieta",l:"casa"},
+ {id:"o21",t:"Tente um passo de dança novo até ele sair.",m:"des",i:["desa","sent"],c:"quieta",l:"casa"},
+ {id:"o22",t:"Aprenda um ponto novo de tricô ou crochê.",m:"des",i:["desa","novi"],c:"quieta",l:"casa"},
+ {id:"o23",t:"Peça para alguém te ensinar algo novo no celular e depois faça sem ajuda.",m:"des",i:["desa","comp"],c:"conversa",l:"casa"}];
 let F5=null;
 function f5Abre(){ F5=f5Carrega("7e_fase5",{nao:{},aceitas:[],ensinou:[]}); F5.agora={}; F5.recusas=0; f5Q1(); }
 function f5S(){ f5Salva("7e_fase5",F5); }
@@ -2830,8 +2838,8 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=27"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=28"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=6"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->

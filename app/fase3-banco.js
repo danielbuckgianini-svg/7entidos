@@ -117,7 +117,8 @@ window.RG_BANCO = {
   pau:["sem hora para acabar","longe do celular","depois de um dia cheio","sem ninguém me chamar","num dia de folga","em silêncio"],
   sen:["pelo que eu vejo","pelo som","pelo cheiro","pelo sabor","pelo toque na pele","pelo movimento do corpo"],
   con:["com uma comida gostosa","ganhando um presentinho","levando algo para casa","com uma foto para guardar","com algo pronto no fim","com uma lembrança para mostrar"],
-  jei:["na hora que eu escolho","no meu ritmo","do jeito que eu inventei","sem ninguém dar palpite","no lugar que eu escolhi","decidindo tudo sozinha"]
+  jei:["na hora que eu escolho","no meu ritmo","do jeito que eu inventei","sem ninguém dar palpite","no lugar que eu escolhi","decidindo tudo sozinha"],
+  des:["aprendendo algo novo","vendo que eu dou conta","indo um pouco além do meu limite","sem desistir quando fica difícil","batendo uma meta minha","fazendo algo que eu nunca tinha feito"]   /* 01/12: Desafio (fotos regua-ultimo-<frase>.png) */
  },
 
  /* "Mais ou menos" → "O que faltou para ser um N?" (cada resposta puxa para um motivo; "outra coisa" abre o "Escrever o meu") */
