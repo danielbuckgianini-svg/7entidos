@@ -25,16 +25,16 @@ assert.strictEqual((await post("/natal/abrir", { t: g.token }, "https://exemplo.
 const a = (await post("/natal/abrir", { t: g.token.toLowerCase() })).d;
 assert.ok(a.ok);
 assert.deepStrictEqual(a.conteudo, { de_nome: "Rui", para_nome: "Leo", para: "irmao", embrulho: "classico", recado: "Feliz Natal, Leo", qualidades: ["Coragem"] });
-assert.strictEqual(a.codigo_adiante, g.par);
+assert.strictEqual(a.codigo_adiante, undefined, "o 2º mês é de quem comprou: não vai para quem recebe");
 assert.strictEqual(Date.parse(a.fim_premium), somarUmMes(Date.parse(a.ativado_em)));
 const n = natal(g.token);
 assert.strictEqual(n.situacao, "ativado"); assert.strictEqual(n.ativado_em, a.ativado_em); assert.strictEqual(n.fim_premium, a.fim_premium);
 assert.ok(!/Rui|Leo|Feliz Natal|Coragem/.test(KV.get("natal:" + g.token)), "nomes e recado apagados");
 assert.strictEqual(JSON.parse(KV.get("presente:" + g.codigo)).status, "usado", "código principal usado (não serve para mais ninguém)");
-assert.strictEqual(JSON.parse(KV.get("presente:" + g.par)).status, "pago", "código para passar adiante continua livre");
+assert.strictEqual(JSON.parse(KV.get("presente:" + g.par)).status, "pago", "o 2º mês (de quem comprou) continua livre");
 // Abrir de novo: não devolve nomes nem recado, só o que não é pessoal
 const b = (await post("/natal/abrir", { t: g.token })).d;
-assert.deepStrictEqual(b, { ok: false, erro: "ja_aberto", fim_premium: a.fim_premium, codigo_adiante: g.par });
+assert.deepStrictEqual(b, { ok: false, erro: "ja_aberto", fim_premium: a.fim_premium });
 // Não pago / inexistente
 const np = (await criarNatal(ENV, base)).registro;
 assert.strictEqual((await post("/natal/abrir", { t: np.token })).d.erro, "nao_disponivel");

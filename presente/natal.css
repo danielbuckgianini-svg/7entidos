@@ -225,3 +225,4 @@ textarea{resize:vertical;min-height:120px}
 .secundario.menor{text-decoration:none;min-height:56px;font-size:21px;max-width:72%}
 .secundario[aria-disabled=true]{filter:grayscale(.5) opacity(.6);cursor:wait}
 #t8 .dica{background:rgba(255,253,248,.9);border:2px dashed var(--ouro);border-radius:16px;padding:12px 14px;margin-top:14px;font-weight:700;text-align:center}
+.continuar{text-align:center}

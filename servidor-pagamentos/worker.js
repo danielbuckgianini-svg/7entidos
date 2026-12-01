@@ -470,7 +470,7 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
 // Abrir + ativar (o que a página de quem recebe chama quando a caixa abre):
 // 1) abre UMA vez (devolve nomes/recado/qualidades e apaga do servidor);
 // 2) usa o código principal (vira "usado": não serve para mais ninguém);
-// 3) anota ativado_em e fim_premium (1 mês a partir de hoje) e devolve o código "para passar adiante".
+// 3) anota ativado_em e fim_premium (1 mês a partir de hoje). O 2º mês fica com quem comprou.
 export function somarUmMes(ms) {
   const d = new Date(ms); const dia = d.getUTCDate();
   d.setUTCMonth(d.getUTCMonth() + 1);
@@ -482,8 +482,7 @@ export async function abrirEAtivar(env, token, agora = Date.now()) {
   if (!a.ok) {
     if (a.erro === "ja_aberto") { // já foi aberto: devolve só o que não é pessoal (para quem perdeu a tela no meio)
       const r = await lerNatal(env, token);
-      const p = r && r.codigo ? await lerPresente(env, r.codigo) : null;
-      return { ok: false, erro: "ja_aberto", fim_premium: (r && r.fim_premium) || "", codigo_adiante: (p && p.par) || "" };
+      return { ok: false, erro: "ja_aberto", fim_premium: (r && r.fim_premium) || "" };
     }
     return a;
   }
@@ -493,7 +492,8 @@ export async function abrirEAtivar(env, token, agora = Date.now()) {
   const ativado = new Date(agora).toISOString(), fim = new Date(somarUmMes(agora)).toISOString();
   await guardarNatal(env, { ...r, situacao: "ativado", ativado_em: ativado, fim_premium: fim });
   console.log("natal_ativado", token);
-  return { ok: true, conteudo: a.conteudo, ativado_em: ativado, fim_premium: fim, codigo_adiante: (p && p.par) || "" };
+  // O 2º mês (par) é de quem COMPROU (link "Ativar o meu mês"): nunca vai para quem recebe.
+  return { ok: true, conteudo: a.conteudo, ativado_em: ativado, fim_premium: fim };
 }
 
 // Recado de volta: vai pelo WhatsApp de quem recebe (o servidor não vê). SÓ se a pessoa marcar
