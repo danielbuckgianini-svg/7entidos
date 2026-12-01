@@ -1232,7 +1232,7 @@ function rgSitDe(n){ const r=RG.reg[n]; if(!r) return null; if(r.sit&&SIT[r.sit]
 const SIT_SEM_FOTO = new Set(PREVIA ? [] : ["ceu","arte","fotos","mar","chuva","silencio","cobertor","agua","abraco","comidavo","perfume","danca","rede","prancha","alongar","correr","respirar"]);
 SIT_SEM_FOTO.forEach(id=>{ try{ const im=new Image(); im.onload=()=>SIT_SEM_FOTO.delete(id); im.src=CANVA+"sit-"+id+".jpg"; }catch(e){} });
 const SIT_FOTO_F1 = { ceu:"Céu estrelado", fotos:"Foto antiga da família", mar:"Barulho do mar", chuva:"Chuva no telhado", silencio:"Silêncio da madrugada",
-  cobertor:"Cobertor no frio", agua:"Banho morno", abraco:"Abraço apertado", comidavo:"Arroz com feijão", perfume:"Perfume de quem você ama",
+  cobertor:"Cobertor no frio", abraco:"Abraço apertado",   /* 01/12: "água bem fresquinha" fica escondida até a foto própria (Banho morno é o oposto) */ comidavo:"Arroz com feijão", perfume:"Perfume de quem você ama",
   danca:"Dançar", rede:"Balançar na rede", alongar:"Alongar", correr:"Correr", respirar:"Respirar fundo" };
 function rgFotoF1Sit(id){ const nome=SIT_FOTO_F1[id]; if(!nome) return null; for(const s of SENT){ const j=s.o.indexOf(nome); if(j>=0) return foto(s.id,j); } return null; }
 function rgTemFotoSit(id){ return !SIT_SEM_FOTO.has(id) || !!rgFotoF1Sit(id); }
