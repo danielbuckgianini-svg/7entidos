@@ -75,6 +75,18 @@ window.plantaToca = function(){ try{ click(); }catch(e){} try{ vibra(10); }catch
 window.plantaFala = function(){ try{ click(); }catch(e){} const t=window._plantaTxt||""; const f=window.speechSynthesis; if(!f||!t) return;
   try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; f.speak(u); }catch(e){} };
 
+/* 01/12 · a voz da Brisa (a mesma do "Ouvir a Brisa": voz do celular em português, um pouco mais devagar).
+   brisaFala(texto, botao): toca; tocar de novo no botão para. O botão mostra "■ Parar" enquanto fala. */
+let plBt=null;
+function plParou(){ if(plBt){ plBt.textContent=plBt.dataset.rot||"▶ Ouvir"; plBt.classList.remove("on"); plBt=null; } }
+window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} plParou(); };
+window.brisaFala = function(t,bt){ const f=window.speechSynthesis; try{ window.click&&window.click(); }catch(e){}
+  if(bt && bt===plBt){ return window.brisaPara(); }
+  window.brisaPara(); if(!f||!t) return;
+  if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
+  try{ const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
+    u.onend=plParou; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } };
+
 /* 11.2 a festa: a planta sobe um andar com uma luz, som de vitória, vibração e uma frase da Brisa */
 function luz(){ const d=document.createElement("div"); d.className="rg-luz pl-luz"; d.style.setProperty("--k","#f5c542"); document.body.appendChild(d); setTimeout(()=>d.remove(),1400); }
 const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua plantinha subiu um andar! Agora ela tem "+k+" de 7.";
@@ -126,6 +138,11 @@ window.plantaTelaInicio = function(){ try{ click(); }catch(e){} if(typeof rgFech
     <button class="btn" type="button" onclick="click();f3Abre()">Continuar</button></div>`); };
 
 const css=document.createElement("style"); css.textContent=`
+.pl-apresenta{display:flex;gap:14px;align-items:center;max-width:460px;margin:4px auto 16px;padding:14px;border-radius:22px;background:rgba(127,211,138,.10);border:1.5px solid rgba(127,211,138,.45);text-align:left}
+.pl-apresenta p{margin:0 0 10px;font:600 19px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc}
+.pl-apft{flex:none;width:92px;height:115px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(127,211,138,.35),rgba(17,27,61,.6))}
+.pl-apft img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-ouvir{min-height:56px!important;padding:0 22px!important;font-size:19px!important;width:auto!important}
 .pl-bloco{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .pl-topo{flex-direction:column;align-items:center}
 .pl-planta{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:min(62vw,260px);min-height:64px;border-radius:28px}
