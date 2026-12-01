@@ -251,7 +251,10 @@
   }
   $("meu-mes").addEventListener("click", function (e) { if (!m.meu_mes) e.preventDefault(); });
 
-  // "Salvar comprovante": desenha o comprovante numa imagem e baixa (nada vai para o servidor).
+  // "Ver comprovante" (01/12): desenha o comprovante numa imagem e MOSTRA na tela primeiro (nada vai para o servidor).
+  // Só depois ela escolhe: "Salvar ou compartilhar" (o Compartilhar do próprio celular) ou, sem ele, "Salvar no aparelho".
+  // Nada de download automático. O arquivo se chama sempre "Comprovante-7entidos-presente.png".
+  var NOME_COMPROVANTE = "Comprovante-7entidos-presente.png";
   function salvarComprovante() {
     var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     var x = c.getContext("2d");
@@ -280,14 +283,7 @@
       linha("Código", m.codigo_presente || "", 1100);
       texto("Pagamento único. Não renova sozinho.", 1200, "600 34px Nunito, sans-serif", "#6B4A3F");
       texto("Compra feita no site 7entidos.com.br", 1260, "700 34px Nunito, sans-serif", "#1E5A40");
-      c.toBlob(function (blob) {
-        if (!blob) return;
-        var nome = "comprovante-7entidos-" + (m.codigo_presente || "presente") + ".png";
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        var b = $("salvar-comprovante"); b.textContent = "Comprovante salvo"; setTimeout(function () { b.textContent = "Salvar comprovante"; }, 3000);
-      }, "image/png");
+      c.toBlob(function (blob) { if (blob) mostrarComprovante(blob); }, "image/png");
     }
     var fontes = document.fonts && document.fonts.load ? Promise.all([
       document.fonts.load("800 76px 'Playfair Display'"), document.fonts.load("800 42px Nunito")]) : Promise.resolve();
@@ -295,6 +291,28 @@
       var logo = new Image(); logo.onload = function () { desenhar(logo); }; logo.onerror = function () { desenhar(null); };
       logo.src = "/assets/home/logo-7entidos.png";
     });
+  }
+  function mostrarComprovante(blob) {
+    var url = URL.createObjectURL(blob), arquivo = null;
+    try { arquivo = new File([blob], NOME_COMPROVANTE, { type: "image/png" }); } catch (e) {}
+    var podeCompartilhar = !!(arquivo && navigator.canShare && navigator.share && navigator.canShare({ files: [arquivo] }));
+    var v = document.createElement("div"); v.className = "comp-ver"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Seu comprovante");
+    v.innerHTML = '<div class="comp-caixa"><p class="comp-tit">Seu comprovante</p>' +
+      '<img src="' + url + '" alt="Comprovante do Presente de Natal 7entidos, com o resumo da compra, a data e o código">' +
+      (podeCompartilhar ? '<button class="continuar" type="button" data-a="compartilhar">Salvar ou compartilhar</button>'
+                        : '<button class="continuar" type="button" data-a="salvar">Salvar no aparelho</button>') +
+      '<p class="comp-dica">' + (podeCompartilhar ? 'No seu celular, escolha "Salvar imagem" ou envie para quem quiser.' : 'Se preferir, toque e segure na imagem para salvar.') + '</p>' +
+      '<button class="secundario" type="button" data-a="fechar">Fechar</button></div>';
+    function fechar() { v.remove(); document.body.classList.remove("comp-aberto"); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); $("salvar-comprovante").focus(); }
+    v.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-a]"); if (!a) { if (e.target === v) fechar(); return; }
+      if (a.dataset.a === "fechar") return fechar();
+      if (a.dataset.a === "compartilhar") return navigator.share({ files: [arquivo], title: "Comprovante 7entidos" }).catch(function () {});
+      if (a.dataset.a === "salvar") { var l = document.createElement("a"); l.href = url; l.download = NOME_COMPROVANTE; document.body.appendChild(l); l.click(); l.remove(); }
+    });
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape" && document.body.contains(v)) { fechar(); document.removeEventListener("keydown", esc); } });
+    document.body.appendChild(v); document.body.classList.add("comp-aberto");
+    var f = v.querySelector(".continuar"); if (f) f.focus();
   }
   $("salvar-comprovante").addEventListener("click", salvarComprovante);
   $("whatsapp").addEventListener("click", function () {

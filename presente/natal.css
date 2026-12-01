@@ -225,3 +225,12 @@ textarea{resize:vertical;min-height:120px}
 .secundario[aria-disabled=true]{filter:grayscale(.5) opacity(.6);cursor:wait}
 #t8 .dica{background:rgba(255,253,248,.9);border:2px dashed var(--ouro);border-radius:16px;padding:12px 14px;margin-top:14px;font-weight:700;text-align:center}
 .continuar{text-align:center}
+
+/* 01/12 · "Ver comprovante": o comprovante abre na tela primeiro, no visual da página; depois ela salva ou compartilha */
+.comp-ver{position:fixed;inset:0;z-index:50;background:rgba(43,20,12,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto}
+.comp-caixa{margin:auto;width:100%;max-width:440px;background:linear-gradient(180deg,#FFFBF2,var(--creme2));border:2px solid var(--ouro);border-radius:22px;padding:16px 16px 12px;text-align:center;box-shadow:0 20px 50px rgba(43,20,12,.35)}
+.comp-tit{font:700 22px "Playfair Display",Georgia,serif;color:var(--marrom,#4A2412);margin:0 0 8px}
+.comp-caixa img{display:block;width:auto;max-width:100%;max-height:56vh;height:auto;margin:0 auto 12px;border-radius:14px;box-shadow:0 6px 18px rgba(74,36,18,.18)}
+.comp-caixa .continuar,.comp-caixa .secundario{font-size:21px;min-height:54px;padding:10px 18px;margin-top:6px}
+.comp-dica{color:var(--apoio);font-size:15px;margin:8px 0 2px}
+body.comp-aberto{overflow:hidden}
