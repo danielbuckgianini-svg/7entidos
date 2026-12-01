@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/presente/natal.css?v=6">
+<link rel="stylesheet" href="/presente/natal.css?v=8">
 </head>
 <body>
 <div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
@@ -24,17 +24,16 @@
   <section id="t1" aria-labelledby="t1-titulo">
     <h1 id="t1-titulo">Para quem é o presente?</h1>
     <div class="opcoes duas" role="group" aria-label="Para quem é o presente" id="relacoes">
-      <button class="opcao" type="button" data-v="filho" aria-pressed="false">Filho</button>
+      <button class="opcao" type="button" data-v="filho" aria-pressed="false">Filhos</button>
       <button class="opcao" type="button" data-v="mae" aria-pressed="false">Mãe</button>
       <button class="opcao" type="button" data-v="conjuge" aria-pressed="false">Cônjuge</button>
       <button class="opcao" type="button" data-v="pai" aria-pressed="false">Pai</button>
-      <button class="opcao" type="button" data-v="irmao" aria-pressed="false">Irmão</button>
+      <button class="opcao" type="button" data-v="irmao" aria-pressed="false">Irmãos</button>
     </div>
     <label class="campo" for="de_nome">Seu nome</label>
     <input type="text" id="de_nome" maxlength="40" autocomplete="given-name" enterkeyhint="next">
     <label class="campo" for="para_nome">Nome de quem vai receber</label>
     <input type="text" id="para_nome" maxlength="40" autocomplete="off" enterkeyhint="done">
-    <p class="aviso">Pensado especialmente para pessoas a partir de 18 anos.</p>
     <p class="erro" id="t1-erro" role="alert"></p>
     <button class="continuar" type="button" id="t1-ok">Continuar</button>
   </section>
@@ -171,6 +170,7 @@
 
   <button class="secundario" type="button" id="recomecar" hidden>Começar de novo</button>
   <p class="rodape">Compra feita no site 7entidos.com.br</p>
+  <p class="rodape-idade">Pensado especialmente para pessoas a partir de 18 anos.</p>
 </main>
 <script src="/presente/montagem.js?v=6"></script>
 </body>

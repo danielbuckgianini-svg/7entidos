@@ -74,9 +74,8 @@ textarea{resize:vertical;min-height:120px}
 .voltar{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px;font:700 22px Nunito,sans-serif;color:var(--apoio);margin:0 0 6px}
 .erro{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;background:#FBE3E1;color:var(--vermelho-escuro);font-weight:800}
 .erro.ver{display:block}
-.aviso{display:flex;align-items:center;gap:12px;background:rgba(255,253,248,.85);border:2px solid var(--linha);border-radius:16px;padding:12px 14px;font-weight:700;margin-top:22px}
-.aviso::before{content:"18+";flex:0 0 46px;height:46px;display:grid;place-items:center;border-radius:50%;border:4px solid var(--vermelho);
-  background:#fff;color:var(--vermelho);font:900 17px Nunito,sans-serif}
+/* 01/12: o aviso de idade virou uma linha pequena e cinza, sem selo, no rodapé (antes: caixa com o selo vermelho "18+") */
+.rodape-idade{text-align:center;color:#8C817B;font-size:15px;font-weight:400;margin:6px 0 0}
 .contador{text-align:center;font-weight:800;color:var(--verde-escuro);margin:14px 0 0}
 /* Embrulhos (desenho provisório) */
 .embrulhos{display:grid;grid-template-columns:1fr;gap:12px}
