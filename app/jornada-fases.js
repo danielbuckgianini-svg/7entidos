@@ -140,6 +140,7 @@ function f6Fim(novo){ topo("fase 6 · validação"); noFim();
 
 /* ---------- Fase 7 · a entrada (o conteúdo novo vem no Bloco 4; por enquanto, o rascunho) ---------- */
 function f7Entrada(){ noFim(); try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(x){}
+  if(typeof window.f7Home === "function") return window.f7Home();   /* Bloco 4: a Fase 7 de verdade (fase7.js) */
   /* na prévia, o rascunho antigo das sugestões; para o público, só a porta (o conteúdo novo vem no Bloco 4) */
   if(typeof PREVIA !== "undefined" && PREVIA && typeof f5Abre === "function"){ try{ f3Carrega(); }catch(x){} return f5Abre(); }
   topo("fase 7 · sensações do dia");
