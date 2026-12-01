@@ -1,0 +1,10 @@
+rules_version = '2';
+// 7entidos · Presente de Natal · recados em áudio (Bloco 5)
+// Ninguém de fora lê nem grava. Só o servidor, com a conta de serviço.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{arquivo=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Loja do Presente de Natal. Enquanto estiver em construção, fica fora do Google. Tirar as 2 linhas abaixo no lançamento. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F7F1E6">
+<title>Dê um presente de Natal · 7entidos</title>
+<meta name="description" content="1 mês do 7entidos Premium para você e 1 mês para dar de presente. R$ 35 no Pix, pagamento único.">
+<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/estilo.css?v=1">
+</head>
+<body>
+<!-- Cenário "Natal de casa": cortina à esquerda, árvore à direita, luzes ao fundo (tudo em código, sem imagem colada). -->
+<div class="cenario" aria-hidden="true">
+  <div class="luzes-fundo"></div>
+  <div class="cortina"><span class="laco"></span></div>
+  <div class="arvore">
+    <span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span>
+    <span class="bola b4 ouro"></span><span class="bola b5"></span><span class="bola b6 ouro"></span>
+  </div>
+  <div class="guirlanda"></div>
+</div>
+
+<main class="palco">
+  <header class="topo">
+    <a class="logo" href="/" aria-label="7entidos · A vida é feita de boas sensações.">
+      <img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460">
+    </a>
+    <p class="apresenta">Apresenta</p>
+  </header>
+
+  <!-- Tela 0 · Abertura da loja (Bloco 1). As telas seguintes entram no Bloco 2. -->
+  <section class="tela" id="tela-abertura" aria-labelledby="t-abertura">
+    <h1 id="t-abertura" class="titulo-ouro">Dê um presente<br>de Natal</h1>
+    <p class="subtitulo">Agora é a sua vez.</p>
+
+    <img class="mandala" src="/assets/home/mandala-7.webp" alt="Mandala dos 7 sentidos" width="720" height="720">
+
+    <section class="cartao-oferta" aria-label="O que vem no presente">
+      <p class="oferta-grande">2 presentes</p>
+      <p class="oferta-linha">1 mês pra você + 1 mês pra dar</p>
+      <p class="oferta-preco">R$ 35</p>
+      <p class="oferta-pe">Pagamento único no Pix. Não renova sozinho.</p>
+    </section>
+
+    <button class="botao vermelho" id="comecar" type="button">Começar <span aria-hidden="true">›</span></button>
+    <p class="aviso-18"><span class="selo-18" aria-hidden="true">18+</span> Não recomendado para menores de 18 anos.</p>
+  </section>
+
+  <footer class="rodape">
+    <p>Compra feita no site 7entidos.com.br</p>
+  </footer>
+</main>
+
+<script src="/presente/presente.js?v=1"></script>
+</body>
+</html>

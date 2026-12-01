@@ -1,0 +1,11 @@
+rules_version = '2';
+// 7entidos · Presente de Natal
+// Ninguém de fora lê nem grava nada. Só o servidor (Cloudflare), com a conta de serviço,
+// fala com o Firestore — e a conta de serviço não passa por estas regras.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

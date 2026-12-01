@@ -1,0 +1,144 @@
+/* 7entidos · Loja do Presente de Natal · visual "Natal de casa"
+   Cores e letras num lugar só. Para mudar uma cor, mude aqui. */
+:root{
+  --creme:#F7F1E6;
+  --creme-escuro:#EFE3CC;
+  --vermelho:#B3262F;
+  --vermelho-escuro:#7E1820;
+  --verde:#1E5A40;
+  --verde-escuro:#0F3B29;
+  --dourado:#C9962E;
+  --dourado-claro:#F1D488;
+  --marrom:#4A2412;          /* títulos escuros, como nas telas do Canva */
+  --texto:#3B2414;
+  --titulo:"Playfair Display", Georgia, "Times New Roman", serif;
+  --corpo:Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  background:var(--creme);color:var(--texto);
+  font-family:var(--corpo);font-size:18px;line-height:1.45;
+  overflow-x:hidden;
+}
+img{max-width:100%;height:auto;display:block}
+
+/* ---------- Cenário (fica atrás de tudo) ---------- */
+.cenario{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(120% 70% at 50% 18%, #FFF8EA 0%, var(--creme) 45%, #EAD9B9 100%);}
+.luzes-fundo{position:absolute;inset:0;opacity:.75;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,214,140,.55) 0 18px, transparent 19px),
+    radial-gradient(circle at 30% 30%, rgba(255,226,170,.45) 0 26px, transparent 27px),
+    radial-gradient(circle at 72% 8%,  rgba(255,220,150,.5) 0 22px, transparent 23px),
+    radial-gradient(circle at 64% 40%, rgba(255,232,185,.35) 0 34px, transparent 35px),
+    radial-gradient(circle at 24% 62%, rgba(255,214,140,.35) 0 20px, transparent 21px),
+    radial-gradient(circle at 80% 70%, rgba(255,226,170,.4) 0 28px, transparent 29px),
+    radial-gradient(circle at 44% 84%, rgba(255,214,140,.3) 0 24px, transparent 25px);
+  filter:blur(6px);}
+/* Cortina vermelha de veludo */
+.cortina{position:absolute;top:-2%;left:0;bottom:0;width:clamp(48px,14vw,240px);
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 6%, rgba(255,255,255,.08) 10%, rgba(0,0,0,.18) 16%, rgba(0,0,0,.32) 22%),
+    linear-gradient(180deg,#C2303A,#8E1A23 60%,#6E1219);
+  border-bottom-right-radius:60% 20%;
+  box-shadow:8px 0 24px rgba(90,20,20,.35);}
+.cortina .laco{position:absolute;top:38%;right:-6px;width:20px;height:44px;border-radius:10px;
+  background:linear-gradient(180deg,var(--dourado-claro),var(--dourado) 60%,#8A6418);
+  box-shadow:0 2px 6px rgba(0,0,0,.35);}
+/* Árvore com bolas (lado direito) */
+.arvore{position:absolute;top:0;right:0;bottom:0;width:clamp(56px,16vw,280px);
+  background:
+    radial-gradient(ellipse 90% 14% at 100% 8%,  #1E5A40 60%, transparent 61%),
+    radial-gradient(ellipse 110% 16% at 100% 26%, #174A34 60%, transparent 61%),
+    radial-gradient(ellipse 120% 17% at 100% 46%, #1E5A40 60%, transparent 61%),
+    radial-gradient(ellipse 130% 18% at 100% 66%, #143F2C 60%, transparent 61%),
+    radial-gradient(ellipse 140% 18% at 100% 86%, #1E5A40 60%, transparent 61%);}
+.bola{position:absolute;width:clamp(18px,4vw,46px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FF9C9C,#C3202B 45%,#6E0C12);
+  box-shadow:0 4px 10px rgba(0,0,0,.3);}
+.bola.ouro{background:radial-gradient(circle at 35% 30%,#FFF1C2,#D7A63C 45%,#7A5512);}
+.b1{top:12%;right:22%}.b2{top:24%;right:46%}.b3{top:40%;right:18%}
+.b4{top:54%;right:52%}.b5{top:70%;right:28%}.b6{top:84%;right:58%}
+/* Guirlanda de pinheiro e luzinhas embaixo */
+.guirlanda{position:absolute;left:0;right:0;bottom:0;height:70px;
+  background:
+    radial-gradient(circle, #FFE9A8 0 3px, transparent 4px) 0 10px/46px 30px repeat-x,
+    radial-gradient(ellipse 30px 18px at 50% 100%, #1E5A40 70%, transparent 71%) 0 100%/40px 40px repeat-x;}
+
+/* ---------- Palco (o conteúdo) ---------- */
+.palco{position:relative;z-index:1;max-width:560px;margin:0 auto;
+  padding:16px clamp(56px,15vw,72px) 96px;text-align:center;}
+@media (max-width:420px){.palco{padding-left:48px;padding-right:48px}}
+
+.topo{margin-top:8px}
+.logo{display:inline-block;width:min(260px,70%)}
+.logo img{filter:drop-shadow(0 1px 1px rgba(74,36,18,.55)) drop-shadow(0 0 1px rgba(74,36,18,.6))}
+.apresenta{margin:10px 0 0;font-family:var(--corpo);font-size:13px;font-weight:700;
+  letter-spacing:.55em;text-transform:uppercase;color:var(--marrom);padding-left:.55em}
+
+h1,h2,.titulo{font-family:var(--titulo);color:var(--marrom);font-weight:800;line-height:1.05;margin:.2em 0}
+h1{font-size:clamp(38px,11vw,58px);text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.titulo-ouro{color:#C28A1E;
+  text-shadow:0 1px 0 #8A5F12,0 2px 0 #7A5310,0 4px 8px rgba(74,36,18,.35);}
+.subtitulo{font-family:var(--titulo);font-weight:700;font-size:clamp(24px,7vw,34px);color:var(--verde-escuro);margin:.1em 0 .4em}
+
+.mandala{width:min(300px,78%);margin:14px auto;border-radius:50%;
+  filter:drop-shadow(0 14px 22px rgba(74,36,18,.35))}
+
+/* ---------- Cartões ---------- */
+.cartao-oferta{margin:12px auto 18px;padding:18px 18px 16px;max-width:360px;border-radius:22px;
+  background:linear-gradient(180deg,#FFFBF2,var(--creme-escuro));
+  border:2px solid var(--dourado);box-shadow:0 10px 26px -12px rgba(74,36,18,.45)}
+.cartao-oferta p{margin:0}
+.oferta-grande{font-family:var(--titulo);font-weight:800;font-size:30px;color:var(--vermelho)}
+.oferta-linha{font-weight:700;color:var(--texto);margin-top:2px!important}
+.oferta-preco{font-family:var(--titulo);font-weight:800;font-size:46px;color:var(--verde);margin-top:6px!important;line-height:1.1}
+.oferta-pe{font-size:15px;color:#6B5236;margin-top:4px!important}
+
+/* ---------- Botões (pílulas com borda dourada, como no Canva) ---------- */
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;max-width:400px;min-height:64px;padding:10px 28px;margin:8px auto;
+  border-radius:999px;border:3px solid var(--dourado);cursor:pointer;
+  font-family:var(--titulo);font-weight:700;font-size:26px;line-height:1.1;
+  color:#FFF3D6;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -4px 8px rgba(0,0,0,.25),0 8px 18px -8px rgba(60,20,10,.6);
+  transition:transform .12s ease, filter .12s ease;}
+.botao:active{transform:translateY(1px) scale(.99)}
+.botao:hover{filter:brightness(1.06)}
+.botao:focus-visible,.opcao:focus-visible{outline:3px solid var(--verde-escuro);outline-offset:3px}
+.botao.vermelho{background:linear-gradient(180deg,#D0404A,var(--vermelho) 50%,var(--vermelho-escuro))}
+.botao.verde{background:linear-gradient(180deg,#2C7656,var(--verde) 50%,var(--verde-escuro))}
+.botao.menor{min-height:52px;font-size:21px;max-width:340px}
+.botao[disabled]{filter:grayscale(.6) opacity(.6);cursor:not-allowed}
+
+/* Opções (Filho, Mãe, Clássico, qualidades...): verde; escolhida = dourada com ✓ */
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.opcao{min-height:52px;padding:8px 14px;border-radius:999px;border:2px solid var(--dourado);cursor:pointer;
+  font-family:var(--titulo);font-weight:700;font-size:20px;color:#FFF3D6;
+  background:linear-gradient(180deg,#2C7656,var(--verde) 50%,var(--verde-escuro));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 6px 14px -8px rgba(0,0,0,.5);}
+.opcao[aria-pressed="true"],.opcao[aria-checked="true"]{color:var(--marrom);text-shadow:none;
+  background:linear-gradient(180deg,#FBE7A6,#E2BC5C 50%,#C9962E)}
+.opcao[aria-pressed="true"]::before,.opcao[aria-checked="true"]::before{content:"✓ ";font-weight:800}
+
+/* Campos */
+.campo{display:block;text-align:left;margin:12px 0}
+.campo span{display:block;font-weight:800;color:var(--marrom);margin-bottom:6px}
+.campo input{width:100%;min-height:54px;padding:12px 16px;border-radius:16px;font:inherit;color:var(--texto);
+  background:#FFFDF8;border:2px solid #D9C39A}
+.campo input:focus{outline:none;border-color:var(--dourado);box-shadow:0 0 0 3px rgba(201,150,46,.3)}
+
+/* Aviso 18+ */
+.aviso-18{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;font-size:15px;color:#5A4128}
+.selo-18{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  border:3px solid var(--vermelho);font-weight:800;font-size:13px;color:var(--vermelho);background:#fff}
+
+.rodape{margin-top:26px;font-size:14px;color:#6B5236}
+
+.tela[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
