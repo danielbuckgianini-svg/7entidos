@@ -22,7 +22,7 @@ function tq(){ try{ click(); }catch(x){} }
 function livre(){ return !!window.LIB_PULA; }                 /* a barra da prévia pula a espera */
 /* 01/12 · Bloco A: as fases que já estão no ar. Se a régua de alguém chegar numa fase que ainda não está no ar,
    ela vê "A Fase N está quase pronta. Volte amanhã!" (sem quebrar nada, sem preço). Para pôr uma fase no ar, some o número aqui. */
-var NO_AR = [1, 2, 3, 4];
+var NO_AR = [1, 2, 3, 4, 5, 6, 7];   /* 01/12 · Bloco B: as 7 fases no ar */
 function noAr(n){ return NO_AR.indexOf(n) >= 0; }
 window.JF_NO_AR = NO_AR;
 function quasePronta(n){
@@ -119,6 +119,7 @@ function f6Salva(s){ try{ localStorage.setItem(K6, JSON.stringify(s)); }catch(x)
 function f6Entrada(){
   noFim(); try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(x){}
   if(LIB.info(6).terminou) return f6Fim();
+  if(typeof window.f6Validacao === "function") return window.f6Validacao();   /* Bloco B: a Fase 6 de verdade (fase6.js) */
   var s = f6(); if(!s.intro) return f6Intro();
   return f6Espaco();
 }

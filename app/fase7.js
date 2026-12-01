@@ -53,13 +53,18 @@ function porChave(k){ var p = String(k).split("|"), s = SENT.find(function(x){ r
 
 /* ---------- o que ela mostrou (a ficha) ---------- */
 function pistas(){
-  var p = { gosto:{}, curtiu:{}, regua:{}, coringa:{} };
+  var p = { gosto:{}, curtiu:{}, regua:{}, coringa:{}, f6sent:{}, f6tema:{}, f6retesta:{} };
   try{ var F = FICHA.carrega();
     (F.gavetas.gostos || []).forEach(function(x){ if(x.tipo === "gosto" && x.rotulo){ var sid = (x.pecas && x.pecas.sentidos || [])[0]; if(sid) p.gosto[sid] = x.rotulo; } });
     (F.gavetas.jogo || []).forEach(function(x){ var sid = (x.pecas && x.pecas.sentidos || [])[0]; if(sid && x.extra && x.extra.curtiu != null) p.curtiu[sid] = +x.extra.curtiu; });
     (F.gavetas.regua || []).forEach(function(x){ if(x.forca === "fraca") return; ((x.pecas && x.pecas.sentidos) || []).forEach(function(sid){ p.regua[sid] = (p.regua[sid] || 0) + 1; }); });
   }catch(x){}
   var s = ler(); Object.keys(s.coringa.perguntas).forEach(function(q){ var r = s.coringa.perguntas[q]; if(!r || !r.sentidos) return; r.sentidos.forEach(function(sid){ p.coringa[sid] = (p.coringa[sid] || 0) + 1; }); });
+  /* Bloco B · o que a Fase 6 (Validação) confirmou: forte pesa mais; correção dela vale na hora; o que não confirmou volta para ser testado */
+  try{ var v6 = JSON.parse(localStorage.getItem("7e_fase6") || "null"); if(v6 && v6.v === 2 && v6.pistas) Object.keys(v6.pistas).forEach(function(k){ var x = v6.pistas[k], a = k.split(":");
+    if(a[0] === "gosto" && x.forca === "forte" && x.valor) p.gosto[a[1]] = x.valor;
+    else if(a[0] === "sentido") (x.forca === "forte" ? p.f6sent : p.f6retesta)[a[1]] = 1;
+    else if(a[0] === "tema"){ if(x.forca === "forte") p.f6tema[a[1]] = 1; else if(!x.negada) p.f6retesta["tema:" + a[1]] = 1; } }); }catch(x){}
   return p;
 }
 function semente(t){ var h = 2166136261; t = String(t); for(var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
@@ -71,7 +76,9 @@ function nota(it, slot, P, s, hoje){
   if(slot === "noite" && NAO_NOITE.indexOf(it.nome) >= 0) return -1e9;
   if(ESFORCO.indexOf(it.nome) >= 0 && P.gosto[it.sid] !== it.nome) return -1e9;   /* com esforço: só se ela mesma escolheu */
   var n = 0;
-  if(P.gosto[it.sid] === it.nome) n += 8;   /* o que ela mesma escolheu na Fase 1 vem primeiro */
+  if(P.gosto[it.sid] === it.nome) n += 8;
+  if(P.f6sent[it.sid]) n += 2;
+  if(window.F1_TEMAS){ var tt = F1_TEMAS.temasDe(it.nome); tt.forEach(function(t){ if(P.f6tema[t]) n += 1.5; else if(P.f6retesta["tema:" + t]) n += 0.5; }); }   /* o que ela mesma escolheu na Fase 1 vem primeiro */
   n += 1.5 * (P.curtiu[it.sid] || 0) + Math.min(3, P.regua[it.sid] || 0) + Math.min(3, P.coringa[it.sid] || 0);
   if(s.reac[it.k] === "gostei") n += 2;
   var v = s.vistas[it.k]; if(v != null && hoje - v < 7) n -= 40 - 4*(hoje - v);   /* não repete na mesma semana */
@@ -114,7 +121,7 @@ window.f7Home = function(){
   if(L.mais > 0 && resta > 0) mais = '<div class="f7-mais"><button class="btn" type="button" onclick="f7PedeMais()">Pedir mais uma</button><p class="sub">Você ainda pode pedir mais ' + resta + ' hoje.</p></div>';
   else mais = (falta.length ? "" : '<p class="f7-fim">' + FIM_LIMITE + '</p>');
   mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Escolhi estas pensando em tudo o que você me mostrou. Quando puder, vá atrás delas.") +
-    '<h2>Suas sensações de hoje</h2>' + html + (falta.length ? '<p class="f7-falta">' + falta.join(" ") + '</p>' : "") + mais + extrasHTML(),
+    '<h2>Suas sensações de hoje</h2>' + html + (falta.length ? '<p class="f7-falta">' + falta.join(" ") + '</p>' : "") + mais + missaoHTML() + flowHTML() + extrasHTML(),
     function(){ try{ document.querySelectorAll(".f7-c").forEach(function(c){ c.classList.add("on"); }); }catch(x){} });
 };
 window.f7Reage = function(kk, r){ tq(); var k = decodeURIComponent(kk), s = ler(); s.reac[k] = r; grava(s);
@@ -131,6 +138,44 @@ window.f7PedeMais = function(){ tq(); var s = ler(), d = hojeDe(s), L = lim();
 
 /* ---------- 3 e 4 · refazer uma fase e Rodada do Coringa (contadas por semana, desde segunda-feira às 5h) ---------- */
 function daSemana(lista){ var w = LIB.semanaDe(LIB.agora()); return (lista || []).filter(function(t){ return LIB.semanaDe(t) === w; }).length; }
+/* ---------- Bloco B · Missão do dia e Caça ao Flow (vieram da Fase 6 / Sala 23, porque pedem o dia seguinte) ----------
+   Missão do dia: uma sugestão para fazer hoje ("Topo!" ou "Hoje não"); no dia seguinte, 1 pergunta com nota de 0 a 10.
+   Caça ao Flow: só dentro do app, sem aviso extra: "Hoje teve um momento em que o tempo voou?". Uma vez por dia.
+   A nota da missão e o flow viram pista (forte com nota 8 ou mais) para as próximas sensações. Tudo só no celular. */
+var MISSOES = (typeof OFERTAS !== "undefined" ? OFERTAS : []);
+function missaoDoDia(s){ var d = LIB.hoje(); s.missao = s.missao || {}; if(s.missao[d]) return s.missao[d];
+  var usadas = {}; Object.keys(s.missao).forEach(function(k){ usadas[s.missao[k].id] = 1; });
+  var L = MISSOES.filter(function(o){ return !usadas[o.id]; }); if(!L.length) L = MISSOES.slice();
+  if(!L.length) return null;
+  var o = L[Math.floor(semente(d + "|missao") * L.length)]; s.missao[d] = { id:o.id }; grava(s); return s.missao[d]; }
+function missaoHTML(){ var s = ler(); if(!MISSOES.length) return "";
+  var ontem = (s.missao || {})[LIB.hoje() - 1];
+  if(ontem && ontem.topo && ontem.nota == null){ var oo = MISSOES.find(function(x){ return x.id === ontem.id; }) || { t:"" };
+    return '<div class="f7-ext"><div class="rot">A missão de ontem</div><p class="f7-mis">' + e(oo.t) + '</p><p class="sub">De 0 a 10, como foi?</p><div class="f7-notas">' +
+      [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" onclick="f7MissaoNota(' + n + ')">' + n + '</button>'; }).join("") +
+      '</div><button class="f7-sem" type="button" onclick="f7MissaoNota(-1)">Não deu para fazer</button></div>'; }
+  var m = missaoDoDia(s); if(!m) return ""; var o = MISSOES.find(function(x){ return x.id === m.id; }) || { t:"" };
+  return '<div class="f7-ext"><div class="rot">Missão do dia</div><p class="f7-mis">' + e(o.t) + '</p>' +
+    (m.topo ? '<p class="sub">Combinado! Amanhã eu te pergunto como foi.</p>' : m.topo === false ? '<p class="sub">Tudo bem. Amanhã tem outra.</p>' :
+      '<div class="f7-bt"><button type="button" onclick="f7Missao(1)">Topo!</button><button type="button" class="sec" onclick="f7Missao(0)">Hoje não</button></div>') + '</div>'; }
+window.f7Missao = function(ok){ tq(); var s = ler(), m = missaoDoDia(s); m.topo = !!ok; grava(s); f7Home(); };
+window.f7MissaoNota = function(n){ tq(); var s = ler(), m = s.missao[LIB.hoje() - 1]; if(!m) return f7Home();
+  m.nota = n < 0 ? "nao-fez" : n; grava(s);
+  try{ var o = MISSOES.find(function(x){ return x.id === m.id; }); if(o && n >= 0 && window.FICHA && FICHA.escreve) FICHA.anotaCorrecao && FICHA.anotaCorrecao(7, { id:"f7:missao:" + m.id, tipo:"missao", item:o.t, rotulo:o.t, de:null, para:String(n) }); }catch(x){}
+  f7Home(); };
+function flowHTML(){ var s = ler(), d = LIB.hoje(); s.flow = s.flow || {}; var f = s.flow[d];
+  if(f) return f.sim ? '<div class="f7-ext"><div class="rot">Caça ao Flow</div><p class="sub">Anotado: hoje o tempo voou' + (f.oque ? ' com ' + e(f.oque.toLowerCase()) : '') + '. 💛</p></div>' : "";
+  return '<div class="f7-ext"><div class="rot">Caça ao Flow</div><p class="f7-mis">Hoje teve um momento em que o tempo voou?</p>' +
+    '<div class="f7-bt"><button type="button" onclick="f7Flow(1)">Teve sim</button><button type="button" class="sec" onclick="f7Flow(0)">Hoje não</button></div></div>'; }
+window.f7Flow = function(sim){ tq(); var s = ler(), d = LIB.hoje(); s.flow = s.flow || {};
+  if(!sim){ s.flow[d] = { sim:false }; grava(s); return f7Home(); }
+  var hoje = doDia(s).map(porChave).filter(Boolean);
+  topo(); mostra('<div class="rot">Caça ao Flow</div><h2 class="rg-q">O tempo voou fazendo o quê?</h2><div class="f7-ext">' +
+    hoje.map(function(it){ return '<button class="f7-it" type="button" onclick="f7FlowO(\'' + encodeURIComponent(it.k) + '\')"><b>' + e(it.nome) + '</b></button>'; }).join("") +
+    '<button class="f7-it" type="button" onclick="f7FlowO(\'\')"><b>Outra coisa</b></button></div>'); };
+window.f7FlowO = function(kk){ tq(); var s = ler(), d = LIB.hoje(), k = decodeURIComponent(kk || ""), it = k ? porChave(k) : null; s.flow = s.flow || {};
+  s.flow[d] = { sim:true, oque:it ? it.nome : null }; if(it){ s.reac[k] = s.reac[k] || "gostei"; } grava(s); f7Home(); };
+
 function extrasHTML(){
   var s = ler(), L = lim(), cRest = L.coringa - daSemana(s.coringa.rodadas), rRest = L.refazer - daSemana(s.refazer);
   var cTxt = cRest > 0 ? (cRest === 1 ? "Você tem 1 nesta semana." : "Você tem " + cRest + " nesta semana.") : "A próxima rodada chega na segunda-feira.";
@@ -203,6 +248,7 @@ css.textContent =
  ".f7-falta{font-size:16px;opacity:.85;margin:4px 0 12px}.f7-fim{font-size:18px;line-height:1.45;margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(245,197,66,.12)}" +
  ".f7-mais{margin:14px 0}.f7-ext{display:grid;gap:8px;margin:18px 0}.f7-it{all:unset;cursor:pointer;display:block;padding:14px;border-radius:14px;border:1.5px solid rgba(169,179,209,.35);text-align:left}" +
  ".f7-it[disabled]{opacity:.55;cursor:default}.f7-it b{display:block;font-size:18px}.f7-it small{display:block;font-size:15px;opacity:.85;margin-top:4px}" +
+ ".f7-mis{font:600 21px/1.35 Fraunces,Georgia,serif;margin:4px 0 10px}.f7-notas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.f7-notas button{all:unset;cursor:pointer;text-align:center;min-height:46px;line-height:46px;border-radius:12px;border:1.5px solid rgba(169,179,209,.4);font-weight:800;font-size:18px}.f7-sem{all:unset;cursor:pointer;margin-top:6px;font-weight:700;text-decoration:underline;color:#f5c542;min-height:40px;display:inline-flex;align-items:center}" +
  ".f7-txt{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;border-radius:12px;margin:6px 0 12px}";
 document.head.appendChild(css);
 })();
