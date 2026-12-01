@@ -105,11 +105,6 @@ button{font-family:inherit}
 .pularbtn{all:unset;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;cursor:pointer;color:var(--azul);font-size:16px;padding:10px 14px;border-radius:999px;opacity:.8}
 .pularbtn:hover,.pularbtn:focus-visible{color:var(--creme);opacity:1;outline:2px solid rgba(245,197,66,.4)}
 .pularbtn[hidden]{display:none}
-#porque{position:fixed;inset:0;z-index:60;background:rgba(3,6,18,.6);display:flex;align-items:flex-end;justify-content:center;animation:abrePerto .2s ease-out}
-#porque .pq{width:100%;max-width:460px;background:#111a44;border-top:2px solid rgba(245,197,66,.5);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-#porque p{margin:0 0 4px;font-weight:800;font-size:19px;text-align:center}
-#porque button{all:unset;cursor:pointer;text-align:center;padding:14px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(169,179,209,.3);font-weight:800;font-size:17px}
-#porque button.volta{background:none;border:none;color:var(--azul);font-weight:600;font-size:15px;padding:6px}
 
 #palco{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:128px 18px 130px}
 .cena{width:100%;max-width:560px;text-align:center}
@@ -648,13 +643,13 @@ body{background:transparent!important}
 .btn.cta{min-height:70px;font-size:25px}
 @keyframes ctapulsa{0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(140,88,0,.35),0 6px 0 #a5740c,0 16px 28px -10px rgba(0,0,0,.75),0 0 0 0 rgba(245,197,66,.55)}
   50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(140,88,0,.35),0 6px 0 #a5740c,0 16px 28px -10px rgba(0,0,0,.75),0 0 0 14px rgba(245,197,66,0)}}
-.opt,.som,.curtiu button,.chips button,.ingr button,#porque button:not(.volta),.sentes button,.outro button{
+.opt,.som,.curtiu button,.chips button,.ingr button,.sentes button,.outro button{
   background-image:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 65%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 0 rgba(3,6,18,.7),0 12px 22px -12px rgba(0,0,0,.8);transition:transform .08s,box-shadow .08s,border-color .25s}
-.opt:active,.som:active,.curtiu button:active,.chips button:active,.ingr button:active,#porque button:not(.volta):active,.sentes button:active,.outro button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 rgba(3,6,18,.7)}
+.opt:active,.som:active,.curtiu button:active,.chips button:active,.ingr button:active,.sentes button:active,.outro button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 rgba(3,6,18,.7)}
 .escala button{box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 4px 0 rgba(3,6,18,.7)}
 .escala button:active{transform:translateY(3px)}
-.opt{font-size:22px}.som{font-size:20px}.curtiu button,.chips button,.sentes button{font-size:20px}.ingr button{font-size:16px}#porque button:not(.volta){font-size:19px}
+.opt{font-size:22px}.som{font-size:20px}.curtiu button,.chips button,.sentes button{font-size:20px}.ingr button{font-size:16px}
 /* 3. CONTRASTE: todo texto com pelo menos 4,5:1 (texto grande: 3:1), medido tela por tela */
 body.foco .topo,body.foco #pularbtn,body.foco #voltar{opacity:.9}
 body.foco .topo:hover,body.foco #pularbtn:focus-visible,body.foco #voltar:focus-visible{opacity:1}
@@ -1129,13 +1124,8 @@ function mostra(html, depois){
 function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} salvaLocal(); if(pos<R.length-1){ pos++; desenha(); } }
 function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear")) pos--; desenha(); } }
 const PULAVEIS=["brisa","nome","abre2","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
-/* ao tocar em "pular", pergunta rapidinho por quê (guarda em pulou_motivo_…) e depois pula */
-function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)||document.getElementById("porque")) return; click();
-  const k=p.t==="jogo"||p.t==="gosto"?p.t+"_"+SENT[p.i].id:p.t==="escala"?"escala_"+p.id:p.t;
-  const d=document.createElement("div"); d.id="porque"; d.innerHTML=`<div class="pq"><p>Antes de pular: por quê?</p>${["Achei chato","Não entendi","Não quero responder"].map(t=>`<button type="button">${t}</button>`).join("")}<button type="button" class="volta">Voltar</button></div>`;
-  document.body.appendChild(d);
-  d.querySelectorAll(".pq button").forEach(b=>b.onclick=()=>{ d.remove(); if(b.classList.contains("volta")) return; resp["pulou_motivo_"+k]=b.textContent; pularMesmo(); });
-  d.onclick=e=>{ if(e.target===d) d.remove(); }; }
+/* 01/12: ao tocar em "pular", vai direto para o próximo (sem perguntar o motivo). Continua guardando que aquele item foi pulado. */
+function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)) return; pularMesmo(); }
 function pularMesmo(){ const p=R[pos]; if(!p) return; click(); pararSom(); clearInterval(saborTm); clearTimeout(saborTm);
   if(audTom){ try{ audTom.pause(); }catch(e){} }
   if(p.t==="brisa"){ comecar(); return; }
@@ -2772,7 +2762,7 @@ registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=4"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=21"><\/script>')</script>
@@ -2812,12 +2802,12 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script src="medicao.js?v=1"></script>
 <script src="/js/consentimento.js?v=20261118"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
-<link rel="stylesheet" href="acessivel.css?v=3" id="acessivelcss">
+<link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
 <script src="acessivel.js?v=3"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=4"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=1"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->

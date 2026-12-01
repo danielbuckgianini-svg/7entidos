@@ -160,7 +160,7 @@ window.tela_tesouro = function(){
 };
 
 /* ---------- prévia: atalho direto para o Tesouro (#tesouro) ---------- */
-function irTesouro(){ try{ document.querySelectorAll("#rgmodal,.cresceov,#porque,#flowov").forEach(e=>e.remove()); }catch(e){}
+function irTesouro(){ try{ document.querySelectorAll("#rgmodal,.cresceov,#flowov").forEach(e=>e.remove()); }catch(e){}
   entrou = true; ir(R.findIndex(x=>x.t==="tesouro")); window.scrollTo(0,0); }
 window.irTesouro = irTesouro;
 const poeBotao = () => { const bar=document.getElementById("prevnav"); if(!bar||bar.querySelector(".ts-atalho")) return;

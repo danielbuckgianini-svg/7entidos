@@ -4,7 +4,7 @@
 (function(){
 if(typeof PREVIA==="undefined" || !PREVIA) return;
 const ok = f => typeof f==="function";
-const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#porque,#flowov").forEach(e=>e.remove()); }catch(e){} try{ sessionStorage.setItem("7e_previa_fase1","1"); }catch(e){} window.F3_TESTE=0; window.LIB_PULA=1; /* 01/12: a barra da prévia pula a espera da liberação */ try{ fn(); }catch(e){ console.error(e); } window.LIB_PULA=0; };
+const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#flowov").forEach(e=>e.remove()); }catch(e){} try{ sessionStorage.setItem("7e_previa_fase1","1"); }catch(e){} window.F3_TESTE=0; window.LIB_PULA=1; /* 01/12: a barra da prévia pula a espera da liberação */ try{ fn(); }catch(e){ console.error(e); } window.LIB_PULA=0; };
 const idx = (t,id) => R.findIndex(x=>x.t===t&&(id==null||x.id===id));
 const FASES = [
  {n:"Início", f:()=>{ entrou=false; ir(-1); }},

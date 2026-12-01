@@ -18,7 +18,7 @@
 .rg-ph b,.rg-ph code{color:#e4e8f6!important}
 
 /* ---------- 1. BOTÕES GRANDES E SEPARADOS: todo botão com pelo menos 64 px de altura ---------- */
-button,.btn,.opt,.linkflow,.rg-volta,.slink,.denovo,.f3nenhuma,.pular,.vlegb,.ouvirb,.rg-folga,.rg-fogo,.vbtn,#rgbarra button,#porque button,.rg-tres button,.rg-palavras button,.rg-sugs button,.scol button,.chips button,.sentes button{min-height:64px!important;box-sizing:border-box}
+button,.btn,.opt,.linkflow,.rg-volta,.slink,.denovo,.f3nenhuma,.pular,.vlegb,.ouvirb,.rg-folga,.rg-fogo,.vbtn,#rgbarra button,.rg-tres button,.rg-palavras button,.rg-sugs button,.scol button,.chips button,.sentes button{min-height:64px!important;box-sizing:border-box}
 .rg-volta,.slink,.denovo,.pular,.rg-folga,.linkflow,.vlegb,.ouvirb{display:inline-flex!important;align-items:center;justify-content:center;padding-left:18px!important;padding-right:18px!important}
 .rg-tres,.sbaixo,.vbotoes,.rg-sugs,.rg-palavras,.chips{gap:12px!important}
 input[type=text],input[type=email],input:not([type]),#nm{min-height:64px!important;font-size:20px!important}
@@ -44,8 +44,6 @@ body{font-size:19px}
 .const .xde7 small{font-size:16px!important}
 .voltar{font-size:18px!important}
 .pularbtn{font-size:18px!important}
-#porque button{font-size:18px!important}
-#porque button.volta{font-size:18px!important}
 .rot{font-size:16px!important}
 .miud{font-size:18px!important}
 .miud.mini{font-size:18px!important}
