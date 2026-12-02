@@ -1187,7 +1187,7 @@ function mostra(html, depois){
   if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); setTimeout(poe,430); } else poe();
 }
 function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} salvaLocal(); if(pos<R.length-1){ pos++; desenha(); } }
-function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear")) pos--; desenha(); } }
+function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
 const PULAVEIS=["brisa","nome","abre2","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* 01/12: ao tocar em "pular", vai direto para o próximo (sem perguntar o motivo). Continua guardando que aquele item foi pulado. */
 function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)) return; pularMesmo(); }
@@ -1263,7 +1263,7 @@ function desenha(){
   document.body.classList.remove("emf3");
   document.querySelectorAll("body > .saborear").forEach(e=>e.remove());
   foco(null); botaoFundo(null);
-  const p=R[pos]; document.getElementById("voltar").hidden = pos===0 || ["revela","grafico","abre2","saborear"].includes(p.t);
+  const p=R[pos]; document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
@@ -1459,15 +1459,22 @@ function telaNotas(p){ mostra(`<div class="rot">Fase 1</div><div class="rt-brisa
     <p class="sub notas-exp" style="margin-top:18px"><b>10</b> é um momento raro em que você esquece de tudo em volta, o tempo parece parar.</p>
     <p class="sub notas-exp"><b>0</b> é nada, você quase não sente.</p><button class="btn" type="button" id="notasok">Entendi</button>`,
     c=>{ c.querySelector("#notasok").onclick=()=>{ click(); resp.viu_notas=true; salvaLocal(); escala(p); }; }); }
+/* 02/12 · se ela acabou de responder no fim da Fase 1 (menos de 3 horas), a entrada da Fase 2 não pergunta de novo:
+   usa a mesma resposta. Depois de 3 horas, pergunta outra vez (pedido do Daniel). */
+const ESC_REPETE_H = 3;
+function escalaRecente(p){ if(p.id!=="entrada2") return false; const t=resp.em_escala_saida1, s=resp.sent_escala_saida1;
+  return resp.escala_saida1!=null && s && t && (Date.now()-t) < ESC_REPETE_H*3600e3; }
 function escala(p){
+  if(escalaRecente(p)){ resp.escala_entrada2=resp.escala_saida1; resp.sent_escala_entrada2=Object.assign({},resp.sent_escala_saida1,{igual_saida1:true}); resp.em_escala_entrada2=resp.em_escala_saida1;
+    ocupado=false; return avanca(); }
   if(p.id==="chegada" && !resp.viu_notas) return telaNotas(p);
   const id=p.id, k="escala_"+id, ent=ENTRADAS.includes(id), antes=PAR_ESC[id]?escDe(PAR_ESC[id]):null, sel=resp["sent_"+k]&&resp["sent_"+k].palavra;
   const rot=id==="chegada"?"Antes de começar":id==="entrada2"?"Antes dos jogos":id==="saida1"?"Fim da Fase 1":"Depois dos 7 sentidos";
-  mostra(`<div class="escmdl">${mandala(110,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
+  mostra(`<div class="escmdl viva">${mandala(140,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
     <div class="escbloco" id="escbloco"><div class="rot">${rot}</div><h2>Como você está se sentindo agora?</h2>
     <p class="sub">Toque na palavra que mais combina com você.</p>
     <div class="sx-grid">${SENTIR_VIS.filter(kk=>!SENTIR_PENDENTE.has(kk)).map(kk=>SENTIR.find(x=>x[0]===kk)).map(([kk,w])=>`<button type="button" class="sx-card ${sel===w?"sel":""}" onclick="escolhePalavra(this,'${k}','${w}')"><span class="sx-ft"><img src="${fotoSentir(kk)}" alt="" data-canva="sentir-${kk}.png"></span><span class="sx-w">${w}</span></button>`).join("")}</div></div>`,
-    c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}));
+    c=>poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:TODOS,miolo:true}));   /* 02/12 · mandala maior, colorida e com luz atrás (pedido do Daniel) */
 }
 function escolhePalavra(b,k,w){ if(ocupado) return; click(); vibra(10); const ant=resp["sent_"+k];
   resp["sent_"+k]={palavra:w,nota:ant&&ant.palavra===w?ant.nota:null,coluna:"palavra"};
@@ -1481,7 +1488,7 @@ function telaQuanto(p,w){ const id=p.id, k="escala_"+id, v=resp[k], antes=PAR_ES
     <div class="palavra" id="vpal"></div></div>`, c=>{ poeMandala(c.querySelector("#mesc"),{pos:TODOS,luz:[],miolo:false}); if(v!=null) visor(v); });
   window.VOLTA_SUB=()=>escala(p); }
 function escolheQuanto(b,k,n){ if(ocupado) return; const id=k.replace("escala_",""), w=(resp["sent_"+k]||{}).palavra||"";
-  resp[k]=n; resp["sent_"+k]={palavra:w,nota:n,coluna:"palavra"}; click(); visor(n); vibra(8+n); guardaIndice(n,w,ENTRADAS.includes(id)?"entrada":"saida");
+  resp[k]=n; resp["sent_"+k]={palavra:w,nota:n,coluna:"palavra"}; resp["em_"+k]=Date.now(); click(); visor(n); vibra(8+n); guardaIndice(n,w,ENTRADAS.includes(id)?"entrada":"saida");
   b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); ocupado=true; clearTimeout(window._escTm);
   const fr=PAR_ESC[id]?comparaFase(PAR_ESC[id],id):"";
   if(fr){ const eb=document.getElementById("escbloco"); eb.insertAdjacentHTML("beforeend",fr); const cp=eb.querySelector(".compara"); try{ cp.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}

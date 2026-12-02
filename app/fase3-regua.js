@@ -1375,7 +1375,7 @@ window.rgPlantaInfo = function(){ click(); const c=rgPlantaConta(), J=JOGAVEIS.l
     <p><b>O que você já fez:</b> ${esc(feito.join(", "))}.</p>
     <p>${c.fim ? "<b>Fase 3 completa.</b> A sua plantinha virou um botão de flor. Nas próximas fases, ela abre." : `<b>O que falta:</b> ${esc(falta.join(", "))}.`}</p>
     <button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); };
-window.f3Mapa3 = function(){ rgCarrega(); rgFechaModal(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){}
+window.f3Mapa3 = function(){ { const vb=document.getElementById("rgvoltaf3"); if(vb) vb.remove(); } rgCarrega(); rgFechaModal(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){}
   if(!RG.intro) return desenha();
   rgTopo("mapa da fase 3"); window.RG_TELA="mapa";
   const t=tiOk(), rOk=rgReguaPronta(), mOk=rgMotivosOk(), hojeMec=rgMecDoDia(), feitosR=JOGAVEIS.filter(n=>RG.feitos[n]!=null).length;
@@ -1396,7 +1396,7 @@ window.f3Mapa3 = function(){ rgCarrega(); rgFechaModal(); entrou=true; pos=R.len
       ${FASES_SEPARADAS?"":`<div class="f3m-it fecha"><span class="f3m-n">3</span><span class="f3m-t"><b>Validação</b><small>Em breve</small></span><em>🔒 Em breve</em></div>`}
     </div>
     ${fimOk||LIVRE&&PREVIA?`<div style="margin-top:16px"><button class="btn${fimOk?"":" sec"}" type="button" onclick="click();rgFimFase3()">${fimOk?"Ver o fim da Fase 3":"Ver o fim da Fase 3 (só na prévia)"}</button></div>`:""}
-    ${PREVIA?`<div class="rg-previa"><small class="sub" style="margin:0;font-size:18px">Só na prévia: resumos das fases anteriores</small>
+    ${PREVIA||rgPremium()?`<div class="rg-previa">${PREVIA?`<small class="sub" style="margin:0;font-size:18px">Só na prévia: resumos das fases anteriores</small>`:""}
       <button class="linkflow" type="button" onclick="rgVerResumo(1)">Ver o resumo da Fase 1</button>
       <button class="linkflow" type="button" onclick="rgVerResumo(2)">Ver o resumo da Fase 2</button>
       ${TESTE?`<button class="linkflow" type="button" onclick="tiCompletaTeste();f3Mapa3()">Preencher o teste de imagens inteiro</button>`:""}</div>`:""}
@@ -1417,8 +1417,14 @@ window.rgCuringaSalva = function(){ const t=document.getElementById("rgtxt"), v=
   rgFechaModal(); f3Mapa3(); rgAvisoFrase(frId); };
 window.rgCuringaPula = function(){ click(); const cur=rgCuringa(); RG.curinga[cur.d]={q:cur.q,pulou:true}; rgSalva(); f3Mapa3(); };
 /* prévia: abrir o resumo do fim da Fase 1 ou da Fase 2 (com as respostas de exemplo, se não houver as dela) */
+/* 02/12 (pedido do Daniel): os resumos da Fase 1 e da Fase 2 aparecem também para quem é Premium. Sem preço e sem compra para quem não é. */
+function rgPremium(){ try{ return !!(window.LIB&&LIB.plano().tipo==="premium"); }catch(e){ return false; } }
 window.rgVerResumo = function(f){ click(); rgExemploF1(); try{ localStorage.removeItem("7e_fase3_ativa"); }catch(e){}
-  const i=R.findIndex(p=>p.t===(f===1?"fim1":"grafico")); if(i<0) return; pos=i; entrou=true; const bb=document.getElementById("rgbarra"); desenha(); };
+  const i=R.findIndex(p=>p.t===(f===1?"fim1":"grafico")); if(i<0) return; pos=i; entrou=true; desenha(); rgBotaoVoltaF3(); };
+/* quem veio ver o resumo tem um botão fixo para voltar à Fase 3 (assim não cai de novo na Fase 1 ou 2) */
+function rgBotaoVoltaF3(){ let b=document.getElementById("rgvoltaf3"); if(!b){ b=document.createElement("button"); b.id="rgvoltaf3"; b.type="button";
+    b.textContent="← Voltar para a Fase 3"; b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9990;min-height:52px;padding:12px 22px;border-radius:999px;border:0;background:#f5c542;color:#0b1430;font:800 18px Nunito,Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    b.onclick=function(){ b.remove(); f3Mapa3(); }; document.body.appendChild(b); } }
 
 /* ---------- FIM DA FASE 3: vídeo-resumo da Brisa + o tipo divertido com o cartão + a porta da Fase 4 "em breve" ---------- */
 /* ---------- FIM DA FASE 3 (V4): tela NEUTRA. Nada de palpites, "Suas pistas" ou "Cérebro da Brisa". ----------

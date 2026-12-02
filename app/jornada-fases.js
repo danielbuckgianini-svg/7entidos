@@ -42,7 +42,9 @@ css.textContent =
  ".jf-mec{display:grid;gap:8px;margin:14px 0}" +
  ".jf-mec div{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1.5px dashed rgba(169,179,209,.45);opacity:.85}" +
  ".jf-mec b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(169,179,209,.18);font-size:15px}" +
- ".jf-mec span{flex:1;font-weight:700;font-size:17px}.jf-mec small{display:block;font-weight:600;font-size:14px;opacity:.8}";
+ ".jf-mec span{flex:1;font-weight:700;font-size:17px}.jf-mec small{display:block;font-weight:600;font-size:14px;opacity:.8}" +
+ ".jf-crono{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px auto 10px}.jf-crono small{font:700 14px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a9b3d1}" +
+ ".jf-crono i{font:700 .55em Manrope,system-ui,sans-serif;font-style:normal;margin:0 .15em}.jf-crono b{font:700 clamp(28px,8.5vw,38px)/1.1 'Space Mono',ui-monospace,monospace;color:#f5c542;letter-spacing:.04em;font-variant-numeric:tabular-nums}";
 document.head.appendChild(css);
 
 /* ---------- 3 · a tela de espera ---------- */
@@ -65,9 +67,20 @@ function espera(n){
   var sub = n === 7 ? "" : '<p class="jf-quando">Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';
   mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou a Fase " + (n-1) + ". Até lá!") +
-    '<h2>' + h2 + '</h2>' + sub + extrasEspera(n), ligaNota);
+    '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n), function(c){ ligaCronometro(n); return ligaNota(c); });
   vigia(n);
 }
+/* 02/12 · cronômetro até a hora em que a fase abre (pedido do Daniel). Conta no relógio do app (LIB), que a prévia pode adiantar. */
+var cronoTm = null;
+function cronometroHTML(ate){ return '<p class="jf-crono" id="jf-crono" data-ate="' + ate + '" aria-live="off"></p>'; }
+function dois(x){ return (x < 10 ? "0" : "") + x; }
+function pintaCronometro(){ var el = document.getElementById("jf-crono"); if(!el){ clearInterval(cronoTm); return false; }
+  var falta = Math.max(0, Math.floor((+el.dataset.ate - LIB.agora()) / 1000));
+  var d = Math.floor(falta / 86400), h = Math.floor(falta % 86400 / 3600), m = Math.floor(falta % 3600 / 60), s = falta % 60;
+  el.innerHTML = '<small>Faltam</small><b>' + (d ? d + '<i>' + (d === 1 ? " dia " : " dias ") + '</i>' : "") + dois(h) + ':' + dois(m) + ':' + dois(s) + '</b>';
+  return falta > 0; }
+function ligaCronometro(n){ clearInterval(cronoTm); if(!pintaCronometro()) return;
+  cronoTm = setInterval(function(){ if(!pintaCronometro()){ clearInterval(cronoTm); if(document.getElementById("jf-crono") && LIB.aberta(n)) espera(n); } }, 1000); }
 
 /* ---------- para onde ela vai agora (quem volta, ou quem termina uma fase) ---------- */
 var ABRE = {};                                              /* as entradas originais de cada fase */
