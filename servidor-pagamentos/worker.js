@@ -23,6 +23,16 @@ const PRODUTO = {
   codigoInterno: "presente-premium-1-mes",
 };
 
+// 02/12 · Bloco 4: venda do Pro e do Premium pelo Pix (pagamento único, NÃO renova sozinho).
+// A pessoa paga e recebe UM código. No app, em "Resgatar código", o código liga o plano pelo tempo comprado.
+// Preços iguais aos do app (decisão do Daniel): Pro R$ 19,90/mês ou R$ 199/ano; Premium R$ 29,90/mês ou R$ 299/ano.
+export const PLANOS = {
+  "pro-mensal":     { plano: "pro",     meses: 1,  valor: 19.90, titulo: "7entidos Pro: 1 mês" },
+  "pro-anual":      { plano: "pro",     meses: 12, valor: 199,   titulo: "7entidos Pro: 1 ano" },
+  "premium-mensal": { plano: "premium", meses: 1,  valor: 29.90, titulo: "7entidos Premium: 1 mês" },
+  "premium-anual":  { plano: "premium", meses: 12, valor: 299,   titulo: "7entidos Premium: 1 ano" },
+};
+
 // O Mercado Pago exige um e-mail de comprador. Para não pedir dado pessoal, usamos o e-mail da empresa
 // (decisão do Daniel, 30/11: opção A). Ele é diferente do e-mail da conta do Mercado Pago da DBGIANINI.
 const EMAIL_COMPRADOR = "contato@bsgianini.com";
@@ -92,12 +102,14 @@ async function guardar(env, p) {
   const limpo = { codigo: p.codigo, status: p.status, valor: p.valor, data: p.data, pedido: p.pedido };
   if (p.par) limpo.par = p.par;
   if (p.natal) limpo.natal = p.natal; // token do presente de Natal (não é dado pessoal)
+  if (p.plano) limpo.plano = p.plano; // 02/12 · Bloco 4: "pro" ou "premium" (compra de plano no site)
+  if (p.meses) limpo.meses = p.meses; // 1 (mensal) ou 12 (anual)
   if (p.teste) limpo.teste = true;    // 02/12: Pix de teste (R$ 1,00 com o código de revisão): não entra na conta das vendas
   await env.PRESENTES.put(chaveKV(p.codigo), JSON.stringify(limpo));
 }
 
 // ---------- 1. Criar o Pix ----------
-export function montarPedido(codigo, preco, modoTeste) {
+export function montarPedido(codigo, preco, modoTeste, produto = PRODUTO) {
   const valor = preco.toFixed(2); // o Mercado Pago quer texto, ex.: "1.00"
   const payer = { email: EMAIL_COMPRADOR };
   // Só no teste: com o nome "APRO" o Mercado Pago aprova o Pix de teste sozinho (documentação oficial).
@@ -107,8 +119,8 @@ export function montarPedido(codigo, preco, modoTeste) {
     processing_mode: "automatic",
     external_reference: codigo,
     total_amount: valor,
-    description: PRODUTO.titulo,
-    items: [{ title: PRODUTO.titulo, unit_price: valor, quantity: 1, external_code: PRODUTO.codigoInterno }],
+    description: produto.titulo,
+    items: [{ title: produto.titulo, unit_price: valor, quantity: 1, external_code: produto.codigoInterno }],
     payer,
     transactions: {
       payments: [{
@@ -135,7 +147,7 @@ async function gerarPix(env, extra = {}) {
     return c;
   };
   const codigo = await sortear("");
-  const par = await sortear(codigo);
+  const par = extra.plano ? null : await sortear(codigo);   // compra de plano: um código só (sem "para passar adiante")
 
   const criadoEm = Date.now();
   const r = await fetch("https://api.mercadopago.com/v1/orders", {
@@ -145,7 +157,7 @@ async function gerarPix(env, extra = {}) {
       "Content-Type": "application/json",
       "X-Idempotency-Key": crypto.randomUUID(),
     },
-    body: JSON.stringify(montarPedido(codigo, preco, env.MP_MODO_TESTE === "sim")),
+    body: JSON.stringify(montarPedido(codigo, preco, env.MP_MODO_TESTE === "sim", extra.produto || PRODUTO)),
   });
 
   if (!r.ok) {
@@ -163,8 +175,10 @@ async function gerarPix(env, extra = {}) {
     return { ok: false, status: 502, erro: "mercadopago_sem_qr" };
   }
 
-  const registro = { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id, par };
+  const registro = { codigo, status: "aguardando", valor: preco, data: new Date(criadoEm).toISOString(), pedido: pedido.id };
+  if (par) registro.par = par;
   if (extra.natal) registro.natal = extra.natal;
+  if (extra.plano) { registro.plano = extra.plano; registro.meses = extra.meses; }
   if (extra.teste) registro.teste = true;
   await guardar(env, registro);
   return {
@@ -278,6 +292,7 @@ async function statusPresente(env, codigo, origem) {
   }
   const pago = p.status === "pago" || p.status === "usado";
   const dados = { ok: true, codigo, pago, usado: p.status === "usado" };
+  if (pago && p.plano) { dados.plano = p.plano; dados.meses = p.meses || 1; }   // Bloco 4: compra de plano
   if (pago && p.par) dados.codigo_adiante = p.par; // só o principal tem par, e só aparece depois de pago
   // Presente de Natal: depois de pago, devolve o código 7S-XXXX e o link "Ativar o meu mês" de quem comprou.
   if (pago && p.natal) {
@@ -337,6 +352,8 @@ async function usarPresente(env, codigo, origem) {
   if (p.status !== "pago") return resposta({ ok: false, erro: "nao_pago" }, 402, origem);
   await guardar(env, { ...p, status: "usado" });
   console.log("presente_usado", codigo);
+  // Bloco 4: código de plano comprado no site liga o plano e o tempo comprados; os outros (presente) = 1 mês de Premium.
+  if (p.plano) return resposta({ ok: true, codigo, meses: p.meses || 1, plano: p.plano }, 200, origem);
   return resposta({ ok: true, codigo, meses: 1 }, 200, origem);
 }
 
@@ -522,6 +539,38 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
   const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora, teste });
   const dados = { ok: true, token, codigo: g.codigo, codigo_presente: criado.registro.codigo_presente, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
+    qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
+  await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
+  return { status: 200, dados };
+}
+
+// ---------- Bloco 4 · Comprar o Pro ou o Premium pelo Pix (página 7entidos.com.br/planos/) ----------
+// corpo: { escolha: "pro-anual" | "pro-mensal" | "premium-anual" | "premium-mensal", compra: "id-da-tentativa", teste?: código de revisão }
+// O mesmo "compra" devolve o MESMO Pix (clique duplo, página recarregada): nunca cobra duas vezes.
+// Nada da pessoa é pedido nem guardado (só o código, o plano, o tempo, o valor e o número do pedido no Mercado Pago).
+export async function criarPlanoPix(env, corpo, agora = Date.now()) {
+  const escolha = String((corpo && corpo.escolha) || "");
+  const prod = PLANOS[escolha];
+  if (!prod) return { status: 400, dados: { ok: false, erro: "plano_invalido" } };
+  const compra = String((corpo && corpo.compra) || "");
+  if (!COMPRA_VALIDA.test(compra)) return { status: 400, dados: { ok: false, erro: "compra_invalida" } };
+  const chaveCompra = "planocompra:" + compra;
+  const antes = await env.PRESENTES.get(chaveCompra);
+  if (antes) {
+    const a = JSON.parse(antes);
+    if (a.escolha === escolha) {
+      const pago = await lerPresente(env, a.codigo);
+      if (pago && (pago.status === "pago" || pago.status === "usado")) return { status: 200, dados: { ok: true, ja_pago: true, codigo: a.codigo, plano: prod.plano, meses: prod.meses } };
+      if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
+    }
+  }
+  // Teste de ponta a ponta: com o código de revisão (segredo CODIGO_REVISAO) o Pix sai de R$ 1,00 e fica marcado "teste".
+  const teste = !!(corpo && corpo.teste && ehCodigoRevisao(env, String(corpo.teste).trim().toUpperCase()));
+  if (teste) console.log("plano_teste_1_real");
+  const produto = { titulo: prod.titulo, codigoInterno: escolha };
+  const g = await gerarPix(env, { plano: prod.plano, meses: prod.meses, produto, preco: teste ? 1 : prod.valor, teste });
+  if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
+  const dados = { ok: true, escolha, plano: prod.plano, meses: prod.meses, codigo: g.codigo, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
     qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
   await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
   return { status: 200, dados };
@@ -833,6 +882,22 @@ export default {
       try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
       try {
         return await usarPresente(env, String((corpo && corpo.codigo) || "").toUpperCase(), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // Bloco 4 · Comprar o Pro ou o Premium pelo Pix (só pedidos vindos do nosso site).
+    if (url.pathname === "/planos/criar") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await criarPlanoPix(env, corpo);
+        return resposta(r.dados, r.status, origem);
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
