@@ -24,8 +24,8 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <script src="/pesquisa/config.js"></script>
 <!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
 <!-- 02/12 · aviso de novidades: antes de tudo, para saber se a pessoa já usava o app -->
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=9"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=10"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -2243,7 +2243,7 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
 /* 26/11: a Fase 3 ainda está sendo decidida. Para o público, o fim da Fase 2 mostra uma porta trancada; na prévia (Daniel) ela abre. */
 /* 01/12 · liberação das fases: a Fase 3 (e as seguintes) abrem para todos, cada uma no dia certo da régua (liberacao.js + jornada-fases.js). */
-const F3_ABERTA = PREVIA;   /* 02/12 (Daniel): Fase 3 trancada de novo para o público, com a lista de espera (nome e e-mail opcionais). Na prévia ela abre. Para reabrir: true */
+const F3_ABERTA = true;   /* 02/12 (Daniel): a porta "em preparação" e a lista de espera saem. A Fase 3 abre para quem tem plano (ou já fez a Fase 3); o Grátis encontra a tela da trava. Os nomes e e-mails da lista continuam na planilha. */
 function porta3HTML(avisado){
   return `<div class="porta3"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com a mandala dos 7 sentidos e luz dourada escapando pela fresta" width="720" height="892"></div>
   <div class="pt-rot">Fase 3 · em preparação</div><h2>${comNome("{n}, a próxima porta já tem o seu nome.","A próxima porta já tem o seu nome.")}</h2>
@@ -2949,7 +2949,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=3"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=5"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=1"><\/script>')</script>
 </body>

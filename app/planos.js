@@ -138,7 +138,7 @@ function abre(origem, extra){
   return canal().then(function(cn){
     var p = plano();
     if(p.tipo !== "gratis") return false;                       /* quem já tem plano: nada de oferta */
-    if(cn === "procura" && origem !== "fimF2" && origem !== "espera3") return false;   /* teste de procura: só na porta da Fase 3 */
+    if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
     if(cn === "play" && !precosPlay) PLANOS_PLAY.precos().then(function(r){ precosPlay = r || {}; repinta(cn); }).catch(function(){ precosPlay = {}; repinta(cn); });
     return true;
@@ -255,7 +255,7 @@ function blocoTela(origem, extra){
   canal().then(function(cn){ quandoExistir(function(el){
     /* app Android sem a compra do Google: teste de procura, só na porta da Fase 3 */
     if(cn === "procura"){
-      if(origem !== "fimF2" && origem !== "espera3"){ el.remove(); return; }
+      if(origem !== "fimF2" && origem !== "espera3" && origem !== "porta"){ el.remove(); return; }
       var ja = procuraFeita();
       if(ja){ el.innerHTML = '<p class="pl-atualize">Você está na lista do ' + NOME[ja] + '. Assim que liberar aqui no app, a gente te avisa.</p>'; return; }
     }

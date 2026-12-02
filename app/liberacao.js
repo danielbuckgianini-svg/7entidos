@@ -130,11 +130,15 @@ function androidApp(){
 }
 function regraNova(){
   var pv = previa(); if(pv.regra === "nova") return true; if(pv.regra === "antiga") return false;   /* só na prévia */
-  if(androidApp()) return !!(window.PLANOS_PLAY && window.PLANOS_PLAY.vende === true);
-  return agora() >= INICIO_TRAVA;
+  return true;   /* 02/12 (Daniel, última decisão): em todo lugar, já hoje. No Android sem a compra do Google, a porta mostra o teste de procura. */
 }
 function comecouFase(n){ var c = ler("7e_liberacao_comecou") || {}; return c[n] != null; }
-function jaTem(n, s){ return s.fim[n] != null || comecouFase(n) || !!(s.abriuPlano && s.abriuPlano[n] != null); }
+/* 02/12 (Daniel): "quem já fez a Fase 3 fica de graça": conta também quem já tem respostas da régua ou dos motivos guardadas no celular */
+function jaFezF3(){
+  var rg = ler("7e_regua"), f3 = ler("7e_fase3");
+  return !!((rg && (rg.intro || (rg.feitos && Object.keys(rg.feitos).length))) || (f3 && f3.r && Object.keys(f3.r).length));
+}
+function jaTem(n, s){ return s.fim[n] != null || comecouFase(n) || (n === 3 && jaFezF3()) || !!(s.abriuPlano && s.abriuPlano[n] != null); }
 function precisaPlano(n, s){ return n >= 3 && regraNova() && plano().tipo === "gratis" && !jaTem(n, s); }
 function abreEm(n, s){
   s = s || estado(); if(n <= 1) return 0;

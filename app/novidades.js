@@ -27,10 +27,9 @@
         '<ul class="nov-lista">' +
           '<li><span class="nov-ic" aria-hidden="true">🌱</span><span><b>A plantinha agora fala com você.</b> Toque nela.</span></li>' +
           '<li><span class="nov-ic" aria-hidden="true">🔊</span><span><b>A Brisa ganhou voz de verdade.</b></span></li>' +
-          '<li><span class="nov-ic" aria-hidden="true">📏</span><span><b>A Fase 3 abriu:</b> monte a sua régua do 10 ao 0.</span></li>' +
         '</ul>' +
         '<div class="col">' +
-          '<button class="btn sec nov-ouvir" type="button" id="novouvir">▶ Ouvir a Brisa</button>' +
+          /* 02/12: "Ouvir a Brisa" saiu: a gravação (brisa-022) fala da Fase 3, que agora só abre com plano. Volta quando houver gravação nova. */
           '<button class="btn nov-ok" type="button" id="novok">Vamos lá</button>' +
         '</div>' +
       '</div>');
