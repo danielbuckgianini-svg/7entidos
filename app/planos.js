@@ -236,7 +236,10 @@ function procura(p, o){
     if(!f.querySelector("#pl-ok").checked){ er.textContent = "Marque a caixinha para continuar."; return; }
     tq();
     var url = typeof ENDPOINT !== "undefined" ? ENDPOINT : (window.PESQUISA_URL || "");
-    try{ if(url) fetch(url, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ evento:"espera", origem:"app-android-planos", nome:n, whatsapp: zapOk ? z : "", email: mailOk ? em : "", plano:NOME[p], de:"app Android", lgpd:true, quando:new Date().toISOString() }) }).catch(function(){}); }catch(x){}
+    try{ if(url) fetch(url, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ evento:"contato", pesquisa:"app", origem:"app-android-planos",
+      /* 02/12: a planilha não tem coluna "Plano": o plano e de onde veio vão junto do nome (mesmo jeito do formulário da página inicial) */
+      nome:(n || "Sem nome") + " · Quero o " + NOME[p] + " · app Android · " + new Date().toLocaleDateString("pt-BR"),
+      telefone: zapOk ? z : "", email: mailOk ? em : "", plano:NOME[p], de:"app Android", lgpd:true, quando:new Date().toISOString() }) }).catch(function(){}); }catch(x){}
     try{ localStorage.setItem(K_PROC, p); }catch(x){}
     try{ if(typeof gtag === "function") gtag("event", "procura_plano", { plano:p }); }catch(x){}
     m.innerHTML = '<header class="pl-cab"><h2 id="pl-tit">Pronto' + (n ? ", " + n.split(" ")[0].replace(/[<>&"]/g, "") : "") + '!</h2><p class="pl-sub">Assim que liberar aqui no app, a gente te avisa.</p></header>' +
