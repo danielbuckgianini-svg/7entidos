@@ -18,7 +18,7 @@ const CARTOES = [   /* 01/12: só estes 10, nesta ordem (os outros 10 saíram do
   "Caminhar ao ar livre", "Música tocando enquanto faço as coisas", "Cuidar de plantas", "Passear na feira",
   "Ver fotos antigas", "Abraço apertado"
 ];
-const R1 = [["amo","Amo"],["gosto","Gosto"],["tanto_faz","Tanto faz"]];
+const R1 = [["amo","Amo"],["gosto","Gosto"],["tanto_faz","Tanto faz"],["nao_gosto","Não gosto"]];   /* 02/12: + "Não gosto" */
 const R2 = [["sempre","Sempre"],["as_vezes","Às vezes"],["quase_nunca","Quase nunca"]];
 /* PROVISÓRIO: o Daniel aprova */
 const ATRAPALHA = ["Falta de tempo","Cansaço","Falta de dinheiro","Não tenho companhia","Esqueço de fazer","Outra coisa"];
@@ -50,6 +50,7 @@ css.textContent = `
 .ts-q{text-align:center;font-size:21px;margin:0 0 14px;color:var(--creme,#f4ecdc)}
 .ts-ops{display:grid;gap:12px;width:min(420px,100%);margin:0 auto}
 .ts-ops .btn{width:100%;box-sizing:border-box;min-height:72px;font-size:23px}
+.ts-ops.ts-r1{grid-template-columns:1fr 1fr}   /* 02/12: 4 respostas em 2 colunas, cabem na tela */
 .ts-ops .btn.sel{outline:4px solid #fff;outline-offset:2px}
 .ts-ops.atr .btn{min-height:64px;font-size:20px}
 .ts-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
@@ -86,7 +87,7 @@ function rodada1(k){
   const atual = r1()[IDS[k]];
   mostra(`<div class="rot ts-rot">Tesouro escondido · ${k+1} de ${CARTOES.length}</div>
     ${foto(k,true)}<h2 class="ts-nome">${esc(CARTOES[k])}</h2>
-    <div class="ts-ops">${R1.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR1(${k},'${v}')">${t}</button>`).join("")}</div>
+    <div class="ts-ops ts-r1">${R1.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR1(${k},'${v}')">${t}</button>`).join("")}</div>
     <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
 }
 /* rodada 2: só os que ela ama */
