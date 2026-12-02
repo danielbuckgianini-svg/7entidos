@@ -2231,7 +2231,7 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
 /* 26/11: a Fase 3 ainda está sendo decidida. Para o público, o fim da Fase 2 mostra uma porta trancada; na prévia (Daniel) ela abre. */
 /* 01/12 · liberação das fases: a Fase 3 (e as seguintes) abrem para todos, cada uma no dia certo da régua (liberacao.js + jornada-fases.js). */
-const F3_ABERTA = true;
+const F3_ABERTA = PREVIA;   /* 02/12 (Daniel): Fase 3 trancada de novo para o público, com a lista de espera (nome e e-mail opcionais). Na prévia ela abre. Para reabrir: true */
 function porta3HTML(avisado){
   return `<div class="porta3"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com a mandala dos 7 sentidos e luz dourada escapando pela fresta" width="720" height="892"></div>
   <div class="pt-rot">Fase 3 · em preparação</div><h2>${comNome("{n}, a próxima porta já tem o seu nome.","A próxima porta já tem o seu nome.")}</h2>
@@ -2929,7 +2929,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=5"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=11"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=12"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=12"><\/script>')</script>
 <!-- 01/12 · Bloco B: a Fase 6 (Validação) com as 6 mecânicas da Sala 23, feita de uma vez -->

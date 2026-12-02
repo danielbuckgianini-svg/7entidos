@@ -91,6 +91,7 @@ function porta(n, nome, antes){
   ABRE[n] = ABRE[n] || function(){ return orig.apply(window, arguments); };
   window[nome] = function(){
     if(antes) antes();
+    if(n === 3 && typeof F3_ABERTA !== "undefined" && !F3_ABERTA) return nome === "trava3" ? orig.apply(window, arguments) : window.trava3();   /* 02/12: Fase 3 trancada → vai direto para a porta com a lista de espera (sem a tela de espera) */
     if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
     if(!livre() && !LIB.aberta(n)) return espera(n);
     if(!livre() && !noAr(n)) return quasePronta(n);
@@ -105,6 +106,7 @@ porta(3, "rgComeca"); window.f3DaBrisa = window.rgComeca;
 (function(){ var orig = window.f3Abre; if(typeof orig !== "function") return;
   window.f3Abre = function(){
     if(!livre() && LIB.info(3).terminou) return segue();
+    if(typeof F3_ABERTA !== "undefined" && !F3_ABERTA && typeof window.trava3 === "function") return window.trava3();   /* 02/12: Fase 3 trancada → a porta com a lista de espera */
     if(!livre() && !LIB.aberta(3)) return espera(3);
     if(window.RG && RG.intro) comecou(3);
     return orig.apply(window, arguments); }; })();
