@@ -20,6 +20,16 @@
     return base;
   }
 
+  /* 02/12 · Bloco D: Pro comprado pelo Pix. Fica guardado à parte ("pix" em plano-origens.js): nunca apaga o do Google. */
+  function somaMesesPro(meses){
+    var o = window.PLANO7E ? PLANO7E.origens() : {}, x = o.pix && o.pix.tipo === "pro" ? Date.parse(o.pix.ate) : 0;
+    var base = new Date(Math.max(Date.now(), x || 0)), dia = base.getDate(); base.setMonth(base.getMonth() + meses);
+    if(base.getDate() < dia) base.setDate(0);
+    if(window.PLANO7E) PLANO7E.grava("pix", { tipo:"pro", ate: base.toISOString() });
+    else try{ localStorage.setItem("7e_plano", JSON.stringify({ tipo:"pro", ate: base.toISOString(), origem:"pix" })); }catch(e){}
+    return base;
+  }
+
   /* Deixa o texto no formato XXXX-XXXX enquanto a pessoa digita. */
   function arruma(t){ var s = String(t || "").toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 8); return s.length > 4 ? s.slice(0,4) + "-" + s.slice(4) : s; }
 
@@ -101,14 +111,18 @@
         .then(function(r){ return r.json().catch(function(){ return { ok: false, erro: "outro" }; }); })
         .then(function(d){
           if(d && d.ok){
-            var ate = somaMeses(d.meses || 1);
+            /* 02/12 · Bloco D: código comprado no site pode ser de Pro ou de Premium, de 1 mês ou 1 ano */
+            var tipo = d.plano === "pro" ? "pro" : "premium", ate;
+            if(tipo === "pro") ate = somaMesesPro(d.meses || 1);
+            else ate = somaMeses(d.meses || 1);
             try{ localStorage.setItem(K_COD, codigo); }catch(e){}
             o.querySelector(".rsg-caixa").innerHTML =
-              '<h2 id="rsg-tit">Pronto!</h2><p class="rsg-sub">Seu Premium está ativo até <b>' + dataBR(ate) + '</b>.</p>' +
+              '<h2 id="rsg-tit">Pronto!</h2><p class="rsg-sub">Seu ' + (tipo === "pro" ? "Pro" : "Premium") + ' está ativo até <b>' + dataBR(ate) + '</b>.</p>' +
               '<button class="btn" type="button" id="rsg-fim">Continuar</button>';
             o.querySelector("#rsg-fim").onclick = function(){ fecha(); atualizaLinhas(); };
             if(typeof vibra === "function") try{ vibra(30); }catch(e){}
-            window.dispatchEvent(new CustomEvent("7e-premium", { detail: { ate: ate.toISOString() } }));
+            if(tipo === "premium") window.dispatchEvent(new CustomEvent("7e-premium", { detail: { ate: ate.toISOString() } }));
+            else window.dispatchEvent(new CustomEvent("7e-plano", { detail: { tipo: "pro", ate: ate.toISOString() } }));
             return;
           }
           msg.textContent = MSG[d && d.erro] || MSG.outro; msg.className = "rsg-msg erro";
@@ -140,6 +154,11 @@
     ".rsg-caixa .btn[disabled]{opacity:.6}";
   document.head.appendChild(css);
 
+  /* 02/12 · Bloco D: /app/?resgatar=XXXX-XXXX (botão "Usar o app neste aparelho" da página /planos) abre o "Resgatar código" já preenchido */
+  (function(){ var m = /[?&]resgatar=([^&#]+)/.exec(location.search); if(!m) return; var c = arruma(decodeURIComponent(m[1]));
+    if(!FORMATO.test(c)) return;
+    function vai(){ abreResgatar(); var i = document.getElementById("rsg-cod"); if(i) i.value = c; }
+    if(document.readyState === "complete") setTimeout(vai, 1200); else addEventListener("load", function(){ setTimeout(vai, 1200); }); })();
   window.linkResgatar = linkResgatar;
   window.abreResgatar = abreResgatar;
   window.restaurarCompra = restaurarCompra;
