@@ -839,6 +839,7 @@ const INTRO = {
 };
 function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false; window.RG_TELA="intro";
   const I=INTRO[k]; mostra(`<div class="rot">${esc(I.t)}</div>${I.p.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
+    ${k!=="mot"&&window.botaoBrisa?botaoBrisa(k==="col"?"brisa-023.mp3":"brisa-024.mp3",I.p.join(" ")):""}   <!-- 02/12: falas gravadas 023 e 024 -->
     ${k==="mot"&&window.botaoBrisa?botaoBrisa("brisa-011.mp3","Agora eu quero entender por que as coisas te fazem bem. Para cada coisa que você escolheu, me conte o que mais te agrada nela. Você escolhe duas: a primeira e a segunda."):""}   <!-- 01/12: abertura da Fase 4 -->
     <div style="margin-top:22px"><button class="btn" type="button" onclick="rgIntroOk('${k}')">Entendi, vamos lá</button></div>`);
   rgIntroDepois=depois; return true; }
@@ -1075,8 +1076,11 @@ const REFORCO = {
  1:"Você foi até o fim. Isso ajuda muito.",
  0:"Pronto. O mais difícil ficou para trás."
 };
-function rgReforco(n,A){ const t = A&&A.pulou ? "Tudo bem pular. A régua continua sua." : (A&&A.pistas&&A.pistas.length ? "Você contou do seu jeito, e isso vale muito. Seu "+n+" está guardado!" : REFORCO[n]);
-  return `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(t)}</p></div>`; }
+/* 02/12: falas gravadas. 10 → brisa-025 … 0 → brisa-035; pulou → 036; contou do seu jeito → 037 */
+function rgReforco(n,A){ const pulou=A&&A.pulou, conta=!pulou&&A&&A.pistas&&A.pistas.length;
+  const t = pulou ? "Tudo bem pular. A régua continua sua." : (conta ? "Você contou do seu jeito, e isso vale muito. Está guardado!" : REFORCO[n]);
+  const arq = pulou ? "brisa-036.mp3" : conta ? "brisa-037.mp3" : (REFORCO[n]!=null ? "brisa-0"+(35-n)+".mp3" : "");
+  return `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(t)}</p></div>${arq&&window.botaoBrisa?botaoBrisa(arq,t):""}`; }
 
 /* =================== BLOCO 10 (V4) · RECOMPENSA SEM COMPETIÇÃO: IMAGEM PARA MANDAR NO WHATSAPP ===================
    Só o progresso (bolinhas acesas e a estrelinha), sem as respostas dela, sem pontos e sem ranking. Com o canal do YouTube. */
@@ -1462,7 +1466,7 @@ function rgF4Tela(){ rgTopo("motivos");
 function rgF4Fim(){ rgTopo("motivos"); RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n=motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
-    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>
+    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
     <h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>
     ${window.plantaFestaHTML?plantaFestaHTML(4):""}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>

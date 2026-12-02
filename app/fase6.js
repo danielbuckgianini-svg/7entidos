@@ -137,7 +137,7 @@ function passo(){ topo(); var s = ler(); if(!s) return window.f6Validacao();
   if(p.tipo === "desempate") return mostra(cab(s, "Qual destas faz mais bem hoje?") + grade(p.ops, "f6Desempate"));
   if(p.tipo === "cegas") return mostra(cab(s, "Duas ideias para você. Qual você escolhe?") + grade(p.ops, "f6Cegas"));
   if(p.tipo === "retrato"){ var T = TM.TEMAS[p.tema];
-    return mostra('<div class="rot">Fase 6 · Seu retrato</div>' + pontos(s) + brisa("Pelo que você me mostrou, eu acho que…") + '<p class="f6-frase">' + e(T.frase) + '</p>' +
+    return mostra('<div class="rot">Fase 6 · Seu retrato</div>' + pontos(s) + brisa("Pelo que você me mostrou, eu acho que…") + (window.botaoBrisa ? botaoBrisa("brisa-046.mp3", "Pelo que você me mostrou, eu acho que…") : "") + '<p class="f6-frase">' + e(T.frase) + '</p>' +
       '<div class="f6-col"><button class="btn" type="button" onclick="f6Retrato(\'sim\')">Sou eu</button><button class="btn sec" type="button" onclick="f6Retrato(\'meio\')">Mais ou menos</button>' +
       '<button class="btn sec" type="button" onclick="f6Retrato(\'nao\')">Não sou eu, é isso aqui</button></div>'); }
   proximo(s);

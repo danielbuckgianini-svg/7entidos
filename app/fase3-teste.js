@@ -181,6 +181,8 @@ window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vi
 
 /* ---------- fim de cada dia do teste ---------- */
 /* 01/12 · mapa de liberação: o teste é a Fase 5 e é feito de uma vez, em 4 partes curtas (pode pausar e continuar de onde parou) */
+/* 02/12: falas gravadas (parte 1 → brisa-042 … fim → brisa-045) */
+const tiVoz = d => window.botaoBrisa&&FRASE_DIA[d] ? botaoBrisa("brisa-0"+(41+d)+".mp3",FRASE_DIA[d]) : "";
 const FRASE_DIA = {1:"Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!",2:"Mais 5! Estou começando a ver o seu jeito.",3:"Falta só uma parte. Você está indo muito bem.",4:"Pronto! Você terminou os testes."};
 const PARTE = window.RG_LIVRE ? "parte" : "dia";
 function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); delete TI.emCurso; if(TI.dia>=4) TI.tipo=tiTipo(); tiSalva();
@@ -190,11 +192,11 @@ function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); de
   window.rgTopo("teste de imagens");
   if(window.RG_LIVRE) return mostra(`<div class="rot">Fase 5 · Testes · parte ${TI.dia} de 4</div>
     <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>
-    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>
+    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>${tiVoz(TI.dia)}
     <div class="ti-com"><button class="btn" type="button" onclick="click();tiAbre()">Continuar</button></div>`);
   mostra(`<div class="rot">Teste de imagens · dia ${TI.dia} de 4</div>
     <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>
-    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>
+    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>${tiVoz(TI.dia)}
     <h2>Por hoje é isso. Amanhã tem mais.</h2>${window.RG_LIVRE?`<p class="sub" style="font-size:18px">Só enquanto as travas estão desligadas: dá para seguir agora.</p>`:""}
     <div class="ti-com">${window.RG_LIVRE?`<button class="btn" type="button" onclick="click();tiAbre()">Fazer o dia ${TI.dia+1} agora</button>`:""}
     <button class="btn ${window.RG_LIVRE?"sec":""}" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`); }
@@ -210,7 +212,7 @@ function tiResultadoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
 window.tiResultadoHTML = () => { tiCarrega(); return TI.tipo ? tiResultadoHTML() : ""; };
 function tiResultado(novo){ window.rgTopo("seu tipo");
   mostra(`<div class="rot">Fase 5 · Testes · seu tipo</div>
-    ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:""}
+    ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>${tiVoz(4)}`:""}
     ${tiResultadoHTML()}
     ${novo&&window.plantaFestaHTML?plantaFestaHTML(5):""}
     <div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar</button>

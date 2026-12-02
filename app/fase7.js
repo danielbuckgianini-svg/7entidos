@@ -235,7 +235,7 @@ window.f7CoringaResp = function(ok){ tq(); var p = rodada.passos[rodada.i], s = 
   s.coringa.perguntas[p[1]] = t ? { sentidos:sent, quando:LIB.agora() } : (s.coringa.perguntas[p[1]] || null); s.coringa.vistos = s.coringa.vistos || {}; s.coringa.n = (s.coringa.n || 0) + 1; s.coringa.vistos[p[1]] = LIB.agora() + s.coringa.n / 1000;   /* desempata na ordem em que viu */ grava(s); rodada.i++; coringaPasso(); };
 window.f7CoringaDes = function(ok){ tq(); var p = rodada.passos[rodada.i], s = ler(); s.coringa.desafios[p[1]] = ok ? "topo" : "agora-nao"; s.coringa.vistos = s.coringa.vistos || {}; s.coringa.n = (s.coringa.n || 0) + 1; s.coringa.vistos[p[1]] = LIB.agora() + s.coringa.n / 1000;   /* desempata na ordem em que viu */ grava(s); rodada.i++; coringaPasso(); };
 function coringaFim(){ rodada = null; try{ vibra([10,40,10]); }catch(x){}
-  mostra('<div class="rot">Rodada do Coringa</div>' + brisa("Obrigada! Com isso, as suas próximas sensações vão chegar mais certeiras.") +
+  mostra('<div class="rot">Rodada do Coringa</div>' + brisa("Obrigada! Com isso, as suas próximas sensações vão chegar mais certeiras.") + (window.botaoBrisa ? botaoBrisa("brisa-047.mp3", "Obrigada! Com isso, as suas próximas sensações vão chegar mais certeiras.") : "") +
     '<h2>Rodada feita.</h2><button class="btn" type="button" onclick="f7Home()">Ver as minhas sensações</button>'); }
 
 var css = document.createElement("style");

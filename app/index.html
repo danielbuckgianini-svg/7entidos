@@ -1590,12 +1590,13 @@ const RESUMO_TXT = {
  3:"Você montou a sua régua, número por número, e isso pede atenção. Você fez! A Fase 3 serve para eu entender o que é um 10 e o que é um 0 para você, do seu jeito."   /* 01/12: sem promessa da próxima fase (a Fase 4 ainda está em preparação) */
 };
 const RESUMO_VID = {1:"",2:"",3:""};
+const RESUMO_ARQ = {1:"brisa-038.mp3",2:"brisa-039.mp3",3:"brisa-040.mp3"};   /* 02/12: as falas gravadas (enquanto o vídeo não chega) */
 const RESUMO_LEG = {1:[],2:[],3:[]};
 const listaE = a => a.length>1 ? a.slice(0,-1).join(", ")+" e "+a[a.length-1] : (a[0]||"");
 /* destaques: 3 coisas que ela escolheu, sem interpretar. Cada item: {t: texto, img: foto (opcional)} */
 function resumoBrisa(fase,dest,titulo){ const vid=RESUMO_VID[fase]; dest=(dest||[]).filter(x=>x&&x.t).slice(0,3);
   const video = vid ? videoBrisa((NO_SITE?"/app/":"")+vid,RESUMO_LEG[fase]||[],"menor")
-    : `<div class="rsm-v"><img src="${BRISA}" alt="Brisa"><span class="rsm-tag">${PREVIA?"vídeo da Brisa em gravação · por enquanto, a legenda":"Brisa"}</span></div><p class="rsm-leg">${esc(RESUMO_TXT[fase])}</p>`;
+    : `<div class="rsm-v"><img src="${BRISA}" alt="Brisa"><span class="rsm-tag">${PREVIA?"vídeo da Brisa em gravação · por enquanto, a legenda":"Brisa"}</span></div><p class="rsm-leg">${esc(RESUMO_TXT[fase])}</p>${window.botaoBrisa&&RESUMO_ARQ[fase]?botaoBrisa(RESUMO_ARQ[fase],RESUMO_TXT[fase]):""}`;
   return `<div class="rsm" data-fase="${fase}" data-vid="${esc(vid)}">${video}
     ${dest.length?`<div class="rsm-d"><b>${esc(titulo||"Você escolheu")}</b><div class="rsm-dl">${dest.map(x=>`<span>${x.img?`<img src="${x.img}" alt="">`:""}<em>${esc(x.t)}</em></span>`).join("")}</div><p>${esc((titulo||"Você escolheu")+": "+listaE(dest.map(x=>x.t.charAt(0).toLowerCase()+x.t.slice(1))))+"."}</p></div>`:""}</div>`; }
 function ligaResumo(c){ const r=c&&c.querySelector(".rsm"); if(!r||!r.dataset.vid) return; const f=+r.dataset.fase; ligaVideo(c,RESUMO_LEG[f]||[],()=>{},(NO_SITE?"/app/":"")+r.dataset.vid); }

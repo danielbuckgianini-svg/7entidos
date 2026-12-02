@@ -322,7 +322,7 @@ window.fichaTelaFrases = function(){ try{ click(); }catch(e){}
   const l=FICHA.frases.lista();
   const brisaTxt = l.length ? "Aqui está o que você me contou. Fica só no seu celular, e você pode apagar quando quiser." : "Você ainda não escreveu nem falou nada para mim. Quando contar, fica guardado só aqui no seu celular.";
   mostra(`<div class="rot">O que eu escrevi</div>
-    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(brisaTxt)}</p></div>
+    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(brisaTxt)}</p></div>${window.botaoBrisa?botaoBrisa(l.length?"brisa-053.mp3":"brisa-054.mp3",brisaTxt):""}
     <div class="fr-lista">${l.map(x=>`<div class="fr-it"><p>“${esc(x.texto)}”</p><small>${esc(fraseOnde(x))}</small>
       <button class="btn sec" type="button" onclick="fichaApagaFrase('${x.id}')">Apagar esta frase</button></div>`).join("")}</div>
     ${l.length>1?`<div style="margin-top:14px"><button class="btn sec" type="button" onclick="fichaApagaTudo()">Apagar todas</button></div>`:""}

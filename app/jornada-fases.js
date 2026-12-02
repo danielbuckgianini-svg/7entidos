@@ -27,11 +27,12 @@ function noAr(n){ return NO_AR.indexOf(n) >= 0; }
 window.JF_NO_AR = NO_AR;
 function quasePronta(n){
   noFim(); topo("fase " + n + " · " + NOME[n].toLowerCase());
-  mostra(planta() + '<div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' + brisa("Estou terminando de preparar esta fase para você.") +
+  mostra(planta() + '<div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' + brisa("Estou terminando de preparar esta fase para você.", "brisa-051.mp3") +
     '<h2>A Fase ' + n + ' está quase pronta. Volte amanhã!</h2><p class="jf-quando">Tudo o que você já fez continua guardado.</p>');
 }
 function planta(){ try{ return typeof plantaHTML === "function" ? plantaHTML() : ""; }catch(x){ return ""; } }
-function brisa(txt){ return '<div class="rg-reforco"><img src="' + BRISA_IMG + '" alt="Brisa"><p><small>Brisa</small>' + txt + '</p></div>'; }
+function brisa(txt, arq){ return '<div class="rg-reforco"><img src="' + BRISA_IMG + '" alt="Brisa"><p><small>Brisa</small>' + txt + '</p></div>' +
+  (arq && window.botaoBrisa ? window.botaoBrisa(arq, txt) : ""); }   /* 02/12: arq = a fala gravada */
 function noFim(){ try{ entrou = true; pos = R.length - 1; }catch(x){} }
 function topo(t){ try{ if(typeof window.rgTopo === "function") window.rgTopo(t); }catch(x){} }
 
@@ -59,14 +60,14 @@ function espera(n){
   topo("fase " + n + " · " + NOME[n].toLowerCase());
   if(i.aberta){                                             /* abriu enquanto ela esperava */
     return mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
-      (n === 7 ? brisa("Suas sensações estão prontas.") : brisa("A Fase " + n + " abriu. Quando quiser, a gente começa.")) +
+      (n === 7 ? brisa("Suas sensações estão prontas.", "brisa-050.mp3") : brisa("Sua nova fase abriu. Quando quiser, a gente começa.", "brisa-048.mp3")) +
       '<h2>' + (n === 7 ? "Suas sensações estão prontas." : "A Fase " + n + " abriu.") + '</h2>' +
       '<button class="btn" type="button" onclick="jfAbre(' + n + ')">' + (n === 7 ? "Ver as minhas sensações" : "Começar a Fase " + n) + '</button>'); }
   var q = LIB.quando(i.abreEm);
   var h2 = n === 7 ? "Quase lá." : "A Fase " + n + " abre " + q + ".";
   var sub = n === 7 ? "" : '<p class="jf-quando">Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';
   mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
-    brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou a Fase " + (n-1) + ". Até lá!") +
+    brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou mais uma fase. Até lá!", n === 7 ? "" : "brisa-049.mp3") +
     '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n), function(c){ ligaCronometro(n); return ligaNota(c); });
   vigia(n);
 }
@@ -173,7 +174,7 @@ function f7Entrada(){ noFim(); try{ localStorage.setItem("7e_fase3_ativa","1"); 
   /* na prévia, o rascunho antigo das sugestões; para o público, só a porta (o conteúdo novo vem no Bloco 4) */
   if(typeof PREVIA !== "undefined" && PREVIA && typeof f5Abre === "function"){ try{ f3Carrega(); }catch(x){} return f5Abre(); }
   topo("fase 7 · sensações do dia");
-  mostra(planta() + '<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Suas sensações estão prontas.") +
+  mostra(planta() + '<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Suas sensações estão prontas.", "brisa-050.mp3") +
     '<h2>Sensações do dia</h2><span class="jf-tag">conteúdo em preparação</span>'); }
 window.f7Abre = f7Entrada; ABRE[7] = f7Entrada; porta(7, "f7Abre");
 

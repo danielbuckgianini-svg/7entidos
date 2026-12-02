@@ -218,11 +218,13 @@ window.plantaGanhouPronto = function(){ brisaTemAudio(FALA_GANHOU.arq).then(tem=
 /* 11.2 a festa: a planta sobe um andar com uma luz, som de vitória, vibração e uma frase da Brisa */
 function luz(){ const d=document.createElement("div"); d.className="rg-luz pl-luz"; d.style.setProperty("--k","#f5c542"); document.body.appendChild(d); setTimeout(()=>d.remove(),1400); }
 const FALA_016 = "Sua plantinha subiu um andar! Ela cresce a cada fase, junto com você.";   /* brisa-016 (o número "N de 7" fica só escrito) */
+/* 02/12: no topo (7 de 7) toca a fala gravada brisa-052; nos outros andares, a brisa-016 */
+const vozFesta = k => k>=7 ? botaoBrisa("brisa-052.mp3","Você chegou ao topo da sua plantinha!") : botaoBrisa("brisa-016.mp3",FALA_016);
 const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua plantinha subiu um andar! Agora ela tem "+k+" de 7.";
 function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.visto||0); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
   luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
   if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}</div>
-    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div><div class="pl-voz-oculta" hidden>${botaoBrisa("brisa-016.mp3",FALA_016)}</div>
+    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div><div class="pl-voz-oculta" hidden>${vozFesta(k)}</div>
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
 function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)) setTimeout(()=>festa(k,false),700); }
@@ -232,7 +234,7 @@ window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fa
   const kAntes=Math.min(k-1,f.planta.visto||0);
   setTimeout(()=>festa(k,true),500);
   return `<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}
-    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}</div>`; };
+    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${vozFesta(k)}</div>`; };
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
 window.plantaFolhaHTML = function(chave){ FICHA.folha(chave);

@@ -1,6 +1,6 @@
 # Falas da Brisa para gravar (02/12)
 
-Já gravadas: brisa-001 a brisa-022. As novas começam no **brisa-023**.
+**02/12: todas gravadas (brisa-023 a brisa-054), cortadas do vídeo do HeyGen e ligadas às telas.**
 Salve cada áudio com o nome do número (ex.: `brisa-023.mp3`).
 
 ## Fase 3 · Régua
