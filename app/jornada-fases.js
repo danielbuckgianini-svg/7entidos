@@ -55,6 +55,7 @@ function vigia(n){ clearInterval(relogio); relogio = setInterval(function(){
   if(LIB.aberta(n)){ clearInterval(relogio); espera(n); } }, 20000); }
 function espera(n){
   noFim(); var i = LIB.info(n);
+  if(i.trancada && !livre()) return portaTrancada(n);       /* 02/12 · Bloco C: Grátis → a porta com a tela da trava */
   if(i.abreEm == null) return segue();                      /* a anterior ainda não terminou: volta para ela */
   if(i.aberta && !noAr(n) && !livre()) return quasePronta(n);
   topo("fase " + n + " · " + NOME[n].toLowerCase());
@@ -71,6 +72,27 @@ function espera(n){
     '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n), function(c){ ligaCronometro(n); return ligaNota(c); });
   vigia(n);
 }
+/* ---------- 02/12 · Bloco C · a porta da fase trancada (Grátis: as Fases 3 a 7 só com plano) ----------
+   No fim da Fase 2 (dia 1, com a amostra da Fase 7), a tela da trava abre sozinha UMA vez.
+   Nas outras vezes, a porta só mostra o botão "Ver planos" (sem insistir).
+   Quem tem plano não chega aqui (a fase abre). No app Android antigo, o planos.js troca o botão por "atualize o app". */
+function portaTrancada(n){
+  noFim(); topo("fase " + n + " · " + NOME[n].toLowerCase());
+  var am = amostraHTML(n), fimF2 = !!am;
+  var bloco = window.PLANOS && PLANOS.blocoTela ? PLANOS.blocoTela(fimF2 ? "fimF2" : "porta", n) : "";
+  mostra(planta() + '<div data-jf-trava="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
+    (fimF2 ? brisa("Você terminou mais uma fase. Olha uma sensação que já é sua.", "brisa-049.mp3") : "") +
+    '<h2>A Fase ' + n + ' está esperando por você.</h2>' + am +
+    '<p class="jf-quando">As Fases 3 a 7 abrem com o Pro ou o Premium. Tudo o que você já fez continua guardado.</p>' + bloco);
+  var K = "7e_oferta_vista", v = {}; try{ v = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(x){}
+  if(fimF2 && !v.f2 && window.PLANOS) setTimeout(function(){
+    if(!document.querySelector('[data-jf-trava="' + n + '"]') || document.getElementById("pl-tela")) return;
+    PLANOS.abre("fimF2").then(function(ok){ if(ok){ v.f2 = LIB.agora(); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){} } });
+  }, 2600);
+}
+/* comprou ou restaurou o plano com a porta na tela: segue para a fase */
+window.addEventListener("7e-plano", function(){ if(document.querySelector("[data-jf-trava]") && !document.getElementById("pl-tela")) setTimeout(segue, 300); });
+
 /* 02/12 · cronômetro até a hora em que a fase abre (pedido do Daniel). Conta no relógio do app (LIB), que a prévia pode adiantar. */
 var cronoTm = null;
 function cronometroHTML(ate){ return '<p class="jf-crono" id="jf-crono" data-ate="' + ate + '" aria-live="off"></p>'; }

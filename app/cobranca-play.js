@@ -16,7 +16,6 @@ var METODO = "https://play.google.com/billing";
 var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev/play/verificar";
 var SKUS = ["premium_mensal", "premium_anual", "pro_mensal", "pro_anual"];
 var K_PLANO = "7e_plano", K_PLAY = "7e_play", HORA = 3600e3, DIA = 864e5;
-var ORDEM = { gratis:0, pro:1, premium:2 };
 
 function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -81,16 +80,12 @@ function conferir(token){
     .catch(function(){ return { ok:false, erro:"rede" }; })
     .then(function(d){ clearTimeout(t); return d; });
 }
-/* grava o plano vindo do Google. Não passa por cima de um plano de outra origem (código/Pix) que seja melhor e ainda valha. */
+/* grava o plano vindo do Google. O Pix ("Resgatar código") fica guardado à parte: um nunca apaga o outro;
+   em "7e_plano" fica o plano mais alto e, no empate, a data mais longe (plano-origens.js). */
 function gravaPlano(d, token){
-  var agora = Date.now(), atual = ler(K_PLANO);
-  grava(K_PLAY, { token: token, produto: d.produto, ate: d.ate, renova: !!d.renova, conferido: agora });
-  if(atual && atual.origem !== "play" && ms(atual.ate) > agora){
-    var melhor = ORDEM[atual.tipo] > ORDEM[d.tipo] || (atual.tipo === d.tipo && ms(atual.ate) >= ms(d.ate));
-    if(melhor) return false;
-  }
-  grava(K_PLANO, { tipo: d.tipo, ate: d.ate, origem: "play", produto: d.produto });
-  try{ window.dispatchEvent(new CustomEvent("7e-plano", { detail: { tipo: d.tipo, ate: d.ate, origem: "play" } })); }catch(e){}
+  grava(K_PLAY, { token: token, produto: d.produto, ate: d.ate, renova: !!d.renova, conferido: Date.now() });
+  if(window.PLANO7E) PLANO7E.grava("play", { tipo: d.tipo, ate: d.ate });
+  else grava(K_PLANO, { tipo: d.tipo, ate: d.ate, origem: "play" });
   if(typeof window.avisoFimPlanoConfere === "function") try{ window.avisoFimPlanoConfere(); }catch(e){}
   return true;
 }
