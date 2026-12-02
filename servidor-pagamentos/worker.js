@@ -13,6 +13,7 @@
 //   MP_MODO_TESTE     (texto, só no teste) "sim" = o Mercado Pago aprova o Pix de teste sozinho. APAGAR na produção.
 //   RECADOS           (ligação R2)  recados em áudio do Presente de Natal (bucket "7entidos-recados"; regra: apagar em 30 dias)
 //   CODIGO_REVISAO    (segredo)     código XXXX-XXXX só para a revisão do Google Play; funciona várias vezes
+//   GOOGLE_PLAY_CONTA (segredo)     o .json da conta de serviço do Google (conferir e confirmar assinaturas do app)
 // Nenhuma chave fica escrita neste arquivo.
 
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
@@ -667,6 +668,105 @@ export async function meuMes(env, tokenMeuMes, agora = Date.now()) {
   return dados;
 }
 
+// ======================================================================
+// 02/12 · ASSINATURAS DO GOOGLE PLAY (só para o app Android)
+// O app compra pela cobrança do Google e manda aqui o "recibo" (purchaseToken). Este servidor pergunta
+// ao próprio Google se a assinatura existe e até quando vale, CONFIRMA a compra (se não confirmar em
+// 3 dias, o Google devolve o dinheiro) e responde {tipo, ate}. Nada da pessoa fica guardado aqui.
+// Configuração no Cloudflare:
+//   GOOGLE_PLAY_CONTA (segredo)  o arquivo .json inteiro da "conta de serviço" do Google Cloud,
+//                                ligada ao Play Console com a permissão de ver dados financeiros e gerenciar pedidos.
+// ======================================================================
+export const PLAY = {
+  pacote: "br.com.setentidos.app",
+  // Cada identificador é UMA assinatura no Play Console, com UM plano básico (o Google, dentro deste
+  // tipo de app, sempre usa o primeiro plano de cada assinatura).
+  produtos: { pro_mensal: "pro", pro_anual: "pro", premium_mensal: "premium", premium_anual: "premium" },
+};
+const TOKEN_PLAY_VALIDO = /^[A-Za-z0-9._:-]{20,600}$/;
+const API_PLAY = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/";
+
+function b64url(bytes) {
+  let s = "";
+  const b = bytes instanceof Uint8Array ? bytes : new TextEncoder().encode(bytes);
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+let tokenGoogleGuardado = null; // { valor, vence } (fica só na memória do servidor, por até 1 hora)
+export function esquecerTokenGoogle() { tokenGoogleGuardado = null; }
+
+export async function tokenGoogle(env, agora = Date.now()) {
+  if (tokenGoogleGuardado && tokenGoogleGuardado.vence > agora + 60e3) return tokenGoogleGuardado.valor;
+  let conta;
+  try { conta = JSON.parse(env.GOOGLE_PLAY_CONTA || ""); } catch (e) { conta = null; }
+  if (!conta || !conta.client_email || !conta.private_key) throw new Error("google_play_nao_configurado");
+  const pem = conta.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const chave = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const iat = Math.floor(agora / 1000);
+  const corpo = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64url(JSON.stringify({
+    iss: conta.client_email, scope: "https://www.googleapis.com/auth/androidpublisher",
+    aud: "https://oauth2.googleapis.com/token", iat, exp: iat + 3600,
+  }));
+  const assinatura = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", chave, new TextEncoder().encode(corpo)));
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + corpo + "." + b64url(assinatura),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error("google_token_" + r.status);
+  tokenGoogleGuardado = { valor: d.access_token, vence: agora + (Number(d.expires_in) || 3600) * 1000 };
+  return d.access_token;
+}
+
+// Lê a resposta do Google (purchases.subscriptionsv2) e devolve o que o app precisa.
+// Vale até "expiryTime". Cancelada continua valendo até essa data; reembolsada/vencida já vem com a data passada.
+export function lerAssinaturaPlay(dados) {
+  if (!dados || !Array.isArray(dados.lineItems)) return { ok: false, erro: "nao_encontrada" };
+  if (dados.subscriptionState === "SUBSCRIPTION_STATE_PENDING") return { ok: false, erro: "pendente" };
+  let melhor = null;
+  for (const item of dados.lineItems) {
+    const tipo = PLAY.produtos[item && item.productId];
+    const ate = Date.parse(item && item.expiryTime);
+    if (!tipo || isNaN(ate)) continue;
+    if (!melhor || ate > melhor.ate) melhor = { tipo, ate, produto: item.productId, renova: !!(item.autoRenewingPlan && item.autoRenewingPlan.autoRenewEnabled) };
+  }
+  if (!melhor) return { ok: false, erro: "produto_desconhecido" };
+  return {
+    ok: true, tipo: melhor.tipo, ate: new Date(melhor.ate).toISOString(), produto: melhor.produto, renova: melhor.renova,
+    estado: String(dados.subscriptionState || "").replace("SUBSCRIPTION_STATE_", "").toLowerCase(),
+    teste: !!dados.testPurchase,
+    precisaConfirmar: dados.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING",
+  };
+}
+
+export async function verificarPlay(env, token) {
+  token = String(token || "").trim();
+  if (!TOKEN_PLAY_VALIDO.test(token)) return { status: 400, dados: { ok: false, erro: "token_invalido" } };
+  const acesso = await tokenGoogle(env);
+  const base = API_PLAY + PLAY.pacote + "/purchases/";
+  const r = await fetch(base + "subscriptionsv2/tokens/" + encodeURIComponent(token), { headers: { Authorization: "Bearer " + acesso } });
+  if (r.status === 404 || r.status === 410 || r.status === 400) return { status: 404, dados: { ok: false, erro: "nao_encontrada" } };
+  if (!r.ok) throw new Error("google_play_" + r.status);
+  const a = lerAssinaturaPlay(await r.json());
+  if (!a.ok) return { status: a.erro === "pendente" ? 202 : 404, dados: a };
+  if (a.precisaConfirmar && Date.parse(a.ate) > Date.now()) {
+    const c = await fetch(base + "subscriptions/" + encodeURIComponent(a.produto) + "/tokens/" + encodeURIComponent(token) + ":acknowledge", {
+      method: "POST", headers: { Authorization: "Bearer " + acesso, "Content-Type": "application/json" }, body: "{}",
+    });
+    if (!c.ok) console.log("play_confirmar_falhou", c.status);
+    else if (env.PRESENTES) { // só números, para o resumo de vendas: nenhum dado da pessoa
+      try {
+        const dia = new Date().toISOString().slice(0, 10), k = "play:dia:" + dia + ":" + a.produto + (a.teste ? ":teste" : "");
+        await env.PRESENTES.put(k, String((Number(await env.PRESENTES.get(k)) || 0) + 1));
+      } catch (e) { /* o resumo não pode atrapalhar a compra */ }
+    }
+  }
+  const { precisaConfirmar, ...dados } = a;
+  return { status: 200, dados };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -842,6 +942,21 @@ export default {
         return new Response(obj.body, { status: 200, headers: h });
       } catch (e) {
         console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+
+    // 02/12 · Assinatura do Google Play: o app manda o recibo; o servidor confere com o Google e confirma a compra.
+    if (url.pathname === "/play/verificar") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await verificarPlay(env, corpo && corpo.token);
+        return resposta(r.dados, r.status, origem);
+      } catch (e) {
+        console.log("erro_play", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
       }
     }

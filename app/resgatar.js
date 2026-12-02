@@ -34,9 +34,34 @@
 
   /* Linha discreta para as telas de entrada: "Resgatar código" (e, se tiver, até quando vai o Premium). */
   function linkResgatar(){
-    var d = premiumAte(), ativo = premiumAtivo();
-    return '<p class="rsg-linha">' + (ativo ? '<span class="rsg-ok">✦ Premium ativo até ' + dataBR(d) + '</span><br>' : '') +
-      '<button type="button" class="rsg-link" onclick="abreResgatar()">Resgatar código</button></p>';
+    var d = premiumAte(), ativo = premiumAtivo(), txt = ativo ? "Premium ativo até " + dataBR(d) : "";
+    /* 02/12 · plano do Google Play (ou outro em "7e_plano"): mostra o melhor que estiver valendo */
+    try{ if(window.LIB && LIB.plano){ var p = LIB.plano(); if(p.tipo !== "gratis" && p.ate) txt = (p.tipo === "premium" ? "Premium" : "Pro") + " ativo até " + dataBR(new Date(p.ate)); } }catch(e){}
+    var play = window.PLANOS_PLAY && window.PLANOS_PLAY.disponivel;
+    return '<p class="rsg-linha">' + (txt ? '<span class="rsg-ok">✦ ' + txt + '</span><br>' : '') +
+      '<button type="button" class="rsg-link" onclick="abreResgatar()">Resgatar código</button>' +
+      (play ? ' · <button type="button" class="rsg-link" onclick="restaurarCompra(this)">Restaurar compra</button>' : '') + '</p>';
+  }
+
+  /* 02/12 · "Restaurar compra" (só no app da Google Play): procura as assinaturas desta conta do Google */
+  function restaurarCompra(bt){
+    if(!window.PLANOS_PLAY || !PLANOS_PLAY.disponivel) return;
+    if(typeof click === "function") try{ click(); }catch(e){}
+    if(bt){ bt.disabled = true; bt.textContent = "Procurando…"; }
+    PLANOS_PLAY.restaurar().then(function(r){
+      var t;
+      if(r && r.achou && r.ativo) t = "Pronto! Seu " + (r.tipo === "premium" ? "Premium" : "Pro") + " está ativo até " + dataBR(new Date(r.ate)) + ".";
+      else if(r && r.achou) t = "Encontramos a sua assinatura, mas ela terminou em " + dataBR(new Date(r.ate)) + ".";
+      else if(r && r.erro === "rede") t = MSG.rede;
+      else t = "Não encontramos nenhuma assinatura nesta conta do Google.";
+      fecha();
+      var o = document.createElement("div"); o.id = "rsg"; o.className = "rsg-fundo";
+      o.innerHTML = '<div class="rsg-caixa" role="dialog" aria-modal="true" aria-labelledby="rsg-tit"><h2 id="rsg-tit">Restaurar compra</h2>' +
+        '<p class="rsg-sub" role="status">' + t + '</p><button class="btn" type="button" id="rsg-fim">Fechar</button></div>';
+      document.body.appendChild(o);
+      o.querySelector("#rsg-fim").onclick = function(){ fecha(); };
+      atualizaLinhas();
+    });
   }
 
   function fecha(){ var o = document.getElementById("rsg"); if(o) o.remove(); document.removeEventListener("keydown", esc); }
@@ -99,7 +124,7 @@
   var css = document.createElement("style");
   css.textContent =
     ".rsg-linha{margin:0;font-size:15px;color:var(--azul,#a9b3d1);text-align:center}" +
-    ".rsg-link{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:10px 6px}" +
+    ".rsg-link{all:unset;cursor:pointer;min-height:24px;text-decoration:underline;text-underline-offset:3px;padding:10px 6px}" +
     ".rsg-link:focus-visible{outline:2px solid var(--ouro,#f5c542);outline-offset:2px;border-radius:6px}" +
     ".rsg-ok{color:var(--ouro,#f5c542);font-weight:700}" +
     ".rsg-fundo{position:fixed;inset:0;z-index:9999;background:rgba(5,8,24,.78);display:flex;align-items:center;justify-content:center;padding:20px}" +
@@ -117,6 +142,8 @@
 
   window.linkResgatar = linkResgatar;
   window.abreResgatar = abreResgatar;
+  window.restaurarCompra = restaurarCompra;
+  window.atualizaLinhasResgatar = atualizaLinhas;
   window.premiumAtivo = premiumAtivo;
   window.premiumAte = premiumAte;
 })();

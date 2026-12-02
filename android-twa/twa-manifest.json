@@ -21,12 +21,16 @@
     "path": "../chave-envio/7entidos-upload.keystore",
     "alias": "7entidos"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.2.0",
+  "appVersionCode": 3,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "fallbackType": "customtabs",
-  "features": {},
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
   "alphaDependencies": {
     "enabled": false
   },
@@ -41,5 +45,5 @@
   "protocolHandlers": [],
   "fileHandlers": [],
   "serviceAccountJsonFile": "",
-  "appVersion": "1.0.0"
+  "appVersion": "1.2.0"
 }

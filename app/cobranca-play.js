@@ -1,0 +1,179 @@
+/* =====================================================================
+   7entidos · COBRANÇA DO GOOGLE PLAY (só dentro do app Android) · 02/12, Bloco A
+   - Só funciona no app baixado da Google Play (lá existe a "ponte" do Google: Digital Goods API).
+     No navegador comum, window.PLANOS_PLAY.disponivel fica false e nada daqui aparece.
+   - Preços: vêm do Google (nunca escritos à mão aqui).
+   - Comprar: abre a tela de pagamento do Google; o recibo vai para o servidor 7entidos-pagamentos,
+     que confere com o Google e confirma a compra. Só então o plano é gravado em "7e_plano" {tipo, ate}.
+   - Renovação, cancelamento e reembolso: ao abrir o app (no máximo a cada 6 horas, ou sempre que o
+     plano estiver perto de acabar), o app pergunta de novo ao servidor e atualiza a data "ate".
+     Cancelou: vale até o fim do período pago e depois acaba sozinho (regras de fim de plano do liberacao.js).
+   - "Restaurar compra": procura no Google as assinaturas desta conta e grava o plano de novo.
+   Regra do Google Play: aqui dentro só a compra pelo Google. Nada de Pix e nada de link para o site.
+   ===================================================================== */
+(function(){
+var METODO = "https://play.google.com/billing";
+var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev/play/verificar";
+var SKUS = ["premium_mensal", "premium_anual", "pro_mensal", "pro_anual"];
+var K_PLANO = "7e_plano", K_PLAY = "7e_play", HORA = 3600e3, DIA = 864e5;
+var ORDEM = { gratis:0, pro:1, premium:2 };
+
+function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
+function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function ms(v){ var t = v ? Date.parse(v) : NaN; return isNaN(t) ? 0 : t; }
+
+var servico = null;
+var API = window.PLANOS_PLAY = {
+  disponivel: false,
+  pronto: null,          /* Promise<boolean>: true quando a cobrança do Google está pronta */
+  precos: precos,
+  comprar: comprar,
+  restaurar: restaurar,
+  sincronizar: sincronizar,
+  SKUS: SKUS.slice()
+};
+
+API.pronto = (function(){
+  if(!("getDigitalGoodsService" in window) || !window.PaymentRequest) return Promise.resolve(false);
+  return window.getDigitalGoodsService(METODO).then(function(s){
+    if(!s) return false;
+    servico = s; API.disponivel = true;
+    document.documentElement.classList.add("tem-play");
+    try{ window.dispatchEvent(new CustomEvent("7e-play-pronto")); }catch(e){}
+    if(typeof window.atualizaLinhasResgatar === "function") try{ window.atualizaLinhasResgatar(); }catch(e){}
+    return true;
+  }).catch(function(){ return false; });
+})();
+
+/* ---------- preços (do Google) ---------- */
+var cachePrecos = null;
+function textoPreco(p){
+  if(!p || p.value == null) return "";
+  try{ return new Intl.NumberFormat("pt-BR", { style:"currency", currency: p.currency || "BRL" }).format(Number(p.value)); }
+  catch(e){ return (p.currency === "BRL" ? "R$ " : (p.currency + " ")) + String(p.value).replace(".", ","); }
+}
+function precos(){
+  if(cachePrecos) return Promise.resolve(cachePrecos);
+  return API.pronto.then(function(ok){
+    if(!ok) return null;
+    return servico.getDetails(SKUS).then(function(lista){
+      var r = {};
+      (lista || []).forEach(function(it){
+        var v = it.price ? Number(it.price.value) : NaN;
+        var anual = /P1Y|P12M/i.test(it.subscriptionPeriod || "") || /_anual$/.test(it.itemId);
+        r[it.itemId] = {
+          sku: it.itemId, titulo: it.title || "", valor: v, moeda: it.price && it.price.currency,
+          texto: textoPreco(it.price), periodo: it.subscriptionPeriod || "", anual: anual,
+          porMes: anual && !isNaN(v) ? textoPreco({ currency: it.price.currency, value: Math.round(v / 12 * 100) / 100 }) : ""
+        };
+      });
+      if(Object.keys(r).length) cachePrecos = r;
+      return r;
+    });
+  });
+}
+
+/* ---------- conferir no servidor e gravar ---------- */
+function conferir(token){
+  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(ctl) ctl.abort(); }, 20000);
+  return fetch(SERVIDOR, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token: token }), signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ return r.json().catch(function(){ return { ok:false, erro:"outro" }; }); })
+    .catch(function(){ return { ok:false, erro:"rede" }; })
+    .then(function(d){ clearTimeout(t); return d; });
+}
+/* grava o plano vindo do Google. Não passa por cima de um plano de outra origem (código/Pix) que seja melhor e ainda valha. */
+function gravaPlano(d, token){
+  var agora = Date.now(), atual = ler(K_PLANO);
+  grava(K_PLAY, { token: token, produto: d.produto, ate: d.ate, renova: !!d.renova, conferido: agora });
+  if(atual && atual.origem !== "play" && ms(atual.ate) > agora){
+    var melhor = ORDEM[atual.tipo] > ORDEM[d.tipo] || (atual.tipo === d.tipo && ms(atual.ate) >= ms(d.ate));
+    if(melhor) return false;
+  }
+  grava(K_PLANO, { tipo: d.tipo, ate: d.ate, origem: "play", produto: d.produto });
+  try{ window.dispatchEvent(new CustomEvent("7e-plano", { detail: { tipo: d.tipo, ate: d.ate, origem: "play" } })); }catch(e){}
+  if(typeof window.avisoFimPlanoConfere === "function") try{ window.avisoFimPlanoConfere(); }catch(e){}
+  return true;
+}
+
+/* ---------- comprar ---------- */
+function comprar(sku){
+  if(SKUS.indexOf(sku) < 0) return Promise.resolve({ ok:false, erro:"produto" });
+  return API.pronto.then(function(ok){
+    if(!ok) return { ok:false, erro:"sem_play" };
+    var dados = { sku: sku };
+    /* já assina outro plano pelo Google? troca em vez de criar uma segunda assinatura */
+    var ja = ler(K_PLAY);
+    if(ja && ja.token && ja.produto && ja.produto !== sku && ms(ja.ate) > Date.now()){
+      dados.oldSku = ja.produto; dados.purchaseToken = ja.token; dados.replacementMode = "withTimeProration";
+    }
+    var req;
+    try{
+      req = new PaymentRequest([{ supportedMethods: METODO, data: dados }],
+                               { total: { label: "Total", amount: { currency: "BRL", value: "0" } } });
+    }catch(e){ return { ok:false, erro:"outro" }; }
+    return req.show().then(function(resp){
+      var token = resp && resp.details && resp.details.purchaseToken;
+      if(!token){ try{ resp.complete("fail"); }catch(e){} return { ok:false, erro:"outro" }; }
+      return conferir(token).then(function(d){
+        if(d && d.ok){
+          gravaPlano(d, token);
+          try{ resp.complete("success"); }catch(e){}
+          medir("compra_play", sku);
+          return { ok:true, tipo:d.tipo, ate:d.ate, renova:d.renova };
+        }
+        try{ resp.complete(d && d.erro === "pendente" ? "unknown" : "fail"); }catch(e){}
+        /* o pagamento foi feito no Google, mas a conferência falhou (internet): guarda o recibo e tenta de novo depois */
+        grava(K_PLAY, { token: token, produto: sku, ate: null, conferido: 0 });
+        return { ok:false, erro: (d && d.erro) || "outro" };
+      });
+    }).catch(function(e){
+      var n = e && e.name;
+      return { ok:false, erro: n === "AbortError" ? "desistiu" : "outro" };
+    });
+  });
+}
+
+/* ---------- restaurar / sincronizar ---------- */
+function tokensDoGoogle(){
+  return API.pronto.then(function(ok){
+    if(!ok || !servico.listPurchases) return [];
+    return servico.listPurchases().then(function(l){ return (l || []).filter(function(p){ return SKUS.indexOf(p.itemId) >= 0; }).map(function(p){ return p.purchaseToken; }); })
+      .catch(function(){ return []; });
+  });
+}
+function conferirTodos(){
+  var guardado = ler(K_PLAY);
+  return tokensDoGoogle().then(function(tokens){
+    if(guardado && guardado.token && tokens.indexOf(guardado.token) < 0) tokens.push(guardado.token);
+    if(!tokens.length) return { ok:true, achou:false };
+    return Promise.all(tokens.map(function(t){ return conferir(t).then(function(d){ return { d:d, token:t }; }); })).then(function(rs){
+      var melhor = null, rede = false;
+      rs.forEach(function(x){
+        if(!x.d || !x.d.ok){ if(x.d && x.d.erro === "rede") rede = true; return; }
+        if(!melhor || ms(x.d.ate) > ms(melhor.d.ate)) melhor = x;
+      });
+      if(!melhor) return { ok: !rede, achou:false, erro: rede ? "rede" : null };
+      gravaPlano(melhor.d, melhor.token);
+      return { ok:true, achou:true, tipo:melhor.d.tipo, ate:melhor.d.ate, ativo: ms(melhor.d.ate) > Date.now() };
+    });
+  });
+}
+function restaurar(){ return conferirTodos(); }
+
+/* ao abrir: confere de novo (renovou? cancelou? foi reembolsado?) */
+function sincronizar(forcar){
+  return API.pronto.then(function(ok){
+    if(!ok) return null;
+    var g = ler(K_PLAY), agora = Date.now();
+    if(!forcar && g && g.conferido && agora - g.conferido < 6*HORA && ms(g.ate) - agora > 3*DIA) return null;
+    if(!g && !forcar) return tokensDoGoogle().then(function(t){ return t.length ? conferirTodos() : null; });
+    return conferirTodos();
+  });
+}
+
+function medir(evento, sku){ try{ if(typeof gtag === "function") gtag("event", evento, { item_id: sku }); }catch(e){} }
+
+function aoAbrir(){ setTimeout(function(){ sincronizar(false); }, 2500); }
+if(document.readyState !== "loading") aoAbrir(); else addEventListener("DOMContentLoaded", aoAbrir);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) sincronizar(false); });
+})();
