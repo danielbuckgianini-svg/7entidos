@@ -1242,7 +1242,7 @@ function rgSitDe(n){ const r=RG.reg[n]; if(!r) return null; if(r.sit&&SIT[r.sit]
    3. senão, a foto da Fase 1 com o mesmo assunto (céu, mar, chuva, abraço...);
    4. sem nenhuma foto, a situação não aparece no app do ar (volta sozinha quando a foto sit-<id>.jpg chegar).
    Na prévia (sem ?publico) nada se esconde. */
-const SIT_SEM_FOTO = new Set(PREVIA ? [] : ["ceu","arte","fotos","mar","chuva","silencio","cobertor","agua","abraco","comidavo","perfume","danca","rede","prancha","alongar","correr","respirar"]);
+const SIT_SEM_FOTO = new Set(PREVIA ? [] : ["mar","chuva","silencio","cobertor","abraco","comidavo","perfume","danca","rede","alongar","correr","respirar"]);
 SIT_SEM_FOTO.forEach(id=>{ try{ const im=new Image(); im.onload=()=>SIT_SEM_FOTO.delete(id); im.src=CANVA+"sit-"+id+".jpg"; }catch(e){} });
 const SIT_FOTO_F1 = { ceu:"Céu estrelado", fotos:"Foto antiga da família", mar:"Barulho do mar", chuva:"Chuva no telhado", silencio:"Silêncio da madrugada",
   cobertor:"Cobertor no frio", abraco:"Abraço apertado",   /* 01/12: "água bem fresquinha" fica escondida até a foto própria (Banho morno é o oposto) */ comidavo:"Arroz com feijão", perfume:"Perfume de quem você ama",
