@@ -404,6 +404,40 @@ body.sem-selos .selo{display:none}
   .celular{width:276px;height:570px}
   .mandala-cel{width:206px}
 }
+
+/* ===== 02/12 · Site novo (Sala 33) ===== */
+.natal{position:relative;z-index:2;padding:clamp(22px,4vw,40px) 0}
+.natal-cx{display:grid;gap:14px;align-items:center;background:linear-gradient(135deg,#7a0f22,#a3142c);border:1px solid rgba(255,223,138,.45);border-radius:26px;padding:clamp(20px,3.5vw,34px);box-shadow:0 24px 60px -28px rgba(0,0,0,.7)}
+@media(min-width:820px){.natal-cx{grid-template-columns:1fr auto}}
+.natal .etq{color:var(--ouro2)}
+.natal h2{margin:6px 0 6px;font-size:clamp(28px,4.4vw,42px);line-height:1.08}
+.natal p{margin:0;font-size:19px;color:#fbe9d0;max-width:52ch}
+.natal .btn{white-space:nowrap}
+.fases{list-style:none;margin:0;padding:0;display:grid;gap:18px;position:relative}
+.fases::before{content:"";position:absolute;left:47px;top:30px;bottom:30px;width:3px;border-radius:3px;background:linear-gradient(var(--olfato),var(--ouro))}
+.fase{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:center;background:var(--noite2);border:1px solid var(--linha);border-radius:22px;padding:14px 18px 14px 0;position:relative}
+.fase .pl{width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid var(--olfato);background:var(--noite);margin-left:-1px;box-shadow:0 0 0 6px var(--noite)}
+.fase .pl img{width:100%;height:100%;object-fit:cover}
+.fase:last-child .pl{border-color:var(--ouro);box-shadow:0 0 0 6px var(--noite),0 0 24px rgba(245,197,66,.55)}
+.fase .n{font:400 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--azul)}
+.fase h3{margin:4px 0 6px;font-size:clamp(21px,2.6vw,26px);line-height:1.15}
+.fase .ci{margin:0;font-size:16px;color:var(--azul);line-height:1.45}
+.fase .ci b{color:var(--ouro)}
+.fases-pe{margin-top:22px;font-size:17px;color:var(--azul)}
+.fases-pe a{color:var(--ouro)}
+.planos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.plano{background:var(--noite2);border:1px solid var(--linha);border-radius:24px;padding:24px}
+.plano.dest{border:2px solid var(--ouro)}
+.plano h3{margin:0;font-size:26px}
+.plano .pr{font-size:34px;font-weight:800;margin:8px 0 2px;color:var(--creme)}
+.plano .pr small{font-size:16px;font-weight:600;color:var(--azul)}
+.plano p{margin:6px 0 0;font-size:17px;color:var(--azul)}
+.planos-pe{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:24px;color:var(--azul);font-size:17px}
+.diario{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.diario li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;background:var(--noite2);border:1px solid var(--linha);border-radius:18px;padding:14px 18px;font-size:18px}
+.diario time{font:400 15px var(--mono);color:var(--ouro);padding-top:3px}
+.assina{margin-top:16px;color:var(--azul);font-size:16px}
+@media(max-width:560px){.fase{grid-template-columns:78px minmax(0,1fr);gap:12px}.fase .pl{width:78px;height:78px}.fases::before{left:38px}.diario li{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -440,6 +474,21 @@ body.sem-selos .selo{display:none}
     <div class="selo-ra selo-topo rev" style="--dl:.6s"><div id="ra-verified-seal"><script type="text/javascript" id="ra-embed-verified-seal" src="https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js" data-id="bHUwckItTVQyZlBPWkNHNDpkYmdpYW5pbmktbWFya2V0aW5nLWx0ZGE=" data-target="ra-verified-seal" data-model="horizontal_3"></script></div></div>
   </div>
 </section>
+
+<!-- 02/12 · Presente de Natal (Sala 33, pergunta 3): logo abaixo da primeira tela. Some sozinho a partir de 26/12. -->
+<section class="natal rel" id="natal" aria-label="Presente de Natal">
+  <div class="wrap">
+    <div class="natal-cx rev">
+      <div>
+        <span class="etq">🎁 Presente de Natal</span>
+        <h2>2 presentes em 1 · R$&nbsp;34,90</h2>
+        <p>1 mês de Premium para você e 1 mês para dar a quem você ama. Pagamento único, por Pix. Não renova sozinho.</p>
+      </div>
+      <a class="btn" href="/presente/" data-baixar="natal_home">Dar de presente <span class="seta">→</span></a>
+    </div>
+  </div>
+</section>
+<script>(function(){ if(Date.now() >= Date.parse("2026-12-26T00:00:00-03:00")){ var n=document.getElementById("natal"); if(n) n.remove(); } })();</script>
 
 <!-- 1.1b Baixe o app (22/11): logo depois da primeira tela -->
 <section class="baixar rel" id="baixar" aria-label="Baixe o app">
@@ -511,8 +560,9 @@ body.sem-selos .selo{display:none}
 <div class="wrap rel">
   <div class="numeros">
     <div class="num rev"><b>7</b><span>sentidos</span></div>
-    <div class="num rev" style="--dl:.12s"><b>7<em>min</em></b><span>na primeira visita</span></div>
-    <a class="num num-link rev" style="--dl:.24s" href="#ciencia" aria-label="Flow: ver a ciência por trás"><b><em>Flow</em></b><span>a ciência por trás ↓</span></a>
+    <a class="num num-link rev" style="--dl:.12s" href="#como" aria-label="Ver as 7 fases"><b>7</b><span>fases ↓</span></a>
+    <div class="num rev" style="--dl:.24s"><b>482</b><span>downloads no Google Play</span></div>
+    <!-- 02/12: número passado pelo Daniel. Conferir no Play Console antes de cada atualização. -->
   </div>
 </div>
 
@@ -520,16 +570,20 @@ body.sem-selos .selo{display:none}
 <section class="sec rel" id="como">
   <div class="wrap">
     <div class="cab rev">
-      <span class="etq">Como funciona · 3 passos</span>
-      <h2>Simples como <em>sentir</em>.</h2>
+      <span class="etq">A jornada · 7 fases</span>
+      <h2>Uma plantinha que cresce com <em>você</em>.</h2>
+      <p class="b-sub">A cada fase, o 7entidos te conhece um pouco mais, e a sua plantinha cresce junto. Todas as fases são grátis. O que muda nos planos é a velocidade.</p>
     </div>
-    <div class="fluxo">
-      <article class="passo rev" style="--c:var(--audicao)"><span class="n">PASSO 01</span><h3>Escolha</h3><p>O que te faz bem em cada sentido.</p></article>
-      <div class="ponte" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></div>
-      <article class="passo rev" style="--c:var(--tato);--dl:.15s"><span class="n">PASSO 02</span><h3>Jogue</h3><p>Um desafio rápido para cada sentido.</p></article>
-      <div class="ponte" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></div>
-      <article class="passo rev" style="--c:var(--olfato);--dl:.3s"><span class="n">PASSO 03</span><h3>Descubra</h3><p>A cada resposta, o app fica mais inteligente para você.</p></article>
-    </div>
+    <ol class="fases" aria-label="As 7 fases do app">
+      <li class="fase rev" style="--dl:0.00s"><span class="pl"><img src="assets/home/planta-1.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 1 · no app: Escolhas</span><h3>Você mostra do que gosta</h3><p class="ci"><b>A ciência por trás · Maralice:</b> Saborear: reparar de propósito no que é bom faz a sensação durar mais (Fred Bryant, Universidade Loyola de Chicago).</p></div></li>
+      <li class="fase rev" style="--dl:0.06s"><span class="pl"><img src="assets/home/planta-2.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 2 · no app: Jogos</span><h3>Você sente cada sentido na prática</h3><p class="ci"><b>A ciência por trás · Maralice:</b> Além dos 5 sentidos conhecidos, o corpo tem o equilíbrio, que mora dentro do ouvido, e a noção do próprio corpo.</p></div></li>
+      <li class="fase rev" style="--dl:0.12s"><span class="pl"><img src="assets/home/planta-3.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 3 · no app: A sua régua</span><h3>Você descobre o que é 10 e o que é 0 para você</h3><p class="ci"><b>A ciência por trás · Maralice:</b> A nota de 0 a 10 vem da escada de Hadley Cantril, a mesma pergunta usada no Relatório Mundial da Felicidade.</p></div></li>
+      <li class="fase rev" style="--dl:0.18s"><span class="pl"><img src="assets/home/planta-4.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 4 · no app: Motivos</span><h3>Você entende por que aquilo te faz bem</h3><p class="ci"><b>A ciência por trás · Maralice:</b> A Teoria da Autodeterminação (Deci e Ryan) mostra que o bem-estar cresce com conexão, liberdade de escolha e a sensação de dar conta.</p></div></li>
+      <li class="fase rev" style="--dl:0.24s"><span class="pl"><img src="assets/home/planta-5.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 5 · no app: Testes</span><h3>Você conhece o seu jeito de sentir</h3><p class="ci"><b>A ciência por trás · Maralice:</b> Cada pessoa aproveita os bons momentos de um jeito: lembrando, vivendo ou esperando (pesquisas sobre saborear, Bryant e Veroff).</p></div></li>
+      <li class="fase rev" style="--dl:0.30s"><span class="pl"><img src="assets/home/planta-6.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 6 · no app: Validação</span><h3>Você confirma o que é verdade para você</h3><p class="ci"><b>A ciência por trás · Maralice:</b> Uma pista só vira certeza quando aparece por dois caminhos diferentes. É assim que a ciência confere um resultado.</p></div></li>
+      <li class="fase rev" style="--dl:0.36s"><span class="pl"><img src="assets/home/planta-7.webp" alt="" width="96" height="96" loading="lazy"></span><div><span class="n">Fase 7 · no app: Sensações do dia</span><h3>Você recebe sensações novas para viver</h3><p class="ci"><b>A ciência por trás · Maralice:</b> Flow (Mihaly Csikszentmihalyi): a gente se sente melhor quando o desafio combina com o que sabe fazer.</p></div></li>
+    </ol>
+    <p class="fases-pe rev">Quer saber de onde vem cada fase? <a href="/ciencia/">Veja a Biblioteca da Ciência →</a></p>
 
     <div class="grande-circulo">
       <figure class="mandala-box rev" id="mandalaGrande">
@@ -550,30 +604,45 @@ body.sem-selos .selo{display:none}
   </div>
 </section>
 
+<!-- 02/12 · Planos (Sala 33, pergunta 7). Preços da página de planos (29/11). -->
+<section class="sec rel" id="planos">
+  <div class="wrap">
+    <div class="cab rev">
+      <span class="etq">Planos · seu caminho, sua escolha</span>
+      <h2>Comece <em>grátis</em>. Vá no seu ritmo.</h2>
+    </div>
+    <div class="planos">
+      <article class="plano rev"><h3>Grátis</h3><div class="pr">R$ 0</div><p>Todas as 7 fases, no seu tempo: uma fase nova por semana.</p></article>
+      <article class="plano dest rev" style="--dl:.08s"><h3>Pro</h3><div class="pr">R$ 19,90 <small>por mês</small></div><p>As fases abrem mais rápido: suas primeiras descobertas em 7 dias.</p></article>
+      <article class="plano rev" style="--dl:.16s"><h3>Premium</h3><div class="pr">R$ 29,90 <small>por mês</small></div><p>O caminho mais rápido: suas primeiras descobertas em 4 dias.</p></article>
+    </div>
+    <div class="planos-pe rev">
+      <a class="btn" href="/planos/">Ver os planos <span class="seta">→</span></a>
+      <span>No plano anual, 2 meses saem de graça.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 02/12 · Diário da construção (Sala 33, pergunta 5): o Dani conta o que entrou no app. Para atualizar, troque as linhas abaixo. -->
+<section class="sec rel" id="diario" style="padding-top:0">
+  <div class="wrap">
+    <div class="cab rev">
+      <span class="etq">Diário da construção</span>
+      <h2>O app cresce <em>toda semana</em>.</h2>
+    </div>
+    <ul class="diario">
+      <li class="rev"><time datetime="2026-12-02">02/12</time><span>Fotos novas no Desafio e nas situações da Fase 4: céu estrelado, arte na rua, água fresquinha.</span></li>
+      <li class="rev"><time datetime="2026-12-01">01/12</time><span>As 7 fases no ar para todo mundo, da Escolha às Sensações do dia.</span></li>
+      <li class="rev"><time datetime="2026-12-01">01/12</time><span>A Brisa ganhou voz gravada, e a plantinha cresce a cada fase que você termina.</span></li>
+      <li class="rev"><time datetime="2026-12-01">01/12</time><span>Presente de Natal: 2 presentes em 1, por R$&nbsp;34,90.</span></li>
+    </ul>
+    <p class="assina rev">Dani, quem constrói o 7entidos</p>
+  </div>
+</section>
+
 <!-- 1.5 Faixa que desliza -->
 <div class="faixa rel" aria-label="As 7 fotos dos sentidos">
   <div class="trilho" id="trilho"></div>
-</div>
-
-<!-- 2.4 Faixa pequena do reality (no meio da página) -->
-<div class="wrap rel">
-  <div class="reality rev">
-    <div class="r-topo">
-      <span class="ao-vivo"><i></i>Reality · pesquisa</span>
-      <p><b>A Casa dos 7 Sentidos</b> também é uma pesquisa. Observamos o que as pessoas escolhem, como na votação, para entender as boas sensações e construir o app.</p>
-    </div>
-    <ol class="r-fluxo" aria-label="Como o reality vira pesquisa">
-      <li><span class="r-ic">▶</span><b>Você assiste</b></li>
-      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
-      <li><span class="r-ic">✓</span><b>Você vota</b></li>
-      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
-      <li><span class="r-ic">✦</span><b>A gente aprende com as escolhas</b></li>
-    </ol>
-    <div class="r-pe">
-      <span class="r-anon">🔒 Votação anônima: só usamos os números somados, nunca quem votou em quem.</span>
-      <a href="https://www.youtube.com/@7Entidos">Episódios toda quinta e domingo, às 20h · Assista no YouTube →</a>
-    </div>
-  </div>
 </div>
 
 <!-- ================= BLOCO 2 ================= -->
@@ -632,6 +701,27 @@ body.sem-selos .selo{display:none}
     </div>
   </div>
 </section>
+
+<!-- 2.4 O reality como estudo (02/12, Sala 33 pergunta 8): fica dentro da ciência, pequeno -->
+<div class="wrap rel">
+  <div class="reality rev">
+    <div class="r-topo">
+      <span class="ao-vivo"><i></i>Um dos nossos estudos</span>
+      <p><b>Como o público escolhe.</b> No reality A Casa dos 7 Sentidos, cada morador é um sentido. A gente observa o que o público escolhe na votação para testar as nossas teorias e aprender com elas.</p>
+    </div>
+    <ol class="r-fluxo" aria-label="Como o reality vira pesquisa">
+      <li><span class="r-ic">▶</span><b>Você assiste</b></li>
+      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
+      <li><span class="r-ic">✓</span><b>Você vota</b></li>
+      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
+      <li><span class="r-ic">✦</span><b>A gente aprende com as escolhas</b></li>
+    </ol>
+    <div class="r-pe">
+      <span class="r-anon">🔒 Votação anônima: só usamos os números somados, nunca quem votou em quem.</span>
+      <a href="/reality/">Conheça o estudo e o reality →</a>
+    </div>
+  </div>
+</div>
 
 <!-- 2.2 Receba as novidades (antes: lista de espera; mudou em 22/11, app já no ar) -->
 <section class="sec lista rel" id="lista">
