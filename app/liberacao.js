@@ -91,9 +91,10 @@ function grupoF7(){
 /* ---------- a régua ---------- */
 var TRES_HORAS = "3h";
 function regua(tipo){
-  /* 02/12 · Bloco C (Daniel): com plano, a Fase 3 abre NA HORA (quem assina não espera até amanhã) */
-  if(tipo === "premium") return { 2:0, 3:0, 4:0, 5:1, 6:0, 7:TRES_HORAS };
-  if(tipo === "pro")     return { 2:0, 3:0, 4:1, 5:1, 6:1, 7:2 };
+  /* 02/12 · régua "opção B" (Daniel): com plano, a Fase 3 abre NA HORA, e a Fase 7 continua no dia 3 (Premium) e no dia 7 (Pro).
+     Dia a dia (fazendo cada fase no dia em que abre): Premium 1,1,1,2,3,3,3(+3h) · Pro 1,1,1,3,4,5,7 */
+  if(tipo === "premium") return { 2:0, 3:0, 4:1, 5:1, 6:0, 7:TRES_HORAS };
+  if(tipo === "pro")     return { 2:0, 3:0, 4:2, 5:1, 6:1, 7:2 };
   return { 2:0, 3:1, 4:2, 5:3, 6:3, 7: grupoF7() === "d10" ? TRES_HORAS : 4 };
 }
 function abreNaRegua(n, tipo, fimAnterior){
@@ -116,12 +117,28 @@ var ESTREIA = { 3: new Date(2026, 11, 2, VIRADA).getTime() };
    As anotações antigas de "aberta" (s.abriu) feitas no Grátis antes de 02/12 NÃO contam
    (a Fase 3 estava "em preparação": ninguém do Grátis ganha a Fase 3 por causa delas).
    ===================================================================== */
+/* ONDE a regra nova vale (decisão de 02/12):
+   · site e app aberto pelo navegador: a partir de 03/12, às 5h;
+   · app Android: só quando a compra pelo Google estiver funcionando (PLANOS_PLAY.vende: os 4 preços vieram do Google). Até lá, a régua do Grátis de 01/12, sem trava. */
+var INICIO_TRAVA = new Date(2026, 11, 3, VIRADA).getTime();
+function androidApp(){
+  try{
+    if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("7e_twa", "1");
+    if(sessionStorage.getItem("7e_twa") === "1") return true;
+    return /Android/i.test(navigator.userAgent) && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches);
+  }catch(e){ return false; }
+}
+function regraNova(){
+  var pv = previa(); if(pv.regra === "nova") return true; if(pv.regra === "antiga") return false;   /* só na prévia */
+  if(androidApp()) return !!(window.PLANOS_PLAY && window.PLANOS_PLAY.vende === true);
+  return agora() >= INICIO_TRAVA;
+}
 function comecouFase(n){ var c = ler("7e_liberacao_comecou") || {}; return c[n] != null; }
 function jaTem(n, s){ return s.fim[n] != null || comecouFase(n) || !!(s.abriuPlano && s.abriuPlano[n] != null); }
-function precisaPlano(n, s){ return n >= 3 && plano().tipo === "gratis" && !jaTem(n, s); }
+function precisaPlano(n, s){ return n >= 3 && regraNova() && plano().tipo === "gratis" && !jaTem(n, s); }
 function abreEm(n, s){
   s = s || estado(); if(n <= 1) return 0;
-  if(n >= 3 && plano().tipo === "gratis"){                      /* Grátis: só o que ela já tem */
+  if(n >= 3 && regraNova() && plano().tipo === "gratis"){       /* Grátis (regra nova): só o que ela já tem */
     if(!jaTem(n, s)) return null;
     return (s.abriuPlano && s.abriuPlano[n]) || s.abriu[n] || s.fim[n-1] || 0;
   }
@@ -175,7 +192,7 @@ window.LIB = {
   plano:plano, regua:regua, grupoF7:grupoF7,
   abreEm:function(n){ return abreEm(n); }, info:info, atual:atual, aberta:function(n){ return info(n).aberta; },
   terminou:terminou, quando:quando, hora:hora,
-  precisaPlano:function(n){ return precisaPlano(n, estado()); },
+  precisaPlano:function(n){ return precisaPlano(n, estado()); }, regraNova:regraNova, androidApp:androidApp,
   _estado:estado, _previa:previa
 };
 
@@ -219,6 +236,9 @@ function desenhaPainel(){
       ["gratis","pro","premium"].map(function(k){ return '<button type="button" data-plano="' + k + '" class="' + (pv.plano === k ? "on" : "") + '">' + PLANO_NOME[k] + '</button>'; }).join("") +
       '<button type="button" data-acao="fim2d">Plano acaba em 2 dias</button><button type="button" data-acao="fimplano">Plano acaba agora</button><button type="button" data-acao="planoreal" class="' + (pv.plano ? "" : "on") + '">Plano de verdade</button></div>' +
     '<small>Agora: ' + planoTxt + '</small>' +
+    '<div class="rot">Regra do Grátis</div><div class="lin">' +
+      '<button type="button" data-regra="nova" class="' + (pv.regra === "nova" ? "on" : "") + '">Nova (site a partir de 03/12)</button><button type="button" data-regra="antiga" class="' + (pv.regra === "antiga" ? "on" : "") + '">Antiga (Android sem Google)</button><button type="button" data-regra="" class="' + (!pv.regra ? "on" : "") + '">Automática</button></div>' +
+      '<small>Agora: regra ' + (regraNova() ? "nova (Fases 3 a 7 só com plano)" : "antiga (régua do Grátis de 01/12)") + '</small>' +
     '<div class="rot">Teste da Fase 7 no Grátis</div><div class="lin">' +
       '<button type="button" data-grupo="d14" class="' + (g === "d14" ? "on" : "") + '">Dia 14</button><button type="button" data-grupo="d10" class="' + (g === "d10" ? "on" : "") + '">Dia 10 (3h depois da Fase 6)</button></div>' +
     '<div class="rot">Relógio</div><div class="lin">' +
@@ -237,6 +257,7 @@ function abrePainel(){
     var pv = previa(), a = b.dataset.acao;
     if(b.dataset.plano) return salvaPrevia({ plano:b.dataset.plano, planoAte:null });
     if(b.dataset.grupo) return salvaPrevia({ grupoF7:b.dataset.grupo });
+    if(b.dataset.regra != null) return salvaPrevia({ regra:b.dataset.regra || null });
     if(a === "fim2d"){ var p2 = plano(); if(p2.tipo === "gratis") return; try{ localStorage.removeItem("7e_aviso_fim_plano"); }catch(x){} return salvaPrevia({ plano:p2.tipo, planoAte:agora() + 2*DIA - 60e3 }); }
     if(a === "fimplano"){ var p = plano(); if(p.tipo === "gratis") return; return salvaPrevia({ plano:p.tipo, planoAte:agora() - 1000 }); }
     if(a === "planoreal") return salvaPrevia({ plano:null, planoAte:null });

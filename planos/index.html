@@ -139,14 +139,14 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     pro:     { mensal:{ txt:"R$ 19,90", por:"mês" }, anual:{ txt:"R$ 199", por:"ano", mes:"R$ 16,58" } },
     premium: { mensal:{ txt:"R$ 29,90", por:"mês" }, anual:{ txt:"R$ 299", por:"ano", mes:"R$ 24,92" } }
   };
-  var NOME = { pro:"Pro", premium:"Premium" }, FRASE = { pro:"Descubra em 7 dias.", premium:"Descubra em 3 dias." };
+  var NOME = { pro:"Pro", premium:"Premium" }, FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Descubra em 7 dias.", premium:"Descubra em 3 dias." };
   var ITENS = [
-    { ic:"☀", t:"Sensações por dia",    pro:"2 (manhã e tarde)", premium:"3 (manhã, tarde e noite)" },
-    { ic:"✚", t:"Pedir mais",           pro:"Mais 3 por dia",    premium:"Mais 6 por dia" },
-    { ic:"♛", t:"Hall da Fama",         pro:"Aberto, com foto",  premium:"Aberto, com foto ou áudio" },
-    { ic:"♪", t:"Versão para ouvir",    pro:null,                premium:"Áudio de 1 minuto" },
-    { ic:"◐", t:"Retrato do mês",       pro:"Completo",          premium:"Completo + cartão para WhatsApp" },
-    { ic:"✦", t:"Quando a Fase 7 abre", pro:"No dia 7",          premium:"No dia 3" }
+    { ic:"☀", t:"Sensações por dia",    gratis:"1 de amostra (fim da Fase 2)", pro:"2 (manhã e tarde)", premium:"3 (manhã, tarde e noite)" },
+    { ic:"✚", t:"Pedir mais",           gratis:null,          pro:"Mais 3 por dia",    premium:"Mais 6 por dia" },
+    { ic:"♛", t:"Hall da Fama",         gratis:null,          pro:"Aberto, com foto",  premium:"Aberto, com foto ou áudio" },
+    { ic:"♪", t:"Versão para ouvir",    gratis:null,          pro:null,                premium:"Áudio de 1 minuto" },
+    { ic:"◐", t:"Retrato do mês",       gratis:null,          pro:"Completo",          premium:"Completo + cartão para WhatsApp" },
+    { ic:"✦", t:"Quando a Fase 7 abre", gratis:"Fases 1 e 2", pro:"No dia 7",          premium:"No dia 3" }
   ];
   var q = new URLSearchParams(location.search);
   var ciclo = { pro:"mensal", premium:"mensal" };   /* MENSAL já marcado */
@@ -174,7 +174,10 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       '<button type="button" class="bt" data-compra>Pagar com Pix</button></article>';
   }
   $("cartao-premium").innerHTML = cartao("premium");
-  $("cartao-pro").innerHTML = cartao("pro");
+  function itensHTML(p){ return '<ul class="itens">' + ITENS.map(function(it){ var v = it[p]; return '<li class="' + (v ? "on" : "off") + '"><i aria-hidden="true">' + it.ic + '</i><span><small>' + it.t + '</small><b>' + (v || "Não tem") + '</b></span></li>'; }).join("") + '</ul>'; }
+  var gratis = '<article class="c" style="margin-top:18px"><h3>Grátis</h3><p class="frase">' + FRASE.gratis + '</p><div class="preco"><b>R$ 0</b></div><p class="mes">&nbsp;</p>' + itensHTML("gratis") +
+    '<a class="bt sec" href="/">Começar grátis</a></article>';
+  $("cartao-pro").innerHTML = cartao("pro") + gratis;
   if(q.get("plano") === "pro"){ $("cartao-pro").hidden = false; $("outros").textContent = "Esconder outros planos"; $("outros").setAttribute("aria-expanded","true"); }
   $("outros").onclick = function(){ var m = $("cartao-pro"), abrir = m.hidden; m.hidden = !abrir; this.setAttribute("aria-expanded", String(abrir));
     this.textContent = abrir ? "Esconder outros planos" : "Ver outros planos"; if(abrir) m.scrollIntoView({ behavior:"smooth", block:"start" }); };

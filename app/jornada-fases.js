@@ -69,8 +69,9 @@ function espera(n){
   var sub = n === 7 ? "" : '<p class="jf-quando">Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';
   mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou mais uma fase. Até lá!", n === 7 ? "" : "brisa-049.mp3") +
-    '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n), function(c){ ligaCronometro(n); return ligaNota(c); });
+    '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n) + procuraHTML(n), function(c){ ligaCronometro(n); return ligaNota(c); });
   vigia(n);
+  procuraAbre(n);
 }
 /* ---------- 02/12 · Bloco C · a porta da fase trancada (Grátis: as Fases 3 a 7 só com plano) ----------
    No fim da Fase 2 (dia 1, com a amostra da Fase 7), a tela da trava abre sozinha UMA vez.
@@ -88,6 +89,19 @@ function portaTrancada(n){
   if(fimF2 && !v.f2 && window.PLANOS) setTimeout(function(){
     if(!document.querySelector('[data-jf-trava="' + n + '"]') || document.getElementById("pl-tela")) return;
     PLANOS.abre("fimF2").then(function(ok){ if(ok){ v.f2 = LIB.agora(); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){} } });
+  }, 2600);
+}
+/* 02/12 · teste de procura (app Android sem a compra do Google, régua do Grátis de 01/12): na espera da Fase 3,
+   o botão "Ver planos" (sem preço) e, no fim da Fase 2, a tela abre sozinha UMA vez. Depois ela segue a régua normal. */
+function procuraAqui(n){ return n === 3 && window.PLANOS && LIB.androidApp && LIB.androidApp() && !LIB.regraNova() && LIB.plano().tipo === "gratis"; }
+function procuraHTML(n){ if(!procuraAqui(n)) return ""; return PLANOS.blocoTela(amostraHTML(3) ? "fimF2" : "espera3", 3); }
+function procuraAbre(n){
+  if(!procuraAqui(n) || !amostraHTML(3)) return;
+  var K = "7e_oferta_vista", v = {}; try{ v = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(x){}
+  if(v.f2procura) return;
+  setTimeout(function(){
+    if(!document.querySelector('[data-jf-espera="3"]') || document.getElementById("pl-tela")) return;
+    PLANOS.abre("fimF2").then(function(ok){ if(ok){ v.f2procura = LIB.agora(); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){} } });
   }, 2600);
 }
 /* comprou ou restaurou o plano com a porta na tela: segue para a fase */

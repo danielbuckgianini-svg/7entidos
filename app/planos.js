@@ -9,7 +9,8 @@
       Quem já tem plano vê só "Seu plano: Pro/Premium até DD/MM".
    3. O canal (para onde vai a compra):
       · "play"   : app Android NOVO (com a cobrança do Google): só Google Play, preço que vem do Google.
-      · "nenhum" : app Android ANTIGO (sem a cobrança do Google): NENHUMA oferta (regra do Google).
+      · "procura": app Android SEM a compra do Google funcionando: teste de procura na porta da Fase 3
+                   (sem preço, sem link: "Quero o Pro/Premium" + contato). Decisão de 02/12.
       · "web"    : navegador (fora do app Android): leva para o Pix do site (/planos).
       O canal só é decidido DEPOIS que a cobrança do Google termina de responder (PLANOS_PLAY.pronto)
       e só é "play" quando PLANOS_PLAY.disponivel === true.
@@ -23,16 +24,17 @@ var PRECO_PIX = {
 };
 var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual" }, premium:{ mensal:"premium_mensal", anual:"premium_anual" } };
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
-var FRASE = { pro:"Descubra em 7 dias.", premium:"Descubra em 3 dias." };
+var FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Descubra em 7 dias.", premium:"Descubra em 3 dias." };
 
 /* ---------- os 6 itens (iguais aos cartões da Sala da Fase 7) ---------- */
 function itens(){ return [
-  { ic:"☀", t:"Sensações por dia",    pro:"2 (manhã e tarde)", premium:"3 (manhã, tarde e noite)" },
-  { ic:"✚", t:"Pedir mais",           pro:"Mais 3 por dia",    premium:"Mais 6 por dia" },
-  { ic:"♛", t:"Hall da Fama",         pro:"Aberto, com foto",  premium:"Aberto, com foto ou áudio" },
-  { ic:"♪", t:"Versão para ouvir",    pro:null,                premium:"Áudio de 1 minuto" },
-  { ic:"◐", t:"Retrato do mês",       pro:"Completo",          premium:"Completo + cartão para WhatsApp" },
-  { ic:"✦", t:"Quando a Fase 7 abre", pro:"No dia 7",          premium:"No dia 3" }
+  /* 02/12 · Grátis = Fases 1 e 2 + a amostra da Fase 7 (sem Fase 7, os itens que dependem dela ficam "Não tem") */
+  { ic:"☀", t:"Sensações por dia",    gratis:"1 de amostra (fim da Fase 2)", pro:"2 (manhã e tarde)", premium:"3 (manhã, tarde e noite)" },
+  { ic:"✚", t:"Pedir mais",           gratis:null,           pro:"Mais 3 por dia",    premium:"Mais 6 por dia" },
+  { ic:"♛", t:"Hall da Fama",         gratis:null,           pro:"Aberto, com foto",  premium:"Aberto, com foto ou áudio" },
+  { ic:"♪", t:"Versão para ouvir",    gratis:null,           pro:null,                premium:"Áudio de 1 minuto" },
+  { ic:"◐", t:"Retrato do mês",       gratis:null,           pro:"Completo",          premium:"Completo + cartão para WhatsApp" },
+  { ic:"✦", t:"Quando a Fase 7 abre", gratis:"Fases 1 e 2",  pro:"No dia 7",          premium:"No dia 3" }
 ]; }
 
 /* ---------- o canal ---------- */
@@ -47,8 +49,10 @@ function ehAndroidApp(){
     return android && cheia;
   }catch(e){ return false; }
 }
-function playDisponivel(){ return !!(window.PLANOS_PLAY && PLANOS_PLAY.disponivel === true); }
-function canalForcado(){ if(!ehPrevia()) return null; var q = new URLSearchParams(location.search).get("canal"); return q === "play" || q === "web" || q === "nenhum" ? q : null; }
+/* "play" só quando a compra funciona de verdade (os 4 preços vieram do Google) */
+function playDisponivel(){ return !!(window.PLANOS_PLAY && PLANOS_PLAY.vende === true); }
+/* 02/12 · "procura": app Android sem a compra do Google → teste de procura (sem preço, sem link, só "Quero o Pro/Premium" + contato) */
+function canalForcado(){ if(!ehPrevia()) return null; var q = new URLSearchParams(location.search).get("canal"); if(q === "nenhum") q = "procura"; return q === "play" || q === "web" || q === "procura" ? q : null; }
 /* decide o canal SÓ depois que a cobrança do Google respondeu (no máximo 4 s) */
 function canal(){
   var f = canalForcado(); if(f) return Promise.resolve(f);
@@ -56,7 +60,7 @@ function canal(){
   var limite = new Promise(function(r){ setTimeout(function(){ r(false); }, 4000); });
   return Promise.race([pronto, limite]).catch(function(){ return false; }).then(function(){
     if(playDisponivel()) return "play";
-    return ehAndroidApp() ? "nenhum" : "web";
+    return ehAndroidApp() ? "procura" : "web";
   });
 }
 
@@ -93,6 +97,12 @@ function bolinhas(p){
   }).join("") + '</ul>';
 }
 function cartao(p, cn){
+  if(p === "gratis") return '<article class="pl-c pl-gratis" data-p="gratis"><h3>Grátis</h3><p class="pl-frase">' + FRASE.gratis + '</p>' +
+    (cn === "procura" ? '' : '<div class="pl-preco"><b>R$ 0</b></div><p class="pl-mes">&nbsp;</p>') + bolinhas("gratis") +
+    '<button type="button" class="pl-bt sec" data-acao="fecha">Seguir no Grátis</button></article>';
+  if(cn === "procura") return '<article class="pl-c pl-' + p + '" data-p="' + p + '">' + (p === "premium" ? '<span class="pl-selo">Mais completo</span>' : '') +
+    '<h3>' + NOME[p] + '</h3><p class="pl-frase">' + FRASE[p] + '</p>' + bolinhas(p) +
+    '<button type="button" class="pl-bt" data-acao="procura">Quero o ' + NOME[p] + '</button></article>';
   return '<article class="pl-c pl-' + p + '" data-p="' + p + '">' + (p === "premium" ? '<span class="pl-selo">Mais completo</span>' : '') +
     '<h3>' + NOME[p] + '</h3><p class="pl-frase">' + FRASE[p] + '</p>' +
     '<div class="pl-ciclo" role="group" aria-label="Mensal ou anual">' +
@@ -127,7 +137,8 @@ function tq(){ try{ click(); }catch(e){} }
 function abre(origem, extra){
   return canal().then(function(cn){
     var p = plano();
-    if(cn === "nenhum" || p.tipo !== "gratis") return false;   /* app Android antigo, ou quem já tem plano: nada de oferta */
+    if(p.tipo !== "gratis") return false;                       /* quem já tem plano: nada de oferta */
+    if(cn === "procura" && origem !== "fimF2" && origem !== "espera3") return false;   /* teste de procura: só na porta da Fase 3 */
     monta(origem, extra, cn);
     if(cn === "play" && !precosPlay) PLANOS_PLAY.precos().then(function(r){ precosPlay = r || {}; repinta(cn); }).catch(function(){ precosPlay = {}; repinta(cn); });
     return true;
@@ -144,11 +155,12 @@ function monta(origem, extra, cn){
   o.dataset.canal = cn;
   o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div>' +
     '<button type="button" class="pl-x" data-acao="fecha" aria-label="Fechar">×</button>' +
-    '<div class="pl-miolo"><header class="pl-cab"><h2 id="pl-tit">' + titulo(origem, extra) + '</h2><p class="pl-sub">' + subtitulo(origem) + '</p></header>' +
-      '<div class="pl-um">' + cartao("premium", cn) + confianca(cn) + '</div>' +
+    '<div class="pl-miolo"><header class="pl-cab"><h2 id="pl-tit">' + titulo(origem, extra) + '</h2><p class="pl-sub">' +
+        (cn === "procura" ? "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar." : subtitulo(origem)) + '</p></header>' +
+      '<div class="pl-um">' + cartao("premium", cn) + (cn === "procura" ? "" : confianca(cn)) + '</div>' +
       '<button type="button" class="pl-outros" data-acao="outros" aria-expanded="false">Ver outros planos</button>' +
-      '<div class="pl-um pl-maisplanos" hidden>' + cartao("pro", cn) + '</div>' +
-      '<button type="button" class="pl-seguir" data-acao="fecha">Agora não</button>' +
+      '<div class="pl-um pl-maisplanos" hidden>' + cartao("pro", cn) + '<div style="height:18px"></div>' + cartao("gratis", cn) + '</div>' +
+      '<button type="button" class="pl-seguir" data-acao="fecha">' + (cn === "procura" ? "Seguir no Grátis" : "Agora não") + '</button>' +
       (cn === "web" ? '<p class="pl-rodape">Já tem um código? Use "Resgatar código" na tela inicial do app.</p>' : '') +
     '</div>';
   document.body.appendChild(o); document.body.classList.add("pl-aberta");
@@ -165,6 +177,7 @@ function monta(origem, extra, cn){
       c.querySelector(".pl-valor").innerHTML = precoHTML(qual, cn);
       c.querySelector("[data-acao=compra]").disabled = cn === "play" && !(precosPlay && precosPlay[SKU[qual][ciclo[qual]]]); return; }
     if(b.dataset.acao === "compra" && qual){ tq(); return compra(qual, ciclo[qual], cn, origem, c); }
+    if(b.dataset.acao === "procura" && qual){ tq(); return procura(qual, o); }
   });
   setTimeout(function(){ var x = o.querySelector(".pl-x"); if(x) x.focus({ preventScroll:true }); }, 50);
   try{ if(typeof gtag === "function") gtag("event", "planos_aberta", { origem:origem, canal:cn }); }catch(e){}
@@ -196,6 +209,42 @@ function obrigado(p, ate){
   document.body.appendChild(d); document.body.classList.add("pl-aberta");
 }
 
+/* ---------- 02/12 · teste de procura (app Android sem a compra do Google) ----------
+   "Quero o Pro/Premium" → nome + WhatsApp ou e-mail (um dos dois), com o mesmo aviso de LGPD da lista de espera.
+   Vai para a MESMA planilha da lista de espera (evento "espera"), com o plano escolhido, a data e "app Android".
+   Sem preço e sem link para o site (regra do Google). Quando a compra pelo Google funcionar, isto some sozinho (canal "play"). */
+var K_PROC = "7e_procura_plano";
+function procuraFeita(){ try{ var v = localStorage.getItem(K_PROC); return v === "pro" || v === "premium" ? v : null; }catch(e){ return null; } }
+function procura(p, o){
+  var m = o.querySelector(".pl-miolo");
+  m.innerHTML = '<header class="pl-cab"><h2 id="pl-tit">Quero o ' + NOME[p] + '</h2><p class="pl-sub">Deixe um contato. Assim que liberar aqui no app, a gente te avisa.</p></header>' +
+    '<form class="pl-form" novalidate>' +
+      '<label for="pl-nome">Seu nome</label><input id="pl-nome" type="text" autocomplete="given-name" maxlength="60">' +
+      '<label for="pl-zap">Seu WhatsApp com DDD</label><input id="pl-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(13) 99999-9999" maxlength="20">' +
+      '<label for="pl-mail">ou o seu e-mail</label><input id="pl-mail" type="email" inputmode="email" autocomplete="email" maxlength="120">' +
+      '<label class="pl-lgpd"><input id="pl-ok" type="checkbox"><span>Aceito receber o aviso. Meus dados ficam separados das respostas. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></span></label>' +
+      '<p class="pl-erro" id="pl-err" role="alert"></p>' +
+      '<button type="submit" class="pl-bt">Me avise</button>' +
+      '<p class="pl-regra">Seu nome e seu contato ficam só com a equipe do 7entidos, para te avisar. Você pode pedir para apagar quando quiser.</p>' +
+    '</form><button type="button" class="pl-seguir" data-acao="fecha">Seguir no Grátis</button>';
+  var f = m.querySelector("form");
+  f.onsubmit = function(e){
+    e.preventDefault();
+    var n = f.querySelector("#pl-nome").value.trim(), z = f.querySelector("#pl-zap").value.replace(/\D/g, ""), em = f.querySelector("#pl-mail").value.trim(), er = f.querySelector("#pl-err");
+    var zapOk = z.length >= 10 && z.length <= 13, mailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
+    if(!zapOk && !mailOk){ er.textContent = z || em ? "Confira o WhatsApp ou o e-mail." : "Deixe o seu WhatsApp ou o seu e-mail."; return; }
+    if(!f.querySelector("#pl-ok").checked){ er.textContent = "Marque a caixinha para continuar."; return; }
+    tq();
+    var url = typeof ENDPOINT !== "undefined" ? ENDPOINT : (window.PESQUISA_URL || "");
+    try{ if(url) fetch(url, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ evento:"espera", origem:"app-android-planos", nome:n, whatsapp: zapOk ? z : "", email: mailOk ? em : "", plano:NOME[p], de:"app Android", lgpd:true, quando:new Date().toISOString() }) }).catch(function(){}); }catch(x){}
+    try{ localStorage.setItem(K_PROC, p); }catch(x){}
+    try{ if(typeof gtag === "function") gtag("event", "procura_plano", { plano:p }); }catch(x){}
+    m.innerHTML = '<header class="pl-cab"><h2 id="pl-tit">Pronto' + (n ? ", " + n.split(" ")[0].replace(/[<>&"]/g, "") : "") + '!</h2><p class="pl-sub">Assim que liberar aqui no app, a gente te avisa.</p></header>' +
+      '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button>';
+    var bl = document.querySelectorAll(".pl-ver"); bl.forEach(function(x){ x.innerHTML = '<p class="pl-atualize">Você está na lista do ' + NOME[p] + '. Assim que liberar aqui no app, a gente te avisa.</p>'; });
+  };
+}
+
 /* ---------- o bloco que vai dentro das telas (porta, fim da Fase 2, Hall) ----------
    Quem tem plano: só "Seu plano: ... até DD/MM". Grátis: o botão "Ver planos" (no app Android antigo: "atualize o app"). */
 function blocoTela(origem, extra){
@@ -204,8 +253,12 @@ function blocoTela(origem, extra){
   /* a tela pode ainda não estar na página quando o canal responde: espera ela aparecer (até 5 s) */
   function quandoExistir(fn, t){ var el = document.getElementById(id); if(el) return fn(el); if((t || 0) < 50) setTimeout(function(){ quandoExistir(fn, (t || 0) + 1); }, 100); }
   canal().then(function(cn){ quandoExistir(function(el){
-    /* app Android antigo: sem preço e sem compra; só pede para atualizar (decisão do Daniel, 02/12) */
-    if(cn === "nenhum"){ el.innerHTML = '<p class="pl-atualize">Para continuar, atualize o 7entidos na Play Store.</p>'; return; }
+    /* app Android sem a compra do Google: teste de procura, só na porta da Fase 3 */
+    if(cn === "procura"){
+      if(origem !== "fimF2" && origem !== "espera3"){ el.remove(); return; }
+      var ja = procuraFeita();
+      if(ja){ el.innerHTML = '<p class="pl-atualize">Você está na lista do ' + NOME[ja] + '. Assim que liberar aqui no app, a gente te avisa.</p>'; return; }
+    }
     el.innerHTML = '<button type="button" class="pl-link">Ver planos</button>';
     el.firstChild.onclick = function(){ tq(); abre(origem, extra); }; }); });
   return '<div class="pl-ver" id="' + id + '"></div>';
@@ -219,7 +272,7 @@ function naFase7(c){
   var h2 = c.querySelector("h2"); if(!h2 || h2.textContent.indexOf("Suas sensações de hoje") < 0) return;
   var n = noHall(); if(n < 1) return;
   canal().then(function(cn){
-    if(cn === "nenhum" || c.querySelector(".pl-hall") || !document.body.contains(c)) return;
+    if(cn === "procura" || c.querySelector(".pl-hall") || !document.body.contains(c)) return;
     var d = document.createElement("button"); d.type = "button"; d.className = "pl-hall";
     d.innerHTML = '<i aria-hidden="true">🔒</i><span><b>' + titulo("hall", n) + '</b><small>Toque para ver como abrir o seu Hall da Fama.</small></span>';
     d.onclick = function(){ tq(); abre("hall", n); };
@@ -292,6 +345,11 @@ css.textContent =
  ".pl-seguir{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;min-height:52px;margin:14px auto 0;padding:0 20px;font-size:19px;font-weight:700;color:#f6efe2;text-decoration:underline;text-underline-offset:4px}" +
  ".pl-rodape{margin:6px 0 0;font-size:18px;color:#c3cae6}" +
  ".pl-atualize{margin:6px 0;font-size:19px;font-weight:700;color:#f5c542}" +
+ ".pl-form{display:grid;gap:6px;text-align:left}.pl-form label{font-weight:700;margin-top:6px}" +
+ ".pl-form input[type=text],.pl-form input[type=tel],.pl-form input[type=email]{font:18px Manrope,system-ui,sans-serif;padding:14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:#0a1030;color:#f6efe2;width:100%;box-sizing:border-box}" +
+ ".pl-lgpd{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;font-size:17px}.pl-lgpd input{width:24px;height:24px;flex:none;margin-top:2px}.pl-lgpd a,.pl-form a{color:#f5c542}" +
+ ".pl-form .pl-bt{margin-top:8px}" +
+ ".pl-c.pl-gratis .pl-frase,.pl-c.pl-gratis h3{text-align:left}" +
  ".pl-ver{margin:14px 0 4px;text-align:center}.pl-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:19px}" +
  ".pl-hall{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;margin:16px 0 4px;padding:16px;border-radius:18px;border:1.5px dashed rgba(245,197,66,.7);background:rgba(245,197,66,.08);text-align:left}" +
  ".pl-hall i{font-style:normal;font-size:28px}.pl-hall b{display:block;font:600 20px/1.3 Fraunces,Georgia,serif}.pl-hall small{display:block;font-size:18px;opacity:.85;margin-top:2px}" +

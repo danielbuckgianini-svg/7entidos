@@ -23,7 +23,8 @@ function ms(v){ var t = v ? Date.parse(v) : NaN; return isNaN(t) ? 0 : t; }
 
 var servico = null;
 var API = window.PLANOS_PLAY = {
-  disponivel: false,
+  disponivel: false,     /* a "ponte" do Google existe (app versão 3 ou mais nova) */
+  vende: false,          /* 02/12: as 4 assinaturas já estão cadastradas e o Google devolveu os 4 preços: a compra funciona de verdade */
   pronto: null,          /* Promise<boolean>: true quando a cobrança do Google está pronta */
   precos: precos,
   comprar: comprar,
@@ -37,10 +38,14 @@ API.pronto = (function(){
   return window.getDigitalGoodsService(METODO).then(function(s){
     if(!s) return false;
     servico = s; API.disponivel = true;
-    document.documentElement.classList.add("tem-play");
-    try{ window.dispatchEvent(new CustomEvent("7e-play-pronto")); }catch(e){}
     if(typeof window.atualizaLinhasResgatar === "function") try{ window.atualizaLinhasResgatar(); }catch(e){}
-    return true;
+    /* só "vende" quando o Google devolve os 4 preços (antes de cadastrar as assinaturas no Play Console, não devolve) */
+    return buscaPrecos().then(function(r){
+      API.vende = !!r && SKUS.every(function(k){ return r[k] && r[k].texto; });
+      if(API.vende){ document.documentElement.classList.add("tem-play");
+        try{ window.dispatchEvent(new CustomEvent("7e-play-pronto")); }catch(e){} }
+      return API.vende;
+    }).catch(function(){ return false; });
   }).catch(function(){ return false; });
 })();
 
@@ -51,10 +56,11 @@ function textoPreco(p){
   try{ return new Intl.NumberFormat("pt-BR", { style:"currency", currency: p.currency || "BRL" }).format(Number(p.value)); }
   catch(e){ return (p.currency === "BRL" ? "R$ " : (p.currency + " ")) + String(p.value).replace(".", ","); }
 }
-function precos(){
+function precos(){ return API.pronto.then(function(ok){ return ok ? buscaPrecos() : null; }); }
+function buscaPrecos(){
   if(cachePrecos) return Promise.resolve(cachePrecos);
-  return API.pronto.then(function(ok){
-    if(!ok) return null;
+  if(!servico) return Promise.resolve(null);
+  return Promise.resolve().then(function(){
     return servico.getDetails(SKUS).then(function(lista){
       var r = {};
       (lista || []).forEach(function(it){
