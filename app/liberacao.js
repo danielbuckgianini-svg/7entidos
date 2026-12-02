@@ -91,8 +91,9 @@ function grupoF7(){
 /* ---------- a régua ---------- */
 var TRES_HORAS = "3h";
 function regua(tipo){
-  if(tipo === "premium") return { 2:0, 3:1, 4:0, 5:1, 6:0, 7:TRES_HORAS };
-  if(tipo === "pro")     return { 2:0, 3:1, 4:1, 5:1, 6:1, 7:2 };
+  /* 02/12 · Bloco C (Daniel): com plano, a Fase 3 abre NA HORA (quem assina não espera até amanhã) */
+  if(tipo === "premium") return { 2:0, 3:0, 4:0, 5:1, 6:0, 7:TRES_HORAS };
+  if(tipo === "pro")     return { 2:0, 3:0, 4:1, 5:1, 6:1, 7:2 };
   return { 2:0, 3:1, 4:2, 5:3, 6:3, 7: grupoF7() === "d10" ? TRES_HORAS : 4 };
 }
 function abreNaRegua(n, tipo, fimAnterior){
@@ -106,8 +107,24 @@ function abreNaRegua(n, tipo, fimAnterior){
    A Fase 3 estreou para todos em 02/12 às 5h (quem terminou a Fase 2 antes encontra a Fase 3 aberta nessa hora). */
 var ESTREIA = { 3: new Date(2026, 11, 2, VIRADA).getTime() };
 /* quando a fase n abre (timestamp), ou null se a anterior ainda não terminou */
+/* =====================================================================
+   02/12 · Bloco C · NOVA REGRA DO GRÁTIS (decisão do Daniel)
+   O Grátis faz a Fase 1, a Fase 2 e a amostra da Fase 7. As Fases 3 a 7 só abrem com plano
+   (Pro, Premium ou presente). Fase aberta continua aberta para sempre, e "aberta" quer dizer:
+     · ela já começou a fase de verdade (7e_liberacao_comecou) ou já terminou; ou
+     · a fase abriu enquanto ela tinha plano (s.abriuPlano).
+   As anotações antigas de "aberta" (s.abriu) feitas no Grátis antes de 02/12 NÃO contam
+   (a Fase 3 estava "em preparação": ninguém do Grátis ganha a Fase 3 por causa delas).
+   ===================================================================== */
+function comecouFase(n){ var c = ler("7e_liberacao_comecou") || {}; return c[n] != null; }
+function jaTem(n, s){ return s.fim[n] != null || comecouFase(n) || !!(s.abriuPlano && s.abriuPlano[n] != null); }
+function precisaPlano(n, s){ return n >= 3 && plano().tipo === "gratis" && !jaTem(n, s); }
 function abreEm(n, s){
   s = s || estado(); if(n <= 1) return 0;
+  if(n >= 3 && plano().tipo === "gratis"){                      /* Grátis: só o que ela já tem */
+    if(!jaTem(n, s)) return null;
+    return (s.abriuPlano && s.abriuPlano[n]) || s.abriu[n] || s.fim[n-1] || 0;
+  }
   if(s.abriu[n] != null) return s.abriu[n];
   var t = abreEmRegua(n, s); return t == null ? null : Math.max(t, ESTREIA[n] || 0);
 }
@@ -126,7 +143,10 @@ function abreEmRegua(n, s){
 function info(n){
   var s = estado(), t = agora(), em = abreEm(n, s), aberta = em != null && t >= em;
   if(aberta && n > 1 && s.abriu[n] == null){ s.abriu[n] = em; salva(s); }  /* aberta uma vez, aberta para sempre */
-  return { fase:n, aberta:aberta, abreEm:em, terminou:s.fim[n] != null, fimEm:s.fim[n] == null ? null : s.fim[n] };
+  if(aberta && n >= 3 && plano().tipo !== "gratis" && !(s.abriuPlano && s.abriuPlano[n] != null)){ s.abriuPlano = s.abriuPlano || {}; s.abriuPlano[n] = em; salva(s); }
+  /* trancada = a anterior terminou, mas esta só abre com plano (o app mostra a tela da trava) */
+  var trancada = !aberta && s.fim[n-1] != null && precisaPlano(n, s);
+  return { fase:n, aberta:aberta, abreEm:em, trancada:trancada, terminou:s.fim[n] != null, fimEm:s.fim[n] == null ? null : s.fim[n] };
 }
 /* a fase que ela deve fazer agora (a primeira não terminada) */
 function atual(){ var s = estado(); for(var n=1; n<=7; n++){ if(s.fim[n] == null) return n; } return 7; }
@@ -155,6 +175,7 @@ window.LIB = {
   plano:plano, regua:regua, grupoF7:grupoF7,
   abreEm:function(n){ return abreEm(n); }, info:info, atual:atual, aberta:function(n){ return info(n).aberta; },
   terminou:terminou, quando:quando, hora:hora,
+  precisaPlano:function(n){ return precisaPlano(n, estado()); },
   _estado:estado, _previa:previa
 };
 
@@ -182,6 +203,7 @@ function linhaFase(n){
   var i = info(n), st;
   if(i.terminou) st = '<span class="ok">terminou</span> <small>' + dataHora(i.fimEm) + '</small>';
   else if(i.aberta) st = '<span class="ok">aberta</span>';
+  else if(i.trancada) st = '<span class="esp">trancada: só com plano</span>';
   else if(i.abreEm != null) st = '<span class="esp">abre ' + quando(i.abreEm) + '</span> <small>(' + dataHora(i.abreEm) + ', dia ' + diaDaJornada(i.abreEm) + ')</small>';
   else st = '<span class="fe">fechada (falta terminar a Fase ' + (n-1) + ')</span>';
   return '<tr><td><b>Fase ' + n + '</b><br><small>' + NOMES[n] + '</small></td><td>' + st + '</td></tr>';

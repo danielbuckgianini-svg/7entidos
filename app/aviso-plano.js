@@ -19,12 +19,33 @@ function confere(){
   var ja = null; try{ ja = localStorage.getItem(K); }catch(e){}
   if(ja === String(p.ate) || document.getElementById("aviso-fim-plano")) return;
   try{ localStorage.setItem(K, String(p.ate)); }catch(e){}
+  /* 02/12 · Bloco C: assinatura do Google Play que renova sozinha → "A gente te avisa 2 dias antes de renovar" */
+  var g = null; try{ g = JSON.parse(localStorage.getItem("7e_play") || "null"); }catch(e){}
+  var renova = g && g.renova && g.ate && Math.abs(Date.parse(g.ate) - p.ate) < 60e3;
+  if(renova) return avisoRenova(p, g);
   var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
   d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu plano acaba ' + quandoAcaba(p.ate) + '.</b>' +
     '<p>Tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
     '<button type="button" class="afp-ok">Fechar</button></div>';
   d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
   document.body.appendChild(d);
+}
+/* o aviso de renovação (só assinatura do Google Play): quando renova, quanto custa (preço do Google) e onde cancelar */
+function avisoRenova(p, g){
+  var nome = p.tipo === "premium" ? "Premium" : "Pro";
+  function mostra(preco){
+    if(document.getElementById("aviso-fim-plano")) return;
+    var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
+    d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu ' + nome + ' renova ' + quandoAcaba(p.ate) + '.</b>' +
+      '<p>A renovação é feita pelo Google Play' + (preco ? ', no valor de <b>' + preco + '</b>' : '') + '.</p>' +
+      '<p>Se quiser cancelar, é na Play Store: toque na sua foto › Pagamentos e assinaturas › Assinaturas. Tudo o que você já fez continua com você.</p>' +
+      '<button type="button" class="afp-ok">Fechar</button></div>';
+    d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
+    document.body.appendChild(d);
+  }
+  var pp = window.PLANOS_PLAY && PLANOS_PLAY.precos ? PLANOS_PLAY.precos() : Promise.resolve(null);
+  var limite = new Promise(function(r){ setTimeout(function(){ r(null); }, 2500); });
+  Promise.race([pp, limite]).catch(function(){ return null; }).then(function(r){ var x = r && g.produto && r[g.produto]; mostra(x ? x.texto + (x.anual ? " por ano" : " por mês") : ""); });
 }
 var css = document.createElement("style");
 css.textContent = "#aviso-fim-plano{position:fixed;inset:0;z-index:9995;background:rgba(5,9,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}" +
@@ -43,7 +64,8 @@ function confereFim(){
   if(ja === String(a.ate) || document.getElementById("aviso-fim-plano")) return;
   try{ localStorage.setItem(K2, String(a.ate)); }catch(e){}
   var n = LIB.atual(), i = LIB.info(n), prox = "";
-  if(n >= 3 && !i.terminou && !i.aberta && i.abreEm != null) prox = '<p>A Fase ' + n + ' abre ' + LIB.quando(i.abreEm) + '.</p>';
+  if(n >= 3 && !i.terminou && i.trancada) prox = '<p>As próximas fases abrem de novo quando você tiver um plano.</p>';   /* 02/12 · regra nova do Grátis */
+  else if(n >= 3 && !i.terminou && !i.aberta && i.abreEm != null) prox = '<p>A Fase ' + n + ' abre ' + LIB.quando(i.abreEm) + '.</p>';
   else if(n >= 3 && i.aberta && n < 7 && !i.terminou) prox = '<p>A Fase ' + n + ' já está aberta para você.</p>';
   var f7 = LIB.info(7).aberta ? '<p>Na Fase 7, você continua recebendo a sua sensação da manhã.</p>' : '';
   var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");

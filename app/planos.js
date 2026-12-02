@@ -197,14 +197,17 @@ function obrigado(p, ate){
 }
 
 /* ---------- o bloco que vai dentro das telas (porta, fim da Fase 2, Hall) ----------
-   Quem tem plano: só "Seu plano: ... até DD/MM". Grátis: o botão "Ver planos" (no app antigo, nada). */
+   Quem tem plano: só "Seu plano: ... até DD/MM". Grátis: o botão "Ver planos" (no app Android antigo: "atualize o app"). */
 function blocoTela(origem, extra){
   var p = plano(), id = "pl-b" + Math.random().toString(36).slice(2, 8);
   if(p.tipo !== "gratis") return '<div class="pl-ver">' + linhaPlano() + '</div>';
-  canal().then(function(cn){ var el = document.getElementById(id); if(!el) return;
-    if(cn === "nenhum"){ el.remove(); return; }
+  /* a tela pode ainda não estar na página quando o canal responde: espera ela aparecer (até 5 s) */
+  function quandoExistir(fn, t){ var el = document.getElementById(id); if(el) return fn(el); if((t || 0) < 50) setTimeout(function(){ quandoExistir(fn, (t || 0) + 1); }, 100); }
+  canal().then(function(cn){ quandoExistir(function(el){
+    /* app Android antigo: sem preço e sem compra; só pede para atualizar (decisão do Daniel, 02/12) */
+    if(cn === "nenhum"){ el.innerHTML = '<p class="pl-atualize">Para continuar, atualize o 7entidos na Play Store.</p>'; return; }
     el.innerHTML = '<button type="button" class="pl-link">Ver planos</button>';
-    el.firstChild.onclick = function(){ tq(); abre(origem, extra); }; });
+    el.firstChild.onclick = function(){ tq(); abre(origem, extra); }; }); });
   return '<div class="pl-ver" id="' + id + '"></div>';
 }
 
@@ -288,6 +291,7 @@ css.textContent =
  ".pl-outros{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:52px;margin-top:12px;padding:0 24px;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);color:#f5c542;font-weight:800;font-size:18px}" +
  ".pl-seguir{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;min-height:52px;margin:14px auto 0;padding:0 20px;font-size:19px;font-weight:700;color:#f6efe2;text-decoration:underline;text-underline-offset:4px}" +
  ".pl-rodape{margin:6px 0 0;font-size:18px;color:#c3cae6}" +
+ ".pl-atualize{margin:6px 0;font-size:19px;font-weight:700;color:#f5c542}" +
  ".pl-ver{margin:14px 0 4px;text-align:center}.pl-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:19px}" +
  ".pl-hall{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;margin:16px 0 4px;padding:16px;border-radius:18px;border:1.5px dashed rgba(245,197,66,.7);background:rgba(245,197,66,.08);text-align:left}" +
  ".pl-hall i{font-style:normal;font-size:28px}.pl-hall b{display:block;font:600 20px/1.3 Fraunces,Georgia,serif}.pl-hall small{display:block;font-size:18px;opacity:.85;margin-top:2px}" +
