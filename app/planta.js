@@ -187,7 +187,7 @@ window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} if(plA
 function plVozCelular(t){ const f=window.speechSynthesis; if(!f||!t) return plParou();
   try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
     u.onend=plParou; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } }
-window.brisaFala = function(t,bt,arq){ try{ window.click&&window.click(); }catch(e){}
+window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
   window.brisaPara(); if(!t && !arq) return;
   if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
@@ -222,7 +222,7 @@ const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua 
 function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.visto||0); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
   luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
   if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}</div>
-    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${botaoBrisa("brisa-016.mp3",FALA_016)}
+    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div><div class="pl-voz-oculta" hidden>${botaoBrisa("brisa-016.mp3",FALA_016)}</div>
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
 function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)) setTimeout(()=>festa(k,false),700); }
@@ -245,7 +245,14 @@ function poeNaTela(c){ if(!c) return; if(!nascOk()) return; let ok=false;
   const bv=c.querySelector("img.bvmand"); if(bv){ const d=document.createElement("div"); d.innerHTML=plantaHTML(); bv.replaceWith(d.firstElementChild); ok=true; }
   if(ok){ const f=I.carrega(); if(!f.planta.plantou){ f.planta.plantou=I.hoje(); I.salva(); } confereFesta(); } }
 const mostra0=window.mostra;
-window.mostra=function(html,depois){ try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} }); };
+/* 02/12 · a fala da Brisa toca SOZINHA quando a tela ou o aviso abre (pedido do Daniel: "não precisar apertar o play").
+   O botão continua (vira "■ Parar" e depois "Ouvir de novo"), menos no aviso "subiu um andar", que fica sem botão.
+   Se o celular bloquear o som automático, nada quebra: o botão continua lá para ela tocar. */
+const BRISA_AUTO = "#plganhouvoz, #plouvir, #plvoz, #novouvir, .pl-ouvir-lin .pl-ouvir";
+window.brisaAuto = function(raiz){ if(!raiz) return; const b=raiz.querySelector(BRISA_AUTO); if(!b) return;
+  setTimeout(()=>{ if(!b.isConnected||b.classList.contains("on")||document.hidden) return; b.dataset.auto="1"; b.click(); }, 500); };
+window.mostra=function(html,depois){ try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} try{ brisaAuto(c); }catch(e){} }); };
+{ const md0=window.rgModal; if(typeof md0==="function"){ window.rgModal=function(){ const r=md0.apply(this,arguments); try{ brisaAuto(document.getElementById("rgmodal")); }catch(e){} return r; }; } }
 try{ poeNaTela(document.querySelector("#palco .cena")); }catch(e){}
 
 /* 27/11 (pedido do Daniel, depois da V5): a plantinha também entra NO TOPO das Fases 1 e 2, no lugar da mandala que se monta.
