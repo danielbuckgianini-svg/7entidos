@@ -450,7 +450,7 @@ body.sem-selos .selo{display:none}
       <h2 class="rev">O 7entidos já chegou. <em>É grátis.</em></h2>
       <p class="b-sub rev">Baixe agora e descubra, junto com o app, o que te faz bem.</p>
       <div class="b-botoes rev">
-        <a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app" target="_blank" rel="noopener" data-baixar="google_play" aria-label="Disponível no Google Play">
+        <a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp" target="_blank" rel="noopener" data-baixar="google_play" aria-label="Disponível no Google Play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg>
           <span><small>Disponível no</small><b>Google Play</b></span>
         </a>
@@ -719,7 +719,7 @@ body.sem-selos .selo{display:none}
 
 /* 22/11 · Baixar o app: botão inteligente + contagem anônima dos cliques */
 (function(){
-  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app";
+  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp";
   const ua=navigator.userAgent, android=/Android/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua);
   const aparelho=android?"android":ios?"iphone":"computador";
   /* no celular, o "Baixar o app" já vai direto: Android → Google Play; iPhone → app com o passo a passo. No computador, desce até a seção com os dois caminhos. */
@@ -739,7 +739,7 @@ body.sem-selos .selo{display:none}
 
 /* 22/11 · banner que "explode" quando a pessoa chega: o app já está disponível (uma vez por visita) */
 (function(){
-  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app";
+  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp";
   let visto=false; try{visto=sessionStorage.getItem("7e_boom")==="1"}catch(_){}
   if(visto||/[?&]sem-banner/.test(location.search)) return;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), android=/Android/i.test(navigator.userAgent);
