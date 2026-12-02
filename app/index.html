@@ -1532,12 +1532,12 @@ function gosto(p,pg){
   if(pg==null){ const j=jsVis.indexOf(s.o.indexOf(resp[k])); pg=j>=6?1:0; }
   pagGosto=0; const js=jsVis, cresce=CRESCE.includes(s.id);  /* 30/11 · Sala 30: as 12 numa tela só, rolando */
   const card=j=>{ const o=s.o[j], som=s.sons&&s.sons[j];
-    return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="${cresce?`cresceFoto(this,${p.i},${j})`:`escolheFoto(this,'${k}',${p.i},${j})`}"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
+    return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="escolheFoto(this,'${k}',${p.i},${j})"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
       ${s.id==="audicao"?(som&&SONS_OK.includes(som)?`<button type="button" class="ouvir3" onclick="event.stopPropagation();tocarAmbiente('${som}',this)" aria-label="Ouvir: ${esc(o)}"><span class="ico">▶</span><span class="txt">Ouvir</span><svg class="onda3" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8 Q5 1 10 8 T20 8 T30 8 T40 8"/></svg></button>`:`<span class="ouvir3 semsom" aria-hidden="true">som em breve</span>`):""}
-      ${cresce||s.id==="audicao"?"":`<div class="fbtns"><button type="button" class="perto2" onclick="abrePerto(${p.i},${j})">Ver de perto</button></div>`}</div>`; };
+</div>`; };   /* 02/12: sem "Ver de perto": segurar o dedo na foto amplia (seguraParaAmpliar) */
   mostra(`${p.i===4?'<div style="text-align:center"><span class="faltam">Faltam só 3</span></div>':""}${mosaico(false,p.i)}<p class="brisafrase" style="--c:${s.cor}">${esc(fraseGosto(s,p.i))}</p><div class="rot" style="color:${claro(s.cor)}">${s.s}</div><h2>${s.q}</h2>
-    ${cresce?`<p class="sub dica-toque">Toque na foto para ver maior.</p>`:""}
-    <div class="g22 g6">${js.map(card).join("")}</div>`);
+    ${cresce?`<p class="sub dica-toque">Segure o dedo na foto para ver maior.</p>`:""}
+    <div class="g22 g6">${js.map(card).join("")}</div>`, c=>seguraParaAmpliar(c,p.i));
 }
 /* Olhar e Sabor: a foto cresce no toque; outro toque volta ao normal. O botão embaixo escolhe. */
 function cresceFoto(b,i,j){ const s=SENT[i], k="gosto_"+s.id; click(); vibra(8); pararSom(); resp["cresceu_"+s.id]=[...new Set([...(resp["cresceu_"+s.id]||[]),s.o[j]])];
@@ -1555,7 +1555,15 @@ function abrePerto(i,j){ const s=SENT[i]; click(); vibra(10); const d=document.c
   if(s.sons){ const x=document.createElement("span"); x.className="ouvir"; tocarAmbiente(s.sons[j],x); }
   const kk="segurou_"+s.id; resp[kk]=[...new Set([...(resp[kk]||[]),s.o[j]])];
   const fecha=()=>{ d.remove(); pararSom(); }; d.querySelector("button").onclick=()=>{ click(); fecha(); }; d.onclick=e=>{ if(e.target===d) fecha(); }; }
-function escolheFoto(b,k,i,j){ if(ocupado) return;
+/* 02/12: segurar o dedo na foto (meio segundo) amplia; soltar antes disso é um toque normal, que escolhe */
+let ampliouAgora=false;
+function seguraParaAmpliar(c,i){ c.querySelectorAll(".g22 .foto").forEach(b=>{ let tm=null, x0=0, y0=0;
+    const solta=()=>{ clearTimeout(tm); tm=null; };
+    b.addEventListener("pointerdown",e=>{ ampliouAgora=false; x0=e.clientX; y0=e.clientY; solta(); tm=setTimeout(()=>{ tm=null; ampliouAgora=true; abrePerto(i,+b.dataset.j); },500); });
+    b.addEventListener("pointermove",e=>{ if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>12) solta(); });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,solta));
+    b.addEventListener("contextmenu",e=>e.preventDefault()); }); }
+function escolheFoto(b,k,i,j){ if(ampliouAgora){ ampliouAgora=false; return; } if(ocupado) return;
   /* 30/11 · prévia: um segundo toque (antes de a tela trocar) fazia o app avançar duas vezes e pular a tela seguinte (na última foto, pulava o Tesouro) */
   if(PREVIA){ const cn=b.closest(".cena"); if(cn){ if(cn.dataset.escolheu) return; cn.dataset.escolheu="1"; } }
   resp[k]=SENT[i].o[j]; click(); pararSom(); palco.querySelectorAll(".g22 .foto").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); resp["gosto_pag_"+SENT[i].id]=j>=6?2:1;
@@ -1727,7 +1735,7 @@ const cabSabor=dica=>`<h2 class="jtit">Momento do sabor</h2><p class="dica curta
 const cab=(s,dica)=>`<h2 class="jtit">${s.jogo}</h2><p class="dica curta">${dica}</p>`;
 /* luzinhas de retorno (uma por rodada): 1 = acertou (acesa), 0 = errou (apagada), null = ainda não jogou */
 /* 01/12 (Paola): quando ela não consegue acertar ou terminar um jogo, nunca "errou": uma frase carinhosa, sem cara de derrota */
-const TREINOU="Você treinou hoje, e isso já te deixa melhor. Um dia você consegue!";
+const TREINOU="Você treinou hoje, e isso já te deixa melhor. Parabéns, você está cada dia melhor.";
 /* 01/12 (Paola): cada nível com uma cor própria (jogo do som e bolinha no ritmo) */
 const COR_NIVEL=["#4aa8ff","#3fd68a","#f5c542","#ff8a3d","#e86fd8","#a78bfa","#ff6b7d","#7fe0ff"];
 function fraseNivel(o,n,max){ const f=n>=Math.ceil(max*.7)?`Seu ${o} pega detalhes que pouca gente percebe.`:n>=Math.ceil(max*.4)?`Seu ${o} é atento aos detalhes.`:`Seu ${o} gosta mais do todo do que dos detalhes.`;
@@ -1874,7 +1882,7 @@ const JOGOS={
     const I=G.flatMap(g=>g[1]), sel=[], NPR=4, LUG=[["12%","12%"],["54%","10%"],["14%","50%"],["54%","48%"]];   /* 01/12 (Paola): 4 comidas no prato */
     /* fotos que já existem (feitas no Canva IA em 17/11, recortadas); as que faltam vêm de fotos-canva/prato-<nome>.png */
     const IMG_COMIDA={macarrao:"comida-massa.webp",salada:"comida-salada.webp","frango-assado":"comida-frango.webp",peixe:"comida-peixe.webp","carne-de-panela":"comida-apimentada.webp?v=2",churrasco:"comida-carne.webp",pizza:"comida-pizza.webp",sushi:"comida-japonesa.webp",moqueca:"comida-baiana.webp"};
-    const vis=(k,e)=>IMG_COMIDA[k]?`<img src="${IMG}${IMG_COMIDA[k]}" alt="">`:`<img src="${CANVA_F}prato-${k}.png" alt="">`;
+    const vis=(k,e)=>IMG_COMIDA[k]?`<img src="${IMG}${IMG_COMIDA[k]}" alt="">`:`<img src="${CANVA_F}prato-${k}.png?v=2" alt="">`;   /* 02/12: fotos sem o fundo branco */
     mostra(`${cab(s,"Monte um prato com 4 comidas.")}<div class="mesa" id="mesa"></div><div class="pratonome" id="pn">0 de 4</div>
       ${G.map(([gn,L])=>`<div class="grupoc">${gn}</div><div class="ingr">${L.map(([k,n,e])=>`<button data-k="${k}">${vis(k,e)}${n}</button>`).join("")}</div>`).join("")}`, c=>{
       const mesa=c.querySelector("#mesa"), pn=c.querySelector("#pn"), achar=k=>I.find(x=>x[0]===k);
