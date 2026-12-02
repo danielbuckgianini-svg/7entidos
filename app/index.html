@@ -302,6 +302,7 @@ body.foco #vinheta{opacity:.55}
 #aviso .lgpd a{color:var(--azul)}
 .averr{color:#ff9aa6;font-size:15px;min-height:1em}
 .avok{font-size:20px;font-weight:800;color:var(--ouro)}
+.av-lgpd{margin:2px 0 0;font-size:16px;line-height:1.4;color:#c9d0e8}.av-lgpd a{color:var(--ouro);text-decoration:underline;text-underline-offset:3px}
 /* 26/11: PORTA TRANCADA da Fase 3 (fim da Fase 2) — alegre e chamativa; abre só na prévia até a Fase 3 ficar pronta */
 .porta3{max-width:440px;margin:6px auto 0;text-align:center}
 .pt-cena{position:relative;width:min(78vw,320px);margin:6px auto 18px}
@@ -2216,8 +2217,7 @@ function ligaAviso(c){ const f=c.querySelector("#aviso"); if(!f) return;
       f.addEventListener("submit",e=>{ e.preventDefault(); const n=c.querySelector("#av-nome").value.trim(), m=c.querySelector("#av-email").value.trim(), ok=c.querySelector("#av-ok").checked, er=c.querySelector("#av-err");
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ er.textContent="Confira o e-mail."; return; } if(!ok){ er.textContent="Marque a caixinha para continuar."; return; }
         click(); /* vai SEPARADO das respostas anônimas (mesmo caminho da lista de espera da pesquisa) */
-        /* PENDÊNCIA (01/12, anotada a pedido do Daniel, ainda sem mudança): esta lista de espera das Fases 3 e 4 manda NOME e E-MAIL
-           para a planilha. Falta um aviso curto de LGPD nesta tela (o que guardamos, para quê e como pedir para apagar). */
+        /* 02/12 (LGPD): a tela avisa, perto do botão, que nome e e-mail ficam só com a equipe, para avisar, e que dá para pedir para apagar. */
         try{ if(ENDPOINT) fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({evento:"espera",origem:"app-fases-3-4",nome:n,email:m,lgpd:true,quando:new Date().toISOString()})}).catch(()=>{}); }catch(_){}
         try{ localStorage.setItem("7e_aviso_fases34","1"); }catch(_){}
         f.outerHTML=`<p class="avok">Pronto${n?", "+esc(n.split(" ")[0]):""}! Assim que a Fase 3 abrir, a gente te avisa por e-mail.</p>`; vibra([10,40,10]); }); }
@@ -2228,7 +2228,7 @@ function porta3HTML(avisado){
   return `<div class="porta3"><div class="pt-cena"><div class="pt-luz" aria-hidden="true"></div><img class="pt-img" src="${NO_SITE?"/app/":""}porta-fase3.webp" alt="Uma porta mágica trancada, com a mandala dos 7 sentidos e luz dourada escapando pela fresta" width="720" height="892"></div>
   <div class="pt-rot">Fase 3 · em preparação</div><h2>${comNome("{n}, a próxima porta já tem o seu nome.","A próxima porta já tem o seu nome.")}</h2>
   <p class="pt-txt">Estamos trabalhando na Fase 3 com tudo o que você nos mostrou até aqui. Quando ela abrir, você recebe a sua devolutiva.</p>
-  ${avisado?`<p class="avok">Você já está na lista. A gente te avisa quando abrir.</p>`:`<form id="aviso" novalidate><p class="sub" style="margin:8px 0 0">Quer fazer a Fase 3? Deixe seu e-mail e a gente te avisa quando abrir. É opcional.</p><input id="av-nome" type="text" placeholder="Seu nome (se quiser)" autocomplete="given-name"><input id="av-email" type="email" placeholder="Seu e-mail" autocomplete="email"><label class="lgpd"><input id="av-ok" type="checkbox"><span>Aceito receber o aviso por e-mail. Meus dados ficam separados das respostas. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></span></label><p class="averr" id="av-err"></p><button class="btn" type="submit">Quero fazer a Fase 3</button></form>`}</div>`; }
+  ${avisado?`<p class="avok">Você já está na lista. A gente te avisa quando abrir.</p>`:`<form id="aviso" novalidate><p class="sub" style="margin:8px 0 0">Quer fazer a Fase 3? Deixe seu e-mail e a gente te avisa quando abrir. É opcional.</p><input id="av-nome" type="text" placeholder="Seu nome (se quiser)" autocomplete="given-name"><input id="av-email" type="email" placeholder="Seu e-mail" autocomplete="email"><label class="lgpd"><input id="av-ok" type="checkbox"><span>Aceito receber o aviso por e-mail. Meus dados ficam separados das respostas. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></span></label><p class="averr" id="av-err"></p><button class="btn" type="submit">Quero fazer a Fase 3</button><p class="av-lgpd">Seu nome e e-mail ficam só com a equipe do 7entidos, para te avisar. Você pode pedir para apagar quando quiser. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p></form>`}</div>`; }
 /* botão de baixar a imagem do Saborear (no celular abre o "compartilhar/salvar"; no computador baixa o arquivo) */
 function ligaBaixar(c,m){ const bt=c.querySelector("#baixar"), pv=c.querySelector("#sabprev"); if(!bt) return; let blob=null;
   imagemSabor(m).then(b=>{ blob=b; pv.src=URL.createObjectURL(b); pv.hidden=false; bt.disabled=false; }).catch(()=>{ bt.closest(".sabbaixa").remove(); });
