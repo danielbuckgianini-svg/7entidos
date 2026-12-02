@@ -421,6 +421,8 @@ body.tela-inicio .logo-top{visibility:hidden}
 .cl-dica{text-align:center;color:var(--muted);font-weight:700;font-size:16px;margin:6px 0 0}
 @media (max-width:420px){.cl-luz{width:38px;height:38px;font-size:17px}.cl-luz i{inset:7px}.cl-centro{width:64px;height:64px;font-size:34px}}
 @media (prefers-reduced-motion:reduce){.cl-est b,.cl-centro.aceso{animation:none}.cl-luz i,.cl-luz span{transition:none}}
+/* 02/12 · botão da loja (igual ao da página inicial) */
+.b-loja{display:inline-flex;align-items:center;gap:12px;min-height:66px;padding:0 26px 0 20px;border-radius:16px;text-decoration:none;transition:transform .25s,box-shadow .25s}.b-loja svg{width:30px;height:30px;flex:none}.b-loja span{display:grid;line-height:1.1;text-align:left}.b-loja small{font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.85}.b-loja b{font-size:22px;font-weight:700}.b-play{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 14px 34px -12px rgba(245,197,66,.55)}.b-ios{background:#F5C542;color:#111}.b-loja:hover{transform:translateY(-3px)}.loja-fim{margin:22px 0 4px;display:flex;justify-content:center}
 </style>
 <link rel="stylesheet" href="tema.css?v=v6">
 <script src="tema.js?v=v6"></script>
@@ -1618,10 +1620,20 @@ function campeas(){
 }
 
 /* ============ FIM / ESCOLHAS ============ */
+/* 02/12 · botão do Google Play no final (etiqueta utm_medium=pesquisa). No iPhone: o mesmo botão "Tenho iPhone" da página inicial (abre o app pelo site). Dentro do app instalado: nada. */
+function botaoLoja(){
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let inst=false; try{ inst=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||/^android-app:\/\//.test(document.referrer); }catch(e){}
+  if(inst) return "";
+  const ev=b=>`onclick="try{window.gtag&&gtag('event','baixar_app',{botao:'${b}',aparelho:${ios?"'iphone'":"/Android/i.test(navigator.userAgent)?'android':'computador'"},transport_type:'beacon'})}catch(e){}"`;
+  return `<div class="loja-fim">${ios
+    ? `<a class="b-loja b-ios" href="/app/?iphone=1" ${ev("pesquisa_iphone")} aria-label="Tenho iPhone: abrir o app pelo site"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg><span><small>Tenho</small><b>iPhone</b></span></a>`
+    : `<a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dpesquisa%26utm_campaign%3Dapp" target="_blank" rel="noopener" ${ev("pesquisa_google_play")} aria-label="Baixar no Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Baixar no</small><b>Google Play</b></span></a>`}</div>`;
+}
 function fim(){
   document.getElementById("prog").style.display="none";
   stage.innerHTML = `<div class="scene center"><div class="big-emoji">⭐</div><h1>Valeu demais!</h1>
-    <p class="sub">Suas respostas já ajudaram a construir o 7entidos.</p>${shareBox("fim")}
+    <p class="sub">Suas respostas já ajudaram a construir o 7entidos.</p>${shareBox("fim")}${botaoLoja()}
     <div class="stack"><button class="btn ghost" onclick="goEscolha()">Voltar para o início</button></div></div>`;
 }
 const tmin = s => s==null?"-":Math.floor(s/60)+" min "+(s%60)+" s";

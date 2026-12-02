@@ -66,6 +66,10 @@
       </div>
     </section>
 
+<!-- 02/12 · botão discreto do Google Play no final (utm_medium=ciencia). Não aparece no iPhone nem dentro do app instalado. -->
+<style>.ci-loja{display:flex;justify-content:center;margin:28px 0 8px}.ci-loja a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:12px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.3);text-decoration:none;opacity:.9}.ci-loja a:hover{opacity:1}.ci-loja svg{width:20px;height:20px;flex:none}.ci-loja span{display:grid;line-height:1.1;text-align:left}.ci-loja small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.8}.ci-loja b{font-size:16px;font-weight:700}.ci-loja[hidden]{display:none}</style>
+<div class="ci-loja" id="ciLoja" hidden><a href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dciencia%26utm_campaign%3Dapp" target="_blank" rel="noopener" aria-label="Baixar no Google Play" onclick="try{window.gtag&&gtag('event','baixar_app',{botao:'ciencia_google_play',aparelho:/Android/i.test(navigator.userAgent)?'android':'computador',transport_type:'beacon'})}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Baixar no</small><b>Google Play</b></span></a></div>
+<script>(function(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inst=false;try{inst=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||/^android-app:\/\//.test(document.referrer);}catch(e){}if(!ios&&!inst)document.getElementById("ciLoja").hidden=false;})();</script>
     <p class="ci-aviso">O 7entidos não é terapia nem tratamento. É uma ferramenta de autoconhecimento inspirada em pesquisas sobre experiências positivas.</p>
   </div>
 </main>
