@@ -282,7 +282,9 @@ window.jfNota = function(acao, v){ tq();
 function ligaNota(){ notaPasso = null; }
 function extrasEspera(n){
   var h = amostraHTML(n);
-  if(!h && diaDeEspera()) h = '<div class="jf-nota" id="jf-nota">' + notaHTML() + '</div>' +
+  /* 02/12 · a "nota do dia" virou o Fim do dia (fim-do-dia.js): cor, nota, uma coisa boa, uma coisa que pesou */
+  if(!h && typeof window.fdCartaoHTML === "function") h = fdCartaoHTML(n);
+  else if(!h && diaDeEspera()) h = '<div class="jf-nota" id="jf-nota">' + notaHTML() + '</div>' +
     '<p class="jf-obs">A nota do dia é só sua e fica só no seu celular. Ela não muda quando a próxima fase abre.</p>';
   return h;
 }
