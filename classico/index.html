@@ -8,7 +8,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://7entidos.com.br/">
 <meta http-equiv="refresh" content="0; url=/">
-<script>location.replace("/"+location.search+location.hash);</script>
+<script>/* Manifesto e Momentos 10×10 agora ficam na página Sobre */
+(function(){var h=location.hash;if(h==="#manifesto")return location.replace("/sobre/#manifesto");if(h==="#experiencias"||h==="#momentos")return location.replace("/sobre/#momentos");location.replace("/"+location.search+h);})();</script>
 <style>body{margin:0;background:#0B1430;color:#F3EEE3;font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}a{color:#F5C542}</style>
 </head>
 <body><p>Esta página mudou de lugar.<br><a href="/">Continuar para o 7entidos</a></p></body>
