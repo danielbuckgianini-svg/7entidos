@@ -284,7 +284,7 @@ body.tela-inicio .logo-top{visibility:hidden}
 .rostos img:nth-child(2){left:0;top:22px}.rostos img:nth-child(3){left:46px;top:22px}
 .rostos img:nth-child(4){left:4px;top:46px}.rostos img:nth-child(5){left:42px;top:46px}.rostos img:nth-child(6){left:23px;top:50px;z-index:0;opacity:.85}
 .guard{background:linear-gradient(135deg,#2b2410,#111B3D);border:2px solid var(--accent);border-radius:16px;padding:16px;margin:14px 0}
-/* logo oficial nos vídeos: pequeno no canto o tempo todo, grande 1 s antes de começar e grande no fim com @7entidoss */
+/* logo oficial nos vídeos: pequeno no canto o tempo todo, grande 1 s antes de começar e grande no fim com @app7entidos */
 .vbox{position:relative;display:block;width:fit-content;max-width:100%;margin:12px auto}
 .vbox>video{margin:0!important}
 .vl-mini{position:absolute;top:8px;right:8px;width:34px;height:auto;opacity:.92;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
@@ -560,7 +560,7 @@ const TEMPO_LIM_APP = [3,6,10,Infinity];
 /* links da tela "Ver minhas escolhas" (Facebook e LinkedIn aparecem quando o endereço for preenchido) */
 const REDES = [
   {nome:"7entidos.com.br", url:"https://7entidos.com.br", ic:"🌐"},
-  {nome:"@7entidoss no Instagram", url:"https://www.instagram.com/7entidoss/", ic:"📸"},
+  {nome:"@app7entidos no Instagram", url:"https://www.instagram.com/app7entidos/", ic:"📸"},
   {nome:"7entidos no Facebook", url:"https://www.facebook.com/profile.php?id=61596119254628", ic:"📘"},
   {nome:"@7Entidos no YouTube", url:"https://www.youtube.com/@7Entidos", ic:"▶️"},
   {nome:"7entidos no LinkedIn", url:"https://www.linkedin.com/company/145418964/", ic:"💼"}
@@ -1147,7 +1147,7 @@ function render(){
         <text x="288" y="232" font-size="14" font-weight="800" fill="#f5c542" text-anchor="middle">Hall da Fama</text>
       </svg></div>
       <div class="card-dark" style="text-align:center"><p style="margin:0 0 10px;font-size:17px">Antes de entrar, venha com a gente no Instagram.</p>
-        <a class="btn" href="https://www.instagram.com/7entidoss/" target="_blank" rel="noopener" onclick="answers.seguiu_instagram=true">Seguir o @7entidoss</a></div>
+        <a class="btn" href="https://www.instagram.com/app7entidos/" target="_blank" rel="noopener" onclick="answers.seguiu_instagram=true">Seguir o @app7entidos</a></div>
       <div class="stack"><button class="btn ghost" onclick="window.click();next()">Seguir para o Hall da Fama →</button></div>
       <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
     ownNav=true;
@@ -1762,7 +1762,7 @@ background:radial-gradient(ellipse 80% 60% at 50% 40%,#1b2a5c 0%,#0d1636 55%,#06
     if(!v.paused || v.autoplay){ try{ v.currentTime=0; }catch(e){} abre(); }
     v.addEventListener("ended",function(){
       if(fechando) return; fechando=true;
-      big.innerHTML='<img src="logo-7entidos.png" alt="7entidos"><b>@7entidoss</b><small>Siga no Instagram</small>'; big.classList.add("on");
+      big.innerHTML='<img src="logo-7entidos.png" alt="7entidos"><b>@app7entidos</b><small>Siga no Instagram</small>'; big.classList.add("on");
       setTimeout(function(){ fechando=false; const f=v.dataset.fim; if(f&&typeof window[f]==="function") window[f](); },2200);
     });
     big.addEventListener("click",function(){ if(!v.ended) return; big.classList.remove("on"); v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(function(){}); });
@@ -1785,7 +1785,7 @@ background:radial-gradient(ellipse 80% 60% at 50% 40%,#1b2a5c 0%,#0d1636 55%,#06
   };
 })();
 </script>
-<script src="../js/rodape.js?v=20261112"></script>
+<script src="../js/rodape.js?v=20261203"></script>
 <script src="/js/consentimento.js?v=20261118"></script>
 </body>
 </html>

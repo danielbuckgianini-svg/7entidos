@@ -311,7 +311,7 @@ function render(){
   $("tela").innerHTML=`<div class="cena">${h}</div>`;
   barra();
 }
-function travada(){ if(window.TEMA) TEMA.set("M","#F5C542","s25","Sala trancada (100 vagas)"); trilha(); $("tela").innerHTML=`<div class="cena trava"><h2>As 100 vagas acabaram!</h2><p>Obrigado pelo interesse. A pesquisa da Bia já fechou.</p><p class="sub">Acompanhe A Casa dos 7 Sentidos no @7entidoss.</p><a class="btn" href="https://www.instagram.com/7entidoss/" target="_blank" rel="noopener">Seguir o @7entidoss</a></div>`; barra(); }
+function travada(){ if(window.TEMA) TEMA.set("M","#F5C542","s25","Sala trancada (100 vagas)"); trilha(); $("tela").innerHTML=`<div class="cena trava"><h2>As 100 vagas acabaram!</h2><p>Obrigado pelo interesse. A pesquisa da Bia já fechou.</p><p class="sub">Acompanhe A Casa dos 7 Sentidos no @app7entidos.</p><a class="btn" href="https://www.instagram.com/app7entidos/" target="_blank" rel="noopener">Seguir o @app7entidos</a></div>`; barra(); }
 
 /* ===== AÇÕES ===== */
 function ir(i){ if(_passaT){ clearTimeout(_passaT); _passaT=null; } const antes=idx; idx=Math.max(0,Math.min(PASSOS.length-1,i)); extra=null; render(); if(idx!==antes) _trocouEm=Date.now(); window.scrollTo(0,0); if(PASSOS[idx].t==="fim") terminar(); else if(idx>antes&&antes>0) salvaParcial(PASSOS[antes],antes); }
@@ -422,7 +422,7 @@ if(ENDPOINT){ fetch(ENDPOINT+"?acao=vagas",{cache:"no-store"}).then(r=>r.json())
 if(new URLSearchParams(location.search).get("ir")==="1"){ R._comecou=true; idx=1; }
 render();
 </script>
-<script src="../js/rodape.js?v=20261112"></script>
+<script src="../js/rodape.js?v=20261203"></script>
 <script src="/js/consentimento.js?v=20261118"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
        Enquanto estiver vazio, o botão abre o e-mail de contato. */
     whatsapp: "",
     email: "contato@7entidos.com.br",
-    instagram: "https://www.instagram.com/7entidoss/",
+    instagram: "https://www.instagram.com/app7entidos/",
     youtube: "https://www.youtube.com/@7Entidos",
     facebook: "https://www.facebook.com/profile.php?id=61596119254628",
     tiktok: "https://www.tiktok.com/@7entidos",
@@ -42,33 +42,34 @@
   var temConsent = !!document.querySelector('script[src*="consentimento"]');
 
   var css =
-    '.r7{background:#0B1430;color:#F3EEE3;font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:22px 16px 26px;margin:0;border-top:2px solid #f5c542;text-align:center;position:relative;z-index:1;clear:both}' +
+    '.r7{background:#0B1430;color:#F3EEE3;font:400 18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:22px 16px 26px;margin:0;border-top:2px solid #f5c542;text-align:center;position:relative;z-index:1;clear:both}' +
     '.r7 *{box-sizing:border-box}' +
     '.r7-in{max-width:960px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}' +
-    '.r7 a{color:#F3EEE3;text-decoration:none}' +
+    '.r7 a{color:#F3EEE3;text-decoration:none;margin:0;max-width:none}' +
     '.r7 a:focus-visible{outline:2px solid #f5c542;outline-offset:3px;border-radius:6px}' +
     '.r7-wa{display:inline-flex;align-items:center;gap:8px;background:#f5c542;color:#0B1430!important;font-weight:700;border-radius:999px;padding:9px 16px;min-height:44px}' +
     '.r7-wa svg{width:18px;height:18px}' +
-    '.r7-redes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
-    '.r7-redes a{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(245,197,66,.45);border-radius:50%}' +
+    '.r7-redes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}' +
+    '.r7-redes a{width:50px;height:50px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(245,197,66,.45);border-radius:50%}' +
     '.r7-redes a:hover{background:rgba(245,197,66,.15)}' +
-    '.r7-redes svg{width:19px;height:19px}' +
+    '.r7-redes svg{width:22px;height:22px}' +
     '.r7-links{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap}' +
     '.r7-links a{text-decoration:underline;text-decoration-color:rgba(245,197,66,.6);text-underline-offset:3px}' +
-    '.r7-ra{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,230,242,.35);border-radius:10px;padding:6px 12px;font-size:16px}' +
+    '.r7-ra{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,230,242,.35);border-radius:10px;padding:6px 12px;font-size:18px}' +
     '.r7-ra b{color:#f5c542}' +
-    '.r7-emp{color:#A9B3D1;font-size:16px;margin:0}' +
+    '.r7-emp{color:#A9B3D1;font-size:18px;margin:0}' +
     '.r7-emp b{color:#f5c542;font-weight:700}' +
-    '@media (max-width:600px){.r7{padding:16px 12px 20px;font-size:16px}.r7-in{gap:9px}.r7-wa{padding:7px 13px;min-height:44px;font-size:16px}.r7-redes a{width:44px;height:44px}.r7-redes svg{width:16px;height:16px}.r7-emp{font-size:16px}}';
+    '@media (max-width:600px){.r7{padding:16px 12px 20px;font-size:18px}.r7-in{gap:9px}.r7-wa{padding:7px 13px;min-height:44px;font-size:18px}.r7-redes a{width:50px;height:50px}.r7-redes svg{width:22px;height:22px}.r7-emp{font-size:18px}}';
 
   var html =
     '<div class="r7-in">' +
       '<a class="r7-wa" href="' + waHref + '" target="_blank" rel="noopener">' + ic.wa + '<span>' + waTxt + '</span></a>' +
       '<div class="r7-redes" aria-label="7entidos nas redes">' +
-        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram @7entidoss" title="Instagram @7entidoss">' + ic.ig + '</a>' +
+        '<a href="' + DADOS.youtube + '" target="_blank" rel="noopener" aria-label="Canal do 7entidos no YouTube @7Entidos" title="YouTube @7Entidos">' + ic.yt + '</a>' +
+        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram @app7entidos" title="Instagram @app7entidos">' + ic.ig + '</a>' +
         '<a href="' + DADOS.facebook + '" target="_blank" rel="noopener" aria-label="Facebook do 7entidos" title="Facebook">' + ic.fb + '</a>' +
-        '<a href="' + DADOS.youtube + '" target="_blank" rel="noopener" aria-label="Canal do 7entidos no YouTube" title="YouTube @7Entidos">' + ic.yt + '</a>' +
         '<a href="' + DADOS.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok @7entidos" title="TikTok @7entidos">' + ic.tt + '</a>' +
+        '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn do 7entidos" title="LinkedIn">' + ic.li + '</a>' +
       '</div>' +
       '<nav class="r7-links" aria-label="Documentos">' +
         '<a href="' + raiz + 'sobre/">Quem somos</a>' +
@@ -87,11 +88,11 @@
     var f = document.createElement("footer"); f.className = "r7"; f.setAttribute("role", "contentinfo"); f.innerHTML = html;
     document.body.appendChild(f);
     /* no app: a barra de abas fica presa embaixo no celular; o rodapé ganha espaço para não ficar escondido */
-    var nav = document.querySelector(".bottomnav");
+    var nav = document.querySelector(".bottomnav, .barra");
     if (nav && getComputedStyle(nav).position === "fixed") f.style.paddingBottom = (nav.offsetHeight + 20) + "px";
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
   /* o app monta a barra depois; ajusta de novo quando ela aparecer */
-  setTimeout(function () { var f = document.querySelector(".r7"), nav = document.querySelector(".bottomnav");
+  setTimeout(function () { var f = document.querySelector(".r7"), nav = document.querySelector(".bottomnav, .barra");
     if (f && nav && getComputedStyle(nav).position === "fixed") f.style.paddingBottom = (nav.offsetHeight + 20) + "px"; }, 1500);
 })();
