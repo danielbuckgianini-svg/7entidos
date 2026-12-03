@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
 <script src="js/planos-dados.js?v=20261203"></script>
+<script src="js/diario.js?v=20261203"></script>
 <style>
 :root{
   --noite:#0a1128;--noite2:#111b3d;--noite3:#18245a;
@@ -349,6 +350,17 @@ section.sec{padding:clamp(80px,12vw,140px) 0}
 .hero .ritmo{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .hero .ritmo li{font-size:18px;color:var(--creme);background:rgba(11,20,48,.72);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:8px 16px;text-shadow:none}
 .hero .ritmo b{color:var(--ouro);margin-right:6px}
+/* Sala 33 · Bloco 4: reality como estudo + Diário da construção */
+.estudo{margin-top:34px;padding:22px 24px;border-radius:20px;border:1px solid rgba(245,197,66,.35);background:rgba(17,27,61,.7);max-width:760px}
+.estudo p{font-size:18px;line-height:1.5;margin:10px 0 0}
+.estudo .estudo-anon{font-size:16px;color:var(--azul)}
+.estudo-link{display:inline-flex;align-items:center;min-height:56px;margin-top:6px;color:var(--ouro);font-weight:700;font-size:18px}
+.diario .di-lista{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
+.diario .di-lista li{padding:18px 20px;border-radius:18px;background:rgba(17,27,61,.7);border:1px solid rgba(169,179,209,.25)}
+.diario .di-lista b{display:block;font-size:20px;margin-bottom:6px}
+.diario .di-lista p{margin:0;font-size:18px;line-height:1.5}
+.diario .di-lista small{display:block;margin-top:8px;font-size:15px;color:var(--azul)}
+@media (min-width:900px){.diario .di-lista{grid-template-columns:repeat(3,1fr)}}
 /* 22/11 · banner que "explode" ao chegar no site: o app já está disponível */
 .boom{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(5,9,26,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:boomFundo .4s ease-out}
 @keyframes boomFundo{from{opacity:0}}
@@ -701,27 +713,6 @@ body.sem-selos .selo{display:none}
   <div class="trilho" id="trilho"></div>
 </div>
 
-<!-- 2.4 Faixa pequena do reality (no meio da página) -->
-<div class="wrap rel">
-  <div class="reality rev">
-    <div class="r-topo">
-      <span class="ao-vivo"><i></i>Reality · pesquisa</span>
-      <p><b>A Casa dos 7 Sentidos</b> também é uma pesquisa. Observamos o que as pessoas escolhem, como na votação, para entender as boas sensações e construir o app.</p>
-    </div>
-    <ol class="r-fluxo" aria-label="Como o reality vira pesquisa">
-      <li><span class="r-ic">▶</span><b>Você assiste</b></li>
-      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
-      <li><span class="r-ic">✓</span><b>Você vota</b></li>
-      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
-      <li><span class="r-ic">✦</span><b>A gente aprende com as escolhas</b></li>
-    </ol>
-    <div class="r-pe">
-      <span class="r-anon">🔒 Votação anônima: só usamos os números somados, nunca quem votou em quem.</span>
-      <a href="https://www.youtube.com/@7Entidos">Episódios toda quinta e domingo, às 20h · Assista no YouTube →</a>
-    </div>
-  </div>
-</div>
-
 <!-- ================= BLOCO 2 ================= -->
 
 <!-- 2.1 Ciência -->
@@ -776,6 +767,22 @@ body.sem-selos .selo{display:none}
         <a class="link-ciencia" href="/ciencia/">Ver a Biblioteca da Ciência → 7entidos.com.br/ciencia</a>
       </div>
     </div>
+    <!-- Sala 33 · Bloco 4 + Sala 34 · item 12: o reality aparece pequeno, como um dos nossos estudos -->
+    <div class="estudo rev">
+      <span class="etq">Um dos nossos estudos: como o público escolhe</span>
+      <p>A Casa dos 7 Sentidos é um estudo nosso: observamos como o público escolhe para entender o que as pessoas valorizam e levar isso para o app.</p>
+      <p class="estudo-anon">🔒 A votação é anônima: só usamos os números somados, nunca quem votou em quem.</p>
+      <a class="estudo-link" href="/reality/">Conhecer o reality →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Sala 33 · Bloco 4: Diário da construção, na voz do Dani. As novidades ficam em js/diario.js -->
+<section class="sec diario rel" id="diario" aria-labelledby="diarioTit">
+  <div class="wrap">
+    <span class="etq">Diário da construção</span>
+    <h2 id="diarioTit">O que o Dani mudou no app</h2>
+    <ol class="di-lista" id="diarioLista"></ol>
   </div>
 </section>
 
@@ -785,7 +792,7 @@ body.sem-selos .selo{display:none}
     <span class="etq">Sobre</span>
     <p>O 7entidos é um projeto feito em Santos que junta ciência e sensações.<br>Para você descobrir — e guardar — o que te faz bem.</p>
     <nav aria-label="Mais sobre o projeto">
-      <a href="/planos/">Planos Pro e Premium</a><a href="/classico/#experiencias">Momentos 10×10</a><a href="/classico/#manifesto">Manifesto</a><a href="/sobre/">Sobre o projeto</a>
+      <a href="/planos/">Planos Pro e Premium</a><a href="/sobre/#momentos">Momentos 10×10</a><a href="/sobre/#manifesto">Manifesto</a><a href="/sobre/">Sobre o projeto</a>
     </nav>
   </div>
 </section>
@@ -897,6 +904,15 @@ body.sem-selos .selo{display:none}
     else if(e.target.closest("[data-fecha-iphone]")||e.target===j) fecha();
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!j.hidden)fecha();});
+})();
+
+
+/* Sala 33 · Bloco 4: Diário da construção (lista em js/diario.js) */
+(function(){
+  var ul=document.getElementById("diarioLista"), L=window.DIARIO||[];
+  if(!ul) return; if(!L.length){ var sec=document.getElementById("diario"); if(sec) sec.hidden=true; return; }
+  function e(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  ul.innerHTML=L.slice(0,3).map(function(n){ return "<li><b>"+e(n.titulo)+"</b><p>"+e(n.texto)+"</p><small>"+e(n.quando)+"</small></li>"; }).join("");
 })();
 
 /* 03/12 · Sala 34, item 17: a janela "O app já está disponível!" saiu; a mensagem virou o próprio topo da página */
