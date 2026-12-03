@@ -33,7 +33,7 @@ body{margin:0;background:var(--noite);color:var(--creme);font-family:var(--sans)
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{width:min(1120px,100% - 40px);margin:0 auto}
-.etq{font:400 14px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.etq{font:500 16px var(--sans,Manrope),system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--ouro)} /* 03/12 · Sala 34, item 4: letra normal, só a 1ª maiúscula */
 .etq.az{color:var(--azul)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}
 h1 em,h2 em,h3 em{font-style:italic;color:var(--ouro)}
@@ -286,6 +286,11 @@ section.sec{padding:clamp(80px,12vw,140px) 0}
 .rd b{font-size:15px}
 .rd small{font-size:12px;color:var(--azul)}
 .rd:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--rc) 18%,#111b3d)}
+/* 03/12 · Sala 34: ritmo por plano no topo */
+.hero{padding-top:96px} /* não deixa o topo encostar no logo em celular pequeno */
+.hero .ritmo{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.hero .ritmo li{font-size:18px;color:var(--creme);background:rgba(11,20,48,.72);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:8px 16px;text-shadow:none}
+.hero .ritmo b{color:var(--ouro);margin-right:6px}
 /* 22/11 · banner que "explode" ao chegar no site: o app já está disponível */
 .boom{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(5,9,26,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:boomFundo .4s ease-out}
 @keyframes boomFundo{from{opacity:0}}
@@ -448,13 +453,19 @@ body.sem-selos .selo{display:none}
     <div class="sete rev" aria-hidden="true">
       <i style="--c:var(--visao);--d:0s"></i><i style="--c:var(--audicao);--d:.3s"></i><i style="--c:var(--tato);--d:.6s"></i><i style="--c:var(--paladar);--d:.9s"></i><i style="--c:var(--olfato);--d:1.2s"></i><i style="--c:var(--equilibrio);--d:1.5s"></i><i style="--c:var(--corpo);--d:1.8s"></i>
     </div>
-    <p class="etq rev" style="--dl:.1s">Laboratório de boas sensações</p>
+    <p class="etq rev" style="--dl:.1s">O app já está disponível · Android e iPhone</p>
     <h1 class="rev" style="--dl:.2s;margin-top:14px">Você sabe o que te faz <em>bem</em>?</h1>
     <p class="sub rev" style="--dl:.35s">Em 7 fases, o app descobre o que te faz bem e começa a te sugerir sensações para o seu dia.</p>
     <div class="linha-cta rev" style="--dl:.5s">
       <a class="btn" href="#teste" data-abre-teste="primeira_tela">Começar grátis em 30&nbsp;s <span class="seta" aria-hidden="true">→</span></a>
       <p class="prova">Baseado no <b>Flow</b>, de Mihaly Csikszentmihalyi · psicologia positiva</p>
     </div>
+    <!-- 03/12 · Sala 34, item 18: em quantos dias as sensações começam, por plano -->
+    <ul class="ritmo rev" style="--dl:.55s" aria-label="Quando as suas sensações começam">
+      <li><b>Premium</b> Suas sensações começam em 3 dias</li>
+      <li><b>Pro</b> em 7 dias</li>
+      <li><b>Grátis</b> em até 14 dias</li>
+    </ul>
     <!-- 22/11: selo do Reclame Aqui subiu do rodapé para a primeira tela -->
     <div class="selo-ra selo-topo rev" style="--dl:.6s"><div id="ra-verified-seal"><script type="text/javascript" id="ra-embed-verified-seal" src="https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js" data-id="bHUwckItTVQyZlBPWkNHNDpkYmdpYW5pbmktbWFya2V0aW5nLWx0ZGE=" data-target="ra-verified-seal" data-model="horizontal_3"></script></div></div>
   </div>
@@ -743,33 +754,7 @@ body.sem-selos .selo{display:none}
   if(t.length>1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(()=>{t[i].classList.remove("on");i=(i+1)%t.length;t[i].classList.add("on")},3800);
 })();
 
-/* 22/11 · banner que "explode" quando a pessoa chega: o app já está disponível (uma vez por visita) */
-(function(){
-  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp";
-  let visto=false; try{visto=sessionStorage.getItem("7e_boom")==="1"}catch(_){}
-  if(visto||/[?&]sem-banner/.test(location.search)) return;
-  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), android=/Android/i.test(navigator.userAgent);
-  const cores=["var(--visao)","var(--audicao)","var(--tato)","var(--paladar)","var(--olfato)","var(--equilibrio)","var(--corpo)"];
-  let part=""; for(let k=0;k<42;k++){const a=Math.random()*Math.PI*2,r=180+Math.random()*260;
-    part+=`<i class="boom-part" style="--c:${cores[k%7]};--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--d:${(.25+Math.random()*.35).toFixed(2)}s"></i>`;}
-  const play=`<a class="b-loja b-play" href="${PLAY}" target="_blank" rel="noopener" data-baixar="banner_google_play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Disponível no</small><b>Google Play</b></span></a>`;
-  const iph=`<a class="b-loja b-ios" href="/app/?iphone=1" data-baixar="banner_iphone"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg><span><small>Tenho</small><b>iPhone</b></span></a>`;
-  const d=document.createElement("div"); d.className="boom"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","O app 7entidos já está disponível");
-  d.innerHTML=`<div class="boom-card"><div class="boom-raios" aria-hidden="true"></div>${part}
-    <button class="boom-fechar" type="button" aria-label="Fechar">×</button>
-    <div class="boom-mandala"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720"></div>
-    <span class="etq">Novidade · comece grátis</span>
-    <h2>O app <em>7entidos</em><br>já está disponível!</h2>
-    <p class="bs">Descubra, junto com o app, o que te faz bem.</p>
-    <p class="bs">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
-    <div class="b-botoes">${ios?iph:android?play:play+iph}</div>
-    <button class="boom-depois" type="button">Agora não, quero ver o site</button></div>`;
-  const fecha=()=>{try{sessionStorage.setItem("7e_boom","1")}catch(_){} d.remove(); document.removeEventListener("keydown",esc)};
-  const esc=e=>{if(e.key==="Escape")fecha()};
-  d.addEventListener("click",e=>{ if(e.target===d||e.target.closest(".boom-fechar,.boom-depois")) fecha(); else if(e.target.closest("[data-baixar]")) try{sessionStorage.setItem("7e_boom","1")}catch(_){} });
-  document.addEventListener("keydown",esc);
-  setTimeout(()=>{document.body.appendChild(d); try{ if(window.gtag) window.gtag("event","banner_app_visto"); }catch(_){} },700);
-})();
+/* 03/12 · Sala 34, item 17: a janela "O app já está disponível!" saiu; a mensagem virou o próprio topo da página */
 
 /* topo fica sólido e mostra o botão depois da primeira tela */
 (function(){
@@ -828,7 +813,7 @@ body.sem-selos .selo{display:none}
   b.innerHTML=l.map(function(d){var n=Math.max(0,Math.min(5,+d.nota||0));return '<blockquote class="pu-c"><span class="est" aria-label="Nota '+n+' de 5">'+"★★★★★".slice(0,n)+'<span style="opacity:.3">'+"★★★★★".slice(n)+'</span></span><p>“'+e(d.frase)+'”</p><cite>'+e(d.nome)+' · Google Play</cite></blockquote>'}).join("");})();
 </script>
 <script src="js/teste-rapido.js?v=20261203"></script>
-<script src="/js/consentimento.js?v=20261118"></script>
+<script src="/js/consentimento.js?v=20261203"></script>
 <script src="/js/rodape.js?v=20261203"></script>
 </body>
 </html>

@@ -2924,20 +2924,24 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
     var pediu=/[?&]iphone=1/.test(location.search);
     var visto=false; try{visto=localStorage.getItem("7e_guia_ios")==="ok"}catch(e){}
     if(!ios||instalado||(visto&&!pediu)) return;
+    /* 03/12 · Sala 33: o aviso só aparece DEPOIS que a pessoa termina a Fase 1 (ou quando ela pede, com ?iphone=1) */
+    var fez1=false; try{fez1=!!localStorage.getItem("7e_app_novo_fase1")}catch(e){}
     var d=document.createElement("div"); d.className="guia-ios"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Como colocar o app na tela de início");
     d.innerHTML='<b class="t">Coloque o 7entidos na sua tela de início</b><ol>'+
       '<li><span class="n">1</span><span>Toque em <b>Compartilhar</b> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> aqui embaixo, no Safari.</span></li>'+
       '<li><span class="n">2</span><span>Escolha <b>Adicionar à Tela de Início</b>. Pronto!</span></li></ol>'+
       '<button type="button">Entendi</button>';
     d.querySelector("button").onclick=function(){ try{localStorage.setItem("7e_guia_ios","ok")}catch(e){} d.remove(); };
-    (document.body?Promise.resolve():new Promise(function(r){addEventListener("DOMContentLoaded",r)})).then(function(){ setTimeout(function(){document.body.appendChild(d)},1200); });
+    function mostra(ms){ if(d.isConnected) return; setTimeout(function(){ if(!d.isConnected) document.body.appendChild(d); },ms); }
+    if(pediu||fez1) (document.body?Promise.resolve():new Promise(function(r){addEventListener("DOMContentLoaded",r)})).then(function(){ mostra(1200); });
+    else { var f1=window.fim1; if(typeof f1==="function") window.fim1=function(){ var r=f1.apply(this,arguments); mostra(4000); return r; }; }
   }catch(e){}
 })();
 </script>
 <script src="medicao.js?v=1"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
 <script src="ponte-app.js?v=1"></script>
-<script src="/js/consentimento.js?v=20261118"></script>
+<script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
 <script src="acessivel.js?v=3"></script>
