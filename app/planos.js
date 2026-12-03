@@ -24,7 +24,7 @@ var PRECO_PIX = {
 };
 var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual" }, premium:{ mensal:"premium_mensal", anual:"premium_anual" } };
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
-var FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Descubra em 7 dias.", premium:"Descubra em 3 dias." };
+var FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." };
 
 /* ---------- os 6 itens (iguais aos cartões da Sala da Fase 7) ---------- */
 function itens(){ return [

@@ -8,7 +8,7 @@ window.PLANOS7 = {
     premium: { mensal:{ txt:"R$ 29,90", por:"mês" }, anual:{ txt:"R$ 299", por:"ano", mes:"R$ 24,92" } }
   },
   NOME: { gratis:"Grátis", pro:"Pro", premium:"Premium" },
-  FRASE: { gratis:"Para conhecer, no seu tempo.", pro:"Descubra em 7 dias.", premium:"Descubra em 3 dias." },
+  FRASE: { gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." },
   /* a tabela completa (página /planos) */
   ITENS: [
     { ic:"☀", t:"Sensações por dia",    gratis:"1 de amostra (fim da Fase 2)", pro:"2 (manhã e tarde)", premium:"3 (manhã, tarde e noite)" },

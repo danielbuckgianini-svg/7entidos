@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
-<script src="js/planos-dados.js?v=20261203"></script>
+<script src="js/planos-dados.js?v=20261203b"></script>
 <script src="js/diario.js?v=20261203"></script>
 <style>
 :root{
@@ -94,7 +94,10 @@ p{margin:0}
 .pl-preco b{font:700 34px/1.1 var(--sans)}.pl-preco span{font-size:18px;font-weight:700;color:#d6dcf2}
 .pl-ano{color:var(--ouro);font-weight:700;margin:2px 0 14px;font-size:18px}
 .pl-bol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.pl-bol li{display:flex;gap:12px;align-items:center;font-weight:700}
+.pl-bol li{display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px;line-height:1.3}
+.pl-bol li small{display:block;font-weight:500;font-size:18px;color:#c9d0ea;margin-bottom:2px}
+.pl-bol li.nao{opacity:.45;font-weight:500}
+.pl-bol li.nao i{background:rgba(169,179,209,.25);box-shadow:none;color:#d6dcf2}
 .pl-bol i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#15110a;background:radial-gradient(circle at 35% 30%,#fff3c4,#f5c542 55%,#c98d10);box-shadow:0 0 12px rgba(245,197,66,.75)}
 .pl-ver{text-align:center;margin-top:28px}
 .car{display:grid;justify-items:center;gap:14px}
@@ -888,7 +891,9 @@ body.sem-selos .selo{display:none}
 /* Sala 33 · Bloco 3: os 3 cartões de planos (preços de js/planos-dados.js, os mesmos da página /planos) */
 (function(){
   const box=document.getElementById("plCards"), D=window.PLANOS7; if(!box||!D) return;
-  const bol=p=>'<ul class="pl-bol">'+D.BOLINHAS[p].map(b=>'<li><i aria-hidden="true">'+b[0]+'</i>'+b[1]+'</li>').join("")+'</ul>';
+  /* 03/12 · os 6 itens completos (a mesma lista da /planos); onde o plano não tem, a linha fica apagada com "Não inclui" */
+  const bol=p=>'<ul class="pl-bol">'+D.ITENS.map(it=>{ const v=it[p];
+    return '<li class="'+(v?'':'nao')+'"><i aria-hidden="true">'+it.ic+'</i><span><small>'+it.t+'</small>'+(v||'Não inclui')+'</span></li>'; }).join("")+'</ul>';
   const preco=p=>p==="gratis"?'<div class="pl-preco"><b>R$ 0</b></div><p class="pl-ano">&nbsp;</p>'
     :'<div class="pl-preco"><b>'+D.PRECO[p].mensal.txt+'</b><span>/'+D.PRECO[p].mensal.por+'</span></div><p class="pl-ano">ou '+D.PRECO[p].anual.txt+' por '+D.PRECO[p].anual.por+'</p>';
   box.innerHTML=["gratis","pro","premium"].map(p=>'<article class="pl-c '+p+'">'+(p==="premium"?'<span class="pl-selo">Mais completo</span>':'')+
