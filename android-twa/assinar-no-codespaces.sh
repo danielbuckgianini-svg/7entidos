@@ -50,6 +50,26 @@ export ANDROID_HOME="$SDK"
 yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
 
+# --- 2b. Firebase (03/12) ---------------------------------------------------
+# O google-services.json NAO fica no GitHub. Ele vem do segredo do Codespaces GOOGLE_SERVICES_JSON
+# (GitHub > Settings > Secrets and variables > Codespaces). O arquivo e apagado no fim.
+passo "2b Firebase (google-services.json a partir do segredo GOOGLE_SERVICES_JSON)"
+GSJ="$PROJETO/app/google-services.json"
+if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+  printf '%s' "$GOOGLE_SERVICES_JSON" > "$GSJ"
+  if grep -q '"package_name": *"br.com.setentidos.app"' "$GSJ"; then
+    echo "    Firebase: OK (arquivo do pacote br.com.setentidos.app)"
+  else
+    rm -f "$GSJ"; echo "    ERRO: o segredo GOOGLE_SERVICES_JSON nao e do app br.com.setentidos.app. Parei."; exit 1
+  fi
+  trap 'rm -f "$GSJ"' EXIT
+else
+  echo "    ATENCAO: o segredo GOOGLE_SERVICES_JSON nao chegou neste Codespace."
+  echo "    Se voce acabou de criar o segredo: feche este Codespace e abra um NOVO (o segredo so entra em Codespace novo)."
+  read -r -p "    Montar mesmo assim, SEM o Firebase? (s/N) " RESP_FB
+  [ "$RESP_FB" = "s" ] || [ "$RESP_FB" = "S" ] || exit 1
+fi
+
 # --- 3. Monta o app -------------------------------------------------------
 passo "3/6 Montando o app (versao em android-twa/app/build.gradle)"
 cd "$PROJETO"
@@ -75,7 +95,7 @@ else
   unset SENHA_7E_2
 fi
 export SENHA_7E
-trap 'unset SENHA_7E' EXIT
+trap 'unset SENHA_7E; rm -f "$GSJ"' EXIT
 
 if [ ! -f "$CHAVE" ]; then
   passo "Criando a chave de envio"
@@ -98,6 +118,8 @@ if [ -n "$BT" ]; then
   MAN="$(java -cp "$CP" com.android.tools.build.bundletool.BundleToolMain dump manifest --bundle="$SAIDA/app-release.aab" 2>/dev/null)"
   if echo "$MAN" | grep -q "AD_ID"; then echo "    Permissao AD_ID: presente (esperado desde a versao 2 - SDK do Meta)"; else echo "    ATENCAO: AD_ID NAO aparece, mas o SDK do Meta precisa dela!"; fi
   if echo "$MAN" | grep -q "com.facebook.sdk.ApplicationId"; then echo "    SDK do Meta: configurado (OK)"; else echo "    ATENCAO: SDK do Meta nao encontrado no app!"; fi
+  if echo "$MAN" | grep -q "PostMessageService"; then echo "    Ponte do Firebase (PostMessageService): OK"; else echo "    ATENCAO: ponte do Firebase nao encontrada!"; fi
+  if [ -f "$GSJ" ] && echo "$MAN" | grep -qi "firebase"; then echo "    Firebase Analytics: dentro do app (OK)"; fi
   echo "$MAN" | grep -o 'android:targetSdkVersion="[0-9]*"\|android:versionCode="[0-9]*"\|android:versionName="[^"]*"' | sed 's/^/    /'
 fi
 

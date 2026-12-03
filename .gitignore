@@ -16,3 +16,7 @@ android-twa/local.properties
 *.apk
 *.idsig
 para-baixar/
+
+# --- 03/12 · configuracao do Firebase: vem do segredo GOOGLE_SERVICES_JSON, nunca vai para o git ---
+android-twa/app/google-services.json
+google-services.json

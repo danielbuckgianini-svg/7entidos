@@ -42,6 +42,26 @@ public class LauncherActivity
         }
     }
 
+    // 03/12 · ponte site -> Firebase Analytics (fase1_iniciada / fase1_concluida). Ver PonteFirebase.java
+    private PonteFirebase mPonte;
+
+    private PonteFirebase ponte() {
+        if (mPonte == null) mPonte = new PonteFirebase(this);
+        return mPonte;
+    }
+
+    @Override
+    protected androidx.browser.customtabs.CustomTabsCallback getCustomTabsCallback() {
+        return ponte();
+    }
+
+    @Override
+    protected com.google.androidbrowserhelper.trusted.TwaLauncher createTwaLauncher() {
+        com.google.androidbrowserhelper.trusted.TwaLauncher l = super.createTwaLauncher();
+        ponte().usarLauncher(l);
+        return l;
+    }
+
     @Override
     protected Uri getLaunchingUrl() {
         // Get the original launch Url.

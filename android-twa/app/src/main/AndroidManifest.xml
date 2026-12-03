@@ -186,6 +186,10 @@
                 android:resource="@xml/filepaths" />
         </provider>
 
+        <!-- 03/12 · recebe as mensagens da pagina (postMessage) para a ponte do Firebase (PonteFirebase.java) -->
+        <service android:name="androidx.browser.customtabs.PostMessageService"
+            android:exported="true"/>
+
         <!-- 02/12 · ligado sempre: a cobranca do Google Play passa por este servico
              (as notificacoes continuam desligadas em enableNotifications = false) -->
         <service

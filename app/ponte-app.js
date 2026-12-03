@@ -1,0 +1,30 @@
+/* 03/12 · Ponte com o app Android (Firebase Analytics)
+   - Só funciona dentro do app da Google Play: a "casca" manda uma mensagem "7e-ponte" com uma porta,
+     e por essa porta a página avisa quando a pessoa COMEÇA e TERMINA a Fase 1.
+   - Vai SÓ o nome do evento ("fase1_iniciada" / "fase1_concluida"). Nada de nome, respostas,
+     sentimentos, e-mail ou texto digitado. Todo o resto continua só no celular (LGPD).
+   - Cada evento vai uma vez por celular (marca em localStorage "7e_ponte_enviados").
+   - No navegador e no iPhone não acontece nada (a mensagem da casca nunca chega). */
+(function () {
+  var porta = null, fila = [], K = "7e_ponte_enviados";
+  function enviados() { try { return JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { return {}; } }
+  function marca(n) { try { var m = enviados(); m[n] = Date.now(); localStorage.setItem(K, JSON.stringify(m)); } catch (e) {} }
+  function manda(n) {
+    if (enviados()[n]) return;
+    if (!porta) { if (fila.indexOf(n) < 0) fila.push(n); return; }
+    try { porta.postMessage(n); marca(n); } catch (e) {}
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== "https://7entidos.com.br" || e.data !== "7e-ponte" || !e.ports || !e.ports[0]) return;
+    porta = e.ports[0];
+    var f = fila; fila = []; f.forEach(manda);
+  });
+  function antes(nome, fn) {
+    var o = window[nome];
+    if (typeof o !== "function") return;
+    window[nome] = function () { try { fn(); } catch (e) {} return o.apply(this, arguments); };
+  }
+  antes("entrar", function () { manda("fase1_iniciada"); });
+  antes("fim1", function () { manda("fase1_concluida"); });
+  window.ponteApp = { manda: manda, _estado: function () { return { porta: !!porta, fila: fila.slice(), enviados: enviados() }; } };
+})();
