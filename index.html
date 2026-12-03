@@ -48,6 +48,24 @@ p{margin:0}
 .btn:active{transform:scale(.97)}
 .btn .seta{transition:transform .25s}.btn:hover .seta{transform:translateX(4px)}
 
+/* ===== Sala 33 · faixa do Natal e prova de quem usa ===== */
+.natal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:18px 20px;background:linear-gradient(90deg,#7a1424,#a51d33 50%,#7a1424);color:#fff;text-decoration:none;text-align:center;border-top:2px solid var(--ouro);border-bottom:2px solid var(--ouro)}
+.natal[hidden]{display:none}
+.natal-etq{font:700 16px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#ffe7a3}
+.natal-txt{font-size:20px;line-height:1.35;max-width:40ch}
+.natal-bt{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 24px;border-radius:999px;background:var(--ouro);color:#17120a;font:800 18px var(--sans)}
+.prova-uso{padding:34px 0}
+.pu-grid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px 34px}
+.pu-num{display:flex;align-items:center;gap:14px}
+.pu-num svg{width:40px;height:40px;color:var(--ouro);flex:none}
+.pu-num p{font-size:20px;color:var(--creme)}
+.pu-num b{font:400 clamp(40px,7vw,58px)/1 var(--serif);color:var(--ouro);margin-right:6px}
+.pu-dep{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.pu-dep:empty{display:none}
+.pu-c{width:min(320px,100%);padding:18px 20px;border-radius:18px;background:rgba(17,27,61,.75);border:1px solid var(--linha);font-size:18px;color:var(--creme)}
+.pu-c .est{color:var(--ouro);font-size:20px;letter-spacing:2px}
+.pu-c cite{display:block;margin-top:8px;font-style:normal;color:#C9D0E6;font-size:18px}
+
 /* ===== topo ===== */
 .topo{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,backdrop-filter .4s}
 .topo.solido{background:rgba(10,17,40,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -55,7 +73,7 @@ p{margin:0}
 .topo .marca img{height:40px;width:40px;border-radius:50%;box-shadow:0 0 14px rgba(245,197,66,.35)}
 .topo .marca span{font-family:var(--serif);font-size:24px;line-height:1}
 .topo .marca span em{font-style:normal;color:#f5c542!important}
-.topo .btn{min-height:46px;padding:0 22px;font-size:16px;opacity:0;pointer-events:none;transform:translateY(-8px)}
+.topo .btn{min-height:56px;padding:0 22px;font-size:18px;opacity:0;pointer-events:none;transform:translateY(-8px)}
 .topo.solido .btn{opacity:1;pointer-events:auto;transform:none}
 
 /* ===== 1.1 HERO ===== */
@@ -412,7 +430,7 @@ body.sem-selos .selo{display:none}
 
 <header class="topo" id="topo">
   <a class="marca" href="/" aria-label="7entidos — A vida é feita de boas sensações."><img src="assets/home/mandala-7.webp" alt=""><span><em>7</em>entidos</span></a>
-  <a class="btn js-baixar" href="#baixar" data-baixar="topo">Baixar o app</a>
+  <a class="btn" href="#teste" data-abre-teste="barra_topo">Começar grátis</a>
 </header>
 
 <!-- ================= BLOCO 1 ================= -->
@@ -432,13 +450,31 @@ body.sem-selos .selo{display:none}
     </div>
     <p class="etq rev" style="--dl:.1s">Laboratório de boas sensações</p>
     <h1 class="rev" style="--dl:.2s;margin-top:14px">Você sabe o que te faz <em>bem</em>?</h1>
-    <p class="sub rev" style="--dl:.35s">Quanto mais o 7entidos te conhece, mais ele te surpreende, com novas oportunidades de sentir.</p>
+    <p class="sub rev" style="--dl:.35s">Em 7 fases, o app descobre o que te faz bem e começa a te sugerir sensações para o seu dia.</p>
     <div class="linha-cta rev" style="--dl:.5s">
-      <a class="btn js-baixar" href="#baixar" data-baixar="primeira_tela">Baixar o app <span class="seta">→</span></a>
+      <a class="btn" href="#teste" data-abre-teste="primeira_tela">Começar grátis em 30&nbsp;s <span class="seta" aria-hidden="true">→</span></a>
       <p class="prova">Baseado no <b>Flow</b>, de Mihaly Csikszentmihalyi · psicologia positiva</p>
     </div>
     <!-- 22/11: selo do Reclame Aqui subiu do rodapé para a primeira tela -->
     <div class="selo-ra selo-topo rev" style="--dl:.6s"><div id="ra-verified-seal"><script type="text/javascript" id="ra-embed-verified-seal" src="https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js" data-id="bHUwckItTVQyZlBPWkNHNDpkYmdpYW5pbmktbWFya2V0aW5nLWx0ZGE=" data-target="ra-verified-seal" data-model="horizontal_3"></script></div></div>
+  </div>
+</section>
+
+<!-- Sala 33 · Bloco 2: faixa do Presente de Natal. Some sozinha depois de 25/12/2026 às 23h59 (horário de Brasília). -->
+<a class="natal" id="faixaNatal" href="presente/" hidden>
+  <span class="natal-etq">Presente de Natal</span>
+  <span class="natal-txt"><b>2 presentes:</b> um mês de Premium para quem você ama e outro para você</span>
+  <span class="natal-bt">Dar o presente <span aria-hidden="true">→</span></span>
+</a>
+
+<!-- Sala 33 · Bloco 2: prova de quem usa. Depoimentos reais ficam em js/depoimentos.js (copiados do Play Console, sem mudar nada). -->
+<section class="prova-uso rel" aria-label="Quem usa o 7entidos">
+  <div class="wrap pu-grid">
+    <div class="pu-num">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+      <p><b>+500</b> downloads na Google Play</p>
+    </div>
+    <div class="pu-dep" id="depoimentos"></div>
   </div>
 </section>
 
@@ -634,37 +670,6 @@ body.sem-selos .selo{display:none}
   </div>
 </section>
 
-<!-- 2.2 Receba as novidades (antes: lista de espera; mudou em 22/11, app já no ar) -->
-<section class="sec lista rel" id="lista">
-  <div class="wrap">
-    <span class="etq rev">Novidades · 7entidos</span>
-    <h2 class="rev">Receba as novidades do <em>7entidos</em>.</h2>
-    <p class="sub rev" style="margin:0 auto">Deixe seu nome e seu WhatsApp. A gente te conta as novidades do app e do reality.</p>
-    <form class="caixa rev" id="form" novalidate>
-      <div class="campo">
-        <label for="f-nome">Seu nome</label>
-        <input id="f-nome" name="nome" type="text" autocomplete="name" placeholder="Como podemos te chamar?" maxlength="80">
-      </div>
-      <div class="campo">
-        <label for="f-zap">Seu WhatsApp com DDD</label>
-        <input id="f-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(13) 99999-9999" maxlength="20">
-      </div>
-      <div class="campo">
-        <label for="f-mail">Seu e-mail <small>(se quiser)</small></label>
-        <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="120">
-      </div>
-      <label class="concordo" for="f-ok">
-        <input id="f-ok" name="concordo" type="checkbox">
-        <span>Concordo em receber as novidades do 7entidos. Veja a <a href="https://7entidos.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
-      </label>
-      <p class="erro" id="erro" aria-live="polite"></p>
-      <button class="btn" type="submit">Quero receber novidades <span class="seta">→</span></button>
-      <p class="miud">Só usamos seus dados para mandar as novidades do 7entidos. Sem spam.</p>
-      <div class="aviso" id="aviso" role="status"></div>
-    </form>
-  </div>
-</section>
-
 <!-- 2.3 Sobre (faixa curta) -->
 <section class="sobre rel">
   <div class="wrap">
@@ -811,41 +816,18 @@ body.sem-selos .selo{display:none}
   mostra("flow");
 })();
 
-/* novidades (antes lista de espera): Nome + WhatsApp (obrigatórios) + e-mail (opcional) + caixinha de consentimento.
-   Mesmo robô da pesquisa (evento "contato", pesquisa "app"). O nome vai com a origem:
-   "Maria · Novidades · página inicial · 22/11/2026".
-   Só mostra "pronto" depois que a planilha confirmar que gravou. */
-(function(){
-  const $=id=>document.getElementById(id);
-  const form=$("form"),fNome=$("f-nome"),fZap=$("f-zap"),fMail=$("f-mail"),fOk=$("f-ok"),erro=$("erro"),aviso=$("aviso"),bt=form.querySelector("button[type=submit]");
-  const marca=(el,ruim)=>el.setAttribute("aria-invalid",ruim?"true":"false");
-  const falha=(msg,el)=>{erro.textContent=msg;aviso.classList.remove("on");if(el){marca(el,true);el.focus()}};
-  [fNome,fZap,fMail].forEach(el=>el.addEventListener("input",()=>marca(el,false)));
-  let enviando=false;
-  form.addEventListener("submit",e=>{
-    e.preventDefault();if(enviando)return;
-    const nome=fNome.value.trim().replace(/\s+/g," ");
-    let d=fZap.value.replace(/\D/g,"");
-    if((d.length===12||d.length===13)&&d.startsWith("55"))d=d.slice(2);   /* tira o +55 se a pessoa digitou */
-    const mail=fMail.value.trim();
-    if(nome.length<2)return falha("Escreve seu nome, por favor.",fNome);
-    if(!(d.length===10||d.length===11)||d.startsWith("0"))return falha("Confere o WhatsApp com DDD? Ex.: (13) 99999-9999",fZap);
-    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return falha("Confere o e-mail? Se preferir, pode deixar em branco.",fMail);
-    if(!fOk.checked)return falha("Marque a caixinha para concordar com o aviso.",fOk);
-    erro.textContent="";
-    const primeiro=nome.split(" ")[0];
-    const url=window.PESQUISA_URL||"";
-    if(!url){aviso.textContent="✓ Modo teste: nada foi enviado. No site oficial apareceria: “Pronto, "+primeiro+"! Você vai receber as novidades do 7entidos.”";aviso.classList.add("on");return}
-    enviando=true;bt.disabled=true;bt.firstChild.nodeValue="Enviando… ";
-    const hoje=new Date().toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"});
-    fetch(url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({evento:"contato",pesquisa:"app",nome:nome+" · Novidades · página inicial · "+hoje,telefone:d,email:mail,lgpd:true})})
-      .then(r=>r.text()).then(t=>{let j={};try{j=JSON.parse(t)}catch(_){}if(!j.ok)throw 0;
-        aviso.textContent="✓ Pronto, "+primeiro+"! Você vai receber as novidades do 7entidos.";aviso.classList.add("on");form.reset();})
-      .catch(()=>{erro.textContent="Não conseguimos enviar agora. Confere a internet e tenta de novo."})
-      .finally(()=>{enviando=false;bt.disabled=false;bt.firstChild.nodeValue="Quero receber novidades ";});
-  });
-})();
 </script>
+<script src="js/icones.js"></script>
+<script src="js/depoimentos.js?v=20261203"></script>
+<script>
+/* Sala 33 · Bloco 2: faixa do Natal aparece até 25/12/2026 às 23h59 (Brasília) e some sozinha depois */
+(function(){var f=document.getElementById("faixaNatal");if(f&&Date.now()<=Date.parse("2026-12-25T23:59:59-03:00"))f.hidden=false;})();
+/* depoimentos reais (js/depoimentos.js) */
+(function(){var l=window.DEPOIMENTOS||[],b=document.getElementById("depoimentos");if(!b||!l.length)return;
+  var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  b.innerHTML=l.map(function(d){var n=Math.max(0,Math.min(5,+d.nota||0));return '<blockquote class="pu-c"><span class="est" aria-label="Nota '+n+' de 5">'+"★★★★★".slice(0,n)+'<span style="opacity:.3">'+"★★★★★".slice(n)+'</span></span><p>“'+e(d.frase)+'”</p><cite>'+e(d.nome)+' · Google Play</cite></blockquote>'}).join("");})();
+</script>
+<script src="js/teste-rapido.js?v=20261203"></script>
 <script src="/js/consentimento.js?v=20261118"></script>
 <script src="/js/rodape.js?v=20261203"></script>
 </body>

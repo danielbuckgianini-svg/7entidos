@@ -2885,7 +2885,12 @@ function boasVindas(){ const r=R[pos]||{}, sx=r.i!=null?SENT[r.i]:null;
     <button class="btn" type="button" onclick="seguirDeOnde()">Continuar</button>
     <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecar()">Prefiro começar do zero</button></div><div style="margin-top:18px">${window.linkResgatar?linkResgatar():""}</div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
 if(resp.inicio && resp.local_campanha==null) resp.local_campanha=etiquetaApp;
-if(voltou) boasVindas(); else desenha();
+/* 03/12 · Sala 33, Bloco 2: quem termina o teste de 30 s do site chega com "?inicio=site" e entra DIRETO na Fase 1
+   (sem a tela "Entrar" e sem o vídeo de abertura). O aviso de privacidade já apareceu no teste do site.
+   Quem já tinha começado continua vendo o "Que bom te ver". */
+const DO_SITE=/[?&]inicio=site\b/.test(location.search);
+if(DO_SITE){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/([?&])inicio=site(&|$)/,(m,a,b)=>b?a:"").replace(/[?&]$/,"")+location.hash); }catch(e){} }
+if(voltou) boasVindas(); else if(DO_SITE){ entrou=true; document.getElementById("pularbtn").hidden=false; resp.local_veio_do_site=true; comecar(); } else desenha();
 registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
