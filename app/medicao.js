@@ -53,6 +53,14 @@
     if (Date.now() - t0 < 60000) setTimeout(abriu, 1000);
   })();
 
+  /* 03/12 · Sala 33, Bloco 6: quem chega pelo teste de 30 s do site (?inicio=site) entra direto na Fase 1, sem passar
+     por "Entrar". Conta UMA vez "fase1_vinda_do_site", só com o nome do evento (nada da pessoa), e só depois do "OK". */
+  var doSite = false; try { doSite = typeof DO_SITE !== "undefined" && DO_SITE && !voltou; } catch (e) {}
+  if (doSite) { var t1 = Date.now(); (function fase1Site() {
+    if (window.gtag && !window["ga-disable-G-0GPWW3EZZF"]) { try { window.gtag("event", "fase1_vinda_do_site"); } catch (e) {} return; }
+    if (Date.now() - t1 < 60000) setTimeout(fase1Site, 1000);
+  })(); }
+
   /* telas: uma vez por tela por sessão, para montar o funil (onde as pessoas param) */
   var vistas = {};
   antes("desenha", function () {

@@ -56,7 +56,7 @@
 
   function abre(origem){
     ultimoFoco=document.activeElement;
-    ev("comecar_gratis_clique",{botao:origem||"topo"});
+    ev("comecar_gratis_clique");
     if(!document.getElementById("tr-css")){var st=document.createElement("style");st.id="tr-css";st.textContent=css;document.head.appendChild(st);}
     fundo=document.createElement("div"); fundo.className="tr"; fundo.setAttribute("role","dialog"); fundo.setAttribute("aria-modal","true"); fundo.setAttribute("aria-labelledby","tr-tit");
     fundo.innerHTML='<div class="tr-cx"><div class="tr-topo"><p class="tr-tit" id="tr-tit">Qual sentido vai te fazer bem?</p>'+
@@ -102,7 +102,7 @@
   function termina(){
     /* guarda só neste aparelho (o app pode ler depois); nada vai para servidor */
     try{localStorage.setItem("7e_teste_site",JSON.stringify({r:r.map(function(i,q){return PERGUNTAS[q].o[i][1];}),quando:new Date().toISOString()}));}catch(e){}
-    ev("teste_30s_terminou",{aparelho:android?"android":"outro",transport_type:"beacon"});
+    ev("teste_30s_terminou",{transport_type:"beacon"});
     if(android) location.href=PLAY; else location.href=APP;
   }
 

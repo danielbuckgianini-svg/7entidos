@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
 <script src="js/planos-dados.js?v=20261203c"></script>
-<script src="js/diario.js?v=20261203"></script>
+<script src="js/diario.js?v=20261203b"></script>
 <style>
 :root{
   --noite:#0a1128;--noite2:#111b3d;--noite3:#18245a;
@@ -287,6 +287,7 @@ section.sec{padding:clamp(80px,12vw,140px) 0}
 .vf-tela{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid rgba(245,197,66,.35);background:#0a1128;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
 .vf-tela iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vf-tela:empty{display:none}
+.vf-play{all:unset;cursor:pointer;position:absolute;inset:0;display:grid;place-items:center}.vf-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vf-play span{position:relative;width:76px;height:76px;border-radius:50%;background:var(--ouro);color:#17120a;display:grid;place-items:center;font-size:30px}.vf-play:focus-visible{outline:3px solid var(--ouro);outline-offset:-3px}
 .vf-convite{margin-top:16px;text-align:center;font:400 15px var(--sans,inherit);color:var(--azul)}
 .vf-convite a{color:var(--ouro);text-decoration:none;font-weight:700}
 .lab{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;align-items:start}
@@ -502,13 +503,19 @@ body.sem-selos .selo{display:none}
   .celular{width:276px;height:570px}
   .mandala-cel{width:206px}
 }
+
+/* ===== Sala 33 · Bloco 6: letra mínima de 18 px no texto (público 45+) ===== */
+.etq,.prova,.prova *,.natal-etq,.pl-selo,.b-loja small,.rd b,.rd small,.legenda li span,.vf-convite,.vf-convite a,
+.ciencia :not(svg):not(svg *),.leitura,.leitura *,.diario small,.sobre nav a,footer span,footer a,.trilho small,.trilho .rot,.trilho .rot *{font-size:max(18px,1em)!important}
+.etq{letter-spacing:.08em}
+.lab>*{min-width:0}.painel{min-width:0}.ciencia :not(svg):not(svg *){overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 
 
 <header class="topo" id="topo">
-  <a class="marca" href="/" aria-label="7entidos — A vida é feita de boas sensações."><img src="assets/home/mandala-7.webp" alt=""><span><em>7</em>entidos</span></a>
+  <a class="marca" href="/" aria-label="7entidos — A vida é feita de boas sensações."><img src="assets/home/mandala-96.webp" alt="" width="40" height="40"><span><em>7</em>entidos</span></a>
   <a class="btn" href="#teste" data-abre-teste="barra_topo">Começar grátis</a>
 </header>
 
@@ -567,7 +574,7 @@ body.sem-selos .selo{display:none}
 <section class="baixar rel" id="baixar" aria-label="Baixe o app">
   <div class="wrap b-grid">
     <div class="b-txt">
-      <div class="b-mandala rev" aria-hidden="true"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720"></div>
+      <div class="b-mandala rev" aria-hidden="true"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720" loading="lazy"></div>
       <span class="etq rev">Já disponível · Android e iPhone</span>
       <h2 class="rev">O 7entidos já chegou. <em>Comece grátis.</em></h2>
       <p class="b-sub rev">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver os planos</a></p>
@@ -817,7 +824,7 @@ body.sem-selos .selo{display:none}
 </div>
 <footer>
   <div class="wrap">
-    <img src="assets/home/logo-7entidos.png" alt="7entidos">
+    <img src="assets/home/logo-7entidos.png" alt="7entidos" loading="lazy">
     <span>Tem mais lá no YouTube 👉 <a href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></span>
   </div>
 </footer>
@@ -828,7 +835,7 @@ body.sem-selos .selo{display:none}
 (function(){
   const S=[["visao","Visão","--visao"],["audicao","Audição","--audicao"],["tato","Tato","--tato"],["paladar","Paladar","--paladar"],["olfato","Olfato","--olfato"],["equilibrio","Equilíbrio","--equilibrio"],["corpo","Corpo","--corpo"]];
   const t=document.getElementById("trilho");
-  const um=S.map((s,i)=>`<figure class="cartao" style="--c:var(${s[2]});margin:0"><img src="assets/home/opcoes/${s[0]}-1.jpg" alt="${s[1]}" loading="eager"><figcaption class="rot"><i></i><b>${s[1]}</b><small>0${i+1}/07</small></figcaption></figure>`).join("");
+  const um=S.map((s,i)=>`<figure class="cartao" style="--c:var(${s[2]});margin:0"><img src="assets/home/opcoes/${s[0]}-1.jpg" alt="${s[1]}" loading="lazy" decoding="async"><figcaption class="rot"><i></i><b>${s[1]}</b><small>0${i+1}/07</small></figcaption></figure>`).join("");
   t.innerHTML=um+um.replace(/alt="[^"]*"/g,'alt="" aria-hidden="true"');
 })();
 
@@ -854,7 +861,12 @@ body.sem-selos .selo{display:none}
 (function(){
   const v=document.getElementById("videoFlow"),t=document.getElementById("vfTela");
   const id=v&&(v.dataset.youtube||"").trim(); if(!id||!t) return;
-  t.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" title="O Flow, a ciência por trás do 7entidos" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+  /* Sala 33 · Bloco 6: o vídeo só carrega quando a pessoa toca (página mais leve no celular) */
+  const cod=encodeURIComponent(id);
+  t.innerHTML='<button type="button" class="vf-play" aria-label="Assistir ao vídeo sobre o Flow"><img src="https://i.ytimg.com/vi/'+cod+'/hqdefault.jpg" alt="" loading="lazy"><span aria-hidden="true">▶</span></button>';
+  t.querySelector(".vf-play").addEventListener("click",()=>{
+    t.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+cod+'?rel=0&autoplay=1" title="O Flow, a ciência por trás do 7entidos" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  });
 })();
 
 /* 22/11 · Baixar o app: botão inteligente + contagem anônima dos cliques */
