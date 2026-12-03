@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" font-family="system-ui,-apple-system,Helvetica,Arial,sans-serif">
+  <rect width="300" height="420" rx="26" fill="#0e1740"/>
+  <rect x="40" y="16" width="220" height="388" rx="30" fill="#f4f4f7" stroke="#2c376d" stroke-width="6"/>
+  <rect x="54" y="40" width="192" height="200" rx="12" fill="#e3e6f0"/>
+  <circle cx="150" cy="120" r="44" fill="#f5c542"/><text x="150" y="138" text-anchor="middle" font-size="52" font-weight="800" fill="#0e1740">7</text>
+  <text x="150" y="205" text-anchor="middle" font-size="20" font-weight="700" fill="#0e1740">7entidos</text>
+  <rect x="58" y="300" width="184" height="34" rx="17" fill="#e3e6f0"/>
+  <text x="150" y="323" text-anchor="middle" font-size="16" fill="#333">7entidos.com.br</text>
+  <rect x="46" y="346" width="208" height="50" fill="#e9eaf0"/>
+  <g fill="none" stroke="#7a7f93" stroke-width="3" stroke-linecap="round"><path d="M70 371l-8-8 8-8M96 355l8 8-8 8"/><path d="M196 359h14v14h-14z"/><path d="M226 358h12v14h-12z"/></g>
+  <circle cx="150" cy="370" r="24" fill="#f5c542"/>
+  <g fill="none" stroke="#0e1740" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M150 356v18M143 362l7-7 7 7"/><path d="M141 366h-3v13h24v-13h-3"/></g>
+  <circle cx="150" cy="370" r="31" fill="none" stroke="#f5c542" stroke-width="3" stroke-dasharray="5 5"/>
+</svg>
