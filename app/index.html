@@ -937,7 +937,7 @@ document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="
 /* ============ CONFIGURAÇÃO ============ */
 const NO_SITE = /7entidos\.com\.br$/i.test(location.hostname) || false;
 const IMG = NO_SITE ? "/pesquisa/opcoes/" : "../pesquisa/opcoes/";   /* 01/12: na prévia (githack etc.) a pasta fica ao lado de /app/, em /pesquisa/opcoes/ */
-const BRISA = NO_SITE ? "/app/brisa.jpg" : "brisa.jpg";
+const BRISA = NO_SITE ? "/app/brisa-nova.jpg" : "brisa-nova.jpg";
 const LOGO = NO_SITE ? "/app/logo-7entidos.png" : "logo-7entidos.png"; /* logo comercial (a marca) */
 const MANDALA = NO_SITE ? "/app/mandala-7.webp" : "mandala-7.webp"; /* mandala oficial de 7 círculos do 7entidos */
 /* VÍDEOS DA BRISA (do HeyGen): troque os arquivos brisa-entrada.mp4 (~30 s) e brisa-fase2.mp4 (~15 s), verticais.
@@ -2962,7 +2962,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=3"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=8"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=1"><\/script>')</script>
 </body>

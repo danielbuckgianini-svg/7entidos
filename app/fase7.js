@@ -28,7 +28,7 @@ var K = "7e_fase7";
 function lim(){ return LIMITES[LIB.plano().tipo] || LIMITES.gratis; }
 function e(t){ return typeof esc === "function" ? esc(t) : String(t); }
 function tq(){ try{ click(); }catch(x){} }
-function brisa(t){ return '<div class="rg-reforco"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'brisa.jpg" alt="Brisa"><p><small>Brisa</small>' + t + '</p></div>'; }
+function brisa(t){ return '<div class="rg-reforco"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'brisa-nova.jpg" alt="Brisa"><p><small>Brisa</small>' + t + '</p></div>'; }
 function topo(){ try{ if(typeof window.rgSaiF4 === "function") window.rgSaiF4(); if(typeof window.rgTopo === "function") window.rgTopo("fase 7 · sensações do dia"); }catch(x){} }
 function noFim(){ try{ entrou = true; pos = R.length - 1; }catch(x){} }
 

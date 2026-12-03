@@ -26,15 +26,18 @@ var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual" }, premium:{ mensal:"pr
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
 var FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." };
 
-/* ---------- os 6 itens (iguais aos cartões da Sala da Fase 7) ---------- */
+/* ---------- os itens (iguais aos cartões do site: js/planos-dados.js) ---------- */
 function itens(){ return [
-  /* 02/12 · Grátis = Fases 1 e 2 + a amostra da Fase 7 (sem Fase 7, os itens que dependem dela ficam "Não tem") */
-  { ic:"☀", t:"Sensações por dia",    gratis:"1 de amostra (fim da Fase 2)", pro:"2 (manhã e tarde)", premium:"3 (manhã, tarde e noite)" },
-  { ic:"✚", t:"Pedir mais",           gratis:null,           pro:"Mais 3 por dia",    premium:"Mais 6 por dia" },
-  { ic:"♛", t:"Hall da Fama",         gratis:null,           pro:"Aberto, com foto",  premium:"Aberto, com foto ou áudio" },
-  { ic:"♪", t:"Versão para ouvir",    gratis:null,           pro:null,                premium:"Áudio de 1 minuto" },
-  { ic:"◐", t:"Retrato do mês",       gratis:null,           pro:"Completo",          premium:"Completo + cartão para WhatsApp" },
-  { ic:"✦", t:"Quando a Fase 7 abre", gratis:"Fases 1 e 2",  pro:"No dia 7",          premium:"No dia 3" }
+  /* 03/12 · lista conferida no código do app (fase7.js, liberacao.js, fim-do-dia.js, fase3-regua.js).
+       Saíram por NÃO existirem no app hoje: Hall da Fama com foto/áudio, Versão para ouvir e Retrato do mês.
+       Refazer uma fase: o Grátis não tem, porque o botão fica dentro da Fase 7. */
+    { ic:"✦", t:"Quando a Fase 7 abre",        gratis:"Fases 1 e 2",                  pro:"No dia 7",           premium:"No dia 3" },
+    { ic:"☀", t:"Sensações por dia",           gratis:"1 de amostra (fim da Fase 2)", pro:"2 (manhã e tarde)",  premium:"3 (manhã, tarde e noite)" },
+    { ic:"✚", t:"Pedir mais",                  gratis:null,                           pro:"Mais 3 por dia",     premium:"Mais 6 por dia" },
+    { ic:"🃏", t:"Rodada do Coringa",           gratis:null,                           pro:"2 por semana",       premium:"3 por semana" },
+    { ic:"↺", t:"Refazer uma fase",            gratis:null,                           pro:"5 por semana",       premium:"Sem limite" },
+    { ic:"◑", t:"Resumo do mês do Fim do dia", gratis:null,                           pro:null,                 premium:"Cores, nota média e coisas boas" },
+    { ic:"↩", t:"Rever os resumos das Fases 1 e 2", gratis:null,                      pro:null,                 premium:"Sempre que quiser" }
 ]; }
 
 /* ---------- o canal ---------- */

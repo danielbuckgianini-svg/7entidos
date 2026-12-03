@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
-<script src="js/planos-dados.js?v=20261203b"></script>
+<script src="js/planos-dados.js?v=20261203c"></script>
 <script src="js/diario.js?v=20261203"></script>
 <style>
 :root{
@@ -515,7 +515,7 @@ body.sem-selos .selo{display:none}
 
 <!-- 1.1 Primeira tela -->
 <section class="hero" aria-label="Abertura">
-  <div class="foto"><img src="assets/home/brisa.jpg" alt="Brisa, de olhos fechados, sorrindo sob uma luz quente de fim de tarde"></div>
+  <div class="foto"><img src="assets/home/brisa-nova.jpg" alt="Brisa, sorrindo, diante da mandala do 7entidos"></div>
   <svg class="luzes" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="gOuro" x1="0" x2="1"><stop offset="0" stop-color="#f5c542" stop-opacity="0"/><stop offset=".45" stop-color="#ffe7a3" stop-opacity=".95"/><stop offset="1" stop-color="#f5c542" stop-opacity="0"/></linearGradient></defs>
     <path d="M-40 640 C 300 520, 520 760, 820 600 S 1260 420, 1500 520"/>
@@ -891,7 +891,7 @@ body.sem-selos .selo{display:none}
 /* Sala 33 · Bloco 3: os 3 cartões de planos (preços de js/planos-dados.js, os mesmos da página /planos) */
 (function(){
   const box=document.getElementById("plCards"), D=window.PLANOS7; if(!box||!D) return;
-  /* 03/12 · os 6 itens completos (a mesma lista da /planos); onde o plano não tem, a linha fica apagada com "Não inclui" */
+  /* 03/12 · a lista completa (a mesma lista da /planos); onde o plano não tem, a linha fica apagada com "Não inclui" */
   const bol=p=>'<ul class="pl-bol">'+D.ITENS.map(it=>{ const v=it[p];
     return '<li class="'+(v?'':'nao')+'"><i aria-hidden="true">'+it.ic+'</i><span><small>'+it.t+'</small>'+(v||'Não inclui')+'</span></li>'; }).join("")+'</ul>';
   const preco=p=>p==="gratis"?'<div class="pl-preco"><b>R$ 0</b></div><p class="pl-ano">&nbsp;</p>'
