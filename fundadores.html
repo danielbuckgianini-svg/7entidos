@@ -1,120 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Sala 33 · Bloco 5: esta página saiu do site. Quem chega por link antigo ou QR Code vai direto para /sobre/ -->
+<title>7entidos</title>
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Descubra a imagem dos seus 7 sentidos · 7entidos</title>
-<meta property="og:title" content="Descubra a imagem dos seus 7 sentidos · 7entidos">
-<meta property="og:description" content="Jornada dos 7entidos: escolha 7 de 15 em cada um dos seus 7 sentidos e descubra a imagem dos seus 7 sentidos. Leva uns 7 minutos.">
-<meta property="og:image" content="https://7entidos.com.br/assets/compartilhar.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:url" content="https://7entidos.com.br/fundadores.html">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Jornada dos 7entidos: escolha 7 de 15 em cada um dos seus 7 sentidos e descubra a imagem dos seus 7 sentidos. Leva uns 7 minutos.">
-<link rel="icon" href="assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261203">
-<style>
-/* Convite para a Fase 1 · noite escura e amarelo */
-.fd{background:radial-gradient(900px 520px at 50% -160px,#111B3D,#0B1430 70%);color:#F3EEE4;min-height:100vh}
-.fd .wrap{max-width:1080px}
-.fd-topo{padding:clamp(40px,7vw,88px) 0 24px;display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
-.fd-selo{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F5C542;border:1px solid #4a3f22;padding:8px 14px;border-radius:999px}
-.fd-selo i{width:8px;height:8px;border-radius:50%;background:#F5C542}
-.fd h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,6vw,68px);line-height:1.05;margin:18px 0 16px;color:#fff}
-.fd h1 em{color:#F5C542;font-style:italic}
-.fd-lead{font-size:clamp(18px,1.8vw,21px);line-height:1.6;color:#D6CFE3;max-width:46ch;margin:0 0 22px}
-.fd-assin{font-family:var(--display);font-style:italic;color:#A9B3D1;font-size:19px;margin:0}
-.fd-card{background:#17151f;border:1px solid #2f2a3d;border-radius:22px;padding:clamp(22px,3vw,32px)}
-.fd-card .rot{font-size:16px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#A9B3D1;margin:0 0 6px}
-.fd-preco{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 4px}
-.fd-preco b{font-family:var(--display);font-weight:500;font-size:56px;line-height:1;color:#fff}
-.fd-preco span{color:#A9B3D1;font-size:16px}
-.fd-lista{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:10px}
-.fd-lista li{display:flex;gap:12px;align-items:flex-start;line-height:1.5;color:#E7E1F0}
-.fd-lista li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:#F5C542 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='%23101019' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
-.fd-botao{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:999px;background:#F5C542;color:#0B1430;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer}
-.fd-botao:hover{background:#F5C542;color:#0B1430}
-.fd-botao[aria-disabled=true]{background:#3a3548;color:#A9B3D1;cursor:default}
-.fd-vagas{margin:14px 0 0;text-align:center;font-size:16px;color:#A9B3D1}
-.fd-vagas b{color:#F5C542}
-.fd-pag{margin:8px 0 0;text-align:center;font-size:16px;color:#8f88a0}
-.fd-sec{padding:clamp(36px,6vw,72px) 0;border-top:1px solid #241f33}
-.fd-sec h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,4vw,44px);color:#fff;margin:0 0 24px}
-.fd-passos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));list-style:none;padding:0;margin:0}
-.fd-passos li{background:#111B3D;border:1px solid #111B3D;border-radius:18px;padding:20px}
-.fd-passos b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#F5C542;color:#0B1430;font-weight:800;margin-bottom:12px}
-.fd-passos h3{font-family:var(--corpo);font-weight:800;font-size:18px;color:#fff;margin:0 0 6px}
-.fd-passos p{color:#A9B3D1;line-height:1.55;margin:0}
-.fd-info{display:grid;gap:14px;max-width:760px}
-.fd-info details{background:#111B3D;border:1px solid #111B3D;border-radius:14px;padding:16px 18px}
-.fd-info summary{cursor:pointer;font-weight:800;color:#fff}
-.fd-info p{margin:10px 0 0;color:#A9B3D1;line-height:1.6}
-.fd-aviso{margin-top:22px;max-width:760px;border:1px solid #4a3f22;background:#1b1810;border-radius:14px;padding:14px 18px;color:#E7D9B5;font-size:16px;line-height:1.55}
-.fd a:not(.fd-botao){color:#F5C542}
-.fd :focus-visible{outline:3px solid #F5C542;outline-offset:3px}
-</style>
-<link rel="stylesheet" href="css/marca.css">
+<link rel="canonical" href="https://7entidos.com.br/sobre/">
+<meta http-equiv="refresh" content="0; url=/sobre/">
+<script>location.replace("/sobre/"+location.search+location.hash);</script>
+<style>body{margin:0;background:#0B1430;color:#F3EEE3;font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}a{color:#F5C542}</style>
 </head>
-<body>
-<a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<header class="topo">
-  <div class="wrap">
-    <a class="marca" href="index.html" aria-label="7entidos, voltar à página principal"><img src="assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="36" height="36"><span>7entidos</span></a>
-    <a href="/jornada/?c=7s0a4653" style="font-weight:700;font-size:16px">Fazer a Fase 1</a>
-  </div>
-</header>
-
-<main id="conteudo" class="fd">
-  <div class="wrap">
-    <section class="fd-topo" aria-labelledby="titulo">
-      <div>
-        <span class="fd-selo"><i aria-hidden="true"></i>Jornada dos 7entidos · Fase 1</span>
-        <h1 id="titulo">Descubra a imagem dos seus <em>7 sentidos</em>.</h1>
-        <p class="fd-lead">Em cada um dos 7 sentidos há 15 opções. Você escolhe as 7 de que mais gosta. No fim, nasce a imagem dos seus 7 sentidos e um relatório com descobertas sobre você.</p>
-        <p class="fd-assin">A vida é feita de boas sensações.</p>
-      </div>
-
-      <div class="fd-card">
-        <p class="rot">Fase 1 · leva uns 7 minutos</p>
-        <ul class="fd-lista">
-          <li><span>Visão, audição, tato, olfato, paladar, equilíbrio e corpo</span></li>
-          <li><span>Escolha 7 de 15, sete vezes. Sem resposta certa</span></li>
-          <li><span>No fim, a imagem dos seus 7 sentidos para guardar</span></li>
-        </ul>
-        <a class="fd-botao" href="/jornada/?c=7s0a4653">Começar a Fase 1</a>
-        <p class="fd-pag">Funciona no navegador do celular.</p>
-      </div>
-    </section>
-
-    <section class="fd-sec" aria-labelledby="como">
-      <h2 id="como">Como funciona</h2>
-      <ol class="fd-passos">
-        <li><b>1</b><h3>Diga seu nome</h3><p>Você coloca seu nome e celular para começar. Se quiser, uma foto sua no centro do mapa.</p></li>
-        <li><b>2</b><h3>Escolha 7 de 15</h3><p>Em cada sentido, toque nas 7 opções de que mais gosta, na ordem. A primeira é a favorita.</p></li>
-        <li><b>3</b><h3>Veja sua imagem</h3><p>Depois do 7º sentido, nasce a imagem dos seus 7 sentidos.</p></li>
-      </ol>
-    </section>
-
-    <section class="fd-sec" aria-labelledby="duvidas">
-      <h2 id="duvidas">Dúvidas</h2>
-      <div class="fd-info">
-        <details><summary>O que é o 7entidos?</summary><p>Um aplicativo de bem-estar do dia a dia. Ele ajuda você a perceber quais sensações (visão, audição, tato, olfato, paladar, movimento e sinais do corpo) te fazem bem, a partir das suas próprias experiências.</p></details>
-        <details><summary>Onde ficam os meus dados?</summary><p>Nunca vendemos nem passamos seus dados para ninguém. Leia a <a href="privacidade.html">política de privacidade</a>.</p></details>
-      </div>
-      <p class="fd-aviso" role="note">O 7entidos não é terapia nem tratamento. Se você estiver passando por um momento muito difícil, procure ajuda: o CVV atende pelo telefone 188, todos os dias, a qualquer hora.</p>
-    </section>
-  </div>
-</main>
-
-
-<script src="js/conteudo.js"></script>
-<script>window.CONVERSAO_ADS="ads_conversion_PAGE_VIEW_1";</script>
-<script src="js/consentimento.js?v=20261203"></script>
-<script src="js/rodape.js?v=20261203"></script>
-</body>
+<body><p>Esta página mudou de lugar.<br><a href="/sobre/">Continuar para o 7entidos</a></p></body>
 </html>
