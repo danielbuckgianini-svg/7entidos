@@ -1,15 +1,1791 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<!-- Sala 33 · Bloco 5: esta página saiu do site. Quem chega por link antigo ou QR Code vai direto para / -->
-<title>7entidos</title>
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="canonical" href="https://7entidos.com.br/">
-<meta http-equiv="refresh" content="0; url=/">
-<script>location.replace("/"+location.search+location.hash);</script>
-<style>body{margin:0;background:#0B1430;color:#F3EEE3;font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}a{color:#F5C542}</style>
+<title>Pesquisa 7entidos · A Casa dos 7 Sentidos</title>
+<meta property="og:title" content="Pesquisa 7entidos · A Casa dos 7 Sentidos">
+<meta property="og:description" content="A vida é feita de boas sensações. Descubra quais sentidos mais te fazem bem.">
+<meta property="og:image" content="https://7entidos.com.br/assets/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://7entidos.com.br/pesquisa/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0B1430;--panel:#111B3D;--paper:#F3EEE3;--ink:#231f1a;--tape:#F5C542;--red:#e2483d;--muted:#A9B3D1;--line:#2e2a33;--accent:#f5c542}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,236,190,.14),transparent 70%),var(--bg);color:#F3EEE3;font-family:Manrope,system-ui,sans-serif;font-size:20px;line-height:1.45;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:18px 18px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo-top{font-family:Fraunces;font-size:34px;letter-spacing:2px;margin-left:auto;line-height:1}
+.logo-top i,.logo i{font-style:normal;color:var(--accent)}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--accent));transition:width .4s}
+/* trilha por blocos */
+.trail{display:flex;align-items:flex-end;gap:4px;margin:4px 0 2px;padding-top:30px;position:relative}
+.tb{flex:1;position:relative;text-align:center}
+.tb .bar{height:10px;border-radius:99px;background:#3a3540}
+.tb.done .bar{background:linear-gradient(90deg,var(--red),var(--accent))}
+.tb.now .bar{background:repeating-linear-gradient(90deg,var(--accent) 0 8px,#3a3540 8px 14px)}
+.tb small{display:block;font-size:16px;color:var(--muted);font-weight:800;margin-top:4px;line-height:1.1}
+.tb.now small{color:var(--accent)}
+.tlock{font-size:16px;flex:none;margin-bottom:16px;opacity:.85}
+.tlock.open{opacity:.35}
+.walker{position:absolute;top:-30px;font-size:26px;left:50%;transform:translateX(-50%)}
+.tend{flex:none;text-align:center;font-size:28px;line-height:1;margin-left:4px}
+.tend small{display:block;font-size:16px;color:var(--accent);font-weight:800}
+.meta{color:var(--muted);font-size:16px;margin:6px 0 18px}
+.scene{animation:in .45s ease}
+/* Monte o App: uma pergunta por vez, no meio da tela */
+.scene.um{min-height:calc(100svh - 200px);display:flex;flex-direction:column;justify-content:center}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.qnum{font-family:Fraunces;font-size:22px;letter-spacing:2px;color:var(--accent)}
+h1{font-family:Fraunces;font-weight:400;font-size:54px;line-height:.95;margin:4px 0 10px;letter-spacing:1px}
+h2{font-family:Fraunces;font-weight:400;font-size:42px;line-height:1;margin:2px 0 10px;letter-spacing:1px}
+h3{font-family:Fraunces;font-weight:400;font-size:30px;margin:22px 0 8px;letter-spacing:1px}
+.sub{color:var(--accent);font-size:20px;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:12px}
+.opt{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;font-size:21px;font-weight:600;transition:transform .15s,border-color .15s,background .15s}
+.opt:hover,.opt:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.opt.sel{border-color:var(--accent);background:#2b2410}
+.opt .k{font-family:Fraunces;font-size:26px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#2a2630;color:var(--accent);flex:none}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:16px;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .opt{justify-content:center;text-align:center;padding:14px 8px}
+.ficha{background:var(--paper);color:var(--ink);border-radius:6px;padding:22px 20px 20px;margin:8px 0 18px;font-family:"Space Mono",monospace;position:relative;transform:rotate(-.5deg);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.ficha:before,.ficha:after{content:"";position:absolute;top:-12px;width:90px;height:26px;background:var(--tape);opacity:.85}
+.ficha:before{left:22px;transform:rotate(-6deg)}.ficha:after{right:22px;transform:rotate(5deg)}
+.ficha .nm{font-family:Fraunces;font-size:40px;line-height:1;letter-spacing:1px}
+.ficha p{margin:10px 0 0;font-size:18px;line-height:1.5}
+.stamp{position:absolute;right:14px;bottom:10px;font-family:Fraunces;color:var(--red);border:3px solid var(--red);padding:0 8px;font-size:22px;transform:rotate(-8deg);opacity:.85}
+.chip{display:inline-block;font-size:16px;padding:3px 10px;border-radius:99px;font-weight:800;color:#141216;margin-right:6px;font-family:Manrope}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:460px;margin:0 auto}
+.photos .ph:last-child:nth-child(3n+1){grid-column:2}
+.ph{all:unset;cursor:pointer;background:#fff;padding:6px 6px 22px;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.4);position:relative;transition:transform .15s}
+.photos .ph:nth-child(odd){transform:rotate(-2deg)}.photos .ph:nth-child(even){transform:rotate(2deg)}
+.photos .ph:hover{transform:rotate(0) scale(1.04)}
+.ph.sel{outline:4px solid var(--accent)}
+.ph .img{aspect-ratio:3/4;display:grid;place-items:center;background:#3a3540;overflow:hidden}
+.ph .img svg{width:60%;height:60%}
+.ph .img img{width:100%;height:100%;object-fit:cover}
+.ph span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-family:"Space Mono";font-size:16px;color:#333}
+.pick{display:flex;gap:16px;align-items:center;margin:4px 0 18px}
+.pick .ph{width:110px;flex:none;cursor:default}
+.btn{all:unset;cursor:pointer;display:inline-block;background:var(--accent);color:#141216;font-weight:800;padding:16px 26px;border-radius:12px;font-size:21px;text-align:center}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--line)}
+.btn:focus-visible{outline:3px solid #fff}
+.err{color:#ff8a80;font-size:17px;margin-top:10px;min-height:22px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px}
+/* botão de confirmar sempre à vista (perguntas de várias opções / jogos) */
+.nav.fixa{position:sticky;bottom:0;z-index:30;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(11,20,48,0),rgba(11,20,48,.92) 28%,rgba(11,20,48,.97))}
+/* o botão acende na hora do toque */
+.opt:active,.scale .opt:active{filter:brightness(1.35)}
+.back{all:unset;cursor:pointer;color:var(--muted);font-size:17px;padding:8px}
+.back:hover,.skip:hover{color:#fff}
+.skip{all:unset;cursor:pointer;color:var(--muted);font-size:17px;text-decoration:underline;padding:8px}
+.center{text-align:center}
+.big-emoji{font-size:0;width:78px;height:78px;margin:6px auto 10px;border-radius:50%;position:relative;background:conic-gradient(#f5c542,#4aa8ff,#ff8a3d,#ff5a6e,#5ccf8a,#b48cff,#3fd6d0,#f5c542);-webkit-mask:radial-gradient(circle,transparent 54%,#000 56%);mask:radial-gradient(circle,transparent 54%,#000 56%);filter:drop-shadow(0 0 14px rgba(245,197,66,.55));animation:anel 7s linear infinite}
+@keyframes anel{to{transform:rotate(360deg)}}
+/* logo oficial junto dos vídeos de explicação: anel de sete luzes + 7entidos, fora da imagem (não cobre o rosto) */
+.vlogo{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 6px}
+.vlogo .anel7{width:36px;height:36px;border-radius:50%;flex:none;background:url(/assets/mandala-mini.webp) center/cover no-repeat;box-shadow:0 0 14px rgba(245,197,66,.45)}
+.vlogo b{font-family:Fraunces,sans-serif;font-size:28px;letter-spacing:3px;line-height:1;color:#F3EEE3}
+.vlogo b i{font-style:normal;color:#f5c542}
+.card-dark{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:18px}
+.stack{display:grid;gap:12px;margin:18px 0}
+.seal{display:flex;gap:12px;align-items:center;background:#000;color:var(--accent);border:2px solid var(--accent);border-radius:14px;padding:8px 14px;flex:1}
+.seal b{font-size:17px}
+/* selo anônimo piscando em preto e amarelo */
+.seal-pisca{animation:selo 1.2s steps(1,end) infinite}
+@keyframes selo{0%{background:#000;color:var(--accent);border-color:var(--accent)}50%{background:var(--accent);color:#000;border-color:#000}100%{background:#000;color:var(--accent);border-color:var(--accent)}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
+.host{display:flex;gap:14px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px;overflow-wrap:anywhere}
+.host.sel{border-color:var(--accent);background:#2b2410}
+.hosts{display:grid;gap:14px}
+.logo{font-family:Fraunces;font-size:56px;letter-spacing:3px;line-height:1}
+a{color:var(--accent)}
+.flowtxt{background:#141216;border-radius:12px;padding:16px;margin:10px 0 14px;font-size:19px;text-align:left}
+.video{display:flex;gap:14px;align-items:center;background:#000;border:2px solid var(--line);border-radius:14px;padding:16px;margin:16px 0 6px;text-align:left}
+.vplay{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#141216;display:grid;place-items:center;font-size:24px;flex:none}
+.video small{display:block;color:var(--muted);font-size:16px}
+.fala{font-style:italic;color:#fff;font-size:18px;margin-top:8px}
+.share{margin:18px 0}
+.share p{margin:6px 0 14px;font-size:18px;color:var(--muted)}
+.share .row2 .btn{padding:14px 10px;font-size:19px}
+.abert-video{width:min(380px,100%);max-height:74vh;border-radius:16px;display:block;margin:0 auto;background:#000}
+.abert-ph{text-decoration:none;color:#fff;display:grid;place-items:center;width:min(340px,88vw);aspect-ratio:9/16;max-height:70vh;margin:0 auto;border-radius:16px;background:radial-gradient(circle at 50% 40%,#2b2410,#000);border:2px solid var(--line)}
+.abert-ph .vplay{margin:0 auto 14px;width:84px;height:84px;font-size:36px}
+.pesq{all:unset;cursor:pointer;display:block;border-radius:18px;padding:20px;border:2px solid var(--line);background:linear-gradient(135deg,#2b2410,#111B3D);transition:transform .15s,border-color .15s}
+.pesq:hover,.pesq:focus-visible{transform:translateY(-3px);border-color:var(--accent)}
+.pesq .tag{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:16px;padding:4px 10px;border-radius:99px;margin-bottom:8px;letter-spacing:.5px}
+.pesq b{display:block;font-family:Fraunces;font-weight:400;font-size:38px;line-height:1;letter-spacing:1px}
+.pesq p{margin:8px 0 0;font-size:18px;color:#d9d3df}
+.pesq.lock{background:var(--panel);opacity:.75}
+.elenco{display:grid;gap:12px}
+.elrow{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px}
+.elrow .ph{width:70px;padding:4px 4px 4px;cursor:default}
+.elrow .row2 .opt{font-size:17px;padding:10px 6px}
+.elrow b{font-size:19px}
+.room{border-radius:20px;padding:22px;border:3px solid;margin-bottom:16px;text-align:center}
+.room .rn{font-family:Fraunces;font-size:44px;line-height:1;letter-spacing:1px}
+.etapa{display:inline-block;font-size:16px;font-weight:800;color:var(--muted);letter-spacing:1px}
+.redo{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.done-tag{display:inline-block;background:#16251b;border:2px solid #3fae6a;color:#9be7b0;font-weight:800;padding:8px 14px;border-radius:10px}
+input.txt{all:unset;box-sizing:border-box;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px}
+input.txt:focus{border-color:var(--accent)}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.scale .opt{justify-content:center;padding:14px 0;font-family:Fraunces;font-size:28px}
+.scale-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:16px;margin-top:6px}
+.gamebox{background:#141216;border:2px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.gtip{margin:0 0 12px;font-weight:600}
+.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px}
+.ggrid.g3{grid-template-columns:repeat(3,1fr)}
+.ggrid.g2{grid-template-columns:repeat(2,1fr);max-width:none}
+.gcell{all:unset;cursor:pointer;aspect-ratio:1;border-radius:10px}
+.gcard{all:unset;cursor:pointer;aspect-ratio:1;border-radius:12px;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center;font-size:38px}
+.bal{position:relative;height:40px;background:var(--panel);border-radius:99px;border:2px solid var(--line)}
+.bal .zone{position:absolute;left:41%;width:18%;top:0;bottom:0;background:rgba(245,197,66,.25);border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+.bal .dot{position:absolute;top:6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#b48cff}
+.bal:has(.gira){height:60px}.bal .dot.gira{top:3px;width:54px;height:54px;margin-left:-27px;background:none;border-radius:0}.bal .dot.gira img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.prato{position:relative;width:min(300px,82%);aspect-ratio:1;margin:6px auto 14px}
+.prato .pvazio{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.prato .ping{position:absolute;width:48%;height:48%;animation:cai .35s ease-out}
+.prato .ping img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.prato .ping .pem{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px}
+.prato .ping img+.pem,.prato .ping .pem:has(+img){visibility:hidden}
+@keyframes cai{from{transform:translateY(-30px) scale(1.2);opacity:0}to{transform:none;opacity:1}}
+.ggrid.ingr{grid-template-columns:repeat(4,1fr);max-width:none;gap:8px}
+.fcard.ing{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#3a2340,#141a3a 80%)}
+.fcard.ing img{object-fit:contain;padding:8px 8px 22px}
+.fcard.ing .fnome{font-size:16px}
+.fcard.ing.sel{border-color:#F5C542;box-shadow:0 0 0 3px #F5C542}
+.fcard.sompic.sel{border-color:#F5C542;box-shadow:0 0 0 4px #F5C542}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips .opt{padding:12px 16px;font-size:19px}
+.chips.mini{gap:8px}
+.chips.mini .opt{padding:8px 12px;font-size:16px;border-radius:10px;gap:6px}
+.f1q{margin:0 0 18px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.f1q h3{margin:6px 0 2px;font-family:Manrope;font-size:20px;font-weight:800;letter-spacing:0}
+.f1q small{display:block;color:var(--muted);font-size:16px;margin-bottom:8px}
+.gsec{margin:0 0 20px}
+.round{margin-bottom:16px}
+.round .gtip{margin-bottom:8px}
+.gcell.ok{outline:4px solid #3fae6a;outline-offset:-4px}
+.gcell.bad{opacity:.3}
+.rres{font-size:16px;font-weight:800;margin-top:6px;min-height:20px}
+.notarow{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;margin:14px 0;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px}
+.notarow .scale{grid-template-columns:repeat(6,1fr)}
+.gimg{width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-size:42px;border:3px solid}
+/* versos das cartas, estilo pintura (provisório até entrarem as cartas do Museu) */
+.gcard.pint{border:3px solid #F3EEE3;box-shadow:inset 0 0 0 4px #231f1a}
+.gcard.p0{background:radial-gradient(circle at 70% 25%,#f5c542 0 10%,transparent 11%),repeating-radial-gradient(circle at 35% 70%,#1d3b8a 0 5px,#3a6fd8 5px 9px,#7fa6ff 9px 11px)}
+.gcard.p1{background:radial-gradient(#ff8a3d 28%,transparent 31%) 0 0/9px 9px,radial-gradient(#e2483d 22%,transparent 25%) 4px 4px/9px 9px,#5ccf8a}
+.gcard.p2{background:linear-gradient(#231f1a,#231f1a) 0 58%/100% 5px no-repeat,linear-gradient(#231f1a,#231f1a) 55% 0/5px 100% no-repeat,conic-gradient(from 90deg at 55% 58%,#F3EEE3 0 25%,#4aa8ff 0 50%,#f5c542 0 75%,#e2483d 0)}
+/* mini jogos compactos: nenhuma tela precisa rolar */
+.f2h{font-size:30px!important;margin:0 0 6px!important}
+.gamebox{padding:12px}
+.rounds3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rounds3 .round{margin:0}
+.rounds3 .ggrid{gap:3px;max-width:none}
+.rounds3 .gcell{border-radius:4px}
+.rounds3 .rlab{font-family:Fraunces;font-size:18px;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.rounds3 .rres{font-size:16px}
+.sround{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.sround .rlab{font-weight:800;font-size:16px;min-width:74px}
+.sround .rres{margin:0;font-size:16px}
+.gcard{font-size:30px}
+.ggrid.g3{max-width:250px}
+.olfwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+/* pergunta 13: imagens grandes, uma de cada referência */
+.refimgs{display:grid;gap:22px}
+.refimg{display:grid;gap:10px;justify-items:center}
+.refq-n{font-weight:800;font-size:18px;color:var(--muted)}
+.refpic{width:min(300px,82vw);aspect-ratio:1;border-radius:16px;overflow:hidden;border:3px solid #F3EEE3;box-shadow:inset 0 0 0 4px #231f1a,0 10px 30px rgba(0,0,0,.35)}
+.refpic svg{width:100%;height:100%;display:block}
+.refpic.gcard{display:block;cursor:default}
+.refops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.refops .opt{font-size:17px;padding:10px 14px}
+.olfwrap .refq{flex:1;min-width:200px}
+.refq h3{font-family:Manrope;font-size:18px;font-weight:800;letter-spacing:0;margin:0 0 8px}
+.chip.pisca{animation:chipPisca 1s steps(1,end) infinite}
+@keyframes chipPisca{0%{background:var(--c);color:#141216}50%{background:#000;color:var(--c)}100%{background:var(--c);color:#141216}}
+/* blocos de preço */
+.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:stretch}
+.plano{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.plano.dest{border-color:var(--accent);background:linear-gradient(180deg,#2b2410,#111B3D)}
+.plano .pn{font-family:Fraunces;font-size:26px;letter-spacing:1px;color:var(--muted)}
+.plano .pp{font-family:Fraunces;font-size:40px;line-height:1}
+.plano .pp small{font-family:Manrope;font-size:16px;color:var(--muted)}
+.plano ul{margin:0;padding-left:18px;font-size:16px;color:#d9d3df;flex:1}
+.plano .opt{font-size:16px;padding:10px 12px;justify-content:center;text-align:center}
+.grafico{display:grid;gap:10px;margin:14px 0}
+.gbar{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:16px}
+.gbar .tr{height:22px;background:#2a2630;border-radius:99px;overflow:hidden}
+.gbar .tr i{display:block;height:100%;border-radius:99px}
+.gbar b{font-family:Fraunces;font-size:24px;text-align:right}
+@media (max-width:620px){.planos{grid-template-columns:1fr}.gbar{grid-template-columns:110px 1fr 30px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){.chip.pisca{animation:none}}
+.feed{margin-top:20px}
+.opt.zap{background:linear-gradient(#2fe27a,#1fae55);border-color:#25d366;color:#04230f;font-weight:800}
+.opt.ciente{width:100%;justify-content:flex-start}
+.lado{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin:18px 0}
+@media (max-width:620px){.lado{grid-template-columns:1fr}}
+.eagora{display:flex;flex-direction:column;justify-content:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;font-style:normal}
+.flowvid{margin-top:4px}.vidph{margin-top:10px;aspect-ratio:16/9;border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--muted);background:linear-gradient(135deg,#2a1d55,#0f2d5c)}
+.fontes{font-size:16px;color:var(--muted);margin:12px 0 0;line-height:1.5}.fontes b{color:#F3EEE3}
+.feed h3{margin:16px 0 8px}
+@media (prefers-reduced-motion:reduce){.blink,.scene,.fade{animation:none}}
+@media (max-width:520px){h1{font-size:44px}h2{font-size:34px}.scale{grid-template-columns:repeat(6,1fr)}.seal b{font-size:16px}.tb small{font-size:16px}}
+.popup-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.popup{position:relative;width:min(380px,100%);background:var(--panel);border:2px solid var(--accent);border-radius:20px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.popup .abert-video{width:100%;max-height:72vh;border-radius:14px;display:block;background:#000}
+.popup-x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:2px solid var(--accent);background:#000;color:var(--accent);font-size:18px;cursor:pointer;z-index:2}
+.anon-exp{display:flex;gap:14px;align-items:center;margin:0 0 22px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(28,25,32,.9) 55%);border:1px solid rgba(245,197,66,.45);box-shadow:0 18px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);font-size:18px}
+.anon-exp .anon-ic{flex:0 0 52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#ffe08a,#c8901e 70%);box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.anon-exp b{display:block;color:var(--accent);font-size:19px}.anon-exp span{color:#d9d3df;font-size:16px}
+.fluxo{display:grid;gap:0;margin:8px 0 18px}
+.passo{position:relative;padding-left:62px}
+.pnum{position:absolute;left:0;top:18px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Fraunces;font-size:30px;color:#141216;background:linear-gradient(135deg,var(--accent),#e2483d);box-shadow:0 0 0 4px rgba(245,197,66,.18),0 10px 20px rgba(0,0,0,.5)}
+.fio{position:relative;height:54px;padding-left:62px;display:flex;align-items:center}
+.fio i{position:absolute;left:21px;top:-6px;bottom:-6px;width:4px;border-radius:4px;background:linear-gradient(var(--accent),#e2483d);box-shadow:0 0 12px rgba(245,197,66,.6)}
+.fio span{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.passo .pesq{width:100%}
+
+/* tela inicial: logo + infográfico em 2 passos */
+body.tela-inicio .logo-top{visibility:hidden}
+.inicio .logo-ini{text-align:center;margin:6px 0 18px}
+.inicio .logo-ini img{width:min(320px,78vw);height:auto;filter:drop-shadow(0 0 22px rgba(245,197,66,.25))}
+.info2{position:relative;display:grid;gap:0;margin:0 0 18px}
+.etapa{position:relative;padding-left:64px}
+.etapa .no{position:absolute;left:0;top:22px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff6,#F5C542 45%,#b8860b);box-shadow:0 0 0 5px rgba(245,197,66,.18),0 0 24px rgba(245,197,66,.55);z-index:2}
+.etapa .no span{font-family:Fraunces;font-size:30px;color:#141216;line-height:1}
+.etapa .pesq{width:100%;box-sizing:border-box;position:relative;overflow:hidden;padding-right:104px;min-height:150px}
+.caminho{position:relative;height:64px;padding-left:64px;display:flex;align-items:center}
+.caminho i{position:absolute;left:22px;top:-8px;bottom:-8px;width:4px;border-radius:4px;background:linear-gradient(#F5C542,#FF5D7A);box-shadow:0 0 14px rgba(245,197,66,.65)}
+.caminho b{position:absolute;left:18px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px #F5C542;animation:desce 1.8s ease-in-out infinite}
+@keyframes desce{0%{top:-6px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:58px;opacity:0}}
+.caminho span{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.anel{position:absolute;right:14px;top:50%;width:80px;height:80px;margin-top:-40px;border-radius:50%;background:url(/assets/home/mandala-7.webp) center/cover no-repeat;box-shadow:0 0 0 1.5px rgba(245,197,66,.7),0 0 22px rgba(245,197,66,.35)}
+.anel i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);transform:rotate(var(--a)) translateY(-38px);animation:pis 2.4s ease-in-out infinite;animation-delay:calc(var(--a) / 360deg * 2.4s)}
+@keyframes pis{50%{filter:brightness(1.6)}}
+.anel em{position:absolute;inset:0;display:grid;place-items:center;font-style:italic;font-family:Fraunces,serif;font-weight:700;font-size:34px;color:#F5C542;text-shadow:0 0 12px #F5C542}
+.rostos{position:absolute;right:12px;top:50%;width:86px;height:86px;margin-top:-43px}
+.rostos img{position:absolute;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid #F5C542;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.rostos img:nth-child(1){left:23px;top:0;z-index:3;width:44px;height:44px}
+.rostos img:nth-child(2){left:0;top:22px}.rostos img:nth-child(3){left:46px;top:22px}
+.rostos img:nth-child(4){left:4px;top:46px}.rostos img:nth-child(5){left:42px;top:46px}.rostos img:nth-child(6){left:23px;top:50px;z-index:0;opacity:.85}
+.guard{background:linear-gradient(135deg,#2b2410,#111B3D);border:2px solid var(--accent);border-radius:16px;padding:16px;margin:14px 0}
+/* logo oficial nos vídeos: pequeno no canto o tempo todo, grande 1 s antes de começar e grande no fim com @app7entidos */
+.vbox{position:relative;display:block;width:fit-content;max-width:100%;margin:12px auto}
+.vbox>video{margin:0!important}
+.vl-mini{position:absolute;top:8px;right:8px;width:34px;height:auto;opacity:.92;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.vl-big{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0B1430;border-radius:inherit;opacity:0;pointer-events:none;transition:opacity .25s}
+.vl-big.on{opacity:1;pointer-events:auto}
+.vl-big img{width:78%;max-width:320px;height:auto}
+.vl-big b{font:800 22px/1.1 system-ui,sans-serif;color:#f5c542;letter-spacing:.5px}
+.vl-big small{color:#F3EEE3;font-size:16px;opacity:.85}
+/* ===== Gestalt (Sala da Gestalt, 10/11) ===== */
+/* Fase 1: 3 grupos de 5, com espaço entre eles (proximidade) */
+.chips.g5{padding:10px 0;margin:0}
+.g5nome{margin:16px 0 2px;font-size:16px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.chips.g5.temsel .opt:not(.sel){opacity:.5}
+.chips.g5 .opt.sel{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+/* constelação do 7 na trilha */
+.sete{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.sete svg{width:70px;height:84px;flex:none;overflow:visible}
+.sete .st{transition:all .5s}
+.sete small{font-size:16px;color:var(--muted);font-weight:800;line-height:1.25}
+.sete small b{color:var(--accent)}
+/* peças do museu: o quadro inteiro em sombra; cada fase revela uma marca branca */
+.museu{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.museu svg{width:84px;height:64px;flex:none;border-radius:6px;background:#070b22}
+.museu small{font-size:16px;color:var(--muted);font-weight:700;line-height:1.3}
+.museu small b{color:#fff}
+/* teste do vaso */
+.vaso{display:block;width:min(300px,100%);margin:10px auto;border-radius:14px}
+/* caminho de luz até o Hall da Fama */
+.luz svg{width:100%;max-width:360px;display:block;margin:0 auto}
+.luz .trilho{stroke-dasharray:6 10;animation:luzanda 1.6s linear infinite}
+@keyframes luzanda{to{stroke-dashoffset:-32}}
+
+/* ===== Régua de luz (escala 0 a 10) ===== */
+.scale.regua{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.scale.regua .opt{aspect-ratio:1;padding:0!important;border-radius:50%!important;justify-content:center;font-family:Fraunces,sans-serif!important;font-size:22px!important;font-weight:400!important;background:rgba(255,255,255,.06)!important;color:rgba(255,255,255,.75)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;transition:transform .2s,background .25s,box-shadow .25s,color .2s}
+.scale.regua .opt.on{background:var(--rc)!important;color:#0a1128!important;border-color:var(--rc)!important;box-shadow:0 0 14px var(--rc)!important}
+.scale.regua .opt.sel{transform:scale(1.22)}
+@media (max-width:520px){.scale.regua{grid-template-columns:repeat(11,1fr);gap:3px}.scale.regua .opt{font-size:16px!important}}
+.notarow .scale.regua{grid-template-columns:repeat(11,1fr)}
+/* ===== Duas perguntas por tela ===== */
+.par{display:flex;flex-direction:column;gap:18px}
+.psub{transition:opacity .35s,transform .35s}
+.psub.espera{opacity:.38;pointer-events:none;filter:saturate(.6)}
+.psub.sai{opacity:0;transform:translateY(-40px)}
+.psub.sobe{animation:sobe .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes sobe{from{transform:translateY(90px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.psub,.psub.sobe{animation:none;transition:none}}
+/* ===== Cartões com foto ===== */
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.fcard{position:relative;border:2px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;aspect-ratio:4/3;padding:0;cursor:pointer;background:linear-gradient(150deg,var(--fc) 0%,#141a3a 85%);color:#fff;text-align:left;transition:transform .15s,border-color .2s}
+.fcard:hover{transform:translateY(-2px)}
+.fcard:focus-visible{outline:3px solid #F5C542;outline-offset:3px}
+.fcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fcard .fsem{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;opacity:.55}
+.fcard .fnome{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-weight:700;font-size:16px;line-height:1.2;background:linear-gradient(transparent,rgba(5,8,20,.88))}
+.fcard.sel{border-color:#F5C542;box-shadow:0 0 0 3px #F5C54266}
+.pad.fcard{aspect-ratio:4/3}.pad.fcard.sel{border-color:#F5C542;box-shadow:0 0 0 4px #F5C542,0 0 26px #F5C542;transform:scale(1.03)}
+.fcard .ouvir{position:absolute;top:8px;right:8px;border:0;border-radius:999px;padding:7px 11px;font:700 16px Manrope,system-ui,sans-serif;background:rgba(5,8,20,.78);color:#fff;cursor:pointer;z-index:2}
+.fcard .ouvir.tocando{background:#F5C542;color:#0a1128}
+/* ===== Bloco 3 · jogos ===== */
+.olho{max-width:420px;margin:0 auto}
+.olho .rlab{font-family:Fraunces,Manrope,sans-serif;font-size:22px;letter-spacing:1px;color:var(--accent);text-align:center;margin-bottom:8px}
+.olho .ggrid{max-width:none;width:100%;gap:8px}
+.olho .gcell{border-radius:12px;min-height:64px}
+.olho .rres{text-align:center;font-weight:800;font-size:18px;min-height:26px;margin-top:10px}
+.olho .pontos{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.olho .pontos i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18)}.olho .pontos i.on{background:var(--accent)}
+.fino{background:rgba(74,168,255,.12);border:1px solid rgba(74,168,255,.4);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:16px;line-height:1.4}
+.fino b{color:#9fd0ff}
+.ouvirgrande{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border:0;border-radius:18px;background:#4aa8ff;color:#0a1128;font:800 20px Manrope,system-ui,sans-serif;cursor:pointer;margin:6px 0 12px}
+.ouvirgrande.tocando{background:#F5C542}
+.ggrid.g3som{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:none}
+.g3som .fcard{aspect-ratio:3/4}
+.g3som .fnome{font-size:15px}
+.testesom{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.testesom .tsic{font-size:44px;line-height:1}
+.testesom h3{margin:0;font-size:22px}
+.testesom p{margin:0;font-size:18px}
+.testesom .tsdica{color:var(--muted);font-size:15px;max-width:300px}
+.testesom .btn{margin-top:6px}
+.pulafixo{display:flex;justify-content:flex-end;margin:4px 0 -2px}
+.pulapill{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;background:rgba(5,8,20,.85);color:#fff;font:700 16px Manrope,system-ui,sans-serif;cursor:pointer}
+.avisomin{margin-top:12px;padding:14px;border-radius:16px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.5);text-align:center}
+.avisomin p{margin:0 0 10px;font-size:18px;font-weight:700}
+.avisomin .ops{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.introapp .introfrase{font-size:26px;line-height:1.25;margin:10px auto 6px;max-width:520px}
+.exres{margin:14px auto 0;max-width:340px}
+.exres img{width:100%;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.45);display:block}
+.exres figcaption{margin-top:8px;font-weight:800;font-size:18px;color:#F5C542}
+.sompic .exemplo{position:absolute;top:8px;right:8px;border:0;border-radius:999px;padding:6px 10px;font:700 16px Manrope,system-ui,sans-serif;background:rgba(5,8,20,.78);color:#fff;cursor:pointer;z-index:2}
+.prato .ping{width:46%;height:46%}
+.prato.pronto .pvazio{filter:drop-shadow(0 0 22px rgba(245,197,66,.55)) drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.prato .brilho{position:absolute;inset:-6%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 58%,rgba(245,197,66,.25) 62%,transparent 70%);animation:brilha 1.6s ease-in-out infinite}
+@keyframes brilha{0%,100%{opacity:.4;transform:scale(.98)}50%{opacity:1;transform:scale(1.02)}}
+.pratonome{text-align:center;font-weight:800;font-size:19px;color:var(--accent);min-height:26px}
+.pares{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto}
+.pcarta{all:unset;cursor:pointer;aspect-ratio:3/4;border-radius:14px;border:3px solid #F3EEE3;box-shadow:inset 0 0 0 4px #231f1a,0 6px 14px rgba(0,0,0,.35);display:grid;place-items:center;text-align:center;font-weight:800;font-size:17px;line-height:1.15;color:#231f1a;background:#F3EEE3;position:relative;overflow:hidden;transition:transform .2s}
+.pcarta.costas{background:repeating-linear-gradient(45deg,#1b2450 0 10px,#222c5e 10px 20px);border-color:#F5C542;color:transparent}
+.pcarta.costas::after{content:"7";position:absolute;inset:0;display:grid;place-items:center;font:900 34px Fraunces,Manrope,sans-serif;color:#F5C542}
+.pcarta.ok{border-color:#5ccf8a;box-shadow:0 0 0 3px #5ccf8a,0 0 18px rgba(92,207,138,.5)}
+.pcarta.nome{padding:6px;font-family:Georgia,serif}
+.pcarta .qd{position:absolute;inset:0}
+.q-vangogh{background:radial-gradient(circle at 72% 22%,#f5c542 0 9%,#ffe9a0 10%,transparent 15%),radial-gradient(circle at 25% 30%,#fff3b0 0 4%,transparent 6%),repeating-radial-gradient(circle at 40% 55%,#1d3b8a 0 6px,#3a6fd8 6px 11px,#7fa6ff 11px 13px,#1d3b8a 13px 18px)}
+.q-vangogh::after{content:"";position:absolute;left:10%;bottom:0;width:18%;height:70%;background:#13261a;border-radius:50% 50% 0 0/80% 80% 0 0}
+.q-mondrian{background:linear-gradient(#111,#111) 0 38%/100% 6px no-repeat,linear-gradient(#111,#111) 0 74%/100% 6px no-repeat,linear-gradient(#111,#111) 34% 0/6px 100% no-repeat,linear-gradient(#111,#111) 72% 0/6px 100% no-repeat,linear-gradient(#e2302d,#e2302d) 0 0/34% 38% no-repeat,linear-gradient(#1f4fb5,#1f4fb5) 100% 100%/28% 26% no-repeat,linear-gradient(#f5c542,#f5c542) 0 100%/34% 26% no-repeat,#f6f1e4}
+.q-klimt{background:radial-gradient(circle,#b0281e 0 22%,transparent 26%) 0 0/16px 16px,radial-gradient(circle,#1f4fb5 0 18%,transparent 22%) 8px 8px/16px 16px,repeating-linear-gradient(45deg,#c99a2e 0 4px,#e8c25a 4px 8px,#a9781c 8px 10px)}
+.q-klimt::after{content:"";position:absolute;left:30%;top:14%;width:40%;height:38%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#f1d1b5 0 55%,#c99a2e 58%)}
+.bal.tela{height:78px;border-radius:20px;border:4px solid #c99a2e;box-shadow:inset 0 0 0 3px #3a2a12,0 6px 16px rgba(0,0,0,.4);background:repeating-radial-gradient(circle at 30% 60%,#1d3b8a 0 7px,#3a6fd8 7px 12px,#7fa6ff 12px 14px,#1d3b8a 14px 20px)}
+.bal.tela .zone{background:rgba(245,197,66,.28);border-left:3px solid #F5C542;border-right:3px solid #F5C542}
+.bal.tela .dot.gira{top:8px;width:58px;height:58px;margin-left:-29px}
+/* ===== passa sozinho (escolha várias) ===== */
+.seguindo{margin-top:14px;display:grid;gap:6px;text-align:center}
+.seguindo i{display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent,#F5C542),#ff8a3d);transform-origin:left;animation:segue linear forwards}
+.seguindo span{font-size:16px;color:var(--muted);font-weight:700}
+@keyframes segue{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.seguindo i{animation:none}}
+/* ===== Céus de luz (pergunta 1) ===== */
+.ceuluz{position:relative;width:100%;max-width:460px;aspect-ratio:1/.72;margin:14px auto 4px;border-radius:26px;overflow:hidden;
+  background:radial-gradient(ellipse 90% 80% at 50% 100%,#1d2a66 0%,#101846 45%,#070b24 100%);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -30px 60px rgba(245,197,66,.06)}
+.cl-est b{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;animation:clpisca 3s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes clpisca{50%{opacity:.12}}
+.cl-luz{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:rgba(255,255,255,.8);font:400 19px/1 Fraunces,sans-serif;-webkit-tap-highlight-color:transparent}
+.cl-luz i{position:absolute;inset:9px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);transition:background .35s,box-shadow .35s,inset .35s;transition-delay:var(--d)}
+.cl-luz span{position:relative;z-index:1;transition:color .3s;transition-delay:var(--d)}
+.cl-luz:hover i{border-color:var(--rc)}
+.cl-luz.on i{background:var(--rc);border-color:var(--rc);box-shadow:0 0 16px var(--rc),0 0 34px color-mix(in srgb,var(--rc) 45%,transparent)}
+.cl-luz.on span{color:#0a1128}
+.cl-luz.sel i{inset:3px}
+.cl-luz:focus-visible{outline:3px solid #F5C542;outline-offset:2px;border-radius:50%}
+.cl-centro{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  font:400 40px/1 Fraunces,sans-serif;color:rgba(255,255,255,.45);background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.25);transition:all .5s}
+.cl-centro.aceso{color:#0a1128;background:var(--rc);border:0;box-shadow:0 0 30px var(--rc),0 0 70px color-mix(in srgb,var(--rc) 40%,transparent);animation:clnasce .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes clnasce{from{transform:translateX(-50%) scale(.6)}}
+.cl-dica{text-align:center;color:var(--muted);font-weight:700;font-size:16px;margin:6px 0 0}
+@media (max-width:420px){.cl-luz{width:38px;height:38px;font-size:17px}.cl-luz i{inset:7px}.cl-centro{width:64px;height:64px;font-size:34px}}
+@media (prefers-reduced-motion:reduce){.cl-est b,.cl-centro.aceso{animation:none}.cl-luz i,.cl-luz span{transition:none}}
+/* 02/12 · botão da loja (igual ao da página inicial) */
+.b-loja{display:inline-flex;align-items:center;gap:12px;min-height:66px;padding:0 26px 0 20px;border-radius:16px;text-decoration:none;transition:transform .25s,box-shadow .25s}.b-loja svg{width:30px;height:30px;flex:none}.b-loja span{display:grid;line-height:1.1;text-align:left}.b-loja small{font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.85}.b-loja b{font-size:22px;font-weight:700}.b-play{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 14px 34px -12px rgba(245,197,66,.55)}.b-ios{background:#F5C542;color:#111}.b-loja:hover{transform:translateY(-3px)}.loja-fim{margin:22px 0 4px;display:flex;justify-content:center}
+</style>
+<link rel="stylesheet" href="tema.css?v=v6">
+<script src="tema.js?v=v6"></script>
+<link rel="stylesheet" href="../css/marca.css">
+<script src="../js/icones.js"></script>
 </head>
-<body><p>Esta página mudou de lugar.<br><a href="/">Continuar para o 7entidos</a></p></body>
+<body class="pg-pesq">
+<header class="topo7"><a class="marca7" href="/" aria-label="7entidos, página inicial"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="30" height="30"><span>7entidos</span></a><a class="sair7" href="/">Sair</a></header>
+
+<div class="wrap" id="wrap">
+  <div class="top">
+    <div class="seal seal-pisca" id="anon"><div style="font-size:24px">🛡️</div><b>Pesquisa 100% anônima, ninguém vai saber quem respondeu</b></div>
+    <div class="logo-top"><i>7</i>entidos</div>
+  </div>
+  <div id="prog" style="display:none">
+    <div class="trail" id="trail" aria-hidden="true"></div>
+    <div class="meta" id="blockName"></div>
+  </div>
+  <main id="stage"></main>
+</div>
+<script src="config.js?v=trava1"></script>
+<script>
+/* ===== CONFIGURAÇÃO ===== */
+const ENDPOINT = (window.PESQUISA_URL||"");  /* script da planilha do Google (só funciona no site 7entidos.com.br) */
+const VERSAO = "v5";
+const LINK = "https://7entidos.com.br/pesquisa";
+const SHARE_MSG = "Respondi a pesquisa do reality A Casa dos 7 Sentidos, do 7entidos, um app brasileiro. É anônima, é só tocar nas respostas. Quem responde ganha a temporada 2 de graça, mas são só 100 vagas. Responde por esse link e nós dois garantimos o acesso: " + LINK;
+
+/* Tela 1: vídeo de abertura. Quando o arquivo .mp4 for enviado junto com a página, o nome dele vai em video (ex.: "abertura.mp4"). */
+const ABERTURA = {titulo:"Abertura 7entidos", video:"abertura.mp4", drive:"https://drive.google.com/file/d/1pyuRO69teyrTLF0yEOoUmLl2-u3UdiQx/view"};
+
+/* Vídeos: coloque o nome do arquivo (ex.: "abertura.mp4") quando ele for enviado junto com a página. */
+const HOSTS = [
+  {nome:"Apresentador 1", foto:"", video:"abertura.mp4", drive:"https://drive.google.com/file/d/1pyuRO69teyrTLF0yEOoUmLl2-u3UdiQx/view", fala:""},
+  {nome:"Brisa", foto:"", video:"", drive:"", fala:"Esperamos que você esteja gostando e sem dúvidas. Eu sou a Brisa, uma das concorrentes para você escolher. Escolha o seu parceiro."},
+  {nome:"Apresentador 3", foto:"", video:"", drive:"", fala:"Chame quem você gosta para montar essa casa com a gente."}
+];
+const FLOW_AUDIO = "";
+const FLOW_VIDEO = ""; /* vídeo explicativo sobre o Flow: coloque o nome do arquivo quando ficar pronto */
+let verGraf=false; /* áudio curto sobre o Mihaly */
+
+/* 7 fotos do casting. genero: "F" ou "M" (decide os nomes oferecidos). src: arquivo da foto. */
+const FOTOS = [
+  {id:"Foto 1", genero:"F", src:""},
+  {id:"Foto 2", genero:"M", src:"rafa.jpg"},
+  {id:"Foto 3", genero:"F", src:""},
+  {id:"Foto 4", genero:"M", src:"tonho.jpg"},
+  {id:"Foto 5", genero:"F", src:""},
+  {id:"Foto 6", genero:"M", src:"beto.jpg"},
+  {id:"Foto 7", genero:"F", src:""}
+];
+const SIL = '<svg viewBox="0 0 60 70" aria-hidden="true"><circle cx="30" cy="22" r="13" fill="#8c8495"/><path d="M6 70c0-15 11-25 24-25s24 10 24 25z" fill="#8c8495"/></svg>';
+const SIL_KID = '<svg viewBox="0 0 60 70" aria-hidden="true"><circle cx="30" cy="30" r="11" fill="#8c8495"/><path d="M12 70c0-12 8-20 18-20s18 8 18 20z" fill="#8c8495"/></svg>';
+
+/* ===== DADOS DO REALITY ===== */
+const CAST = [
+  {id:"p1", fixo:{nome:"Bia", foto:"livia.jpg"}, sentido:"Visão", cor:"#f5c542", brief:"Sofreu uma injustiça e perdeu o brilho. É forte, mas anda desconfiando de todo mundo. Sonha voltar a enxergar a beleza das coisas.",
+   F:["Luzia","Lúcia","Luana"], M:["Luiz","Lino","Leandro"], tipo:["Perdoa quem errou","Dá o troco na hora certa","Se reconstrói em silêncio"]},
+  {id:"p2", fixo:{nome:"Duda", apelido:"mais conhecida como Luca", foto:"duda.jpg"}, sentido:"Equilíbrio", cor:"#b48cff", brief:"Dança. Estética delicada, parece perfeita, doce e sempre calma. Nunca perde a pose, nem quando tudo desaba.",
+   F:["Duda","Dora","Mei"], M:["Dudu","Bento","Kenji"], tipo:["Doce e gentil","Fria e distante","Sedutora"]},
+  {id:"p3", fixo:{nome:"Yara", foto:"yara.jpg" /* foto da coroa */}, sentido:"Olfato", cor:"#5ccf8a", brief:"Estrangeira. Calma, guarda muitas memórias e acolhe quem chega. Percebe as coisas antes de todo mundo e tem um segredo.",
+   F:["Yara","Ingrid","Selma"], M:["Yuri","Ivan","Sven"], tipo:["Conselheira de todos","Misteriosa: sabe tudo e fala pouco","Divertida, ensina rindo"]},
+  {id:"p4", sentido:"Audição", cor:"#4aa8ff", brief:"Veio do interior e vive de música. Coração grande, se apaixona fácil e sofre do mesmo jeito.",
+   F:["Rafaela","Cacá","Diana"], M:["Rafa","Caio","Davi"], tipo:["Romântico sonhador","Sedutor confiante","Apaixonado que sofre calado"]},
+  {id:"p5", sentido:"Tato", cor:"#ff8a3d", brief:"Inteligente, admirado ou admirada por todos. Não aceita injustiça e, quando fala, a casa escuta.",
+   F:["Toninha","Tati","Dina"], M:["Tonho","Tião","Dinho"], tipo:["Rebelde com causa","Rebelde sem causa","Bate de frente com todos"]},
+  {id:"p6", sentido:"Paladar", cor:"#ff5a6e", brief:"Faz todo mundo rir. Já passou fome; hoje cozinha, ajuda quem precisa e sonha ter um restaurante.",
+   F:["Bete","Zezé","Juju"], M:["Beto","Zeca","Juca"], tipo:["Palhaço que esconde a tristeza","Piadista sem filtro","Desastrado fofo"]}
+];
+const VILAO = {id:"vilao", sentido:"Vilão", cor:"#e2483d", F:["Vera","Val","Vânia"], M:["Vítor","Val","Vicente"],
+  tipo:["Elegante, como Odete Roitman","Fria, como Fátima (Vale Tudo)","Debochada, como Nazaré","Engraçada, como Chayene","Parece mocinha, como Flora e Donatela"]};
+/* Elenco: quem é quem (foto vem do casting) */
+const ELENCO = [
+  {k:"heroi", nome:"Herói", from:"p1"},
+  {k:"vilao", nome:"Vilão", from:"vilao"},
+  {k:"sabio", nome:"Sábio", from:"p3"},
+  {k:"gala", nome:"Galã", from:"p4"},
+  {k:"bobo", nome:"Engraçado", from:"p6"},
+  {k:"inocente", nome:"Inocente", from:null}
+];
+const ROOMS = [
+  {nome:"Sala de estar", s:"Visão", cor:"#f5c542", emoji:"🛋️"},
+  {nome:"Estúdio", s:"Audição", cor:"#4aa8ff", emoji:"🎙️"},
+  {nome:"Ateliê", s:"Tato", cor:"#ff8a3d", emoji:"🎨"},
+  {nome:"Cozinha", s:"Paladar", cor:"#ff5a6e", emoji:"🍳"},
+  {nome:"Jardim", s:"Olfato", cor:"#5ccf8a", emoji:"🌿"},
+  {nome:"Estúdio de dança", s:"Equilíbrio", cor:"#b48cff", emoji:"🩰"},
+  {nome:"Sótão", s:"Noção do corpo", cor:"#3fd6d0", emoji:"🕯️"}
+];
+const TEMAS = ["Astronauta 🚀","Faroeste 🤠","Fundo do mar 🐙","Floresta encantada 🍄","Anos 80 📼","Castelo medieval 🏰","Circo 🎪","Cidade do futuro 🤖","Praia tropical 🌴","Neve e montanha 🏔️","Cinema antigo 🎞️","Selva 🐆"];
+const GANCHOS = ["Uma moradora diz: “Eu conheço ela. Ela só não lembrou ainda.”","Uma foto antiga aparece escondida num quarto","A criança some e é achada no sótão com uma caixa de cartas","A casa racha em dois lados"];
+const PREMIOS = ["Virar o garoto-propaganda do app 7entidos (as vendas começam em 1º de dezembro)","Participar da temporada 2","Virar apresentador da próxima temporada"];
+const TEMPOS = ["Menos de 3 minutos","De 3 a 6 minutos","De 6 a 10 minutos","De 10 a 15 minutos","Mais de 15 minutos"];
+const TEMPO_LIM = [3,6,10,15,Infinity];
+/* Blocos da trilha (o bonequinho anda um bloco por vez até o Hall da Fama) */
+const BLOCOS = ["Casting 1","Casting 2","Elenco","Cômodos","Momentos"];
+
+/* ===== DADOS DO APP (segunda pesquisa) ===== */
+/* Fase 1: 4 opções com fotos por sentido, igual ao site (decisão de 11/11, no lugar das 15 opções em 3 grupos) */
+const GRUPOS5 = ["Em casa","Na rua","Na natureza"];
+const FASE1 = [
+  {id:"visao", s:"Visão", cor:"#f5c542", q:"O que te faz bem de olhar?", o:["Pôr do sol na praia","Céu estrelado","Um mural colorido de grafite","Fotos antigas de família"]},
+  {id:"audicao", s:"Audição", cor:"#4aa8ff", q:"O que te faz bem ouvir?", o:["Som do mar","Música ao vivo","Chuva no telhado","Silêncio total"]},
+  {id:"tato", s:"Tato", cor:"#ff8a3d", q:"O que te faz bem de sentir na pele?", o:["Areia nos pés","Cobertor macio","Água gelada","Abraço apertado"]},
+  {id:"paladar", s:"Paladar", cor:"#ff5a6e", q:"Que sabor te faz bem?", o:["Comida de vó","Doce de padaria","Fruta fresca","Café passado na hora"]},
+  {id:"olfato", s:"Olfato", cor:"#5ccf8a", q:"Que cheiro te faz bem?", o:["Terra molhada","Pão saindo do forno","Perfume de alguém querido","Cheiro de café"]},
+  {id:"equilibrio", s:"Equilíbrio", cor:"#b48cff", q:"Que movimento te faz bem?", o:["Dançar","Balançar numa rede","Andar de bicicleta","Ficar de pé numa prancha"]},
+  {id:"corpo", s:"Noção de corpo", cor:"#3fd6d0", q:"O que te faz bem no corpo?", o:["Alongar","Correr","Nadar","Deitar e respirar fundo"]}
+];
+
+/* fotos das opções (pasta pesquisa/opcoes, nomes sentido-1.jpg a sentido-4.jpg) e ícone de reserva */
+const F1ICO = {visao:["🌅","🌌","🎨","📷"],audicao:["🌊","🎸","🌧️","🤫"],tato:["🏖️","🛋️","💧","🤗"],paladar:["🍲","🥐","🍓","☕"],olfato:["🌱","🍞","🌸","☕"],equilibrio:["💃","🏝️","🚲","🏄"],corpo:["🙆","🏃","🏊","🫁"]};
+const F1SOM = ["mar","musica","chuva","silencio"];
+const f1foto = (fid,oi) => "opcoes/"+fid+"-"+(oi+1)+".jpg";
+const FASE2 = [
+  {id:"visao", s:"Visão", cor:"#f5c542", nome:"Olho de águia", img:ICONE7("visao")},
+  {id:"audicao", s:"Audição", cor:"#4aa8ff", nome:"Que som é esse?", img:ICONE7("audicao")},
+  {id:"tato", s:"Tato", cor:"#ff8a3d", nome:"Segure firme", img:ICONE7("tato")},
+  {id:"paladar", s:"Paladar", cor:"#ff5a6e", nome:"Monte o seu prato", img:ICONE7("paladar")},
+  {id:"olfato", s:"Olfato", cor:"#5ccf8a", nome:"Ache o pintor de cada quadro", img:ICONE7("olfato")},
+  {id:"equilibrio", s:"Equilíbrio", cor:"#b48cff", nome:"No meio certinho", img:ICONE7("equilibrio")},
+  {id:"corpo", s:"Noção do corpo", cor:"#3fd6d0", nome:"Siga a ordem", img:ICONE7("corpo")}
+];
+/* jogos que ficam juntos na mesma página */
+const F2PAGINAS = [["visao"],["audicao","tato"],["paladar","olfato"],["equilibrio","corpo"]];
+const G2 = id => FASE2.find(g=>g.id===id);
+const REFS = ["Pintores","Arquitetos","Escritores"];
+const REF_SVG = {
+  arquiteto:`<svg viewBox="0 0 200 200" role="img" aria-label="imagem de um prédio de curvas"><defs><linearGradient id="ceuA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#2b4a8a"/></linearGradient></defs><rect width="200" height="200" fill="url(#ceuA)"/><rect y="150" width="200" height="50" fill="#1b2a44"/><path d="M38 150 Q100 40 162 150 Z" fill="#F3EEE3"/><path d="M58 150 Q100 80 142 150" fill="none" stroke="#c9bfa8" stroke-width="3"/><rect x="92" y="96" width="16" height="54" fill="#2b4a8a" opacity=".5"/><path d="M10 172 C60 150 140 150 190 172" stroke="#F3EEE3" stroke-width="6" fill="none"/><circle cx="160" cy="45" r="14" fill="#ffd36b"/></svg>`,
+  escritor:`<svg viewBox="0 0 200 200" role="img" aria-label="imagem de um livro aberto com uma pena"><rect width="200" height="200" fill="#3a2a1e"/><path d="M20 70 Q60 55 100 72 L100 165 Q60 148 20 162 Z" fill="#F3EEE3"/><path d="M180 70 Q140 55 100 72 L100 165 Q140 148 180 162 Z" fill="#e8dcc0"/><g stroke="#8a7b62" stroke-width="2.5"><path d="M32 88 H88"/><path d="M32 102 H88"/><path d="M32 116 H82"/><path d="M112 88 H168"/><path d="M112 102 H160"/></g><path d="M150 28 C176 40 170 92 128 130 L122 136 L124 126 C140 96 150 60 150 28 Z" fill="#f5c542" stroke="#6b5420" stroke-width="2"/><path d="M124 128 L112 150" stroke="#231f1a" stroke-width="3"/></svg>`
+};
+/* tempo da pesquisa do app: a última faixa é 10 minutos ou mais */
+const TEMPOS_APP = ["Menos de 3 minutos","De 3 a 6 minutos","De 6 a 10 minutos","10 minutos ou mais"];
+const TEMPO_LIM_APP = [3,6,10,Infinity];
+/* links da tela "Ver minhas escolhas" (Facebook e LinkedIn aparecem quando o endereço for preenchido) */
+const REDES = [
+  {nome:"7entidos.com.br", url:"https://7entidos.com.br", ic:"🌐"},
+  {nome:"@app7entidos no Instagram", url:"https://www.instagram.com/app7entidos/", ic:"📸"},
+  {nome:"7entidos no Facebook", url:"https://www.facebook.com/profile.php?id=61596119254628", ic:"📘"},
+  {nome:"@7Entidos no YouTube", url:"https://www.youtube.com/@7Entidos", ic:"▶️"},
+  {nome:"7entidos no LinkedIn", url:"https://www.linkedin.com/company/145418964/", ic:"💼"}
+];
+/* blocos de preço da pergunta "Até quanto você pagaria?" */
+const PLANOS = []; /* sem preço em nenhuma tela */
+const MOTIVOS = ["Esqueci como era","Não entendi","Gostei e quis de novo"];
+
+/* ============ ROTEIROS ============ */
+function buildReality(){
+  const S=[]; let n=0;
+  const q=(o,count=1)=>{o.num=n+1; n+=count; S.push(o)};
+  CAST.forEach((c,i)=>{
+    if(i===3) S.push({type:"trava", t:1, bloco:0, msg:"Seus 3 primeiros personagens já estão na casa.", prox:"os próximos perfis"});
+    q({type:"cast", id:c.id, c, i, bloco:i<3?0:1, block:"Casting · perfil "+(i+1)+" de 7"},c.fixo?1:3);
+  });
+  q({type:"vilao", id:"vilao", bloco:1, block:"Casting · perfil 7 de 7 · o vilão"},3);
+  S.push({type:"trava", t:2, bloco:1, msg:"Seu vilão já está escondido na casa.", prox:"o elenco"});
+  q({type:"elenco", id:"elenco", bloco:2, block:"Elenco"});
+  S.push({type:"trava", t:3, bloco:2, msg:"Seu elenco já entrou na casa.", prox:"os cômodos da casa"});
+  ROOMS.forEach((r,i)=> q({type:"comodo", id:"comodo_"+i, r, ri:i, bloco:3, etapa:i<4?1:2, block:"Cômodos · etapa "+(i<4?1:2)+" de 2"}));
+  S.push({type:"trava", t:4, bloco:3, titulo:"Parabéns, a casa já está com a sua cara!", msg:"", prox:"os momentos"});
+  q({id:"gancho", bloco:4, block:"Momentos", title:"Qual desses momentos mexe mais com você?", sub:"Escolha só um.", opts:GANCHOS});
+  q({id:"tempo_episodio", bloco:4, block:"Momentos", title:"Quanto tempo você assistiria por episódio?", opts:["30 segundos","45 segundos","60 segundos","90 segundos"]});
+  q({id:"premio_vencedor", bloco:4, block:"Momentos", title:"Qual prêmio o vencedor do reality deveria ganhar?", opts:PREMIOS});
+  q({id:"reality_tempo_chute", type:"tempo", bloco:4, block:"Momentos · última pergunta", title:"Tempo que achou"});
+  S.push({type:"revela", bloco:4, block:"Momentos"});
+  S.push({type:"trava", t:5, bloco:4, msg:"Você chegou ao fim da pesquisa do reality.", prox:"os Guardiões dos Sentidos"});
+  q({type:"guardiao", id:"guardiao_vencedor", bloco:5, block:"Guardiões dos Sentidos"});
+  S.push({type:"hall", bloco:6, block:"Hall da Fama"});
+  S.push({type:"fase2", bloco:6, block:"Próxima fase"});
+  S.push({type:"prize", bloco:6, block:"Prêmio"});
+  S.push({type:"portao", bloco:6});
+  S.total=n; return S;
+}
+function buildApp(){
+  const S=[]; let n=0; const q=(o,count=1)=>{o.num=n+1; n+=count; S.push(o)};
+  /* duas perguntas por tela: respondeu a primeira, ela some e a segunda sobe */
+  const par=(a,b,block)=>{ a.num=n+1; b.num=n+2; n+=2; S.push({type:"par", id:"par_"+a.id, itens:[a,b], block}); };
+  const f1=fi=>({type:"f1one", id:"f1_"+FASE1[fi].id, f:FASE1[fi], fi});
+  q({type:"nota", id:"app_chegada", ceu:true, block:"Antes de começar", title:"Escolha um número de 0 a 10", legend:null, semSub:true});
+  q({...f1(0), block:"Fase 1 · Visão"});
+  par(f1(1), f1(2), "Fase 1 · Audição e Tato");
+  par(f1(3), f1(4), "Fase 1 · Paladar e Olfato");
+  q({...f1(5), block:"Fase 1 · Equilíbrio"});
+  q({...f1(6), block:"Fase 1 · Noção do corpo"});
+  let jg=0;
+  F2PAGINAS.flat().forEach(gid=>{ const g=G2(gid); jg++;
+    q({type:"f2", id:"f2_"+g.id, gs:[g], block:"Fase 2 · jogo "+jg+" de 7"}); });
+  par({id:"proposito", block:"Empresa", title:"Na sua opinião, pra que serve o 7entidos?", sub:"Escolha a frase que mais combina com o que você viu.", opts:["Montar o meu mapa das boas sensações e receber ideias para me sentir bem","Passar o tempo com joguinhos","Medir a minha saúde","Ainda não entendi"]}, {id:"confianca", block:"Empresa", type:"nota", title:"Quanto você confiaria no 7entidos?", legend:["0 · não confiaria nada","10 · confiaria totalmente"]}, "Empresa");
+  q({type:"multi", id:"motivos_nao_comprar", block:"Montar o app · últimas perguntas", title:"Quais seriam os motivos para você não comprar um app?", sub:"Escolha quantos quiser.", opts:["É caro","Já tenho apps demais","Não confio em app pago","Não sei se vou usar sempre"]});
+  q({type:"tempo", id:"app_tempo_chute", semFlow:true, block:"Montar o app · última pergunta", title:"Tempo que achou"});
+  S.push({type:"revela", block:"Montar o app"});
+  S.push({type:"luz", block:"Caminho de luz"});
+  S.push({type:"hall2", block:"Os 100 primeiros"});
+  S.push({type:"portaoFinal"});
+  S.total=n; return S;
+}
+const FLOWS = {reality:buildReality(), app:buildApp()};
+
+/* ============ ESTADO ============ */
+const pad2=n=>String(n).padStart(2,"0"); const nn=(n,extra)=>"Nº "+pad2(n)+" / "+pad2(S.total||n)+(extra?" · "+extra:"");
+let cur="reality", S=FLOWS.reality, answers={}, idx=0, view="abertura", done={}, refazAsk=null;
+let stepId=null, stepT0=0, travaSaiu=null, travaConvite=false, contato={}, revelaFase=0, tentativa=1;
+const stage = document.getElementById("stage");
+const esc = t => String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const L = i => "ABCDEFGHIJK"[i];
+const ok = v => v!=null && v!=="pulou";
+const foto = id => FOTOS.find(f=>f.id===id);
+const fotoHTML = (id,kid) => { if(typeof id==="string"&&id.startsWith("fixo:")){const c=CAST.find(x=>x.id===id.slice(5));if(c&&c.fixo.foto)return `<img src="${c.fixo.foto}" alt="">`;} const f=foto(id); return f&&f.src?`<img src="${f.src}" alt="">`:(kid?SIL_KID:SIL); };
+
+function isDone(s){
+  if(s.type==="par") return s.itens.every(isDone);
+  if(s.type==="cast") return answers[s.id+"_foto"]!=null && answers[s.id+"_nome"]!=null && answers[s.id+"_tipo"]!=null;
+  if(s.type==="vilao") return answers.vilao_nome!=null && answers.vilao_tipo!=null;
+  if(s.type==="elenco") return answers.elenco!=null;
+  if(answers[s.id]==="pulou") return true;
+  if(s.type==="combo") return Array.isArray(answers.motivos_nao_comprar) && answers.motivos_nao_comprar.length>0 && answers.app_tempo_chute!=null;
+  if(s.type==="multi") return Array.isArray(answers[s.id]) && answers[s.id].length>0;
+  if(s.type==="f1one") return Array.isArray(answers[s.id]) && answers[s.id].length>0;
+  if(s.type==="f1page") return FASE1.some(f=>Array.isArray(answers["f1_"+f.id]) && answers["f1_"+f.id].length>0);
+  if(s.type==="f1") return Array.isArray(answers[s.id]) && answers[s.id].length>0 && answers[s.id+"_gostou"]!=null;
+  if(s.type==="f2") return s.gs.every(g=>answers["f2_"+g.id+"_fim"]!=null && answers["f2_"+g.id+"_nota"]!=null);
+  return answers[s.id]!=null;
+}
+function usedPhotos(except){ return [...CAST.map(c=>c.id)].filter(id=>id!==except).map(id=>answers[id+"_foto"]).filter(v=>ok(v)&&!String(v).startsWith("fixo")); }
+function nomesPara(c, fotoId){ const f=foto(fotoId); if(!f) return [...c.F.slice(0,2),...c.M.slice(0,2)]; return f.genero==="M"?c.M:c.F; }
+function enterStep(){ const s=S[idx]; if((s.type==="f1"||s.type==="f1one"||s.type==="f1page"||s.type==="f2"||s.type==="par") && stepId!==s.id){ leaveStep(); stepId=s.id; stepT0=Date.now(); } }
+function leaveStep(){ if(stepId){ answers[stepId+"_tempo_seg"]=(answers[stepId+"_tempo_seg"]||0)+Math.round((Date.now()-stepT0)/1000); stepId=null; } }
+
+/* ============ VÍDEOS ============ */
+const vLogo = () => `<div class="vlogo" aria-label="7entidos"><span class="anel7"></span><b><i>7</i>entidos</b></div>`;
+function videoBox(i, auto){
+  const h=HOSTS[i];
+  if(h.video) return `<video id="vid${i}" src="${h.video}" ${auto?"autoplay":""} controls playsinline style="width:min(340px,100%);max-height:70vh;border-radius:14px;margin:12px auto;display:block"></video>`;
+  return `<div class="video"><div class="vplay">▶</div><div><b>Vídeo de ${esc(h.nome)}</b><small>em breve${h.drive?` · <a href="${h.drive}" target="_blank" rel="noopener">assistir no Drive</a>`:""}</small>${h.fala?`<div class="fala">“${esc(h.fala)}”</div>`:""}</div></div>`;
+}
+
+/* ============ TELA 1: VÍDEO DE ABERTURA ============ */
+function abertura(){
+  document.getElementById("prog").style.display="none";
+  document.getElementById("anon").style.display="none";
+  const a=ABERTURA;
+  stage.innerHTML=`<div class="popup-bg" onclick="if(event.target===this)sairAbertura()"><div class="popup">
+    <button class="popup-x" onclick="sairAbertura()" aria-label="Fechar">✕</button>
+    ${a.video
+      ?`<video id="vab" class="abert-video" src="${a.video}" autoplay playsinline controls data-fim="sairAbertura" aria-label="${esc(a.titulo)}"></video>`
+      :`<a class="abert-ph" href="${a.drive}" target="_blank" rel="noopener"><div><div class="vplay">▶</div><b style="font-size:20px">Toque para assistir</b></div></a>`}
+    <button class="btn" style="margin-top:14px;width:100%" onclick="sairAbertura()">Continuar →</button></div></div>`;
+  const v=document.getElementById("vab"); if(v){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }
+}
+function sairAbertura(){ if(view!=="abertura") return;   /* só sai da abertura quem está nela (o fim do vídeo não interrompe outra tela) */
+  const v=document.getElementById("vab"); if(v) v.pause();
+  if(!answers.vaso_viu){ view="vaso"; render(); window.scrollTo({top:0}); return; }
+  depoisDoVaso(); }
+/* depois do vaso: se já fez a pesquisa 1 neste aparelho, vai direto para a 2; senão pergunta */
+function depoisDoVaso(){ if(p1Feito()) return irPesquisa2(); view="pergunta1"; render(); window.scrollTo({top:0}); }
+/* jogo do vaso (Gestalt): logo depois do vídeo de abertura. Não tem resposta certa. */
+function vasoTela(){
+  document.getElementById("prog").style.display="none";
+  document.getElementById("anon").style.display="none";
+  stage.innerHTML=`<div class="scene center"><div class="qnum">Antes de começar</div><h1>Olhe rapidinho</h1>
+    ${VASO_SVG}<h2 style="margin:6px 0 12px">O que você viu primeiro?</h2>
+    <div class="opts">${["Um vaso","Dois rostos","Os dois juntos"].map(o=>`<button class="opt" onclick="answers.vaso_viu='${o}';click();this.classList.add('sel');setTimeout(depoisDoVaso,450)">${o}</button>`).join("")}</div>
+    <p class="sub" style="margin-top:12px">Não tem resposta certa. É só o seu olhar.</p>
+    <div class="nav"><button class="back" onclick="verAbertura()">← voltar</button><button class="link" onclick="answers.vaso_viu='pulou';depoisDoVaso()">pular</button></div></div>`;
+}
+/* pesquisa 1 terminada neste aparelho? (marca gravada no fim do "Monte o seu app") */
+function p1Feito(){ if(done.app) return true; try{ return localStorage.getItem("7e_p1_feito")==="1"; }catch(e){ return false; } }
+/* vai direto para a pesquisa 2 (A Casa dos 7 Sentidos / Luzia), com a tela das pesquisas por trás */
+function irPesquisa2(){ view="escolha"; render(); abrirLuzia(false); }
+/* ============ PERGUNTA: VOCÊ JÁ RESPONDEU A PESQUISA 1? ============ */
+function pergunta1(){
+  document.getElementById("prog").style.display="none";
+  document.getElementById("anon").style.display="flex";
+  stage.innerHTML=`<div class="scene inicio">
+    <div class="logo-ini"><img src="logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações"></div>
+    <div class="f1q center" style="padding:26px 20px">
+      <h2 style="margin:0 0 18px">Você já respondeu a pesquisa 1?</h2>
+      <div class="stack" style="grid-template-columns:1fr 1fr">
+        <button class="btn" onclick="click();irPesquisa2()">Sim</button>
+        <button class="btn ghost" onclick="click();view='escolha';render();window.scrollTo({top:0})">Não</button>
+      </div>
+    </div></div>`;
+}
+function verAbertura(){ view="abertura"; render(); window.scrollTo({top:0}); }
+
+/* ============ ESCOLHA UMA PESQUISA ============ */
+function escolha(){
+  document.getElementById("prog").style.display="none";
+  document.getElementById("anon").style.display="flex";
+  const ROSTOS=["livia","duda","yara","rafa","tonho","beto"];
+  stage.innerHTML=`<div class="scene inicio">
+    <div class="logo-ini"><img src="logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações"></div>
+    <div class="info2" role="list">
+      <div class="etapa" role="listitem">
+        <div class="no"><span>1</span></div>
+        <button class="pesq ic1" onclick="abrirApp()">
+          <span class="anel" aria-hidden="true"></span>
+          <span class="tag" style="background:#1f6b45">PASSO 1 · COMECE AQUI</span><b>Monte o seu app</b>
+          <p>Descubra o que te faz bem em cada sentido e jogue os mini jogos.</p>
+          ${done.app?'<p style="color:#9be7b0;font-weight:800">você já participou ✓</p>':""}</button>
+      </div>
+      <div class="caminho" aria-hidden="true"><i></i><b></b><span>depois</span></div>
+      <div class="etapa" role="listitem">
+        <div class="no"><span>2</span></div>
+        <button class="pesq ic2" onclick="abrirLuzia(false)">
+          <span class="rostos" aria-hidden="true">${ROSTOS.map(r=>`<img src="${r}.jpg" alt="">`).join("")}</span>
+          <span class="tag">🔴 PASSO 2 · DEPOIS</span><b>Participe do reality</b>
+          <p>Monte o elenco do reality, descubra quem é o seu vilão e decore a casa do seu jeito.</p>
+          ${done.reality?'<p style="color:#9be7b0;font-weight:800">você já participou ✓</p>':""}</button>
+      </div>
+    </div></div>`;
+}
+/* ============ ENTRADA DO "MONTE O APP" (17/11): explica o que a pessoa recebe, antes da Fase 1 ============ */
+function abrirApp(){ view="introApp"; render(); window.scrollTo({top:0}); }
+function introApp(){
+  document.getElementById("prog").style.display="none";
+  document.getElementById("anon").style.display="none";
+  stage.innerHTML=`<div class="scene center inicio introapp">
+    <div class="logo-ini"><img src="logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações"></div>
+    <h1 class="introfrase">Monte o seu mapa das boas sensações: um retrato do que te faz bem, sentido por sentido.</h1>
+    <figure class="exres"><img src="exemplo-resultado.jpg" alt="Exemplo do gráfico dos sentidos que a pessoa recebe no final"><figcaption>É isso que você vai receber no final</figcaption></figure>
+    <button class="btn" style="margin-top:18px" onclick="click();startFlow('app')">Começar →</button>
+    <div class="nav"><button class="back" onclick="click();view='escolha';render();window.scrollTo({top:0})">← voltar</button></div></div>`;
+}
+function startFlow(f){
+  cur=f; S=FLOWS[f]; view="flow"; idx=0; travaSaiu=null; revelaFase=0;
+  if(!answers[f+"_inicio"]) answers[f+"_inicio"]=Date.now();
+  render(); window.scrollTo({top:0});
+}
+
+/* ============ PEÇAS ============ */
+function shareBox(onde){
+  const wa = "https://wa.me/?text="+encodeURIComponent(SHARE_MSG);
+  return `<div class="card-dark share fade"><b style="font-size:22px">📣 Convide alguém</b>
+    <p>Quem você convidar também ganha a temporada 2 de graça, enquanto tiver vaga.</p>
+    <div class="row2"><a class="btn" href="${wa}" target="_blank" rel="noopener" onclick="shared('${onde}','whatsapp')">Mandar no WhatsApp</a>
+    <button class="btn ghost" onclick="copyLink(this,'${onde}')">Copiar link</button></div></div>`;
+}
+function shared(onde,canal){ (answers.compartilhou=answers.compartilhou||[]).push({pesquisa:cur,onde,canal,quando:new Date().toISOString()}); enviar({evento:"compartilhou",pesquisa:cur,onde,canal}); }
+function copyLink(btn,onde){ try{ navigator.clipboard.writeText(SHARE_MSG).then(()=>{btn.textContent="Copiado ✓"; shared(onde,"copiou");},()=>btn.textContent="Não deu para copiar"); }catch(e){ btn.textContent="Não deu para copiar"; } }
+const RCOR=["#f5c542","#f5c542","#ff8a3d","#ff8a3d","#ff5a6e","#ff5a6e","#b48cff","#4aa8ff","#3fd6d0","#5ccf8a","#5ccf8a"];
+/* CÉUS DE LUZ: o 0 a 10 vira um céu; as luzes sobem num arco e acendem até o número escolhido.
+   Sem palavras nas pontas, para não direcionar a resposta. */
+function ceuLuz(key, val, fn){
+  const f=fn||"setN", tem=val!=null&&val!=="pulou";
+  const luzes=Array.from({length:11},(_,v)=>{ const a=Math.PI-v*Math.PI/10, x=50+Math.cos(a)*42, y=86-Math.sin(a)*66;
+    return `<button type="button" class="cl-luz ${tem&&v<=val?"on":""} ${val===v?"sel":""}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--rc:${RCOR[v]};--d:${(v*.12).toFixed(2)}s" aria-label="Número ${v}" onclick="${f}('${key}',${v})"><i></i><span>${v}</span></button>`; }).join("");
+  const est=Array.from({length:26},(_,i)=>`<b style="left:${(i*37%100)}%;top:${(i*53%70)+4}%;--d:${(i%7)*.4}s"></b>`).join("");
+  return `<div class="ceuluz" role="group" aria-label="Escolha um número de 0 a 10"><div class="cl-est" aria-hidden="true">${est}</div>${luzes}
+    <div class="cl-centro ${tem?"aceso":""}" style="${tem?`--rc:${RCOR[val]}`:""}" aria-live="polite">${tem?val:"?"}</div></div>
+    <p class="cl-dica">${tem?"Anotado. Seguindo…":"Toque numa luz"}</p>`;
+}
+/* acende o céu sem redesenhar a tela (a pessoa vê a luz brilhar) e segue sozinho */
+function setCeu(k,v){ answers[k]=v; click();
+  document.querySelectorAll(".ceuluz .cl-luz").forEach((b,i)=>{ b.classList.toggle("on",i<=v); b.classList.toggle("sel",i===v); });
+  const c=document.querySelector(".ceuluz .cl-centro"); if(c){ c.textContent=v; c.style.setProperty("--rc",RCOR[v]); c.classList.remove("aceso"); void c.offsetWidth; c.classList.add("aceso"); }
+  const d=document.querySelector(".cl-dica"); if(d) d.textContent="Anotado. Seguindo…";
+  passaSozinho(1600); }
+function scale(key, val, legend, fn){
+  const f=fn||"setN";
+  return `<div class="scale regua">${Array.from({length:11},(_,v)=>`<button class="opt ${val===v?"sel":""} ${val!=null&&val!=="pulou"&&v<=val?"on":""}" style="--rc:${RCOR[v]}" aria-label="Nota ${v}" onclick="${f}('${key}',${v})">${v}</button>`).join("")}</div>
+    ${legend?`<div class="scale-legend"><span>${esc(legend[0])}</span><span>${esc(legend[1])}</span></div>`:""}`;
+}
+function thumbs(key){
+  const v=answers[key];
+  return `<div class="row2"><button class="opt ${v==="Gostei"?"sel":""}" onclick="setA('${key}','Gostei')">👍 Gostei</button>
+    <button class="opt ${v==="Não gostei"?"sel":""}" onclick="setA('${key}','Não gostei')">👎 Não gostei</button></div>`;
+}
+function redoBox(s){
+  const n=(answers[s.id+"_refez"]||[]).length;
+  if(refazAsk!==s.id) return `<div class="redo"><button class="back" onclick="refazAsk='${s.id}';rr()">↺ Quero refazer esta parte${n?` (já refez ${n}x)`:""}</button></div>`;
+  return `<div class="redo"><p class="sub" style="margin-bottom:10px">Por que você quer refazer?</p>
+    <div class="opts">${MOTIVOS.map((m,i)=>`<button class="opt" onclick="refazer(${i})"><span class="k">${L(i)}</span>${m}</button>`).join("")}</div>
+    <button class="back" onclick="refazAsk=null;rr()">cancelar</button></div>`;
+}
+function refazer(i){
+  const s=S[idx];
+  const ids = s.type==="f2" ? s.gs.map(g=>"f2_"+g.id) : [s.id];
+  ids.forEach(id=>{ (answers[id+"_refez"]=answers[id+"_refez"]||[]).push(MOTIVOS[i]);
+    ["","_gostou","_nota","_fim","_prato","_acertos"].forEach(k=>{ if(k!==""||s.type==="f1") delete answers[id+k]; }); });
+  refazAsk=null; click(); render(); window.scrollTo({top:0});
+}
+function pickCard(fotoId, cor, sentido, nome){
+  return `<div class="pick fade"><div class="ph sel"><div class="img">${fotoHTML(fotoId)}</div><span>${esc(ok(fotoId)?fotoId:"")}</span></div>
+    <div><span class="chip" style="background:${cor}">${esc(sentido)}</span>${ok(nome)?`<div class="logo" style="font-size:46px;margin-top:6px">${esc(nome)}</div>`:""}</div></div>`;
+}
+
+/* ============ TRILHA ============ */
+function drawTrail(s){
+  const b = s.bloco==null?0:s.bloco;
+  let h="";
+  BLOCOS.forEach((nm,i)=>{
+    const cls = i<b?"done":i===b?"now":"";
+    h+=`<div class="tb ${cls}">${i===b?'<div class="walker">🚶</div>':""}<div class="bar"></div><small>${nm}</small></div>`;
+    if(i<BLOCOS.length-1) h+=`<div class="tlock ${i<b?"open":""}">${i<b?"🔓":"🔒"}</div>`;
+  });
+  h+=`<div class="tend">${b>=BLOCOS.length?'<div style="font-size:22px">🏃</div>':""}🏆<small>Hall da<br>Fama</small></div>`;
+  document.getElementById("trail").innerHTML=h;
+}
+
+/* ============ TELAS ============ */
+/* visual novo (Sala do Visual, 10/11): estilo escolhido para cada tela */
+function aplicaTema(){
+  document.body.classList.toggle("tela-inicio", view==="escolha"||view==="pergunta1");
+  if(!window.TEMA) return;
+  if(view==="abertura") return TEMA.set("C","#F5C542","s01","Vídeo de abertura");
+  if(view==="escolha") return TEMA.set("C","#4aa8ff","s02","Escolha da pesquisa");
+  if(view==="pergunta1") return TEMA.set("C","#4aa8ff","s02b","Já respondeu a pesquisa 1?");
+  if(view==="escolhas"||view==="fim") return TEMA.set("M","#3fd6d0","s24b","Minhas escolhas / fim");
+  const s=S[idx]||{};
+  if(cur==="app"){
+    if(s.type==="par"){ const a=parAtivo(s)||s.itens[1]; if(a.id==="proposito") return TEMA.set("X","#F5C542","s18","Pra que serve o 7entidos"); if(a.id==="confianca") return TEMA.set("X","#4aa8ff","s19","Confiança"); if(a.type==="f1one") return TEMA.set("C",a.f.cor,"f1_"+a.f.id,"Fase 1 · "+a.f.s); return TEMA.set("C","#ff8a3d","s03","Como você está agora"); }
+    if(s.id==="app_chegada") return TEMA.set("C","#ff8a3d","s03","Como você está agora");
+    if(s.type==="f1one") return TEMA.set("C",s.f.cor,"f1_"+s.f.id,"Fase 1 · "+s.f.s);
+    if(s.type==="f1page") return TEMA.set("C","#F5C542","f1page","Fase 1");
+    if(s.type==="f2") return TEMA.set("X",s.gs[0].cor,"f2_"+s.gs[0].id,"Jogo · "+s.gs.map(g=>g.nome).join(" + "));
+    if(s.id==="proposito") return TEMA.set("X","#F5C542","s18","Pra que serve o 7entidos");
+    if(s.id==="confianca") return TEMA.set("X","#4aa8ff","s19","Confiança");
+    if(s.id==="motivos_nao_comprar"||s.type==="combo") return TEMA.set("M","#ff8a3d","s20","Motivos para não comprar");
+    if(s.id==="app_tempo_chute") return TEMA.set("M","#ff5a6e","s21","Quanto tempo passou");
+    if(s.type==="revela") return TEMA.set("M","#5ccf8a","s22","Tela do tempo e do Flow");
+    if(s.type==="luz") return TEMA.set("M","#FFD23F","s22b","Caminho de luz até o Hall da Fama");
+    if(s.type==="hall2") return TEMA.set("M","#b48cff","s23","Hall da Fama · 100 primeiros");
+    if(s.type==="portaoFinal") return TEMA.set("M","#3fd6d0","s24","Portão");
+  }
+  return TEMA.set("C","#F5C542","r_"+(s.id||s.type||idx),"Reality · "+(s.block||s.type||""));
+}
+function render(){
+  aplicaTema();
+  if(view==="abertura") return abertura();
+  if(view==="escolha") return escolha();
+  if(view==="vaso") return vasoTela();
+  if(view==="pergunta1") return pergunta1();
+  if(view==="escolhas") return escolhas();
+  if(view==="fim") return fim();
+  if(view==="introApp") return introApp();
+  const s = S[idx]; enterStep();
+  document.getElementById("anon").style.display="none";
+  const prog=document.getElementById("prog");
+  if(cur==="reality"){ prog.style.display="block"; drawTrail(s); document.getElementById("blockName").textContent = s.block || ""; }
+  else { prog.style.display="block"; drawSete(); document.getElementById("blockName").textContent = s.block || "Montar um app"; }
+  let h = "", needNext = false, ownNav = false;
+
+  if(s.type==="cast"){
+    const c=s.c, fk=c.id+"_foto", nk=c.id+"_nome", tk=c.id+"_tipo";
+    if(c.fixo){ answers[fk]="fixo:"+c.id; answers[nk]=c.fixo.nome; }
+    const fase = answers[fk]==null?0:answers[nk]==null?1:2;
+    const qn = c.fixo?s.num:s.num+fase;
+    if(c.fixo){
+      h=`<div class="qnum">${nn(qn)} · perfil ${s.i+1} de 7</div>
+        <div class="pick fade"><div class="ph sel"><div class="img">${c.fixo.foto?`<img src="${c.fixo.foto}" alt="${esc(c.fixo.nome)}">`:SIL}</div></div>
+        <div><span class="chip" style="background:${c.cor}">${esc(c.sentido)}</span><div class="logo" style="font-size:46px;margin-top:6px">${esc(c.fixo.nome)}</div>${c.fixo.apelido?`<div style="color:var(--muted);font-size:18px">${esc(c.fixo.apelido)}</div>`:""}</div></div>
+        <div class="ficha"><p>${esc(c.brief)}</p></div>
+        <h2>Qual é o jeito ${c.fixo.nome==="Bia"||c.fixo.nome==="Duda"||c.fixo.nome==="Yara"?"dela":"dele"}?</h2>
+        <div class="opts fade">${c.tipo.map((o,i)=>`<button class="opt ${answers[tk]===o?"sel":""}" onclick="castSet('${tk}',${JSON.stringify(o).replace(/"/g,"&quot;")},true)"><span class="k">${L(i)}</span>${esc(o)}</button>`).join("")}</div>`;
+    } else if(fase===0){
+      const used=usedPhotos(c.id), left=FOTOS.filter(f=>!used.includes(f.id));
+      h=`<div class="qnum">${nn(qn)} · perfil ${s.i+1} de 7</div><h2>Qual foto combina com esse perfil?</h2>
+        <div class="ficha"><span class="chip" style="background:${c.cor}">${esc(c.sentido)}</span><p>${esc(c.brief)}</p></div>
+        <div class="photos fade">${left.map(f=>`<button class="ph" onclick="castSet('${fk}','${f.id}')"><div class="img">${fotoHTML(f.id)}</div><span>${f.id}</span></button>`).join("")}</div>`;
+    } else if(fase===1){
+      const nomes=nomesPara(c, answers[fk]);
+      h=`<div class="qnum">${nn(qn)} · perfil ${s.i+1} de 7</div>${pickCard(answers[fk],c.cor,c.sentido)}<h2>E qual nome você escolhe?</h2>
+        <div class="opts fade">${nomes.map((o,i)=>`<button class="opt" onclick="castSet('${nk}',${JSON.stringify(o).replace(/"/g,"&quot;")})"><span class="k">${L(i)}</span>${esc(o)}</button>`).join("")}</div>`;
+    } else {
+      const nm=answers[nk];
+      h=`<div class="qnum">${nn(qn)} · perfil ${s.i+1} de 7</div>${pickCard(answers[fk],c.cor,c.sentido,nm)}<h2>Qual é o jeito ${ok(nm)?"de "+esc(nm):"desse personagem"}?</h2>
+        <div class="opts fade">${c.tipo.map((o,i)=>`<button class="opt ${answers[tk]===o?"sel":""}" onclick="castSet('${tk}',${JSON.stringify(o).replace(/"/g,"&quot;")},true)"><span class="k">${L(i)}</span>${esc(o)}</button>`).join("")}</div>`;
+    }
+    h+=`<div class="err" id="err"></div><div class="nav"><button class="back" onclick="castBack('${c.id}')">← voltar</button><button class="skip" onclick="castPular('${c.id}')">pular</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="vilao"){
+    const used=usedPhotos(null), left=FOTOS.filter(f=>!used.includes(f.id));
+    if(answers.vilao_foto==null) answers.vilao_foto = left.length?left[left.length-1].id:"pulou";
+    const fase = !answers.vilao_visto?0:answers.vilao_nome==null?1:answers.vilao_tipo==null?2:3;
+    if(fase===0){
+      h=`<div class="center"><div class="qnum">${nn(s.num)} · perfil 7 de 7</div><div class="big-emoji">🕵️</div>
+        <h1>Descubra quem você acha, inconscientemente, que é o vilão</h1>
+        <p class="sub">A foto que você deixou por último diz muito.</p>
+        <button class="btn" onclick="answers.vilao_visto=true;click();rr()">Revelar o vilão →</button></div>`;
+    } else if(fase===1){
+      h=`<div class="qnum">${nn(s.num+1)} · o vilão</div>${pickCard(answers.vilao_foto,VILAO.cor,"Vilão")}
+        <p style="margin:0 0 14px">Ninguém escolheu essa pessoa. Ela ficou de lado, viu tudo e guardou cada detalhe.</p>
+        <h2>E que nome você escolhe?</h2>
+        <div class="opts fade">${nomesPara(VILAO,answers.vilao_foto).map((o,i)=>`<button class="opt" onclick="castSet('vilao_nome',${JSON.stringify(o).replace(/"/g,"&quot;")})"><span class="k">${L(i)}</span>${esc(o)}</button>`).join("")}</div>`;
+    } else if(fase===2){
+      h=`<div class="qnum">${nn(s.num+2)} · o vilão</div>${pickCard(answers.vilao_foto,VILAO.cor,"Vilão",answers.vilao_nome)}<h2>Qual é o jeito do vilão?</h2>
+        <div class="opts fade">${VILAO.tipo.map((o,i)=>`<button class="opt" onclick="castSet('vilao_tipo',${JSON.stringify(o).replace(/"/g,"&quot;")})"><span class="k">${L(i)}</span>${esc(o)}</button>`).join("")}</div>`;
+    } else {
+      h=`<div class="center"><div class="big-emoji">🎉</div><h1>Parabéns!</h1>
+        <p class="sub">${ok(answers.vilao_nome)?esc(answers.vilao_nome)+" é":"Esse é"} o seu vilão. Se muita gente escolher parecido, ele vira o vilão do reality.</p>
+        ${pickCard(answers.vilao_foto,VILAO.cor,"Vilão",answers.vilao_nome)}
+        <button class="btn" onclick="next()">Seguir →</button></div>`;
+    }
+    h+=`<div class="nav"><button class="back" onclick="vilaoBack()">← voltar</button>${fase>0&&fase<3?`<button class="skip" onclick="castPular('vilao')">pular</button>`:""}</div>`;
+    ownNav=true;
+  }
+  else if(s.type==="elenco"){
+    h=`<div class="qnum">${nn(s.num)}</div><h2>Escolha o gênero de cada personagem</h2><p class="sub">Toque numa opção para cada um.</p>
+      <div class="elenco">${ELENCO.map(e=>{const v=answers["elenco__"+e.k]; const fid=e.from==="vilao"?answers.vilao_foto:e.from?answers[e.from+"_foto"]:null;
+        const nm=e.from==="vilao"?answers.vilao_nome:e.from?answers[e.from+"_nome"]:null;
+        return `<div class="elrow"><div class="ph"><div class="img">${fotoHTML(fid,!e.from)}</div></div><div><b>${esc(e.nome)}</b>${ok(nm)?` <span style="color:var(--muted);font-size:16px">· ${esc(nm)}</span>`:""}
+          <div class="row2" style="margin-top:8px">${["Hétero","LGBTQIA+"].map(o=>`<button class="opt ${v===o?"sel":""}" onclick="setEl('${e.k}','${o}')">${o}</button>`).join("")}</div></div></div>`}).join("")}</div>`;
+    needNext=true;
+  }
+  else if(s.type==="comodo"){
+    const r=s.r, temas=temasDo(s.ri);
+    h=`<div class="qnum">${nn(s.num)} · <span class="etapa">ETAPA ${s.etapa} DE 2 · CÔMODO ${s.ri+1} DE 7</span></div>
+      <div class="room fade" style="border-color:${r.cor};background:linear-gradient(135deg,${r.cor}22,#111B3D)"><div style="font-size:48px">${r.emoji}</div><div class="rn">${esc(r.nome)}</div><span class="chip" style="background:${r.cor}">${esc(r.s)}</span></div>
+      <h2>Qual tema combina com esse cômodo?</h2>
+      <div class="row2 fade">${temas.map(t=>`<button class="opt ${answers[s.id]===r.nome+": "+t?"sel":""}" onclick="pickRoom('${s.id}',${JSON.stringify(r.nome+": "+t).replace(/"/g,"&quot;")})">${esc(t)}</button>`).join("")}</div>`;
+  }
+  else if(s.type==="trava"){
+    const titulo = s.titulo || "Parabéns!";
+    h=`<div class="center"><div class="big-emoji">🎬</div><h1>${esc(titulo)}</h1><p class="sub">${s.msg?esc(s.msg)+"<br>":""}Bloco concluído. 🔓</p></div>`;
+    if(s.v!=null) h+=`<div class="center"><div class="qnum">Um recado de ${esc(HOSTS[s.v].nome)}</div></div>${videoBox(s.v)}`;
+    if(travaSaiu===s.t){
+      h+=`<div class="card-dark center"><b style="font-size:22px">Valeu! Suas respostas já foram guardadas.</b></div>${shareBox("trava"+s.t)}
+        <div class="center"><button class="back" onclick="travaSaiu=null;rr()">← mudei de ideia, quero continuar</button></div>`;
+    } else {
+      h+=`<div class="stack"><button class="btn" onclick="travaConvite=false;next()">Continuar para ${esc(s.prox)} →</button>
+        <button class="btn ghost" onclick="travaConvite=!travaConvite;rr()">Convidar alguém</button>${travaConvite?shareBox("trava"+s.t):""}
+        <button class="btn ghost" onclick="sair(${s.t})">Ir embora</button></div>
+        <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    }
+    ownNav=true;
+  }
+  else if(s.type==="favorito"){
+    h=`<div class="qnum">${nn(s.num)}</div><h2>Qual apresentador você prefere?</h2><p class="sub">Toque na foto. Quer rever? Tem o vídeo de cada um.</p>
+      <div class="hosts">${HOSTS.map((hs,i)=>`<div class="host ${answers[s.id]===hs.nome?"sel":""}"><button class="ph" style="width:100px" onclick="pickI('${s.id}',HOSTS.map(x=>x.nome),${i})" aria-label="Escolher ${esc(hs.nome)}"><div class="img">${hs.foto?`<img src="${hs.foto}" alt="">`:SIL}</div></button>
+        <div><div style="font-weight:800;font-size:22px">${esc(hs.nome)}</div><button class="back" style="color:var(--accent);padding:6px 0" onclick="reverVideo(${i})">▶ rever o vídeo</button></div></div>`).join("")}</div>
+      <div id="rever"></div>`;
+  }
+  else if(s.type==="guardiao"){
+    const pers=[...CAST.map(c=>({n:ok(answers[c.id+"_nome"])?answers[c.id+"_nome"]:c.sentido, s:c.sentido, cor:c.cor})),
+      {n:ok(answers.vilao_nome)?answers.vilao_nome:"O vilão", s:"Vilão", cor:VILAO.cor},{n:"Lucas", s:"Noção do corpo", cor:"#3fd6d0"}];
+    h=`<div class="center"><div class="big-emoji">🛡️</div><div class="qnum">${nn(s.num)}</div><h1>Guardiões dos Sentidos</h1>
+      <p class="sub">As 200 primeiras pessoas que responderem viram Guardiões dos Sentidos e escolhem, em segredo, quem vai vencer o reality.</p></div>
+      <h2>Quem você acha que vai vencer?</h2><p class="sub">Seu voto fica em segredo.</p>
+      <div class="opts fade">${pers.map((p,i)=>`<button class="opt ${answers[s.id]===p.n?"sel":""}" onclick="setA('${s.id}',${JSON.stringify(p.n).replace(/"/g,"&quot;")})"><span class="k">${L(i)}</span>${esc(p.n)} <span class="chip" style="background:${p.cor};margin-left:8px">${esc(p.s)}</span></button>`).join("")}</div>
+      ${answers[s.id]!=null?`<div class="guard center fade"><b style="font-size:24px">Será que os Guardiões têm razão?</b><br>O Brasil é quem vai dizer.</div>`:""}`;
+    needNext=true;
+  }
+  else if(s.type==="hall"){
+    h=`<div class="center"><div class="big-emoji">🏆</div><h1>Você chegou ao Hall da Fama!</h1>
+      <p class="sub">Quer aparecer no Hall da Fama${cur==="reality"?", no último capítulo do reality":" do app 7entidos"}?</p></div>
+      <div class="card-dark"><b>Então deixe seu nome ou apelido</b>
+      <p style="margin:6px 0 12px;color:var(--muted);font-size:17px">🔒 A partir de agora, seu nome fica desconectado da pesquisa. Ninguém vai saber o que você respondeu.</p>
+      <input class="txt" id="hallName" maxlength="30" placeholder="Seu nome ou apelido" value="${esc(contato.nome||"")}">
+      <div class="stack"><button class="btn" onclick="hallOk(true)">Quero aparecer com esse nome</button>
+      <button class="btn ghost" onclick="hallOk(false)">Não quero aparecer</button></div>
+      <div class="err" id="herr"></div></div><div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="fase2"){
+    h=`<div class="center"><div class="big-emoji">🔓</div><h1>Quer participar da próxima fase?</h1>
+      <p class="sub">A próxima fase da pesquisa abre em breve. Deixe seu telefone e a gente libera pra você.</p></div>
+      <div class="card-dark"><p style="margin:0 0 12px;color:var(--muted);font-size:17px">🔒 Seu telefone também fica desconectado das suas respostas.</p>
+      <input class="txt" id="tel" type="tel" inputmode="tel" maxlength="20" placeholder="(13) 99999-9999" value="${esc(contato.tel||"")}">
+      <div class="stack"><button class="btn" onclick="telOk(true)">Quero participar</button>
+      <button class="btn ghost" onclick="telOk(false)">Agora não</button></div>
+      <div class="err" id="terr"></div></div><div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="prize"){
+    h=`<div class="center"><div class="big-emoji">🎁</div><h1>Corta! Ficou incrível.</h1>
+      <div class="ficha" style="text-align:left;padding-bottom:46px"><div class="nm">Temporada 2 de graça</div><p>Seu acesso gratuito à temporada 2 já está garantido.</p><div class="stamp">LIBERADO</div></div>
+      <p class="sub">Corre, são só 100 vagas! Quer dar uma pra alguém? Quem você convidar também ganha.</p></div>
+      ${shareBox("final")}<div class="center"><button class="btn ghost" onclick="next()">Continuar →</button></div>
+      <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="f1"){
+    const f=s.f, sel=Array.isArray(answers[s.id])?answers[s.id]:[];
+    h = `<div class="qnum">${nn(s.num)}</div><div style="margin-bottom:8px"><span class="chip" style="background:${f.cor}">${esc(f.s)}</span></div>
+      <h2>${esc(f.q)}</h2><p class="sub">Escolha quantos quiser. Sem pressa.</p>
+      <div class="chips">${f.o.map((o,i)=>`<button class="opt ${sel.includes(o)?"sel":""}" onclick="toggleF1(${i})">${sel.includes(o)?"✓ ":""}${esc(o)}</button>`).join("")}</div>
+      <div class="feed"><h3>Gostou desta parte?</h3>${thumbs(s.id+"_gostou")}</div>${redoBox(s)}`;
+    needNext = true;
+  }
+  else if(s.type==="f1one"){
+    h = f1Grupos(s, true, false);
+  }
+  else if(s.type==="par"){
+    const ativo=parAtivo(s);
+    h = `<div class="par">`+s.itens.map(it=>{
+      if(isDone(it)) return "";
+      const cls = it===ativo ? "ativa"+(parSubiu===it.id?" sobe":"") : "espera";
+      return `<div class="psub ${cls}" data-pid="${it.id}">${parItem(it, it===ativo)}</div>`;
+    }).join("")+`</div>`;
+    parSubiu=null;
+  }
+  else if(s.type==="f1page"){
+    h = `<div class="qnum">Nº ${pad2(s.num)}–${pad2(s.num+FASE1.length-1)} / ${pad2(S.total)}</div><h2>O que te faz bem?</h2><p class="sub">Escolha quantos quiser. Sem pressa.</p>`;
+    FASE1.forEach((f,fi)=>{ const k="f1_"+f.id, sel=Array.isArray(answers[k])?answers[k]:[];
+      h += `<div class="f1q"><div class="qnum">${nn(s.num+fi)}</div><span class="chip" style="background:${f.cor}">${esc(f.s)}</span>
+        <h3>${esc(f.q)}</h3><small>Escolha quantos quiser</small>
+        <div class="chips mini">${f.o.map((o,oi)=>`<button class="opt ${sel.includes(o)?"sel":""}" onclick="toggleF1p(${fi},${oi})">${sel.includes(o)?"✓ ":""}${esc(o)}</button>`).join("")}</div></div>`; });
+    needNext = true;
+  }
+  else if(s.type==="f2"){
+    const allFim = s.gs.every(g=>answers["f2_"+g.id+"_fim"]!=null);
+    h = museuBox();
+    s.gs.forEach((g,gi)=>{ const fimv=answers["f2_"+g.id+"_fim"], pis=(g.id==="audicao"||g.id==="tato")?" pisca":"";
+      const jogo = `<div id="gw_${g.id}">${!fimv?(g.id==="audicao"
+            ? `<div class="pulafixo"><button class="pulapill" type="button" onclick="gameDone('audicao','pulou')">pular este jogo →</button></div><div class="gamebox" id="game_${g.id}"></div>`
+            : `<div class="gamebox" id="game_${g.id}"></div><button class="back" onclick="gameDone('${g.id}','pulou')">pular este jogo →</button>`)
+          :`<div class="done-tag">${fimv==="completou"?"✓ Jogo completo!":"Jogo pulado"}</div>`}</div>`;
+      const ref = "";
+      h += `<div class="gsec"><div class="qnum">${nn(s.num+gi)}</div><div style="margin-bottom:6px"><span class="chip${pis}" style="--c:${g.cor};background:${g.cor}">${esc(g.s)}</span></div><h2 class="f2h">${esc(g.nome)}</h2>
+        ${ref?`<div class="olfwrap"><div>${jogo}</div>${ref}</div>`:jogo}</div>`; });
+    if(allFim){
+      h += `<div class="feed"><h3>Quanto você gostou dessa atividade?</h3>${s.gs.map(g=>`<div class="notarow"><div class="gimg" style="border-color:${g.cor};background:${g.cor}22" aria-hidden="true">${g.img}</div>
+        <div><b>${esc(g.nome)}</b>${scale("f2_"+g.id+"_nota", answers["f2_"+g.id+"_nota"], ["0 · não gostei nada","10 · amei"])}</div></div>`).join("")}</div>${redoBox(s)}`;
+    }
+    needNext = (cur!=="app");
+  }
+  else if(s.type==="multi"){
+    const sel=Array.isArray(answers[s.id])?answers[s.id]:[];
+    h = `<div class="qnum">${nn(s.num)}</div><h2>${esc(s.title)}</h2><p class="sub">${esc(s.sub||"")}</p>
+      <div class="chips mini">${s.opts.map((o,i)=>{const on=rascSel(s.id).includes(o);return `<button class="opt ${on?"sel":""}" onclick="rascToggle('${s.id}',S[idx].opts[${i}],false,this)">${on?"✓ ":""}${esc(o)}</button>`;}).join("")}</div>${seguindo(s.id)||'<p class="sub so-dica" style="margin-top:12px">Escolha quantas quiser.</p>'}`;
+    needNext = (cur!=="app");
+  }
+  else if(s.type==="combo"){
+    const m=s.mt, sel=Array.isArray(answers[m.id])?answers[m.id]:[];
+    h = `<div class="qnum">${nn(s.num)}</div><h2>${esc(m.title)}</h2><p class="sub">${esc(m.sub)}</p>
+      <div class="chips mini">${m.opts.map((o,i)=>`<button class="opt ${sel.includes(o)?"sel":""}" onclick="toggleCombo(${i})">${sel.includes(o)?"✓ ":""}${esc(o)}</button>`).join("")}</div>
+      <div class="qnum" style="margin-top:26px">${nn(s.num+1)} · última</div><h2>Quanto tempo você acha que passou?</h2>
+      <p class="sub">Desde que você começou esta pesquisa até agora. Não olhe o relógio!</p>
+      <div class="opts">${TEMPOS_APP.map((o,i)=>`<button class="opt ${answers.app_tempo_chute===o?"sel":""}" onclick="setA('app_tempo_chute',TEMPOS_APP[${i}])"><span class="k">${L(i)}</span>${o}</button>`).join("")}</div>`;
+    needNext = true;
+  }
+  else if(s.type==="nota"){
+    h = `<div class="qnum">${nn(s.num)}</div><h2>${esc(s.title)}</h2>${s.semSub?"":'<p class="sub">Toque numa nota de 0 a 10.</p>'}${s.ceu?ceuLuz(s.id, answers[s.id], "setCeu"):scale(s.id, answers[s.id], s.legend)}`;
+  }
+  else if(s.type==="tempo"){
+    const T = cur==="app"?"TEMPOS_APP":"TEMPOS", TT = cur==="app"?TEMPOS_APP:TEMPOS;
+    h = `<div class="qnum">${nn(s.num)}</div><h2>Quanto tempo você acha que passou?</h2>
+      <p class="sub">Desde que você começou esta pesquisa até agora. Não olhe o relógio!</p>
+      <div class="opts">${TT.map((o,i)=>`<button class="opt ${answers[s.id]===o?"sel":""}" onclick="pickI('${s.id}',${T},${i})"><span class="k">${L(i)}</span>${o}</button>`).join("")}</div>`;
+    if(cur==="app" && !s.semFlow) h += `<div class="flowtxt" style="margin-top:18px">🌀 <b>Montar o app</b><br>O <b>Flow</b> é quando a gente se envolve tanto que nem percebe o tempo passar.<br><br><span style="color:var(--muted);font-size:17px">Quem descobriu isso foi o psicólogo Mihaly Csikszentmihalyi (1934–2021), estudando bailarinos, pintores e jogadores de xadrez. Os jogos do 7entidos foram feitos pra te levar até lá, pelos sete sentidos.</span></div>
+      ${FLOW_AUDIO?`<audio controls src="${FLOW_AUDIO}" style="width:100%;margin-bottom:12px"></audio>`:""}`;
+  }
+  else if(s.type==="revela" && cur==="app"){
+    const chute = answers.app_tempo_chute;
+    if(answers.app_tempo_real_seg==null) answers.app_tempo_real_seg = Math.round((Date.now()-answers.app_inicio)/1000);
+    const seg = answers.app_tempo_real_seg, min = seg/60;
+    const realB = TEMPO_LIM_APP.findIndex(l=>min<l), chuteB = TEMPOS_APP.indexOf(chute);
+    let msg, emo;
+    if(chuteB===0 && realB>0){ msg="Você entrou em Flow!"; emo="🌀"; }
+    else if(chuteB===0){ msg="Você acertou: passou menos de 3 minutos mesmo."; emo="🎯"; }
+    else if(chuteB===1){ msg="Você quase entrou em Flow."; emo="🌊"; }
+    else if(chuteB===2){ msg="Você não entrou em Flow, foi indiferente."; emo="😐"; }
+    else if(chuteB===3){ msg="Você não entrou em Flow."; emo="⏳"; }
+    else { msg="Você não respondeu quanto tempo achou que passou."; emo="⏱️"; }
+    answers.app_flow = msg;
+    const m=Math.floor(seg/60), sg=seg%60;
+    const real = m===0 ? sg+(sg===1?" segundo":" segundos") : m+(m===1?" minuto":" minutos")+(sg?" e "+sg+" segundos":"");
+    h = `<div class="center"><div class="big-emoji">${emo}</div><h1>Na verdade, se passaram ${real}.</h1>
+      <p class="sub">Você achou: ${esc(chute&&chute!=="pulou"?chute:"-")}</p>
+      <div class="flowtxt center" style="font-size:24px;font-weight:800">${esc(msg)}</div>
+      <div class="card-dark" style="text-align:left;margin-top:12px"><h3 style="margin:0 0 10px">De 0 a 10, como você está se sentindo agora?</h3>${scale("app_saida", answers.app_saida, null)}</div>
+      ${!verGraf?`<button class="btn" style="margin-top:12px" onclick="verGraf=true;rr()">Ver meu gráfico →</button>`:""}</div>
+      ${verGraf?`<div class="lado fade">
+        <div class="card-dark"><b style="font-size:20px">O seu gráfico dos sentidos</b><p style="margin:4px 0 10px;color:var(--muted);font-size:16px">As notas que você deu para cada jogo, de 0 a 10.</p>
+          <div class="grafico">${FASE2.map(g=>{const v=answers["f2_"+g.id+"_nota"];return `<div class="gbar"><span><i class="dot" style="background:${g.cor}"></i>${esc(g.s)}</span><div class="tr"><i style="width:${typeof v==="number"?v*10:0}%;background:${g.cor}"></i></div><b>${typeof v==="number"?v:"–"}</b></div>`}).join("")}</div></div>
+        <div class="card-dark eagora"><b style="font-size:22px">E agora?</b><p style="color:var(--muted);font-size:16px;margin:6px 0 14px">Você quer continuar ou chamar alguém para responder também?</p>
+          <div class="stack" style="margin:0"><button class="btn" onclick="next()">Quero continuar →</button>
+          <button class="btn ghost" onclick="answers.eagora_compartilhar=!answers.eagora_compartilhar;window.click();rr()">Quero compartilhar com alguém</button></div>
+          ${answers.eagora_compartilhar?shareBox("eagora"):""}</div>
+      </div>
+      <div class="card-dark flowvid fade"><p class="fontes" style="margin:0"><b>Fontes</b><br>Maslow, A. H. (1943). A theory of human motivation. <i>Psychological Review</i>, 50(4), 370–396.<br>
+        Csikszentmihalyi, M. (1975). <i>Beyond Boredom and Anxiety</i>. Jossey-Bass.<br>
+        Getzels, J. W. e Csikszentmihalyi, M. (1976). <i>The Creative Vision: A Longitudinal Study of Problem Finding in Art</i>. Wiley.<br>
+        Larson, R. e Csikszentmihalyi, M. (1983). The experience sampling method. <i>New Directions for Methodology of Social and Behavioral Science</i>, 15, 41–56.<br>
+        Csikszentmihalyi, M. e LeFevre, J. (1989). Optimal experience in work and leisure. <i>Journal of Personality and Social Psychology</i>, 56(5), 815–822.<br>
+        Csikszentmihalyi, M. (1990). <i>Flow: The Psychology of Optimal Experience</i>. Harper &amp; Row.<br>
+        Csikszentmihalyi, M. (1993). <i>The Evolving Self: A Psychology for the Third Millennium</i>. HarperCollins.<br>
+        Csikszentmihalyi, M., Rathunde, K. e Whalen, S. (1993). <i>Talented Teenagers: The Roots of Success and Failure</i>. Cambridge University Press.<br>
+        Csikszentmihalyi, M. (1997). <i>Finding Flow: The Psychology of Engagement with Everyday Life</i>. Basic Books.<br>
+        Seligman, M. E. P. e Csikszentmihalyi, M. (2000). Positive psychology: An introduction. <i>American Psychologist</i>, 55(1), 5–14.<br>
+        Nakamura, J. e Csikszentmihalyi, M. (2002). The concept of flow. In C. R. Snyder e S. J. Lopez (orgs.), <i>Handbook of Positive Psychology</i>. Oxford University Press.<br>
+        Harari, Y. N. (2015). <i>Sapiens: Uma breve história da humanidade</i>. L&amp;PM.</p></div>`:""}
+      <div class="nav"><button class="back" onclick="verGraf=false;prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="segue"){
+    const ab = answers[s.id+"_compartilhar"];
+    h = `<div class="center"><div class="big-emoji">${s.fase===1?"💛":"✨"}</div><h1>${s.fase===1?"Agora, sobre o 7entidos":"E agora?"}</h1>
+      <p class="sub">${s.fase===1?"Faltam só algumas perguntas. Você quer continuar?":"Você quer compartilhar ou continuar?"}</p></div>
+      <div class="stack"><button class="btn" onclick="segue('${s.id}','continuar')">Quero continuar →</button>
+        <button class="btn ghost" onclick="answers['${s.id}_compartilhar']=!answers['${s.id}_compartilhar'];window.click();rr()">Quero compartilhar com alguém</button>${ab?shareBox(s.id):""}
+        ${s.fase===1?`<button class="btn ghost" onclick="segue('${s.id}','não quero')">Não quero</button>`:""}</div>
+      <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="planos"){
+    h = `<div class="qnum">${nn(s.num)}</div><h2>${esc(s.title)}</h2><p class="sub">Toque no plano que combina com você.</p>
+      <div class="planos">${PLANOS.map(p=>`<div class="plano ${p.dest?"dest":""}"><div class="pn">${esc(p.nome)}</div>
+        <div class="pp">${esc(p.preco)}${p.mes?"<small> /mês</small>":""}</div>
+        <ul>${p.itens.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+        ${p.opts.map(i=>`<button class="opt ${answers[s.id]===s.opts[i]?"sel":""}" onclick="pickI('${s.id}',S[idx].opts,${i})">${L(i)}) ${esc(s.opts[i])}</button>`).join("")}</div>`).join("")}</div>`;
+  }
+  else if(s.type==="grafico"){
+    const notas = FASE2.map(g=>({g, v:answers["f2_"+g.id+"_nota"]}));
+    h = `<div class="center"><div class="big-emoji">📊</div><h1>O seu gráfico dos sentidos</h1><p class="sub">As notas que você deu para cada jogo, de 0 a 10.</p></div>
+      <div class="card-dark"><div class="grafico">${notas.map(({g,v})=>`<div class="gbar"><span>${g.img} ${esc(g.s)}</span><div class="tr"><i style="width:${typeof v==="number"?v*10:0}%;background:${g.cor}"></i></div><b>${typeof v==="number"?v:"–"}</b></div>`).join("")}</div></div>
+      <div class="center"><button class="btn" style="margin-top:16px" onclick="next()">Continuar →</button></div>
+      <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="luz"){
+    const est=seteEstado(), pts=SETE_P.map(p=>[p[0]*2+30,p[1]*2+20]);
+    const fim=pts[6];
+    h = `<div class="center luz"><h1>Siga a luz</h1><p class="sub">Você acendeu a sua constelação. Agora o caminho leva ao Hall da Fama.</p>
+      <svg viewBox="0 0 340 260" aria-hidden="true">
+        ${pts.slice(0,6).map((a,k)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${pts[k+1][0]}" y2="${pts[k+1][1]}" stroke="#f5c542" stroke-width="2" opacity="${est[k]&&est[k+1]?.9:.25}"/>`).join("")}
+        ${pts.map((a,k)=>`<circle cx="${a[0]}" cy="${a[1]}" r="${est[k]===2?9:6}" fill="${est[k]?FASE1[k].cor:"#2a3160"}" style="filter:drop-shadow(0 0 6px ${FASE1[k].cor})"/>`).join("")}
+        <path class="trilho" d="M${fim[0]} ${fim[1]} C ${fim[0]+40} ${fim[1]+60}, 230 250, 288 200" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #f5c542)"/>
+        <text x="288" y="190" font-size="40" text-anchor="middle">🏆</text>
+        <text x="288" y="232" font-size="14" font-weight="800" fill="#f5c542" text-anchor="middle">Hall da Fama</text>
+      </svg></div>
+      <div class="card-dark" style="text-align:center"><p style="margin:0 0 10px;font-size:17px">Antes de entrar, venha com a gente no Instagram.</p>
+        <a class="btn" href="https://www.instagram.com/app7entidos/" target="_blank" rel="noopener" onclick="answers.seguiu_instagram=true">Seguir o @app7entidos</a></div>
+      <div class="stack"><button class="btn ghost" onclick="window.click();next()">Seguir para o Hall da Fama →</button></div>
+      <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="hall2"){
+    const c = answers.hall_canal;
+    h = `<div class="center"><div class="big-emoji">🏆</div><h1>Seja um dos 100 primeiros e ganhe o seu nome no Hall da Fama.</h1><p class="sub">O seu prêmio: o seu nome (ou apelido) fica gravado no Hall da Fama do 7entidos, dentro do app.</p></div>
+      <div class="card-dark"><p style="margin:0 0 12px;color:#d9d3df;font-size:17px">🔒 Seus dados ficam desconectados das suas respostas. Ninguém vai saber o que você respondeu. Seguimos todas as regras da LGPD.</p>
+      ${true?`<p style="margin:0 0 8px;font-weight:800">Como avisamos você quando o Hall abrir?</p><div class="row2"><button class="opt ${c==="email"?"sel":""}" onclick="answers.hall_canal='email';click();rr()">✉️ Sim, por e-mail</button>
+        <button class="opt zap ${c==="whatsapp"?"sel":""}" onclick="answers.hall_canal='whatsapp';click();rr()">💬 Sim, por WhatsApp</button></div>`:""}
+      ${c?`<div class="stack"><input class="txt" id="hallName" maxlength="30" placeholder="Seu nome ou apelido (para o Hall da Fama)" value="${esc(contato.nome||"")}">
+        ${c==="email"?`<input class="txt" id="hallCont" type="email" inputmode="email" maxlength="80" placeholder="seu@email.com" value="${esc(contato.email||"")}">`
+          :`<input class="txt" id="hallCont" type="tel" inputmode="tel" maxlength="20" placeholder="(13) 99999-9999" value="${esc(contato.tel||"")}">`}
+        <button class="btn" onclick="hall2Ok(true)">Quero fazer parte</button></div>`:""}
+      <div class="stack"><button class="btn ghost" onclick="hall2Ok(false)">Agora não</button></div>
+      <div class="err" id="herr"></div></div><div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="portaoFinal"){
+    h = `<div class="center"><div class="big-emoji">🚪</div><h1>Você chegou ao portão.</h1>
+      <p class="sub">Obrigado! Suas escolhas vão construir o 7entidos de verdade. Quer conhecer a Bia, a heroína do reality?</p></div>
+      <div class="stack">${cur==="app"?`<button class="btn" onclick="click();abrirLuzia(true)">Seguir para a Bia →</button>`:""}
+        <button class="btn ghost" onclick="click();view='fim';render()">Sair</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="revela"){
+    const chute = answers[cur+"_tempo_chute"];
+    if(answers[cur+"_tempo_real_seg"]==null) answers[cur+"_tempo_real_seg"] = Math.round((Date.now()-answers[cur+"_inicio"])/1000);
+    const seg = answers[cur+"_tempo_real_seg"], min = seg/60;
+    const realB = TEMPO_LIM.findIndex(l=>min<l), chuteB = TEMPOS.indexOf(chute);
+    const cmp = chuteB<0 ? "-" : chuteB===realB ? "acertou" : chuteB<realB ? "achou que passou menos" : "achou que passou mais";
+    answers[cur+"_tempo_comparacao"] = cmp;
+    if(revelaFase===0){
+      const txt = cmp==="achou que passou menos"
+        ? `<b>Parabéns, você chegou no estado de Flow!</b><br>Quando estamos envolvidos em algo, não percebemos o tempo passar.`
+        : cmp==="achou que passou mais"
+        ? `Dessa vez você não chegou no estado de <b>Flow</b>, aquele em que a gente se envolve tanto que nem percebe o tempo passar. Se quiser, pode tentar de novo.`
+        : cmp==="acertou" ? `Seu relógio interno está afiado! O <b>Flow</b> é quando a gente se envolve tanto que nem percebe o tempo passar.`
+        : `O <b>Flow</b> é quando a gente se envolve tanto que nem percebe o tempo passar.`;
+      h = `<div class="center"><div class="big-emoji">🌀</div><h1>Antes de revelar o tempo…</h1>
+        <div class="flowtxt">${txt}<br><br><span style="color:var(--muted);font-size:17px">Quem descobriu isso foi o psicólogo Mihaly Csikszentmihalyi (1934–2021), estudando bailarinos, pintores e jogadores de xadrez. Os jogos do 7entidos foram feitos pra te levar até lá, pelos sete sentidos.</span></div>
+        ${FLOW_AUDIO?`<audio controls src="${FLOW_AUDIO}" style="width:100%;margin-bottom:12px"></audio>`:""}
+        <div class="stack"><button class="btn" onclick="revelaFase=1;click();rr()">Ver quanto tempo passou de verdade →</button>
+        ${cmp==="achou que passou mais"&&cur==="reality"?`<button class="btn ghost" onclick="tentarDeNovo()">Tentar de novo</button>`:""}</div></div>`;
+    } else {
+      h = `<div class="center"><div class="big-emoji">⏱️</div><h1>Na verdade, se passaram ${Math.floor(seg/60)} min e ${seg%60} s</h1>
+        <p class="sub">Você achou: ${esc(chute&&chute!=="pulou"?chute:"-")}</p>
+        <button class="btn" style="margin-top:12px" onclick="revelaFase=0;next()">Continuar →</button></div>`;
+    }
+    h+=`<div class="nav"><button class="back" onclick="if(revelaFase){revelaFase=0;rr()}else prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="break"){
+    h = `<div class="center"><div class="big-emoji">${s.emoji}</div><h1>${esc(s.title)}</h1><p class="sub">${esc(s.sub)}</p><button class="btn" onclick="next()">Continuar →</button></div>
+      <div class="nav"><button class="back" onclick="prev()">← voltar</button></div>`;
+    ownNav=true;
+  }
+  else if(s.type==="portao"){
+    h = `<div class="center"><div class="big-emoji">🚪</div><h1>Você chegou ao portão</h1>
+      <p class="sub">Obrigado! Suas escolhas vão construir o 7entidos de verdade.</p></div>
+      <div class="stack">
+        ${cur==="reality"?`<button class="btn" onclick="abrirApp()">Fazer a pesquisa do app →</button>`:""}
+        <button class="btn ghost" onclick="view='fim';render()">Parar por aqui</button>
+        <button class="btn ghost" onclick="view='escolhas';render()">Ver minhas escolhas</button>
+      </div>`;
+    ownNav=true;
+  }
+  else {
+    h = `<div class="qnum">${nn(s.num)}</div><h2>${esc(s.title)}</h2>` + (s.sub?`<p class="sub">${esc(s.sub)}</p>`:"");
+    h += `<div class="opts">`+s.opts.map((o,i)=>`<button class="opt ${answers[s.id]===o?"sel":""}" onclick="pickI('${s.id}',S[idx].opts,${i})"><span class="k">${L(i)}</span><span>${esc(o)}</span></button>`).join("")+`</div>`;
+  }
+  if(!ownNav){
+    h += `<div class="err" id="err"></div><div class="nav${needNext?" fixa":""}"><button class="back" onclick="prev()">← voltar</button>${(s.num||s.type==="par")?'<button class="skip" onclick="pular()">pular</button>':""}${needNext?`<button class="btn" onclick="tryNext()">Próximo →</button>`:""}</div>`;
+  }
+  stage.innerHTML = `<div class="scene${cur==="app"?" um":""}">${h}</div>`;
+  if(s.type==="f2") s.gs.forEach(g=>{ if(answers["f2_"+g.id+"_fim"]==null) GAMES[g.id](document.getElementById("game_"+g.id), ()=>gameDone(g.id,"completou")); });
+}
+/* fim de um jogo: se ainda tem outro jogo rodando na página, não redesenha (para não reiniciar o outro) */
+function gameDone(gid,v){
+  if(gid==="audicao") pararSom();
+  answers["f2_"+gid+"_fim"]=v; click();
+  const s=S[idx];
+  if(s.gs.every(g=>answers["f2_"+g.id+"_fim"]!=null)) rr();
+  else { const w=document.getElementById("gw_"+gid); if(w) w.innerHTML=`<div class="done-tag">${v==="completou"?"✓ Jogo completo!":"Jogo pulado"}</div>`; }
+}
+/* pergunta das referências: atualiza só os botões, para não reiniciar o jogo */
+function setRef(i){ answers.f2_olfato_referencia=REFS[i]; click(); document.querySelectorAll("#refopts .opt").forEach((b,j)=>b.classList.toggle("sel",j===i)); }
+function toggleCombo(i){ const m=S[idx].mt, o=m.opts[i], a=(Array.isArray(answers[m.id])?answers[m.id]:[]).slice(), p=a.indexOf(o); p>=0?a.splice(p,1):a.push(o); answers[m.id]=a; click(); rr(); }
+function toggleMulti(i){ const s=S[idx], o=s.opts[i], a=(Array.isArray(answers[s.id])?answers[s.id]:[]).slice(), p=a.indexOf(o); p>=0?a.splice(p,1):a.push(o); answers[s.id]=a; click(); rr(); }
+function toggleF1p(fi,oi){ const k="f1_"+FASE1[fi].id, o=FASE1[fi].o[oi], a=(Array.isArray(answers[k])?answers[k]:[]).slice(), p=a.indexOf(o); p>=0?a.splice(p,1):a.push(o); answers[k]=a; click(); rr(); }
+/* ===== telas em par: duas perguntas, sem botão Próximo ===== */
+let parSubiu=null;
+function parAtivo(s){ return s.itens.find(it=>!isDone(it))||null; }
+/* Fase 1 em 3 grupos de 5 (Gestalt), escolha várias, passa sozinha */
+function f1Grupos(it, ativa, emPar){
+  const f=it.f, sel=Array.isArray(answers[it.id])?answers[it.id]:[];
+  return `<div class="f1q"><div class="qnum">${nn(it.num)}</div><span class="chip" style="background:${f.cor}">${esc(f.s)}</span>
+    <h2>${esc(f.q)}</h2><p class="sub">Escolha a que mais combina com você.</p>
+    <div class="fotos">${f.o.map((o,oi)=>`<div class="fcard ${sel.includes(o)?"sel":""}" role="button" tabindex="${ativa?0:-1}" style="--fc:${f.cor}" aria-label="${esc(o)}"
+       onclick="${ativa?(emPar?`parF1(${it.fi},${oi})`:`f1Solo(${it.fi},${oi})`):""}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+       <span class="fsem" aria-hidden="true">${F1ICO[f.id][oi]}</span>
+       <img src="${f1foto(f.id,oi)}" alt="" loading="lazy" onerror="this.remove()">
+       ${f.id==="audicao"?`<button class="ouvir" type="button" onclick="event.stopPropagation();tocarSom('${F1SOM[oi]}',this)">▶ ouvir</button>`:""}
+       <span class="fnome">${esc(o)}</span></div>`).join("")}</div></div>`;
+}
+/* pergunta da Fase 1 sozinha na tela: tocou na foto, marca e passa sozinha */
+function f1Solo(fi,oi){ const k="f1_"+FASE1[fi].id; answers[k]=[FASE1[fi].o[oi]]; click(); pararSom();
+  document.querySelectorAll(".fcard").forEach((c,i)=>c.classList.toggle("sel",i===oi));
+  const alvo=idx; setTimeout(()=>{ if(idx===alvo&&view==="flow") next(); },420); }
+
+function parItem(it, ativa){
+  if(it.type==="f1one") return f1Grupos(it, ativa, true);
+  if(it.type==="nota") return `<div class="qnum">${nn(it.num)}</div><h2>${esc(it.title)}</h2>${scale(it.id, answers[it.id], it.legend, ativa?"parNota":"void")}`;
+  if(it.opts) return `<div class="qnum">${nn(it.num)}</div><h2>${esc(it.title)}</h2>${it.sub?`<p class="sub">${esc(it.sub)}</p>`:""}
+    <div class="opts">${it.opts.map((o,i)=>`<button class="opt ${answers[it.id]===o?"sel":""}" ${ativa?`onclick="parOpt(${i})"`:'tabindex="-1"'}><span class="k">${L(i)}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  const f=it.f, sel=Array.isArray(answers[it.id])?answers[it.id]:[];
+  return `<div class="f1q"><div class="qnum">${nn(it.num)}</div><span class="chip" style="background:${f.cor}">${esc(f.s)}</span>
+    <h2>${esc(f.q)}</h2><p class="sub">Escolha a que mais combina com você.</p>
+    <div class="fotos">${f.o.map((o,oi)=>`<div class="fcard ${sel.includes(o)?"sel":""}" role="button" tabindex="${ativa?0:-1}" style="--fc:${f.cor}" aria-label="${esc(o)}"
+       onclick="${ativa?`parF1(${it.fi},${oi})`:""}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+       <span class="fsem" aria-hidden="true">${F1ICO[f.id][oi]}</span>
+       <img src="${f1foto(f.id,oi)}" alt="" loading="lazy" onerror="this.remove()">
+       ${f.id==="audicao"?`<button class="ouvir" type="button" onclick="event.stopPropagation();tocarSom('${F1SOM[oi]}',this)">▶ ouvir</button>`:""}
+       <span class="fnome">${esc(o)}</span></div>`).join("")}</div></div>`;
+}
+function parResp(k,v){
+  answers[k]=v; click(); pararSom();
+  const s=S[idx], el=document.querySelector(".psub.ativa");
+  if(el) el.classList.add("sai");
+  const prox=parAtivo(s);
+  if(prox){ salvaParcial(); parSubiu=prox.id; }
+  setTimeout(()=>{ if(isDone(s)) next(); else { render(); window.scrollTo({top:0,behavior:"smooth"}); } }, 360);
+}
+function parNota(k,v){ parResp(k,v); }
+function parOpt(i){ const a=parAtivo(S[idx]); if(a&&a.opts) parResp(a.id,a.opts[i]); }
+function parF1(fi,oi){ parResp("f1_"+FASE1[fi].id, [FASE1[fi].o[oi]]); }
+
+/* salva a cada pergunta respondida: a planilha mostra até onde a pessoa chegou, mesmo se ela parar no meio */
+function salvaParcial(){ if(cur!=="app"&&cur!=="reality") return; const s=S[idx]||{}; if(!s.id&&!s.type) return;
+  const a=s.type==="par"?parAtivo(s):null;
+  const onde="tela "+(idx+1)+" de "+S.length+" · "+(a?("pergunta "+a.num):(s.title||s.block||s.id||s.type));
+  enviar({pesquisa:cur, versao:VERSAO, parcial:true, parou_na_trava:onde, parou_em:onde, quando:new Date().toISOString(), respostas:answers}); }
+
+/* ===== sons criados no próprio site (mar, música ao vivo, chuva, silêncio) ===== */
+let somAtual=null;
+function pararSom(){ if(!somAtual) return; try{ somAtual.parar(); }catch(e){} somAtual=null; document.querySelectorAll(".ouvir.tocando").forEach(b=>{b.classList.remove("tocando");b.textContent="▶ ouvir";}); }
+function ruido(ctx,seg,tipo){ const n=ctx.sampleRate*seg, b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); let ult=0;
+  for(let i=0;i<n;i++){ const w=Math.random()*2-1; if(tipo==="marrom"){ ult=(ult+0.02*w)/1.02; d[i]=ult*3.5; } else d[i]=w; } return b; }
+function cordaViolao(ctx,freq,quando,dest){ const sr=ctx.sampleRate, n=Math.floor(sr*2.2), b=ctx.createBuffer(1,n,sr), d=b.getChannelData(0), p=Math.round(sr/freq);
+  for(let i=0;i<p;i++) d[i]=Math.random()*2-1; for(let i=p;i<n;i++) d[i]=0.996*0.5*(d[i-p]+d[i-p+1]);
+  const src=ctx.createBufferSource(); src.buffer=b; const g=ctx.createGain(); g.gain.value=.35; src.connect(g).connect(dest); src.start(quando); return src; }
+function tocarSom(qual,btn){
+  const era=btn.classList.contains("tocando"); pararSom(); if(era) return;
+  let ctx; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ctx=ac; if(ctx.state==="suspended") ctx.resume(); }catch(e){ return; }
+  const t0=ctx.currentTime, dur=5, mestre=ctx.createGain(); mestre.gain.setValueAtTime(0,t0); mestre.gain.linearRampToValueAtTime(.9,t0+.4); mestre.gain.setValueAtTime(.9,t0+dur-.6); mestre.gain.linearRampToValueAtTime(0,t0+dur); mestre.connect(ctx.destination);
+  const fontes=[];
+  if(qual==="mar"){ const s=ctx.createBufferSource(); s.buffer=ruido(ctx,dur,"marrom"); const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=700; const g=ctx.createGain();
+    g.gain.setValueAtTime(.15,t0); [0,2.4].forEach(o=>{ g.gain.linearRampToValueAtTime(1,t0+o+1.1); g.gain.linearRampToValueAtTime(.18,t0+o+2.4); });
+    s.connect(lp).connect(g).connect(mestre); s.start(t0); fontes.push(s); }
+  if(qual==="chuva"){ const s=ctx.createBufferSource(); s.buffer=ruido(ctx,dur,"branco"); const hp=ctx.createBiquadFilter(); hp.type="bandpass"; hp.frequency.value=2600; hp.Q.value=.5; const g=ctx.createGain(); g.gain.value=.35;
+    s.connect(hp).connect(g).connect(mestre); s.start(t0); fontes.push(s);
+    for(let i=0;i<70;i++){ const o=ctx.createOscillator(), gg=ctx.createGain(), q=t0+Math.random()*dur; o.frequency.value=1800+Math.random()*2600; gg.gain.setValueAtTime(0,q); gg.gain.linearRampToValueAtTime(.06,q+.003); gg.gain.exponentialRampToValueAtTime(.0001,q+.05); o.connect(gg).connect(mestre); o.start(q); o.stop(q+.06); fontes.push(o); } }
+  if(qual==="musica"){ const pub=ctx.createBufferSource(); pub.buffer=ruido(ctx,dur,"marrom"); const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; const gp=ctx.createGain(); gp.gain.value=.25; pub.connect(bp).connect(gp).connect(mestre); pub.start(t0); fontes.push(pub);
+    const acordes=[[196,247,294,392],[220,262,330,440],[175,220,262,349],[196,247,294,392]];
+    acordes.forEach((ac2,ai)=>ac2.forEach((f,ni)=>fontes.push(cordaViolao(ctx,f,t0+.3+ai*1.1+ni*.05,mestre)))); }
+  btn.classList.add("tocando"); btn.textContent = qual==="silencio" ? "🤫 silêncio…" : "■ parar";
+  const tm=setTimeout(pararSom,dur*1000);
+  somAtual={parar(){ clearTimeout(tm); fontes.forEach(f=>{try{f.stop();}catch(e){}}); try{ mestre.disconnect(); }catch(e){} }};
+}
+/* ESCOLHA VÁRIAS SEM "PRÓXIMO": cada toque guarda num rascunho e reinicia a contagem;
+   quando a pessoa para de tocar por PAUSA_MS, a resposta é gravada e a pesquisa segue sozinha. */
+const PAUSA_MS=2400; let rasc={}, _rascT=null;
+function rascSel(k){ return Array.isArray(rasc[k])?rasc[k]:(Array.isArray(answers[k])?answers[k]:[]); }
+function rascToggle(k,o,emPar,btn){
+  const a=rascSel(k).slice(), p=a.indexOf(o); p>=0?a.splice(p,1):a.push(o); rasc[k]=a; click();
+  if(_rascT){ clearTimeout(_rascT); _rascT=null; }
+  if(_passaT){ clearTimeout(_passaT); _passaT=null; }
+  /* atualiza só o que mudou (sem redesenhar a tela, que repetiria a animação de entrada) */
+  const caixa=btn&&btn.closest(".psub, .scene");
+  if(caixa){ const on=a.includes(o); btn.classList.toggle("sel",on); btn.textContent=(on?"✓ ":"")+o;
+    caixa.querySelectorAll(".chips.g5").forEach(c=>c.classList.toggle("temsel",a.length>0));
+    const velho=caixa.querySelector(".seguindo, .so-dica"); const novo=document.createElement("div");
+    novo.innerHTML=a.length?seguindo(k):'<p class="sub so-dica" style="margin-top:12px">Escolha quantas quiser.</p>';
+    if(velho) velho.replaceWith(novo.firstElementChild); else btn.closest(".chips").parentNode.appendChild(novo.firstElementChild); }
+  else rr();
+  if(!a.length) return;
+  const alvo=idx;
+  _rascT=setTimeout(()=>{ _rascT=null; if(idx!==alvo||view!=="flow") return; const v=rasc[k]; delete rasc[k];
+    if(emPar) parResp(k,v); else { answers[k]=v; next(); } }, PAUSA_MS);
+}
+function seguindo(k){ return rascSel(k).length?`<div class="seguindo" aria-live="polite"><i style="animation-duration:${PAUSA_MS}ms"></i><span>Escolha quantas quiser. Quando parar de tocar, seguimos.</span></div>`:""; }
+function rr(){ const y=window.scrollY; render(); window.scrollTo({top:y}); }
+function setA(k,v){ answers[k]=v; click(); rr(); }
+function setN(k,v){ answers[k]=v; click(); rr(); const t=S[idx]; if(t.type==="nota" || (cur==="app" && t.type==="f2" && isDone(t))) passaSozinho(); }
+function pickI(id,arr,i){ answers[id]=arr[i]; click(); rr(); passaSozinho(); }
+function toggleF1(i){ const s=S[idx], o=s.f.o[i], a=(Array.isArray(answers[s.id])?answers[s.id]:[]).slice(), p=a.indexOf(o); p>=0?a.splice(p,1):a.push(o); answers[s.id]=a; click(); rr(); }
+
+/* casting: a pergunta some e entra a próxima, no mesmo slide */
+function castSet(k,v,fim){
+  answers[k]=v; click();
+  const s=S[idx];
+  if(s.type==="cast" && isDone(s)){ rr(); passaSozinho(); }
+  else { render(); window.scrollTo({top:0}); }
+}
+function castBack(id){
+  const cc=CAST.find(x=>x.id===id);
+  if(cc&&cc.fixo){ if(answers[id+"_tipo"]!=null){ delete answers[id+"_tipo"]; render(); return; } return prev(); }
+  if(answers[id+"_tipo"]!=null){ delete answers[id+"_tipo"]; delete answers[id+"_nome"]; }
+  else if(answers[id+"_nome"]!=null) delete answers[id+"_nome"];
+  else if(answers[id+"_foto"]!=null) delete answers[id+"_foto"];
+  else return prev();
+  render();
+}
+function castPular(id){
+  const ks=[id+"_foto",id+"_nome",id+"_tipo"];
+  if(id==="vilao"){ ks.shift(); }
+  const k=ks.find(x=>answers[x]==null);
+  if(k) answers[k]="pulou";
+  click();
+  const s=S[idx];
+  if(isDone(s)){ if(s.type==="vilao") rr(); else next(); } else render();
+}
+function vilaoBack(){
+  if(answers.vilao_tipo!=null) delete answers.vilao_tipo;
+  else if(answers.vilao_nome!=null) delete answers.vilao_nome;
+  else if(answers.vilao_visto){ delete answers.vilao_visto; }
+  else { delete answers.vilao_foto; return prev(); }
+  render();
+}
+function setEl(k,o){
+  answers["elenco__"+k]=o; click();
+  if(ELENCO.every(e=>answers["elenco__"+e.k])){ answers.elenco=ELENCO.map(e=>e.nome+": "+answers["elenco__"+e.k]).join(" · "); rr(); passaSozinho(); }
+  else rr();
+}
+const _temas={};
+function temasDo(ri){ if(!_temas[ri]){ const t=[...TEMAS].sort(()=>Math.random()-.5); _temas[ri]=t.slice(0,4); } return _temas[ri]; }
+function pickRoom(id,v){ answers[id]=v; click(); rr(); passaSozinho(); }
+function reverVideo(i){ const el=document.getElementById("rever"); el.innerHTML=`<div class="card-dark fade" style="margin-top:14px"><div class="qnum">${esc(HOSTS[i].nome)}</div>${videoBox(i,true)}<button class="back" onclick="document.getElementById('rever').innerHTML=''">fechar</button></div>`; el.scrollIntoView({behavior:"smooth"}); }
+function tentarDeNovo(){
+  tentativa++; answers.reality_tentativas=tentativa;
+  ["reality_tempo_chute","reality_tempo_real_seg","reality_tempo_comparacao"].forEach(k=>delete answers[k]);
+  answers.reality_inicio=Date.now(); revelaFase=0;
+  idx=S.findIndex(s=>s.id==="gancho"); click(); render(); window.scrollTo({top:0});
+}
+function tryNext(){
+  const s=S[idx];
+  if(!isDone(s)){
+    const m = s.type==="elenco"?"Escolha uma opção para cada personagem, ou toque em pular."
+      : s.type==="f1page"||s.type==="f1one"?"Escolha pelo menos uma opção, ou toque em pular."
+      : s.type==="f1"?"Escolha pelo menos uma opção e diga se gostou desta parte."
+      : s.type==="f2"?(s.gs.every(g=>answers["f2_"+g.id+"_fim"]!=null)?"Dê uma nota de 0 a 10 para seguir.":"Jogue (ou pule) o jogo para seguir.")
+      : "Responda para seguir, ou toque em pular.";
+    document.getElementById("err").textContent = m; return;
+  }
+  next();
+}
+function pular(){ const s=S[idx]; if(s.type==="par"){ const a=parAtivo(s); if(a) return parResp(a.id,"pulou"); return next(); } if(!isDone(s)) answers[s.id]="pulou"; click(); next(); }
+/* PASSA SOZINHO: depois do toque, espera 1 segundo (o botão aceso + o clique) e vai para a próxima.
+   Agenda uma vez só por pergunta: tocar de novo não pula duas. */
+let _passaT=null, _trocouEm=0;
+function passaSozinho(ms){ if(_passaT) return; const alvo=idx, fl=cur; _passaT=setTimeout(()=>{ _passaT=null; if(idx===alvo && cur===fl && view==="flow") next(); }, ms||1000); }
+function trocouTela(){ if(_passaT){ clearTimeout(_passaT); _passaT=null; } _trocouEm=Date.now(); window.scrollTo(0,0); }
+/* dois toques rápidos: o 2º toque logo depois de trocar de tela é ignorado */
+document.addEventListener("click", e=>{ if(Date.now()-_trocouEm<450 && e.target.closest && e.target.closest("#stage")){ e.stopPropagation(); e.preventDefault(); } }, true);
+function next(){ if(_rascT){ clearTimeout(_rascT); _rascT=null; } rasc={}; if(idx<S.length-1){ leaveStep(); salvaParcial(); refazAsk=null; travaConvite=false; idx++; render(); trocouTela(); } }
+function prev(){ const sp=S[idx]; if(view!=="escolha"&&sp&&sp.type==="par"){ const feitos=sp.itens.filter(isDone); if(feitos.length){ delete answers[feitos[feitos.length-1].id]; render(); return; } } leaveStep(); refazAsk=null; travaConvite=false; revelaFase=0; if(idx>0){ idx--; render(); trocouTela(); } else goEscolha(); }
+function goEscolha(){ leaveStep(); view="escolha"; render(); window.scrollTo({top:0}); }
+
+/* ============ ENVIO (respostas e contato sempre separados) ============ */
+const PID=(function(){ try{ let v=localStorage.getItem("7e_pessoa"); if(!v){ v=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); localStorage.setItem("7e_pessoa",v); } return v; }catch(e){ return Math.random().toString(36).slice(2,12); } })();
+function enviar(p){ if(!p.evento){ p.pessoa=PID; if(!p.parcial){ try{ localStorage.setItem("7e_respondeu","1"); }catch(e){} } } if(ENDPOINT){ try{ fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(p)}).catch(()=>{}); }catch(e){} } }
+function sair(t){ travaSaiu=t; enviar({pesquisa:cur, versao:VERSAO, parcial:true, parou_na_trava:t, quando:new Date().toISOString(), respostas:answers}); click(); rr(); }
+function hallOk(sim){
+  const v=(document.getElementById("hallName").value||"").trim();
+  if(sim && !v){ document.getElementById("herr").textContent="Escreva um nome ou apelido, ou escolha não aparecer."; return; }
+  contato.nome = sim?v:""; answers.hall_escolha = sim?"quer aparecer":"não quer aparecer"; click();
+  if(cur==="app") finish(); else next();
+}
+/* escolha "continuar / compartilhar / não quero" antes e depois das perguntas finais */
+function segue(id,v){ answers[id]=v; click(); if(v==="não quero"){ leaveStep(); idx=S.findIndex(x=>x.type==="hall2"); render(); window.scrollTo({top:0}); } else next(); }
+function hall2Ok(sim){
+  const err=document.getElementById("herr");
+  if(sim){
+    const c=answers.hall_canal, v=((document.getElementById("hallCont")||{}).value||"").trim(), nm=((document.getElementById("hallName")||{}).value||"").trim();
+    if(c==="email" && !/^\S+@\S+\.\S+$/.test(v)){ err.textContent="Digite um e-mail válido, ou toque em Agora não."; return; }
+    if(c==="whatsapp" && v.replace(/\D/g,"").length<10){ err.textContent="Digite o WhatsApp com DDD, ou toque em Agora não."; return; }
+    contato.nome=nm; if(c==="email") contato.email=v; else contato.tel=v;
+    answers.hall_escolha="quer fazer parte ("+c+")";
+  } else answers.hall_escolha="agora não";
+  click(); finish();
+}
+function telOk(sim){
+  const v=(document.getElementById("tel").value||"").trim();
+  if(sim && v.replace(/\D/g,"").length<10){ document.getElementById("terr").textContent="Digite o telefone com DDD, ou toque em Agora não."; return; }
+  contato.tel = sim?v:""; answers.fase2 = sim?"quer participar":"agora não"; click(); finish();
+}
+function finish(){
+  done[cur]=true; leaveStep();
+  if(cur==="app"){ try{ localStorage.setItem("7e_p1_feito","1"); }catch(e){} }
+  enviar({pesquisa:cur, versao:VERSAO, quando:new Date().toISOString(), respostas:answers, campea: cur==="app"?campeas():null});
+  if(contato.nome||contato.tel||contato.email) enviar({evento:"contato", pesquisa:cur, nome:contato.nome||"", telefone:contato.tel||"", email:contato.email||""});
+  /* terminou o Monte o App: segue para o portão (Seguir para a Luzia / Sair) */
+  next();
+}
+/* ===== CAMARIM DA LUZIA (Pesquisa 1 de 7), dentro do mesmo link ===== */
+function abrirLuzia(direto){
+  let f=document.getElementById("salaLuzia");
+  if(!f){ f=document.createElement("iframe"); f.id="salaLuzia"; f.title="Pesquisa 1 de 7 · Bia"; f.setAttribute("allow","autoplay");
+    f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#0B1430"; document.body.appendChild(f); }
+  f.src="luzia.html"+(direto?"?ir=1":"");
+  document.body.style.overflow="hidden"; window.scrollTo({top:0});
+}
+
+
+/* ============ GESTALT: constelação do 7, peças do museu, vaso, caminho de luz ============ */
+const SETE_P=[[6,8],[30,8],[56,8],[46,26],[36,44],[27,62],[18,80]]; /* sete estrelas desenhando o número 7 */
+function seteSVG(est){ /* est[k]: 0 apagada, 1 Fase 1 feita, 2 Fase 2 feita */
+  let h="";
+  for(let k=0;k<6;k++){ const a=SETE_P[k], b=SETE_P[k+1], on=est[k]&&est[k+1];
+    h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${on?"#f5c542":"#2a3160"}" stroke-width="${on?2:1.2}" opacity="${on?.9:.7}"/>`; }
+  SETE_P.forEach((pt,k)=>{ const c=FASE1[k].cor, e=est[k]||0;
+    h+=`<circle class="st" cx="${pt[0]}" cy="${pt[1]}" r="${e===2?7:e===1?5.5:4}" fill="${e?c:"#2a3160"}" opacity="${e===1?.6:1}" ${e===2?`style="filter:drop-shadow(0 0 5px ${c})"`:""}/>`; });
+  return `<svg viewBox="0 0 64 88" aria-hidden="true">${h}</svg>`;
+}
+function seteEstado(){ const e=FASE1.map(f=>{ const g2=answers["f2_"+f.id+"_fim"]; if(g2!=null) return 2; const a1=answers["f1_"+f.id]; return (a1!=null)?1:0; }); if(!e[0]) e[0]=1; return e; }
+function drawSete(){
+  const est=seteEstado(), n=est.filter(x=>x===2).length, m=est.filter(x=>x>=1).length;
+  document.getElementById("trail").innerHTML=`<div class="sete">${seteSVG(est)}<small>${n===7?"<b>Constelação completa!</b><br>Siga a luz até o Hall da Fama.":m===0?"Cada sentido acende uma estrela.<br>Juntas, elas formam o <b>7</b>.":`<b>${n?n:m} de 7</b> estrelas ${n?"brilhando":"acesas"}<br>${n?"Cada jogo faz uma brilhar.":"Na Fase 2 elas brilham."}</small>`}</div>`;
+}
+/* marcas brancas dos 7 pintores (inspiradas, sem copiar obras): uma por sentido */
+const MARCAS=[
+  /* Visão · Van Gogh: redemoinho */ '<path d="M18 20c6-8 18-6 18 2s-10 9-12 3 6-6 7-1" fill="none" stroke-width="2.4" stroke-linecap="round"/>',
+  /* Audição · Klimt: quadradinhos dourados */ '<g stroke-width="1.6" fill="none"><rect x="44" y="8" width="7" height="7"/><rect x="53" y="8" width="7" height="7"/><rect x="48.5" y="17" width="7" height="7"/></g>',
+  /* Tato · Picasso: facetas */ '<path d="M66 10l12 4-4 12-12-2z M70 14l4 8" fill="none" stroke-width="1.8"/>',
+  /* Olfato · Frida: flor */ '<g fill="none" stroke-width="1.8"><circle cx="16" cy="44" r="3"/><circle cx="16" cy="38" r="3.2"/><circle cx="21.5" cy="43" r="3.2"/><circle cx="10.5" cy="43" r="3.2"/><circle cx="16" cy="49" r="3.2"/></g>',
+  /* Paladar · Monet: pinceladas de água */ '<g stroke-width="2.4" stroke-linecap="round"><path d="M32 42h8M36 47h10M30 52h7"/></g>',
+  /* Equilíbrio · Dalí: relógio que derrete */ '<path d="M54 38a9 9 0 0 1 16 2c1 6-3 8-5 13-1 3-4 3-4 0 0-4-8-6-7-15z M61 40v4l3 2" fill="none" stroke-width="1.8"/>',
+  /* Noção do corpo · Da Vinci: círculo e quadrado */ '<g fill="none" stroke-width="1.6"><circle cx="76" cy="47" r="8.5"/><rect x="70" y="41" width="12" height="12"/></g>'
+];
+function museuSVG(est){
+  let h='<rect width="88" height="64" fill="#070b22"/>';
+  MARCAS.forEach((m,k)=>{ const on=est[k]===2; h+=`<g stroke="${on?"#ffffff":"#1c2452"}" fill="${on?"#ffffff":"#1c2452"}" opacity="${on?1:.95}">${m.replace(/fill="none"/g,'fill="none"')}</g>`; });
+  return `<svg viewBox="0 0 88 64" aria-hidden="true">${h}</svg>`;
+}
+function museuBox(){
+  const est=seteEstado(), n=est.filter(x=>x===2).length;
+  return `<div class="museu">${museuSVG(est)}<small><b>Peças do Museu · ${n} de 7</b><br>${n===7?"Seu quadro apareceu inteiro.":"O quadro está na sombra. Cada jogo revela uma peça."}</small></div>`;
+}
+/* teste do vaso: vaso ou dois rostos? (pintado no estilo da Visão, sem copiar quadro) */
+const VASO_SVG=`<svg class="vaso" viewBox="0 0 300 230" role="img" aria-label="Figura: um vaso dourado ou dois rostos de perfil">
+  <defs>
+    <pattern id="km" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#d9a520"/><rect x="1.5" y="1.5" width="6" height="6" fill="#f6d36b"/><rect x="9" y="9" width="5.5" height="5.5" fill="#b9821a"/><circle cx="12" cy="4" r="2.2" fill="none" stroke="#7a4f12" stroke-width="1"/><circle cx="4" cy="12" r="1.6" fill="#fff3c4"/></pattern>
+    <pattern id="kd" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#15193f"/><path d="M11 4a7 7 0 1 1-6 9 4 4 0 1 1 6-5" fill="none" stroke="#2c3a86" stroke-width="1.6"/><rect x="2" y="2" width="4" height="4" fill="#23307a"/></pattern>
+  </defs>
+  <rect width="300" height="230" fill="url(#kd)"/>
+  <path d="M112 0h76c-6 14-18 22-18 36 0 12 14 14 14 24 0 6-10 8-10 14 0 8 12 6 12 16 0 8-12 10-12 18 0 14 22 18 22 38 0 22-26 30-26 56v28h-40v-28c0-26-26-34-26-56 0-20 22-24 22-38 0-8-12-10-12-18 0-10 12-8 12-16 0-6-10-8-10-14 0-10 14-12 14-24 0-14-12-22-18-36z" fill="url(#km)"/>
+  <path d="M112 0c-6 14-18 22-18 36 0 12 14 14 14 24 0 6-10 8-10 14 0 8 12 6 12 16 0 8-12 10-12 18 0 14 22 18 22 38 0 22-26 30-26 56v28M188 0c6 14 18 22 18 36 0 12-14 14-14 24 0 6 10 8 10 14 0 8-12 6-12 16 0 8 12 10 12 18 0 14-22 18-22 38 0 22 26 30 26 56v28" fill="none" stroke="#f6d36b" stroke-width="2.5"/>
+</svg>`;
+/* ============ MINI JOGOS ============ */
+let ac;
+/* SOM NO CELULAR: o navegador (principalmente o iPhone) deixa o som "pausado" até um toque.
+   somPronto() cria o som uma vez só, pede para tocar mesmo no modo silencioso do iPhone
+   e manda o som voltar a tocar (resume) a cada toque. Deve ser chamada dentro do toque. */
+function somPronto(){
+  try{ if(navigator.audioSession && navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    try{ const b=ac.createBuffer(1,1,22050), s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(0); }catch(e){}
+  }
+  if(ac.state!=="running"){ try{ return ac.resume().then(()=>ac,()=>ac); }catch(e){} }
+  return Promise.resolve(ac);
+}
+let tonsTocando=[];
+function pararTons(){ tonsTocando.forEach(o=>{ try{ o.stop(); }catch(e){} }); tonsTocando=[]; }
+function tone(f,delay){ try{ somPronto().then(c=>{ try{ const t=c.currentTime+delay, o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+.45); o.connect(g).connect(c.destination); o.start(t); o.stop(t+.5); tonsTocando.push(o); o.onended=()=>{ tonsTocando=tonsTocando.filter(x=>x!==o); }; }catch(e){} }); }catch(e){} }
+const GAMES = {
+  /* uma rodada por vez, grade grande (Bloco 3): acertando ou não, a rodada fecha e vem a próxima */
+  visao(el,win){ const R=[0,1,2].map(r=>({hu:Math.floor(Math.random()*360), k:Math.floor(Math.random()*16), d:18-r*4, feito:false, ok:false})); let r=0;
+    const draw=()=>{ const x=R[r];
+      el.innerHTML=`<p class="gtip">Um dos quadrados tem a cor um pouco diferente. Olhe bem e toque nele.</p>
+        <div class="olho"><div class="pontos">${R.map((y,j)=>`<i class="${j<=r?"on":""}"></i>`).join("")}</div><div class="rlab">Rodada ${r+1} de 3</div>
+        <div class="ggrid">${Array.from({length:16},(_,i)=>`<button class="gcell" data-i="${i}" aria-label="quadrado ${i+1}" style="background:hsl(${x.hu},60%,${i===x.k?48+x.d:48}%)"></button>`).join("")}</div><div class="rres"></div></div>`;
+      el.querySelectorAll(".gcell").forEach(b=>b.onclick=()=>{ if(x.feito) return; x.feito=true; x.ok=+b.dataset.i===x.k; click();
+        el.querySelectorAll(".gcell").forEach(c=>{ if(+c.dataset.i===x.k) c.classList.add("ok"); else if(c===b) c.classList.add("bad"); });
+        el.querySelector(".rres").innerHTML=x.ok?'<span style="color:#9be7b0">✓ Achou!</span>':'<span style="color:#ff8a80">Era o quadrado marcado de verde.</span>';
+        setTimeout(()=>{ if(r<R.length-1){ r++; draw(); } else { answers.f2_visao_acertos=R.filter(y=>y.ok).length; win(); } },900); }); };
+    draw(); },
+  /* "Que som é esse?" (17/11): sons do dia a dia, os mesmos da pergunta de Audição da Fase 1
+     (mar, chuva no telhado, música ao vivo). 3 rodadas, cada som aparece uma vez, 3 opções com foto. */
+  audicao(el,win){
+    const SONS=[["mar","Som do mar",0,"🌊"],["chuva","Chuva no telhado",2,"🌧️"],["musica","Música ao vivo",1,"🎸"]];
+    const ordem=SONS.map((_,i)=>i).sort(()=>Math.random()-.5);
+    const R=ordem.map(i=>({k:SONS[i][0], feito:false, ok:false})); let r=0;
+    /* aviso gentil depois de 1 minuto no jogo (17/11); "Sim, seguir" conta como jogo pulado */
+    setTimeout(()=>{ if(!document.body.contains(el) || answers.f2_audicao_fim!=null || document.getElementById("avisomin")) return;
+      const av=document.createElement("div"); av.className="avisomin"; av.id="avisomin";
+      av.innerHTML=`<p>Quer seguir para o próximo?</p><div class="ops"><button class="btn" type="button" id="avsim">Sim, seguir</button><button class="btn ghost" type="button" id="avnao">Quero continuar</button></div>`;
+      el.after(av); av.scrollIntoView({behavior:"smooth",block:"center"});
+      av.querySelector("#avsim").onclick=()=>{ pararSom(); gameDone("audicao","pulou"); };
+      av.querySelector("#avnao").onclick=()=>{ click(); av.remove(); }; },60000);
+    const toca=(k,bt)=>{ somPronto().then(()=>{ tocarSom(k, document.createElement("button")); }); if(bt){ bt.classList.add("tocando"); bt.textContent="🔊 Tocando…"; setTimeout(()=>{ bt.classList.remove("tocando"); bt.textContent="▶ Ouvir de novo"; },5000); } };
+    const draw=()=>{ const x=R[r];
+      el.innerHTML=`<div class="round"><span class="rlab">Rodada ${r+1} de 3</span>
+        <button class="ouvirgrande" type="button" id="aouv">▶ Ouvir o som</button>
+        <p class="gtip" style="margin:0 0 8px">Que som é esse?</p>
+        <div class="ggrid g3som">${SONS.map(([k,nm,oi,em])=>`<button class="fcard sompic" data-k="${k}" style="--fc:#4aa8ff" aria-label="${nm}"><span class="fsem" aria-hidden="true">${em}</span><img src="${f1foto("audicao",oi)}" alt="" onerror="this.remove()"><span class="fnome">${nm}</span></button>`).join("")}</div>
+        <div class="rres"></div></div>`;
+      el.querySelector("#aouv").onclick=e=>toca(x.k,e.currentTarget);
+      el.querySelectorAll(".sompic").forEach(b=>b.onclick=()=>{ if(x.feito) return; x.feito=true; x.ok=b.dataset.k===x.k; pararSom(); click(); b.classList.add("sel");
+        const certo=SONS.find(s=>s[0]===x.k)[1];
+        el.querySelector(".rres").innerHTML=x.ok?'<span style="color:#9be7b0">✓ Acertou!</span>':`<span style="color:#ff8a80">Era: ${certo.toLowerCase()}.</span>`;
+        setTimeout(()=>{ if(r<R.length-1){ r++; draw(); } else { answers.f2_audicao_acertos=R.filter(y=>y.ok).length; win(); } },1100); }); };
+    /* tela "Teste o som" antes da 1ª rodada (17/11) */
+    el.innerHTML=`<div class="testesom"><div class="tsic" aria-hidden="true">🎧</div><h3>Teste o som</h3>
+      <p>Aumente o volume ou coloque o fone.</p>
+      <button class="ouvirgrande" type="button" id="tsom">▶ Ouvir som de teste</button>
+      <small class="tsdica">Não ouviu nada? Confira se o celular não está no modo silencioso.</small>
+      <button class="btn" type="button" id="tsok">Ouvi, vamos lá →</button></div>`;
+    el.querySelector("#tsom").onclick=e=>{ const bt=e.currentTarget; [523,659,784].forEach((f,i)=>tone(f,i*.18)); bt.classList.add("tocando"); bt.textContent="🔊 Tocando…"; setTimeout(()=>{ bt.classList.remove("tocando"); bt.textContent="▶ Ouvir de novo"; },900); };
+    el.querySelector("#tsok").onclick=()=>{ click(); draw(); }; },
+  tato(el,win){ el.innerHTML=`<p class="gtip">Segure o botão apertado até a barra encher</p><div class="progress" style="height:16px"><i id="hb"></i></div>
+      <button class="btn" id="hold" style="margin-top:10px;padding:12px 20px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none">Segure aqui ✋</button><div class="err" id="gerr"></div>`;
+    let t=null,p=0; const bar=el.querySelector("#hb"), b=el.querySelector("#hold");
+    const stop=()=>{ if(!t) return; clearInterval(t); t=null; if(p<100){ p=0; bar.style.width="0"; el.querySelector("#gerr").textContent="Soltou! Tente segurar até o fim."; } };
+    b.oncontextmenu=e=>e.preventDefault();
+    b.onpointerdown=e=>{ e.preventDefault(); if(t) return; el.querySelector("#gerr").textContent=""; t=setInterval(()=>{ p+=5; bar.style.width=p+"%"; if(p>=100){ clearInterval(t); t=null; win(); } },100); };
+    b.onpointerup=b.onpointerleave=b.onpointercancel=stop; },
+  paladar(el,win){ const I=[["🍅","Tomate","tomate"],["🧀","Queijo","queijo"],["🌶️","Pimenta","pimenta"],["🍯","Mel","mel"],["🍋","Limão","limao"],["🌿","Manjericão","manjericao"],["🥥","Coco","coco"],["🍫","Chocolate","chocolate"]]; const sel=[];
+    const POS=[["27%","9%"],["8%","42%"],["46%","42%"]]; /* 3 lugares no prato, em volta do centro */
+    const draw=()=>{ el.innerHTML=`<p class="gtip">Monte o seu prato: escolha 3 ingredientes (${sel.length}/3)</p>
+      <div class="prato ${sel.length===3?"pronto":""}">${sel.length===3?'<span class="brilho"></span>':""}<img class="pvazio" src="opcoes/jogo-prato-vazio.webp" alt="" onerror="this.remove()">${sel.map((k,j)=>`<span class="ping" style="left:${POS[j][0]};top:${POS[j][1]}"><span class="pem" aria-hidden="true">${I[k][0]}</span><img src="opcoes/jogo-prato-${I[k][2]}.webp" alt="" onerror="this.remove()"></span>`).join("")}</div>
+      <div class="pratonome">${sel.length===3?"✨ Seu prato ficou pronto: "+sel.map(i=>I[i][1].toLowerCase()).join(", ").replace(/, ([^,]*)$/," e $1")+"!":""}</div>
+      <div class="ggrid ingr">${I.map((x,i)=>`<button class="fcard ing ${sel.includes(i)?"sel":""}" data-i="${i}" style="--fc:#ff5a6e" aria-label="${x[1]}"><span class="fsem" aria-hidden="true">${x[0]}</span><img src="opcoes/jogo-prato-${x[2]}.webp" alt="" onerror="this.remove()"><span class="fnome">${x[1]}</span></button>`).join("")}</div>`;
+      el.querySelectorAll(".ing").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, p=sel.indexOf(i); if(p>=0) sel.splice(p,1); else if(sel.length<3) sel.push(i); click(); draw();
+        if(sel.length===3){ answers[S[idx].id+"_prato"]=sel.map(i=>I[i][1]); el.querySelectorAll(".ing").forEach(x=>x.disabled=true); setTimeout(win,2200); } }); }; draw(); },
+  /* Pergunta 13 (Bloco 3): achar os pares de cada quadro com o seu pintor (Van Gogh, Mondrian e Klimt) */
+  olfato(el,win){ const PIN=[["vangogh","Van Gogh"],["mondrian","Mondrian"],["klimt","Klimt"]];
+    const C=PIN.flatMap(([k,n])=>[{k,t:"q"},{k,t:"n",n}]).sort(()=>Math.random()-.5), open=[], okk=[]; let lock=false;
+    const face=(c)=>c.t==="q"?`<span class="qd q-${c.k}" aria-hidden="true"></span>`:esc(c.n);
+    const draw=()=>{ el.innerHTML=`<p class="gtip">Vire duas cartas: ache cada quadro e o nome do seu pintor (${okk.length/2}/3)</p>
+      <div class="pares">${C.map((c,i)=>{ const vis=open.includes(i)||okk.includes(i);
+        return `<button class="pcarta ${vis?(c.t==="n"?"nome":""):"costas"} ${okk.includes(i)?"ok":""}" data-i="${i}" aria-label="${vis?(c.t==="q"?"quadro":c.n):"carta "+(i+1)}">${vis?face(c):""}</button>`; }).join("")}</div>`;
+      el.querySelectorAll(".pcarta").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(lock||open.includes(i)||okk.includes(i)) return; open.push(i); click(); draw();
+        if(open.length===2){ lock=true; const [x,y]=open.map(j=>C[j]); setTimeout(()=>{ if(x.k===y.k&&x.t!==y.t) okk.push(...open); open.length=0; lock=false; draw(); if(okk.length===C.length) setTimeout(win,500); },850); } }); };
+    draw(); },
+  equilibrio(el,win){ let hits=0,x=0,dir=1,raf;
+    el.innerHTML=`<p class="gtip">Toque em “Agora!” quando o girassol de Van Gogh estiver na moldura do meio (<span id="eh">0</span>/3)</p><div class="bal tela"><div class="zone"></div><div class="dot gira" id="dot"><img src="opcoes/jogo-meio-girassol.webp" alt="" onerror="this.parentNode.classList.remove('gira');this.remove()"></div></div>
+      <button class="btn" id="eb" style="margin-top:14px">Agora!</button><div class="err" id="gerr"></div>`;
+    const dot=el.querySelector("#dot");
+    const step=()=>{ if(!document.body.contains(dot)) return; x+=dir*1.1; if(x>=100){x=100;dir=-1} if(x<=0){x=0;dir=1} dot.style.left=x+"%"; raf=requestAnimationFrame(step); }; step();
+    el.querySelector("#eb").onclick=()=>{ if(Math.abs(x-50)<9){ hits++; click(); el.querySelector("#eh").textContent=hits; el.querySelector("#gerr").textContent=""; if(hits>=3){ cancelAnimationFrame(raf); win(); } } else el.querySelector("#gerr").textContent="Passou do ponto! Tente de novo."; }; },
+  corpo(el,win){ const P=["✋ Mão","🦶 Pé","👂 Orelha","👃 Nariz"], seq=[0,1,2].map(()=>Math.floor(Math.random()*4)); let got=[], showing=true, timers=[];
+    el.innerHTML=`<p class="gtip" id="ct">Preste atenção na ordem em que as partes do corpo acendem…</p><div class="ggrid g2">${P.map((p,i)=>`<button class="pad fcard" data-i="${i}" style="--fc:#3fd6d0" aria-label="${p.split(" ")[1]}"><span class="fsem" aria-hidden="true">${p.split(" ")[0]}</span><img src="opcoes/jogo-corpo-${["mao","pe","orelha","nariz"][i]}.jpg" alt="" onerror="this.remove()"><span class="fnome">${p.split(" ")[1]}</span></button>`).join("")}</div>
+      <div class="err" id="gerr"></div><button class="back" id="rv">↺ ver a ordem de novo</button>`;
+    const pads=el.querySelectorAll(".pad"), ct=el.querySelector("#ct");
+    const play=()=>{ timers.forEach(clearTimeout); timers=[]; pads.forEach(p=>p.classList.remove("sel")); showing=true; got=[]; ct.textContent="Preste atenção na ordem em que as partes do corpo acendem…";
+      seq.forEach((k,j)=>{ timers.push(setTimeout(()=>pads[k].classList.add("sel"),j*800+300)); timers.push(setTimeout(()=>pads[k].classList.remove("sel"),j*800+800)); });
+      timers.push(setTimeout(()=>{ showing=false; ct.textContent="Agora toque na mesma ordem"; },seq.length*800+400)); };
+    play(); el.querySelector("#rv").onclick=play;
+    pads.forEach(b=>b.onclick=()=>{ if(showing) return; const i=+b.dataset.i; click();
+      if(seq[got.length]===i){ got.push(i); b.classList.add("sel"); setTimeout(()=>b.classList.remove("sel"),200); if(got.length===seq.length) win(); }
+      else { el.querySelector("#gerr").textContent="Ops, a ordem era outra. Veja de novo."; got=[]; } }); }
+};
+function campeas(){
+  const fala = FASE2.map(g=>({nome:g.nome, v:answers["f2_"+g.id+"_nota"]})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v)[0]||null;
+  const faz = FASE2.map(g=>{ const id="f2_"+g.id, r=answers[id+"_refez"]||[];
+    const v=(answers[id+"_fim"]==="completou"?5:0)+3*r.filter(m=>m===MOTIVOS[2]).length-r.filter(m=>m===MOTIVOS[1]).length+Math.min(3,Math.floor((answers[id+"_tempo_seg"]||0)/20));
+    return {nome:g.nome, v}; }).sort((a,b)=>b.v-a.v)[0]||null;
+  return {pelo_que_falou:fala, pelo_que_fez:faz, divergencia: !!(fala&&faz&&fala.nome!==faz.nome)};
+}
+
+/* ============ FIM / ESCOLHAS ============ */
+/* 02/12 · botão do Google Play no final (etiqueta utm_medium=pesquisa). No iPhone: o mesmo botão "Tenho iPhone" da página inicial (abre o app pelo site). Dentro do app instalado: nada. */
+function botaoLoja(){
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let inst=false; try{ inst=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||/^android-app:\/\//.test(document.referrer); }catch(e){}
+  if(inst) return "";
+  const ev=b=>`onclick="try{window.gtag&&gtag('event','baixar_app',{botao:'${b}',aparelho:${ios?"'iphone'":"/Android/i.test(navigator.userAgent)?'android':'computador'"},transport_type:'beacon'})}catch(e){}"`;
+  return `<div class="loja-fim">${ios
+    ? `<a class="b-loja b-ios" href="/app/?iphone=1" ${ev("pesquisa_iphone")} aria-label="Tenho iPhone: abrir o app pelo site"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg><span><small>Tenho</small><b>iPhone</b></span></a>`
+    : `<a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dpesquisa%26utm_campaign%3Dapp" target="_blank" rel="noopener" ${ev("pesquisa_google_play")} aria-label="Baixar no Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Baixar no</small><b>Google Play</b></span></a>`}</div>`;
+}
+function fim(){
+  document.getElementById("prog").style.display="none";
+  stage.innerHTML = `<div class="scene center"><div class="big-emoji">⭐</div><h1>Valeu demais!</h1>
+    <p class="sub">Suas respostas já ajudaram a construir o 7entidos.</p>${shareBox("fim")}${botaoLoja()}
+    <div class="stack"><button class="btn ghost" onclick="goEscolha()">Voltar para o início</button></div></div>`;
+}
+const tmin = s => s==null?"-":Math.floor(s/60)+" min "+(s%60)+" s";
+function linhas(){
+  const out=[];
+  ["reality","app"].forEach(f=>{
+    if(!done[f] && !FLOWS[f].flatMap(s=>s.type==="par"?s.itens:[s]).some(s=>s.num && isDone(s))) return;
+    out.push(""); out.push(f==="reality"?"PESQUISA DO REALITY":"PESQUISA DO APP");
+    FLOWS[f].flatMap(s=>s.type==="par"?s.itens:[s]).filter(s=>s.num).forEach(s=>{
+      if(s.type==="cast") out.push("Perfil "+(s.i+1)+" ("+s.c.sentido+"): "+(answers[s.id+"_foto"]||"-")+" / "+(answers[s.id+"_nome"]||"-")+" / "+(answers[s.id+"_tipo"]||"-"));
+      else if(s.type==="vilao") out.push("Vilão: "+(answers.vilao_foto||"-")+" / "+(answers.vilao_nome||"-")+" / "+(answers.vilao_tipo||"-"));
+      else if(s.type==="elenco") out.push("Elenco: "+(answers.elenco||"-"));
+      else if(s.type==="comodo") out.push("Cômodo "+s.r.nome+": "+(answers[s.id]||"-"));
+      else if(s.type==="f1") out.push(s.num+". Fase 1 - "+s.f.s+": "+((Array.isArray(answers[s.id])?answers[s.id]:[]).join(", ")||"-")+" / "+(answers[s.id+"_gostou"]||"-"));
+      else if(s.type==="f1one") out.push(s.num+". Fase 1 - "+s.f.s+": "+((Array.isArray(answers[s.id])?answers[s.id]:[]).join(", ")||"-"));
+      else if(s.type==="f1page") FASE1.forEach((x,i)=>out.push((s.num+i)+". Fase 1 - "+x.s+": "+((Array.isArray(answers["f1_"+x.id])?answers["f1_"+x.id]:[]).join(", ")||"-")));
+      else if(s.type==="f2") s.gs.forEach((g,i)=>{ const id="f2_"+g.id; out.push((s.num+i)+". Fase 2 - "+g.nome+": "+(answers[id+"_fim"]||"-")+(answers[id+"_acertos"]!=null?" ("+answers[id+"_acertos"]+"/3 acertos)":"")+" / nota "+(answers[id+"_nota"]??"-")+" / tempo "+tmin(answers[id+"_tempo_seg"])); });
+      else if(s.type==="combo"){ out.push(s.num+". "+s.mt.title+": "+((answers.motivos_nao_comprar||[]).join(", ")||"-")); out.push("Tempo que achou: "+(answers.app_tempo_chute||"-")+" / tempo real: "+tmin(answers.app_tempo_real_seg)); }
+      else if(s.type==="tempo") out.push("Tempo que achou: "+(answers[s.id]||"-")+" / tempo real: "+tmin(answers[f+"_tempo_real_seg"]));
+      else out.push(s.title+": "+(answers[s.id]??"-"));
+    });
+    if(f==="app"){ out.push("Flow: "+(answers.app_flow||"-")); out.push("Como você saiu (0 a 10): "+(answers.app_saida??"-")); }
+    if(f==="app"){ const c=campeas(); out.push("Jogo campeão pelo que você falou: "+(c.pelo_que_falou?c.pelo_que_falou.nome:"-")+" / pelo que você fez: "+(c.pelo_que_fez?c.pelo_que_fez.nome:"-")); }
+  });
+  return out;
+}
+let downloads = null;
+try{ window.claude && claude.use("downloads").then(d=>{ downloads=d; if(view==="escolhas") escolhas(); }).catch(()=>{}); }catch(e){}
+function escolhas(){
+  document.getElementById("prog").style.display="none";
+  stage.innerHTML = `<div class="scene center">
+    <div class="logo" style="margin:20px 0 6px"><i>7</i>entidos</div><p class="sub">Suas escolhas estão prontas.</p>
+    <div class="stack" style="max-width:420px;margin:18px auto">
+      ${downloads?`<button class="btn" onclick="baixarPDF()">Baixar minhas escolhas em PDF</button>`:`<button class="btn" onclick="copiar(this)">Copiar minhas escolhas</button>`}
+      <div class="err" id="perr"></div></div>
+    <div class="card-dark" style="text-align:left;max-width:420px;margin:0 auto">
+      ${REDES.filter(r=>r.url).map(r=>`<div>${r.ic} <a href="${r.url}" target="_blank" rel="noopener">${esc(r.nome)}</a></div>`).join("")}</div>
+    <div style="max-width:420px;margin:0 auto;text-align:left">${shareBox("escolhas")}</div>
+    <div class="stack" style="max-width:420px;margin:18px auto"><button class="btn ghost" onclick="view='flow';render()">← Voltar ao portão</button></div></div>`;
+}
+async function baixarPDF(){
+  const err=document.getElementById("perr");
+  try{
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:"mm",format:"a4"});
+    doc.setFillColor(16,14,18); doc.rect(0,0,210,34,"F");
+    doc.setTextColor(245,197,66); doc.setFont("helvetica","bold"); doc.setFontSize(26); doc.text("7entidos",15,20);
+    doc.setTextColor(255,255,255); doc.setFontSize(11); doc.text("Minhas escolhas - pesquisa 7entidos",15,28);
+    doc.setTextColor(30,30,30); doc.setFont("helvetica","normal"); doc.setFontSize(11);
+    let y=46;
+    linhas().forEach(l=>{ doc.splitTextToSize(l||" ",180).forEach(t=>{ if(y>275){doc.addPage();y=20;} doc.text(t,15,y); y+=6; }); y+=1; });
+    await downloads.save({filename:"minhas-escolhas-7entidos.pdf", data:doc.output("blob")});
+    err.style.color="#9be7b0"; err.textContent="PDF salvo ✓";
+  }catch(e){ err.style.color=""; err.textContent = e && e.code==="declined" ? "Tudo bem, o PDF não foi salvo." : "Não deu para gerar o PDF aqui. Tente de novo."; }
+}
+function copiar(btn){ try{ navigator.clipboard.writeText(linhas().join("\n")).then(()=>btn.textContent="Copiado ✓",()=>btn.textContent="Não deu para copiar"); }catch(e){ btn.textContent="Não deu para copiar"; } }
+/* CLIQUE DE CONFIRMAÇÃO: "tic" curto e grave, como a seta de carro novo (não incomoda) */
+function click(){ try{ somPronto().then(c=>{ try{ const t=c.currentTime, o=c.createOscillator(), f=c.createBiquadFilter(), g=c.createGain(); o.type="square"; o.frequency.setValueAtTime(150,t); f.type="lowpass"; f.frequency.value=900; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.2,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+.07); o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t+.08); }catch(e){} }); }catch(e){} }
+
+/* #bia: quem vem da votação (/votar) entra direto na pesquisa dos personagens, começando pela Bia */
+if(location.hash==="#app"){ abrirApp(); } else if(location.hash==="#bia"){ irPesquisa2(); } else render();
+</script>
+
+<!-- ===== SALA TRANCADA NAS 100 PESSOAS + LISTA DE ESPERA ===== -->
+<style>
+#tranca{position:fixed;inset:0;z-index:9998;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 20px;text-align:center;overflow:auto;
+background:radial-gradient(ellipse 80% 60% at 50% 40%,#1b2a5c 0%,#0d1636 55%,#060a1c 100%);color:#f6e7b8;font-family:Manrope,system-ui,sans-serif}
+#tranca .t-logo{font-family:Fraunces,sans-serif;font-size:clamp(30px,7vw,48px);letter-spacing:3px;background:linear-gradient(180deg,#fff1c2,#f5c542 45%,#b9821c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#tranca .t-tit{font-family:Fraunces,sans-serif;font-size:clamp(36px,9vw,64px);line-height:1;color:#fff6dc;animation:t-pisca 1.6s ease-in-out infinite}
+@keyframes t-pisca{0%,100%{opacity:1}50%{opacity:.45}}
+#tranca p{max-width:460px;margin:0;font-size:19px;color:#e9dcb4}
+#tranca form{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;text-align:left}
+#tranca input[type=text],#tranca input[type=email]{width:100%;padding:14px 16px;border-radius:12px;border:2px solid #f5c542;background:#0b1430;color:#fff;font-size:18px;box-sizing:border-box}
+#tranca label.lg{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#d9cfae;line-height:1.35}
+#tranca label.lg input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#f5c542}
+#tranca button{padding:16px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe08a,#f5c542);color:#1a1405;font-weight:800;font-size:20px;cursor:pointer}
+#tranca .t-err{color:#ff9a8a;font-size:16px;min-height:18px}
+</style>
+<div id="tranca" role="dialog" aria-label="As 100 vagas acabaram">
+  <div class="t-logo">A Casa dos 7 Sentidos</div>
+  <div class="t-tit">As 100 vagas desta sala acabaram</div>
+  <p>Deixe seu nome e e-mail e seja avisado quando abrirem as próximas salas.</p>
+  <form id="t-form" novalidate>
+    <input type="text" id="t-nome" placeholder="Seu nome" autocomplete="name">
+    <input type="email" id="t-email" placeholder="Seu e-mail" autocomplete="email">
+    <label class="lg"><input type="checkbox" id="t-lgpd"> Estou ciente de que meu nome e e-mail serão usados só para me avisar sobre as próximas salas do 7entidos (LGPD).</label>
+    <div class="t-err" id="t-err"></div>
+    <button type="submit">Quero ser avisado</button>
+  </form>
+</div>
+<script>
+(function(){
+  var URL=(window.PESQUISA_URL||""); if(!URL) return;
+  try{ if(localStorage.getItem("7e_respondeu")==="1") return; }catch(e){}
+  var tela=document.getElementById("tranca");
+  function trancar(){ tela.style.display="flex"; document.body.style.overflow="hidden";
+    document.querySelectorAll("video").forEach(function(v){ try{v.pause();}catch(e){} }); }
+  fetch(URL+"?acao=vagas",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){ if(d&&d.trancada) trancar(); }).catch(function(){});
+  document.getElementById("t-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var n=document.getElementById("t-nome").value.trim(), m=document.getElementById("t-email").value.trim(), ok=document.getElementById("t-lgpd").checked, er=document.getElementById("t-err");
+    if(!n){ er.textContent="Escreva seu nome."; return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ er.textContent="Confira o e-mail."; return; }
+    if(!ok){ er.textContent="Marque a caixinha de ciência para continuar."; return; }
+    try{ fetch(URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({evento:"espera",nome:n,email:m,lgpd:true})}).catch(function(){}); }catch(e){}
+    this.outerHTML='<p style="font-size:22px;color:#f5c542;font-weight:800">Pronto! Você está na lista. ✨</p><p>Assim que a próxima sala abrir, a gente te avisa por e-mail.</p>';
+  });
+})();
+</script>
+<script>
+/* ===== logo nos vídeos (vale para todo vídeo da pesquisa) ===== */
+(function(){
+  function marca(v){
+    if(v.dataset.marca) return; v.dataset.marca="1";
+    const box=document.createElement("span"); box.className="vbox"; box.style.borderRadius=getComputedStyle(v).borderRadius;
+    v.parentNode.insertBefore(box,v); box.appendChild(v);
+    const mini=document.createElement("img"); mini.className="vl-mini"; mini.src="logo-7entidos-simbolo.png"; mini.alt=""; box.appendChild(mini);
+    const big=document.createElement("div"); big.className="vl-big"; big.innerHTML='<img src="logo-7entidos.png" alt="7entidos">'; box.appendChild(big);
+    let abriu=false, fechando=false;
+    function abre(){
+      if(abriu) return; abriu=true; v.pause();
+      big.innerHTML='<img src="logo-7entidos.png" alt="7entidos">'; big.classList.add("on");
+      setTimeout(function(){ big.classList.remove("on"); const p=v.play(); if(p&&p.catch) p.catch(function(){}); },1000);
+    }
+    v.addEventListener("play",abre);
+    /* vídeo que já começou sozinho antes de receber a marca: volta ao começo e mostra o logo grande */
+    if(!v.paused || v.autoplay){ try{ v.currentTime=0; }catch(e){} abre(); }
+    v.addEventListener("ended",function(){
+      if(fechando) return; fechando=true;
+      big.innerHTML='<img src="logo-7entidos.png" alt="7entidos"><b>@app7entidos</b><small>Siga no Instagram</small>'; big.classList.add("on");
+      setTimeout(function(){ fechando=false; const f=v.dataset.fim; if(f&&typeof window[f]==="function") window[f](); },2200);
+    });
+    big.addEventListener("click",function(){ if(!v.ended) return; big.classList.remove("on"); v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(function(){}); });
+  }
+  function varre(){ document.querySelectorAll("video").forEach(marca); }
+  new MutationObserver(varre).observe(document.documentElement,{childList:true,subtree:true}); varre();
+})();
+</script>
+<script>
+/* Bloco 4 (13/11): ao passar de pergunta, a tela atual sai deslizando para a esquerda (0,14 s) e a próxima entra pela direita (0,3 s). */
+(function(){
+  if(typeof render!=="function") return;
+  var orig=render, ultimo=null, menos=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  render=function(){
+    var chave=(typeof view!=="undefined"?view:"")+"|"+(typeof cur!=="undefined"?cur:"")+"|"+(typeof idx!=="undefined"?idx:"");
+    var sc=document.querySelector(".scene");
+    if(menos||!sc||ultimo===null||chave===ultimo){ ultimo=chave; return orig.apply(this,arguments); }
+    ultimo=chave; var a=arguments,self=this; sc.classList.add("sai");
+    setTimeout(function(){ orig.apply(self,a); },140);
+  };
+})();
+</script>
+<script src="../js/rodape.js?v=20261203"></script>
+<script src="/js/consentimento.js?v=20261118"></script>
+</body>
 </html>
