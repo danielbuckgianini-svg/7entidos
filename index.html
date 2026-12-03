@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
+<script src="js/planos-dados.js?v=20261203c"></script>
+<script src="js/diario.js?v=20261203b"></script>
 <style>
 :root{
   --noite:#0a1128;--noite2:#111b3d;--noite3:#18245a;
@@ -33,7 +35,7 @@ body{margin:0;background:var(--noite);color:var(--creme);font-family:var(--sans)
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{width:min(1120px,100% - 40px);margin:0 auto}
-.etq{font:400 14px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.etq{font:500 16px var(--sans,Manrope),system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--ouro)} /* 03/12 · Sala 34, item 4: letra normal, só a 1ª maiúscula */
 .etq.az{color:var(--azul)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}
 h1 em,h2 em,h3 em{font-style:italic;color:var(--ouro)}
@@ -48,6 +50,84 @@ p{margin:0}
 .btn:active{transform:scale(.97)}
 .btn .seta{transition:transform .25s}.btn:hover .seta{transform:translateX(4px)}
 
+/* ===== Sala 33 · faixa do Natal e prova de quem usa ===== */
+.natal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:18px 20px;background:linear-gradient(90deg,#7a1424,#a51d33 50%,#7a1424);color:#fff;text-decoration:none;text-align:center;border-top:2px solid var(--ouro);border-bottom:2px solid var(--ouro)}
+.natal[hidden]{display:none}
+.natal-etq{font:700 16px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#ffe7a3}
+.natal-txt{font-size:20px;line-height:1.35;max-width:40ch}
+.natal-bt{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 24px;border-radius:999px;background:var(--ouro);color:#17120a;font:800 18px var(--sans)}
+.prova-uso{padding:34px 0}
+.pu-grid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px 34px}
+.pu-num{display:flex;align-items:center;gap:14px}
+.pu-num svg{width:40px;height:40px;color:var(--ouro);flex:none}
+.pu-num p{font-size:20px;color:var(--creme)}
+.pu-num b{font:400 clamp(40px,7vw,58px)/1 var(--serif);color:var(--ouro);margin-right:6px}
+.pu-dep{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.pu-dep:empty{display:none}
+.pu-c{width:min(320px,100%);padding:18px 20px;border-radius:18px;background:rgba(17,27,61,.75);border:1px solid var(--linha);font-size:18px;color:var(--creme)}
+.pu-c .est{color:var(--ouro);font-size:20px;letter-spacing:2px}
+.pu-c cite{display:block;margin-top:8px;font-style:normal;color:#C9D0E6;font-size:18px}
+
+
+/* ===== Sala 33 · Bloco 3 ===== */
+.fa-grid{display:grid;grid-template-columns:minmax(220px,380px) 1fr;gap:40px;align-items:start}
+.fa-flor{margin:0;position:sticky;top:90px;text-align:center}
+.fa-flor img{width:100%;height:auto;border-radius:28px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.fa-flor figcaption{margin-top:10px;font-size:18px;color:var(--azul)}
+.folhas{list-style:none;margin:0;padding:0 0 0 30px;position:relative;display:grid;gap:18px}
+.folhas::before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:4px;border-radius:2px;background:linear-gradient(#5aa651,#2f7a45)}
+.folha{position:relative;padding:20px 22px 20px 26px;border-radius:10px 46px 10px 46px;background:linear-gradient(135deg,rgba(64,140,72,.32),rgba(17,27,61,.9) 60%);border:1.5px solid rgba(127,211,138,.55)}
+.folha::before{content:"";position:absolute;left:-24px;top:30px;width:22px;height:3px;background:#4f9a4b}
+.fo-n{position:absolute;left:-44px;top:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ouro);color:#17120a;font:800 18px var(--sans);z-index:1}
+.fo-ganho{font:600 clamp(24px,3vw,30px)/1.2 var(--serif);color:var(--creme)}
+.fo-nome{margin-top:6px;font:400 18px var(--mono);color:#bfe7c4}
+.fo-cien{margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,211,138,.3);font-size:18px;color:#dfe4f3}
+.fo-cien a{display:block;color:var(--ouro);font-weight:700;margin-bottom:4px}
+.fo-ass{display:block;margin-top:4px;color:var(--azul)}
+.folhas .fo-n{left:-46px}
+.pl-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px;align-items:stretch}
+.pl-c{position:relative;padding:26px 20px 22px;border-radius:24px;background:linear-gradient(170deg,#223473 0%,#152154 60%,#111a45 100%);border:1.5px solid rgba(169,179,209,.35);box-shadow:0 18px 40px -18px rgba(0,0,0,.85)}
+.pl-c.premium{border:2px solid var(--ouro);background:linear-gradient(170deg,#2b3a80 0%,#1b275e 55%,#141d4c 100%);box-shadow:0 0 0 4px rgba(245,197,66,.14),0 22px 50px -16px rgba(245,197,66,.35)}
+.pl-selo{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ouro);color:#15110a;font-weight:800;font-size:16px;padding:5px 16px;border-radius:999px}
+.pl-c h3{font:600 30px/1.15 var(--serif);margin:0}
+.pl-frase{color:#d6dcf2;margin:4px 0 10px}
+.pl-preco b{font:700 34px/1.1 var(--sans)}.pl-preco span{font-size:18px;font-weight:700;color:#d6dcf2}
+.pl-ano{color:var(--ouro);font-weight:700;margin:2px 0 14px;font-size:18px}
+.pl-bol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pl-bol li{display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px;line-height:1.3}
+.pl-bol li small{display:block;font-weight:500;font-size:18px;color:#c9d0ea;margin-bottom:2px}
+.pl-bol li.nao{opacity:.45;font-weight:500}
+.pl-bol li.nao i{background:rgba(169,179,209,.25);box-shadow:none;color:#d6dcf2}
+.pl-bol i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#15110a;background:radial-gradient(circle at 35% 30%,#fff3c4,#f5c542 55%,#c98d10);box-shadow:0 0 12px rgba(245,197,66,.75)}
+.pl-ver{text-align:center;margin-top:28px}
+.car{display:grid;justify-items:center;gap:14px}
+.car .b-aparelho{transform:none;overflow:hidden}
+.car-trilho{position:absolute;inset:12px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:34px;scrollbar-width:none;background:#0b1430}
+.car-trilho::-webkit-scrollbar{display:none}
+.car-item{flex:0 0 100%;margin:0;scroll-snap-align:center}
+.car-item img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.car-leg{font-size:18px;color:var(--creme);text-align:center;min-height:1.5em}
+.car-bts{display:flex;align-items:center;gap:10px}
+.car-bt{appearance:none;cursor:pointer;min-height:56px;padding:0 16px;white-space:nowrap;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);background:transparent;color:var(--creme);font:700 18px var(--sans)}
+.car-bt:disabled{opacity:.4;cursor:default}
+.car-bt:focus-visible,.car-trilho:focus-visible,.ip-fecha:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+.car-pts{display:flex;gap:6px}.car-pts i{width:9px;height:9px;border-radius:50%;background:rgba(169,179,209,.35)}.car-pts i.on{background:var(--ouro)}
+.ip{position:fixed;inset:0;z-index:70;background:rgba(6,10,26,.94);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 16px}
+.ip[hidden]{display:none}
+.ip-cx{position:relative;width:min(980px,100%);margin:auto 0;text-align:center}
+.ip-cx h2{font-size:clamp(28px,5vw,40px);margin:8px 50px 20px}
+.ip-fecha{position:absolute;top:0;right:0;width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(243,238,227,.45);background:transparent;color:var(--creme);font-size:30px;cursor:pointer}
+.ip-passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ip-passos li{display:grid;gap:10px;justify-items:center}
+.ip-passos img{width:100%;max-width:240px;height:auto;border-radius:22px}
+.ip-passos b{font-size:20px}
+.ip-abrir{margin-top:24px}
+@media (max-width:860px){
+  .fa-grid{grid-template-columns:1fr;gap:26px}
+  .fa-flor{position:static;max-width:300px;margin:0 auto}
+  .pl-cards{grid-template-columns:1fr;gap:26px}
+  .ip-passos{grid-template-columns:1fr;max-width:280px;margin:0 auto}
+}
 /* ===== topo ===== */
 .topo{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,backdrop-filter .4s}
 .topo.solido{background:rgba(10,17,40,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -55,13 +135,13 @@ p{margin:0}
 .topo .marca img{height:40px;width:40px;border-radius:50%;box-shadow:0 0 14px rgba(245,197,66,.35)}
 .topo .marca span{font-family:var(--serif);font-size:24px;line-height:1}
 .topo .marca span em{font-style:normal;color:#f5c542!important}
-.topo .btn{min-height:46px;padding:0 22px;font-size:16px;opacity:0;pointer-events:none;transform:translateY(-8px)}
+.topo .btn{min-height:56px;padding:0 22px;font-size:18px;opacity:0;pointer-events:none;transform:translateY(-8px)}
 .topo.solido .btn{opacity:1;pointer-events:auto;transform:none}
 
 /* ===== 1.1 HERO ===== */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
 .hero .foto{position:absolute;inset:0;z-index:-3}
-.hero .foto img{width:100%;height:100%;object-fit:cover;object-position:35% 30%;transform:scale(1.08);animation:respiraFoto 18s ease-in-out infinite alternate}
+.hero .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;transform:scale(1.08);animation:respiraFoto 18s ease-in-out infinite alternate}
 @keyframes respiraFoto{to{transform:scale(1.0) translateY(-1.5%)}}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;
   background:radial-gradient(ellipse 70% 60% at 20% 30%,rgba(255,170,60,.28),transparent 60%),
@@ -207,6 +287,7 @@ section.sec{padding:clamp(80px,12vw,140px) 0}
 .vf-tela{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid rgba(245,197,66,.35);background:#0a1128;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
 .vf-tela iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vf-tela:empty{display:none}
+.vf-play{all:unset;cursor:pointer;position:absolute;inset:0;display:grid;place-items:center}.vf-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vf-play span{position:relative;width:76px;height:76px;border-radius:50%;background:var(--ouro);color:#17120a;display:grid;place-items:center;font-size:30px}.vf-play:focus-visible{outline:3px solid var(--ouro);outline-offset:-3px}
 .vf-convite{margin-top:16px;text-align:center;font:400 15px var(--sans,inherit);color:var(--azul)}
 .vf-convite a{color:var(--ouro);text-decoration:none;font-weight:700}
 .lab{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;align-items:start}
@@ -268,6 +349,23 @@ section.sec{padding:clamp(80px,12vw,140px) 0}
 .rd b{font-size:15px}
 .rd small{font-size:12px;color:var(--azul)}
 .rd:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--rc) 18%,#111b3d)}
+/* 03/12 · Sala 34: ritmo por plano no topo */
+.hero .etq{text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.8);font-weight:700}
+.hero{padding-top:96px} /* não deixa o topo encostar no logo em celular pequeno */
+.hero .ritmo{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.hero .ritmo li{font-size:18px;color:var(--creme);background:rgba(11,20,48,.72);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:8px 16px;text-shadow:none}
+.hero .ritmo b{color:var(--ouro);margin-right:6px}
+/* Sala 33 · Bloco 4: reality como estudo + Diário da construção */
+.estudo{margin-top:34px;padding:22px 24px;border-radius:20px;border:1px solid rgba(245,197,66,.35);background:rgba(17,27,61,.7);max-width:760px}
+.estudo p{font-size:18px;line-height:1.5;margin:10px 0 0}
+.estudo .estudo-anon{font-size:16px;color:var(--azul)}
+.estudo-link{display:inline-flex;align-items:center;min-height:56px;margin-top:6px;color:var(--ouro);font-weight:700;font-size:18px}
+.diario .di-lista{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
+.diario .di-lista li{padding:18px 20px;border-radius:18px;background:rgba(17,27,61,.7);border:1px solid rgba(169,179,209,.25)}
+.diario .di-lista b{display:block;font-size:20px;margin-bottom:6px}
+.diario .di-lista p{margin:0;font-size:18px;line-height:1.5}
+.diario .di-lista small{display:block;margin-top:8px;font-size:15px;color:var(--azul)}
+@media (min-width:900px){.diario .di-lista{grid-template-columns:repeat(3,1fr)}}
 /* 22/11 · banner que "explode" ao chegar no site: o app já está disponível */
 .boom{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(5,9,26,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:boomFundo .4s ease-out}
 @keyframes boomFundo{from{opacity:0}}
@@ -405,21 +503,27 @@ body.sem-selos .selo{display:none}
   .celular{width:276px;height:570px}
   .mandala-cel{width:206px}
 }
+
+/* ===== Sala 33 · Bloco 6: letra mínima de 18 px no texto (público 45+) ===== */
+.etq,.prova,.prova *,.natal-etq,.pl-selo,.b-loja small,.rd b,.rd small,.legenda li span,.vf-convite,.vf-convite a,
+.ciencia :not(svg):not(svg *),.leitura,.leitura *,.diario small,.sobre nav a,footer span,footer a,.trilho small,.trilho .rot,.trilho .rot *{font-size:max(18px,1em)!important}
+.etq{letter-spacing:.08em}
+.lab>*{min-width:0}.painel{min-width:0}.ciencia :not(svg):not(svg *){overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 
 
 <header class="topo" id="topo">
-  <a class="marca" href="/" aria-label="7entidos — A vida é feita de boas sensações."><img src="assets/home/mandala-7.webp" alt=""><span><em>7</em>entidos</span></a>
-  <a class="btn js-baixar" href="#baixar" data-baixar="topo">Baixar o app</a>
+  <a class="marca" href="/" aria-label="7entidos — A vida é feita de boas sensações."><img src="assets/home/mandala-96.webp" alt="" width="40" height="40"><span><em>7</em>entidos</span></a>
+  <a class="btn" href="#teste" data-abre-teste="barra_topo">Começar grátis</a>
 </header>
 
 <!-- ================= BLOCO 1 ================= -->
 
 <!-- 1.1 Primeira tela -->
 <section class="hero" aria-label="Abertura">
-  <div class="foto"><img src="assets/home/brisa.jpg" alt="Brisa, de olhos fechados, sorrindo sob uma luz quente de fim de tarde"></div>
+  <div class="foto"><img src="assets/home/topo-abraco.jpg" alt="Duas mulheres se abraçam, sorrindo, num jardim florido"></div>
   <svg class="luzes" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="gOuro" x1="0" x2="1"><stop offset="0" stop-color="#f5c542" stop-opacity="0"/><stop offset=".45" stop-color="#ffe7a3" stop-opacity=".95"/><stop offset="1" stop-color="#f5c542" stop-opacity="0"/></linearGradient></defs>
     <path d="M-40 640 C 300 520, 520 760, 820 600 S 1260 420, 1500 520"/>
@@ -430,15 +534,39 @@ body.sem-selos .selo{display:none}
     <div class="sete rev" aria-hidden="true">
       <i style="--c:var(--visao);--d:0s"></i><i style="--c:var(--audicao);--d:.3s"></i><i style="--c:var(--tato);--d:.6s"></i><i style="--c:var(--paladar);--d:.9s"></i><i style="--c:var(--olfato);--d:1.2s"></i><i style="--c:var(--equilibrio);--d:1.5s"></i><i style="--c:var(--corpo);--d:1.8s"></i>
     </div>
-    <p class="etq rev" style="--dl:.1s">Laboratório de boas sensações</p>
+    <p class="etq rev" style="--dl:.1s">O app já está disponível · Android e iPhone</p>
     <h1 class="rev" style="--dl:.2s;margin-top:14px">Você sabe o que te faz <em>bem</em>?</h1>
-    <p class="sub rev" style="--dl:.35s">Quanto mais o 7entidos te conhece, mais ele te surpreende, com novas oportunidades de sentir.</p>
+    <p class="sub rev" style="--dl:.35s">Em 7 fases, o app descobre o que te faz bem e começa a te sugerir sensações para o seu dia.</p>
     <div class="linha-cta rev" style="--dl:.5s">
-      <a class="btn js-baixar" href="#baixar" data-baixar="primeira_tela">Baixar o app <span class="seta">→</span></a>
+      <a class="btn" href="#teste" data-abre-teste="primeira_tela">Começar grátis em 30&nbsp;s <span class="seta" aria-hidden="true">→</span></a>
       <p class="prova">Baseado no <b>Flow</b>, de Mihaly Csikszentmihalyi · psicologia positiva</p>
     </div>
+    <!-- 03/12 · Sala 34, item 18: em quantos dias as sensações começam, por plano -->
+    <ul class="ritmo rev" style="--dl:.55s" aria-label="Quando as suas sensações começam">
+      <li><b>Premium</b> Suas sensações começam em 3 dias</li>
+      <li><b>Pro</b> em 7 dias</li>
+      <li><b>Grátis</b> Fases 1 e 2</li>
+    </ul>
     <!-- 22/11: selo do Reclame Aqui subiu do rodapé para a primeira tela -->
     <div class="selo-ra selo-topo rev" style="--dl:.6s"><div id="ra-verified-seal"><script type="text/javascript" id="ra-embed-verified-seal" src="https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js" data-id="bHUwckItTVQyZlBPWkNHNDpkYmdpYW5pbmktbWFya2V0aW5nLWx0ZGE=" data-target="ra-verified-seal" data-model="horizontal_3"></script></div></div>
+  </div>
+</section>
+
+<!-- Sala 33 · Bloco 2: faixa do Presente de Natal. Some sozinha depois de 25/12/2026 às 23h59 (horário de Brasília). -->
+<a class="natal" id="faixaNatal" href="presente/" hidden>
+  <span class="natal-etq">Presente de Natal</span>
+  <span class="natal-txt"><b>2 presentes:</b> um mês de Premium para quem você ama e outro para você</span>
+  <span class="natal-bt">Dar o presente <span aria-hidden="true">→</span></span>
+</a>
+
+<!-- Sala 33 · Bloco 2: prova de quem usa. Depoimentos reais ficam em js/depoimentos.js (copiados do Play Console, sem mudar nada). -->
+<section class="prova-uso rel" aria-label="Quem usa o 7entidos">
+  <div class="wrap pu-grid">
+    <div class="pu-num">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+      <p><b>+500</b> downloads na Google Play</p>
+    </div>
+    <div class="pu-dep" id="depoimentos"></div>
   </div>
 </section>
 
@@ -446,7 +574,7 @@ body.sem-selos .selo{display:none}
 <section class="baixar rel" id="baixar" aria-label="Baixe o app">
   <div class="wrap b-grid">
     <div class="b-txt">
-      <div class="b-mandala rev" aria-hidden="true"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720"></div>
+      <div class="b-mandala rev" aria-hidden="true"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720" loading="lazy"></div>
       <span class="etq rev">Já disponível · Android e iPhone</span>
       <h2 class="rev">O 7entidos já chegou. <em>Comece grátis.</em></h2>
       <p class="b-sub rev">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver os planos</a></p>
@@ -456,13 +584,12 @@ body.sem-selos .selo{display:none}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg>
           <span><small>Disponível no</small><b>Google Play</b></span>
         </a>
-        <a class="b-loja b-ios" href="/app/?iphone=1" data-baixar="iphone" aria-label="Tenho iPhone: abrir o app pelo site">
+        <a class="b-loja b-ios" href="#iphone" data-baixar="iphone" data-abre-iphone aria-label="Tenho iPhone: ver como colocar o app na tela de início">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg>
           <span><small>Tenho</small><b>iPhone</b></span>
         </a>
       </div>
-      <p class="b-dica rev">No iPhone, o app abre pelo site. Depois é só tocar em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</p>
-      <div class="redes-dest rev" aria-label="Siga o 7entidos nas redes">
+            <div class="redes-dest rev" aria-label="Siga o 7entidos nas redes">
         <span class="etq">Siga o 7entidos</span>
         <div class="rd-lista">
         <a class="rd" href="https://www.youtube.com/@7Entidos" target="_blank" rel="noopener" style="--rc:#ff3b3b" data-rede="youtube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg><span><b>YouTube</b><small>@7Entidos</small></span></a>
@@ -473,37 +600,21 @@ body.sem-selos .selo{display:none}
         </div>
       </div>
     </div>
-    <div class="b-cel rev" aria-label="Telas reais do app 7entidos">
-      <div class="b-aparelho">
-        <img class="b-tela on" src="assets/home/app-tela-1.webp" alt="Tela de entrada do app 7entidos, com a mandala e o botão Entrar" width="520" height="1126" loading="lazy">
-        <img class="b-tela" src="assets/home/app-tela-2.webp" alt="A Brisa dando as boas-vindas no app 7entidos" width="520" height="1126" loading="lazy">
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 1.2 Celular com a mandala -->
-<section class="cel-sec rel" aria-label="O app">
-  <div class="celular" id="celular">
-    <div class="tela">
-      <span class="ola">Hoje</span>
-      <p class="perg">Qual sentido vai te fazer <em>bem</em>?</p>
-      <div class="mandala-cel">
-        <div class="halo" aria-hidden="true"></div>
-        <div class="gira" aria-hidden="true">
-          <img src="assets/home/mandala-7.webp" alt="" width="720" height="720">
-          <span class="luz" style="left:50.5%;top:15.8%;--c:var(--visao);--d:0.0s"></span>
-          <span class="luz" style="left:75.6%;top:27.2%;--c:var(--audicao);--d:0.9s"></span>
-          <span class="luz" style="left:84.6%;top:52.2%;--c:var(--tato);--d:1.8s"></span>
-          <span class="luz" style="left:69.2%;top:77.5%;--c:var(--paladar);--d:2.7s"></span>
-          <span class="luz" style="left:31.6%;top:77.2%;--c:var(--olfato);--d:3.6s"></span>
-          <span class="luz" style="left:16.0%;top:51.2%;--c:var(--equilibrio);--d:4.5s"></span>
-          <span class="luz" style="left:25.6%;top:26.2%;--c:var(--corpo);--d:5.4s"></span>
+    <div class="b-cel rev">
+      <div class="car" id="carrossel" role="region" aria-roledescription="carrossel" aria-label="Telas reais do app 7entidos">
+        <div class="b-aparelho"><div class="car-trilho" id="carTrilho" tabindex="0">
+          <figure class="car-item"><img src="assets/home/app-fase1-escolhas.webp" alt="Tela real da Fase 1: a pergunta O que te faz bem de olhar?, com fotos de pôr do sol, céu estrelado, montanha e cachoeira para escolher" width="520" height="1125" loading="lazy"></figure>
+          <figure class="car-item"><img src="assets/home/app-fase2-jogo.webp" alt="Tela real de um jogo da Fase 2: Olho de águia, ache o quadrado de cor diferente" width="520" height="1125" loading="lazy"></figure>
+          <figure class="car-item"><img src="assets/home/app-fase3-regua.webp" alt="Tela real da régua da Fase 3: uma foto de céu cor-de-rosa e os números de 0 a 10 para dar a nota" width="520" height="1020" loading="lazy"></figure>
+          <figure class="car-item"><img src="assets/home/app-girassol.webp" alt="Tela real do girassol do app: a plantinha que cresce a cada fase, com a Brisa dizendo que ela subiu um andar" width="520" height="1020" loading="lazy"></figure>
+        </div></div>
+        <p class="car-leg" id="carLeg" aria-live="polite">Fase 1 · você escolhe por fotos</p>
+        <div class="car-bts">
+          <button type="button" class="car-bt" id="carAnt">‹ Anterior</button>
+          <span class="car-pts" id="carPts" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
+          <button type="button" class="car-bt" id="carProx">Próxima ›</button>
         </div>
-        <img class="miolo" src="assets/home/mandala-7.webp" alt="Mandala dos 7 sentidos" width="720" height="720">
       </div>
-      <span class="sete-txt">7 sentidos</span>
-      <span class="mini-btn">Começar</span>
     </div>
   </div>
 </section>
@@ -517,21 +628,78 @@ body.sem-selos .selo{display:none}
   </div>
 </div>
 
-<!-- 1.4 Como funciona -->
-<section class="sec rel" id="como">
+<!-- Sala 33 · Bloco 3: as 7 fases no girassol (uma folha por fase). Textos aprovados pelo Daniel em 03/12. -->
+<section class="sec fases rel" id="fases" aria-labelledby="fasesTit">
   <div class="wrap">
     <div class="cab rev">
-      <span class="etq">Como funciona · 3 passos</span>
-      <h2>Simples como <em>sentir</em>.</h2>
+      <span class="etq">As 7 fases</span>
+      <h2 id="fasesTit">Cada fase é uma folha do seu <em>girassol</em>.</h2>
     </div>
-    <div class="fluxo">
-      <article class="passo rev" style="--c:var(--audicao)"><span class="n">PASSO 01</span><h3>Escolha</h3><p>O que te faz bem em cada sentido.</p></article>
-      <div class="ponte" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></div>
-      <article class="passo rev" style="--c:var(--tato);--dl:.15s"><span class="n">PASSO 02</span><h3>Jogue</h3><p>Um desafio rápido para cada sentido.</p></article>
-      <div class="ponte" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></div>
-      <article class="passo rev" style="--c:var(--olfato);--dl:.3s"><span class="n">PASSO 03</span><h3>Descubra</h3><p>A cada resposta, o app fica mais inteligente para você.</p></article>
+    <div class="fa-grid">
+      <figure class="fa-flor rev"><img src="assets/home/girassol.webp" alt="Foto do girassol do app 7entidos, num vaso de barro" width="480" height="595" loading="lazy"><figcaption>No app, o girassol cresce a cada fase.</figcaption></figure>
+      <ol class="folhas">
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">1</span>
+          <p class="fo-ganho">Você mostra do que gosta</p>
+          <p class="fo-nome">Fase 1 · Escolhas</p>
+          <p class="fo-cien"><a href="ciencia/">A ciência por trás</a> “Nem todo mundo sente Flow nas mesmas coisas: só 9 de 30 escaladores sentiam com frequência. Cada pessoa tem os seus caminhos.” <span class="fo-ass">— Maralice</span></p>
+        </li>
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">2</span>
+          <p class="fo-ganho">Você brinca e descobre como sente</p>
+          <p class="fo-nome">Fase 2 · Jogos</p>
+          <p class="fo-cien"><a href="ciencia/">A ciência por trás</a> “O Flow tem uma receita de 3 passos: objetivo claro, retorno na hora e desafio na medida. Cada jogo segue essa receita.” <span class="fo-ass">— Maralice</span></p>
+        </li>
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">3</span>
+          <p class="fo-ganho">Você dá nota ao que sente, do 10 ao 0</p>
+          <p class="fo-nome">Fase 3 · Régua do 10 ao 0</p>
+          <p class="fo-cien"><a href="ciencia/">A ciência por trás</a> “Em 1989, 78 trabalhadores anotaram na hora o que faziam e sentiam, sempre que um bip tocava. Foi assim que a ciência mediu o Flow.” <span class="fo-ass">— Maralice</span></p>
+        </li>
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">4</span>
+          <p class="fo-ganho">Você descobre por que algo te faz bem</p>
+          <p class="fo-nome">Fase 4 · Motivos</p>
+          <p class="fo-cien"><a href="ciencia/">A ciência por trás</a> “Um dos 6 sinais do Flow é que a atividade vale por si mesma. Entender o motivo mostra o que vale para você.” <span class="fo-ass">— Maralice</span></p>
+        </li>
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">5</span>
+          <p class="fo-ganho">Você testa sensações novas</p>
+          <p class="fo-nome">Fase 5 · Testes</p>
+          <p class="fo-cien"><a href="ciencia/">A ciência por trás</a> “No estudo do bip, a maior parte do Flow veio do trabalho, mas todos diziam preferir o lazer. O que a gente acha nem sempre é o que a gente sente. Por isso o app testa.” <span class="fo-ass">— Maralice</span></p>
+        </li>
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">6</span>
+          <p class="fo-ganho">Você confirma o que o app percebeu</p>
+          <p class="fo-nome">Fase 6 · Validação</p>
+        </li>
+        <li class="folha rev">
+          <span class="fo-n" aria-hidden="true">7</span>
+          <p class="fo-ganho">Você recebe sensações para o seu dia</p>
+          <p class="fo-nome">Fase 7 · Sensações do dia</p>
+          <p class="fo-cien"><a href="ciencia/">A ciência por trás</a> “O Flow passa pelos sentidos: no livro do pai do Flow, um capítulo inteiro é sobre o corpo em Flow.” <span class="fo-ass">— Maralice</span></p>
+        </li>
+      </ol>
     </div>
+  </div>
+</section>
 
+<!-- Sala 33 · Bloco 3: os 3 planos (preços de js/planos-dados.js, o mesmo arquivo da página /planos) -->
+<section class="sec planos-sec rel" id="planos" aria-labelledby="planosTit">
+  <div class="wrap">
+    <div class="cab rev">
+      <span class="etq">Planos</span>
+      <h2 id="planosTit">Comece grátis. <em>Avance</em> quando quiser.</h2>
+      <p class="sub">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
+    </div>
+    <div class="pl-cards" id="plCards"></div>
+    <div class="pl-ver"><a class="btn" href="planos/">Ver os planos <span class="seta" aria-hidden="true">→</span></a></div>
+  </div>
+</section>
+
+<!-- 1.4 Os 7 sentidos -->
+<section class="sec rel" id="como">
+  <div class="wrap">
     <div class="grande-circulo">
       <figure class="mandala-box rev" id="mandalaGrande">
         <div class="halo" aria-hidden="true"></div>
@@ -554,27 +722,6 @@ body.sem-selos .selo{display:none}
 <!-- 1.5 Faixa que desliza -->
 <div class="faixa rel" aria-label="As 7 fotos dos sentidos">
   <div class="trilho" id="trilho"></div>
-</div>
-
-<!-- 2.4 Faixa pequena do reality (no meio da página) -->
-<div class="wrap rel">
-  <div class="reality rev">
-    <div class="r-topo">
-      <span class="ao-vivo"><i></i>Reality · pesquisa</span>
-      <p><b>A Casa dos 7 Sentidos</b> também é uma pesquisa. Observamos o que as pessoas escolhem, como na votação, para entender as boas sensações e construir o app.</p>
-    </div>
-    <ol class="r-fluxo" aria-label="Como o reality vira pesquisa">
-      <li><span class="r-ic">▶</span><b>Você assiste</b></li>
-      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
-      <li><span class="r-ic">✓</span><b>Você vota</b></li>
-      <li class="r-seta" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M2 12 H44 M38 5 L46 12 L38 19"/></svg></li>
-      <li><span class="r-ic">✦</span><b>A gente aprende com as escolhas</b></li>
-    </ol>
-    <div class="r-pe">
-      <span class="r-anon">🔒 Votação anônima: só usamos os números somados, nunca quem votou em quem.</span>
-      <a href="https://www.youtube.com/@7Entidos">Episódios toda quinta e domingo, às 20h · Assista no YouTube →</a>
-    </div>
-  </div>
 </div>
 
 <!-- ================= BLOCO 2 ================= -->
@@ -631,37 +778,22 @@ body.sem-selos .selo{display:none}
         <a class="link-ciencia" href="/ciencia/">Ver a Biblioteca da Ciência → 7entidos.com.br/ciencia</a>
       </div>
     </div>
+    <!-- Sala 33 · Bloco 4 + Sala 34 · item 12: o reality aparece pequeno, como um dos nossos estudos -->
+    <div class="estudo rev">
+      <span class="etq">Um dos nossos estudos: como o público escolhe</span>
+      <p>A Casa dos 7 Sentidos é um estudo nosso: observamos como o público escolhe para entender o que as pessoas valorizam e levar isso para o app.</p>
+      <p class="estudo-anon">🔒 A votação é anônima: só usamos os números somados, nunca quem votou em quem.</p>
+      <a class="estudo-link" href="/reality/">Conhecer o reality →</a>
+    </div>
   </div>
 </section>
 
-<!-- 2.2 Receba as novidades (antes: lista de espera; mudou em 22/11, app já no ar) -->
-<section class="sec lista rel" id="lista">
+<!-- Sala 33 · Bloco 4: Diário da construção, na voz do Dani. As novidades ficam em js/diario.js -->
+<section class="sec diario rel" id="diario" aria-labelledby="diarioTit">
   <div class="wrap">
-    <span class="etq rev">Novidades · 7entidos</span>
-    <h2 class="rev">Receba as novidades do <em>7entidos</em>.</h2>
-    <p class="sub rev" style="margin:0 auto">Deixe seu nome e seu WhatsApp. A gente te conta as novidades do app e do reality.</p>
-    <form class="caixa rev" id="form" novalidate>
-      <div class="campo">
-        <label for="f-nome">Seu nome</label>
-        <input id="f-nome" name="nome" type="text" autocomplete="name" placeholder="Como podemos te chamar?" maxlength="80">
-      </div>
-      <div class="campo">
-        <label for="f-zap">Seu WhatsApp com DDD</label>
-        <input id="f-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(13) 99999-9999" maxlength="20">
-      </div>
-      <div class="campo">
-        <label for="f-mail">Seu e-mail <small>(se quiser)</small></label>
-        <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="120">
-      </div>
-      <label class="concordo" for="f-ok">
-        <input id="f-ok" name="concordo" type="checkbox">
-        <span>Concordo em receber as novidades do 7entidos. Veja a <a href="https://7entidos.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
-      </label>
-      <p class="erro" id="erro" aria-live="polite"></p>
-      <button class="btn" type="submit">Quero receber novidades <span class="seta">→</span></button>
-      <p class="miud">Só usamos seus dados para mandar as novidades do 7entidos. Sem spam.</p>
-      <div class="aviso" id="aviso" role="status"></div>
-    </form>
+    <span class="etq">Diário da construção</span>
+    <h2 id="diarioTit">O que o Dani mudou no app</h2>
+    <ol class="di-lista" id="diarioLista"></ol>
   </div>
 </section>
 
@@ -671,14 +803,28 @@ body.sem-selos .selo{display:none}
     <span class="etq">Sobre</span>
     <p>O 7entidos é um projeto feito em Santos que junta ciência e sensações.<br>Para você descobrir — e guardar — o que te faz bem.</p>
     <nav aria-label="Mais sobre o projeto">
-      <a href="/planos/">Planos Pro e Premium</a><a href="/classico/#experiencias">Momentos 10×10</a><a href="/classico/#manifesto">Manifesto</a><a href="/sobre/">Sobre o projeto</a>
+      <a href="/planos/">Planos Pro e Premium</a><a href="/sobre/#momentos">Momentos 10×10</a><a href="/sobre/#manifesto">Manifesto</a><a href="/sobre/">Sobre o projeto</a>
     </nav>
   </div>
 </section>
 
+
+<!-- Sala 33 · Bloco 3: "Tenho iPhone" abre 3 imagens simples -->
+<div class="ip" id="janelaIphone" role="dialog" aria-modal="true" aria-labelledby="ipTit" hidden>
+  <div class="ip-cx">
+    <button type="button" class="ip-fecha" data-fecha-iphone aria-label="Fechar">×</button>
+    <h2 id="ipTit">No iPhone, é assim:</h2>
+    <ol class="ip-passos">
+      <li><img src="assets/home/iphone-1-compartilhar.svg" alt="Tela do Safari com o botão Compartilhar destacado na barra de baixo" width="300" height="420"><b>1 · Toque em Compartilhar</b></li>
+      <li><img src="assets/home/iphone-2-adicionar.svg" alt="Menu do Compartilhar com a opção Adicionar à Tela de Início destacada" width="300" height="420"><b>2 · Adicionar à Tela de Início</b></li>
+      <li><img src="assets/home/iphone-3-pronto.svg" alt="Tela de início do iPhone com o ícone do 7entidos" width="300" height="420"><b>3 · Pronto!</b></li>
+    </ol>
+    <a class="btn ip-abrir" href="app/?iphone=1" data-baixar="iphone_abrir">Abrir o app no iPhone</a>
+  </div>
+</div>
 <footer>
   <div class="wrap">
-    <img src="assets/home/logo-7entidos.png" alt="7entidos">
+    <img src="assets/home/logo-7entidos.png" alt="7entidos" loading="lazy">
     <span>Tem mais lá no YouTube 👉 <a href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></span>
   </div>
 </footer>
@@ -689,7 +835,7 @@ body.sem-selos .selo{display:none}
 (function(){
   const S=[["visao","Visão","--visao"],["audicao","Audição","--audicao"],["tato","Tato","--tato"],["paladar","Paladar","--paladar"],["olfato","Olfato","--olfato"],["equilibrio","Equilíbrio","--equilibrio"],["corpo","Corpo","--corpo"]];
   const t=document.getElementById("trilho");
-  const um=S.map((s,i)=>`<figure class="cartao" style="--c:var(${s[2]});margin:0"><img src="assets/home/opcoes/${s[0]}-1.jpg" alt="${s[1]}" loading="eager"><figcaption class="rot"><i></i><b>${s[1]}</b><small>0${i+1}/07</small></figcaption></figure>`).join("");
+  const um=S.map((s,i)=>`<figure class="cartao" style="--c:var(${s[2]});margin:0"><img src="assets/home/opcoes/${s[0]}-1.jpg" alt="${s[1]}" loading="lazy" decoding="async"><figcaption class="rot"><i></i><b>${s[1]}</b><small>0${i+1}/07</small></figcaption></figure>`).join("");
   t.innerHTML=um+um.replace(/alt="[^"]*"/g,'alt="" aria-hidden="true"');
 })();
 
@@ -715,7 +861,12 @@ body.sem-selos .selo{display:none}
 (function(){
   const v=document.getElementById("videoFlow"),t=document.getElementById("vfTela");
   const id=v&&(v.dataset.youtube||"").trim(); if(!id||!t) return;
-  t.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" title="O Flow, a ciência por trás do 7entidos" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+  /* Sala 33 · Bloco 6: o vídeo só carrega quando a pessoa toca (página mais leve no celular) */
+  const cod=encodeURIComponent(id);
+  t.innerHTML='<button type="button" class="vf-play" aria-label="Assistir ao vídeo sobre o Flow"><img src="https://i.ytimg.com/vi/'+cod+'/hqdefault.jpg" alt="" loading="lazy"><span aria-hidden="true">▶</span></button>';
+  t.querySelector(".vf-play").addEventListener("click",()=>{
+    t.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+cod+'?rel=0&autoplay=1" title="O Flow, a ciência por trás do 7entidos" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  });
 })();
 
 /* 22/11 · Baixar o app: botão inteligente + contagem anônima dos cliques */
@@ -726,45 +877,63 @@ body.sem-selos .selo{display:none}
   /* no celular, o "Baixar o app" já vai direto: Android → Google Play; iPhone → app com o passo a passo. No computador, desce até a seção com os dois caminhos. */
   document.querySelectorAll(".js-baixar").forEach(a=>{
     if(android){a.href=PLAY;a.target="_blank";a.rel="noopener"}
-    else if(ios){a.href="/app/?iphone=1"}
+    else if(ios){a.href="#iphone";a.setAttribute("data-abre-iphone","")}
   });
   /* conta cada clique (só números somados, sem saber quem clicou). Só funciona depois do "OK" das estatísticas. */
   document.addEventListener("click",e=>{
     const a=e.target.closest("[data-baixar]"); if(!a) return;
     try{ if(window.gtag) window.gtag("event","baixar_app",{botao:a.dataset.baixar,aparelho}); }catch(_){}
   });
-  /* troca devagar as telas reais do app dentro do celular */
-  const t=document.querySelectorAll(".b-tela"); let i=0;
-  if(t.length>1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(()=>{t[i].classList.remove("on");i=(i+1)%t.length;t[i].classList.add("on")},3800);
 })();
 
-/* 22/11 · banner que "explode" quando a pessoa chega: o app já está disponível (uma vez por visita) */
+/* Sala 33 · Bloco 3: celular que desliza para o lado (4 telas reais), com "Anterior" e "Próxima" */
 (function(){
-  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp";
-  let visto=false; try{visto=sessionStorage.getItem("7e_boom")==="1"}catch(_){}
-  if(visto||/[?&]sem-banner/.test(location.search)) return;
-  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), android=/Android/i.test(navigator.userAgent);
-  const cores=["var(--visao)","var(--audicao)","var(--tato)","var(--paladar)","var(--olfato)","var(--equilibrio)","var(--corpo)"];
-  let part=""; for(let k=0;k<42;k++){const a=Math.random()*Math.PI*2,r=180+Math.random()*260;
-    part+=`<i class="boom-part" style="--c:${cores[k%7]};--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--d:${(.25+Math.random()*.35).toFixed(2)}s"></i>`;}
-  const play=`<a class="b-loja b-play" href="${PLAY}" target="_blank" rel="noopener" data-baixar="banner_google_play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Disponível no</small><b>Google Play</b></span></a>`;
-  const iph=`<a class="b-loja b-ios" href="/app/?iphone=1" data-baixar="banner_iphone"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg><span><small>Tenho</small><b>iPhone</b></span></a>`;
-  const d=document.createElement("div"); d.className="boom"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","O app 7entidos já está disponível");
-  d.innerHTML=`<div class="boom-card"><div class="boom-raios" aria-hidden="true"></div>${part}
-    <button class="boom-fechar" type="button" aria-label="Fechar">×</button>
-    <div class="boom-mandala"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720"></div>
-    <span class="etq">Novidade · comece grátis</span>
-    <h2>O app <em>7entidos</em><br>já está disponível!</h2>
-    <p class="bs">Descubra, junto com o app, o que te faz bem.</p>
-    <p class="bs">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
-    <div class="b-botoes">${ios?iph:android?play:play+iph}</div>
-    <button class="boom-depois" type="button">Agora não, quero ver o site</button></div>`;
-  const fecha=()=>{try{sessionStorage.setItem("7e_boom","1")}catch(_){} d.remove(); document.removeEventListener("keydown",esc)};
-  const esc=e=>{if(e.key==="Escape")fecha()};
-  d.addEventListener("click",e=>{ if(e.target===d||e.target.closest(".boom-fechar,.boom-depois")) fecha(); else if(e.target.closest("[data-baixar]")) try{sessionStorage.setItem("7e_boom","1")}catch(_){} });
-  document.addEventListener("keydown",esc);
-  setTimeout(()=>{document.body.appendChild(d); try{ if(window.gtag) window.gtag("event","banner_app_visto"); }catch(_){} },700);
+  const tr=document.getElementById("carTrilho"); if(!tr) return;
+  const itens=tr.querySelectorAll(".car-item"), pts=document.querySelectorAll("#carPts i"), leg=document.getElementById("carLeg");
+  const ant=document.getElementById("carAnt"), prox=document.getElementById("carProx");
+  const LEG=["Fase 1 · você escolhe por fotos","Fase 2 · um jogo para cada sentido","Fase 3 · a sua régua do 10 ao 0","O seu girassol cresce a cada fase"];
+  let atual=0;
+  const marca=i=>{atual=i;pts.forEach((p,k)=>p.classList.toggle("on",k===i));leg.textContent=LEG[i];ant.disabled=i===0;prox.disabled=i===itens.length-1;};
+  const vai=i=>{i=Math.max(0,Math.min(itens.length-1,i));tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});marca(i);};
+  ant.addEventListener("click",()=>vai(atual-1)); prox.addEventListener("click",()=>vai(atual+1));
+  let tm; tr.addEventListener("scroll",()=>{clearTimeout(tm);tm=setTimeout(()=>marca(Math.round(tr.scrollLeft/tr.clientWidth)),80);});
+  tr.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();vai(atual+1)}if(e.key==="ArrowLeft"){e.preventDefault();vai(atual-1)}});
+  marca(0);
 })();
+
+/* Sala 33 · Bloco 3: os 3 cartões de planos (preços de js/planos-dados.js, os mesmos da página /planos) */
+(function(){
+  const box=document.getElementById("plCards"), D=window.PLANOS7; if(!box||!D) return;
+  /* 03/12 · a lista completa (a mesma lista da /planos); onde o plano não tem, a linha fica apagada com "Não inclui" */
+  const bol=p=>'<ul class="pl-bol">'+D.ITENS.map(it=>{ const v=it[p];
+    return '<li class="'+(v?'':'nao')+'"><i aria-hidden="true">'+it.ic+'</i><span><small>'+it.t+'</small>'+(v||'Não inclui')+'</span></li>'; }).join("")+'</ul>';
+  const preco=p=>p==="gratis"?'<div class="pl-preco"><b>R$ 0</b></div><p class="pl-ano">&nbsp;</p>'
+    :'<div class="pl-preco"><b>'+D.PRECO[p].mensal.txt+'</b><span>/'+D.PRECO[p].mensal.por+'</span></div><p class="pl-ano">ou '+D.PRECO[p].anual.txt+' por '+D.PRECO[p].anual.por+'</p>';
+  box.innerHTML=["gratis","pro","premium"].map(p=>'<article class="pl-c '+p+'">'+(p==="premium"?'<span class="pl-selo">Mais completo</span>':'')+
+    '<h3>'+D.NOME[p]+'</h3><p class="pl-frase">'+D.FRASE[p]+'</p>'+preco(p)+bol(p)+'</article>').join("");
+})();
+
+/* Sala 33 · Bloco 3: "Tenho iPhone" abre as 3 imagens */
+(function(){
+  const j=document.getElementById("janelaIphone"); if(!j) return; let volta=null;
+  const fecha=()=>{j.hidden=true;document.documentElement.style.overflow="";if(volta)volta.focus();};
+  document.addEventListener("click",e=>{
+    if(e.target.closest("[data-abre-iphone]")){e.preventDefault();volta=document.activeElement;j.hidden=false;document.documentElement.style.overflow="hidden";j.querySelector(".ip-fecha").focus();}
+    else if(e.target.closest("[data-fecha-iphone]")||e.target===j) fecha();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!j.hidden)fecha();});
+})();
+
+
+/* Sala 33 · Bloco 4: Diário da construção (lista em js/diario.js) */
+(function(){
+  var ul=document.getElementById("diarioLista"), L=window.DIARIO||[];
+  if(!ul) return; if(!L.length){ var sec=document.getElementById("diario"); if(sec) sec.hidden=true; return; }
+  function e(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  ul.innerHTML=L.slice(0,3).map(function(n){ return "<li><b>"+e(n.titulo)+"</b><p>"+e(n.texto)+"</p><small>"+e(n.quando)+"</small></li>"; }).join("");
+})();
+
+/* 03/12 · Sala 34, item 17: a janela "O app já está disponível!" saiu; a mensagem virou o próprio topo da página */
 
 /* topo fica sólido e mostra o botão depois da primeira tela */
 (function(){
@@ -811,42 +980,19 @@ body.sem-selos .selo{display:none}
   mostra("flow");
 })();
 
-/* novidades (antes lista de espera): Nome + WhatsApp (obrigatórios) + e-mail (opcional) + caixinha de consentimento.
-   Mesmo robô da pesquisa (evento "contato", pesquisa "app"). O nome vai com a origem:
-   "Maria · Novidades · página inicial · 22/11/2026".
-   Só mostra "pronto" depois que a planilha confirmar que gravou. */
-(function(){
-  const $=id=>document.getElementById(id);
-  const form=$("form"),fNome=$("f-nome"),fZap=$("f-zap"),fMail=$("f-mail"),fOk=$("f-ok"),erro=$("erro"),aviso=$("aviso"),bt=form.querySelector("button[type=submit]");
-  const marca=(el,ruim)=>el.setAttribute("aria-invalid",ruim?"true":"false");
-  const falha=(msg,el)=>{erro.textContent=msg;aviso.classList.remove("on");if(el){marca(el,true);el.focus()}};
-  [fNome,fZap,fMail].forEach(el=>el.addEventListener("input",()=>marca(el,false)));
-  let enviando=false;
-  form.addEventListener("submit",e=>{
-    e.preventDefault();if(enviando)return;
-    const nome=fNome.value.trim().replace(/\s+/g," ");
-    let d=fZap.value.replace(/\D/g,"");
-    if((d.length===12||d.length===13)&&d.startsWith("55"))d=d.slice(2);   /* tira o +55 se a pessoa digitou */
-    const mail=fMail.value.trim();
-    if(nome.length<2)return falha("Escreve seu nome, por favor.",fNome);
-    if(!(d.length===10||d.length===11)||d.startsWith("0"))return falha("Confere o WhatsApp com DDD? Ex.: (13) 99999-9999",fZap);
-    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return falha("Confere o e-mail? Se preferir, pode deixar em branco.",fMail);
-    if(!fOk.checked)return falha("Marque a caixinha para concordar com o aviso.",fOk);
-    erro.textContent="";
-    const primeiro=nome.split(" ")[0];
-    const url=window.PESQUISA_URL||"";
-    if(!url){aviso.textContent="✓ Modo teste: nada foi enviado. No site oficial apareceria: “Pronto, "+primeiro+"! Você vai receber as novidades do 7entidos.”";aviso.classList.add("on");return}
-    enviando=true;bt.disabled=true;bt.firstChild.nodeValue="Enviando… ";
-    const hoje=new Date().toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"});
-    fetch(url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({evento:"contato",pesquisa:"app",nome:nome+" · Novidades · página inicial · "+hoje,telefone:d,email:mail,lgpd:true})})
-      .then(r=>r.text()).then(t=>{let j={};try{j=JSON.parse(t)}catch(_){}if(!j.ok)throw 0;
-        aviso.textContent="✓ Pronto, "+primeiro+"! Você vai receber as novidades do 7entidos.";aviso.classList.add("on");form.reset();})
-      .catch(()=>{erro.textContent="Não conseguimos enviar agora. Confere a internet e tenta de novo."})
-      .finally(()=>{enviando=false;bt.disabled=false;bt.firstChild.nodeValue="Quero receber novidades ";});
-  });
-})();
 </script>
-<script src="/js/consentimento.js?v=20261118"></script>
+<script src="js/icones.js"></script>
+<script src="js/depoimentos.js?v=20261203"></script>
+<script>
+/* Sala 33 · Bloco 2: faixa do Natal aparece até 25/12/2026 às 23h59 (Brasília) e some sozinha depois */
+(function(){var f=document.getElementById("faixaNatal");if(f&&Date.now()<=Date.parse("2026-12-25T23:59:59-03:00"))f.hidden=false;})();
+/* depoimentos reais (js/depoimentos.js) */
+(function(){var l=window.DEPOIMENTOS||[],b=document.getElementById("depoimentos");if(!b||!l.length)return;
+  var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  b.innerHTML=l.map(function(d){var n=Math.max(0,Math.min(5,+d.nota||0));return '<blockquote class="pu-c"><span class="est" aria-label="Nota '+n+' de 5">'+"★★★★★".slice(0,n)+'<span style="opacity:.3">'+"★★★★★".slice(n)+'</span></span><p>“'+e(d.frase)+'”</p><cite>'+e(d.nome)+' · Google Play</cite></blockquote>'}).join("");})();
+</script>
+<script src="js/teste-rapido.js?v=20261203"></script>
+<script src="/js/consentimento.js?v=20261203"></script>
 <script src="/js/rodape.js?v=20261203"></script>
 </body>
 </html>

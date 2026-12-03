@@ -16,7 +16,7 @@ if(typeof window.LIB === "undefined" || typeof mostra !== "function") return;
 
 var NOME = ["","Escolhas","Jogos","A sua régua","Motivos","Testes","Validação","Sensações do dia"];
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
-var BRISA_IMG = PASTA + "brisa.jpg";
+var BRISA_IMG = PASTA + "brisa-nova.jpg";
 function e(t){ return typeof esc === "function" ? esc(t) : String(t); }
 function tq(){ try{ click(); }catch(x){} }
 function livre(){ return !!window.LIB_PULA; }                 /* a barra da prévia pula a espera */

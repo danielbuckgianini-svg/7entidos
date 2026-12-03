@@ -123,7 +123,7 @@ window.fdPronto = function(novo){
     '<div class="fd-bola" style="--c:' + c.c + '" aria-label="' + c.n + ', nota ' + r.nota + '">' + r.nota + '</div>' +
     '<h2 class="fd-h">' + (F.dia === LIB.hoje() ? "Seu dia está guardado." : "Seu dia de " + nomeDia(F.dia) + " está guardado.") + '</h2>' +
     (linhas ? '<div class="fd-cx">' + linhas + '</div>' : "") +
-    '<div class="rg-reforco"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'brisa.jpg" alt="Brisa"><p><small>Brisa</small>Obrigada por me contar. Até amanhã!</p></div>' +
+    '<div class="rg-reforco"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'brisa-nova.jpg" alt="Brisa"><p><small>Brisa</small>Obrigada por me contar. Até amanhã!</p></div>' +
     '<p class="fd-conta-mes">Você registrou ' + n + (n === 1 ? " dia" : " dias") + ' em ' + MESES[dt.getMonth()] + '.</p>' +
     '<div class="fd-botoes"><button class="btn" type="button" onclick="fdMes()">Ver o meu mês</button>' +
     '<button class="fd-pular" type="button" onclick="fdSai()">Fechar</button></div></div>',

@@ -937,7 +937,7 @@ document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="
 /* ============ CONFIGURAÇÃO ============ */
 const NO_SITE = /7entidos\.com\.br$/i.test(location.hostname) || false;
 const IMG = NO_SITE ? "/pesquisa/opcoes/" : "../pesquisa/opcoes/";   /* 01/12: na prévia (githack etc.) a pasta fica ao lado de /app/, em /pesquisa/opcoes/ */
-const BRISA = NO_SITE ? "/app/brisa.jpg" : "brisa.jpg";
+const BRISA = NO_SITE ? "/app/brisa-nova.jpg" : "brisa-nova.jpg";
 const LOGO = NO_SITE ? "/app/logo-7entidos.png" : "logo-7entidos.png"; /* logo comercial (a marca) */
 const MANDALA = NO_SITE ? "/app/mandala-7.webp" : "mandala-7.webp"; /* mandala oficial de 7 círculos do 7entidos */
 /* VÍDEOS DA BRISA (do HeyGen): troque os arquivos brisa-entrada.mp4 (~30 s) e brisa-fase2.mp4 (~15 s), verticais.
@@ -2885,7 +2885,12 @@ function boasVindas(){ const r=R[pos]||{}, sx=r.i!=null?SENT[r.i]:null;
     <button class="btn" type="button" onclick="seguirDeOnde()">Continuar</button>
     <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecar()">Prefiro começar do zero</button></div><div style="margin-top:18px">${window.linkResgatar?linkResgatar():""}</div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
 if(resp.inicio && resp.local_campanha==null) resp.local_campanha=etiquetaApp;
-if(voltou) boasVindas(); else desenha();
+/* 03/12 · Sala 33, Bloco 2: quem termina o teste de 30 s do site chega com "?inicio=site" e entra DIRETO na Fase 1
+   (sem a tela "Entrar" e sem o vídeo de abertura). O aviso de privacidade já apareceu no teste do site.
+   Quem já tinha começado continua vendo o "Que bom te ver". */
+const DO_SITE=/[?&]inicio=site\b/.test(location.search);
+if(DO_SITE){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/([?&])inicio=site(&|$)/,(m,a,b)=>b?a:"").replace(/[?&]$/,"")+location.hash); }catch(e){} }
+if(voltou) boasVindas(); else if(DO_SITE){ entrou=true; document.getElementById("pularbtn").hidden=false; resp.local_veio_do_site=true; comecar(); } else desenha();
 registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
@@ -2919,20 +2924,24 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
     var pediu=/[?&]iphone=1/.test(location.search);
     var visto=false; try{visto=localStorage.getItem("7e_guia_ios")==="ok"}catch(e){}
     if(!ios||instalado||(visto&&!pediu)) return;
+    /* 03/12 · Sala 33: o aviso só aparece DEPOIS que a pessoa termina a Fase 1 (ou quando ela pede, com ?iphone=1) */
+    var fez1=false; try{fez1=!!localStorage.getItem("7e_app_novo_fase1")}catch(e){}
     var d=document.createElement("div"); d.className="guia-ios"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Como colocar o app na tela de início");
     d.innerHTML='<b class="t">Coloque o 7entidos na sua tela de início</b><ol>'+
       '<li><span class="n">1</span><span>Toque em <b>Compartilhar</b> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> aqui embaixo, no Safari.</span></li>'+
       '<li><span class="n">2</span><span>Escolha <b>Adicionar à Tela de Início</b>. Pronto!</span></li></ol>'+
       '<button type="button">Entendi</button>';
     d.querySelector("button").onclick=function(){ try{localStorage.setItem("7e_guia_ios","ok")}catch(e){} d.remove(); };
-    (document.body?Promise.resolve():new Promise(function(r){addEventListener("DOMContentLoaded",r)})).then(function(){ setTimeout(function(){document.body.appendChild(d)},1200); });
+    function mostra(ms){ if(d.isConnected) return; setTimeout(function(){ if(!d.isConnected) document.body.appendChild(d); },ms); }
+    if(pediu||fez1) (document.body?Promise.resolve():new Promise(function(r){addEventListener("DOMContentLoaded",r)})).then(function(){ mostra(1200); });
+    else { var f1=window.fim1; if(typeof f1==="function") window.fim1=function(){ var r=f1.apply(this,arguments); mostra(4000); return r; }; }
   }catch(e){}
 })();
 </script>
-<script src="medicao.js?v=1"></script>
+<script src="medicao.js?v=2"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
 <script src="ponte-app.js?v=1"></script>
-<script src="/js/consentimento.js?v=20261118"></script>
+<script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
 <script src="acessivel.js?v=3"></script>
@@ -2953,7 +2962,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=3"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=8"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=1"><\/script>')</script>
 </body>
