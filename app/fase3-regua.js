@@ -65,6 +65,12 @@ const CURIOSIDADES = [
  "A pele é o maior órgão do corpo, e é por ela que o carinho chega."
 ];
 
+/* 04/12 noite (Daniel, item 9): cada curiosidade ganha uma foto real que já existe no app e um cartão mais bonito */
+const CURIO_FOTO = [()=>window.fotoF1&&fotoF1("equilibrio","Dançar"), ()=>window.fotoF1&&fotoF1("olfato","Perfume de quem você ama"),
+  ()=>(NO_SITE?"/app/":"")+"viagem-limao.webp?v=2", ()=>window.fotoF1&&fotoF1("equilibrio","Andar de bicicleta"), ()=>window.fotoF1&&fotoF1("tato","Abraço apertado")];
+function rgCurio(i,titulo){ const k=i%CURIOSIDADES.length, t=CURIOSIDADES[k]; let f=null; try{ f=CURIO_FOTO[k]&&CURIO_FOTO[k](); }catch(e){}
+  return `<div class="rg-curio2">${f?`<span class="rg-cft"><img src="${f}" alt="" onerror="this.parentNode.remove()"></span>`:""}<div class="rg-ctx"><b>${window.ICONE7?ICONE7("brilho","p"):""}${esc(titulo||"Você sabia?")}</b><p>${esc(t)}</p></div></div>`; }
+
 /* ---------- as etapas ---------- */
 const NOMES = {10:"Êxtase",9:"Excelente",8:"Muito bom",7:"Bom",6:"Legal",5:"Tanto faz",4:"Sem graça",3:"Chato",2:"Ruim",1:"Péssimo",0:"Insuportável"};
 /* V5 · Bloco 3 (27/11): o 1 abre JUNTO com o 10 (antes o 10 abria sozinho e o 1 ficava para o fim).
@@ -280,6 +286,9 @@ const css=document.createElement("style"); css.textContent=`
 .rg-bau.abre span{animation:rgBau .8s ease-out}
 @keyframes rgBau{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-8deg)}70%{transform:scale(.95) rotate(5deg)}100%{transform:none}}
 .rg-curio{max-width:440px;margin:10px auto 6px;padding:16px 18px;border-radius:20px;background:rgba(17,27,61,.85);border:1px solid rgba(245,197,66,.5);font-size:18px;line-height:1.5}
+.rg-curio2{max-width:440px;margin:10px auto 6px;border-radius:24px;overflow:hidden;background:rgba(17,27,61,.9);border:1.5px solid rgba(245,197,66,.55);text-align:left;box-shadow:0 18px 40px -22px #000}
+.rg-cft{display:block;aspect-ratio:4/3;overflow:hidden}.rg-cft img{width:100%;height:100%;object-fit:cover;display:block}
+.rg-ctx{padding:16px 20px 18px}.rg-ctx b{display:flex;gap:8px;align-items:center;color:var(--ouro);font:600 24px Fraunces,Georgia,serif;margin-bottom:6px}.rg-ctx p{margin:0;font-size:20px;line-height:1.45}
 .rg-curio b{display:block;color:var(--ouro);font:700 13px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
 .rg-aviso{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;width:min(420px,92vw);padding:16px 18px;border-radius:20px;background:#111b3d;border:1.5px solid rgba(245,197,66,.7);font-size:19px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:guiaSobe .4s ease-out}
 .rg-aviso p{margin:0 0 12px}.rg-aviso .btn{min-width:140px}
@@ -396,6 +405,9 @@ const css=document.createElement("style"); css.textContent=`
 .rg-criterio{font-size:18px;opacity:.9;margin:4px auto 6px;max-width:30em;line-height:1.35}.rg-criterio b{color:#ffe14d}
 .rg-dica{font-size:17px;color:#fff3c4;margin:-6px 0 12px}
 .rg-colfoto{width:min(320px,86%);aspect-ratio:16/10;margin:6px auto 2px;border-radius:20px;overflow:hidden}
+.rg-palp{max-width:440px;margin:14px auto 6px;padding:20px;border-radius:24px;background:rgba(17,27,61,.9);border:1.5px solid rgba(245,197,66,.55);display:grid;justify-items:center;gap:8px}
+.rg-palp p{margin:0;font-size:20px;line-height:1.4}.rg-palpf{font:600 26px/1.25 Fraunces,Georgia,serif;color:#f4ecdc}
+.rg-palpbt{display:grid;gap:12px;max-width:440px;margin:14px auto 0}
 .rg-reforco{display:flex;gap:14px;align-items:center;text-align:left;max-width:440px;margin:12px auto 4px;padding:12px 16px;border-radius:22px;background:rgba(17,27,61,.85);border:1.5px solid rgba(245,197,66,.5)}
 .rg-reforco img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--ouro)}
 .rg-reforco p{margin:0;font-size:19px;line-height:1.4;font-weight:700}
@@ -550,9 +562,9 @@ window.trava3 = function(p){
   mostra(`<div class="rot">Fase 3 · A sua régua</div>${brisaTopo}
     ${PREVIA&&!VIDEO3_NOVO?`<span class="rg-tag">vídeo novo da Brisa em gravação · por enquanto, o texto</span>`:""}
     <div><button class="btn" type="button" onclick="click();rgComeca()">Vamos começar</button></div>
-    <div class="sabbaixa" style="margin-top:22px"><img id="sabprev" alt="${msab.exemplo?"Imagem de exemplo":"A imagem do seu momento"}" hidden><button class="btn sec" id="baixar" type="button" disabled>⬇ Baixar ${msab.exemplo?"a imagem":"minha imagem"}</button></div>
+    <!-- 04/12 noite (Daniel, item 8): a imagem do "Meu momento" (feita com as escolhas da Fase 1) saiu daqui -->
     ${TESTE?"":`<button class="btn sec" style="margin-top:14px" onclick="recomecar()">Fazer de novo</button>`}`,
-    c=>{ if(VIDEO3_NOVO) ligaVideo(c,LEG3_NOVA,()=>{},VID3_REGUA); ligaBaixar(c,msab); });
+    c=>{ if(VIDEO3_NOVO) ligaVideo(c,LEG3_NOVA,()=>{},VID3_REGUA); });
 };
 window.rgComeca = function(){ rgCarrega(); RG.intro=true; if(!RG.primeiroDia) RG.primeiroDia=rgHoje(); rgSalva(); f3Abre(); };
 
@@ -852,6 +864,11 @@ function rgRodada(){
   if(!A.op){ A.op=rgMontaRodada(A); if(!A.op){ rgEncerra(A); rgSalva(); return rgTela(); }
     A.op.fmt=rgFormato(A.op.tipo); A.op.itens.forEach(x=>{ if(!A.shown.includes(x.t)) A.shown.push(x.t); }); A.sel={}; rgSalva();
     /* último degrau: a inteligência do app (se ligada) escolhe as 4 melhores dentro da lista aprovada */
+    /* 04/12 noite (Daniel, item 11): antes do último degrau, a mandala gira ("A Brisa está pensando…") e a Brisa volta
+       com o que aprendeu sobre o número e pede para a pessoa confirmar (sim/não). Uma vez por número. */
+    if(A.op.tipo==="ultimo" && !A.palpiteFeito){ A.palpiteFeito=true; rgSalva(); const t0=Date.now(), ia=!A.op.iaFeita && window.rgIA && rgIA.pode(A);
+      if(!ia) rgPensando();
+      return (ia?rgIA.ultimo(A):Promise.resolve()).then(()=>setTimeout(()=>rgPalpite(A),Math.max(300,2200-(Date.now()-t0)))); }
     if(A.op.tipo==="ultimo" && !A.op.iaFeita && window.rgIA && rgIA.pode(A)){ return rgIA.ultimo(A).then(()=>rgRodada()); } }
   const op=A.op, sel=A.sel||{}; RG.ultFmt=op.fmt; window.RG_TELA="rodada";
   rgTopo(n+" · "+NOMES[n]);
@@ -877,6 +894,19 @@ function rgRodada(){
     </div>`}
     ${n===0?`<button class="rg-volta" type="button" onclick="rgPula0()">Pular o 0 (é opcional)</button>`:""}`, c=>{ if(window.rgDepoisRodada) rgDepoisRodada(c,A,op); });
 }
+/* a Brisa conta o que aprendeu e pede validação */
+function rgPalpite(A){ if(RG.atual!==A||!A.op) return rgRodada(); const n=A.num, m=A.op.m, fr=(B.degrau2[n]||{})[m]||(m==="des"?DES_GERAL:"");
+  if(!fr) return rgRodada();
+  rgTopo(n+" · "+NOMES[n]); window.RG_TELA="palpite";
+  mostra(`<div class="rot">A Brisa aprendeu uma coisa</div>
+    <div class="rg-palp">${window.ICONE7?ICONE7(m,"g"):""}<p>Pelo que você me mostrou, no seu <b style="color:${COR_NUM[n]}">${n}</b> o que mais pesa é:</p><b class="rg-palpf">“${esc(cap(fr))}”</b></div>
+    <h2 class="rg-q">Isso combina com você?</h2>
+    <div class="rg-palpbt"><button class="btn" type="button" onclick="rgPalpiteResp(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="rgPalpiteResp(false)">Não muito</button></div>`); }
+window.rgPalpiteResp = function(sim){ if(ocupado) return; click(); vibra(10); if(window.rgAntes) rgAntes(); const A=RG.atual; if(!A||!A.op) return rgTela(); const m=A.op.m;
+  A.hist.push({tipo:"palpite",m,resp:sim?"sim":"nao"}); (RG.palpites=RG.palpites||[]).push({num:A.num,m,resp:sim?"sim":"nao",quando:rgHoje()});
+  if(sim){ puxa(A.P,m,1.5); rgSalva(); return rgRodada(); }
+  puxa(A.P,m,.4); A.op=null; rgSalva(); rgRodada(); };
+
 /* tocar numa opção */
 window.rgToca = function(i){ if(ocupado) return; const A=RG.atual, op=A&&A.op; if(!op||!op.itens||!op.itens[i]) return; const sel=A.sel||(A.sel={}); click(); vibra(10);
   if(op.tipo==="mm"){
@@ -1081,7 +1111,9 @@ const REFORCO = {
 function rgReforco(n,A){ const pulou=A&&A.pulou, conta=!pulou&&A&&A.pistas&&A.pistas.length;
   const t = pulou ? "Tudo bem pular. A régua continua sua." : (conta ? "Você contou do seu jeito, e isso vale muito. Está guardado!" : REFORCO[n]);
   const arq = pulou ? "brisa-036.mp3" : conta ? "brisa-037.mp3" : (REFORCO[n]!=null ? "brisa-0"+(35-n)+".mp3" : "");
-  return `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(t)}</p></div>${arq&&window.botaoBrisa?botaoBrisa(arq,t):""}`; }
+  /* 04/12 noite (Daniel, itens 10 e 24): só a voz da Brisa, que entra sozinha. Sem a foto dela e sem a frase escrita.
+     No fim da fala aparece o "Ouvir a Brisa de novo". A frase fica escondida só para leitores de tela. */
+  return arq&&window.botaoBrisa ? botaoBrisa(arq,t) : `<p class="rg-dica">${esc(t)}</p>`; }
 
 /* =================== BLOCO 10 (V4) · RECOMPENSA SEM COMPETIÇÃO: IMAGEM PARA MANDAR NO WHATSAPP ===================
    Só o progresso (bolinhas acesas e a estrelinha), sem as respostas dela, sem pontos e sem ranking. Com o canal do YouTube. */
@@ -1115,7 +1147,7 @@ function rgSorteio(){ try{ const a=new Uint32Array(1); crypto.getRandomValues(a)
 window.rgAbreBau = function(b){ if(b.dataset.aberto) return; b.dataset.aberto="1"; click(); vibra([10,30,10]); b.classList.add("abre");
   const vazio = rgSorteio() < 0.2; RG.bau=(RG.bau||0)+1;
   let html; if(vazio){ html=`<div class="rg-curio">${BAU_VAZIO}</div>`; }
-  else { const t=CURIOSIDADES[RG.curIdx%CURIOSIDADES.length]; RG.curIdx++; html=`<div class="rg-curio"><b>Curiosidade</b>${esc(t)}</div>`; }
+  else { html=rgCurio(RG.curIdx,"Curiosidade"); RG.curIdx++; }
   (RG.bauHist=RG.bauHist||[]).push(vazio?"vazio":"cheio"); rgSalva();
   setTimeout(()=>{ const ar=document.getElementById("rgbauarea"); if(ar) ar.innerHTML=html; },650); };
 
@@ -1201,8 +1233,8 @@ function rgSurpresa(){ window.RG_TELA="surpresa"; const tipo=["curiosidade","via
   if(tipo==="bau") return mostra(`<div class="rot">Surpresa do dia</div><h2>Tem um baú esperando você.</h2>
       <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>🎁</span>Abrir o baú</button></div>
       <div style="margin-top:14px"><button class="btn" type="button" onclick="rgFimSurpresa()">Seguir</button></div>`);
-  const t=CURIOSIDADES[RG.curIdx%CURIOSIDADES.length]; RG.curIdx++; rgSalva();
-  mostra(`<div class="rot">Surpresa do dia</div><h2>Você sabia?</h2><div class="rg-curio">${esc(t)}</div>
+  const cu=rgCurio(RG.curIdx,"Você sabia?"); RG.curIdx++; rgSalva();
+  mostra(`<div class="rot">Surpresa do dia</div>${cu}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="rgFimSurpresa()">Seguir</button></div>`); }
 function rgViagem30(i){ mostra(`<div class="rot">Momento de sentir</div><div class="viagem" style="--c:#f5c542;min-height:auto"><div class="vlua"></div>
     <p class="vleg on">${esc(VIAGEM30[i])}</p></div>

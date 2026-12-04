@@ -182,7 +182,7 @@ window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} plParo
    Nunca silêncio, nunca erro. Enquanto fala, o <body> ganha a classe "brisa-falando" (a plantinha balança). */
 const PASTA_BRISA = (NO_SITE?"/app/":"")+"brisa/";
 let plAudio=null;
-function plParou(){ document.body.classList.remove("brisa-falando"); if(plBt){ plBt.textContent=plBt.dataset.rot||"▶ Ouvir"; plBt.classList.remove("on"); plBt=null; } }
+function plParou(){ document.body.classList.remove("brisa-falando"); if(plBt){ plBt.textContent=plBt.dataset.rot||"▶ Ouvir"; plBt.classList.remove("on"); if(plBt.dataset.espera) plBt.hidden=false; plBt=null; } }
 window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} if(plAudio){ try{ plAudio.onended=plAudio.onerror=null; plAudio.pause(); }catch(e){} plAudio=null; } plParou(); };
 function plVozCelular(t){ const f=window.speechSynthesis; if(!f||!t) return plParou();
   try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
@@ -190,7 +190,7 @@ function plVozCelular(t){ const f=window.speechSynthesis; if(!f||!t) return plPa
 window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
   window.brisaPara(); if(!t && !arq) return;
-  if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
+  if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; if(bt.dataset.espera) bt.hidden=true; else bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
   document.body.classList.add("brisa-falando");
   if(!arq) return plVozCelular(t);
   let caiu=false; const cai=()=>{ if(caiu) return; caiu=true; plAudio=null; if(plBt===bt) plVozCelular(t); };
@@ -207,7 +207,10 @@ let plVozEl=null;
     if(plVozEl){ removeEventListener("pointerdown",destrava,true); removeEventListener("touchend",destrava,true); removeEventListener("keydown",destrava,true); } };
   addEventListener("pointerdown",destrava,true); addEventListener("touchend",destrava,true); addEventListener("keydown",destrava,true); }
 /* 01/12 · botão "▶ Ouvir a Brisa" (mesmo visual do "Ouvir" da tela da data de nascimento) para as telas com fala gravada */
-window.botaoBrisa = function(arq,texto){ return `<div class="pl-ouvir-lin"><button class="btn sec pl-ouvir" type="button" data-t="${esc(texto)}" onclick="brisaFala(this.dataset.t,this,'${arq}')">▶ Ouvir a Brisa</button></div>`; };
+/* 04/12 noite · regra do Daniel (item 31): a Brisa entra falando SOZINHA, sem botão para começar.
+   O botão fica escondido enquanto ela fala e só aparece no fim, pequeno: "Ouvir a Brisa de novo".
+   (Se o celular não deixar o som tocar sozinho, o botão aparece na hora, para ela tocar.) */
+window.botaoBrisa = function(arq,texto){ return `<div class="pl-ouvir-lin"><span class="sr-brisa">${esc(texto)}</span><button class="btn sec pl-ouvir pl-denovo" type="button" hidden data-espera="1" data-rot="↻ Ouvir a Brisa de novo" data-t="${esc(texto)}" onclick="brisaFala(this.dataset.t,this,'${arq}')">↻ Ouvir a Brisa de novo</button></div>`; };
 { const fm0=window.rgFechaModal; if(typeof fm0==="function"){ window.rgFechaModal=function(){ try{ window.brisaPara(); }catch(e){} return fm0.apply(this,arguments); }; } }
 /* a gravação já chegou? (para decidir se o texto aparece aberto ou atrás do "Ler o que ela disse") */
 const plTem={};
@@ -262,7 +265,7 @@ const mostra0=window.mostra;
    Se o celular bloquear o som automático, nada quebra: o botão continua lá para ela tocar. */
 const BRISA_AUTO = "#plganhouvoz, #plouvir, #plvoz, #novouvir, .pl-ouvir-lin .pl-ouvir";
 window.brisaAuto = function(raiz){ if(!raiz) return; const b=raiz.querySelector(BRISA_AUTO); if(!b) return;
-  setTimeout(()=>{ if(!b.isConnected||b.classList.contains("on")||document.hidden) return; b.dataset.auto="1"; b.click(); }, 500); };
+  setTimeout(()=>{ if(!b.isConnected||b.classList.contains("on")) return; if(document.hidden){ b.hidden=false; return; } b.dataset.auto="1"; b.click(); }, 500); };
 window.mostra=function(html,depois){ try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} try{ brisaAuto(c); }catch(e){} }); };
 { const md0=window.rgModal; if(typeof md0==="function"){ window.rgModal=function(){ const r=md0.apply(this,arguments); try{ brisaAuto(document.getElementById("rgmodal")); }catch(e){} return r; }; } }
 try{ poeNaTela(document.querySelector("#palco .cena")); }catch(e){}
@@ -293,6 +296,8 @@ const css=document.createElement("style"); css.textContent=`
 .pl-apft{flex:none;width:92px;height:115px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(127,211,138,.35),rgba(17,27,61,.6))}
 .pl-apft img{width:100%;height:100%;object-fit:cover;display:block}
 .pl-ouvir-lin{display:flex;justify-content:center;margin:2px auto 12px}
+.pl-denovo{font-size:18px!important;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px;color:#f5e6b8!important}
+.sr-brisa{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pl-ouvir{min-height:56px!important;padding:0 22px!important;font-size:19px!important;width:auto!important}
 /* 01/12 · folhinha desenhada no app */
 .pl-svgfolha{display:inline-block;flex:none}
