@@ -22,6 +22,8 @@ function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 function ms(v){ var t = v ? Date.parse(v) : NaN; return isNaN(t) ? 0 : t; }
 
 var servico = null;
+/* 04/12 · diagnóstico (abrir o app com ?diagplay=1): o que o Google respondeu neste celular. Só nomes de produtos e preços, nada da pessoa. */
+var DIAG = { ponte:null, tentativas:0, devolvidos:[], faltam:SKUS.slice(), erro:"", quando:"" };
 var API = window.PLANOS_PLAY = {
   disponivel: false,     /* a "ponte" do Google existe (app versão 3 ou mais nova) */
   vende: false,          /* 02/12: as 4 assinaturas já estão cadastradas e o Google devolveu os 4 preços: a compra funciona de verdade */
@@ -30,13 +32,15 @@ var API = window.PLANOS_PLAY = {
   comprar: comprar,
   restaurar: restaurar,
   sincronizar: sincronizar,
-  SKUS: SKUS.slice()
+  SKUS: SKUS.slice(),
+  diag: DIAG
 };
 
 API.pronto = (function(){
-  if(!("getDigitalGoodsService" in window) || !window.PaymentRequest) return Promise.resolve(false);
+  if(!("getDigitalGoodsService" in window) || !window.PaymentRequest){ DIAG.ponte = false; DIAG.erro = "sem a ponte do Google (fora do app da Play Store ou app antigo)"; return Promise.resolve(false); }
   return window.getDigitalGoodsService(METODO).then(function(s){
-    if(!s) return false;
+    if(!s){ DIAG.ponte = false; DIAG.erro = "a ponte do Google não abriu"; return false; }
+    DIAG.ponte = true;
     servico = s; API.disponivel = true;
     if(typeof window.atualizaLinhasResgatar === "function") try{ window.atualizaLinhasResgatar(); }catch(e){}
     /* só "vende" quando o Google devolve os 4 preços (antes de cadastrar as assinaturas no Play Console, não devolve) */
@@ -45,8 +49,8 @@ API.pronto = (function(){
       if(API.vende){ document.documentElement.classList.add("tem-play");
         try{ window.dispatchEvent(new CustomEvent("7e-play-pronto")); }catch(e){} }
       return API.vende;
-    }).catch(function(){ return false; });
-  }).catch(function(){ return false; });
+    }).catch(function(e){ DIAG.erro = "erro ao pedir os preços: " + ((e && (e.name + " " + e.message)) || "sem detalhe"); return false; });
+  }).catch(function(e){ DIAG.ponte = false; DIAG.erro = "a ponte do Google recusou: " + ((e && (e.name + " " + e.message)) || "sem detalhe"); return false; });
 })();
 
 /* ---------- preços (do Google) ---------- */
@@ -57,9 +61,17 @@ function textoPreco(p){
   catch(e){ return (p.currency === "BRL" ? "R$ " : (p.currency + " ")) + String(p.value).replace(".", ","); }
 }
 function precos(){ return API.pronto.then(function(ok){ return ok ? buscaPrecos() : null; }); }
+/* 04/12: se o Google devolver menos que os 4 (ou falhar), pergunta de novo uma vez, 2,5 s depois (a loja às vezes demora a acordar) */
 function buscaPrecos(){
   if(cachePrecos) return Promise.resolve(cachePrecos);
   if(!servico) return Promise.resolve(null);
+  return pede().then(function(r){
+    if(r && SKUS.every(function(k){ return r[k] && r[k].texto; })) return r;
+    return new Promise(function(ok){ setTimeout(ok, 2500); }).then(pede).then(function(r2){ return r2 && Object.keys(r2).length >= Object.keys(r || {}).length ? r2 : r; }, function(){ return r; });
+  });
+}
+function pede(){
+  DIAG.tentativas++; DIAG.quando = new Date().toISOString();
   return Promise.resolve().then(function(){
     return servico.getDetails(SKUS).then(function(lista){
       var r = {};
@@ -72,11 +84,27 @@ function buscaPrecos(){
           porMes: anual && !isNaN(v) ? textoPreco({ currency: it.price.currency, value: Math.round(v / 12 * 100) / 100 }) : ""
         };
       });
-      if(Object.keys(r).length) cachePrecos = r;
+      DIAG.devolvidos = Object.keys(r).map(function(k){ return k + " = " + (r[k].texto || "sem preço") + (r[k].periodo ? " (" + r[k].periodo + ")" : ""); });
+      DIAG.faltam = SKUS.filter(function(k){ return !(r[k] && r[k].texto); });
+      if(!DIAG.faltam.length) cachePrecos = r;   /* só guarda quando vieram os 4: se faltar algum, a próxima vez pergunta de novo */
       return r;
     });
   });
 }
+/* tela de diagnóstico: só aparece com ?diagplay=1 no endereço */
+if(/[?&]diagplay=1/.test(location.search)) API.pronto.then(function(){ return buscaPrecos().catch(function(){}); }, function(){}).then(function(){
+  var d = document.createElement("div"); d.setAttribute("role","dialog");
+  d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0a1128;color:#f4ecdc;font:18px/1.5 Manrope,system-ui,sans-serif;padding:20px;overflow:auto";
+  var li = function(t){ return "<li>" + String(t).replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }) + "</li>"; };
+  d.innerHTML = "<h2 style='font:600 24px Fraunces,Georgia,serif;color:#f5c542;margin:0 0 12px'>Diagnóstico da loja</h2><ul style='padding-left:20px'>" +
+    li("Ponte do Google: " + (DIAG.ponte ? "sim" : "não")) + li("Vendas ligadas: " + (API.vende ? "sim" : "não")) + li("Tentativas: " + DIAG.tentativas) +
+    li("O Google devolveu: " + (DIAG.devolvidos.length ? DIAG.devolvidos.join("; ") : "nenhum produto")) +
+    li("Faltam: " + (DIAG.faltam.length ? DIAG.faltam.join(", ") : "nenhum")) + (DIAG.erro ? li("Erro: " + DIAG.erro) : "") +
+    li("Navegador: " + navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+).*$/, "$1")) + "</ul>" +
+    "<p>Tire um print desta tela e mande na conversa.</p><button type='button' style='min-height:56px;padding:0 28px;border:0;border-radius:999px;background:#f5c542;color:#15110a;font:800 18px Manrope,sans-serif'>Fechar</button>";
+  d.querySelector("button").onclick = function(){ d.remove(); };
+  document.body.appendChild(d);
+});
 
 /* ---------- conferir no servidor e gravar ---------- */
 function conferir(token){
