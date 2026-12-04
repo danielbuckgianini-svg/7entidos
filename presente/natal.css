@@ -45,8 +45,8 @@ h1{font:800 clamp(34px,9.5vw,48px)/1.08 "Playfair Display",Georgia,serif;color:v
 p{margin:0 0 14px}
 .apoio{color:var(--apoio)}
 label.campo{display:block;font-weight:800;margin:18px 0 8px}
-input[type=text],textarea{width:100%;font:22px/1.4 Nunito,sans-serif;color:var(--texto);background:#FFFDF8;border:2px solid var(--linha);border-radius:16px;padding:14px 16px}
-input[type=text]:focus,textarea:focus{outline:3px solid var(--ouro-claro);border-color:var(--ouro)}
+input[type=text],input[type=email],textarea{width:100%;font:22px/1.4 Nunito,sans-serif;color:var(--texto);background:#FFFDF8;border:2px solid var(--linha);border-radius:16px;padding:14px 16px}
+input[type=text]:focus,input[type=email]:focus,textarea:focus{outline:3px solid var(--ouro-claro);border-color:var(--ouro)}
 textarea{resize:vertical;min-height:120px}
 /* Botões de escolha: verdes com borda dourada */
 .opcoes{display:grid;gap:12px}
@@ -255,3 +255,7 @@ body:has(#t5:not([hidden])) .apresenta{font-size:12px;margin:0 0 4px}
 #t5 .oferta-preco{font-size:42px;margin-top:2px!important}
 #t5 .oferta-pe{font-size:18px;margin-top:2px!important}
 #t5 .continuar{margin-top:12px}
+
+/* 04/12 · e-mail de quem paga */
+.aviso-email{min-height:24px;margin:10px 0 0;font-weight:800;color:var(--vermelho-escuro)}
+#pagar:disabled{opacity:.45;cursor:not-allowed}

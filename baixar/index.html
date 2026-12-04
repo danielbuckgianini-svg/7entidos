@@ -21,7 +21,7 @@ small{display:block;margin-top:16px;color:#a9b3d1}
   <img src="/assets/home/mandala-7.webp" alt="Mandala do 7entidos">
   <h1>Baixe o app 7entidos</h1>
   <p>As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
-  <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqr_video%26utm_medium%3Dqr%26utm_campaign%3Dbaixar">Disponível no Google Play</a>
+  <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqrcode%26utm_medium%3Dvideo_cartaz%26utm_campaign%3Dapp">Disponível no Google Play</a>
   <a class="i" href="/app/?iphone=1&origem=qr">Tenho iPhone</a>
   <small><a style="display:inline;padding:0;color:#f5c542" href="/planos/">Ver os planos Pro e Premium</a></small>
   <small>Tem mais lá no nosso canal: <a style="display:inline;padding:0;color:#f5c542" href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></small>
@@ -29,7 +29,7 @@ small{display:block;margin-top:16px;color:#a9b3d1}
 <script src="/pesquisa/config.js?v=20261124"></script>
 <script>
 /* QR code dos vídeos E anúncios: leva cada pessoa direto para o lugar certo do aparelho dela.
-   - Link SEM utm_* (QR dos vídeos): comportamento de sempre, marca "qr_video" na Google Play
+   - Link SEM utm_* (QR dos vídeos): leva para a Google Play com a etiqueta "qrcode / video_cartaz / app"
      e registra "qr-video" na planilha.
    - Link COM utm_source / utm_medium / utm_campaign (anúncios): repassa esses valores para a
      Google Play (referrer) e para a planilha (pesquisa "anuncio", onde = utm_source).
@@ -53,19 +53,34 @@ small{display:block;margin-top:16px;color:#a9b3d1}
   var anuncio=!!(fonte||meio||campanha);
   var c=new URLSearchParams(location.search).get("c");
   var etiquetas=["ep5","ep6","teste-sala"];
-  var etiqueta=etiquetas.includes(c)?c:(etiquetas.includes(campanha)?campanha:"");
+  function ehEtiqueta(x){ return !!x && (etiquetas.includes(x) || /^ep[0-9]{1,3}$/.test(x)); }
+  var etiqueta=ehEtiqueta(c)?c:(ehEtiqueta(campanha)?campanha:"");
+
+  /* 04/12: sem etiqueta própria no link, olha de qual site a pessoa veio (YouTube, Instagram, Facebook, LinkedIn).
+     Sem site de origem (câmera lendo o QR code, por exemplo), fica "qrcode / video_cartaz". */
+  var veio=null;
+  if(!fonte){
+    var h=""; try{ h=new window.URL(document.referrer).hostname.toLowerCase(); /* "URL" aqui dentro é o endereço da planilha */ }catch(e){}
+    function de(dominios){ return dominios.some(function(d){ return h===d||h.slice(-(d.length+1))==="."+d; }); }
+    if(de(["youtube.com","youtu.be"])) veio={s:"youtube",m:"video"};
+    else if(de(["instagram.com"])) veio={s:"instagram",m:"social"};
+    else if(de(["facebook.com","fb.com"])) veio={s:"facebook",m:"social"};
+    else if(de(["linkedin.com","lnkd.in"])) veio={s:"linkedin",m:"social"};
+  }
+  var semFonte=veio?veio.s:"qrcode", semMeio=veio?veio.m:"video_cartaz";
 
   var ref;
   if(etiqueta){
-    ref="utm_source="+(fonte||"qr_video")+"&utm_medium="+(meio||"qr")+"&utm_campaign="+etiqueta;
-  } else if(anuncio){
+    ref="utm_source="+(fonte||semFonte)+"&utm_medium="+(meio||semMeio)+"&utm_campaign="+etiqueta;
+  } else if(fonte){
     ref=[];
     if(fonte) ref.push("utm_source="+fonte);
     if(meio) ref.push("utm_medium="+meio);
     if(campanha) ref.push("utm_campaign="+campanha);
     ref=ref.join("&");
   } else {
-    ref="utm_source=qr_video&utm_medium=qr&utm_campaign=baixar";
+    /* 04/12: veio de uma rede (YouTube, Instagram...) ou do QR code dos vídeos e do cartaz */
+    ref="utm_source="+semFonte+"&utm_medium="+semMeio+"&utm_campaign="+(campanha||"app");
   }
   var PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer="+encodeURIComponent(ref);
   if(etiqueta) PLAY+="&utm_campaign="+etiqueta;
