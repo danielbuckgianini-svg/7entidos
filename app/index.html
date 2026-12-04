@@ -396,6 +396,9 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 .ingr button img{width:56px;height:56px;object-fit:contain}
 .ingr button.sel{border-color:#ff5a6e;background:rgba(255,90,110,.15)}
 .ingr button[disabled]{opacity:.4}
+.auto-segue{width:min(240px,60vw);height:6px;margin:18px auto 0;border-radius:99px;background:rgba(244,236,220,.18);overflow:hidden}
+.auto-segue i{display:block;height:100%;width:100%;background:#f5c542;transform-origin:left;animation:autoSegue 3s linear both}
+@keyframes autoSegue{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .pratonome{min-height:28px;font-family:Fraunces,serif;font-size:21px;margin-bottom:12px}
 
 /* pares de cheiros */
@@ -1914,7 +1917,10 @@ const JOGOS={
             :`<div class="opts">${Q[1].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`);
           c3.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp[Q[2]]=q.dataset.o; q.classList.add("sel"); c3.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(); }); };
         /* cada momento numa tela própria: o limão; e, para quem volta ao app, o milkshake depois, em outra tela */
-        const intro=(dica,depois)=>mostra(`${cabSabor(dica)}<p class="gesto">Feche os olhos e imagine comigo.</p><button class="btn" id="vai">Começar</button>`, c4=>{ c4.querySelector("#vai").onclick=()=>{ somJogo(); depois(); }; });
+        /* 04/12 · Bloco 2, item 4 (pedido do Daniel): depois das 4 comidas, tudo passa sozinho, sem botão.
+           A tela do momento mostra a frase por 3 s e o momento começa sozinho (só se ela ainda estiver no jogo). */
+        const intro=(dica,depois)=>mostra(`${cabSabor(dica)}<p class="gesto">Feche os olhos e imagine comigo.</p><div class="auto-segue" aria-hidden="true"><i></i></div>`, c4=>{ let foi=false;
+          setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
           intro("Agora, outro momento.",()=>viagem(null,"milk",s,pergunta,"Momento do sabor")); },"Momento do sabor")); }
