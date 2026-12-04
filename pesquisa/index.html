@@ -1628,7 +1628,7 @@ function botaoLoja(){
   const ev=b=>`onclick="try{window.gtag&&gtag('event','baixar_app',{botao:'${b}',aparelho:${ios?"'iphone'":"/Android/i.test(navigator.userAgent)?'android':'computador'"},transport_type:'beacon'})}catch(e){}"`;
   return `<div class="loja-fim">${ios
     ? `<a class="b-loja b-ios" href="/app/?iphone=1" ${ev("pesquisa_iphone")} aria-label="Tenho iPhone: abrir o app pelo site"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg><span><small>Tenho</small><b>iPhone</b></span></a>`
-    : `<a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dpesquisa%26utm_campaign%3Dapp" target="_blank" rel="noopener" ${ev("pesquisa_google_play")} aria-label="Baixar no Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Baixar no</small><b>Google Play</b></span></a>`}</div>`;
+    : `<a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dbotao%26utm_campaign%3Dapp" target="_blank" rel="noopener" ${ev("pesquisa_google_play")} aria-label="Baixar no Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Baixar no</small><b>Google Play</b></span></a>`}</div>`;
 }
 function fim(){
   document.getElementById("prog").style.display="none";

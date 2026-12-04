@@ -580,7 +580,7 @@ body.sem-selos .selo{display:none}
       <p class="b-sub rev">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver os planos</a></p>
       <p class="b-sub rev">Baixe agora e descubra, junto com o app, o que te faz bem.</p>
       <div class="b-botoes rev">
-        <a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp" target="_blank" rel="noopener" data-baixar="google_play" aria-label="Disponível no Google Play">
+        <a class="b-loja b-play" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dbotao%26utm_campaign%3Dapp" target="_blank" rel="noopener" data-baixar="google_play" aria-label="Disponível no Google Play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg>
           <span><small>Disponível no</small><b>Google Play</b></span>
         </a>
@@ -871,7 +871,7 @@ body.sem-selos .selo{display:none}
 
 /* 22/11 · Baixar o app: botão inteligente + contagem anônima dos cliques */
 (function(){
-  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dhome%26utm_campaign%3Dapp";
+  const PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dbotao%26utm_campaign%3Dapp";
   const ua=navigator.userAgent, android=/Android/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua);
   const aparelho=android?"android":ios?"iphone":"computador";
   /* no celular, o "Baixar o app" já vai direto: Android → Google Play; iPhone → app com o passo a passo. No computador, desce até a seção com os dois caminhos. */
@@ -991,7 +991,7 @@ body.sem-selos .selo{display:none}
   var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
   b.innerHTML=l.map(function(d){var n=Math.max(0,Math.min(5,+d.nota||0));return '<blockquote class="pu-c"><span class="est" aria-label="Nota '+n+' de 5">'+"★★★★★".slice(0,n)+'<span style="opacity:.3">'+"★★★★★".slice(n)+'</span></span><p>“'+e(d.frase)+'”</p><cite>'+e(d.nome)+' · Google Play</cite></blockquote>'}).join("");})();
 </script>
-<script src="js/teste-rapido.js?v=20261203"></script>
+<script src="js/teste-rapido.js?v=20261204"></script>
 <script src="/js/consentimento.js?v=20261203"></script>
 <script src="/js/rodape.js?v=20261203"></script>
 </body>
