@@ -231,18 +231,24 @@ window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} plParo
 const PASTA_BRISA = (NO_SITE?"/app/":"")+"brisa/";
 let plAudio=null;
 function plParou(){ document.body.classList.remove("brisa-falando"); if(plBt){ plBt.textContent=plBt.dataset.rot||"▶ Ouvir"; plBt.classList.remove("on"); if(plBt.dataset.espera) plBt.hidden=false; plBt=null; } }
-window.brisaPara = function(){ try{ speechSynthesis.cancel(); }catch(e){} if(plAudio){ try{ plAudio.onended=plAudio.onerror=null; plAudio.pause(); }catch(e){} plAudio=null; } plParou(); };
+/* 04/12 noite (item 35, pedido do Daniel): nenhuma fala da Brisa é cortada por outra. Se uma fala automática chega
+   enquanto outra está tocando (ex.: a fala da tela e a da plantinha "subiu um andar"), ela espera na fila e começa quando a anterior termina. */
+let plFila=null;
+const plFalando=()=>{ try{ if(plAudio&&!plAudio.paused&&!plAudio.ended) return true; if(window.speechSynthesis&&speechSynthesis.speaking) return true; }catch(e){} return false; };
+function plSegue(){ const f=plFila; plFila=null; if(f&&f.bt&&f.bt.isConnected){ f.bt.dataset.auto="1"; window.brisaFala(f.t,f.bt,f.arq); } }
+window.brisaPara = function(){ plFila=null; try{ speechSynthesis.cancel(); }catch(e){} if(plAudio){ try{ plAudio.onended=plAudio.onerror=null; plAudio.pause(); }catch(e){} plAudio=null; } plParou(); };
 function plVozCelular(t){ const f=window.speechSynthesis; if(!f||!t) return plParou();
   try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
-    u.onend=plParou; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } }
+    u.onend=()=>{ plParou(); plSegue(); }; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } }
 window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
+  if(auto && plFalando()){ plFila={t,bt,arq}; if(bt&&bt.dataset.espera) bt.hidden=true; return; }
   window.brisaPara(); if(!t && !arq) return;
   if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; if(bt.dataset.espera) bt.hidden=true; else bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
   document.body.classList.add("brisa-falando");
   if(!arq) return plVozCelular(t);
   let caiu=false; const cai=()=>{ if(caiu) return; caiu=true; plAudio=null; if(plBt===bt) plVozCelular(t); };
-  try{ const au=plVozEl||new Audio(); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); }; au.onerror=cai; au.src=PASTA_BRISA+arq;
+  try{ const au=plVozEl||new Audio(); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); plSegue(); }; au.onerror=cai; au.src=PASTA_BRISA+arq;
     const pr=au.play(); if(pr&&pr.catch) pr.catch(cai); }catch(e){ cai(); } };
 /* 04/12 noite · Bloco 1, item 1 (pedido do Daniel: na tela "Agora você vai ganhar a sua plantinha" a Brisa já entra falando).
    No iPhone (e em alguns Android), o som que começa sozinho, um pouco depois do toque, é bloqueado.
@@ -285,7 +291,7 @@ const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua 
 function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.visto||0); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
   luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
   if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}</div>
-    <div class="rg-reforco" style="margin:8px 0 12px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div><div class="pl-voz-oculta" hidden>${vozFesta(k)}</div>
+    <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
 function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)) setTimeout(()=>festa(k,false),700); }
@@ -295,7 +301,7 @@ window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fa
   const kAntes=Math.min(k-1,f.planta.visto||0);
   setTimeout(()=>festa(k,true),500);
   return `<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}
-    <div class="rg-reforco" style="margin:8px auto 4px"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${esc(FRASE_FESTA(k))}</p></div>${vozFesta(k)}</div>`; };
+    <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}</div>`; };   /* 04/12 noite (item 36): a Brisa só em áudio, sem caixa de texto e sem a foto dela */
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
 window.plantaFolhaHTML = function(chave){ FICHA.folha(chave); try{ folhasNovas(); }catch(e){}   /* 04/12: a frase vira a fala da plantinha, com o nome */
@@ -345,6 +351,8 @@ const css=document.createElement("style"); css.textContent=`
 .pl-apresenta p{margin:0 0 10px;font:600 19px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc}
 .pl-apft{flex:none;width:92px;height:115px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(127,211,138,.35),rgba(17,27,61,.6))}
 .pl-apft img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-ouvir[hidden],.pl-denovo[hidden]{display:none!important}
+.pl-andar{margin:6px 0 4px;text-align:center;font:800 22px/1.2 Manrope,system-ui,sans-serif;color:#f5c542}
 .pl-ouvir-lin{display:flex;justify-content:center;margin:2px auto 12px}
 .pl-denovo{font-size:18px!important;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px;color:#f5e6b8!important}
 .sr-brisa{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
