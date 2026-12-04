@@ -194,8 +194,18 @@ window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1");
   document.body.classList.add("brisa-falando");
   if(!arq) return plVozCelular(t);
   let caiu=false; const cai=()=>{ if(caiu) return; caiu=true; plAudio=null; if(plBt===bt) plVozCelular(t); };
-  try{ const au=new Audio(PASTA_BRISA+arq); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); }; au.onerror=cai;
+  try{ const au=plVozEl||new Audio(); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); }; au.onerror=cai; au.src=PASTA_BRISA+arq;
     const pr=au.play(); if(pr&&pr.catch) pr.catch(cai); }catch(e){ cai(); } };
+/* 04/12 noite · Bloco 1, item 1 (pedido do Daniel: na tela "Agora você vai ganhar a sua plantinha" a Brisa já entra falando).
+   No iPhone (e em alguns Android), o som que começa sozinho, um pouco depois do toque, é bloqueado.
+   Por isso a voz da Brisa usa sempre O MESMO tocador, "destravado" no primeiro toque da pessoa no app (com um som mudo de 0,05 s).
+   Depois disso o celular deixa a Brisa falar sozinha quando a tela abre. */
+let plVozEl=null;
+{ const mudo="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
+  const destrava=()=>{ if(plVozEl) return; try{ const au=new Audio(); au.src=mudo; const pr=au.play(); plVozEl=au;
+      if(pr&&pr.then) pr.then(()=>{ try{ if(plAudio!==au) au.pause(); }catch(e){} }).catch(()=>{ plVozEl=null; }); }catch(e){ plVozEl=null; }
+    if(plVozEl){ removeEventListener("pointerdown",destrava,true); removeEventListener("touchend",destrava,true); removeEventListener("keydown",destrava,true); } };
+  addEventListener("pointerdown",destrava,true); addEventListener("touchend",destrava,true); addEventListener("keydown",destrava,true); }
 /* 01/12 · botão "▶ Ouvir a Brisa" (mesmo visual do "Ouvir" da tela da data de nascimento) para as telas com fala gravada */
 window.botaoBrisa = function(arq,texto){ return `<div class="pl-ouvir-lin"><button class="btn sec pl-ouvir" type="button" data-t="${esc(texto)}" onclick="brisaFala(this.dataset.t,this,'${arq}')">▶ Ouvir a Brisa</button></div>`; };
 { const fm0=window.rgFechaModal; if(typeof fm0==="function"){ window.rgFechaModal=function(){ try{ window.brisaPara(); }catch(e){} return fm0.apply(this,arguments); }; } }
