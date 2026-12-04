@@ -11,7 +11,7 @@
        Enquanto estiver vazio, o botão abre o e-mail de contato. */
     whatsapp: "",
     email: "contato@7entidos.com.br",
-    instagram: "https://www.instagram.com/app7entidos/",
+    instagram: "https://www.instagram.com/app.7entidos/",
     youtube: "https://www.youtube.com/@7Entidos",
     facebook: "https://www.facebook.com/profile.php?id=61596119254628",
     tiktok: "https://www.tiktok.com/@7entidos",
@@ -66,7 +66,7 @@
       '<a class="r7-wa" href="' + waHref + '" target="_blank" rel="noopener">' + ic.wa + '<span>' + waTxt + '</span></a>' +
       '<div class="r7-redes" aria-label="7entidos nas redes">' +
         '<a href="' + DADOS.youtube + '" target="_blank" rel="noopener" aria-label="Canal do 7entidos no YouTube @7Entidos" title="YouTube @7Entidos">' + ic.yt + '</a>' +
-        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram @app7entidos" title="Instagram @app7entidos">' + ic.ig + '</a>' +
+        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram @app.7entidos" title="Instagram @app.7entidos">' + ic.ig + '</a>' +
         '<a href="' + DADOS.facebook + '" target="_blank" rel="noopener" aria-label="Facebook do 7entidos" title="Facebook">' + ic.fb + '</a>' +
         '<a href="' + DADOS.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok @7entidos" title="TikTok @7entidos">' + ic.tt + '</a>' +
         '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn do 7entidos" title="LinkedIn">' + ic.li + '</a>' +
