@@ -768,7 +768,7 @@ function rgOpcoesD1(A){ const n=A.num;
 function rgTemPorque(A){ const f=A&&A.foco; return !!(f && f.o==="banco" && f.sit && typeof OPCOES_MOT!=="undefined" && OPCOES_MOT[f.sit]); }
 function rgOpcoesPorque(A){ const n=A.num, d2=B.degrau2[n]||{}, alt=A.porqueAlt||0;
   /* 01/12: a lista própria da situação (OPCOES_MOT), na ordem dos motivos; "Nenhuma dessas" troca pelas frases do último degrau, como antes */
-  const L=rgTemPorque(A)?OPCOES_MOT[A.foco.sit]:null;
+  const L=rgTemPorque(A)&&n!==6?OPCOES_MOT[A.foco.sit]:null;   /* 04/12 noite (item 17): no 6, os motivos mornos do banco */
   if(L && !alt) return rgEmbaralha(MOTS.map((m,k)=>({t:cap(L[k]||(m==="des"?(d2.des||DES_GERAL):"")),m,o:"porque"})).filter(x=>x.t),"pq|"+n+"|"+A.foco.sit);
   const it=MOTS.map(m=>({t:alt?cap((B.ultimo[m]||[])[(alt-1)%((B.ultimo[m]||[]).length||1)]||""):d2[m],m,o:"porque"})).filter(x=>x.t);
   return rgEmbaralha(it,"pq|"+n+"|"+alt); }
@@ -799,18 +799,22 @@ function rgMontaRodada(A){ const n=A.num;
     A.ultimoFeito=true; }   /* 01/12: motivo sem lista de último degrau (o Desafio, até as frases chegarem): pula essa pergunta */
   return (window.rgRodadaExtra && window.rgRodadaExtra(A)) || null; }   /* Bloco 7: confirmação "deslizar" */
 /* perguntas claras (V4): nunca mostrar textos de construção */
+/* 04/12 noite (Daniel, itens 14 a 16): a segunda parte é sempre o OPOSTO; o duelo pergunta o que pesa mais;
+   o último degrau completa a escolha dela ("Um banho demorado depois do trabalho é um 8 para você quando é…") */
+const OPOSTO = n => n>=6 ? "nota mais baixa" : n<=4 ? "nota mais alta" : "mais longe do 5";
 const PERGUNTA = (A,op,parte) => { const n=A.num;
-  if(op.tipo==="mm") return parte==="menos" ? `E qual destas você daria uma nota <b class="menos">diferente de ${n}</b>, maior ou menor?` : `Qual destas você <b>daria nota ${n}</b>?`;
+  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${n}</b>?`;
+  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(cap(A.foco.t))}</b> é um ${n} para você quando é…`;
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
-  if(op.tipo==="duelo") return `Entre essas duas, qual você <b>daria nota ${n}</b>?`;
+  if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
   if(op.tipo==="deslizar") return `Onde isso fica na sua régua?`;
   if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${n}</b>?`;
   return `Qual destas você <b>daria nota ${n}</b>?`; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
-const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? "Agora toque na que teria outra nota." : "Toque na que você daria nota "+A.num+".")
+const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+A.num+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
-  : op.tipo==="deslizar" ? "Arraste a bolinha ou toque num número."
+  : op.tipo==="deslizar" ? "Toque no número (ou arraste a bolinha)."
   : "Última pergunta deste número.";
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
@@ -875,7 +879,7 @@ function rgRodada(){
   const parte = op.tipo==="mm"&&sel.mais!=null ? "menos" : "mais";
   const cima = op.tipo!=="mm" && op.tipo!=="leve" && op.tipo!=="deslizar" && A.foco;
   const card=(x,i)=>{ const c=sel.mais===i?" mais":sel.menos===i?" menos":sel.um===i?" sel":"";
-    const selo=sel.mais===i?`<span class="selo">NOTA ${n}</span>`:sel.menos===i?`<span class="selo">OUTRA NOTA</span>`:"";
+    const selo=sel.mais===i?`<span class="selo">NOTA ${n}</span>`:sel.menos===i?`<span class="selo">${A.num===5?"MAIS LONGE":A.num>=6?"MAIS BAIXA":"MAIS ALTA"}</span>`:"";
     const f=rgArqFoto(x), ft=f?rgFotoHTML(f.src,f.arq):`<span class="rg-ft rg-eu"><span>Você contou</span></span>`;
     if(op.fmt==="lista") return `<button class="rg-op rg-opl${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-lt">${esc(cap(x.t))}</span></button>`;
     return `<button class="rg-op rg-opf${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-cap">${esc(cap(x.t))}</span></button>`; };
@@ -889,7 +893,7 @@ function rgRodada(){
     ${corpo}
     ${op.fmt==="deslizar"?"":`<div class="rg-tres">
       <button type="button" onclick="rgNenhuma()">Nenhuma dessas</button>
-      <button type="button" onclick="rgMaisOuMenos()">Mais ou menos</button>
+      ${op.tipo==="mm"||op.tipo==="leve"?`<button type="button" onclick="rgMaisOuMenos()">Mais ou menos</button>`:""}
       ${RG.texto===false?"":`<button type="button" onclick="rgEscrever('rodada')">✎ Escrever o meu</button>`}
     </div>`}
     ${n===0?`<button class="rg-volta" type="button" onclick="rgPula0()">Pular o 0 (é opcional)</button>`:""}`, c=>{ if(window.rgDepoisRodada) rgDepoisRodada(c,A,op); });
@@ -964,9 +968,12 @@ window.rgMaisOuMenos = function(){ const A=RG.atual, op=A.op, sel=A.sel||{}; cli
   if(i==null) return rgModal(`<h3>Qual delas chegou mais perto?</h3><div class="col">${op.itens.map((x,k)=>`<button class="btn sec" type="button" onclick="rgMMquase(${k})">${esc(cap(x.t))}</button>`).join("")}
     <button class="btn sec" type="button" onclick="rgFechaModal()">← Voltar</button></div>`);
   rgMMquase(i); };
-window.rgMMquase = function(i){ click(); const A=RG.atual, x=A.op.itens[i];
-  rgModal(`<h3>O que faltou para ser um ${A.num}?</h3><p>“${esc(cap(x.t))}”</p><div class="col">
-    ${FALTOU.map(([t],k)=>`<button class="btn sec" type="button" onclick="rgFaltou(${i},${k})">${t}</button>`).join("")}
+/* 04/12 noite (Daniel, item 18): a ligação fica clara. Do 5 ao 10: "Você disse que X chegou perto. O que faria isso virar um N?".
+   Do 0 ao 4: "O que faria isso incomodar menos?". A opção do mesmo motivo da frase escolhida sai (não repete). */
+window.rgMMquase = function(i){ click(); const A=RG.atual, x=A.op.itens[i], n=A.num, baixo=n<=4;
+  const ops=FALTOU.map((f,k)=>[f,k]).filter(([f])=>!(x.m&&f[1]===x.m));
+  rgModal(`<p class="rg-perto">Você disse que <b>“${esc(cap(x.t))}”</b> chegou perto${baixo?" do seu "+n:""}.</p><h3>${baixo?"O que faria isso incomodar menos?":"O que faria isso virar um "+n+"?"}</h3><div class="col">
+    ${ops.map(([[t],k])=>`<button class="btn sec" type="button" onclick="rgFaltou(${i},${k})">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join("")}
     <button class="btn sec" type="button" onclick="rgFechaModal()">← Voltar</button></div>`); };
 window.rgFaltou = function(i,k){ click(); rgFechaModal(); if(window.rgAntes) rgAntes(); const A=RG.atual, op=A.op, x=op.itens[i], [txt,dim]=FALTOU[k];
   rgContaRodada(); A.rodadas++; A.hist.push({tipo:"maisoumenos",em:op.tipo,item:x.t,faltou:txt});
@@ -1201,14 +1208,14 @@ window.rgRodadaExtra = function(A){ const n=A.num;
 window.rgDeslizarHTML = function(A,op){ const v=A.sel&&A.sel.v!=null?A.sel.v:null, k=COR_NUM[A.num];
   return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
   <div class="rg-desl" style="--k:${k}">
-    <input type="range" min="0" max="10" step="1" value="${v==null?5:v}" class="${v==null?"vazio":""}" id="rgrange" aria-label="Arraste de 0 a 10" oninput="rgDesliza(+this.value,1)">
+    <input type="range" min="0" max="10" step="1" value="${v==null?5:v}" class="${v==null?"vazio":""}" id="rgrange" aria-label="Arraste de 0 a 10" oninput="rgDesliza(+this.value,1)" onchange="rgDeslPronto()">
     <div class="rg-desl-n">${[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button type="button" class="${v===x?"sel":""}" onclick="rgDesliza(${x})" aria-label="${x}">${x}</button>`).join("")}</div>
   </div>
-  <div style="margin-top:16px"><button class="btn" id="rgdpronto" type="button" onclick="rgDeslPronto()" ${v==null?"disabled":""}>Pronto</button></div>`; };
+  `; };   /* 04/12 noite (Daniel, item 13): sem o "Pronto": tocou no número (ou soltou a bolinha), já passa */
 window.rgDesliza = function(x,doRange){ const A=RG.atual; A.sel=A.sel||{}; A.sel.v=x; A.sel.um=0; if(!doRange) click(); vibra(6+x);
   const r=document.getElementById("rgrange"); if(r){ r.value=x; r.classList.remove("vazio"); }
   document.querySelectorAll(".rg-desl-n button").forEach((b,i)=>b.classList.toggle("sel",i===x));
-  const p=document.getElementById("rgdpronto"); if(p) p.disabled=false; rgSalva(); };
+  rgSalva(); if(!doRange) setTimeout(()=>window.rgDeslPronto(),450); };
 window.rgDeslPronto = function(){ const A=RG.atual; if(!A||!A.op||A.op.tipo!=="deslizar"||!A.sel||A.sel.v==null||ocupado) return; ocupado=true; click(); rgReage(A.foco);
   setTimeout(()=>{ ocupado=false; rgResponde(); },350); };
 window.rgRespDeslizar = function(A){ const v=A.sel.v, n=A.num; A.confirmou=true; A.confirma=v; A.hist.push({tipo:"deslizar",valor:v});
