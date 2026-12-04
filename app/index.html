@@ -1068,7 +1068,9 @@ if(PREVIA) R.push({t:"tesouro",f:1});
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
 /* 18/11: na Fase 2 o Olfato (viagem da brisa do mar) vem antes do Paladar (limão → milkshake). A Fase 1 continua na ordem de sempre. */
-const ORDEM_JOGOS=[0,1,2,4,3,5,6];
+/* 04/12 noite · pedido do Daniel (Bloco 1, item 2): o jogo do Tato saiu da Fase 2. O Tato continua na Fase 1 (a escolha da foto). */
+const JOGOS_FORA=["tato"];
+const ORDEM_JOGOS=[0,1,2,4,3,5,6].filter(i=>!JOGOS_FORA.includes(SENT[i].id));
 ORDEM_JOGOS.forEach(i=>{ R.push({t:"jogo",i,f:2}); });
 R.push({t:"saborear",f:2},{t:"escala",id:"saida",f:2},{t:"chute",f:2},{t:"revela",f:2},{t:"grafico",f:2},{t:"trava3",f:2});
 
@@ -1241,12 +1243,12 @@ function desenhaMini(){
   const fez1=s=>resp["gosto_"+s.id]!=null||resp["pulou_gosto_"+s.id];
   const fez2=s=>resp["jogo_"+s.id]==="completou"||resp["jogo_"+s.id]==="pulado";   /* 01/12: antes contava o "quanto curtiu" (saiu) */
   let lug=SENT.map((s,i)=>fez1(s)?i:-1).filter(i=>i>=0), luz=[];
-  if(f===2){ lug=TODOS; luz=SENT.map((s,i)=>fez2(s)?i:-1).filter(i=>i>=0); if(["saborear","chute","flow","revela","grafico","trava3"].includes(p.t)||(p.t==="escala"&&p.id==="saida")) luz=TODOS; }
+  if(f===2){ lug=TODOS; luz=SENT.map((s,i)=>fez2(s)||JOGOS_FORA.includes(s.id)?i:-1).filter(i=>i>=0); if(["saborear","chute","flow","revela","grafico","trava3"].includes(p.t)||(p.t==="escala"&&p.id==="saida")) luz=TODOS; }
   else if(p.t==="fim1") lug=TODOS;
   const m=document.getElementById("mtopo");
   requestAnimationFrame(()=>requestAnimationFrame(()=>poeMandala(m,{pos:lug,luz,miolo:!!resp.local_luz0})));
   const comeco=p.t==="brisa"||p.t==="nome"||p.t==="nasc"||(p.t==="escala"&&(p.id==="chegada"||p.id==="entrada2"));
-  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b>${p.t==="brisa"?"":`<small>Fase ${f}</small>${comeco?"começando":(f===2?luz.length:lug.length)+" de 7"}`}`;
+  document.getElementById("xde7").innerHTML=`<b class="pal"><em>7</em>entidos</b>${p.t==="brisa"?"":`<small>Fase ${f}</small>${comeco?"começando":f===2?Math.min(ORDEM_JOGOS.length,luz.filter(i=>!JOGOS_FORA.includes(SENT[i].id)).length)+" de "+ORDEM_JOGOS.length:lug.length+" de 7"}`}`;
 }
 /* fim do vídeo 1 da Brisa (ou "Começar"): acende a primeira luz, o miolo da mandala */
 function acendeLuz0(){ if(resp.local_luz0) return; resp.local_luz0=true; const m=document.getElementById("mtopo"); desenhaMini(); if(m){ m.classList.remove("pulsa"); void m.offsetWidth; m.classList.add("pulsa"); } vibra(20); }
@@ -1476,7 +1478,7 @@ function escala(p){
     ocupado=false; return avanca(); }
   if(p.id==="chegada" && !resp.viu_notas) return telaNotas(p);
   const id=p.id, k="escala_"+id, ent=ENTRADAS.includes(id), antes=PAR_ESC[id]?escDe(PAR_ESC[id]):null, sel=resp["sent_"+k]&&resp["sent_"+k].palavra;
-  const rot=id==="chegada"?"Antes de começar":id==="entrada2"?"Antes dos jogos":id==="saida1"?"Fim da Fase 1":"Depois dos 7 sentidos";
+  const rot=id==="chegada"?"Antes de começar":id==="entrada2"?"Antes dos jogos":id==="saida1"?"Fim da Fase 1":"Depois dos jogos";
   mostra(`<div class="escmdl viva">${mandala(140,"mesc")}${id==="chegada"&&NOME()?`<div class="nmshow" id="nmshow">${esc(NOME())}</div>`:""}</div>
     <div class="escbloco" id="escbloco"><div class="rot">${rot}</div><h2>Como você está se sentindo agora?</h2>
     <p class="sub">Toque na palavra que mais combina com você.</p>
@@ -1658,7 +1660,7 @@ function pista1(){ const vis=resp.gosto_visao; if(!vis) return "";
 function comecar2(){ click(); destravaVideo(VID2); if(!inicio2){ inicio2=Date.now(); resp.inicio_fase2=new Date().toISOString(); } avanca(); }
 /* abertura da Fase 2: vídeo curto da Brisa (~15 s), do mesmo jeito do primeiro */
 function abre2(p){
-  mostra(`<div class="rot">Fase 2</div>${videoBrisa(VID2,LEG2,"menor")}<div id="semvideo" hidden><p class="fala">${comNome("Você já me contou do que gosta, {n}. Agora vem a outra metade: desafios rápidos para os seus sentidos, um para cada.","Você já me contou do que gosta. Agora vem a outra metade: desafios rápidos para os seus sentidos, um para cada.")}</p></div>
+  mostra(`<div class="rot">Fase 2</div>${videoBrisa(VID2,LEG2,"menor")}<div id="semvideo" hidden><p class="fala">${comNome("Você já me contou do que gosta, {n}. Agora vem a outra metade: desafios rápidos para os seus sentidos.","Você já me contou do que gosta. Agora vem a outra metade: desafios rápidos para os seus sentidos.")}</p></div>
     <p class="prontos">Agora é com você.<br><em>Seus sentidos estão prontos?</em></p>
     <button class="btn cta" onclick="click();avanca()">Começar os jogos</button>`,
     c=>ligaVideo(c,LEG2,()=>{ c.querySelector("#semvideo").hidden=false; },VID2));
@@ -1666,7 +1668,10 @@ function abre2(p){
 
 /* jogo + "quanto curtiu" na mesma tela */
 function foco(cor){ document.body.classList.toggle("foco",!!cor); if(cor) document.body.style.setProperty("--foco",cor); }
-function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); JOGOS[s.id](s, ()=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000); setTimeout(()=>{ if(R[pos]===p) mostraCurtiu(p); },500); }); }
+function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); JOGOS[s.id](s, segue=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000);
+  /* 04/12 noite (Bloco 1, item 3): quando o jogo termina com uma pergunta ("Você conseguiu sentir o cheiro?"), tocou na resposta, já passa. Sem "Continuar". */
+  if(segue){ setTimeout(()=>{ if(R[pos]!==p) return; foco(null); pararSom(); botaoFundo(null); try{ desenhaMini(); }catch(e){} ocupado=false; avanca(); }, segue===true?700:segue); return; }
+  setTimeout(()=>{ if(R[pos]===p) mostraCurtiu(p); },500); }); }
 function mostraCurtiu(p){
   const cena=palco.querySelector(".cena"); if(!cena||cena.querySelector(".curtiu-in")) return;
   const s=SENT[p.i], k="curtiu_"+s.id, ok=cena.querySelector("#ok"); if(ok) ok.remove();
@@ -1810,7 +1815,8 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
     el.hidden=true; lb.hidden=false; let cur=-1; const ini=AUDIO_INICIO[id]||0;
     lb.onclick=()=>{ click(); const on=el.hidden; el.hidden=!on; lb.classList.toggle("on",on); lb.setAttribute("aria-pressed",on); resp["viagem_"+id+"_legenda"]=on; };
     try{ au=new Audio(AUDIO_VIAGEM[id]); }catch(_){ return semAudio(); }
-    if(ini){ try{ au.currentTime=ini; }catch(_){} au.addEventListener("loadedmetadata",()=>{ try{ if(au.currentTime<ini) au.currentTime=ini; }catch(_){} },{once:true}); }
+    if(ini){ try{ au.currentTime=ini; }catch(_){} au.addEventListener("loadedmetadata",()=>{ try{ if(au.currentTime<ini) au.currentTime=ini; }catch(_){} },{once:true});
+      au.addEventListener("playing",()=>{ try{ if(au.currentTime<ini-.5) au.currentTime=ini; }catch(_){} },{once:true}); }
     au.ontimeupdate=()=>{ if(acabou) return; if(!aindaNoJogo(s)){ try{ au.pause(); }catch(_){} acabou=true; clearInterval(rIt); return; }
       const t=au.currentTime, k=LG.findIndex(x=>t>=x[0]&&t<x[1]); if(k!==cur){ cur=k; el.classList.remove("on"); void el.offsetWidth; el.textContent=k>=0?LG[k][2]:""; if(k>=0) el.classList.add("on"); } };
     au.onended=()=>setTimeout(fim,700);
@@ -1908,14 +1914,15 @@ const JOGOS={
         if(p>=0){ sel.splice(p,1); b.classList.remove("sel"); } else { sel.push(k); b.classList.add("sel"); }
         pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)) limao(); },1800); } });
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
-      function limao(){ let volta=false; try{ volta=localStorage.getItem("7e_paladar_viagem")==="1"; }catch(_){} resp.paladar_viagem=volta?"completa":"curta";
+      /* 04/12 noite (Bloco 1, item 4, pedido do Daniel): sempre os dois momentos, primeiro o limão e depois o doce (milkshake); escolheu um, já passa */
+      function limao(){ const volta=true; resp.paladar_viagem="completa";
         const pergunta=c3=>{ if(!aindaNoJogo(s)) return; try{ localStorage.setItem("7e_paladar_viagem","1"); }catch(_){} fundo(s);
           const Q=volta?["Qual dos dois te deu mais vontade?",["Limão","Milkshake","Os dois","Nenhum"],"paladar_mais_vontade"]:["Você conseguiu sentir o gosto?",["Sim","Um pouco","Não"],"paladar_sentiu"];
           const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"};
           c3.innerHTML=`${cabSabor("De volta.")}<h2 class="mudou">${Q[0]}</h2>`+(volta
             ?`<div class="viagens duas">${["Limão","Milkshake"].map(o=>`<button class="opt viag" data-o="${o}"><img src="${FOTOV[o]}" alt=""><span>${o}</span></button>`).join("")}</div><div class="opts" style="margin-top:12px">${["Os dois","Nenhum"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`
             :`<div class="opts">${Q[1].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`);
-          c3.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp[Q[2]]=q.dataset.o; q.classList.add("sel"); c3.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(); }); };
+          c3.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp[Q[2]]=q.dataset.o; q.classList.add("sel"); c3.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); };
         /* cada momento numa tela própria: o limão; e, para quem volta ao app, o milkshake depois, em outra tela */
         /* 04/12 · Bloco 2, item 4 (pedido do Daniel): depois das 4 comidas, tudo passa sozinho, sem botão.
            A tela do momento mostra a frase por 3 s e o momento começa sozinho (só se ela ainda estiver no jogo). */
@@ -1923,13 +1930,13 @@ const JOGOS={
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
-          intro("Agora, outro momento.",()=>viagem(null,"milk",s,pergunta,"Momento do sabor")); },"Momento do sabor")); }
+          intro("Agora, um sabor doce.",()=>viagem(null,"milk",s,pergunta,"Momento do sabor")); },"Momento do sabor")); }
     }); },
   /* Momento do cheiro (antes "Viagem do cheiro"): momento guiado pela imaginação, de olhos fechados, na voz da Brisa (Praia ou Livro na estante) */
   olfato(s,fim){ mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens"><button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
       c.querySelectorAll(".opt.viag").forEach(b=>b.onclick=()=>{ somJogo(); const v=b.dataset.v; resp.olfato_viagem=v==="praia"?"Praia":"Livro na estante";
         viagem(null,v,s,c=>{ if(!aindaNoJogo(s)) return; fundo(s); c.innerHTML=`${cab(s,"De volta.")}<h2 class="mudou">Você conseguiu sentir o cheiro?</h2><div class="opts">${["Sim","Um pouco","Não"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`;
-          c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(); }); },"Momento do cheiro"); }); }); },
+          c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); },"Momento do cheiro"); }); }); },
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
   equilibrio(s,fim){ const VEL=[1700,1450,1250,1080,940,820,720,640]; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
     mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1</div>
@@ -1990,7 +1997,7 @@ const JOGOS={
           const tb=document.getElementById("cjtroca"); if(tb) tb.remove();
           const resposta={Relaxado:"Que bom. O seu corpo agradece a pausa.","Mais solto":"Isso é o seu corpo respondendo a você.",Igual:"Tudo bem. Só de reparar, você já esteve aqui.",Tenso:"Obrigada por contar. Perceber o corpo já é um bom começo."}[b.dataset.o];
           c.querySelector("#cj").insertAdjacentHTML("beforeend",`<p class="fala2">${resposta}</p>`); fala(c,resposta);
-          vibra([10,40,10]); corpoFeito(J.id); fim(); }); }); };
+          vibra([10,40,10]); corpoFeito(J.id); fim(2800); }); }); };   /* 04/12 noite: mostra a frase da Brisa e passa sozinho */
     const R={
       /* 1 · Aperta e solta (45 s): 3 voltas de 15 s — mãos, mãos de novo, ombros. Aperta 5 s (vibra sem parar / luz forte), solta e sente 10 s. */
       aperta(){ const V=[["maos","Aperte bem forte...","Agora solte. Sente a diferença?","Feche as mãos com força."],["maos","De novo: aperte bem forte...","Agora solte. Sente a diferença?","Mais uma vez, as mãos."],["ombros","Agora suba os ombros até as orelhas... bem forte...","Agora solte. Sente a diferença?","Agora os ombros."]];
@@ -2154,16 +2161,16 @@ function grafico(){
      e os 7 sentidos em volta, cada um com 1 a 3 luzes. Pouco texto. (Substitui os 3 cartões e o anel de bolinhas.) */
   /* 01/12: sem o "quanto curtiu": cada sentido mostra o nível do jogo (ou "feito"/"pulado"); todos os jogos feitos acendem na mandala */
   const pul=s=>resp["jogo_"+s.id]==="pulado", feito=s=>resp["jogo_"+s.id]==="completou";
-  const v=SENT.map(s=>feito(s)?2:0);
+  const v=SENT.map(s=>feito(s)||JOGOS_FORA.includes(s.id)?2:0);
   const NIVEL_MAX={visao:typeof DIF!=="undefined"?DIF.length:null};
   const nivelTxt=s=>{ const n=resp[s.id+"_nivel"]; return n!=null&&n!==""?"Nível "+n:"feito ✓"; };
   const W=Math.min(370,window.innerWidth*.94), TM=Math.round(W*.52), RL=W*.415;
   const rot=SENT.map((s,k)=>{ const ang=MC[k][2], x=50+Math.cos(ang)*RL/W*100, y=50+Math.sin(ang)*RL/W*100;
-    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":feito(s)?`<span class="nvres">${nivelTxt(s)}</span>`:"<em>—</em>"}</div>`; }).join("");
+    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${JOGOS_FORA.includes(s.id)?"<em>na Fase 1</em>":pul(s)?"<em>pulado</em>":feito(s)?`<span class="nvres">${nivelTxt(s)}</span>`:"<em>—</em>"}</div>`; }).join("");
   const cd=resp.carta_dourada, sd=cd&&SENT.find(x=>x.s===cd.sentido);
   mostra(`<div class="rot">Fase 2 completa</div>${resumoBrisa(2,destFase2(),"Sua Fase 2 em 3 momentos")}${cartaoJeito()}<h2 class="infotit">${comNome("{n}, seus 7 sentidos hoje","Seus 7 sentidos hoje")}</h2>
     <div class="infog">${mandala(TM,"minfo")}${rot}</div>
-    ${false?`<p class="infoforte">${forte.length>3?`Empate no topo: <b style="color:${claro(forte[0].cor)}">${forte.length} sentidos</b> brilharam igual hoje`:`Mais forte hoje: <b style="color:${claro(forte[0].cor)}">${forte.length===1?forte[0].s:forte.slice(0,-1).map(s=>s.s).join(", ")+" e "+forte[forte.length-1].s}</b>`}</p>`:`<p class="infoforte">Você passou pelos 7 sentidos <b>no seu ritmo</b>.</p>`}
+    ${false?`<p class="infoforte">${forte.length>3?`Empate no topo: <b style="color:${claro(forte[0].cor)}">${forte.length} sentidos</b> brilharam igual hoje`:`Mais forte hoje: <b style="color:${claro(forte[0].cor)}">${forte.length===1?forte[0].s:forte.slice(0,-1).map(s=>s.s).join(", ")+" e "+forte[forte.length-1].s}</b>`}</p>`:`<p class="infoforte">Você passou pelos jogos <b>no seu ritmo</b>.</p>`}
     ${cd&&sd?`<div class="infocarta"><img src="${foto(sd.id,cd.foto)}" alt=""><span>Sua carta dourada: <b>${esc(cd.escolha)}</b></span></div>`:""}
     <button class="btn" onclick="click();destravaVideo(VID3);avanca()">Continuar</button>
     <button class="btn sec" style="margin-top:16px" onclick="recomecar()">Fazer de novo</button>`, c=>{
@@ -2878,6 +2885,8 @@ function salvaVal(){ try{ localStorage.setItem("7e_app_novo_val_b4",JSON.stringi
   if(VDOC) VDOC.set({atualizado:new Date().toISOString(), itens:ITENS.map(x=>({id:x[0],item:x[1]+" · "+x[2],situacao:(val[x[0]]||{}).s||null,revisar:(val[x[0]]||{}).o||null,escolha:x[5]&&(val[x[0]]||{}).e!=null?x[5][val[x[0]].e]:null}))}).catch(()=>{}); }
 
 /* ============ INÍCIO ============ */
+/* 04/12 noite: quem estava no meio da Fase 2 quando o jogo do Tato saiu continua no mesmo lugar (o caminho ficou 1 tela menor) */
+try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length+JOGOS_FORA.length&&s.pos>0){ const t=R.findIndex(x=>x.t==="jogo")+2; if(s.pos>t) s.pos--; s.r=R.length; localStorage.setItem("7e_app_novo",JSON.stringify(s)); } }catch(e){}
 try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length&&s.pos>0&&s.pos<R.length-2){ resp=s.resp; pos=s.pos; inicio=s.inicio||Date.now(); inicio2=s.inicio2||null; } }catch(e){}
 try{ val=JSON.parse(localStorage.getItem("7e_app_novo_val_b4")||"{}")||{}; }catch(e){}
 if(PREVIA){ const b=document.createElement("button"); b.className="vbtn"; b.type="button"; b.textContent="Validar a prévia"; b.onclick=()=>{ click(); painel(); }; document.body.appendChild(b); }
@@ -2911,7 +2920,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=8"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=18"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=19"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
