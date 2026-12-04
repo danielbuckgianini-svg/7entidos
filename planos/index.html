@@ -125,7 +125,9 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     <textarea id="pix" readonly aria-label="Pix copia e cola"></textarea>
     <div class="grade"><button type="button" class="bt" id="copiar-pix">Copiar código do Pix</button></div>
     <p class="vale" id="vale"></p>
-    <p><b>Assim que o pagamento cair, o seu código aparece aqui sozinho.</b> Pode deixar esta página aberta.</p>
+    <p><b>Assim que o pagamento cair, o seu plano liga sozinho.</b> Pode deixar esta página aberta.</p>
+    <button type="button" class="bt" id="ja-paguei">Já paguei</button>
+    <p class="vale" id="ja-msg" role="status" aria-live="polite" style="min-height:24px"></p>
     <button type="button" class="bt sec" id="voltar">Voltar e trocar de plano</button>
   </section>
 
@@ -143,7 +145,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       <li>Na tela inicial, toque em <b>"Resgatar código"</b>.</li>
       <li>Digite o código acima e toque em <b>"Resgatar"</b>.</li>
     </ol>
-    <a class="bt sec" id="ativar-aqui" href="/app/">Usar o app neste aparelho</a>
+    <a class="bt" id="ativar-aqui" href="/app/">Entrar no app agora</a>
     <button type="button" class="bt sec" id="outra" style="margin-top:10px">Comprar outro plano</button>
     <p class="regra" style="margin-top:14px">Guarde o código: ele vale uma vez e liga o plano no aparelho em que for digitado.</p>
   </section>
@@ -165,6 +167,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   var ciclo = { pro:"mensal", premium:"mensal" };   /* MENSAL já marcado */
   if(q.get("ciclo") === "anual" && NOME[q.get("plano")]) ciclo[q.get("plano")] = "anual";
   var TESTE = (q.get("teste") || "").trim().toUpperCase();
+  var DE = String(q.get("de") || "").slice(0, 40);   /* de onde veio (ex.: app-porta): quem veio do app volta para ele depois de pagar */
   var K = "7e_planos_compra";   /* a última compra (para não perder o código se a página recarregar) */
   function $(id){ return document.getElementById(id); }
   function ler(){ try{ return JSON.parse(localStorage.getItem(K) || "null"); }catch(e){ return null; } }
@@ -234,7 +237,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       .then(function(r){ return r.json(); })
       .then(function(d){
         if(!d || !d.ok) throw new Error((d && d.erro) || "erro");
-        atual = { escolha:escolha, compra:compra, plano:d.plano, meses:d.meses, codigo:d.codigo, valor:d.valor, copia:d.pix_copia_e_cola, imagem:d.qr_code_imagem || "", vence:d.expira_em, pago:!!d.ja_pago, teste:!!TESTE };
+        atual = { escolha:escolha, compra:compra, plano:d.plano, meses:d.meses, codigo:d.codigo, valor:d.valor, copia:d.pix_copia_e_cola, imagem:d.qr_code_imagem || "", vence:d.expira_em, pago:!!d.ja_pago, teste:!!TESTE, de:DE };
         grava(atual); conta("plano_pix_gerado", { escolha:escolha });
         if(atual.pago) return pronto();
         mostraPix();
@@ -257,11 +260,11 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     if(falta <= 0){ clearInterval(tRel); $("vale").textContent = "Este Pix venceu. Toque em \"Voltar\" e gere um novo."; return; }
     $("vale").textContent = "O Pix vale por mais " + Math.floor(falta / 60) + " min " + ("0" + falta % 60).slice(-2) + " s.";
   }
-  function conferir(){
+  function conferir(manual){
     clearTimeout(tConf); if($("pagar").hidden || !atual) return;
     fetch(SERVIDOR + "/presente/status?codigo=" + encodeURIComponent(atual.codigo), { cache:"no-store" })
       .then(function(r){ return r.json(); })
-      .then(function(d){ if(d && d.ok && d.pago){ atual.pago = true; grava(atual); conta("plano_pix_pago", { escolha:atual.escolha }); return pronto(); } tConf = setTimeout(conferir, 4000); })
+      .then(function(d){ if(d && d.ok && d.pago){ atual.pago = true; grava(atual); conta("plano_pix_pago", { escolha:atual.escolha }); return pronto(); } if(manual === true) $("ja-msg").textContent = "Ainda não caiu. Às vezes leva 1 ou 2 minutos; a página continua conferindo sozinha."; tConf = setTimeout(conferir, 4000); })
       .catch(function(){ tConf = setTimeout(conferir, 6000); });
   }
   function pronto(){
@@ -271,8 +274,12 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     var msg = "Meu código do 7entidos (" + nomeEscolha(atual) + "): " + atual.codigo + "\nNo app, toque em \"Resgatar código\" na tela inicial e digite o código.";
     $("whats").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     $("ativar-aqui").href = "/app/?resgatar=" + encodeURIComponent(atual.codigo);
+    /* 04/12 noite (URGENTE, pedido do Daniel): quem veio do app volta direto para ele, com o plano ligado e a fase aberta */
+    if(/^app-/.test(atual.de || DE) && !atual.levou){ atual.levou = true; grava(atual); setTimeout(function(){ location.href = $("ativar-aqui").href; }, 2500); }
   }
   $("outra").onclick = function(){ grava(null); atual = null; tela("escolher"); };
+  /* 04/12 noite (URGENTE): "Já paguei" confere na hora */
+  $("ja-paguei").onclick = function(){ $("ja-msg").textContent = "Conferindo…"; clearTimeout(tConf); conferir(true); };
   $("voltar").onclick = function(){ clearInterval(tRel); clearTimeout(tConf); tela("escolher"); };
   function copiar(texto, bt, rot){
     function feito(){ bt.textContent = "Copiado!"; setTimeout(function(){ bt.textContent = rot; }, 2500); }

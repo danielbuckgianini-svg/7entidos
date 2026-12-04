@@ -132,7 +132,9 @@ function subtitulo(origem){
 }
 
 /* ---------- a tela ---------- */
-function fecha(){ var o = document.getElementById("pl-tela"); if(o){ o.remove(); document.body.classList.remove("pl-aberta"); } document.removeEventListener("keydown", tecla); }
+function fecha(){ var o = document.getElementById("pl-tela"); if(o){ o.remove(); document.body.classList.remove("pl-aberta"); } document.removeEventListener("keydown", tecla);
+  /* 04/12 noite (URGENTE): ao fechar os planos, confere se um Pix já caiu; se caiu, liga o plano e entra na fase */
+  try{ if(typeof window.confereEAvisa === "function") window.confereEAvisa(); }catch(x){} }
 function tecla(e){ if(e.key === "Escape") fecha(); }
 function tq(){ try{ click(); }catch(e){} }
 

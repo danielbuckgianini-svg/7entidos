@@ -39,6 +39,7 @@ function topo(t){ try{ if(typeof window.rgTopo === "function") window.rgTopo(t);
 var css = document.createElement("style");
 css.textContent =
  ".jf-quando{font-size:21px;line-height:1.35;margin:6px 0 14px}" +
+ ".jf-continuar{margin:14px auto 0;max-width:420px}.jf-continuar .btn{width:100%;min-height:56px}.jf-msg{min-height:24px;font-size:18px;margin:8px 0 0;color:#f5e6b8}" +
  ".jf-tag{display:inline-block;margin:4px 0 12px;padding:6px 12px;border-radius:999px;background:rgba(245,197,66,.16);border:1px solid rgba(245,197,66,.55);color:#f5c542;font-weight:800;font-size:15px}" +
  ".jf-mec{display:grid;gap:8px;margin:14px 0}" +
  ".jf-mec div{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1.5px dashed rgba(169,179,209,.45);opacity:.85}" +
@@ -84,13 +85,26 @@ function portaTrancada(n){
   mostra(planta() + '<div data-jf-trava="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     (fimF2 ? brisa("Você terminou mais uma fase. Olha uma sensação que já é sua.", "brisa-049.mp3") : "") +
     '<h2>A Fase ' + n + ' está esperando por você.</h2>' + am +
-    '<p class="jf-quando">As Fases 3 a 7 abrem com o Pro ou o Premium. Tudo o que você já fez continua guardado.</p>' + bloco);
+    '<p class="jf-quando">As Fases 3 a 7 abrem com o Pro ou o Premium. Tudo o que você já fez continua guardado.</p>' + bloco +
+    /* 04/12 noite (URGENTE, pedido do Daniel): "Continuar" embaixo de "Ver planos": confere o plano na hora.
+       Pago (Pro/Premium, inclusive Pix que acabou de cair) → entra direto na fase; não pago → mostra os planos de novo. */
+    '<div class="jf-continuar"><button class="btn sec" type="button" onclick="jfConfere(this)">Continuar</button><p class="jf-msg" role="status" aria-live="polite"></p></div>');
   var K = "7e_oferta_vista", v = {}; try{ v = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(x){}
   if(fimF2 && !v.f2 && window.PLANOS) setTimeout(function(){
     if(!document.querySelector('[data-jf-trava="' + n + '"]') || document.getElementById("pl-tela")) return;
     PLANOS.abre("fimF2").then(function(ok){ if(ok){ v.f2 = LIB.agora(); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){} } });
   }, 2600);
 }
+window.jfConfere = function(bt){ tq(); if(LIB.plano().tipo !== "gratis") return segue();
+  var msg = bt && bt.parentNode.querySelector(".jf-msg"), t = bt ? bt.textContent : ""; if(bt){ bt.disabled = true; bt.textContent = "Conferindo…"; }
+  var conf = typeof window.confereEAvisa === "function" ? window.confereEAvisa() : Promise.resolve({ ok:false });
+  conf.then(function(r){ if(bt){ bt.disabled = false; bt.textContent = t; }
+    if(r && r.ok) return;                                   /* boas-vindas na tela; "Ir para a Fase 3" segue */
+    if(LIB.plano().tipo !== "gratis") return segue();
+    if(r && r.erro === "nao_pago"){ if(msg) msg.textContent = "Seu Pix ainda não caiu. Assim que cair, o app libera sozinho."; return; }
+    if(r && r.erro === "rede"){ if(msg) msg.textContent = "Sem conexão agora. Confira a internet e toque de novo."; return; }
+    if(window.PLANOS && PLANOS.abre) PLANOS.abre("porta"); });
+};
 /* 02/12 · teste de procura (app Android sem a compra do Google, régua do Grátis de 01/12): na espera da Fase 3,
    o botão "Ver planos" (sem preço) e, no fim da Fase 2, a tela abre sozinha UMA vez. Depois ela segue a régua normal. */
 function procuraAqui(n){ return n === 3 && window.PLANOS && LIB.androidApp && LIB.androidApp() && !LIB.regraNova() && LIB.plano().tipo === "gratis"; }
