@@ -89,4 +89,14 @@ window.imagemRetrato = function(){
 };
 window.compartilhaRetrato = function(){ tq(); try{ resp.retrato_compartilhou = (resp.retrato_compartilhou || 0) + 1; }catch(x){}
   cartaoMostra({ titulo:"Meu retrato rápido", gerar:window.imagemRetrato, nome:"Meu-retrato-7entidos.jpg", tipo:"image/jpeg", texto:"Este é o meu retrato no 7entidos. Faça o seu também:" }); };
+/* ---------- 04/12 · Bloco 1, item 3: CONVIDAR outra pessoa a fazer o teste (fim da Fase 1) ----------
+   O link é sempre a /baixar com etiqueta (nunca o link direto da loja): quem recebe vai para a Google Play (Android)
+   ou para o app no navegador (iPhone), e a origem fica "convite". A /baixar não mostra link de planos para quem vem do convite.
+   Vai só o texto e o link: nada do que a pessoa escolheu. */
+var CONVITE_LINK = "https://7entidos.com.br/baixar?utm_source=convite&utm_medium=mensagem&utm_campaign=fase1_retrato";
+var CONVITE_TXT = "Estou te conhecendo, quero saber qual é o seu perfil. Faça o teste do 7entidos:";
+window.convidaAlguem = function(){ tq(); try{ resp.convite_enviou = (resp.convite_enviou || 0) + 1; }catch(x){}
+  var texto = CONVITE_TXT + " " + CONVITE_LINK;
+  if(navigator.share){ navigator.share({ title:"7entidos", text:texto }).catch(function(){}); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); };
 })();

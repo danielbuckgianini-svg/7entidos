@@ -1622,8 +1622,9 @@ function fim1(){
     <div class="rt-brisa"><img src="${BRISA}" alt="Brisa"><p class="rt-leg" id="rtleg" aria-live="polite"></p></div>
     <div class="rt-ouvir"><button type="button" class="btn sec" id="rtvoz">▶ Ouvir a Brisa</button></div>
     ${mosaico(true).replace('class="mosaico grande','class="mosaico grande rt-esconde')}
-    <div class="rt-fim" id="rtfim"><p class="mapaex">Essas escolhas, somadas às próximas fases, vão formar o seu <em style="color:var(--ouro);font-style:normal">mapa exclusivo</em>.</p>
+    <div class="rt-fim" id="rtfim">${window.plantaFlorFim1?plantaFlorFim1():""}<p class="mapaex">Essas escolhas, somadas às próximas fases, vão formar o seu <em style="color:var(--ouro);font-style:normal">mapa exclusivo</em>.</p>
     <button class="btn sec" type="button" onclick="rtPara();compartilhaRetrato()">Compartilhar meu retrato</button>
+    <button class="btn sec" type="button" onclick="rtPara();convidaAlguem()">Convidar alguém</button>
     <button class="btn" onclick="rtPara();comecar2()">Começar a Fase 2</button>
     <p class="miud mini">Se quiser parar agora, pode fechar: a Fase 2 fica esperando aqui.</p></div>`, c=>rtNarra(c,falas));
   salvaLocal();
@@ -2897,14 +2898,14 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=6"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=5"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=3"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=32"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=8"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=17"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=18"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
