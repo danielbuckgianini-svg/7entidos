@@ -36,6 +36,14 @@ export const PLANOS = {
 // O Mercado Pago exige um e-mail de comprador. Para não pedir dado pessoal, usamos o e-mail da empresa
 // (decisão do Daniel, 30/11: opção A). Ele é diferente do e-mail da conta do Mercado Pago da DBGIANINI.
 const EMAIL_COMPRADOR = "contato@bsgianini.com";
+// 04/12 (Daniel): a página pede o e-mail de quem paga (digitado 2 vezes) para o Mercado Pago mandar o aviso do Pix
+// e o comprovante para a própria pessoa. O e-mail vai SÓ para o pedido do Mercado Pago: não é guardado aqui.
+// Sem e-mail (página antiga ainda no cache), continua o e-mail da empresa.
+export function emailValido(v) {
+  const e = String(v == null ? "" : v).trim().toLowerCase();
+  if (!e || e.length > 120) return null;
+  return /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-z]{2,}$/.test(e) ? e : null;
+}
 
 // Validade do Pix: 30 minutos (o Mercado Pago aceita de 30 minutos a 30 dias).
 const VALIDADE_MINUTOS = 30;
@@ -109,9 +117,9 @@ async function guardar(env, p) {
 }
 
 // ---------- 1. Criar o Pix ----------
-export function montarPedido(codigo, preco, modoTeste, produto = PRODUTO) {
+export function montarPedido(codigo, preco, modoTeste, produto = PRODUTO, email = null) {
   const valor = preco.toFixed(2); // o Mercado Pago quer texto, ex.: "1.00"
-  const payer = { email: EMAIL_COMPRADOR };
+  const payer = { email: emailValido(email) || EMAIL_COMPRADOR };
   // Só no teste: com o nome "APRO" o Mercado Pago aprova o Pix de teste sozinho (documentação oficial).
   if (modoTeste) payer.first_name = "APRO";
   return {
@@ -157,7 +165,7 @@ async function gerarPix(env, extra = {}) {
       "Content-Type": "application/json",
       "X-Idempotency-Key": crypto.randomUUID(),
     },
-    body: JSON.stringify(montarPedido(codigo, preco, env.MP_MODO_TESTE === "sim", extra.produto || PRODUTO)),
+    body: JSON.stringify(montarPedido(codigo, preco, env.MP_MODO_TESTE === "sim", extra.produto || PRODUTO, extra.email)),
   });
 
   if (!r.ok) {
@@ -530,12 +538,14 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
     if (pago && (pago.status === "pago" || pago.status === "usado")) return { status: 200, dados: { ok: true, ja_pago: true, token: a.token, codigo: a.codigo } };
     if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
   }
+  const email = corpo && corpo.email != null && String(corpo.email).trim() !== "" ? emailValido(corpo.email) : null;
+  if (corpo && corpo.email != null && String(corpo.email).trim() !== "" && !email) return { status: 400, dados: { ok: false, erro: "email_invalido" } };
   const token = await tokenNovo(env);
   // Teste de ponta a ponta (02/12): com o código de revisão (segredo CODIGO_REVISAO), o Pix sai de R$ 1,00.
   // Sem o código certo, nada muda: vale o preço do painel (PRECO_PRESENTE).
   const teste = !!(corpo && corpo.teste && ehCodigoRevisao(env, String(corpo.teste).trim().toUpperCase()));   // aceita minúsculas e espaços
   if (teste) console.log("natal_teste_1_real");
-  const g = await gerarPix(env, teste ? { natal: token, preco: 1, teste: true } : { natal: token });
+  const g = await gerarPix(env, teste ? { natal: token, preco: 1, teste: true, email } : { natal: token, email });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
   const criado = await criarNatal(env, v.dados, { token, codigo: g.codigo, agora, teste });
   const dados = { ok: true, token, codigo: g.codigo, codigo_presente: criado.registro.codigo_presente, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
@@ -547,7 +557,8 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
 // ---------- Bloco 4 · Comprar o Pro ou o Premium pelo Pix (página 7entidos.com.br/planos/) ----------
 // corpo: { escolha: "pro-anual" | "pro-mensal" | "premium-anual" | "premium-mensal", compra: "id-da-tentativa", teste?: código de revisão }
 // O mesmo "compra" devolve o MESMO Pix (clique duplo, página recarregada): nunca cobra duas vezes.
-// Nada da pessoa é pedido nem guardado (só o código, o plano, o tempo, o valor e o número do pedido no Mercado Pago).
+// Nada da pessoa é guardado (só o código, o plano, o tempo, o valor e o número do pedido no Mercado Pago).
+// O e-mail de quem paga (04/12) vai só para o pedido do Mercado Pago.
 export async function criarPlanoPix(env, corpo, agora = Date.now()) {
   const escolha = String((corpo && corpo.escolha) || "");
   const prod = PLANOS[escolha];
@@ -564,11 +575,13 @@ export async function criarPlanoPix(env, corpo, agora = Date.now()) {
       if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
     }
   }
+  const email = corpo && corpo.email != null && String(corpo.email).trim() !== "" ? emailValido(corpo.email) : null;
+  if (corpo && corpo.email != null && String(corpo.email).trim() !== "" && !email) return { status: 400, dados: { ok: false, erro: "email_invalido" } };
   // Teste de ponta a ponta: com o código de revisão (segredo CODIGO_REVISAO) o Pix sai de R$ 1,00 e fica marcado "teste".
   const teste = !!(corpo && corpo.teste && ehCodigoRevisao(env, String(corpo.teste).trim().toUpperCase()));
   if (teste) console.log("plano_teste_1_real");
   const produto = { titulo: prod.titulo, codigoInterno: escolha };
-  const g = await gerarPix(env, { plano: prod.plano, meses: prod.meses, produto, preco: teste ? 1 : prod.valor, teste });
+  const g = await gerarPix(env, { plano: prod.plano, meses: prod.meses, produto, preco: teste ? 1 : prod.valor, teste, email });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
   const dados = { ok: true, escolha, plano: prod.plano, meses: prod.meses, codigo: g.codigo, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
     qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };

@@ -68,6 +68,13 @@ textarea{width:100%;min-height:96px;padding:12px;border-radius:14px;border:1.5px
 .teste{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:#7ddb8b;color:#15110a;font-weight:800;font-size:16px}
 footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--ouro)}
 [hidden]{display:none!important}
+/* 04/12 · e-mail de quem paga */
+.campo{display:block;font-weight:700;font-size:18px;margin:16px 0 6px}
+.entrada{box-sizing:border-box;width:100%;min-height:56px;padding:0 16px;border-radius:14px;border:2px solid rgba(169,179,209,.5);background:#111B3D;color:#F4ECDC;font:600 18px Manrope,system-ui,sans-serif}
+.entrada:focus{outline:3px solid #F5C542;outline-offset:2px}
+.aviso-email{min-height:24px;color:#ffb48a;font-weight:700;font-size:18px;margin:10px 0 0}
+#gerar{margin-top:16px}#gerar:disabled{opacity:.45;cursor:not-allowed}
+#voltar-dados{margin-top:12px}
 </style>
 </head>
 <body>
@@ -91,6 +98,22 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       <a class="link" href="/presente/">Ver o presente de Natal</a>
     </div>
     <p class="regra" style="margin-top:22px">Já tem um código? No app, toque em "Resgatar código" na tela inicial.</p>
+  </section>
+
+  <!-- 1b · 04/12: e-mail de quem paga (digitado 2 vezes). Vai só para o Mercado Pago mandar o aviso do Pix e o comprovante. -->
+  <section id="dados" hidden aria-live="polite">
+    <h2>Para onde mandamos o comprovante?</h2>
+    <p class="sub" id="dados-sub"></p>
+    <form id="form-email" novalidate>
+      <label class="campo" for="email1">Seu e-mail</label>
+      <input class="entrada" id="email1" type="email" inputmode="email" autocomplete="email" maxlength="120" required>
+      <label class="campo" for="email2">Digite o e-mail de novo</label>
+      <input class="entrada" id="email2" type="email" inputmode="email" autocomplete="off" maxlength="120" required>
+      <p class="aviso-email" id="email-aviso" aria-live="polite"></p>
+      <p class="regra">Usamos o seu e-mail só para o Mercado Pago te mandar o aviso do Pix e o comprovante. Ele não fica guardado com a gente.</p>
+      <button type="submit" class="bt" id="gerar" disabled>Gerar o Pix</button>
+    </form>
+    <button type="button" class="bt sec" id="voltar-dados">Voltar e trocar de plano</button>
   </section>
 
   <!-- 2 · pagar com Pix -->
@@ -174,18 +197,39 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   document.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return; var c = b.closest(".c"); if(!c) return; var p = c.dataset.p;
     if(b.dataset.ciclo){ ciclo[p] = b.dataset.ciclo; c.querySelectorAll("[data-ciclo]").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.ciclo === ciclo[p])); }); c.querySelector(".valor").innerHTML = precoHTML(p); }
-    if(b.hasAttribute("data-compra")) criar(p, ciclo[p], b);
+    if(b.hasAttribute("data-compra")) pedeEmail(p, ciclo[p]);
   });
 
   /* ---------- criar o Pix ---------- */
   var atual = null, tConf = null, tRel = null;
   function idCompra(){ var a = new Uint8Array(12); crypto.getRandomValues(a); return "pl-" + Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function erro(t){ $("erro").textContent = t || ""; }
-  function criar(p, c, bt){
+  /* 04/12 · antes do Pix, o e-mail de quem paga, digitado 2 vezes (não é guardado no aparelho nem no servidor) */
+  var pendente = null;
+  function emailOk(v){ v = String(v || "").trim(); return v.length <= 120 && /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-zA-Z]{2,}$/.test(v); }
+  function confereEmail(mostrar){
+    var a = $("email1").value.trim(), b = $("email2").value.trim(), msg = "";
+    if(mostrar && a && !emailOk(a)) msg = "Confira o e-mail: parece que falta alguma parte (por exemplo, @gmail.com).";
+    else if(mostrar && b && a.toLowerCase() !== b.toLowerCase()) msg = "Os dois e-mails estão diferentes. Confira e digite de novo.";
+    $("email-aviso").textContent = msg;
+    var ok = emailOk(a) && a.toLowerCase() === b.toLowerCase(); $("gerar").disabled = !ok; return ok;
+  }
+  function pedeEmail(p, c){
+    erro(""); pendente = { p:p, c:c };
+    $("dados-sub").textContent = NOME[p] + (c === "anual" ? " anual (1 ano)" : " mensal (1 mês)") + ". Depois de pagar, o seu código aparece nesta página.";
+    tela("dados"); confereEmail(false); setTimeout(function(){ $("email1").focus(); }, 50);
+  }
+  $("email1").addEventListener("input", function(){ confereEmail(false); });
+  $("email2").addEventListener("input", function(){ confereEmail(false); });
+  $("email1").addEventListener("blur", function(){ confereEmail(true); });
+  $("email2").addEventListener("blur", function(){ confereEmail(true); });
+  $("form-email").addEventListener("submit", function(e){ e.preventDefault(); if(!confereEmail(true) || !pendente) return; criar(pendente.p, pendente.c, $("gerar"), $("email1").value.trim()); });
+  $("voltar-dados").onclick = function(){ tela("escolher"); };
+  function criar(p, c, bt, email){
     erro(""); var escolha = p + "-" + c, antes = ler();
     var compra = antes && antes.escolha === escolha && !antes.pago && antes.compra ? antes.compra : idCompra();   /* mesma escolha = o mesmo Pix */
     bt.disabled = true; var t = bt.textContent; bt.textContent = "Gerando o Pix…";
-    var corpo = { escolha:escolha, compra:compra }; if(TESTE) corpo.teste = TESTE;
+    var corpo = { escolha:escolha, compra:compra }; if(TESTE) corpo.teste = TESTE; if(email) corpo.email = email;
     fetch(SERVIDOR + "/planos/criar", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(corpo) })
       .then(function(r){ return r.json(); })
       .then(function(d){
@@ -195,11 +239,11 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
         if(atual.pago) return pronto();
         mostraPix();
       })
-      .catch(function(){ erro("Não conseguimos gerar o Pix agora. Confira a internet e tente de novo."); })
+      .catch(function(e){ erro(e && e.message === "email_invalido" ? "Confira o e-mail: ele parece estar incompleto." : "Não conseguimos gerar o Pix agora. Confira a internet e tente de novo."); })
       .then(function(){ bt.disabled = false; bt.textContent = t; });
   }
   function nomeEscolha(a){ return NOME[a.plano] + (a.meses === 12 ? " anual (1 ano)" : " mensal (1 mês)"); }
-  function tela(id){ ["escolher","pagar","pronto"].forEach(function(x){ $(x).hidden = x !== id; }); scrollTo(0, 0); }
+  function tela(id){ ["escolher","dados","pagar","pronto"].forEach(function(x){ $(x).hidden = x !== id; }); scrollTo(0, 0); }
   function mostraPix(){
     tela("pagar");
     $("pagar-sub").textContent = nomeEscolha(atual) + " · " + (atual.valor || "") + (atual.teste ? " (teste)" : "") + ". Pagamento único, não renova sozinho.";
