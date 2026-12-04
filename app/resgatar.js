@@ -119,10 +119,9 @@
             o.querySelector(".rsg-caixa").innerHTML =
               '<h2 id="rsg-tit">Pronto!</h2><p class="rsg-sub">Seu ' + (tipo === "pro" ? "Pro" : "Premium") + ' está ativo até <b>' + dataBR(ate) + '</b>.</p>' +
               '<button class="btn" type="button" id="rsg-fim">Continuar</button>';
-            o.querySelector("#rsg-fim").onclick = function(){ fecha(); atualizaLinhas(); };
+            o.querySelector("#rsg-fim").onclick = function(){ fecha(); atualizaLinhas(); segueFase(); };
             if(typeof vibra === "function") try{ vibra(30); }catch(e){}
-            if(tipo === "premium") window.dispatchEvent(new CustomEvent("7e-premium", { detail: { ate: ate.toISOString() } }));
-            else window.dispatchEvent(new CustomEvent("7e-plano", { detail: { tipo: "pro", ate: ate.toISOString() } }));
+            marcaUsado(codigo); avisaPlano(tipo, ate);
             return;
           }
           msg.textContent = MSG[d && d.erro] || MSG.outro; msg.className = "rsg-msg erro";
@@ -131,6 +130,58 @@
         .then(function(){ clearTimeout(t); ocupado = false; ir.disabled = false; if(ir.isConnected) ir.textContent = "Resgatar"; });
     };
   }
+
+  /* 04/12 noite (URGENTE, Pix do Daniel): o Pix pago no site (/planos) não ligava o plano sozinho: só com o "Resgatar código".
+     Agora o app confere sozinho a última compra feita NESTE aparelho (a /planos guarda o código em "7e_planos_compra",
+     no mesmo site): se o Pix caiu, usa o código e liga o plano, sem a pessoa digitar nada.
+     Confere ao abrir o app, ao voltar para ele e no botão "Continuar" da porta da fase. Nunca pede dados de pagamento. */
+  var STATUS = "https://7entidos-pagamentos.buck-0ab.workers.dev/presente/status?codigo=", K_USADOS = "7e_pix_usados";
+  function usados(){ try{ return JSON.parse(localStorage.getItem(K_USADOS) || "[]") || []; }catch(e){ return []; } }
+  function marcaUsado(c){ var u = usados(); if(u.indexOf(c) < 0){ u.push(c); try{ localStorage.setItem(K_USADOS, JSON.stringify(u.slice(-20))); }catch(e){} } }
+  function avisaPlano(tipo, ate){
+    if(tipo === "premium") try{ window.dispatchEvent(new CustomEvent("7e-premium", { detail: { ate: ate.toISOString() } })); }catch(e){}
+    try{ window.dispatchEvent(new CustomEvent("7e-plano", { detail: { tipo: tipo, ate: ate.toISOString() } })); }catch(e){}
+  }
+  function segueFase(){ try{ if(typeof window.jfSegue === "function" && !document.body.classList.contains("emf3")) window.jfSegue(); }catch(e){} }   /* entra direto na fase em que ela está (a Fase 3) */
+  /* usa o código no servidor e liga o plano (o mesmo caminho do "Resgatar código") */
+  function usarCodigo(codigo){
+    return fetch(SERVIDOR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo: codigo }) })
+      .then(function(r){ return r.json().catch(function(){ return { ok: false, erro: "outro" }; }); })
+      .then(function(d){
+        if(!(d && d.ok)){ if(d && d.erro === "ja_usado") marcaUsado(codigo); return { ok: false, erro: (d && d.erro) || "outro" }; }
+        var tipo = d.plano === "pro" ? "pro" : "premium", ate = tipo === "pro" ? somaMesesPro(d.meses || 1) : somaMeses(d.meses || 1);
+        try{ localStorage.setItem(K_COD, codigo); }catch(e){}
+        marcaUsado(codigo); avisaPlano(tipo, ate);
+        return { ok: true, tipo: tipo, ate: ate };
+      }).catch(function(){ return { ok: false, erro: "rede" }; });
+  }
+  var conferindo = null;
+  function confereCompraSite(){
+    if(conferindo) return conferindo;
+    var a = null; try{ a = JSON.parse(localStorage.getItem("7e_planos_compra") || "null"); }catch(e){}
+    if(!a || !a.codigo || !FORMATO.test(a.codigo) || usados().indexOf(a.codigo) >= 0 || localStorage.getItem(K_COD) === a.codigo) return Promise.resolve({ ok: false, erro: "sem_compra" });
+    var cod = a.codigo;
+    conferindo = fetch(STATUS + encodeURIComponent(cod), { cache: "no-store" }).then(function(r){ return r.json(); })
+      .then(function(d){ if(!(d && d.ok && d.pago)) return { ok: false, erro: "nao_pago" }; return usarCodigo(cod); })
+      .catch(function(){ return { ok: false, erro: "rede" }; })
+      .then(function(r){ conferindo = null; return r; });
+    return conferindo;
+  }
+  /* boas-vindas curtas e, se ela estiver na porta da fase, entra direto */
+  function boasVindas(r){
+    fecha(); var pl = document.getElementById("pl-tela"); if(pl){ pl.remove(); document.body.classList.remove("pl-aberta"); }
+    var o = document.createElement("div"); o.id = "rsg"; o.className = "rsg-fundo";
+    o.innerHTML = '<div class="rsg-caixa" role="dialog" aria-modal="true" aria-labelledby="rsg-tit"><div class="rsg-estrela" aria-hidden="true">✦</div><h2 id="rsg-tit">Bem-vindo ao ' + (r.tipo === "pro" ? "Pro" : "Premium") + '!</h2>' +
+      '<p class="rsg-sub">Seu pagamento caiu. Seu plano está ativo até <b>' + dataBR(r.ate) + '</b>. A Fase 3 já está aberta para você.</p>' +
+      '<button class="btn" type="button" id="rsg-fim">Ir para a Fase 3</button></div>';
+    document.body.appendChild(o);
+    o.querySelector("#rsg-fim").onclick = function(){ if(typeof click === "function") try{ click(); }catch(e){} fecha(); atualizaLinhas(); segueFase(); };
+    if(typeof vibra === "function") try{ vibra(30); }catch(e){}
+  }
+  function confereEAvisa(){ return confereCompraSite().then(function(r){ if(r && r.ok) boasVindas(r); return r; }); }
+  addEventListener("load", function(){ setTimeout(confereEAvisa, 1500); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) confereEAvisa(); });
+  addEventListener("pageshow", function(e){ if(e.persisted) confereEAvisa(); });
 
   /* Depois de resgatar, atualiza a linha que já está na tela. */
   function atualizaLinhas(){ document.querySelectorAll(".rsg-linha").forEach(function(p){ p.outerHTML = linkResgatar(); }); }
@@ -151,13 +202,15 @@
     ".rsg-msg{min-height:22px;margin:10px 0 14px;font-size:15px;color:#c9d0ea}" +
     ".rsg-msg.erro{color:#ffb4a8}" +
     ".rsg-caixa .btn{width:100%;box-sizing:border-box}" +
-    ".rsg-caixa .btn[disabled]{opacity:.6}";
+    ".rsg-caixa .btn[disabled]{opacity:.6}" +
+    ".rsg-estrela{font-size:40px;color:var(--ouro,#f5c542);margin-bottom:4px}" + ".rsg-sub{font-size:18px!important}";
   document.head.appendChild(css);
 
   /* 02/12 · Bloco D: /app/?resgatar=XXXX-XXXX (botão "Usar o app neste aparelho" da página /planos) abre o "Resgatar código" já preenchido */
   (function(){ var m = /[?&]resgatar=([^&#]+)/.exec(location.search); if(!m) return; var c = arruma(decodeURIComponent(m[1]));
     if(!FORMATO.test(c)) return;
-    function vai(){ abreResgatar(); var i = document.getElementById("rsg-cod"); if(i) i.value = c; }
+    function manual(){ abreResgatar(); var i = document.getElementById("rsg-cod"); if(i) i.value = c; }
+    function vai(){ if(usados().indexOf(c) >= 0) return; usarCodigo(c).then(function(r){ if(r.ok) boasVindas(r); else if(r.erro !== "ja_usado") manual(); }); }
     if(document.readyState === "complete") setTimeout(vai, 1200); else addEventListener("load", function(){ setTimeout(vai, 1200); }); })();
   window.linkResgatar = linkResgatar;
   window.abreResgatar = abreResgatar;
@@ -165,4 +218,6 @@
   window.atualizaLinhasResgatar = atualizaLinhas;
   window.premiumAtivo = premiumAtivo;
   window.premiumAte = premiumAte;
+  window.confereCompraSite = confereCompraSite;
+  window.confereEAvisa = confereEAvisa;
 })();
