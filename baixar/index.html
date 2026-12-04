@@ -21,7 +21,7 @@ small{display:block;margin-top:16px;color:#a9b3d1}
   <img src="/assets/home/mandala-7.webp" alt="Mandala do 7entidos">
   <h1>Baixe o app 7entidos</h1>
   <p>As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
-  <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqr_video%26utm_medium%3Dqr%26utm_campaign%3Dbaixar">Disponível no Google Play</a>
+  <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqrcode%26utm_medium%3Dvideo_cartaz%26utm_campaign%3Dapp">Disponível no Google Play</a>
   <a class="i" href="/app/?iphone=1&origem=qr">Tenho iPhone</a>
   <small><a style="display:inline;padding:0;color:#f5c542" href="/planos/">Ver os planos Pro e Premium</a></small>
   <small>Tem mais lá no nosso canal: <a style="display:inline;padding:0;color:#f5c542" href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></small>
@@ -29,7 +29,7 @@ small{display:block;margin-top:16px;color:#a9b3d1}
 <script src="/pesquisa/config.js?v=20261124"></script>
 <script>
 /* QR code dos vídeos E anúncios: leva cada pessoa direto para o lugar certo do aparelho dela.
-   - Link SEM utm_* (QR dos vídeos): comportamento de sempre, marca "qr_video" na Google Play
+   - Link SEM utm_* (QR dos vídeos): leva para a Google Play com a etiqueta "qrcode / video_cartaz / app"
      e registra "qr-video" na planilha.
    - Link COM utm_source / utm_medium / utm_campaign (anúncios): repassa esses valores para a
      Google Play (referrer) e para a planilha (pesquisa "anuncio", onde = utm_source).
@@ -57,7 +57,7 @@ small{display:block;margin-top:16px;color:#a9b3d1}
 
   var ref;
   if(etiqueta){
-    ref="utm_source="+(fonte||"qr_video")+"&utm_medium="+(meio||"qr")+"&utm_campaign="+etiqueta;
+    ref="utm_source="+(fonte||"qrcode")+"&utm_medium="+(meio||"video_cartaz")+"&utm_campaign="+etiqueta;
   } else if(anuncio){
     ref=[];
     if(fonte) ref.push("utm_source="+fonte);
@@ -65,7 +65,8 @@ small{display:block;margin-top:16px;color:#a9b3d1}
     if(campanha) ref.push("utm_campaign="+campanha);
     ref=ref.join("&");
   } else {
-    ref="utm_source=qr_video&utm_medium=qr&utm_campaign=baixar";
+    /* 04/12: QR code dos vídeos e do cartaz (7entidos.com.br/baixar, sem nada depois) */
+    ref="utm_source=qrcode&utm_medium=video_cartaz&utm_campaign=app";
   }
   var PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer="+encodeURIComponent(ref);
   if(etiqueta) PLAY+="&utm_campaign="+etiqueta;
