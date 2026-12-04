@@ -105,7 +105,7 @@ window.RG_BANCO = {
   9:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
   8:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
   7:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
-  6:  {soc:"Estar com quem eu amo",pau:"Desligar e descansar a cabeça",sen:"A sensação em si: o som, o cheiro, o toque",con:"Ter uma recompensa no fim",jei:"Fazer do meu jeito, no meu tempo",des:"Me desafiar e ver que eu consigo"},
+  6:  {soc:"Tem alguém por perto",pau:"Dá uma pausinha",sen:"Uma sensação gostosinha",con:"Ganho algo pequeno",jei:"Fiz do meu jeito",des:"Deu um pouco de trabalho"},   /* 04/12 noite (Daniel, item 17): no 6, motivos mornos */
   5:  {soc:"Estar ou não com alguém, tanto faz",pau:"Não cansa nem descansa",sen:"Não tem cor, cheiro nem gosto especial",con:"Não ganho nem perco nada",jei:"Não fui eu que escolhi, mas tanto faz",des:"Não foi difícil nem fácil, tanto faz"},
   4: {}, 3: {}, 2: {}, 1: {}, 0: {}
  },

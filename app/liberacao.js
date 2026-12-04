@@ -249,6 +249,7 @@ function desenhaPainel(){
       '<button type="button" data-acao="h3">+3 horas</button><button type="button" data-acao="d1">+1 dia</button><button type="button" data-acao="real">Relógio real</button></div>' +
     '<div class="rot">Fases</div><table>' + [1,2,3,4,5,6,7].map(linhaFase).join("") + '</table>' +
     '<div class="lin" style="margin-top:10px">' + (s.fim[at] == null && info(at).aberta ? '<button type="button" data-acao="termina">Terminar a Fase ' + at + ' agora (teste)</button>' : '') +
+      (typeof window.rgRecomecaF4 === "function" ? '<button type="button" data-acao="recf4">↺ Recomeçar a Fase 4</button>' : '') +   /* 04/12: apaga só as respostas da Fase 4 */
       '<button type="button" data-acao="zera">Zerar a liberação</button><button type="button" data-acao="fecha">Fechar</button></div>' +
     '<p><small>Este painel só existe na prévia. "Terminar a Fase N agora" só marca a hora do fim, para testar a régua; não preenche as respostas da fase.</small></p>';
 }
@@ -269,6 +270,7 @@ function abrePainel(){
     if(a === "d1") return salvaPrevia({ desloc:(pv.desloc || 0) + DIA });
     if(a === "real") return salvaPrevia({ desloc:0 });
     if(a === "termina"){ var n = atual(); try{ if(window.FICHA && FICHA.marcaFase) FICHA.marcaFase(n); }catch(x){} terminou(n); return desenhaPainel(); }
+    if(a === "recf4"){ el.remove(); return window.rgRecomecaF4(); }
     if(a === "zera"){ salva({ v:1, fim:{}, abriu:{} }); return desenhaPainel(); }
     if(a === "fecha") return el.remove();
   });
