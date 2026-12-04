@@ -525,6 +525,7 @@ window.rgTesteMenu = function(){ click(); rgModal(`<h3>Modo teste (só na prévi
     <button class="btn sec" type="button" onclick="rgCompletaTeste()">✓ Ver a régua completa</button>
     ${window.plantaTelaInicio?`<button class="btn sec" type="button" onclick="plantaTelaInicio()">Ver a tela inicial (a plantinha)</button>`:""}
     <button class="btn sec" type="button" onclick="rgRecomecaTeste()">↺ Recomeçar a Fase 3</button>
+    <button class="btn sec" type="button" onclick="rgRecomecaF4()">↺ Recomeçar a Fase 4</button>
     <button class="btn sec" type="button" onclick="rgVerFase1()">Ver a Fase 1 (com as correções)</button>
     <button class="btn sec" type="button" onclick="rgFechaModal()">← Voltar</button></div>`); };
 /* prévia: sai do modo teste NESTA aba para ver a Fase 1 do começo */
@@ -1329,6 +1330,7 @@ window.rgMotToca = function(b){ click(); vibra(10); const m=b.dataset.m;
   if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else { rgMSel.b=m; }
   rgMotPinta(); };
 function rgMotGuarda(v){ if(window.rgAntes) rgAntes(); const F=rgF3(), id=RG.motFila.shift();
+  if(RG.modo==="f4") RG.f4Rodada=(RG.f4Rodada||[]).filter(x=>x!==id).concat(id);   /* 04/12: situações respondidas nesta rodada da Fase 4 */
   F.r[id]=v; F.seq=F.seq.filter(x=>x!==id).concat(id); F.atual=null; f3Salva(); rgContaRodada();
   if(rgMotivosOk() && !F.descoberta){ const P=rgMotChances(), [a,b]=ordemP(P);
     F.descoberta={tipo:P[a]>=MOT_CERTEZA?"principal":"mistura",a,b:P[a]>=MOT_CERTEZA?null:b,quando:rgHoje(),pistas:[]}; f3Salva(); try{ f3GuardaDescoberta(); }catch(e){}
@@ -1458,10 +1460,20 @@ const MOTIVOS_SEPARADOS = true;
 /* 01/12 · mapa de liberação: a Fase 3 é SÓ a régua. O teste de imagens virou a Fase 5 (Testes) e a Validação, a Fase 6. */
 const FASES_SEPARADAS = true;
 window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
-function rgF4Tela(){ rgTopo("motivos");
+/* 04/12 · regra nova (aprovada pelo Daniel): a Fase 4 SEMPRE pergunta ("O que mais te faz bem quando você…?"),
+   pelo menos F4_MIN situações nesta rodada, mesmo quando o app já desconfia dos motivos. Nunca pula direto para "completa". */
+const F4_MIN = 5;
+const rgF4Feitas = () => (RG.f4Rodada||[]).length;
+/* sem situação nova, repete uma já respondida em outra vez (nunca uma desta rodada) */
+function rgF4Repete(){ const ja=new Set((RG.f4Rodada||[]).concat(RG.motFila||[]));
+  const s=SITUACOES.find(x=>x.dia>0&&SIT[x.id]&&!ja.has(x.id)&&rgTemFotoSit(x.id)); if(!s) return false;
+  RG.motFila=(RG.motFila||[]).concat(s.id); rgSalva(); return true; }
+function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o "Modo teste · opções" aparece também na Fase 4 */
   if(!temF3()) return rgF4Fim();
-  if(rgMotivosOk()) return rgF4Fim();
-  if(!(RG.motFila&&RG.motFila.length) && !rgMotProxima()) return rgF4Fim();
+  const fila = () => !!(RG.motFila&&RG.motFila.length);
+  if(RG.fase4Fim && !fila()) return rgF4Fim();                       /* já terminou antes: mostra a festa */
+  if(rgF4Feitas()>=F4_MIN && rgMotivosOk()) return rgF4Fim();
+  if(!fila() && !rgMotProxima() && !(rgF4Feitas()<F4_MIN && rgF4Repete())) return rgF4Fim();
   return rgMotivo(); }
 function rgF4Fim(){ rgTopo("motivos"); RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n=motFeitas();
@@ -1472,7 +1484,14 @@ function rgF4Fim(){ rgTopo("motivos"); RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalv
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>
     ${PREVIA?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }
 window.rgSaiF4 = function(){ rgCarrega(); RG.modo=null; rgSalva(); };
-window.rgRecomecaF4 = function(){ const F=rgF3(); F.seq=[]; F.r={}; F.descoberta=null; f3Salva(); RG.motFila=[]; RG.fase4Fim=null; RG.modo="f4"; rgSalva(); rgF4Tela(); };
+/* 04/12: apaga SÓ as respostas da Fase 4 (Fases 1, 2 e 3 ficam como estão) e abre a Fase 4 do começo, com a Brisa explicando de novo */
+window.rgRecomecaF4 = function(){ try{ click(); }catch(e){} if(typeof rgFechaModal==="function") rgFechaModal();
+  try{ document.querySelectorAll("#libpainel").forEach(e=>e.remove()); }catch(e){}
+  rgCarrega(); try{ if(window.FICHA&&FICHA.recomeca) FICHA.recomeca(4); }catch(e){}
+  const F=rgF3(); F.seq=[]; F.r={}; F.descoberta=null; F.atual=null; f3Salva();
+  RG.motFila=[]; RG.f4Rodada=[]; RG.fase4Fim=null; RG.explica=RG.explica||{}; delete RG.explica.mot;
+  RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){}
+  try{ history.replaceState(null,"",location.pathname+location.search+"#fase4"); }catch(e){} window.scrollTo(0,0); rgF4Tela(); };
 /* voltar para a Fase 3 tira o modo da Fase 4 */
 { const c0=window.rgComeca; window.rgComeca=function(){ rgCarrega(); RG.modo=null; rgSalva(); return c0.apply(this,arguments); }; window.f3DaBrisa=window.rgComeca; }
 
