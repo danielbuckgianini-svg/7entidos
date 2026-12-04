@@ -83,7 +83,7 @@ function precoHTML(p, cn){
   var c = ciclo[p], x = PRECO_PIX[p][c], grande, mes = x.mes;
   if(cn === "play"){
     var g = precosPlay && precosPlay[SKU[p][c]];
-    if(!g) return '<div class="pl-preco pl-carrega"><b>' + (precosPlay ? "Preço indisponível agora" : "…") + '</b></div><p class="pl-mes">&nbsp;</p>';
+    if(!g) return '<div class="pl-preco pl-carrega"><b>' + (precosPlay ? "O preço ainda não chegou da loja" : "…") + '</b></div><p class="pl-mes">&nbsp;</p>';
     grande = g.texto; mes = g.porMes;
   } else grande = x.txt;
   return '<div class="pl-preco"><b>' + grande + '</b><span>/' + x.por + '</span></div>' +
@@ -143,7 +143,9 @@ function abre(origem, extra){
     if(p.tipo !== "gratis") return false;                       /* quem já tem plano: nada de oferta */
     if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
-    if(cn === "play" && !precosPlay) PLANOS_PLAY.precos().then(function(r){ precosPlay = r || {}; repinta(cn); }).catch(function(){ precosPlay = {}; repinta(cn); });
+    /* 04/12: pergunta os preços ao Google toda vez que a tela abre e ainda falta algum (antes perguntava uma vez só) */
+    var falta = !precosPlay || ["pro","premium"].some(function(q){ return !precosPlay[SKU[q].mensal] || !precosPlay[SKU[q].anual]; });
+    if(cn === "play" && falta) PLANOS_PLAY.precos().then(function(r){ precosPlay = r || {}; repinta(cn); }).catch(function(){ precosPlay = precosPlay || {}; repinta(cn); });
     return true;
   });
 }
