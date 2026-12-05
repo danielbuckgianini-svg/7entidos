@@ -23,7 +23,7 @@ small{display:block;margin-top:16px;color:#a9b3d1}
   <p>As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
   <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqrcode%26utm_medium%3Dvideo_cartaz%26utm_campaign%3Dapp">Disponível no Google Play</a>
   <a class="i" href="/app/?iphone=1&origem=qr">Tenho iPhone</a>
-  <small><a style="display:inline;padding:0;color:#f5c542" href="/planos/">Ver os planos Pro e Premium</a></small>
+  <small id="linkplanos"><a style="display:inline;padding:0;color:#f5c542" href="/planos/">Ver os planos Pro e Premium</a></small>
   <small>Tem mais lá no nosso canal: <a style="display:inline;padding:0;color:#f5c542" href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></small>
 </main>
 <script src="/pesquisa/config.js?v=20261124"></script>
@@ -50,6 +50,9 @@ small{display:block;margin-top:16px;color:#a9b3d1}
     return v.toLowerCase().replace(/[^a-z0-9_.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
   }
   var fonte=utm("utm_source"), meio=utm("utm_medium"), campanha=utm("utm_campaign");
+  /* 04/12 · Bloco 1: sem link de planos para quem vem do convite do app, no Android e dentro do app Android
+     (regra da Google Play: o app nunca leva a pagamento fora da loja) */
+  if(fonte==="convite"||aparelho==="android"||/^android-app:\/\//.test(document.referrer)){ var lp=document.getElementById("linkplanos"); if(lp) lp.remove(); }
   var anuncio=!!(fonte||meio||campanha);
   var c=new URLSearchParams(location.search).get("c");
   var etiquetas=["ep5","ep6","teste-sala"];
@@ -118,6 +121,6 @@ small{display:block;margin-top:16px;color:#a9b3d1}
 })();
 </script>
 <script src="/js/consentimento.js?v=20261203"></script>
-<script src="/js/rodape.js?v=20261203"></script>
+<script src="/js/rodape.js?v=20261205"></script>
 </body>
 </html>

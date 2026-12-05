@@ -124,7 +124,7 @@ const MJ=[ /* olhar da Juliana sobre o João (decisão u5) */
  E('o1','No trabalho com você, o João é…',['Muito responsável','Criativo','Bom com pessoas','Ainda aprendendo']),
  E('o2','Onde ele brilha mais?',['Organização','Conversa com clientes','Resolver problemas','Aprender rápido']),
  E('o3','O que ele ainda pode desenvolver?',['Iniciativa','Organização','Confiança','Comunicação'])];
-const MISSOES=[{id:'m1',t:'Missão 1 · Seguir os canais do 7entidos',links:[['📸 Instagram','https://www.instagram.com/app.7entidos/'],['👍 Facebook','https://www.facebook.com/profile.php?id=61596119254628'],['💼 LinkedIn','https://www.linkedin.com/company/145418964/'],['🌐 Site','https://7entidos.com.br']]}];
+const MISSOES=[{id:'m1',t:'Missão 1 · Seguir os canais do 7entidos',links:[['📸 Instagram do app','https://www.instagram.com/app.7entidos/'],['📸 Instagram do reality','https://www.instagram.com/reality7entidos/'],['👍 Facebook','https://www.facebook.com/profile.php?id=61596119254628'],['💼 LinkedIn','https://www.linkedin.com/company/145418964/'],['🌐 Site','https://7entidos.com.br']]}];
 const PREFS=[{id:'tempo',q:'Tempo por semana',o:['Até 15 minutos','Cerca de 1 hora','Mais de 1 hora']},{id:'tipo',q:'Tipo de participação',o:['Brincadeira e curiosidade','Aprender os bastidores','Pequenas tarefas de verdade']},{id:'expo',q:'Aparecer nas redes do 7entidos',o:['Não','Só o primeiro nome','Com autorização a cada vez']}];
 const HUM=['😊','😐','😕'];
 /* ---------- roteiro dos vídeos (1 minuto, 8 telas) ---------- */
@@ -318,6 +318,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   let visto=false;try{visto=localStorage.getItem('fam_visto_'+T)==='1';}catch(e){}
   if(!visto&&EU.papel!=='dono'&&configurado()&&!ult(EU.id,meuMenino(),'visto','video'))video();}
  catch(e){ERRO='Sem conexão agora. Tente de novo em instantes.';render();}})();
-</script><script src="../js/rodape.js?v=20261203"></script>
+</script><script src="../js/rodape.js?v=20261205"></script>
 <script src="/js/consentimento.js?v=20261203"></script>
 </body></html>

@@ -1,0 +1,39 @@
+# 7entidos · regras fixas (ler antes de mexer)
+
+O Daniel é leigo: falar simples, um bloco de cada vez, mostrar a prévia de cada bloco e só publicar no fim, depois do ok dele.
+A prévia fica na branch `site-novo-sala33` (já tem os desvios das páginas antigas). O `main` é o que está no ar.
+Antes de mexer, conferir o que outras conversas já mudaram no `main` e trazer para a prévia.
+
+## Links para baixar o app (regra de 05/12)
+- **Todo link de baixar o app usa `https://7entidos.com.br/baixar` com etiqueta** (`utm_source`, `utm_medium`, `utm_campaign`).
+  Nunca o link direto da loja (`play.google.com/store/...`) em página, botão, post, convite, e-mail ou anúncio.
+- Botões do site: `https://7entidos.com.br/baixar?utm_source=site&utm_medium=botao&utm_campaign=app`.
+- Convite do fim da Fase 1 (app): `https://7entidos.com.br/baixar?utm_source=convite&utm_medium=mensagem&utm_campaign=fase1_retrato`.
+- QR Code dos vídeos e cartazes: `https://7entidos.com.br/baixar` (sem etiqueta vira `qrcode / video_cartaz / app`).
+- A única página com o link direto da Google Play é a própria `/baixar`, que repassa a etiqueta para a loja.
+- Na `/baixar`, quem vem do convite, quem usa Android e quem está dentro do app Android não vê link de planos.
+
+## Instagram
+- App: **@app.7entidos** (`https://www.instagram.com/app.7entidos/`).
+- Reality: **@reality7entidos** (`https://www.instagram.com/reality7entidos/`).
+- Os dois ficam no rodapé de todas as páginas (`js/rodape.js`), na página inicial e na `/reality`.
+
+## Conteúdo
+- Nunca inventar números, depoimentos nem fontes.
+- Não usar as palavras terapia, tratamento, cura, ansiedade, depressão. Única frase permitida: "O 7entidos não é terapia nem tratamento."
+- Nada de "melhorar" ou "se cuidar". Linguagem neutra.
+- Fotos só realistas.
+
+## Visual (identidade única, Sala 34)
+- Um guia só de cores e letras para o site e o app: dourado `#F5C542`, noite azul `#0A1128` / `#111B3D`, creme `#F4ECDC`, verde `#5CCF8A`; letras Fraunces e Manrope.
+- Letra mínima de 18 px; botões com no mínimo 56 px de altura.
+- Rótulos com letra normal e só a primeira maiúscula (nada em CAIXA ALTA).
+- A Brisa nova (`app/brisa-nova.jpg`) em todo lugar; a mandala só como marca.
+
+## App da Google Play (Android)
+- Nunca aponta para o site nem para pagamento fora da loja (sem preço, sem botão de compra, sem link de planos).
+- A ciência da fase abre dentro do app, sem link para planos.
+
+## Privacidade e código
+- Caixas de consentimento (LGPD) sempre desmarcadas.
+- Nada de chaves, senhas ou tokens no código.

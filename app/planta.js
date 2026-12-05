@@ -56,12 +56,60 @@ function fotoCresce(kAntes,k,cls){ const antes=arqPlanta(Math.max(0,kAntes)), br
 /* 01/12: nunca o quadro "foto do Canva" (também na prévia): sem a foto, o selo da folhinha some e a planta fica só com o fundo */
 window.plantaSemFoto = function(img,arq){ const p=img.parentNode; const fo=img.closest(".pl-folha,.pl-folhinha,.pl-minifolha"); if(fo) fo.remove(); else if(p) p.style.visibility="hidden"; };
 
+/* ===== 04/12 · Bloco 1 (pedido do Daniel) =====
+   1) O nome da pessoa aparece sozinho na plantinha (uma plaquinha no vaso), sem ela precisar escolher nada.
+      O nome fica só no celular dela (o mesmo "7e_nome" de sempre); não vai para a ficha nem para o servidor.
+   2A) A cada folha nova, a plantinha fala num balãozinho com o nome: "Cresci mais uma folha, Ana!"
+   2B) No fim da Fase 1 nasce uma florzinha da cor do sentido que mais combinou com as escolhas dela (fica para sempre).
+   (A opção C, de regar, não foi escolhida.) */
+const nomeP = () => { try{ return typeof NOME==="function" ? NOME() : ""; }catch(e){ return ""; } };
+const plaquinha = () => { const n=nomeP(); return n ? `<span class="pl-placa" aria-hidden="true">${esc(n)}</span>` : ""; };
+/* a florzinha: cores dos sentidos (as mesmas do app) */
+const FLOR_INFO = {visao:{art:"da",cor:"amarela"},audicao:{art:"da",cor:"lilás"},tato:{art:"do",cor:"rosa"},paladar:{art:"do",cor:"laranja"},
+  olfato:{art:"do",cor:"verde"},equilibrio:{art:"do",cor:"azul"},corpo:{art:"da",cor:"roxa"}};
+const FLOR_SVG = (cor,cls) => `<span class="pl-flor ${cls||""}" aria-hidden="true"><svg viewBox="0 0 40 40" width="100%" height="100%">${[0,72,144,216,288].map(a=>`<ellipse cx="20" cy="10.5" rx="6.2" ry="9" fill="${cor}" transform="rotate(${a} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="5.4" fill="#f4ecdc"/><circle cx="20" cy="20" r="3" fill="#f5c542"/></svg></span>`;
+/* qual sentido: a escolha da Fase 1 de cada sentido soma os pontos dos temas dela (os mesmos temas do retrato rápido);
+   empate fica com a ordem dos sentidos do app. Sem temas, vale o primeiro sentido com escolha. */
+function sentidoDaFlor(){ if(typeof SENT==="undefined"||typeof resp==="undefined") return null;
+  const T=window.F1_TEMAS, pts={}; const temas=n=>T&&T.temasDe?T.temasDe(n):[];
+  SENT.forEach(s=>{ const o=resp["gosto_"+s.id]; if(o) temas(o).forEach(t=>{ pts[t]=(pts[t]||0)+1; }); });
+  let melhor=null, nota=-1;
+  SENT.forEach(s=>{ const o=resp["gosto_"+s.id]; if(!o) return; const v=temas(o).reduce((a,t)=>a+(pts[t]||0),0); if(v>nota){ nota=v; melhor=s; } });
+  return melhor; }
+function flor(){ try{ return I.carrega().planta.flor||null; }catch(e){ return null; } }
+window.plantaFlor = flor;
+const florNaPlanta = (cls) => { const fl=flor(); return fl ? FLOR_SVG(fl.cor,cls||"pl-flor-g") : ""; };
+/* chamada pela tela do fim da Fase 1 (fim1): a florzinha nasce uma vez só e nunca muda nem some */
+window.plantaFlorFim1 = function(){ try{ const f=I.carrega(); let fl=f.planta.flor;
+    if(!fl){ const s=sentidoDaFlor(); if(!s) return ""; fl={sentido:s.id, nome:s.s, cor:s.cor, data:I.hoje()}; f.planta.flor=fl; I.salva(); }
+    const inf=FLOR_INFO[fl.sentido]||{art:"do",cor:""}, n=nomeP();
+    return `<div class="pl-florfim">${FLOR_SVG(fl.cor,"pl-flor-fim")}<p><b>Nasceu uma florzinha na sua plantinha${n?", "+esc(n):""}!</b>
+      Ela é ${esc(inf.cor)}, a cor ${inf.art} ${esc(fl.nome)}: o sentido que mais combinou com as suas escolhas até agora.</p></div>`;
+  }catch(e){ return ""; } };
+/* 2A · o balãozinho da folha nova */
+const FRASE_FOLHA = () => { const n=nomeP(); return n ? "Cresci mais uma folha, "+n+"!" : "Cresci mais uma folha!"; };
+window.plantaBalao = function(texto){ try{ const velho=document.getElementById("plbalao"); if(velho) velho.remove();
+    const b=document.createElement("div"); b.id="plbalao"; b.className="pl-balao"; b.setAttribute("role","status"); b.textContent=texto||FRASE_FOLHA();
+    const alvo=document.getElementById("plmini")||document.querySelector(".pl-planta");
+    document.body.appendChild(b);
+    if(alvo){ const r=alvo.getBoundingClientRect(); b.style.top=Math.max(8,r.bottom+10)+"px"; b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+"px"; b.classList.add("pl-balao-cima"); }
+    else b.classList.add("pl-balao-meio");
+    if(alvo) alvo.classList.add("pl-pula"); setTimeout(()=>{ if(alvo) alvo.classList.remove("pl-pula"); },900);
+    try{ vibra([10,40,10]); }catch(e){}
+    b.onclick=()=>b.remove(); setTimeout(()=>{ b.classList.add("pl-balao-sai"); setTimeout(()=>b.remove(),400); },4200);
+  }catch(e){} };
+/* folhas que ela ainda não viu com o balão. Quem já tinha folhas antes desta mudança não recebe balão das antigas. */
+function folhasNovas(){ const f=I.carrega(), fl=f.planta.folhas||{};
+  if(!f.planta.baloes){ f.planta.baloes={}; Object.keys(fl).forEach(k=>f.planta.baloes[k]=1); I.salva(); return []; }
+  const novas=Object.keys(fl).filter(k=>!f.planta.baloes[k]); if(novas.length){ novas.forEach(k=>f.planta.baloes[k]=1); I.salva(); } return novas; }
+function confereBalao(){ if(folhasNovas().length) setTimeout(()=>window.plantaBalao(),350); }
+
 /* o bloco da planta (tela inicial) */
 function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), primeira=!f.planta.plantou;
   const nFr = FICHA.frases ? FICHA.frases.lista().length : 0;
   return `<div class="pl-bloco">
-    <button class="pl-planta" type="button" onclick="plantaToca()" aria-label="Sua plantinha, ${k} de 7 andares. Toque para a Brisa dizer em que fase você está.">
-      ${foto(arqPlanta(k),"pl-grande","Sua plantinha")}
+    <button class="pl-planta" type="button" onclick="plantaToca()" aria-label="Sua plantinha${nomeP()?", "+esc(nomeP()):""}, ${k} de 7 andares. Toque para a Brisa dizer em que fase você está.">
+      ${foto(arqPlanta(k),"pl-grande","Sua plantinha")}${plaquinha()}${florNaPlanta()}
       ${fo?`<span class="pl-folha">${FOLHA_SVG("pl-sf")}<em>${fo===1?"1 folhinha nova":fo+" folhinhas novas"}</em></span>`:""}
     </button>
     <p class="pl-frase">${esc(frase(k))}</p>
@@ -256,15 +304,15 @@ window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fa
     <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}</div>`; };   /* 04/12 noite (item 36): a Brisa só em áudio, sem caixa de texto e sem a foto dela */
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
-window.plantaFolhaHTML = function(chave){ FICHA.folha(chave);
-  return `<div class="pl-folhinha">${FOLHA_SVG("pl-sfg")}<span>Uma folhinha nova na sua plantinha</span></div>`; };
+window.plantaFolhaHTML = function(chave){ FICHA.folha(chave); try{ folhasNovas(); }catch(e){}   /* 04/12: a frase vira a fala da plantinha, com o nome */
+  return `<div class="pl-folhinha">${FOLHA_SVG("pl-sfg")}<span>${esc(FRASE_FOLHA())}</span></div>`; };
 
 /* colocar a planta na tela inicial: no lugar da mandala da entrada e da mandala do "Que bom te ver" */
 function poeNaTela(c){ if(!c) return; if(!nascOk()) return; let ok=false;
   const em=c.querySelector(".entramdl"); if(em && !em.querySelector(".pl-bloco")){ em.innerHTML=plantaHTML(); em.classList.add("pl-topo"); ok=true;
     if(em.classList.contains("pl-ganhou")){ const q=em.querySelector(".pl-brisa"); if(q) q.remove(); const fr=em.querySelector(".pl-frase"); if(fr) fr.remove(); } }
   const bv=c.querySelector("img.bvmand"); if(bv){ const d=document.createElement("div"); d.innerHTML=plantaHTML(); bv.replaceWith(d.firstElementChild); ok=true; }
-  if(ok){ const f=I.carrega(); if(!f.planta.plantou){ f.planta.plantou=I.hoje(); I.salva(); } confereFesta(); } }
+  if(ok){ const f=I.carrega(); if(!f.planta.plantou){ f.planta.plantou=I.hoje(); I.salva(); } confereFesta(); confereBalao(); } }
 const mostra0=window.mostra;
 /* 02/12 · a fala da Brisa toca SOZINHA quando a tela ou o aviso abre (pedido do Daniel: "não precisar apertar o play").
    O botão continua (vira "■ Parar" e depois "Ouvir de novo"), menos no aviso "subiu um andar", que fica sem botão.
@@ -282,9 +330,11 @@ function plantaMini(){ const el=document.getElementById("const"); if(!el||el.hid
   const k=andares(), fo=folhasAgora(), arq=arqPlanta(k);
   let b=document.getElementById("plmini");
   if(!b){ b=document.createElement("button"); b.id="plmini"; b.type="button"; b.className="pl-mini"; b.onclick=()=>window.plantaToca(); el.insertBefore(b,el.firstChild); }
-  if(b.dataset.arq!==arq||b.dataset.fo!==String(fo)){ b.dataset.arq=arq; b.dataset.fo=String(fo);
-    b.setAttribute("aria-label","Sua plantinha. Toque para a Brisa dizer em que fase você está.");
-    b.innerHTML=foto(arq,"pl-pq","Sua plantinha")+(fo?`<span class="pl-minifolha" aria-hidden="true">${FOLHA_SVG("pl-mf")}</span>`:""); } }
+  const fl=flor(), flk=fl?fl.cor:"";
+  if(b.dataset.arq!==arq||b.dataset.fo!==String(fo)||b.dataset.flor!==flk){ b.dataset.arq=arq; b.dataset.fo=String(fo); b.dataset.flor=flk;
+    b.setAttribute("aria-label","Sua plantinha"+(nomeP()?", "+nomeP():"")+". Toque para a Brisa dizer em que fase você está.");
+    b.innerHTML=foto(arq,"pl-pq","Sua plantinha")+(fo?`<span class="pl-minifolha" aria-hidden="true">${FOLHA_SVG("pl-mf")}</span>`:"")+(fl?FLOR_SVG(fl.cor,"pl-flor-p"):""); }
+  confereBalao(); }
 if(typeof window.desenhaMini==="function"){ const dm0=window.desenhaMini;
   window.desenhaMini=function(){ const r=dm0.apply(this,arguments); try{ plantaMini(); }catch(e){} return r; }; }
 try{ plantaMini(); }catch(e){}
@@ -390,6 +440,27 @@ body.emf3 #plmini{display:none}
 .pl-minifolha{position:absolute;right:-8px;bottom:-8px}
 .pl-mf{width:30px;height:30px;border-radius:8px;border:1.5px solid rgba(127,211,138,.8)}
 .pl-mf .rg-ph code,.pl-mf .rg-ph b{display:none}
+/* 04/12 · Bloco 1: plaquinha com o nome, florzinha e balãozinho */
+.pl-planta{position:relative}
+.pl-placa{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:86%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:4px 14px;border-radius:10px;background:#f4ecdc;color:#0a1128;font:800 18px/1.25 Manrope,system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none}
+.pl-flor{display:inline-block;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.pl-flor-g{position:absolute;right:4%;top:6%;width:44px;height:44px;animation:plFlor 4s ease-in-out infinite}
+.pl-flor-p{position:absolute;left:-8px;top:-8px;width:26px;height:26px}
+.pl-flor-fim{width:64px;height:64px;animation:plNasce 1.2s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes plFlor{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+@keyframes plNasce{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.pl-florfim{display:flex;gap:14px;align-items:center;max-width:460px;margin:6px auto 16px;padding:14px 16px;border-radius:20px;background:rgba(92,207,138,.10);border:1.5px solid rgba(92,207,138,.45);text-align:left}
+.pl-florfim p{margin:0;font:600 18px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc}.pl-florfim b{display:block;color:#f5c542;font-size:19px;margin-bottom:2px}
+.pl-balao{position:fixed;z-index:9500;max-width:min(320px,calc(100vw - 16px));padding:12px 16px;border-radius:18px;background:#f4ecdc;color:#0a1128;
+  font:800 19px/1.3 Manrope,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;animation:plBalao .45s cubic-bezier(.2,1.4,.4,1) both}
+.pl-balao-cima::before{content:"";position:absolute;left:24px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:#f4ecdc}
+.pl-balao-meio{left:50%;top:18px;transform:translateX(-50%)}
+.pl-balao-sai{opacity:0;transition:opacity .4s}
+@keyframes plBalao{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
+.pl-pula{animation:plPula .8s ease-out}
+@keyframes plPula{0%,100%{transform:translateY(0)}30%{transform:translateY(-8px) scale(1.06)}60%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.pl-flor-g,.pl-flor-fim,.pl-balao,.pl-pula{animation:none!important}}
 .pl-folhinha{display:flex;align-items:center;gap:12px;justify-content:center;margin:10px auto 2px;max-width:440px;font-size:18px;font-weight:700;color:#d7f5df}
 `; document.head.appendChild(css);
 })();

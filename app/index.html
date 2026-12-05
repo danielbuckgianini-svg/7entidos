@@ -1335,7 +1335,7 @@ function brisa(){
 /* 28/11 · Sala 21, Bloco 1, item 1: selo oficial "Disponível no Google Play" logo abaixo do "Entrar" (menor que ele).
    Imagem oficial do Google (pt-BR), sem mudar cor nem elementos; espaço livre em volta = 1/4 da altura do selo.
    No iPhone, no lugar do selo: "Adicionar à tela de início". Dentro do app já instalado, não aparece nada. */
-const PLAY_URL="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dbotao%26utm_campaign%3Dapp";
+const PLAY_URL="https://7entidos.com.br/baixar?utm_source=site&utm_medium=botao&utm_campaign=app";
 const SELO_GP="https://play.google.com/intl/pt-BR/badges/static/images/badges/pt-br_badge_web_generic.png";
 function ehIphone(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
 function appInstalado(){ try{ return navigator.standalone===true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || /^android-app:\/\//.test(document.referrer); }catch(e){ return false; } }
@@ -1630,8 +1630,9 @@ function fim1(){
     <p class="sr-brisa" id="rtleg" aria-live="polite"></p>${/* 04/12 noite (item 36): a Brisa só em áudio, sem a caixa de texto e sem a foto dela */""}
     <div class="rt-ouvir"><button type="button" class="btn sec pl-denovo" id="rtvoz" hidden>↻ Ouvir a Brisa de novo</button></div>
     ${mosaico(true).replace('class="mosaico grande','class="mosaico grande rt-esconde')}
-    <div class="rt-fim" id="rtfim"><p class="mapaex">Essas escolhas, somadas às próximas fases, vão formar o seu <em style="color:var(--ouro);font-style:normal">mapa exclusivo</em>.</p>
+    <div class="rt-fim" id="rtfim">${window.plantaFlorFim1?plantaFlorFim1():""}<p class="mapaex">Essas escolhas, somadas às próximas fases, vão formar o seu <em style="color:var(--ouro);font-style:normal">mapa exclusivo</em>.</p>
     <button class="btn sec" type="button" onclick="rtPara();compartilhaRetrato()">Compartilhar meu retrato</button>
+    <button class="btn sec" type="button" onclick="rtPara();convidaAlguem()">Convidar alguém</button>
     <button class="btn" onclick="rtPara();comecar2()">Começar a Fase 2</button>
     <p class="miud mini">Se quiser parar agora, pode fechar: a Fase 2 fica esperando aqui.</p></div>`, c=>rtNarra(c,falas));
   salvaLocal();
@@ -2917,15 +2918,15 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=6"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=5"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=36"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=37"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=8"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=21"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=22"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -2985,6 +2986,6 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=10"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=2"><\/script>')</script>
 </body>
 </html>
