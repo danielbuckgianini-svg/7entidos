@@ -23,7 +23,7 @@ var PRECO_PIX = {
   premium: { mensal:{ txt:"R$ 29,90", por:"mês" }, anual:{ txt:"R$ 299", por:"ano", mes:"R$ 24,92" } }
 };
 var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual", passe:"passe_pro_30" }, premium:{ mensal:"premium_mensal", anual:"premium_anual", passe:"passe_premium_30" } };
-/* 05/12 · PASSE de 30 dias (só no teste: prévia ou "Ligar o teste do Passe"): no app da Google Play, o Passe vem PRIMEIRO
+/* 05/12 · PASSE de 30 dias (produto avulso; ligado para todos): no app da Google Play, o Passe vem PRIMEIRO
    (já marcado); "Mensal" e "Anual" (que renovam sozinhos) continuam como segunda opção. */
 function temPasse(cn){ return cn === "play" && window.PLANOS_PLAY && PLANOS_PLAY.vendePasse && PLANOS_PLAY.vendePasse(); }
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
