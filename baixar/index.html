@@ -7,13 +7,17 @@
 <meta name="description" content="Baixe o app 7entidos: as Fases 1 e 2 são grátis. A vida é feita de boas sensações.">
 <link rel="icon" href="/app/mandala-icone.png" type="image/png">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a1128;color:#f6efe2;font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a1128;color:#f6efe2;font:400 18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
 img{width:120px;height:120px;border-radius:50%;box-shadow:0 0 50px rgba(245,197,66,.5)}
 h1{font:400 30px Georgia,serif;margin:18px 0 6px}
-main a{display:block;margin:12px auto 0;max-width:300px;padding:16px;border-radius:16px;font-weight:700;text-decoration:none}
+main a{display:block;margin:12px auto 0;max-width:300px;min-height:56px;box-sizing:border-box;padding:16px;border-radius:16px;font-weight:700;text-decoration:none}
 .p{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35)}
 .i{background:#f5c542;color:#111}
-small{display:block;margin-top:16px;color:#a9b3d1}
+small{display:block;margin-top:16px;color:#a9b3d1;font-size:18px}
+/* 05/12 · comunidade dos Embaixadores (canal do WhatsApp) */
+.emb-frase{max-width:320px;margin:28px auto 0;font-size:19px;line-height:1.4;color:#f6efe2}
+main a.w{background:#5ccf8a;color:#0a1128;font-size:19px;padding:18px 16px}
+main a.w:focus-visible,main a.p:focus-visible,main a.i:focus-visible{outline:3px solid #f5c542;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -23,6 +27,8 @@ small{display:block;margin-top:16px;color:#a9b3d1}
   <p>As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
   <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqrcode%26utm_medium%3Dvideo_cartaz%26utm_campaign%3Dapp">Disponível no Google Play</a>
   <a class="i" href="/app/?iphone=1&origem=qr">Tenho iPhone</a>
+  <p class="emb-frase">Ajude a construir o app com a gente: novidades em primeira mão no WhatsApp.</p>
+  <a class="w" id="embaixadores" href="https://whatsapp.com/channel/0029Vb9n7uX4yltPfSLUVm3n" target="_blank" rel="noopener">Entrar na comunidade dos Embaixadores</a>
   <small id="linkplanos"><a style="display:inline;padding:0;color:#f5c542" href="/planos/">Ver os planos Pro e Premium</a></small>
   <small>Tem mais lá no nosso canal: <a style="display:inline;padding:0;color:#f5c542" href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></small>
 </main>
@@ -106,18 +112,20 @@ small{display:block;margin-top:16px;color:#a9b3d1}
       if(!ok) fetch(URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:corpo}).catch(function(){});
     }catch(e){}
   }
-  function ir(){
-    if(aparelho==="android") location.replace(PLAY);
-    else if(aparelho==="iphone") location.replace(IPHONE);
-  }
-  /* 02/12: também conta no Google Analytics como "baixar_app" (o mesmo evento da página inicial), com origem e campanha.
-     Só conta para quem já tocou "OK" no aviso de estatísticas; espera no máximo 1,2 s antes de seguir para a loja. */
-  var foi=false; function segue(){ if(foi) return; foi=true; ir(); }
-  function contaEsegue(){
-    try{ if(window.gtag&&aparelho!=="computador"){ window.gtag("event","baixar_app",{botao:"pagina_baixar",aparelho:aparelho,origem:anuncio?(fonte||"anuncio"):"qr_video",campanha:etiqueta||campanha||"(nenhuma)",transport_type:"beacon",event_callback:segue}); setTimeout(segue,1200); return; } }catch(e){}
-    segue(); }
-  /* espera um instante para o recado sair antes de trocar de página */
-  setTimeout(contaEsegue, URL?400:50);
+  /* 05/12 · a página NÃO vai mais sozinha para a loja (decisão do Daniel): a pessoa escolhe entre baixar o app
+     e entrar na comunidade dos Embaixadores. Cada toque é contado à parte, com o canal de onde ela veio (utm_source). */
+  function registra(o){ if(!URL) return; o.canal=aparelho; o.quando=new Date().toISOString(); var c=JSON.stringify(o);
+    try{ var ok=navigator.sendBeacon&&navigator.sendBeacon(URL,new Blob([c],{type:"text/plain"}));
+      if(!ok) fetch(URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:c}).catch(function(){}); }catch(e){} }
+  var origemGA=anuncio?(fonte||"anuncio"):"qr_video", campGA=etiqueta||campanha||"(nenhuma)";
+  function toque(el,pesquisa,eventoGA,extra){ if(!el) return; el.addEventListener("click",function(){
+    registra({evento:"compartilhou",pesquisa:pesquisa,onde:fonte||(anuncio?"sem-fonte":"qr-video"),meio:meio,campanha:etiqueta||campanha});
+    try{ if(window.gtag) window.gtag("event",eventoGA,Object.assign({aparelho:aparelho,origem:origemGA,campanha:campGA,transport_type:"beacon"},extra||{})); }catch(e){}
+  }); }
+  /* baixar_app: o mesmo evento da página inicial (antes contava ao abrir a página; agora conta no toque) */
+  toque(bp,"baixar-clique","baixar_app",{botao:"pagina_baixar_play"});
+  toque(bi,"baixar-clique","baixar_app",{botao:"pagina_baixar_iphone"});
+  toque(document.getElementById("embaixadores"),"embaixadores","embaixadores_clique",{botao:"pagina_baixar_whatsapp"});
 })();
 </script>
 <script src="/js/consentimento.js?v=20261203"></script>
