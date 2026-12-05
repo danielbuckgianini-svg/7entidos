@@ -112,6 +112,10 @@ const PALAVRAS = [
  {de:0,ate:2, p:["chateada demais","sem energia","nervosa","abatida","incomodada"]}
 ];
 const palavrasDe = n => PALAVRAS.find(f=>n>=f.de&&n<=f.ate).p;
+/* 05/12 · fotos aprovadas das palavras (fotos-canva/sentir-<palavra>.png). A faixa só mostra fotos quando TODAS as 5 palavras dela têm foto. */
+const PALAVRA_FOTO = new Set(["cansada","sem-graca","impaciente","chateada","desanimada","chateada-demais","sem-energia","nervosa","abatida","incomodada","pensativa"]);
+const slugP = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const fotoPalavra = w => (NO_SITE?"/app/":"")+"fotos-canva/sentir-"+slugP(w)+".png";
 
 /* =================== BLOCO 2 (V4) · O MOTOR, JEITO AKINATOR =================== */
 /* Os dados (degraus 1 e 2, último degrau, "O que faltou", 30 novidades) ficam em fase3-banco.js.
@@ -268,6 +272,10 @@ const css=document.createElement("style"); css.textContent=`
 .rg-palavras{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0 16px}
 .rg-palavras button{all:unset;cursor:pointer;padding:12px 18px;border-radius:999px;font-size:19px;font-weight:700;background:rgba(32,48,100,.6);border:1.5px solid var(--k)}
 .rg-palavras button.sel{background:var(--k);color:#0b1020}
+.rg-palavras.comfoto{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.rg-palavras.comfoto button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 8px 12px;border-radius:18px;text-align:center}
+.rg-palavras.comfoto img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.rg-palavras:not(.comfoto) img{display:none}
 #rgmodal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(3,6,18,.72);backdrop-filter:blur(4px)}
 #rgmodal .cx{width:min(460px,100%);max-height:90vh;overflow:auto;background:#111b3d;border:1px solid rgba(245,197,66,.45);border-radius:24px;padding:22px 20px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6)}
 #rgmodal h3{font-size:22px;margin:0 0 10px;line-height:1.3}
@@ -1078,7 +1086,7 @@ window.rgMomentoPula = function(){ click(); if(window.rgAntes) rgAntes(); const 
 function rgPalavra(){ const A=RG.atual, n=A.num, k=corNum(n); rgTopo(n+" · "+NOMES[n]);
   mostra(`<div class="rg-tit pq">${n}<small>${NOMES[n]}</small></div>
     <h2 class="rg-q">Quando algo é o seu ${n}, você fica…</h2>
-    <div class="rg-palavras" style="--k:${k}">${palavrasDe(n).map((w,i)=>`<button type="button" onclick="rgPalavraEsc(this,${i})">${w}</button>`).join("")}</div>
+    <div class="rg-palavras${palavrasDe(n).every(w=>PALAVRA_FOTO.has(slugP(w)))?" comfoto":""}" style="--k:${k}">${palavrasDe(n).map((w,i)=>`<button type="button" onclick="rgPalavraEsc(this,${i})">${PALAVRA_FOTO.has(slugP(w))?`<img src="${fotoPalavra(w)}" alt="" onerror="this.remove()">`:""}<span>${w}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="rgPalavraEsc(null,-1)">Seguir sem escolher</button>`); }
 window.rgPalavraEsc = function(b,i){ if(ocupado) return; if(window.rgAntes) rgAntes(); window.SALVO=!!b; click(); vibra(10); const A=RG.atual;
   if(b){ b.classList.add("sel"); A.palavra=palavrasDe(A.num)[i]; } A.palavraFeita=true; rgSalva(); ocupado=true; setTimeout(()=>{ ocupado=false; rgFechaNumero(); },b?420:0); };
