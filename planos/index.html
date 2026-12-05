@@ -28,6 +28,9 @@ main{position:relative;max-width:480px;margin:0 auto;padding:22px 18px 40px;text
 .topo img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 22px rgba(245,197,66,.5)}
 .topo b{font:600 26px Fraunces,Georgia,serif}.topo b i{font-style:normal;color:var(--ouro)}
 h1{margin:0 0 8px;font:600 32px/1.2 Fraunces,Georgia,serif}
+.loja-gp{margin:26px auto 0;padding-top:20px;border-top:1px solid rgba(245,197,66,.25)}.loja-gp p{margin:0 0 10px;font-size:18px;color:var(--azul)}
+.loja-gp a{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 24px 0 18px;border-radius:16px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none}
+.loja-gp a:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}.loja-gp svg{width:26px;height:26px;flex:none}.loja-gp span{display:grid;line-height:1.15;text-align:left}.loja-gp small{font-size:18px;opacity:.85}.loja-gp b{font-size:22px}
 h2{margin:0 0 8px;font:600 28px/1.2 Fraunces,Georgia,serif}
 .sub{margin:0 auto 22px;color:#d6dcf2}
 .c{position:relative;text-align:left;padding:24px 18px 18px;border-radius:24px;background:linear-gradient(170deg,#223473 0%,#152154 60%,#111a45 100%);border:1.5px solid rgba(169,179,209,.35);box-shadow:0 18px 40px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -6px 18px rgba(0,0,0,.25)}
@@ -98,6 +101,13 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       <a class="link" href="/presente/">Ver o presente de Natal</a>
     </div>
     <p class="regra" style="margin-top:22px">Já tem um código? No app, toque em "Resgatar código" na tela inicial.</p>
+    <!-- 05/12 · Bloco 3, item 6: botão do Google Play (link /baixar com etiqueta, nunca o link direto da loja).
+         Não aparece no iPhone nem dentro do app instalado. -->
+    <div class="loja-gp" id="lojaGp" hidden>
+      <p>Ainda não tem o app?</p>
+      <a href="https://7entidos.com.br/baixar?utm_source=site&amp;utm_medium=botao&amp;utm_campaign=app" target="_blank" rel="noopener" aria-label="Disponível no Google Play" onclick="try{window.gtag&&gtag('event','baixar_app',{botao:'planos_google_play',aparelho:/Android/i.test(navigator.userAgent)?'android':'computador',transport_type:'beacon'})}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="currentColor"/></svg><span><small>Disponível no</small><b>Google Play</b></span></a>
+    </div>
+    <script>(function(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inst=false;try{inst=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||/^android-app:\/\//.test(document.referrer);}catch(e){}if(!ios&&!inst)document.getElementById("lojaGp").hidden=false;})();</script>
   </section>
 
   <!-- 1b · 04/12: e-mail de quem paga (digitado 2 vezes). Vai só para o Mercado Pago mandar o aviso do Pix e o comprovante. -->
@@ -300,6 +310,6 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
 })();
 </script>
 <script src="/js/consentimento.js?v=20261203"></script>
-<script src="/js/rodape.js?v=20261203"></script>
+<script src="/js/rodape.js?v=20261205"></script>
 </body>
 </html>

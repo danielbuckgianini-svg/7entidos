@@ -11,7 +11,8 @@
        Enquanto estiver vazio, o botão abre o e-mail de contato. */
     whatsapp: "",
     email: "contato@7entidos.com.br",
-    instagram: "https://www.instagram.com/app.7entidos/",
+    instagram: "https://www.instagram.com/app.7entidos/",          /* Instagram do app */
+    instagramReality: "https://www.instagram.com/reality7entidos/",  /* 05/12: Instagram do reality */
     youtube: "https://www.youtube.com/@7Entidos",
     facebook: "https://www.facebook.com/profile.php?id=61596119254628",
     tiktok: "https://www.tiktok.com/@7entidos",
@@ -53,6 +54,7 @@
     '.r7-redes a{width:50px;height:50px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(245,197,66,.45);border-radius:50%}' +
     '.r7-redes a:hover{background:rgba(245,197,66,.15)}' +
     '.r7-redes svg{width:22px;height:22px}' +
+    '.r7-ig{margin:0;font-size:18px;color:#A9B3D1;display:grid;gap:2px}.r7-ig a{display:inline-block;padding:6px 2px;color:#F3EEE3;font-weight:700;text-decoration:underline;text-decoration-color:rgba(245,197,66,.6);text-underline-offset:3px}' +
     '.r7-links{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap}' +
     '.r7-links a{text-decoration:underline;text-decoration-color:rgba(245,197,66,.6);text-underline-offset:3px}' +
     '.r7-ra{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,230,242,.35);border-radius:10px;padding:6px 12px;font-size:18px}' +
@@ -66,11 +68,12 @@
       '<a class="r7-wa" href="' + waHref + '" target="_blank" rel="noopener">' + ic.wa + '<span>' + waTxt + '</span></a>' +
       '<div class="r7-redes" aria-label="7entidos nas redes">' +
         '<a href="' + DADOS.youtube + '" target="_blank" rel="noopener" aria-label="Canal do 7entidos no YouTube @7Entidos" title="YouTube @7Entidos">' + ic.yt + '</a>' +
-        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram @app.7entidos" title="Instagram @app.7entidos">' + ic.ig + '</a>' +
+        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram do app @app.7entidos" title="Instagram do app @app.7entidos">' + ic.ig + '</a>' +
         '<a href="' + DADOS.facebook + '" target="_blank" rel="noopener" aria-label="Facebook do 7entidos" title="Facebook">' + ic.fb + '</a>' +
         '<a href="' + DADOS.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok @7entidos" title="TikTok @7entidos">' + ic.tt + '</a>' +
         '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn do 7entidos" title="LinkedIn">' + ic.li + '</a>' +
       '</div>' +
+      '<p class="r7-ig"><span>Instagram do app: <a href="' + DADOS.instagram + '" target="_blank" rel="noopener">@app.7entidos</a></span><span>Instagram do reality: <a href="' + DADOS.instagramReality + '" target="_blank" rel="noopener">@reality7entidos</a></span></p>' +
       '<nav class="r7-links" aria-label="Documentos">' +
         '<a href="' + raiz + 'sobre/">Quem somos</a>' +
         '<a href="' + raiz + 'ciencia/">A ciência</a>' +

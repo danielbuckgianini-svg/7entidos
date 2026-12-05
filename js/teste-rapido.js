@@ -7,7 +7,7 @@
    - As respostas ficam só neste aparelho. Nada vai para servidor. */
 (function(){
   "use strict";
-  var PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dsite%26utm_medium%3Dbotao%26utm_campaign%3Dapp";
+  var PLAY="https://7entidos.com.br/baixar?utm_source=site&utm_medium=botao&utm_campaign=app";
   /* raiz do site a partir do endereço deste arquivo (funciona no site e na prévia) */
   var me=document.currentScript&&document.currentScript.src||"";
   var RAIZ=me?me.replace(/js\/teste-rapido\.js.*$/,""):"/";
