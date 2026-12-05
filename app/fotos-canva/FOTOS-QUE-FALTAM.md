@@ -18,6 +18,13 @@ Pasta no Canva (conta 2): https://www.canva.com/folder/FAHcat_yyTs
 
 ✅ Também entraram em 01/12: regua-responder-uma-mensagem-do-grupo, regua-esperar-na-fila-do-mercado, regua-um-dia-nublado-sem-chuva, regua-lavar-a-louca-do-almoco e sit-orla.
 
+## Novas em 05/12 · Fase 3 (palavras do sentimento e motivo Desafio)
+
+✅ Entraram no app (12 fotos aprovadas): regua-motivo-des (motivo Desafio) e as palavras do sentimento sentir-cansada (nova versão), sentir-sem-graca, sentir-impaciente, sentir-chateada, sentir-desanimada, sentir-chateada-demais, sentir-sem-energia, sentir-nervosa, sentir-abatida, sentir-incomodada e sentir-pensativa.
+As faixas 0–2 e 3–4 da pergunta "Quando algo é o seu N, você fica…" já aparecem com foto.
+
+⬜ Para as outras faixas ganharem foto, faltam: de boa, calma, normal, distraída (5–6); bem, satisfeita, sorridente, confortável, disposta (7–8); radiante, em paz, grata, livre, encantada (9–10).
+
 ## 1. Coloque na régua (dia 1) · faltam 7 de 7
 
 | | Arquivo | Onde / o quê |
