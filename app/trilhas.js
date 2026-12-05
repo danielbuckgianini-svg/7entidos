@@ -11,7 +11,7 @@
    ===================================================================== */
 (function () {
   var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
-  var VOL = 0.16, VOL_FALA = 0.03;            /* baixinho · bem baixo quando a Brisa fala */
+  var VOL = 0.30, VOL_FALA = 0.07;            /* 05/12 (opção A do Daniel): 30% e, quando a Brisa fala, 7% (antes 16% e 3%: quase não se ouvia a diferença entre as fases) */
   var ligada = true; try { ligada = localStorage.getItem("7e_musica") !== "0"; } catch (e) {}
   var ctx = null, ganho = null, au = null, liberado = false, faseTocando = 0, arqTocando = "";
   var faltam = {};                             /* arquivos que não existem (cai na trilha de hoje) */

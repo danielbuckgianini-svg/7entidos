@@ -36,7 +36,11 @@ class PonteFirebase extends QualityEnforcer {
     private static final Uri ORIGEM = Uri.parse("https://7entidos.com.br");
     static final String OLA = "7e-ponte";
     private static final Set<String> EVENTOS =
-            new HashSet<>(Arrays.asList("fase1_iniciada", "fase1_concluida"));
+            new HashSet<>(Arrays.asList("fase1_iniciada", "fase1_concluida",
+                    /* 05/12: onde as pessoas desistem e quem volta (so o nome do evento) */
+                    "compartilhou_resultado", "aviso_aceito", "aviso_recusado", "abriu_dia_2"));
+    /* 05/12: uma tela da Fase 1 por evento: fase1_tela_1, fase1_tela_2, ... (so numeros, nada da pessoa) */
+    private static final java.util.regex.Pattern TELA_F1 = java.util.regex.Pattern.compile("^fase1_tela_[0-9]{1,2}$");
 
     private final Context mContexto;
     private TwaLauncher mLauncher;
@@ -119,7 +123,7 @@ class PonteFirebase extends QualityEnforcer {
     @Override
     public void onPostMessage(@NonNull String message, @Nullable Bundle extras) {
         super.onPostMessage(message, extras);
-        if (!EVENTOS.contains(message)) return;          /* so os nomes da lista, nada mais */
+        if (!EVENTOS.contains(message) && !TELA_F1.matcher(message).matches()) return;   /* so os nomes da lista, nada mais */
         try {
             FirebaseAnalytics.getInstance(mContexto).logEvent(message, null);
             Log.d(TAG, "Evento: " + message);
