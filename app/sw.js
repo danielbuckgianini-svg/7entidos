@@ -3,7 +3,7 @@
      sem internet, mostra a página "Sem internet" (o app usa arquivos de fora,
      como o React, que não funcionam sem conexão).
    - Ícones e a página "Sem internet": ficam guardados no aparelho. */
-const VERSAO = '7entidos-app-v5';
+const VERSAO = '7entidos-app-v6';
 const GUARDAR = [
   '/app/offline.html',
   '/app/manifest.webmanifest',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
-/* 05/12 · lembrete da carta do dia (pedido do Daniel; por enquanto só a prévia pede a permissão).
+/* 05/12 · lembrete da carta do dia (pedido do Daniel; ligado para todos na versão 1.4.0).
    - O app manda o horário escolhido (ex.: "20:00"); fica guardado aqui no celular (cache "7e-lembrete"), nada vai para servidor.
    - Logo depois do "sim", o celular mostra um aviso de confirmação (para a pessoa ver como ele chega).
    - "periodicsync": quando o celular deixar (Chrome, app instalado), confere se já passou do horário e se o aviso de hoje

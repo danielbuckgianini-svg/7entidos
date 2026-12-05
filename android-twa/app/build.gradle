@@ -33,7 +33,7 @@ def twaManifest = [
     navigationDividerColor: '#0A1030', // The navbar divider color.
     navigationDividerColorDark: '#0A1030', // The dark navbar divider color.
     backgroundColor: '#0A1030', // The color used for the splash screen background.
-    enableNotifications: false, // Set to true to enable notification delegation.
+    enableNotifications: true, // 05/12: avisos da Visita do dia
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.
     // - short_name: Shorter string used if |name| is too long.
@@ -57,8 +57,8 @@ android {
         applicationId "br.com.setentidos.app"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 4
-        versionName "1.3.0"
+        versionCode 5
+        versionName "1.4.0"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
