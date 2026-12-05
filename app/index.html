@@ -2962,7 +2962,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 </script>
 <script src="medicao.js?v=2"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
-<script src="ponte-app.js?v=1"></script>
+<script src="ponte-app.js?v=2"></script>
 <script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
@@ -2973,6 +2973,8 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=6"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=5"><\/script>')</script>
+<!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (só na prévia) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=1"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=17"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
