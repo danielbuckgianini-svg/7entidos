@@ -91,8 +91,10 @@ function pede(){
     });
   });
 }
-/* tela de diagnóstico: só aparece com ?diagplay=1 no endereço */
-if(/[?&]diagplay=1/.test(location.search)) API.pronto.then(function(){ return buscaPrecos().catch(function(){}); }, function(){}).then(function(){
+/* tela de diagnóstico: aparece com ?diagplay=1 no endereço OU (05/12, para o app instalado, que não deixa mudar o endereço)
+   com 7 toques rápidos no nome "7entidos" (tela de entrada ou topo das fases) ou no "Que bom te ver". Escondido: ninguém acha sem saber. */
+var diagAberto = false;
+function diagAbre(){ if(diagAberto) return; diagAberto = true; API.pronto.then(function(){ return buscaPrecos().catch(function(){}); }, function(){}).then(function(){
   var d = document.createElement("div"); d.setAttribute("role","dialog");
   d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0a1128;color:#f4ecdc;font:18px/1.5 Manrope,system-ui,sans-serif;padding:20px;overflow:auto";
   var li = function(t){ return "<li>" + String(t).replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }) + "</li>"; };
@@ -102,9 +104,15 @@ if(/[?&]diagplay=1/.test(location.search)) API.pronto.then(function(){ return bu
     li("Faltam: " + (DIAG.faltam.length ? DIAG.faltam.join(", ") : "nenhum")) + (DIAG.erro ? li("Erro: " + DIAG.erro) : "") +
     li("Navegador: " + navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+).*$/, "$1")) + "</ul>" +
     "<p>Tire um print desta tela e mande na conversa.</p><button type='button' style='min-height:56px;padding:0 28px;border:0;border-radius:999px;background:#f5c542;color:#15110a;font:800 18px Manrope,sans-serif'>Fechar</button>";
-  d.querySelector("button").onclick = function(){ d.remove(); };
+  d.querySelector("button").onclick = function(){ d.remove(); diagAberto = false; };
   document.body.appendChild(d);
-});
+}); }
+window.diagPlayAbre = diagAbre;
+if(/[?&]diagplay=1/.test(location.search)) diagAbre();
+(function(){ var toques = [];
+  document.addEventListener("click", function(e){ if(!e.target.closest || !e.target.closest(".marcatxt b, .pal, .bvolta h2, #xde7")) return;
+    var t = Date.now(); toques = toques.filter(function(x){ return t - x < 5000; }); toques.push(t);
+    if(toques.length >= 7){ toques = []; diagAbre(); } }, true); })();
 
 /* ---------- conferir no servidor e gravar ---------- */
 function conferir(token){
