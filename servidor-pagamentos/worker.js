@@ -743,7 +743,10 @@ export const PLAY = {
   pacote: "br.com.setentidos.app",
   // Cada identificador é UMA assinatura no Play Console, com UM plano básico (o Google, dentro deste
   // tipo de app, sempre usa o primeiro plano de cada assinatura).
-  produtos: { pro_mensal: "pro", pro_anual: "pro", premium_mensal: "premium", premium_anual: "premium" },
+  // 05/12 · PASSE de 30 dias: passe_pro_30 e passe_premium_30 são assinaturas com UM plano básico PRÉ-PAGO
+  // de 30 dias (não renova sozinho; comprar de novo = recarregar e o Google soma mais 30 dias).
+  produtos: { pro_mensal: "pro", pro_anual: "pro", premium_mensal: "premium", premium_anual: "premium",
+              passe_pro_30: "pro", passe_premium_30: "premium" },
 };
 const TOKEN_PLAY_VALIDO = /^[A-Za-z0-9._:-]{20,600}$/;
 const API_PLAY = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/";

@@ -15,6 +15,17 @@
 var METODO = "https://play.google.com/billing";
 var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev/play/verificar";
 var SKUS = ["premium_mensal", "premium_anual", "pro_mensal", "pro_anual"];
+/* 05/12 · PASSE de 30 dias (decisão do Daniel): Pro R$ 19,90 e Premium R$ 29,90, NÃO renova sozinho; ela recarrega quando quiser.
+   No Play Console: uma assinatura NOVA para cada um ("passe_pro_30" e "passe_premium_30"), cada uma com UM plano básico PRÉ-PAGO
+   de 30 dias (neste tipo de app o Google sempre usa o primeiro plano básico, por isso não dá para pôr o pré-pago dentro das antigas).
+   Por enquanto só no teste: na prévia (?previa) ou depois de ligar "Testar o Passe" no Diagnóstico da loja (7 toques no nome 7entidos).
+   As 4 assinaturas que renovam continuam iguais (viram a opção secundária). */
+var SKUS_PASSE = ["passe_premium_30", "passe_pro_30"];
+/* a prévia é lida do próprio endereço (o PREVIA do app ainda não existe quando este arquivo carrega) */
+function ehPreviaUrl(){ return (!/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search)) && !/[?&]publico/.test(location.search); }
+function passeLigado(){ try{ return ehPreviaUrl() || localStorage.getItem("7e_passe_teste") === "1"; }catch(e){ return false; } }
+function todos(){ return passeLigado() ? SKUS.concat(SKUS_PASSE) : SKUS; }
+var ultimosPrecos = {};
 var K_PLANO = "7e_plano", K_PLAY = "7e_play", HORA = 3600e3, DIA = 864e5;
 
 function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
@@ -33,6 +44,10 @@ var API = window.PLANOS_PLAY = {
   restaurar: restaurar,
   sincronizar: sincronizar,
   SKUS: SKUS.slice(),
+  SKUS_PASSE: SKUS_PASSE.slice(),
+  passeLigado: passeLigado,
+  /* o Passe só aparece quando os 2 preços dele vieram do Google */
+  vendePasse: function(){ return API.disponivel && passeLigado() && SKUS_PASSE.every(function(k){ return ultimosPrecos[k] && ultimosPrecos[k].texto; }); },
   diag: DIAG
 };
 
@@ -73,7 +88,7 @@ function buscaPrecos(){
 function pede(){
   DIAG.tentativas++; DIAG.quando = new Date().toISOString();
   return Promise.resolve().then(function(){
-    return servico.getDetails(SKUS).then(function(lista){
+    return servico.getDetails(todos()).then(function(lista){
       var r = {};
       (lista || []).forEach(function(it){
         var v = it.price ? Number(it.price.value) : NaN;
@@ -85,7 +100,8 @@ function pede(){
         };
       });
       DIAG.devolvidos = Object.keys(r).map(function(k){ return k + " = " + (r[k].texto || "sem preço") + (r[k].periodo ? " (" + r[k].periodo + ")" : ""); });
-      DIAG.faltam = SKUS.filter(function(k){ return !(r[k] && r[k].texto); });
+      DIAG.faltam = todos().filter(function(k){ return !(r[k] && r[k].texto); });
+      for(var k in r) ultimosPrecos[k] = r[k];
       if(!DIAG.faltam.length) cachePrecos = r;   /* só guarda quando vieram os 4: se faltar algum, a próxima vez pergunta de novo */
       return r;
     });
@@ -103,8 +119,12 @@ function diagAbre(){ if(diagAberto) return; diagAberto = true; API.pronto.then(f
     li("O Google devolveu: " + (DIAG.devolvidos.length ? DIAG.devolvidos.join("; ") : "nenhum produto")) +
     li("Faltam: " + (DIAG.faltam.length ? DIAG.faltam.join(", ") : "nenhum")) + (DIAG.erro ? li("Erro: " + DIAG.erro) : "") +
     li("Navegador: " + navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+).*$/, "$1")) + "</ul>" +
-    "<p>Tire um print desta tela e mande na conversa.</p><button type='button' style='min-height:56px;padding:0 28px;border:0;border-radius:999px;background:#f5c542;color:#15110a;font:800 18px Manrope,sans-serif'>Fechar</button>";
-  d.querySelector("button").onclick = function(){ d.remove(); diagAberto = false; };
+    li("Teste do Passe de 30 dias: " + (passeLigado() ? "ligado" : "desligado")) +
+    "<p>Tire um print desta tela e mande na conversa.</p><button type='button' data-a='fechar' style='min-height:56px;padding:0 28px;border:0;border-radius:999px;background:#f5c542;color:#15110a;font:800 18px Manrope,sans-serif'>Fechar</button>" +
+    "<p style='margin-top:22px'><button type='button' data-a='passe' style='min-height:56px;padding:0 22px;border:1.5px solid #a9b3d1;border-radius:999px;background:transparent;color:#f4ecdc;font:700 18px Manrope,sans-serif'>" + (passeLigado() ? "Desligar o teste do Passe" : "Ligar o teste do Passe") + "</button></p>";
+  d.querySelector("[data-a=fechar]").onclick = function(){ d.remove(); diagAberto = false; };
+  /* 05/12: liga/desliga o Passe SÓ neste celular (para o Daniel testar no app instalado antes de publicar para todos) */
+  d.querySelector("[data-a=passe]").onclick = function(){ try{ if(passeLigado()) localStorage.removeItem("7e_passe_teste"); else localStorage.setItem("7e_passe_teste", "1"); }catch(e){} location.reload(); };
   document.body.appendChild(d);
 }); }
 window.diagPlayAbre = diagAbre;
@@ -134,13 +154,15 @@ function gravaPlano(d, token){
 
 /* ---------- comprar ---------- */
 function comprar(sku){
-  if(SKUS.indexOf(sku) < 0) return Promise.resolve({ ok:false, erro:"produto" });
+  var passe = SKUS_PASSE.indexOf(sku) >= 0;
+  if(SKUS.indexOf(sku) < 0 && !(passe && passeLigado())) return Promise.resolve({ ok:false, erro:"produto" });
   return API.pronto.then(function(ok){
     if(!ok) return { ok:false, erro:"sem_play" };
     var dados = { sku: sku };
     /* já assina outro plano pelo Google? troca em vez de criar uma segunda assinatura */
     var ja = ler(K_PLAY);
-    if(ja && ja.token && ja.produto && ja.produto !== sku && ms(ja.ate) > Date.now()){
+    /* o Passe (pré-pago) não "troca" de plano: é uma compra nova; comprar o mesmo Passe de novo = RECARREGAR (soma mais 30 dias) */
+    if(!passe && ja && ja.token && ja.produto && ja.produto !== sku && SKUS_PASSE.indexOf(ja.produto) < 0 && ms(ja.ate) > Date.now()){
       dados.oldSku = ja.produto; dados.purchaseToken = ja.token; dados.replacementMode = "withTimeProration";
     }
     var req;
@@ -174,7 +196,7 @@ function comprar(sku){
 function tokensDoGoogle(){
   return API.pronto.then(function(ok){
     if(!ok || !servico.listPurchases) return [];
-    return servico.listPurchases().then(function(l){ return (l || []).filter(function(p){ return SKUS.indexOf(p.itemId) >= 0; }).map(function(p){ return p.purchaseToken; }); })
+    return servico.listPurchases().then(function(l){ return (l || []).filter(function(p){ return SKUS.indexOf(p.itemId) >= 0 || SKUS_PASSE.indexOf(p.itemId) >= 0; }).map(function(p){ return p.purchaseToken; }); })
       .catch(function(){ return []; });
   });
 }

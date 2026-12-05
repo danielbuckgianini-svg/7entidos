@@ -23,11 +23,37 @@ function confere(){
   var g = null; try{ g = JSON.parse(localStorage.getItem("7e_play") || "null"); }catch(e){}
   var renova = g && g.renova && g.ate && Math.abs(Date.parse(g.ate) - p.ate) < 60e3;
   if(renova) return avisoRenova(p, g);
+  /* 05/12 · PASSE de 30 dias (só no teste): faltando 2 dias, botão "Recarregar" que abre a compra do próprio Google Play (sem link, sem site) */
+  var passe = g && g.produto && /^passe_/.test(g.produto) && g.ate && Math.abs(Date.parse(g.ate) - p.ate) < 60e3 &&
+    window.PLANOS_PLAY && PLANOS_PLAY.passeLigado && PLANOS_PLAY.passeLigado() && PLANOS_PLAY.disponivel;
+  if(passe) return avisoPasse(p, g);
   var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
   d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu plano acaba ' + quandoAcaba(p.ate) + '.</b>' +
     '<p>Tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
     '<button type="button" class="afp-ok">Fechar</button></div>';
   d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
+  document.body.appendChild(d);
+}
+/* o aviso do Passe: acaba em X; "Recarregar" soma mais 30 dias pela Google Play */
+function avisoPasse(p, g){
+  var nome = p.tipo === "premium" ? "Premium" : "Pro";
+  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu Passe");
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu Passe ' + nome + ' acaba ' + quandoAcaba(p.ate) + '.</b>' +
+    '<p>Ele não renova sozinho. Se quiser mais 30 dias, é só recarregar.</p>' +
+    '<p>Se não recarregar, tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
+    '<p class="afp-msg" aria-live="polite"></p>' +
+    '<button type="button" class="afp-ok afp-rec">Recarregar</button><br><button type="button" class="afp-ok afp-sec">Agora não</button></div>';
+  var msg = d.querySelector(".afp-msg"), bt = d.querySelector(".afp-rec");
+  d.querySelector(".afp-sec").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
+  bt.onclick = function(){
+    bt.disabled = true; msg.textContent = "Abrindo a Google Play…";
+    PLANOS_PLAY.comprar(g.produto).then(function(r){
+      if(r && r.ok){ msg.textContent = "Pronto! Seu Passe vale até " + dataBR(Date.parse(r.ate) || r.ate) + "."; bt.remove();
+        d.querySelector(".afp-sec").textContent = "Fechar";
+        try{ window.dispatchEvent(new CustomEvent("7e-plano")); }catch(e){} }
+      else { bt.disabled = false; msg.textContent = r && r.erro === "desistiu" ? "" : "Não deu certo agora. Tente de novo daqui a pouco."; }
+    }).catch(function(){ bt.disabled = false; msg.textContent = "Não deu certo agora. Tente de novo daqui a pouco."; });
+  };
   document.body.appendChild(d);
 }
 /* o aviso de renovação (só assinatura do Google Play): quando renova, quanto custa (preço do Google) e onde cancelar */
@@ -51,7 +77,8 @@ var css = document.createElement("style");
 css.textContent = "#aviso-fim-plano{position:fixed;inset:0;z-index:9995;background:rgba(5,9,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}" +
   ".afp-cx{width:100%;max-width:440px;background:#111b3d;border:1.5px solid rgba(245,197,66,.6);border-radius:20px;padding:22px 20px;color:#f6efe2;font:17px/1.5 Manrope,system-ui,sans-serif;text-align:center}" +
   ".afp-t{display:block;font:600 22px/1.3 Fraunces,Georgia,serif;margin-bottom:10px}.afp-cx p{margin:0 0 16px}" +
-  ".afp-ok{all:unset;cursor:pointer;min-height:48px;padding:0 28px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:17px;display:inline-flex;align-items:center}";
+  ".afp-ok{all:unset;cursor:pointer;min-height:56px;padding:0 28px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:17px;display:inline-flex;align-items:center;font-size:18px}" +
+  ".afp-sec{background:transparent;color:#f6efe2;border:1.5px solid rgba(246,239,226,.5);margin-top:12px}.afp-ok[disabled]{opacity:.6}.afp-msg:empty{display:none}";
 document.head.appendChild(css);
 /* ---------- Bloco 5, item 2 · quando o Pro ou o Premium acaba ----------
    Uma tela, uma vez: o que continua com ela e quando a próxima fase abre (régua sem castigo, de liberacao.js).

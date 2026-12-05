@@ -22,7 +22,10 @@ var PRECO_PIX = {
   pro:     { mensal:{ txt:"R$ 19,90", por:"mês" }, anual:{ txt:"R$ 199", por:"ano", mes:"R$ 16,58" } },
   premium: { mensal:{ txt:"R$ 29,90", por:"mês" }, anual:{ txt:"R$ 299", por:"ano", mes:"R$ 24,92" } }
 };
-var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual" }, premium:{ mensal:"premium_mensal", anual:"premium_anual" } };
+var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual", passe:"passe_pro_30" }, premium:{ mensal:"premium_mensal", anual:"premium_anual", passe:"passe_premium_30" } };
+/* 05/12 · PASSE de 30 dias (só no teste: prévia ou "Ligar o teste do Passe"): no app da Google Play, o Passe vem PRIMEIRO
+   (já marcado); "Mensal" e "Anual" (que renovam sozinhos) continuam como segunda opção. */
+function temPasse(cn){ return cn === "play" && window.PLANOS_PLAY && PLANOS_PLAY.vendePasse && PLANOS_PLAY.vendePasse(); }
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
 var FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." };
 
@@ -80,7 +83,10 @@ function linhaPlano(){
 var precosPlay = null;      /* {sku: {texto, porMes}} quando o Google responder */
 var ciclo = { pro:"mensal", premium:"mensal" };   /* MENSAL já marcado */
 function precoHTML(p, cn){
-  var c = ciclo[p], x = PRECO_PIX[p][c], grande, mes = x.mes;
+  var c = ciclo[p];
+  if(c === "passe"){ var gp = precosPlay && precosPlay[SKU[p].passe];
+    return '<div class="pl-preco"><b>' + (gp ? gp.texto : "…") + '</b><span>/30 dias</span></div><p class="pl-mes">Não renova sozinho</p>'; }
+  var x = PRECO_PIX[p][c], grande, mes = x.mes;
   if(cn === "play"){
     var g = precosPlay && precosPlay[SKU[p][c]];
     if(!g) return '<div class="pl-preco pl-carrega"><b>' + (precosPlay ? "O preço ainda não chegou da loja" : "…") + '</b></div><p class="pl-mes">&nbsp;</p>';
@@ -90,6 +96,7 @@ function precoHTML(p, cn){
     (c === "anual" ? '<p class="pl-mes">dá ' + mes + ' por mês</p>' : '<p class="pl-mes">cobrado todo mês</p>');
 }
 function confianca(cn){
+  if(temPasse(cn)) return '<p class="pl-conf">Sem renovação automática. Recarregue quando quiser.</p><p class="pl-regra">Prefere que renove sozinho? Escolha Mensal ou Anual.</p>';
   if(cn === "play") return '<p class="pl-conf">A gente te avisa 2 dias antes de renovar.</p><p class="pl-regra">Renova sozinho pelo Google Play. Cancele quando quiser.</p>';
   return '<p class="pl-conf">A gente te avisa 2 dias antes de acabar.</p><p class="pl-regra">Pagamento único por Pix. Não renova sozinho.</p>';
 }
@@ -108,11 +115,12 @@ function cartao(p, cn){
     '<button type="button" class="pl-bt" data-acao="procura">Quero o ' + NOME[p] + '</button></article>';
   return '<article class="pl-c pl-' + p + '" data-p="' + p + '">' + (p === "premium" ? '<span class="pl-selo">Mais completo</span>' : '') +
     '<h3>' + NOME[p] + '</h3><p class="pl-frase">' + FRASE[p] + '</p>' +
-    '<div class="pl-ciclo" role="group" aria-label="Mensal ou anual">' +
+    '<div class="pl-ciclo' + (temPasse(cn) ? ' pl-3' : '') + '" role="group" aria-label="Passe de 30 dias, mensal ou anual">' +
+      (temPasse(cn) ? '<button type="button" data-ciclo="passe" aria-pressed="' + (ciclo[p] === "passe") + '">Passe 30 dias</button>' : '') +
       '<button type="button" data-ciclo="mensal" aria-pressed="' + (ciclo[p] === "mensal") + '">Mensal</button>' +
       '<button type="button" data-ciclo="anual" aria-pressed="' + (ciclo[p] === "anual") + '">Anual</button></div>' +
     '<div class="pl-valor">' + precoHTML(p, cn) + '</div>' + bolinhas(p) +
-    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !(precosPlay && precosPlay[SKU[p][ciclo[p]]]) ? " disabled" : "") + '>' + (cn === "play" ? "Assinar o " : "Quero o ") + NOME[p] + '</button>' +
+    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !(precosPlay && precosPlay[SKU[p][ciclo[p]]]) ? " disabled" : "") + '>' + (ciclo[p] === "passe" ? "Comprar o Passe " : cn === "play" ? "Assinar o " : "Quero o ") + NOME[p] + '</button>' +
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
 }
 
@@ -146,18 +154,19 @@ function abre(origem, extra){
     if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
     /* 04/12: pergunta os preços ao Google toda vez que a tela abre e ainda falta algum (antes perguntava uma vez só) */
-    var falta = !precosPlay || ["pro","premium"].some(function(q){ return !precosPlay[SKU[q].mensal] || !precosPlay[SKU[q].anual]; });
+    var falta = !precosPlay || ["pro","premium"].some(function(q){ return !precosPlay[SKU[q].mensal] || !precosPlay[SKU[q].anual] || (temPasse(cn) && !precosPlay[SKU[q].passe]); });
     if(cn === "play" && falta) PLANOS_PLAY.precos().then(function(r){ precosPlay = r || {}; repinta(cn); }).catch(function(){ precosPlay = precosPlay || {}; repinta(cn); });
     return true;
   });
 }
 function repinta(cn){
   var o = document.getElementById("pl-tela"); if(!o) return;
-  o.querySelectorAll(".pl-c").forEach(function(c){ var p = c.dataset.p; c.querySelector(".pl-valor").innerHTML = precoHTML(p, cn);
+  o.querySelectorAll(".pl-c").forEach(function(c){ var p = c.dataset.p; if(!SKU[p] || !c.querySelector(".pl-valor")) return; c.querySelector(".pl-valor").innerHTML = precoHTML(p, cn);
     c.querySelector("[data-acao=compra]").disabled = cn === "play" && !(precosPlay && precosPlay[SKU[p][ciclo[p]]]); });
 }
 function monta(origem, extra, cn){
   fecha();
+  ["pro","premium"].forEach(function(q){ if(temPasse(cn)){ if(!monta.ja) ciclo[q] = "passe"; } else if(ciclo[q] === "passe") ciclo[q] = "mensal"; }); if(temPasse(cn)) monta.ja = true;
   var o = document.createElement("div"); o.id = "pl-tela"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "pl-tit");
   o.dataset.canal = cn;
   o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div>' +
@@ -182,7 +191,8 @@ function monta(origem, extra, cn){
     if(b.dataset.ciclo && qual){ tq(); ciclo[qual] = b.dataset.ciclo;
       c.querySelectorAll("[data-ciclo]").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.ciclo === ciclo[qual])); });
       c.querySelector(".pl-valor").innerHTML = precoHTML(qual, cn);
-      c.querySelector("[data-acao=compra]").disabled = cn === "play" && !(precosPlay && precosPlay[SKU[qual][ciclo[qual]]]); return; }
+      var bc = c.querySelector("[data-acao=compra]"); bc.textContent = (ciclo[qual] === "passe" ? "Comprar o Passe " : "Assinar o ") + NOME[qual];
+      bc.disabled = cn === "play" && !(precosPlay && precosPlay[SKU[qual][ciclo[qual]]]); return; }
     if(b.dataset.acao === "compra" && qual){ tq(); return compra(qual, ciclo[qual], cn, origem, c); }
     if(b.dataset.acao === "procura" && qual){ tq(); return procura(qual, o); }
   });
@@ -331,7 +341,7 @@ css.textContent =
  ".pl-c p,.pl-c h3{text-align:left}.pl-c .pl-erro{text-align:center}.pl-c h3{margin:2px 0 2px;font:600 30px/1.15 Fraunces,Georgia,serif}.pl-frase{margin:0 0 12px;font-size:18px;color:#d6dcf2}" +
  ".pl-ciclo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.28);margin:0 0 12px}" +
  ".pl-ciclo button{all:unset;cursor:pointer;text-align:center;min-height:48px;border-radius:999px;font-weight:800;font-size:18px;color:#d6dcf2}" +
- ".pl-ciclo button[aria-pressed=true]{background:#f6efe2;color:#15110a}" +
+ ".pl-ciclo button[aria-pressed=true]{background:#f6efe2;color:#15110a}.pl-ciclo.pl-3{border-radius:28px}.pl-ciclo.pl-3 button{min-height:56px}.pl-ciclo.pl-3 button:first-child{grid-column:1/-1}" +
  ".pl-preco{display:flex;align-items:baseline;gap:4px;min-height:46px}.pl-preco b{font:700 38px/1.1 Manrope,system-ui,sans-serif;letter-spacing:-.5px}.pl-preco span{font-size:20px;font-weight:700;color:#d6dcf2}" +
  ".pl-carrega b{font-size:22px;color:#c3cae6}" +
  ".pl-mes{margin:2px 0 12px;font-size:18px;color:#f5c542;font-weight:700;min-height:26px}" +
