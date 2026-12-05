@@ -863,6 +863,8 @@ const INTRO = {
  mot:{t:"Por que te faz bem", p:["Agora eu quero entender por que as coisas te fazem bem.","Para cada coisa que você escolheu, me conte o que mais te agrada nela.","Você escolhe duas: a 1ª e a 2ª."]}
 };
 function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false; window.RG_TELA="intro";
+  /* 05/12 · Bloco 2, item 5: o topo já diz a fase certa na tela de explicação (antes ficava "Fase 2" e a música da Fase 2 continuava) */
+  try{ rgTopo(); }catch(e){}
   const I=INTRO[k]; mostra(`<div class="rot">${esc(I.t)}</div>${I.p.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
     ${k!=="mot"&&window.botaoBrisa?botaoBrisa(k==="col"?"brisa-023.mp3":"brisa-024.mp3",I.p.join(" ")):""}   <!-- 02/12: falas gravadas 023 e 024 -->
     ${k==="mot"&&window.botaoBrisa?botaoBrisa("brisa-011.mp3","Agora eu quero entender por que as coisas te fazem bem. Para cada coisa que você escolheu, me conte o que mais te agrada nela. Você escolhe duas: a primeira e a segunda."):""}   <!-- 01/12: abertura da Fase 4 -->
