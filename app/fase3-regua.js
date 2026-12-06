@@ -79,7 +79,8 @@ const NOMES = {10:"Êxtase",9:"Excelente",8:"Muito bom",7:"Bom",6:"Legal",5:"Tan
    O 1 usa as situações ruins do banco do Péssimo (BANCO_RUIM), nunca coisas boas. */
 /* 06/12 · Daniel (decisaoRoleta1355): a Fase 3 em BLOCOS DE 3 NÚMEROS, um bloco por visita (SÓ NA PRÉVIA por enquanto).
    1º bloco SEMPRE as pontas: 10, 0 e 1. Depois os blocos do meio: 9-8-7, 6-5-4 e 3-2 (a ordem deles vem da roleta, Bloco 2).
-   Fim de cada bloco: "Por hoje é isso. Amanhã tem mais um pedacinho da sua régua." e a plantinha ganha uma folha.
+   Fim de cada bloco: "Por hoje é isso. Amanhã tem mais um pedacinho da sua régua." e a barra fina acende mais um pedaço
+   (06/12 13h58: a plantinha sai; o modelo é a trilha fina da Sala da Paola 2, decisaoMandala1358).
    Na prévia as travas de dia ficam desligadas: um botão abre o próximo bloco na hora. */
 const EM_BLOCOS = PREVIA;
 const BLOCO_PONTAS = [10,0,1], BLOCOS_MEIO = [[9,8,7],[6,5,4],[3,2]];
@@ -420,6 +421,10 @@ const css=document.createElement("style"); css.textContent=`
 .rg-seguro{font-size:18px!important;font-weight:700;color:#d7f5df!important;background:rgba(92,207,138,.12);border:1px solid rgba(92,207,138,.45);border-radius:14px;padding:10px 12px;margin:8px 0 6px!important}
 .rg-depois{font-size:18px;color:#cfd6ee;margin:12px 0 0}
 .rg-pedaco{font-size:19px;font-weight:700;color:#fff3c4;margin:4px 0 8px}
+.rg-pedbar{display:flex;gap:6px;max-width:360px;margin:14px auto 6px}.rg-pedbar i{flex:1;height:10px;border-radius:9px;background:rgba(244,236,220,.16)}
+.rg-pedbar i.on{background:var(--k);box-shadow:0 0 10px var(--k)}.rg-pedbar i.nova{animation:rgPedAcende 1.4s ease-out both}
+@keyframes rgPedAcende{0%{background:rgba(244,236,220,.16);box-shadow:none}100%{}}
+@media(prefers-reduced-motion:reduce){.rg-pedbar i.nova{animation:none}}
 .rg-plbl{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px auto 4px}
 .rg-plft .pl-ft,.rg-plft img{width:150px;height:150px;border-radius:50%;object-fit:cover}
 .rg-folhas{display:flex;gap:10px;justify-content:center}.rg-fbl svg{width:40px;height:40px;display:block}
@@ -1220,9 +1225,8 @@ function rgFimBloco(b){ const BL=rgBlocos(), feitos=b+1; RG.blocoFim=RG.blocoFim
   mostra(`<div class="rg-entrada rg-fimbloco">${rgFogoHTML()}<div class="rot">Fase 3 · A sua régua</div>
     <p class="rg-pedaco">Pedacinho ${feitos} de ${BL.length} pronto: ${listaE(BL[b].map(String))}</p>
     ${rgBarra11({nova:RG.ultimo})}
-    <div class="rg-plbl">${window.plantaMiniHTML?`<div class="rg-plft">${plantaMiniHTML()}</div>`:""}
-      <div class="rg-folhas" role="img" aria-label="Sua plantinha ganhou ${feitos} de ${BL.length} folhas na Fase 3">${BL.map((_,k)=>FOLHA_BL(k<feitos,k===b)).join("")}</div>
-      <p class="rg-plfr">Sua plantinha ganhou mais uma folha.</p></div>
+    <div class="rg-pedbar" role="img" aria-label="${feitos} de ${BL.length} pedacinhos da régua prontos">${BL.map((_,k)=>`<i class="${k<feitos?"on":""}${k===b?" nova":""}" style="--k:${COR_NUM[BL[k][0]]}"></i>`).join("")}</div>
+    <p class="rg-plfr">${feitos} de ${BL.length} pedacinhos da sua régua.</p>
     <h2 style="margin-top:8px">${FIM_DIA}</h2>
     ${RG.lembrete?`<p class="sub">Combinado. Quando o app estiver na loja, eu te lembro.</p>`:`<button class="rg-volta" type="button" onclick="rgLembreteBloco()">🔔 Quero um lembrete amanhã</button>`}
     ${LIVRE&&PREVIA?`<div style="margin-top:14px"><button class="btn" type="button" onclick="rgProximoBloco()">Próximo pedacinho</button><p class="rg-nota" style="margin-top:12px">Só na prévia: no app, o próximo pedacinho abre na próxima visita.</p></div>`:""}
