@@ -77,8 +77,17 @@ const NOMES = {10:"Êxtase",9:"Excelente",8:"Muito bom",7:"Bom",6:"Legal",5:"Tan
    Grupos: 1º grupo 10 e 1 → 2º grupo 9, 8, 7 → 3º grupo 6, 5, 4 → 4º grupo 3, 2, 0.
    Com as travas ligadas, um grupo só abre quando o anterior termina. A ordem sugerida é a ORDEM abaixo (o 10 primeiro, depois o 1).
    O 1 usa as situações ruins do banco do Péssimo (BANCO_RUIM), nunca coisas boas. */
-const BLOCOS = [[10,1],[9,8,7],[6,5,4],[3,2,0]];
-const ORDEM = BLOCOS.flat();   /* 10, 1, 9, 8, 7, 6, 5, 4, 3, 2, 0 */
+/* 06/12 · Daniel (decisaoRoleta1355): a Fase 3 em BLOCOS DE 3 NÚMEROS, um bloco por visita (SÓ NA PRÉVIA por enquanto).
+   1º bloco SEMPRE as pontas: 10, 0 e 1. Depois os blocos do meio: 9-8-7, 6-5-4 e 3-2 (a ordem deles vem da roleta, Bloco 2).
+   Fim de cada bloco: "Por hoje é isso. Amanhã tem mais um pedacinho da sua régua." e a plantinha ganha uma folha.
+   Na prévia as travas de dia ficam desligadas: um botão abre o próximo bloco na hora. */
+const EM_BLOCOS = PREVIA;
+const BLOCO_PONTAS = [10,0,1], BLOCOS_MEIO = [[9,8,7],[6,5,4],[3,2]];
+const BLOCOS = EM_BLOCOS ? [BLOCO_PONTAS].concat(BLOCOS_MEIO) : [[10,1],[9,8,7],[6,5,4],[3,2,0]];
+const ORDEM = BLOCOS.flat();   /* prévia: 10, 0, 1, 9, 8, 7, 6, 5, 4, 3, 2 · app do ar: 10, 1, 9, 8, 7, 6, 5, 4, 3, 2, 0 */
+/* a ordem dos blocos desta pessoa: pontas primeiro, depois os do meio na ordem guardada (RG.ordemMeio, montada pela roleta) */
+function rgBlocos(){ if(!EM_BLOCOS) return BLOCOS; const om=(RG&&Array.isArray(RG.ordemMeio)&&RG.ordemMeio.length===BLOCOS_MEIO.length)?RG.ordemMeio:[0,1,2];
+  return [BLOCO_PONTAS].concat(om.map(i=>BLOCOS_MEIO[i])); }
 const LIMITE_DIA = 5;
 /* os números que já dá para fazer: todos (desde 27/11 o 4 ao 0 também, com o banco do Péssimo) */
 const JOGAVEIS = ORDEM.filter(n=>!EM_CONSTRUCAO.includes(n));
@@ -202,8 +211,12 @@ const COL_DIA1 = 4;
 const rgColHoje = () => COLOQUE.slice(0, (!LIVRE && rgDia()<=1) ? COL_DIA1 : COLOQUE.length).filter(c=>RG.col[c.sid]==null);
 /* um bloco abre quando todos os números dos blocos anteriores estão fechados (no modo teste, tudo aberto) */
 /* (os números "em construção" não contam para abrir o bloco seguinte) */
-function rgBlocoAberto(){ for(let b=0;b<BLOCOS.length;b++){ if(BLOCOS[b].some(n=>JOGAVEIS.includes(n)&&RG.feitos[n]==null)) return b; } return BLOCOS.length; }
-function rgAbertos(){ return LIVRE ? JOGAVEIS.slice() : (BLOCOS[rgBlocoAberto()]||[]).filter(n=>JOGAVEIS.includes(n)); }
+function rgBlocoAberto(){ const BL=rgBlocos(); for(let b=0;b<BL.length;b++){ if(BL[b].some(n=>JOGAVEIS.includes(n)&&RG.feitos[n]==null)) return b; } return BL.length; }
+function rgAbertos(){ return (LIVRE&&!EM_BLOCOS) ? JOGAVEIS.slice() : (rgBlocos()[rgBlocoAberto()]||[]).filter(n=>JOGAVEIS.includes(n)); }
+/* 06/12 · o bloco que acabou de fechar e ainda não teve a tela de fim (o último bloco vai direto para o fim da fase) */
+function rgBlocoParaFechar(){ if(!EM_BLOCOS||RG.atual) return null; const BL=rgBlocos(); RG.blocoFim=RG.blocoFim||{};
+  for(let b=0;b<BL.length-1;b++){ if(BL[b].every(n=>RG.feitos[n]!=null) && !RG.blocoFim[b]) return b; } return null; }
+const rgBlocoHoje = () => EM_BLOCOS && Object.values(RG.blocoFim||{}).includes(rgHoje());
 const rgReguaPronta = () => JOGAVEIS.every(n=>RG.feitos[n]!=null);
 const corSent = sid => (SENT.find(s=>s.id===sid)||{}).cor || "#f5c542";
 const cap = t => t ? t.charAt(0).toUpperCase()+t.slice(1) : t;
@@ -405,6 +418,15 @@ const css=document.createElement("style"); css.textContent=`
 .rg-lt{flex:1;font-size:20px;line-height:1.3}
 .rg-ops.duelo .rg-opf .rg-ft{aspect-ratio:3/4}
 .rg-seguro{font-size:18px!important;font-weight:700;color:#d7f5df!important;background:rgba(92,207,138,.12);border:1px solid rgba(92,207,138,.45);border-radius:14px;padding:10px 12px;margin:8px 0 6px!important}
+.rg-depois{font-size:18px;color:#cfd6ee;margin:12px 0 0}
+.rg-pedaco{font-size:19px;font-weight:700;color:#fff3c4;margin:4px 0 8px}
+.rg-plbl{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px auto 4px}
+.rg-plft .pl-ft,.rg-plft img{width:150px;height:150px;border-radius:50%;object-fit:cover}
+.rg-folhas{display:flex;gap:10px;justify-content:center}.rg-fbl svg{width:40px;height:40px;display:block}
+.rg-fbl.nova svg{animation:rgFolhaNasce 1.2s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes rgFolhaNasce{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rg-fbl.nova svg{animation:none}}
+.rg-plfr{font-size:18px;color:#cfe9d8;margin:0}
 .rg-planta{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 14px;background:none;border:0;padding:0;cursor:pointer;color:#fff3c4;font:inherit;font-size:18px}
 .rg-planta img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:3px solid rgba(255,225,77,.55);box-shadow:0 6px 24px rgba(0,0,0,.4)}
 .rg-planta.f4 img{border-color:#ffe14d;animation:rgPlBrilho 2.4s ease-in-out infinite}
@@ -600,6 +622,7 @@ function rgTela(nova){
   const noMeio = RG.atual && RG.atual.rodadas>0;
   if(!noMeio && RG.motFila && RG.motFila.length){ if(limite) return rgFimDia(nova); return rgMotivo(); }
   if(rgReguaPronta() && !RG.atual){ if(!MOTIVOS_SEPARADOS && !rgMotivosOk()){ if(limite) return rgFimDia(nova); if(rgMotProxima()) return rgMotivo(); } return rgFimFase(); }
+  if(EM_BLOCOS){ const bf=rgBlocoParaFechar(); if(bf!=null) return rgFimBloco(bf); if(!LIVRE && !RG.atual && rgBlocoHoje()) return rgFimDia(nova); }   /* 06/12: um bloco por visita */
   if(!limite && rgPrecisaCoerencia() && !(RG.atual&&RG.atual.fim)) return rgCoerencia();
   /* no começo de cada dia, a pessoa passa pela entrada (foguinho, número do dia); o número em andamento fica marcado */
   const novoDia = RG.entrada!==rgHoje();
@@ -659,11 +682,12 @@ function rgEscolhe(nova,depoisColoque){
   mostra(`<div class="rg-entrada">${rgFogoHTML()}<div class="rot">Fase 3 · A sua régua</div>
     ${rgEstrela(nova)}${rgBarra()}
     ${nota?`<p class="rg-nota">${esc(nota)}</p>`:""}
+    ${EM_BLOCOS&&b<rgBlocos().length?`<p class="rg-pedaco">Pedacinho ${b+1} de ${rgBlocos().length} da sua régua: ${listaE(rgBlocos()[b].map(String))}</p>`:""}
     <h2>${depoisColoque?"Pronto! Agora, o seu 10.":pendentes.length>1?"Qual número você quer fazer hoje?":"O número de hoje"}</h2>
     <p class="rg-legmand">Toque numa bolinha para ver o que ela quer dizer.</p>
     ${rgBarra11({acao:true,nova:nova?RG.ultimo:null})}
     <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Ver o mapa da Fase 3</button></div>
-    ${!LIVRE&&b<BLOCOS.length-1?`<p class="rg-bloco">Depois: ${BLOCOS.slice(b+1).map(x=>x.join(", ")).join("  →  ")}</p>`:""}
+    ${EM_BLOCOS?rgBlocoInfo(b):!LIVRE&&b<BLOCOS.length-1?`<p class="rg-bloco">Depois: ${BLOCOS.slice(b+1).map(x=>x.join(", ")).join("  →  ")}</p>`:""}
     ${rgPreviaBotoes()}</div>`);
 }
 window.rgVai = function(n){ if(ocupado) return; if(EM_CONSTRUCAO.includes(n)) return rgAviso("Do 4 ao 0 ainda está em construção."); click(); vibra(12);
@@ -1186,6 +1210,26 @@ window.rgCoerResp = function(b,v){ if(ocupado) return; ocupado=true; click(); vi
   /* "muda muito" = 2 números ou mais de diferença: vira pista FRACA para a Fase 4 (nunca aparece para ela) */
   if(Math.abs(v-n)>=2) RG.pistasFracas.push({num:n,item:r.final,motivo:r.motivo||null,antes:n,agora:v,dia:h,forca:"fraca"});
   delete RG.coerAtual; rgSalva(); setTimeout(()=>{ ocupado=false; rgTela(); },420); };
+
+/* =================== 06/12 · FIM DE CADA BLOCO (pedacinho da régua) =================== */
+function rgBlocoInfo(b){ const BL=rgBlocos(), falta=BL.length-1-b; if(falta<=0) return "";
+  return `<p class="rg-depois">Depois ${falta===1?"vem mais 1 pedacinho":"vêm mais "+falta+" pedacinhos"} da régua, um por visita.</p>`; }
+const FOLHA_BL = (on,nova) => `<span class="rg-fbl${on?" on":""}${nova?" nova":""}" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 36 C 8 30 4 16 20 4 C 36 16 32 30 20 36 Z" fill="${on?"#5ccf8a":"none"}" stroke="#5ccf8a" stroke-width="2.4"/><path d="M20 34 V12" stroke="${on?"#2f7a4c":"#5ccf8a"}" stroke-width="2" fill="none"/></svg></span>`;
+function rgFimBloco(b){ const BL=rgBlocos(), feitos=b+1; RG.blocoFim=RG.blocoFim||{}; RG.blocoFim[b]=rgHoje(); rgSalva();
+  rgTopo("até amanhã"); window.RG_TELA="fimbloco"; rgAberto=null;
+  mostra(`<div class="rg-entrada rg-fimbloco">${rgFogoHTML()}<div class="rot">Fase 3 · A sua régua</div>
+    <p class="rg-pedaco">Pedacinho ${feitos} de ${BL.length} pronto: ${listaE(BL[b].map(String))}</p>
+    ${rgBarra11({nova:RG.ultimo})}
+    <div class="rg-plbl">${window.plantaMiniHTML?`<div class="rg-plft">${plantaMiniHTML()}</div>`:""}
+      <div class="rg-folhas" role="img" aria-label="Sua plantinha ganhou ${feitos} de ${BL.length} folhas na Fase 3">${BL.map((_,k)=>FOLHA_BL(k<feitos,k===b)).join("")}</div>
+      <p class="rg-plfr">Sua plantinha ganhou mais uma folha.</p></div>
+    <h2 style="margin-top:8px">${FIM_DIA}</h2>
+    ${RG.lembrete?`<p class="sub">Combinado. Quando o app estiver na loja, eu te lembro.</p>`:`<button class="rg-volta" type="button" onclick="rgLembreteBloco()">🔔 Quero um lembrete amanhã</button>`}
+    ${LIVRE&&PREVIA?`<div style="margin-top:14px"><button class="btn" type="button" onclick="rgProximoBloco()">Próximo pedacinho</button><p class="rg-nota" style="margin-top:12px">Só na prévia: no app, o próximo pedacinho abre na próxima visita.</p></div>`:""}
+    <div><button class="btn sec" style="margin-top:14px" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>
+    ${rgPreviaBotoes()}</div>`, ()=>{ try{ vibra([10,40,10]); }catch(e){} }); }
+window.rgProximoBloco = function(){ click(); rgEscolhe(); };
+window.rgLembreteBloco = function(){ click(); RG.lembrete=true; rgSalva(); const b=Object.keys(RG.blocoFim||{}).map(Number).sort((x,y)=>y-x)[0]; delete RG.blocoFim[b]; rgFimBloco(b); };
 
 /* =================== BLOCO D · FIM DO DIA =================== */
 function rgFimDia(nova){ rgTopo("até amanhã");
