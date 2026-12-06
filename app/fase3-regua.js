@@ -58,7 +58,7 @@ const FIM_DIA = "Por hoje é isso. Amanhã tem mais um pedacinho da sua régua."
 const FOLGA_TXT = "Hoje é seu dia de folga. Seu foguinho fica guardado.";
 const BAU_VAZIO = "Desta vez veio vazio. Quem sabe no próximo!";
 const CURIOSIDADES = [
- "Os cientistas contam mais de 5 sentidos: equilíbrio e noção do corpo também são sentidos.",
+ "Você sabia que nós temos 7 sentidos, e não 5? Os cientistas consideram o equilíbrio e a noção do corpo como sentidos.",
  "O cheiro tem um caminho curto até a parte do cérebro ligada às emoções e às lembranças: por isso um perfume te leva de volta no tempo.",
  "Não existe \"mapa da língua\": doce, salgado, azedo e amargo são sentidos na língua toda.",
  "O equilíbrio mora dentro do ouvido, em canais cheios de líquido.",
@@ -903,7 +903,7 @@ function rgRodada(){
     ${corpo}
     ${op.fmt==="deslizar"?"":`<div class="rg-tres">
       <button type="button" onclick="rgNenhuma()">Nenhuma dessas</button>
-      ${op.tipo==="mm"||op.tipo==="leve"?`<button type="button" onclick="rgMaisOuMenos()">Mais ou menos</button>`:""}
+      ${op.tipo==="mm"||op.tipo==="leve"?`<button type="button" onclick="rgMaisOuMenos()">Chegou perto</button>`:""}
       ${RG.texto===false?"":`<button type="button" onclick="rgEscrever('rodada')">✎ Escrever o meu</button>`}
     </div>`}
     ${n===0?`<button class="rg-volta" type="button" onclick="rgPula0()">Pular o 0 (é opcional)</button>`:""}`, c=>{ if(window.rgDepoisRodada) rgDepoisRodada(c,A,op); });
@@ -972,7 +972,7 @@ window.rgNovas = function(){ click(); rgFechaModal(); if(window.rgAntes) rgAntes
   else if(op.tipo==="duelo"){ op.itens.forEach(x=>puxa(A.P,x.m,.8)); A.duelos++; }
   A.op=null; rgSalva(); rgRodada(); };
 
-/* "Mais ou menos": qual chegou perto? → "O que faltou para ser um N?" */
+/* "Chegou perto" (06/12, Paola; era "Mais ou menos"): qual chegou perto? → "O que faltou para ser um N?" */
 window.rgMaisOuMenos = function(){ const A=RG.atual, op=A.op, sel=A.sel||{}; click();
   const i = op.tipo==="mm" ? sel.mais : sel.um;
   if(i==null) return rgModal(`<h3>Qual delas chegou mais perto?</h3><div class="col">${op.itens.map((x,k)=>`<button class="btn sec" type="button" onclick="rgMMquase(${k})">${esc(cap(x.t))}</button>`).join("")}
