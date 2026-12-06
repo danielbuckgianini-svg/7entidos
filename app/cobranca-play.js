@@ -16,17 +16,18 @@ var METODO = "https://play.google.com/billing";
 var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev/play/verificar";
 var SKUS = ["premium_mensal", "premium_anual", "pro_mensal", "pro_anual"];
 /* 05/12 · PASSE de 30 dias (decisão do Daniel): Pro R$ 19,90 e Premium R$ 29,90, NÃO renova sozinho; ela recarrega quando quiser.
-   No Play Console: uma assinatura NOVA para cada um ("passe_pro_30" e "passe_premium_30"), cada uma com UM plano básico PRÉ-PAGO
-   de 30 dias (neste tipo de app o Google sempre usa o primeiro plano básico, por isso não dá para pôr o pré-pago dentro das antigas).
-   Por enquanto só no teste: na prévia (?previa) ou depois de ligar "Testar o Passe" no Diagnóstico da loja (7 toques no nome 7entidos).
+   No Play Console são PRODUTOS AVULSOS (compra única): "passe_pro_30" e "passe_premium_30". Cada compra vale 30 dias;
+   comprar de novo antes de acabar soma os dias (o servidor refaz a conta com a lista de compras guardada no celular, "7e_play_passes",
+   e "consome" cada compra no Google para ela poder comprar de novo).
+   Ligado para todos. Dá para desligar neste celular no Diagnóstico da loja (7 toques no nome 7entidos).
    As 4 assinaturas que renovam continuam iguais (viram a opção secundária). */
 var SKUS_PASSE = ["passe_premium_30", "passe_pro_30"];
-/* a prévia é lida do próprio endereço (o PREVIA do app ainda não existe quando este arquivo carrega) */
-function ehPreviaUrl(){ return (!/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search)) && !/[?&]publico/.test(location.search); }
-function passeLigado(){ try{ return ehPreviaUrl() || localStorage.getItem("7e_passe_teste") === "1"; }catch(e){ return false; } }
+/* 06/12 (ok do Daniel: "Recarga escondida"): no ar, a Recarga fica DESLIGADA para todo mundo.
+   Só liga no celular de quem tocar em "Ligar a Recarga neste celular" no Diagnóstico da loja (7 toques no nome 7entidos). */
+function passeLigado(){ try{ return localStorage.getItem("7e_passe_ligado") === "1"; }catch(e){ return false; } }
 function todos(){ return passeLigado() ? SKUS.concat(SKUS_PASSE) : SKUS; }
 var ultimosPrecos = {};
-var K_PLANO = "7e_plano", K_PLAY = "7e_play", HORA = 3600e3, DIA = 864e5;
+var K_PLANO = "7e_plano", K_PLAY = "7e_play", K_PASSES = "7e_play_passes", HORA = 3600e3, DIA = 864e5;
 
 function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -119,12 +120,12 @@ function diagAbre(){ if(diagAberto) return; diagAberto = true; API.pronto.then(f
     li("O Google devolveu: " + (DIAG.devolvidos.length ? DIAG.devolvidos.join("; ") : "nenhum produto")) +
     li("Faltam: " + (DIAG.faltam.length ? DIAG.faltam.join(", ") : "nenhum")) + (DIAG.erro ? li("Erro: " + DIAG.erro) : "") +
     li("Navegador: " + navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+).*$/, "$1")) + "</ul>" +
-    li("Teste do Passe de 30 dias: " + (passeLigado() ? "ligado" : "desligado")) +
+    li("Recarga de 30 dias neste celular: " + (passeLigado() ? "ligado" : "desligado")) +
     "<p>Tire um print desta tela e mande na conversa.</p><button type='button' data-a='fechar' style='min-height:56px;padding:0 28px;border:0;border-radius:999px;background:#f5c542;color:#15110a;font:800 18px Manrope,sans-serif'>Fechar</button>" +
-    "<p style='margin-top:22px'><button type='button' data-a='passe' style='min-height:56px;padding:0 22px;border:1.5px solid #a9b3d1;border-radius:999px;background:transparent;color:#f4ecdc;font:700 18px Manrope,sans-serif'>" + (passeLigado() ? "Desligar o teste do Passe" : "Ligar o teste do Passe") + "</button></p>";
+    "<p style='margin-top:22px'><button type='button' data-a='passe' style='min-height:56px;padding:0 22px;border:1.5px solid #a9b3d1;border-radius:999px;background:transparent;color:#f4ecdc;font:700 18px Manrope,sans-serif'>" + (passeLigado() ? "Desligar o Recarga neste celular" : "Ligar o Recarga neste celular") + "</button></p>";
   d.querySelector("[data-a=fechar]").onclick = function(){ d.remove(); diagAberto = false; };
   /* 05/12: liga/desliga o Passe SÓ neste celular (para o Daniel testar no app instalado antes de publicar para todos) */
-  d.querySelector("[data-a=passe]").onclick = function(){ try{ if(passeLigado()) localStorage.removeItem("7e_passe_teste"); else localStorage.setItem("7e_passe_teste", "1"); }catch(e){} location.reload(); };
+  d.querySelector("[data-a=passe]").onclick = function(){ try{ if(passeLigado()) localStorage.removeItem("7e_passe_ligado"); else localStorage.setItem("7e_passe_ligado", "1"); }catch(e){} location.reload(); };
   document.body.appendChild(d);
 }); }
 window.diagPlayAbre = diagAbre;
@@ -135,9 +136,17 @@ if(/[?&]diagplay=1/.test(location.search)) diagAbre();
     if(toques.length >= 7){ toques = []; diagAbre(); } }, true); })();
 
 /* ---------- conferir no servidor e gravar ---------- */
-function conferir(token){
+/* 05/12 · Passe avulso: as compras de Passe ficam numa lista no celular; o servidor soma os 30 dias de cada uma */
+function passesGuardados(){ var l = ler(K_PASSES); return Array.isArray(l) ? l : []; }
+function guardaPasse(token, produto){
+  if(!token || SKUS_PASSE.indexOf(produto) < 0) return;
+  var l = passesGuardados(); if(l.some(function(x){ return x.token === token; })) return;
+  l.push({ token: token, produto: produto }); grava(K_PASSES, l.slice(-24));
+}
+function conferir(token, produto){
   var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(ctl) ctl.abort(); }, 20000);
-  return fetch(SERVIDOR, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token: token }), signal: ctl ? ctl.signal : undefined })
+  var corpo = produto === "passes" ? { passes: passesGuardados() } : { token: token };
+  return fetch(SERVIDOR, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(corpo), signal: ctl ? ctl.signal : undefined })
     .then(function(r){ return r.json().catch(function(){ return { ok:false, erro:"outro" }; }); })
     .catch(function(){ return { ok:false, erro:"rede" }; })
     .then(function(d){ clearTimeout(t); return d; });
@@ -173,7 +182,8 @@ function comprar(sku){
     return req.show().then(function(resp){
       var token = resp && resp.details && resp.details.purchaseToken;
       if(!token){ try{ resp.complete("fail"); }catch(e){} return { ok:false, erro:"outro" }; }
-      return conferir(token).then(function(d){
+      if(passe) guardaPasse(token, sku);
+      return conferir(token, passe ? "passes" : null).then(function(d){
         if(d && d.ok){
           gravaPlano(d, token);
           try{ resp.complete("success"); }catch(e){}
@@ -182,7 +192,7 @@ function comprar(sku){
         }
         try{ resp.complete(d && d.erro === "pendente" ? "unknown" : "fail"); }catch(e){}
         /* o pagamento foi feito no Google, mas a conferência falhou (internet): guarda o recibo e tenta de novo depois */
-        grava(K_PLAY, { token: token, produto: sku, ate: null, conferido: 0 });
+        if(!passe) grava(K_PLAY, { token: token, produto: sku, ate: null, conferido: 0 });
         return { ok:false, erro: (d && d.erro) || "outro" };
       });
     }).catch(function(e){
@@ -196,16 +206,22 @@ function comprar(sku){
 function tokensDoGoogle(){
   return API.pronto.then(function(ok){
     if(!ok || !servico.listPurchases) return [];
-    return servico.listPurchases().then(function(l){ return (l || []).filter(function(p){ return SKUS.indexOf(p.itemId) >= 0 || SKUS_PASSE.indexOf(p.itemId) >= 0; }).map(function(p){ return p.purchaseToken; }); })
+    return servico.listPurchases().then(function(l){
+      /* Passe que o Google ainda mostra (não consumido): entra na lista de Passes; o resto são as assinaturas */
+      (l || []).forEach(function(p){ if(SKUS_PASSE.indexOf(p.itemId) >= 0) guardaPasse(p.purchaseToken, p.itemId); });
+      return (l || []).filter(function(p){ return SKUS.indexOf(p.itemId) >= 0; }).map(function(p){ return p.purchaseToken; }); })
       .catch(function(){ return []; });
   });
 }
 function conferirTodos(){
   var guardado = ler(K_PLAY);
   return tokensDoGoogle().then(function(tokens){
-    if(guardado && guardado.token && tokens.indexOf(guardado.token) < 0) tokens.push(guardado.token);
-    if(!tokens.length) return { ok:true, achou:false };
-    return Promise.all(tokens.map(function(t){ return conferir(t).then(function(d){ return { d:d, token:t }; }); })).then(function(rs){
+    if(guardado && guardado.token && SKUS_PASSE.indexOf(guardado.produto) < 0 && tokens.indexOf(guardado.token) < 0) tokens.push(guardado.token);
+    var pedidos = tokens.map(function(t){ return conferir(t).then(function(d){ return { d:d, token:t }; }); });
+    var ps = passesGuardados();
+    if(ps.length) pedidos.push(conferir(null, "passes").then(function(d){ return { d:d, token: ps[ps.length - 1].token }; }));
+    if(!pedidos.length) return { ok:true, achou:false };
+    return Promise.all(pedidos).then(function(rs){
       var melhor = null, rede = false;
       rs.forEach(function(x){
         if(!x.d || !x.d.ok){ if(x.d && x.d.erro === "rede") rede = true; return; }

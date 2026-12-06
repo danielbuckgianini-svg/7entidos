@@ -743,11 +743,14 @@ export const PLAY = {
   pacote: "br.com.setentidos.app",
   // Cada identificador é UMA assinatura no Play Console, com UM plano básico (o Google, dentro deste
   // tipo de app, sempre usa o primeiro plano de cada assinatura).
-  // 05/12 · PASSE de 30 dias: passe_pro_30 e passe_premium_30 são assinaturas com UM plano básico PRÉ-PAGO
-  // de 30 dias (não renova sozinho; comprar de novo = recarregar e o Google soma mais 30 dias).
-  produtos: { pro_mensal: "pro", pro_anual: "pro", premium_mensal: "premium", premium_anual: "premium",
-              passe_pro_30: "pro", passe_premium_30: "premium" },
+  produtos: { pro_mensal: "pro", pro_anual: "pro", premium_mensal: "premium", premium_anual: "premium" },
+  // 05/12 · PASSE de 30 dias: passe_pro_30 e passe_premium_30 são PRODUTOS AVULSOS (compra única, sem renovação).
+  // Cada compra vale 30 dias. Comprar de novo antes de acabar = RECARREGAR: os dias somam (começa quando o anterior acaba).
+  // O servidor "consome" a compra no Google (isso também confirma o pagamento) para a pessoa poder comprar de novo.
+  passes: { passe_pro_30: "pro", passe_premium_30: "premium" },
+  diasPasse: 30,
 };
+const MAX_PASSES = 24;
 const TOKEN_PLAY_VALIDO = /^[A-Za-z0-9._:-]{20,600}$/;
 const API_PLAY = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/";
 
@@ -830,6 +833,71 @@ export async function verificarPlay(env, token) {
   }
   const { precisaConfirmar, ...dados } = a;
   return { status: 200, dados };
+}
+
+// ---------- 05/12 · PASSE avulso (purchases.products) ----------
+// Recebe a lista de compras de Passe guardada no celular ([{token, produto}]) e devolve {tipo, ate} já somando as recargas.
+// Nada é guardado aqui: a soma é refeita a cada conferência, sempre com o que o próprio Google responde.
+export function somarPasses(compras, agora = Date.now()) {
+  const DIA = 86400e3, ok = compras.filter((c) => c && c.estado === 0 && PLAY.passes[c.produto] && !isNaN(c.quando))
+    .sort((a, b) => a.quando - b.quando);
+  if (!ok.length) return null;
+  const fim = { pro: 0, premium: 0 };
+  for (const c of ok) { const t = PLAY.passes[c.produto]; c.inicio = Math.max(fim[t], c.quando); fim[t] = c.inicio + PLAY.diasPasse * DIA; c.fim = fim[t]; }
+  /* Premium vale mais: se o Premium ainda vale, é ele; senão, o que acabar mais tarde */
+  const tipo = fim.premium > agora ? "premium" : fim.pro > agora ? "pro" : (fim.premium >= fim.pro ? "premium" : "pro");
+  const ultimo = ok.filter((c) => PLAY.passes[c.produto] === tipo).pop();
+  return { ok: true, tipo, ate: new Date(fim[tipo]).toISOString(), produto: ultimo.produto, renova: false,
+           estado: fim[tipo] > agora ? "ativa" : "vencida", teste: ok.some((c) => c.teste), passe: true };
+}
+// 06/12 · Guarda SÓ o necessário de cada Recarga paga: tipo, início e fim (nada da pessoa; a chave é um resumo do recibo).
+// Apaga sozinho 60 dias depois do fim. Grava uma vez por recarga (não regrava a cada vez que o app abre).
+async function chaveRecarga(token) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(token)));
+  return "recarga:" + [...new Uint8Array(h)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+export async function guardarRecargas(env, compras, lista) {
+  try {
+    for (let i = 0; i < compras.length; i++) { const c = compras[i];
+      if (!c || c.estado !== 0 || !c.fim) continue;
+      const k = await chaveRecarga(lista[i].token);
+      const dados = JSON.stringify({ tipo: PLAY.passes[c.produto], inicio: new Date(c.inicio).toISOString(), fim: new Date(c.fim).toISOString() });
+      if ((await env.PRESENTES.get(k)) === dados) continue;
+      const vida = Math.max(60, Math.ceil((c.fim - Date.now()) / 1000) + 60 * 86400);
+      await env.PRESENTES.put(k, dados, { expirationTtl: vida });
+    }
+  } catch (e) { console.log("recarga_guardar_falhou"); /* guardar não pode atrapalhar a compra */ }
+}
+export async function verificarPasses(env, lista) {
+  lista = (Array.isArray(lista) ? lista : []).filter((x) => x && PLAY.passes[x.produto] && TOKEN_PLAY_VALIDO.test(String(x.token || "")));
+  const vistos = new Set(); lista = lista.filter((x) => !vistos.has(x.token) && vistos.add(x.token)).slice(-MAX_PASSES);
+  if (!lista.length) return { status: 400, dados: { ok: false, erro: "token_invalido" } };
+  const acesso = await tokenGoogle(env);
+  const base = API_PLAY + PLAY.pacote + "/purchases/products/";
+  let pendente = false;
+  const compras = await Promise.all(lista.map(async (x) => {
+    const url = base + encodeURIComponent(x.produto) + "/tokens/" + encodeURIComponent(x.token);
+    const r = await fetch(url, { headers: { Authorization: "Bearer " + acesso } });
+    if (r.status === 404 || r.status === 410 || r.status === 400) return null;
+    if (!r.ok) throw new Error("google_play_" + r.status);
+    const d = await r.json();
+    const estado = Number(d.purchaseState);          /* 0 = paga, 1 = cancelada/reembolsada, 2 = pendente */
+    if (estado === 2) pendente = true;
+    const c = { produto: x.produto, estado, quando: Number(d.purchaseTimeMillis), teste: d.purchaseType === 0 };
+    if (estado === 0 && Number(d.consumptionState) === 0) {   /* consumir = confirmar + liberar para comprar de novo */
+      const k = await fetch(url + ":consume", { method: "POST", headers: { Authorization: "Bearer " + acesso, "Content-Type": "application/json" }, body: "{}" });
+      if (!k.ok) console.log("play_consumir_falhou", k.status);
+      else if (env.PRESENTES) {
+        try { const dia = new Date().toISOString().slice(0, 10), kk = "play:dia:" + dia + ":" + x.produto + (c.teste ? ":teste" : "");
+              await env.PRESENTES.put(kk, String((Number(await env.PRESENTES.get(kk)) || 0) + 1)); } catch (e) { /* não atrapalha a compra */ }
+      }
+    }
+    return c;
+  }));
+  const s = somarPasses(compras.filter(Boolean));
+  if (s && env.PRESENTES) await guardarRecargas(env, compras, lista);
+  if (!s) return { status: pendente ? 202 : 404, dados: { ok: false, erro: pendente ? "pendente" : "nao_encontrada" } };
+  return { status: 200, dados: s };
 }
 
 export default {
@@ -1034,7 +1102,10 @@ export default {
       let corpo = {};
       try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
       try {
-        const r = await verificarPlay(env, corpo && corpo.token);
+        /* 05/12 · Passe avulso: o app manda "passes" (a lista das compras de Passe guardadas no celular) */
+        const r = corpo && Array.isArray(corpo.passes) ? await verificarPasses(env, corpo.passes)
+                : corpo && corpo.produto && PLAY.passes[corpo.produto] ? await verificarPasses(env, [{ token: corpo.token, produto: corpo.produto }])
+                : await verificarPlay(env, corpo && corpo.token);
         return resposta(r.dados, r.status, origem);
       } catch (e) {
         console.log("erro_play", String(e && e.message));

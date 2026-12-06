@@ -23,7 +23,7 @@ var PRECO_PIX = {
   premium: { mensal:{ txt:"R$ 29,90", por:"mês" }, anual:{ txt:"R$ 299", por:"ano", mes:"R$ 24,92" } }
 };
 var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual", passe:"passe_pro_30" }, premium:{ mensal:"premium_mensal", anual:"premium_anual", passe:"passe_premium_30" } };
-/* 05/12 · PASSE de 30 dias (só no teste: prévia ou "Ligar o teste do Passe"): no app da Google Play, o Passe vem PRIMEIRO
+/* 05/12 · PASSE de 30 dias (produto avulso; ligado para todos): no app da Google Play, o Passe vem PRIMEIRO
    (já marcado); "Mensal" e "Anual" (que renovam sozinhos) continuam como segunda opção. */
 function temPasse(cn){ return cn === "play" && window.PLANOS_PLAY && PLANOS_PLAY.vendePasse && PLANOS_PLAY.vendePasse(); }
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
@@ -96,7 +96,7 @@ function precoHTML(p, cn){
     (c === "anual" ? '<p class="pl-mes">dá ' + mes + ' por mês</p>' : '<p class="pl-mes">cobrado todo mês</p>');
 }
 function confianca(cn){
-  if(temPasse(cn)) return '<p class="pl-conf">Sem renovação automática. Recarregue quando quiser.</p><p class="pl-regra">Prefere que renove sozinho? Escolha Mensal ou Anual.</p>';
+  if(temPasse(cn)) return '<p class="pl-conf">Sem mensalidade. Sem cobrança escondida. Acabou? Recarrega se quiser.</p><p class="pl-regra">Prefere que renove sozinho? Escolha Mensal ou Anual.</p>';
   if(cn === "play") return '<p class="pl-conf">A gente te avisa 2 dias antes de renovar.</p><p class="pl-regra">Renova sozinho pelo Google Play. Cancele quando quiser.</p>';
   return '<p class="pl-conf">A gente te avisa 2 dias antes de acabar.</p><p class="pl-regra">Pagamento único por Pix. Não renova sozinho.</p>';
 }
@@ -115,12 +115,12 @@ function cartao(p, cn){
     '<button type="button" class="pl-bt" data-acao="procura">Quero o ' + NOME[p] + '</button></article>';
   return '<article class="pl-c pl-' + p + '" data-p="' + p + '">' + (p === "premium" ? '<span class="pl-selo">Mais completo</span>' : '') +
     '<h3>' + NOME[p] + '</h3><p class="pl-frase">' + FRASE[p] + '</p>' +
-    '<div class="pl-ciclo' + (temPasse(cn) ? ' pl-3' : '') + '" role="group" aria-label="Passe de 30 dias, mensal ou anual">' +
-      (temPasse(cn) ? '<button type="button" data-ciclo="passe" aria-pressed="' + (ciclo[p] === "passe") + '">Passe 30 dias</button>' : '') +
+    '<div class="pl-ciclo' + (temPasse(cn) ? ' pl-3' : '') + '" role="group" aria-label="Recarga de 30 dias, mensal ou anual">' +
+      (temPasse(cn) ? '<button type="button" data-ciclo="passe" aria-pressed="' + (ciclo[p] === "passe") + '">Recarga 30 dias</button>' : '') +
       '<button type="button" data-ciclo="mensal" aria-pressed="' + (ciclo[p] === "mensal") + '">Mensal</button>' +
       '<button type="button" data-ciclo="anual" aria-pressed="' + (ciclo[p] === "anual") + '">Anual</button></div>' +
     '<div class="pl-valor">' + precoHTML(p, cn) + '</div>' + bolinhas(p) +
-    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !(precosPlay && precosPlay[SKU[p][ciclo[p]]]) ? " disabled" : "") + '>' + (ciclo[p] === "passe" ? "Comprar o Passe " : cn === "play" ? "Assinar o " : "Quero o ") + NOME[p] + '</button>' +
+    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !(precosPlay && precosPlay[SKU[p][ciclo[p]]]) ? " disabled" : "") + '>' + (ciclo[p] === "passe" ? "Comprar a Recarga " : cn === "play" ? "Assinar o " : "Quero o ") + NOME[p] + '</button>' +
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
 }
 
@@ -191,7 +191,7 @@ function monta(origem, extra, cn){
     if(b.dataset.ciclo && qual){ tq(); ciclo[qual] = b.dataset.ciclo;
       c.querySelectorAll("[data-ciclo]").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.ciclo === ciclo[qual])); });
       c.querySelector(".pl-valor").innerHTML = precoHTML(qual, cn);
-      var bc = c.querySelector("[data-acao=compra]"); bc.textContent = (ciclo[qual] === "passe" ? "Comprar o Passe " : "Assinar o ") + NOME[qual];
+      var bc = c.querySelector("[data-acao=compra]"); bc.textContent = (ciclo[qual] === "passe" ? "Comprar a Recarga " : "Assinar o ") + NOME[qual];
       bc.disabled = cn === "play" && !(precosPlay && precosPlay[SKU[qual][ciclo[qual]]]); return; }
     if(b.dataset.acao === "compra" && qual){ tq(); return compra(qual, ciclo[qual], cn, origem, c); }
     if(b.dataset.acao === "procura" && qual){ tq(); return procura(qual, o); }
@@ -361,7 +361,7 @@ css.textContent =
  ".pl-conf{margin:16px 0 2px;font-size:19px;font-weight:800;color:#f6efe2}" +
  ".pl-conf::before{content:'🔔 ';}" +
  ".pl-regra{margin:2px 0 0;font-size:18px;line-height:1.35;color:#c3cae6}" +
- ".pl-outros{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:52px;margin-top:12px;padding:0 24px;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);color:#f5c542;font-weight:800;font-size:18px}" +
+ ".pl-outros{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:56px;margin-top:12px;padding:0 24px;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);color:#f5c542;font-weight:800;font-size:18px}" +
  ".pl-seguir{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;min-height:52px;margin:14px auto 0;padding:0 20px;font-size:19px;font-weight:700;color:#f6efe2;text-decoration:underline;text-underline-offset:4px}" +
  ".pl-rodape{margin:6px 0 0;font-size:18px;color:#c3cae6}" +
  ".pl-atualize{margin:6px 0;font-size:19px;font-weight:700;color:#f5c542}" +
