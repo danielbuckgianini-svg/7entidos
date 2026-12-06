@@ -37,9 +37,9 @@ function confere(){
 /* o aviso do Passe: acaba em X; "Recarregar" soma mais 30 dias pela Google Play */
 function avisoPasse(p, g){
   var nome = p.tipo === "premium" ? "Premium" : "Pro";
-  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu Passe");
-  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu Passe ' + nome + ' acaba ' + quandoAcaba(p.ate) + '.</b>' +
-    '<p>Ele não renova sozinho. Se quiser mais 30 dias, é só recarregar.</p>' +
+  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso da sua Recarga");
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga ' + nome + ' acaba ' + quandoAcaba(p.ate) + '.</b>' +
+    '<p>Sem mensalidade. Sem cobrança escondida. Acabou? Recarrega se quiser.</p>' +
     '<p>Se não recarregar, tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
     '<p class="afp-msg" aria-live="polite"></p>' +
     '<button type="button" class="afp-ok afp-rec">Recarregar</button><br><button type="button" class="afp-ok afp-sec">Agora não</button></div>';
@@ -48,7 +48,7 @@ function avisoPasse(p, g){
   bt.onclick = function(){
     bt.disabled = true; msg.textContent = "Abrindo a Google Play…";
     PLANOS_PLAY.comprar(g.produto).then(function(r){
-      if(r && r.ok){ msg.textContent = "Pronto! Seu Passe vale até " + dataBR(Date.parse(r.ate) || r.ate) + "."; bt.remove();
+      if(r && r.ok){ msg.textContent = "Pronto! Sua Recarga vale até " + dataBR(Date.parse(r.ate) || r.ate) + "."; bt.remove();
         d.querySelector(".afp-sec").textContent = "Fechar";
         try{ window.dispatchEvent(new CustomEvent("7e-plano")); }catch(e){} }
       else { bt.disabled = false; msg.textContent = r && r.erro === "desistiu" ? "" : "Não deu certo agora. Tente de novo daqui a pouco."; }
