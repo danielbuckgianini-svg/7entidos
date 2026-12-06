@@ -1,0 +1,221 @@
+/* =====================================================================
+   7entidos · FASE 2 · OS 6 JOGOS DA PAOLA (06/12) · SÓ NA PRÉVIA
+   Escolha da psicóloga Paola (Sala da Paola 2, Missão D):
+     TATO  : 1) Texturas  2) Bolhinhas (tipo pop-it)  3) Dedo devagar
+     VISÃO : 4) Mandala com um pedaço faltando  5) Bichos escondidos  6) O que você viu primeiro? (vaso ou rostos)
+   Regras: até 1 minuto cada · tocar para responder · sem tempo na tela e sem pressão ·
+           foto realista ou desenho limpo · nenhum texto promete vibração · uma tarefa por tela ·
+           letra de 18 px ou mais · botões de 56 px ou mais · "Ouvir a Brisa" em cada tela.
+   Cada jogo é uma tela. O "Pular" do canto pula só o jogo da tela (não os 3).
+   Respostas ficam em resp.f2j[<jogo>] = { r, ms, toques, erros, fim } (fim: terminou · parou · pulou · nenhuma).
+   A ficha (gaveta "Jeito de jogar" e Os "nãos") entra no Bloco 2.
+   ===================================================================== */
+(function(){
+if(typeof PREVIA==="undefined" || !PREVIA) return;
+
+const SEQ = {
+  tato:  [["texturas","Texturas"],["bolhinhas","Bolhinhas"],["dedo","Dedo devagar"]],
+  visao: [["mandala","Mandala com um pedaço faltando"],["bichos","Bichos escondidos"],["vaso","O que você viu primeiro?"]]
+};
+const NOME_SENT = {tato:"Tato", visao:"Visão"};
+/* nomes que aparecem no resumo da Fase 2 */
+try{ const t=SENT.find(x=>x.id==="tato"), v=SENT.find(x=>x.id==="visao");
+  t.jogo="Jogos do tato"; t.missao="3 jogos curtos: texturas, bolhinhas e dedo devagar.";
+  v.jogo="Jogos do olhar"; v.missao="3 jogos curtos: a mandala, os bichos escondidos e o que você viu primeiro."; }catch(e){}
+
+const dados = () => resp.f2j || (resp.f2j = {});
+const guarda = (k,o) => { dados()[k] = Object.assign({quando:new Date().toISOString()}, o); try{ salvaLocal(); }catch(e){} };
+const IMGF = (typeof NO_SITE!=="undefined"&&NO_SITE) ? "/app/fotos-canva/" : "fotos-canva/";
+
+const css = document.createElement("style");
+css.textContent = `
+.f2j-tag{font-size:18px;font-weight:700;color:var(--c,#f5c542);margin:0 0 4px}
+.f2j-pts{display:flex;gap:8px;justify-content:center;margin:0 0 10px}.f2j-pts i{width:12px;height:12px;border-radius:50%;background:rgba(244,236,220,.25)}.f2j-pts i.on{background:var(--c,#f5c542)}
+.f2j-ouvir{margin:2px auto 14px}
+.f2j-ouvir .btn{min-height:56px;font-size:19px;padding:0 22px}
+.f2j-res{min-height:30px;font-size:20px;font-weight:700;margin:12px 0 6px;color:var(--creme)}
+.f2j-acoes{display:grid;gap:12px;max-width:420px;margin:14px auto 0}
+.f2j-acoes .btn{width:100%;box-sizing:border-box;min-height:58px}
+/* texturas */
+.f2j-tex{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:0 auto}
+.f2j-tex button{all:unset;cursor:pointer;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1;border:3px solid transparent;box-shadow:0 14px 30px -14px rgba(0,0,0,.8)}
+.f2j-tex img{width:100%;height:100%;object-fit:cover;display:block}
+.f2j-tex span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 10px;font-weight:800;font-size:19px;text-align:left;background:linear-gradient(transparent,rgba(5,8,22,.92));color:#fff}
+.f2j-tex button.sel{border-color:var(--c);box-shadow:0 0 0 4px var(--c)}
+.f2j-tex button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* bolhinhas */
+.f2j-pop{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:360px;margin:6px auto 0}
+.f2j-pop button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;min-width:56px;
+ background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 60%,var(--c),color-mix(in srgb,var(--c) 60%,#3a0f25));
+ box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),0 8px 16px -8px rgba(0,0,0,.7);transition:transform .15s,filter .2s}
+.f2j-pop button.p{transform:scale(.82);filter:saturate(.35) brightness(.7);box-shadow:inset 0 6px 12px rgba(0,0,0,.45)}
+.f2j-conta{font-size:19px;color:var(--creme);margin:4px 0 8px}
+/* dedo devagar */
+.f2j-trilha{position:relative;height:92px;max-width:460px;margin:26px auto 8px;border-radius:46px;background:rgba(32,48,100,.55);border:2px solid rgba(244,236,220,.2);touch-action:none;overflow:hidden}
+.f2j-trilha .luz{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 25%,transparent),color-mix(in srgb,var(--c) 70%,transparent))}
+.f2j-trilha .bola{position:absolute;top:10px;left:10px;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 55%);box-shadow:0 0 26px var(--c);transition:opacity .3s,box-shadow .3s}
+.f2j-trilha .bola.rapida{opacity:.55;box-shadow:0 0 6px var(--c)}
+.f2j-trilha .chega{position:absolute;right:22px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;border:3px dashed rgba(244,236,220,.6)}
+/* mandala */
+.f2j-mand{width:min(300px,76vw);display:block;margin:0 auto}
+.f2j-pecas{display:flex;gap:14px;justify-content:center;margin:10px 0 0}
+.f2j-pecas button{all:unset;cursor:pointer;width:88px;height:88px;border-radius:20px;background:rgba(32,48,100,.55);border:2px solid rgba(244,236,220,.25);display:grid;place-items:center}
+.f2j-pecas button svg{width:64px;height:64px}
+.f2j-pecas button.sel{border-color:#f5c542;box-shadow:0 0 0 3px #f5c542}
+.f2j-pecas button.nao{opacity:.45}
+/* bichos */
+.f2j-cena{width:100%;max-width:440px;display:block;margin:0 auto;border-radius:20px;touch-action:manipulation}
+.f2j-cena .bicho.achou .contorno{stroke:#f5c542;stroke-width:4}
+.f2j-cena .bicho.achou{filter:drop-shadow(0 0 6px #f5c542)}
+/* vaso */
+.f2j-vaso{width:min(280px,70vw);display:block;margin:0 auto;border-radius:16px}
+`;
+document.head.appendChild(css);
+
+/* ---------- moldura comum de cada tela ---------- */
+function topo(s,k,dica){ const L=SEQ[s.id], nome=L[k][1];
+  return `<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]} · jogo ${k+1} de ${L.length}</p>
+    <div class="f2j-pts" style="--c:${s.cor}">${L.map((_,q)=>`<i class="${q<=k?"on":""}"></i>`).join("")}</div>
+    <h2 class="jtit">${esc(nome)}</h2><p class="dica curta">${esc(dica)}</p>
+    <div class="f2j-ouvir"><button class="btn sec" type="button" data-t="${esc(dica)}" onclick="brisaFala(this.dataset.t,this)">▶ Ouvir a Brisa</button></div>`; }
+
+/* roda os 3 jogos de um sentido, um por tela */
+function sequencia(s,fim,JS){
+  let k=0;
+  const vai=()=>{ if(!aindaNoJogo(s)) return;
+    if(k>=JS.length) return fecha();
+    const meu=k, chave=SEQ[s.id][meu][0];
+    /* "Pular" do canto: pula só este jogo */
+    window.PULA_SUB=()=>{ try{ window.brisaPara&&brisaPara(); }catch(e){} if(!dados()[chave]) guarda(chave,{fim:"pulou"}); k=meu+1; vai(); };
+    window.VOLTA_SUB = meu>0 ? ()=>{ k=meu-1; vai(); } : null;
+    JS[meu](s,meu,()=>{ if(k!==meu) return; window.PULA_SUB=null; k=meu+1; setTimeout(vai,900); }); };
+  const fecha=()=>{ window.PULA_SUB=null; window.VOLTA_SUB=null;
+    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: os 3 jogos ${s.id==="tato"?"do tato":"do olhar"}.</h2><p class="dica curta">Vamos para o próximo sentido.</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
+  vai(); }
+
+/* ======================= TATO ======================= */
+/* 1 · Texturas: 4 fotos realistas de perto; toca na que dá mais vontade de pegar */
+const TEXTURAS = [
+  ["aspero","Áspero","areia", (typeof IMG!=="undefined"?IMG:"")+"tato-1.jpg"],
+  ["macio","Macio","cobertor", (typeof IMG!=="undefined"?IMG:"")+"tato-2.jpg"],
+  ["liso","Liso","lençol", IMGF+"pele-lencol-limpo.png"],
+  ["felpudo","Felpudo","pelo de bicho", IMGF+"pele-pelo-do-cachorro-ou-gato.png"]];
+function jTexturas(s,k,pronto){ const t0=Date.now(); let toques=0, foi=false;
+  mostra(topo(s,k,"Qual dessas dá mais vontade de tocar? Toque nela.")+
+    `<div class="f2j-tex" style="--c:${s.cor}">${TEXTURAS.map(([id,nome,de,src],i)=>`<button type="button" data-i="${i}" aria-label="${nome}, ${de}"><img src="${src}" alt=""><span>${nome} · ${de}</span></button>`).join("")}</div>
+    <div class="f2j-acoes"><button class="btn sec" type="button" id="nenhuma">Nenhuma dessas</button></div><div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
+    c.querySelectorAll(".f2j-tex button").forEach(b=>b.onclick=()=>{ toques++; if(foi) return; foi=true; somJogo(); b.classList.add("sel");
+      const x=TEXTURAS[+b.dataset.i]; guarda("texturas",{r:x[0], rotulo:x[1]+" · "+x[2], ms:Date.now()-t0, toques, fim:"terminou"});
+      c.querySelector("#res").textContent="Você escolheu: "+x[1].toLowerCase()+"."; pronto(); });
+    c.querySelector("#nenhuma").onclick=()=>{ if(foi) return; foi=true; click(); guarda("texturas",{r:null, ms:Date.now()-t0, toques, fim:"nenhuma"});
+      c.querySelector("#res").textContent="Tudo bem. Fica anotado."; pronto(); }; }); }
+
+/* 2 · Bolhinhas (tipo pop-it): 16 bolhas, sem tempo; pode parar quando quiser */
+function jBolhinhas(s,k,pronto){ const N=16, t0=Date.now(); let toques=0, rodadas=1, foi=false;
+  mostra(topo(s,k,"Estoure as bolhinhas, no seu ritmo. Pode parar quando quiser.")+
+    `<p class="f2j-conta" id="conta">${N} bolhinhas</p><div class="f2j-pop" style="--c:${s.cor}">${Array.from({length:N},(_,i)=>`<button type="button" aria-label="bolhinha ${i+1}"></button>`).join("")}</div>
+    <div class="f2j-acoes"><button class="btn sec" type="button" id="ja">Já deu</button></div><div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
+    const bs=[...c.querySelectorAll(".f2j-pop button")], conta=c.querySelector("#conta"), res=c.querySelector("#res");
+    const acaba=(como)=>{ if(foi) return; foi=true; guarda("bolhinhas",{r:como==="terminou"?"estourou todas":"parou antes", ms:Date.now()-t0, toques, rodadas, estouradas:bs.filter(b=>b.classList.contains("p")).length+(rodadas-1)*N, fim:como}); pronto(); };
+    bs.forEach(b=>b.onclick=()=>{ if(foi||b.classList.contains("p")) return; toques++; b.classList.add("p"); try{ tom(520+Math.random()*260,.12); }catch(e){}
+      const falta=bs.filter(x=>!x.classList.contains("p")).length; conta.textContent=falta?falta+(falta===1?" bolhinha":" bolhinhas"):"Todas estouradas!";
+      if(!falta){ res.innerHTML="";
+        const a=c.querySelector(".f2j-acoes"); a.innerHTML=`<button class="btn" type="button" id="denovo">Estourar de novo</button><button class="btn sec" type="button" id="segue">Seguir</button>`;
+        a.querySelector("#denovo").onclick=()=>{ click(); rodadas++; bs.forEach(x=>x.classList.remove("p")); conta.textContent=N+" bolhinhas"; a.innerHTML=`<button class="btn sec" type="button" id="ja">Já deu</button>`; a.querySelector("#ja").onclick=()=>{ click(); acaba("parou"); }; };
+        a.querySelector("#segue").onclick=()=>{ click(); acaba("terminou"); }; } });
+    c.querySelector("#ja").onclick=()=>{ click(); acaba("parou"); }; }); }
+
+/* 3 · Dedo devagar: arrastar a bolinha até o fim, bem devagar; se correr, a luz fica fraca (sem bronca) */
+function jDedo(s,k,pronto){ const t0=Date.now(); let foi=false, rapidos=0, toques=0;
+  mostra(topo(s,k,"Encoste na bolinha e leve até o fim, bem devagar.")+
+    `<div class="f2j-trilha" id="tr" style="--c:${s.cor}"><span class="luz" id="luz"></span><span class="chega"></span><span class="bola" id="bola" role="slider" aria-label="bolinha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+    <div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
+    const tr=c.querySelector("#tr"), bola=c.querySelector("#bola"), luz=c.querySelector("#luz"), res=c.querySelector("#res");
+    let on=false, x=10, ux=0, ut=0, aviso=0;
+    const max=()=>tr.clientWidth-82;
+    const poe=v=>{ x=Math.max(10,Math.min(max(),v)); bola.style.left=x+"px"; luz.style.width=(x+46)+"px"; bola.setAttribute("aria-valuenow",Math.round((x-10)/(max()-10)*100)); };
+    tr.addEventListener("pointerdown",e=>{ if(foi) return; on=true; toques++; ux=e.clientX; ut=performance.now(); try{ tr.setPointerCapture(e.pointerId); }catch(_){} somPronto().catch(()=>{}); });
+    tr.addEventListener("pointermove",e=>{ if(!on||foi) return; const agora=performance.now(), dx=e.clientX-ux, dt=Math.max(1,agora-ut); ux=e.clientX; ut=agora;
+      if(dx<=0) return; const vel=dx/dt;   /* px por ms */
+      if(vel>.35){ if(!bola.classList.contains("rapida")){ rapidos++; } bola.classList.add("rapida"); if(agora-aviso>1500){ aviso=agora; res.textContent="Mais devagar…"; } }
+      else { bola.classList.remove("rapida"); if(res.textContent==="Mais devagar…"&&agora-aviso>900) res.textContent=""; }
+      poe(x+dx);
+      if(x>=max()-2){ foi=true; on=false; const ms=Date.now()-t0; bola.classList.remove("rapida"); try{ avisoFim(); }catch(_){}
+        res.textContent = rapidos ? "Chegou! Você foi do seu jeito." : "Chegou, bem devagar. Que calma!";
+        guarda("dedo",{r:rapidos?"correu em algum trecho":"foi devagar o tempo todo", ms, toques, erros:rapidos, fim:"terminou"}); pronto(); } });
+    const solta=()=>{ on=false; }; tr.addEventListener("pointerup",solta); tr.addEventListener("pointercancel",solta);
+    poe(10); }); }
+
+/* ======================= VISÃO ======================= */
+/* 4 · Mandala com um pedaço faltando: 7 pétalas nas cores dos 7 sentidos; falta uma. 2 rodadas. */
+const CORES = SENT.map(x=>x.cor);
+function petala(cx,cy,ang,cor,extra){ const r=ang*Math.PI/180, d=58, px=cx+Math.cos(r)*d, py=cy+Math.sin(r)*d;
+  return `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="40" ry="24" transform="rotate(${ang} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${cor}" ${extra||""}/>`; }
+function jMandala(s,k,pronto){ const t0=Date.now(); let rodada=0, toques=0, erros=0; const certas=[];
+  const fora=["#e8e8e8","#6b7280","#c2410c","#0e7490"];   /* cores que NÃO estão na mandala */
+  const umaRodada=()=>{ const falta=Math.floor(Math.random()*7), cor=CORES[falta];
+    const outras=CORES.filter((_,i)=>i!==falta).sort(()=>Math.random()-.5).slice(0,2);   /* 2 cores que já estão na mandala */
+    const ops=[cor].concat(outras).sort(()=>Math.random()-.5);
+    let svg=`<svg class="f2j-mand" viewBox="0 0 240 240" role="img" aria-label="mandala com um pedaço faltando">`;
+    CORES.forEach((c2,i)=>{ const a=-90+i*360/7; svg+= i===falta ? petala(120,120,a,"none",`stroke="#f4ecdc" stroke-width="3" stroke-dasharray="7 6" id="buraco"`) : petala(120,120,a,c2,`opacity=".95"`); });
+    svg+=`<circle cx="120" cy="120" r="30" fill="#0a1128" stroke="#f5c542" stroke-width="3"/><text x="120" y="130" text-anchor="middle" font-size="28" font-weight="800" fill="#f5c542" font-family="Fraunces,serif">7</text></svg>`;
+    mostra(topo(s,k,rodada===0?"Falta um pedaço na mandala. Qual peça completa?":"Mais uma. Qual peça completa agora?")+svg+
+      `<div class="f2j-pecas">${ops.map((c2,i)=>`<button type="button" data-c="${c2}" aria-label="peça ${i+1}"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="28" ry="17" fill="${c2}"/></svg></button>`).join("")}</div><div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
+      const res=c.querySelector("#res"); let feito=false, tent=0;
+      c.querySelectorAll(".f2j-pecas button").forEach(b=>b.onclick=()=>{ if(feito||b.classList.contains("nao")) return; toques++; tent++; somJogo();
+        if(b.dataset.c===cor){ feito=true; b.classList.add("sel"); const h=c.querySelector("#buraco"); if(h){ h.setAttribute("fill",cor); h.setAttribute("stroke","none"); }
+          certas.push(tent===1); res.textContent= tent===1 ? "Isso! Completou." : "Isso! Agora a mandala está inteira.";
+          rodada++; setTimeout(()=>{ if(!aindaNoJogo(s)) return; if(rodada<2) umaRodada(); else { guarda("mandala",{r:certas.filter(Boolean).length+" de 2 de primeira", ms:Date.now()-t0, toques, erros, fim:"terminou"}); pronto(); } },1300); }
+        else { erros++; b.classList.add("nao"); res.textContent="Essa cor já está na mandala. Olhe a que falta."; } }); }); };
+  umaRodada(); }
+
+/* 5 · Bichos escondidos: desenho limpo de folhagem com 3 bichos da mesma cor (gato, passarinho, borboleta) */
+function rnd(n){ let x=n*9301+49297; return ()=>{ x=(x*9301+49297)%233280; return x/233280; }; }
+function cenaBichos(){ const r=rnd(7), F=["#2f6b3f","#3f7f4d","#4f9159","#285a35","#5fa266"]; let h=`<rect width="320" height="400" fill="#1f4a2c"/>`;
+  for(let i=0;i<150;i++){ const x=r()*320, y=r()*400, rx=12+r()*16; h+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${(rx*.45).toFixed(0)}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})" fill="${F[i%5]}"/>`; }
+  const tom="#3c7a4a", olho="#e7ef8a";
+  /* gato deitado */
+  h+=`<g class="bicho" data-b="gato"><g class="contorno" stroke="none" fill="${tom}"><ellipse cx="226" cy="300" rx="30" ry="17"/><circle cx="198" cy="286" r="15"/><path d="M186 278 l4 -15 l9 11 Z M201 274 l6 -14 l5 15 Z"/><path d="M254 300 q22 -4 18 -26" fill="none" stroke="${tom}" stroke-width="6" stroke-linecap="round"/></g><circle cx="193" cy="285" r="2.6" fill="${olho}"/><circle cx="203" cy="285" r="2.6" fill="${olho}"/><circle cx="215" cy="296" r="46" fill="transparent"/></g>`;
+  /* passarinho */
+  h+=`<g class="bicho" data-b="passarinho"><g class="contorno" stroke="none" fill="#478853"><ellipse cx="82" cy="118" rx="20" ry="13"/><circle cx="100" cy="106" r="10"/><path d="M109 104 l10 3 l-10 4 Z"/><path d="M64 116 l-16 -8 l4 14 Z"/></g><circle cx="103" cy="104" r="2.2" fill="${olho}"/><circle cx="86" cy="114" r="36" fill="transparent"/></g>`;
+  /* borboleta */
+  h+=`<g class="bicho" data-b="borboleta"><g class="contorno" stroke="none" fill="#4f9159"><ellipse cx="236" cy="96" rx="15" ry="20" transform="rotate(-25 236 96)"/><ellipse cx="262" cy="96" rx="15" ry="20" transform="rotate(25 262 96)"/><ellipse cx="239" cy="122" rx="10" ry="13" transform="rotate(20 239 122)"/><ellipse cx="259" cy="122" rx="10" ry="13" transform="rotate(-20 259 122)"/></g><rect x="247" y="92" width="4" height="36" rx="2" fill="#2a5233"/><circle cx="249" cy="108" r="40" fill="transparent"/></g>`;
+  return `<svg class="f2j-cena" id="cena" viewBox="0 0 320 400" role="img" aria-label="folhagem com 3 bichos escondidos">${h}</svg>`; }
+function jBichos(s,k,pronto){ const t0=Date.now(); let toques=0, erros=0, foi=false; const achou=new Set();
+  mostra(topo(s,k,"Tem 3 bichos escondidos nas folhas: um gato, um passarinho e uma borboleta. Toque neles.")+
+    `<p class="f2j-conta" id="conta">Achou 0 de 3</p>${cenaBichos()}
+    <div class="f2j-acoes"><button class="btn sec" type="button" id="mostra">Me mostra onde estão</button></div><div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
+    const conta=c.querySelector("#conta"), res=c.querySelector("#res");
+    const termina=(como)=>{ if(foi) return; foi=true; guarda("bichos",{r:achou.size+" de 3", achou:[...achou], ms:Date.now()-t0, toques, erros, fim:como}); pronto(); };
+    c.querySelector("#cena").addEventListener("click",e=>{ if(foi) return; toques++; const g=e.target.closest(".bicho");
+      if(!g){ erros++; res.textContent="Aí são só folhas. Continue olhando."; return; }
+      const b=g.dataset.b; if(achou.has(b)) return; achou.add(b); g.classList.add("achou"); somJogo();
+      conta.textContent="Achou "+achou.size+" de 3"; res.textContent="Achou "+(b==="gato"?"o gato":b==="passarinho"?"o passarinho":"a borboleta")+"!";
+      if(achou.size===3){ res.textContent="Achou os 3!"; termina("terminou"); } });
+    c.querySelector("#mostra").onclick=()=>{ if(foi) return; click(); c.querySelectorAll(".bicho").forEach(g=>g.classList.add("achou")); res.textContent="Estavam aqui. Tudo bem!"; termina("parou"); }; }); }
+
+/* 6 · O que você viu primeiro? (vaso ou dois rostos): desenho limpo. Depois: "consegue ver o outro?" */
+function vasoSVG(){ /* perfil do rosto da esquerda (x a partir da borda), o vaso é o espaço branco entre os dois perfis */
+  const P=[[0,38],[22,44],[44,56],[62,60],[74,56],[92,78],[100,66],[108,72],[114,66],[121,71],[134,63],[148,74],[166,78],[186,58],[200,50]];
+  const esq=P.map(([y,x])=>[x,y]), dir=P.map(([y,x])=>[200-x,y]).reverse();
+  /* curva suave (Catmull-Rom) passando pelos pontos de cada perfil */
+  const suave=pts=>{ let d="M"+pts[0][0]+" "+pts[0][1]; for(let i=0;i<pts.length-1;i++){ const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+      d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`; } return d; };
+  const caminho=()=>suave(esq)+" L"+dir[0][0]+" "+dir[0][1]+suave(dir).replace(/^M[^C]*/,"");
+  return `<svg class="f2j-vaso" viewBox="0 0 200 200" role="img" aria-label="figura em preto e branco"><rect width="200" height="200" fill="#0b0b0b"/><path d="${caminho()} Z" fill="#f4ecdc" stroke="#f4ecdc" stroke-width="2" stroke-linejoin="round"/></svg>`; }
+function jVaso(s,k,pronto){ const t0=Date.now(); let toques=0;
+  mostra(topo(s,k,"Olhe a figura. O que você viu primeiro?")+vasoSVG()+
+    `<div class="f2j-acoes"><button class="btn" type="button" data-v="vaso">Um vaso</button><button class="btn" type="button" data-v="rostos">Dois rostos</button></div>`, c=>{
+    let foi=false; c.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ toques++; if(foi) return; foi=true; somJogo(); const v=b.dataset.v, ms=Date.now()-t0;
+      const outro=v==="vaso"?"os dois rostos, um de frente para o outro":"o vaso branco no meio";
+      mostra(topo(s,k,"As duas respostas estão certas. Olhe de novo: consegue ver "+outro+"?")+vasoSVG()+
+        `<div class="f2j-acoes"><button class="btn" type="button" data-o="sim">Consegui ver</button><button class="btn sec" type="button" data-o="nao">Ainda não</button></div><div class="f2j-res" id="res" aria-live="polite"></div>`, c2=>{
+        let foi2=false; c2.querySelectorAll("[data-o]").forEach(b2=>b2.onclick=()=>{ toques++; if(foi2) return; foi2=true; somJogo();
+          guarda("vaso",{r:v, viuOOutro:b2.dataset.o==="sim", ms, msTotal:Date.now()-t0, toques, fim:"terminou"});
+          c2.querySelector("#res").textContent = b2.dataset.o==="sim" ? "Isso! A mesma figura, dois jeitos de ver." : "Tudo bem. Cada um vê de um jeito."; pronto(); }); }); }); }); }
+
+window.F2J = {
+  tato:  (s,fim)=>sequencia(s,fim,[jTexturas,jBolhinhas,jDedo]),
+  visao: (s,fim)=>sequencia(s,fim,[jMandala,jBichos,jVaso])
+};
+})();
