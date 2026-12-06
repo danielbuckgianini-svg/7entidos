@@ -117,6 +117,8 @@ function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), prime
     ${nFr?`<button class="linkflow pl-escrevi" type="button" onclick="fichaTelaFrases()">O que eu escrevi</button>`:""}
   </div>`; }
 window.plantaHTML = plantaHTML;
+/* 06/12 · Paola (Bloco 2, item 1): a plantinha do andar atual, pequena, para o topo do calendário dos 30 dias */
+window.plantaMiniHTML = function(){ return foto(arqPlanta(andares()),"pl-cal","Sua plantinha") + florNaPlanta("pl-flor-p"); };
 
 /* 4. tocar na planta: a Brisa diz em que fase ela está */
 /* 01/12 · plantinha, Bloco 2: a plantinha É a Brisa.

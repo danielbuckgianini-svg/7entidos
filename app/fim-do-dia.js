@@ -170,7 +170,7 @@ function desenhaMes(){
   mostra('<div class="fd"><div class="fd-cab"><button class="fd-volta" type="button" onclick="fdSai()">← Voltar</button><span class="fd-passo">Fim do dia</span></div>' +
     '<div class="fd-mesnav"><button type="button" onclick="fdMes(-1)" aria-label="Mês anterior">‹</button><h2 class="fd-h" style="margin:0">' + MESES[mes].charAt(0).toUpperCase() + MESES[mes].slice(1) + (ano !== hm.getFullYear() ? " " + ano : "") + '</h2>' +
     '<button type="button" onclick="fdMes(1)" aria-label="Próximo mês"' + (noAtual ? " disabled" : "") + '>›</button></div>' +
-    '<p class="fd-conta-mes">Você registrou ' + cont + ' de ' + (total || ult) + (total === 1 ? " dia." : " dias.") + '</p>' +
+    calTopo('<p class="fd-conta-mes">Você registrou ' + cont + ' de ' + (total || ult) + (total === 1 ? " dia." : " dias.") + '</p>') +
     '<div class="fd-sem" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>' +
     '<div class="fd-cal">' + cel + '</div>' +
     '<div class="fd-leg"><span><i style="background:#3fbf7f"></i>Bom</span><span><i style="background:#f5c542"></i>Mais ou menos</span><span><i style="background:#e5534b"></i>Difícil</span><span><i class="br"></i>Em branco</span></div>' +
@@ -180,6 +180,13 @@ function desenhaMes(){
     '</div>', semVoltarDoApp);
 }
 
+/* 06/12 · Paola (Bloco 2, item 1): no topo do calendário, a plantinha dela (ou a Brisa, para comparar na prévia com ?caltopo=brisa) */
+function calTopo(conta){
+  var brisa = false; try{ brisa = new URLSearchParams(location.search).get("caltopo") === "brisa"; }catch(x){}
+  var fig = brisa ? '<span class="fd-cal-fig fd-cal-brisa"><img src="' + (typeof BRISA !== "undefined" ? BRISA : "brisa-nova.jpg") + '" alt="Brisa"></span>'
+          : (window.plantaMiniHTML ? '<span class="fd-cal-fig">' + plantaMiniHTML() + '</span>' : "");
+  return fig ? '<div class="fd-cal-topo">' + fig + conta + '</div>' : conta;
+}
 /* ---------- o cartão (tela de espera e "Que bom te ver") ---------- */
 window.fdCartaoHTML = function(saida){
   var t = ler(), d = diaAlvo(), r = t[d], h = LIB.hoje(), fita = "", i;
@@ -227,7 +234,12 @@ css.textContent =
  ".fd-bola{width:120px;height:120px;margin:10px auto;border-radius:50%;background:var(--c);color:#0b1430;display:flex;align-items:center;justify-content:center;font:700 48px 'Space Mono',monospace;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 20%,transparent),0 0 60px color-mix(in srgb,var(--c) 45%,transparent)}" +
  ".fd-cx{background:rgba(22,33,74,.9);border-radius:18px;padding:14px 16px;margin:14px 0;display:flex;flex-direction:column;gap:10px}" +
  ".fd-li{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.4}.fd-tag{flex:none;width:72px;font:800 15px Manrope,system-ui,sans-serif}.fd-tag.boa{color:#3fbf7f}.fd-tag.pesou{color:#ff8a80}" +
- ".fd-conta-mes{text-align:center;font-weight:700;font-size:17px;margin:10px 0}" +
+ ".fd-conta-mes{text-align:center;font-weight:700;font-size:18px;margin:10px 0}" +
+    ".fd-cal-topo{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}.fd-cal-topo .fd-conta-mes{margin:0;text-align:left;font-size:20px}" +
+    ".fd-cal-fig{position:relative;flex:none;width:84px;height:84px;border-radius:20px;overflow:hidden;background:#fff4dc;box-shadow:0 0 0 2px rgba(245,197,66,.55)}" +
+    ".fd-cal-fig .pl-cal{display:block;width:100%;height:100%}.fd-cal-fig .pl-cal img{width:100%;height:100%;object-fit:cover}" +
+    ".fd-cal-fig .pl-flor-p{position:absolute;right:4px;top:4px;width:26px;height:26px}" +
+    ".fd-cal-brisa{border-radius:50%}.fd-cal-brisa img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}" +
  ".fd-mesnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}" +
  ".fd-mesnav button{all:unset;cursor:pointer;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.3);text-align:center;line-height:44px;font-size:28px}.fd-mesnav button:disabled{opacity:.25;cursor:default}" +
  ".fd-sem,.fd-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.fd-sem{text-align:center;font:700 13px 'Space Mono',monospace;color:#a9b3d1;margin-bottom:6px}" +
