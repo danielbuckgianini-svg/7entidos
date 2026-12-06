@@ -1070,7 +1070,7 @@ R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
 /* 18/11: na Fase 2 o Olfato (viagem da brisa do mar) vem antes do Paladar (limão → milkshake). A Fase 1 continua na ordem de sempre. */
 /* 04/12 noite · pedido do Daniel (Bloco 1, item 2): o jogo do Tato saiu da Fase 2. O Tato continua na Fase 1 (a escolha da foto). */
-const JOGOS_FORA=["tato"];
+const JOGOS_FORA=PREVIA?[]:["tato"];   /* 06/12 · Paola: na PRÉVIA o Tato volta, com os 3 jogos novos (fase2-jogos.js), sem vibração */
 const ORDEM_JOGOS=[0,1,2,4,3,5,6].filter(i=>!JOGOS_FORA.includes(SENT[i].id));
 ORDEM_JOGOS.forEach(i=>{ R.push({t:"jogo",i,f:2}); });
 R.push({t:"saborear",f:2},{t:"escala",id:"saida",f:2},{t:"chute",f:2},{t:"revela",f:2},{t:"grafico",f:2},{t:"trava3",f:2});
@@ -1207,6 +1207,7 @@ function pularMesmo(){ const p=R[pos]; if(!p) return; click(); pararSom(); clear
   if(audTom){ try{ audTom.pause(); }catch(e){} }
   if(p.t==="brisa"){ comecar(); return; }
   if(p.t==="abre2"){ avanca(); return; }
+  if(p.t==="jogo"&&window.PULA_SUB){ const f=window.PULA_SUB; window.PULA_SUB=null; return f(); }   /* 06/12: nos 3 jogos da Paola, pula só o jogo da tela */
   if(p.t==="jogo"){ const s=SENT[p.i]; resp["jogo_"+s.id]="pulado"; delete resp["curtiu_"+s.id]; }
   else { const k=p.t==="escala"?"escala_"+p.id:p.t==="gosto"?"gosto_"+SENT[p.i].id:p.t; resp["pulou_"+k]=true; }
   avanca(); }
@@ -1279,7 +1280,7 @@ function desenha(){
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
-  window.VOLTA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
+  window.VOLTA_SUB=null; window.PULA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
 }
 
 /* ============ NOME (fica SÓ no celular da pessoa; nunca vai para a planilha) ============ */
@@ -1671,7 +1672,7 @@ function abre2(p){
 
 /* jogo + "quanto curtiu" na mesma tela */
 function foco(cor){ document.body.classList.toggle("foco",!!cor); if(cor) document.body.style.setProperty("--foco",cor); }
-function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); JOGOS[s.id](s, segue=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000);
+function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); ((PREVIA&&window.F2J&&F2J[s.id])||JOGOS[s.id])(s, segue=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000);
   /* 04/12 noite (Bloco 1, item 3): quando o jogo termina com uma pergunta ("Você conseguiu sentir o cheiro?"), tocou na resposta, já passa. Sem "Continuar". */
   if(segue){ setTimeout(()=>{ if(R[pos]!==p) return; foco(null); pararSom(); botaoFundo(null); try{ desenhaMini(); }catch(e){} ocupado=false; avanca(); }, segue===true?700:segue); return; }
   setTimeout(()=>{ if(R[pos]===p) mostraCurtiu(p); },500); }); }
@@ -2971,6 +2972,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=1"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=5"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (só na prévia) -->
