@@ -267,9 +267,40 @@ function daFase2(r,pos){ if(!r||typeof SENT==="undefined") return 0; let k=0;
       recomecos:r.corpo_dedo_recomecos==null?null:+r.corpo_dedo_recomecos, completou:r.corpo_dedo_completou==null?null:!!r.corpo_dedo_completou, reacao_ms:r.corpo_dedos_reacao_ms||null}});
   if(r.corpo_carinho) escreve(2,{id:"f2:corpo_carinho", tipo:"preferencia-no-jogo", item:"carinho "+String(r.corpo_carinho).toLowerCase(), rotulo:"Carinho "+String(r.corpo_carinho).toLowerCase(), pecas:{sentidos:["corpo"]}});
   if(Array.isArray(r.paladar_prato)) r.paladar_prato.slice(0,6).forEach((v,i)=>{ if(typeof v==="string") escreve(2,{id:"f2:prato:"+i, tipo:"preferencia-no-jogo", item:v, rotulo:v, pecas:FICHA.pecasDe(v,{sentido:"paladar"})}); });
+  k += daJogosPaola(r);
   if(k>=4) folha("f2");
   const iFim = typeof R!=="undefined" ? R.findIndex(x=>x.t==="grafico") : -1;
   if(pos!=null && iFim>=0 && pos>=iFim) marcaFase(2);
+  return k; }
+/* 06/12 · os 6 jogos da Paola (fase2-jogos.js, só na prévia) → gaveta "Jeito de jogar"; recusas → Os "nãos".
+   Só peças e rótulos do app: sentido, o que mostrou, força, fase e data (a data e a fase a ficha põe sozinha). Nunca nome nem texto dela.
+   Força: forte = mostrou com clareza (ex.: achou os 3 bichos sozinha, acertou a mandala de primeira, ou a textura repete a Fase 1);
+          media = mostrou uma preferência ou um jeito; fraca = parou cedo, pediu ajuda ou correu. */
+const JP = {
+  texturas:{sid:"tato", nome:"Texturas"}, bolhinhas:{sid:"tato", nome:"Bolhinhas"}, dedo:{sid:"tato", nome:"Dedo devagar"},
+  mandala:{sid:"visao", nome:"Mandala com um pedaço faltando"}, bichos:{sid:"visao", nome:"Bichos escondidos"}, vaso:{sid:"visao", nome:"O que você viu primeiro?"} };
+const TEX_NOME = {aspero:"Toque áspero, como areia", macio:"Toque macio, como cobertor", liso:"Toque liso, como lençol", felpudo:"Toque felpudo, como pelo de bicho"};
+const TEX_F1 = {aspero:/areia|grama/i, macio:/cobertor|macio|abra[çc]o/i, liso:/len[çc]ol|banho|[áa]gua/i, felpudo:/pelo|cachorro|gato/i};
+function daJogosPaola(r){ const J=r&&r.f2j; if(!J||typeof J!=="object") return 0; let k=0;
+  Object.keys(JP).forEach(ch=>{ const d=J[ch]; if(!d||!d.fim) return; const {sid,nome}=JP[ch]; k++;
+    const jeito={segundos:d.ms!=null?Math.round(d.ms/1000):null, toques:d.toques!=null?+d.toques:null, erros:d.erros!=null?+d.erros:null, fim:d.fim};
+    let mostrou=null, forca="media";
+    if(d.fim==="pulou"){ mostrou="pulou o jogo"; forca="fraca"; }
+    else if(d.fim==="nenhuma"){ mostrou="nenhuma das opções"; forca="fraca"; }
+    else if(ch==="texturas"){ mostrou=TEX_NOME[d.r]||null; const g=r["gosto_tato"]; if(g&&TEX_F1[d.r]&&TEX_F1[d.r].test(g)) forca="forte"; }
+    else if(ch==="bolhinhas"){ mostrou=(d.rodadas||1)>1?"quis estourar de novo":d.fim==="terminou"?"estourou todas":"parou antes do fim"; forca=(d.rodadas||1)>1?"forte":d.fim==="terminou"?"media":"fraca"; jeito.rodadas=d.rodadas||1; jeito.estouradas=d.estouradas==null?null:+d.estouradas; }
+    else if(ch==="dedo"){ mostrou=d.erros?"correu em algum trecho":"foi devagar o tempo todo"; forca=d.erros?"fraca":"media"; }
+    else if(ch==="mandala"){ const de1=parseInt(d.r,10)||0; mostrou=de1+" de 2 de primeira"; forca=de1===2?"forte":de1===1?"media":"fraca"; }
+    else if(ch==="bichos"){ mostrou=d.fim==="terminou"?"achou os 3 sem ajuda":"pediu para mostrar ("+(d.achou||[]).length+" de 3)"; forca=d.fim==="terminou"?"forte":"fraca"; jeito.achou=(d.achou||[]).length; }
+    else if(ch==="vaso"){ mostrou=d.r==="vaso"?"viu primeiro o vaso":"viu primeiro os dois rostos"; jeito.viuOOutro=d.viuOOutro==null?null:!!d.viuOOutro; }
+    /* o jeito de jogar (uma pista por jogo) */
+    escreve(2,{id:"f2:jp:"+ch, tipo:"jogo-da-paola", item:"jogo "+ch, rotulo:nome, pecas:{sentidos:[sid]}, forca, extra:Object.assign({jogo:ch, mostrou}, jeito)});
+    /* a preferência da textura vira também uma preferência no jogo (a Fase 3 lê para não oferecer como coisa ruim) */
+    if(ch==="texturas" && d.fim==="terminou" && TEX_NOME[d.r]) escreve(2,{id:"f2:jp:textura-preferida", tipo:"preferencia-no-jogo", item:TEX_NOME[d.r], rotulo:TEX_NOME[d.r], pecas:{sentidos:["tato"]}, forca});
+    /* os "nãos": pulou o jogo, ou "Nenhuma dessas" nas texturas */
+    if(d.fim==="pulou") FICHA.nao(2,{id:"f2:nao:jp:"+ch, tipo:"jogo-pulado", itens:["jogo "+ch], rotulos:[nome], pecas:{sentidos:[sid]}});
+    if(d.fim==="nenhuma") FICHA.nao(2,{id:"f2:nao:jp:"+ch, tipo:"nenhuma", itens:Object.values(TEX_NOME), rotulos:Object.values(TEX_NOME), pecas:{sentidos:[sid]}});
+  });
   return k; }
 FICHA.daFases12 = function(r,pos){ const a=daFase1(r), b=daFase2(r,pos); return {fase1:a,fase2:b}; };
 /* folhinhas da planta (Bloco 11) */
