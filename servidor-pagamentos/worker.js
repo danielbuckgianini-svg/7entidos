@@ -843,12 +843,30 @@ export function somarPasses(compras, agora = Date.now()) {
     .sort((a, b) => a.quando - b.quando);
   if (!ok.length) return null;
   const fim = { pro: 0, premium: 0 };
-  for (const c of ok) { const t = PLAY.passes[c.produto]; fim[t] = Math.max(fim[t], c.quando) + PLAY.diasPasse * DIA; }
+  for (const c of ok) { const t = PLAY.passes[c.produto]; c.inicio = Math.max(fim[t], c.quando); fim[t] = c.inicio + PLAY.diasPasse * DIA; c.fim = fim[t]; }
   /* Premium vale mais: se o Premium ainda vale, é ele; senão, o que acabar mais tarde */
   const tipo = fim.premium > agora ? "premium" : fim.pro > agora ? "pro" : (fim.premium >= fim.pro ? "premium" : "pro");
   const ultimo = ok.filter((c) => PLAY.passes[c.produto] === tipo).pop();
   return { ok: true, tipo, ate: new Date(fim[tipo]).toISOString(), produto: ultimo.produto, renova: false,
            estado: fim[tipo] > agora ? "ativa" : "vencida", teste: ok.some((c) => c.teste), passe: true };
+}
+// 06/12 · Guarda SÓ o necessário de cada Recarga paga: tipo, início e fim (nada da pessoa; a chave é um resumo do recibo).
+// Apaga sozinho 60 dias depois do fim. Grava uma vez por recarga (não regrava a cada vez que o app abre).
+async function chaveRecarga(token) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(token)));
+  return "recarga:" + [...new Uint8Array(h)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+export async function guardarRecargas(env, compras, lista) {
+  try {
+    for (let i = 0; i < compras.length; i++) { const c = compras[i];
+      if (!c || c.estado !== 0 || !c.fim) continue;
+      const k = await chaveRecarga(lista[i].token);
+      const dados = JSON.stringify({ tipo: PLAY.passes[c.produto], inicio: new Date(c.inicio).toISOString(), fim: new Date(c.fim).toISOString() });
+      if ((await env.PRESENTES.get(k)) === dados) continue;
+      const vida = Math.max(60, Math.ceil((c.fim - Date.now()) / 1000) + 60 * 86400);
+      await env.PRESENTES.put(k, dados, { expirationTtl: vida });
+    }
+  } catch (e) { console.log("recarga_guardar_falhou"); /* guardar não pode atrapalhar a compra */ }
 }
 export async function verificarPasses(env, lista) {
   lista = (Array.isArray(lista) ? lista : []).filter((x) => x && PLAY.passes[x.produto] && TOKEN_PLAY_VALIDO.test(String(x.token || "")));
@@ -877,6 +895,7 @@ export async function verificarPasses(env, lista) {
     return c;
   }));
   const s = somarPasses(compras.filter(Boolean));
+  if (s && env.PRESENTES) await guardarRecargas(env, compras, lista);
   if (!s) return { status: pendente ? 202 : 404, dados: { ok: false, erro: pendente ? "pendente" : "nao_encontrada" } };
   return { status: 200, dados: s };
 }
