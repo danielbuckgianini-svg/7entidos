@@ -1509,6 +1509,18 @@ const MOTIVOS_SEPARADOS = true;
 /* 01/12 · mapa de liberação: a Fase 3 é SÓ a régua. O teste de imagens virou a Fase 5 (Testes) e a Validação, a Fase 6. */
 const FASES_SEPARADAS = true;
 window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
+/* 06/12 (fase5Erro1452) · SÓ NA PRÉVIA: quem já terminou a Fase 4 não cai direto na tela "Fase 4 completa".
+   Vê a abertura da fase, com "Começar de novo" (do início) e o fim só por um botão separado. */
+if(PREVIA){ const f4Orig=window.f4Motivos;
+  window.f4VerFim = function(){ rgCarrega(); RG.modo="f4"; rgSalva(); entrou=true; pos=R.length-1; rgF4Fim(); };
+  window.f4Motivos = function(){ rgCarrega(); if(!RG.fase4Fim) return f4Orig.apply(this,arguments);
+    RG.modo="f4"; rgSalva(); entrou=true; pos=R.length-1; rgTopo("motivos"); const E=INTRO.mot;
+    mostra(`<div class="rot">Fase 4 · Motivos</div>
+      <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${E.p.join(" ")}</p></div>
+      <h2>${E.t}</h2>
+      <div class="ti-com" style="display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0">
+      <button class="btn" type="button" onclick="click();rgRecomecaF4()">Começar de novo</button>
+      <button class="btn sec" type="button" onclick="click();f4VerFim()">Ver o fim da Fase 4 (só na prévia)</button></div>`); }; }
 /* 04/12 · regra nova (aprovada pelo Daniel): a Fase 4 SEMPRE pergunta ("O que mais te faz bem quando você…?"),
    pelo menos F4_MIN situações nesta rodada, mesmo quando o app já desconfia dos motivos. Nunca pula direto para "completa". */
 const F4_MIN = 5;

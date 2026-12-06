@@ -190,6 +190,21 @@ function f6Entrada(){
   return f6Espaco();
 }
 window.f6Abre = f6Entrada; ABRE[6] = f6Entrada; porta(6, "f6Abre");
+/* 06/12 (fase5Erro1452) · SÓ NA PRÉVIA: quem já terminou a Fase 6 não cai direto na tela do fim.
+   Vê a abertura da fase, com "Começar de novo" e o fim só por um botão separado. */
+if(typeof PREVIA !== "undefined" && PREVIA){ (function(){ var o = window.f6Abre;
+  window.f6VerFim = function(){ tq(); f6Fim(); };
+  window.f6Recomeca = function(){ tq(); try{ localStorage.removeItem("7e_fase6"); localStorage.removeItem(K6); }catch(x){}
+    if(typeof window.f6Validacao === "function"){ try{ return window.f6Validacao(); }catch(x){ console.error(x); } } f6Intro(); };
+  window.f6Abre = function(){ var s = null; try{ s = JSON.parse(localStorage.getItem("7e_fase6") || "null"); }catch(x){}
+    if(!(LIB.info(6).terminou || (s && s.fim))) return o.apply(window, arguments);
+    noFim(); topo("fase 6 · validação");
+    mostra('<div class="rot">Fase 6 · Validação</div>' + brisa("Agora eu confiro com você o que percebi até aqui. Uns 9 minutos, e dá para pausar quando quiser.") +
+      '<h2>Vamos conferir juntas?</h2>' +
+      '<div class="ti-com" style="display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0">' +
+      '<button class="btn" type="button" onclick="f6Recomeca()">Começar de novo</button>' +
+      '<button class="btn sec" type="button" onclick="f6VerFim()">Ver o fim da Fase 6 (só na prévia)</button></div>'); };
+  ABRE[6] = window.f6Abre; })(); }
 function f6Intro(){ topo("fase 6 · validação");
   mostra(planta() + '<div class="rot">Fase 6 · Validação</div>' +
     brisa("Agora eu confiro com você o que percebi até aqui. São uns 9 minutos, e dá para pausar quando quiser.") +

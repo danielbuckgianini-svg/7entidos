@@ -12,7 +12,8 @@ css.textContent =
   "body.teste-oculto #libbtn,body.teste-oculto #pl-prev,body.teste-oculto .vbtn,body.teste-oculto #rgbarra,body.teste-oculto #rgteste,body.teste-oculto #florteste{display:none!important}" +
   "#limpabtn{all:unset;position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9995;cursor:pointer;box-sizing:border-box;min-height:56px;padding:0 14px;" +
   "display:flex;align-items:center;gap:6px;border-radius:99px;background:rgba(10,17,40,.72);color:#f4ecdc;border:1px solid rgba(244,236,220,.3);font:700 18px Manrope,system-ui,sans-serif;opacity:.75}" +
-  "#limpabtn:focus-visible{outline:3px solid #f5c542;outline-offset:2px;opacity:1}";
+  "#limpabtn:focus-visible{outline:3px solid #f5c542;outline-offset:2px;opacity:1}" +
+  "body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}";   /* 06/12: espaço no fim da página para o botão não cobrir o último botão da tela */
 document.head.appendChild(css);
 function oculto(){ try{ var v = sessionStorage.getItem(CH); if(v != null) return v === "1"; }catch(e){} return /[?&]limpo\b/.test(location.search); }
 function aplica(){ var o = oculto(); document.body.classList.toggle("teste-oculto", o);
