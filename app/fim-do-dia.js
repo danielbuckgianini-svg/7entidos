@@ -182,6 +182,7 @@ function desenhaMes(){
 
 /* 06/12 · Paola (Bloco 2, item 1): no topo do calendário, a plantinha dela (ou a Brisa, para comparar na prévia com ?caltopo=brisa) */
 function calTopo(conta){
+  if(typeof PREVIA === "undefined" || !PREVIA) return conta;   /* 06/12: por enquanto só na prévia, até o Daniel aprovar */
   var brisa = false; try{ brisa = new URLSearchParams(location.search).get("caltopo") === "brisa"; }catch(x){}
   var fig = brisa ? '<span class="fd-cal-fig fd-cal-brisa"><img src="' + (typeof BRISA !== "undefined" ? BRISA : "brisa-nova.jpg") + '" alt="Brisa"></span>'
           : (window.plantaMiniHTML ? '<span class="fd-cal-fig">' + plantaMiniHTML() + '</span>' : "");
