@@ -113,9 +113,12 @@ const PALAVRAS = [
 ];
 const palavrasDe = n => PALAVRAS.find(f=>n>=f.de&&n<=f.ate).p;
 /* 05/12 · fotos aprovadas das palavras (fotos-canva/sentir-<palavra>.png). A faixa só mostra fotos quando TODAS as 5 palavras dela têm foto. */
-const PALAVRA_FOTO = new Set(["cansada","sem-graca","impaciente","chateada","desanimada","chateada-demais","sem-energia","nervosa","abatida","incomodada","pensativa"]);
+const PALAVRA_FOTO = new Set(["cansada","sem-graca","impaciente","chateada","desanimada","chateada-demais","sem-energia","nervosa","abatida","incomodada","pensativa",
+  /* 07/12 · faixas 5-6, 7-8 e 9-10 completas */ "de-boa","calma","normal","distraida","bem","satisfeita","sorridente","confortavel","disposta","radiante","em-paz","grata","livre","encantada"]);
+/* "grata" da Fase 3 usa foto própria, para não trocar a foto de "Grata(o)" das Fases 1 e 2 */
+const PALAVRA_ARQ = {grata:"grata-f3"};
 const slugP = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const fotoPalavra = w => (NO_SITE?"/app/":"")+"fotos-canva/sentir-"+slugP(w)+".png";
+const fotoPalavra = w => (NO_SITE?"/app/":"")+"fotos-canva/sentir-"+(PALAVRA_ARQ[slugP(w)]||slugP(w))+".png";
 
 /* =================== BLOCO 2 (V4) · O MOTOR, JEITO AKINATOR =================== */
 /* Os dados (degraus 1 e 2, último degrau, "O que faltou", 30 novidades) ficam em fase3-banco.js.
