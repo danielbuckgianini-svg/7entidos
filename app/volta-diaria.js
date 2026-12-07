@@ -1,5 +1,5 @@
 /* =====================================================================
-   7entidos · VOLTAR NO DIA SEGUINTE (05/12, pedido do Daniel) · SÓ NA PRÉVIA (?previa)
+   7entidos · VOLTAR NO DIA SEGUINTE (05/12, pedido do Daniel) · LIGADO PARA TODOS na versão 1.4.0 (antes só na prévia)
    Junta duas pendências da Central:
      · "app-tecnicas-instalar-e-voltar-0512" (3 blocos: vitória no 1º dia, avisos no celular, eventos do Firebase)
      · "app-recompensa-diaria-2026-12-05" (hábito desde o 1º dia; recompensa = carta dourada + plantinha crescendo;
@@ -17,7 +17,6 @@
    Tudo fica só no celular (localStorage "7e_volta"). Nada da pessoa sai do aparelho.
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA) return;
 
 var K = "7e_volta";
 function ler(){ try{ return JSON.parse(localStorage.getItem(K) || "null") || {}; }catch(e){ return {}; } }
