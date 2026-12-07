@@ -22,7 +22,9 @@ var SKUS = ["premium_mensal", "premium_anual", "pro_mensal", "pro_anual"];
    Ligado para todos. Dá para desligar neste celular no Diagnóstico da loja (7 toques no nome 7entidos).
    As 4 assinaturas que renovam continuam iguais (viram a opção secundária). */
 var SKUS_PASSE = ["passe_premium_30", "passe_pro_30"];
-function passeLigado(){ try{ return localStorage.getItem("7e_passe_desligado") !== "1"; }catch(e){ return true; } }
+/* 06/12 (ok do Daniel: "Recarga escondida"): no ar, a Recarga fica DESLIGADA para todo mundo.
+   Só liga no celular de quem tocar em "Ligar a Recarga neste celular" no Diagnóstico da loja (7 toques no nome 7entidos). */
+function passeLigado(){ try{ return localStorage.getItem("7e_passe_ligado") === "1"; }catch(e){ return false; } }
 function todos(){ return passeLigado() ? SKUS.concat(SKUS_PASSE) : SKUS; }
 var ultimosPrecos = {};
 var K_PLANO = "7e_plano", K_PLAY = "7e_play", K_PASSES = "7e_play_passes", HORA = 3600e3, DIA = 864e5;
@@ -123,7 +125,7 @@ function diagAbre(){ if(diagAberto) return; diagAberto = true; API.pronto.then(f
     "<p style='margin-top:22px'><button type='button' data-a='passe' style='min-height:56px;padding:0 22px;border:1.5px solid #a9b3d1;border-radius:999px;background:transparent;color:#f4ecdc;font:700 18px Manrope,sans-serif'>" + (passeLigado() ? "Desligar o Recarga neste celular" : "Ligar o Recarga neste celular") + "</button></p>";
   d.querySelector("[data-a=fechar]").onclick = function(){ d.remove(); diagAberto = false; };
   /* 05/12: liga/desliga o Passe SÓ neste celular (para o Daniel testar no app instalado antes de publicar para todos) */
-  d.querySelector("[data-a=passe]").onclick = function(){ try{ if(passeLigado()) localStorage.setItem("7e_passe_desligado", "1"); else localStorage.removeItem("7e_passe_desligado"); }catch(e){} location.reload(); };
+  d.querySelector("[data-a=passe]").onclick = function(){ try{ if(passeLigado()) localStorage.removeItem("7e_passe_ligado"); else localStorage.setItem("7e_passe_ligado", "1"); }catch(e){} location.reload(); };
   document.body.appendChild(d);
 }); }
 window.diagPlayAbre = diagAbre;

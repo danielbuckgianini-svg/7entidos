@@ -100,12 +100,16 @@ const css=document.createElement("style"); css.textContent=`
 
 /* ---------- a entrada do teste (chamada pelo mapa da Fase 3) ---------- */
 window.tiAbre = function(){ tiCarrega(); entrou=true; pos=R.length-1;
-  if(TI.dia>=4 && !TI.emCurso) return tiResultado();
+  if(TI.dia>=4 && !TI.emCurso) return PREVIA ? tiIntro() : tiResultado();   /* 06/12 (fase5Erro1452): na prévia, a Fase 5 nunca abre direto no resultado */
   if(!TI.emCurso){ /* começa um novo dia do teste */
     if(!window.RG_LIVRE && TI.datas.includes(hoje())) return tiVolteAmanha();
     TI.emCurso={dia:TI.dia+1, i:0, fase:"duelo"}; tiSalva(); }
   if(!TI.intro) return tiIntro();
   tiPasso(); };
+/* 06/12 · o mapa da Fase 5 (só na prévia): é a abertura, com "Começar"/"Continuar" e o fim só por um botão separado */
+window.tiMapa5 = function(){ tiCarrega(); entrou=true; pos=R.length-1; tiIntro(); };
+const tiFeito = () => TI.dia>=4 && !TI.emCurso;
+const voltaMapa = () => PREVIA ? `<button class="btn sec" type="button" onclick="click();tiMapa5()">Voltar ao mapa da Fase 5</button>` : `<button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button>`;
 function tiIntro(){ window.rgTopo("teste de imagens");
   mostra(`<div class="rot">Fase 5 · Testes</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div>
@@ -113,8 +117,13 @@ function tiIntro(){ window.rgTopo("teste de imagens");
     <h2 class="rg-q">Duelo das sensações</h2>
     <p class="sub">Não tem certo nem errado: os dois lados são bons. ${window.RG_LIVRE?"São 4 partes curtas. Se precisar parar, você continua de onde parou.":"São 5 duplas por dia, em 4 dias."}</p>
     <div class="ti-par" aria-hidden="true">${fotoDe("praia cheia num domingo de sol","")}${fotoDe("praia vazia de manhã cedo","")}</div>
-    <button class="btn" type="button" onclick="click();tiComeca()">Começar</button>`); }
-window.tiComeca = function(){ TI.intro=true; tiSalva(); tiPasso(); };
+    ${PREVIA&&(TI.dia>0||TI.emCurso)?`<div class="ti-pontos" aria-label="${TI.dia} de 4 partes feitas">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>`:""}
+    <div class="ti-com"><button class="btn" type="button" onclick="click();tiComeca()">${PREVIA&&tiFeito()?"Começar de novo":PREVIA&&(TI.dia>0||(TI.emCurso&&TI.emCurso.i>0))?"Continuar":"Começar"}</button>
+    ${PREVIA?`<button class="btn sec" type="button" onclick="click();tiVerFim()">Ver o fim da Fase 5 (só na prévia)</button>`:""}</div>`); }
+window.tiComeca = function(){ if(PREVIA&&tiFeito()){ TI=tiNovo(); }   /* prévia: já tinha terminado → recomeça do início */
+  TI.intro=true; tiSalva(); tiPasso(); };
+/* só na prévia: ver o resultado sem fazer o teste (se ainda não fez, mostra o tipo que sairia com as respostas até agora) */
+window.tiVerFim = function(){ tiCarrega(); entrou=true; pos=R.length-1; tiResultado(); };
 function tiPasso(){ const c=TI.emCurso; if(!c) return tiAbre();
   if(c.fase==="duelo") return tiDuelo();
   if(c.fase==="variacao") return tiVariacao();
@@ -199,10 +208,10 @@ function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); de
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>${tiVoz(TI.dia)}
     <h2>Por hoje é isso. Amanhã tem mais.</h2>${window.RG_LIVRE?`<p class="sub" style="font-size:18px">Só enquanto as travas estão desligadas: dá para seguir agora.</p>`:""}
     <div class="ti-com">${window.RG_LIVRE?`<button class="btn" type="button" onclick="click();tiAbre()">Fazer o dia ${TI.dia+1} agora</button>`:""}
-    <button class="btn ${window.RG_LIVRE?"sec":""}" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button></div>`); }
+    ${PREVIA?voltaMapa():`<button class="btn ${window.RG_LIVRE?"sec":""}" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button>`}</div>`); }
 function tiVolteAmanha(){ window.rgTopo("teste de imagens");
   mostra(`<div class="rot">Teste de imagens</div><h2>Você já fez o teste hoje.</h2><p class="sub">Amanhã tem mais 5 duplas.</p>
-    <button class="btn" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button>`); }
+    ${voltaMapa()}`); }
 
 /* ---------- 3 · o resultado (só o tipo e uma frase) ---------- */
 function tiResultadoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
@@ -216,7 +225,7 @@ function tiResultado(novo){ window.rgTopo("seu tipo");
     ${tiResultadoHTML()}
     ${novo&&window.plantaFestaHTML?plantaFestaHTML(5):""}
     <div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar</button>
-    ${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6</button>`:`<button class="btn sec" type="button" onclick="click();f3Mapa3()">Voltar ao mapa da Fase 3</button>`}</div>`); }
+    ${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6</button>`:voltaMapa()}${PREVIA&&typeof window.f6Abre==="function"?voltaMapa():""}</div>`); }
 
 /* ---------- 4 · compartilhar: cartão bonito só com o tipo + link do YouTube ---------- */
 function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g;

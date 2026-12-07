@@ -2,7 +2,7 @@
    7entidos · FASE 1 · TESOURO ESCONDIDO (30/11) · SÓ NA PRÉVIA
    Depois das 7 perguntas de gosto e antes da nota de saída e do resumo da Fase 1.
    1. 10 cartões de coisas do dia a dia, um por tela (lista fechada em 01/12).
-   2. Rodada 1: "Amo · Gosto · Tanto faz".
+   2. Rodada 1: "Amo · Gosto · Tanto faz · Não gosto" (06/12, Paola).
    3. Rodada 2, só nos cartões em que ela tocou "Amo": "Quanto você faz isso?" → Sempre · Às vezes · Quase nunca.
    4. Fim: as (até) 3 coisas que ela ama e quase nunca faz + "O que atrapalha?" com botões (opções PROVISÓRIAS).
       Se não houver nenhuma, o fim é pulado sem erro.
@@ -18,7 +18,7 @@ const CARTOES = [   /* 01/12: só estes 10, nesta ordem (os outros 10 saíram do
   "Caminhar ao ar livre", "Música tocando enquanto faço as coisas", "Cuidar de plantas", "Passear na feira",
   "Ver fotos antigas", "Abraço apertado"
 ];
-const R1 = [["amo","Amo"],["gosto","Gosto"],["tanto_faz","Tanto faz"]];
+const R1 = [["amo","Amo"],["gosto","Gosto"],["tanto_faz","Tanto faz"],["nao_gosto","Não gosto"]];   /* 06/12 · Paola: + "Não gosto" */
 const R2 = [["sempre","Sempre"],["as_vezes","Às vezes"],["quase_nunca","Quase nunca"]];
 /* PROVISÓRIO: o Daniel aprova */
 const ATRAPALHA = ["Falta de tempo","Cansaço","Falta de dinheiro","Não tenho companhia","Esqueço de fazer","Outra coisa"];
@@ -38,8 +38,8 @@ const amaQuaseNunca = () => amados().filter(k=>r2()[IDS[k]]==="quase_nunca").sli
 
 const css = document.createElement("style");
 css.textContent = `
-#palco .rot.ts-rot{display:block;text-align:center;font-size:18px!important}
-.ts-foto{display:block;width:min(300px,100%);aspect-ratio:3/2;max-height:26vh;margin:2px auto 12px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1.5px solid rgba(245,197,66,.35)}
+#palco .rot.ts-rot{display:block;text-align:center;font-size:18px!important;text-transform:none!important;letter-spacing:normal!important}
+.ts-foto{display:block;width:min(300px,100%);aspect-ratio:3/2;max-height:22vh;margin:2px auto 10px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1.5px solid rgba(245,197,66,.35)}
 .ts-foto{position:relative;background:radial-gradient(circle at 30% 25%,rgba(245,197,66,.45),transparent 55%),radial-gradient(circle at 75% 80%,rgba(232,140,170,.40),transparent 60%),linear-gradient(135deg,#2b3a6b,#4a3570)}
 .ts-foto::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:rgba(255,236,190,.75)}
 .ts-foto img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
@@ -48,8 +48,8 @@ css.textContent = `
 .ts-foto .ph-canva{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .ts-nome{font-size:clamp(26px,7vw,34px)!important;line-height:1.2;text-align:center;margin:0 0 8px}
 .ts-q{text-align:center;font-size:21px;margin:0 0 14px;color:var(--creme,#f4ecdc)}
-.ts-ops{display:grid;gap:12px;width:min(420px,100%);margin:0 auto}
-.ts-ops .btn{width:100%;box-sizing:border-box;min-height:72px;font-size:23px}
+.ts-ops{display:grid;gap:10px;width:min(420px,100%);margin:0 auto}
+.ts-ops .btn{width:100%;box-sizing:border-box;min-height:60px;font-size:22px}   /* 06/12: 4 respostas (com "Não gosto") cabem na tela */
 .ts-ops .btn.sel{outline:4px solid #fff;outline-offset:2px}
 .ts-ops.atr .btn{min-height:64px;font-size:20px}
 .ts-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}

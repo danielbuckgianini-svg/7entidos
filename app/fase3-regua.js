@@ -58,7 +58,7 @@ const FIM_DIA = "Por hoje é isso. Amanhã tem mais um pedacinho da sua régua."
 const FOLGA_TXT = "Hoje é seu dia de folga. Seu foguinho fica guardado.";
 const BAU_VAZIO = "Desta vez veio vazio. Quem sabe no próximo!";
 const CURIOSIDADES = [
- "Os cientistas contam mais de 5 sentidos: equilíbrio e noção do corpo também são sentidos.",
+ "Você sabia que nós temos 7 sentidos, e não 5? Os cientistas consideram o equilíbrio e a noção do corpo como sentidos.",
  "O cheiro tem um caminho curto até a parte do cérebro ligada às emoções e às lembranças: por isso um perfume te leva de volta no tempo.",
  "Não existe \"mapa da língua\": doce, salgado, azedo e amargo são sentidos na língua toda.",
  "O equilíbrio mora dentro do ouvido, em canais cheios de líquido.",
@@ -113,9 +113,12 @@ const PALAVRAS = [
 ];
 const palavrasDe = n => PALAVRAS.find(f=>n>=f.de&&n<=f.ate).p;
 /* 05/12 · fotos aprovadas das palavras (fotos-canva/sentir-<palavra>.png). A faixa só mostra fotos quando TODAS as 5 palavras dela têm foto. */
-const PALAVRA_FOTO = new Set(["cansada","sem-graca","impaciente","chateada","desanimada","chateada-demais","sem-energia","nervosa","abatida","incomodada","pensativa"]);
+const PALAVRA_FOTO = new Set(["cansada","sem-graca","impaciente","chateada","desanimada","chateada-demais","sem-energia","nervosa","abatida","incomodada","pensativa",
+  /* 07/12 · faixas 5-6, 7-8 e 9-10 completas */ "de-boa","calma","normal","distraida","bem","satisfeita","sorridente","confortavel","disposta","radiante","em-paz","grata","livre","encantada"]);
+/* "grata" da Fase 3 usa foto própria, para não trocar a foto de "Grata(o)" das Fases 1 e 2 */
+const PALAVRA_ARQ = {grata:"grata-f3"};
 const slugP = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const fotoPalavra = w => (NO_SITE?"/app/":"")+"fotos-canva/sentir-"+slugP(w)+".png";
+const fotoPalavra = w => (NO_SITE?"/app/":"")+"fotos-canva/sentir-"+(PALAVRA_ARQ[slugP(w)]||slugP(w))+".png";
 
 /* =================== BLOCO 2 (V4) · O MOTOR, JEITO AKINATOR =================== */
 /* Os dados (degraus 1 e 2, último degrau, "O que faltou", 30 novidades) ficam em fase3-banco.js.
@@ -903,7 +906,7 @@ function rgRodada(){
     ${corpo}
     ${op.fmt==="deslizar"?"":`<div class="rg-tres">
       <button type="button" onclick="rgNenhuma()">Nenhuma dessas</button>
-      ${op.tipo==="mm"||op.tipo==="leve"?`<button type="button" onclick="rgMaisOuMenos()">Mais ou menos</button>`:""}
+      ${op.tipo==="mm"||op.tipo==="leve"?`<button type="button" onclick="rgMaisOuMenos()">Chegou perto</button>`:""}
       ${RG.texto===false?"":`<button type="button" onclick="rgEscrever('rodada')">✎ Escrever o meu</button>`}
     </div>`}
     ${n===0?`<button class="rg-volta" type="button" onclick="rgPula0()">Pular o 0 (é opcional)</button>`:""}`, c=>{ if(window.rgDepoisRodada) rgDepoisRodada(c,A,op); });
@@ -972,7 +975,7 @@ window.rgNovas = function(){ click(); rgFechaModal(); if(window.rgAntes) rgAntes
   else if(op.tipo==="duelo"){ op.itens.forEach(x=>puxa(A.P,x.m,.8)); A.duelos++; }
   A.op=null; rgSalva(); rgRodada(); };
 
-/* "Mais ou menos": qual chegou perto? → "O que faltou para ser um N?" */
+/* "Chegou perto" (06/12, Paola; era "Mais ou menos"): qual chegou perto? → "O que faltou para ser um N?" */
 window.rgMaisOuMenos = function(){ const A=RG.atual, op=A.op, sel=A.sel||{}; click();
   const i = op.tipo==="mm" ? sel.mais : sel.um;
   if(i==null) return rgModal(`<h3>Qual delas chegou mais perto?</h3><div class="col">${op.itens.map((x,k)=>`<button class="btn sec" type="button" onclick="rgMMquase(${k})">${esc(cap(x.t))}</button>`).join("")}
@@ -1509,6 +1512,18 @@ const MOTIVOS_SEPARADOS = true;
 /* 01/12 · mapa de liberação: a Fase 3 é SÓ a régua. O teste de imagens virou a Fase 5 (Testes) e a Validação, a Fase 6. */
 const FASES_SEPARADAS = true;
 window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
+/* 06/12 (fase5Erro1452) · SÓ NA PRÉVIA: quem já terminou a Fase 4 não cai direto na tela "Fase 4 completa".
+   Vê a abertura da fase, com "Começar de novo" (do início) e o fim só por um botão separado. */
+if(PREVIA){ const f4Orig=window.f4Motivos;
+  window.f4VerFim = function(){ rgCarrega(); RG.modo="f4"; rgSalva(); entrou=true; pos=R.length-1; rgF4Fim(); };
+  window.f4Motivos = function(){ rgCarrega(); if(!RG.fase4Fim) return f4Orig.apply(this,arguments);
+    RG.modo="f4"; rgSalva(); entrou=true; pos=R.length-1; rgTopo("motivos"); const E=INTRO.mot;
+    mostra(`<div class="rot">Fase 4 · Motivos</div>
+      <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${E.p.join(" ")}</p></div>
+      <h2>${E.t}</h2>
+      <div class="ti-com" style="display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0">
+      <button class="btn" type="button" onclick="click();rgRecomecaF4()">Começar de novo</button>
+      <button class="btn sec" type="button" onclick="click();f4VerFim()">Ver o fim da Fase 4 (só na prévia)</button></div>`); }; }
 /* 04/12 · regra nova (aprovada pelo Daniel): a Fase 4 SEMPRE pergunta ("O que mais te faz bem quando você…?"),
    pelo menos F4_MIN situações nesta rodada, mesmo quando o app já desconfia dos motivos. Nunca pula direto para "completa". */
 const F4_MIN = 5;

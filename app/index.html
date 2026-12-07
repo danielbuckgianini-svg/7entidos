@@ -1070,7 +1070,7 @@ R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
 /* 18/11: na Fase 2 o Olfato (viagem da brisa do mar) vem antes do Paladar (limão → milkshake). A Fase 1 continua na ordem de sempre. */
 /* 04/12 noite · pedido do Daniel (Bloco 1, item 2): o jogo do Tato saiu da Fase 2. O Tato continua na Fase 1 (a escolha da foto). */
-const JOGOS_FORA=["tato"];
+const JOGOS_FORA=PREVIA?[]:["tato"];   /* 06/12 · Paola: na PRÉVIA o Tato volta, com os 3 jogos novos (fase2-jogos.js), sem vibração */
 const ORDEM_JOGOS=[0,1,2,4,3,5,6].filter(i=>!JOGOS_FORA.includes(SENT[i].id));
 ORDEM_JOGOS.forEach(i=>{ R.push({t:"jogo",i,f:2}); });
 R.push({t:"saborear",f:2},{t:"escala",id:"saida",f:2},{t:"chute",f:2},{t:"revela",f:2},{t:"grafico",f:2},{t:"trava3",f:2});
@@ -1207,6 +1207,7 @@ function pularMesmo(){ const p=R[pos]; if(!p) return; click(); pararSom(); clear
   if(audTom){ try{ audTom.pause(); }catch(e){} }
   if(p.t==="brisa"){ comecar(); return; }
   if(p.t==="abre2"){ avanca(); return; }
+  if(p.t==="jogo"&&window.PULA_SUB){ const f=window.PULA_SUB; window.PULA_SUB=null; return f(); }   /* 06/12: nos 3 jogos da Paola, pula só o jogo da tela */
   if(p.t==="jogo"){ const s=SENT[p.i]; resp["jogo_"+s.id]="pulado"; delete resp["curtiu_"+s.id]; }
   else { const k=p.t==="escala"?"escala_"+p.id:p.t==="gosto"?"gosto_"+SENT[p.i].id:p.t; resp["pulou_"+k]=true; }
   avanca(); }
@@ -1279,7 +1280,7 @@ function desenha(){
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
-  window.VOLTA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
+  window.VOLTA_SUB=null; window.PULA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
 }
 
 /* ============ NOME (fica SÓ no celular da pessoa; nunca vai para a planilha) ============ */
@@ -1671,7 +1672,7 @@ function abre2(p){
 
 /* jogo + "quanto curtiu" na mesma tela */
 function foco(cor){ document.body.classList.toggle("foco",!!cor); if(cor) document.body.style.setProperty("--foco",cor); }
-function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); JOGOS[s.id](s, segue=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000);
+function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); ((PREVIA&&window.F2J&&F2J[s.id])||JOGOS[s.id])(s, segue=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000);
   /* 04/12 noite (Bloco 1, item 3): quando o jogo termina com uma pergunta ("Você conseguiu sentir o cheiro?"), tocou na resposta, já passa. Sem "Continuar". */
   if(segue){ setTimeout(()=>{ if(R[pos]!==p) return; foco(null); pararSom(); botaoFundo(null); try{ desenhaMini(); }catch(e){} ocupado=false; avanca(); }, segue===true?700:segue); return; }
   setTimeout(()=>{ if(R[pos]===p) mostraCurtiu(p); },500); }); }
@@ -2592,7 +2593,7 @@ function f3Palpite(){ const [a]=f3Validos();
     mostra(`<div class="rot">A Brisa tem uma pista</div><p class="sub">O que mais te move parece ser</p><h2 class="f3prin">${MOTIVO_NOME[a.id]}</h2>
       <p class="f3frase">Faz sentido?</p>${f3PistasHtml(a.id)}
       <div class="f3resp3"><button class="btn" type="button" onclick="f3RespPalpite('${a.id}','sim')">Sim</button>
-      <button class="btn sec" type="button" onclick="f3RespPalpite('${a.id}','mm')">Mais ou menos</button>
+      <button class="btn sec" type="button" onclick="f3RespPalpite('${a.id}','mm')">Chegou perto</button>
       <button class="btn sec" type="button" onclick="f3RespPalpite('${a.id}','nao')">Não</button></div>`); }); }
 function f3RespPalpite(m,r){ if(ocupado) return; click(); const [a,b]=f3Validos();
   F3.palpites=(F3.palpites||[]).concat({m,resp:r,quando:hojeStr(),n:f3Feitas()}); f3Salva(); f3Painel();
@@ -2602,7 +2603,7 @@ function f3RespPalpite(m,r){ if(ocupado) return; click(); const [a,b]=f3Validos(
   F3.menos=2; f3Salva(); f3Topo("aprendendo");
   mostra(`<div class="rot">Tudo bem</div><h2>Obrigada, assim eu aprendo.</h2><p class="sub">Vou te mostrar mais algumas situações para entender melhor.</p>
     <button class="btn" type="button" onclick="click();f3Tela()">Continuar</button>`); }
-/* mistura: depois do "Mais ou menos", ou quando chega a 15 sem certeza */
+/* mistura: depois do "Chegou perto" (era "Mais ou menos"), ou quando chega a 15 sem certeza */
 function f3Mistura(a,b,de){ f3LuzTudo=true; f3Topo("uma pista"); f3LuzTudo=false;
   mostra(`<div class="rot">A Brisa tem uma pista</div><p class="sub">${de==="palpite"?"Talvez seja uma mistura de":"Nas suas escolhas, aparece uma mistura de"}</p>
     <h2 class="f3prin">${MOTIVO_NOME[a]} com ${MOTIVO_NOME[b]}</h2><p class="f3frase">Qual pesa mais para você?</p>
@@ -2916,17 +2917,17 @@ registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
 if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=7"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=5"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=37"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=41"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=9"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=22"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=24"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -2970,15 +2971,16 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=1"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=5"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=2"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=17"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=18"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=13"><\/script>')</script>
 <!-- 01/12 · Bloco B: a Fase 6 (Validação) com as 6 mecânicas da Sala 23, feita de uma vez -->
@@ -2989,5 +2991,6 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=13"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=2"><\/script>')</script>
 </body>
 </html>

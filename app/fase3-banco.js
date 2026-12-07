@@ -121,7 +121,7 @@ window.RG_BANCO = {
   des:["aprendendo algo novo","vendo que eu dou conta","indo um pouco além do meu limite","sem desistir quando fica difícil","batendo uma meta minha","fazendo algo que eu nunca tinha feito"]   /* 01/12: Desafio (fotos regua-ultimo-<frase>.png) */
  },
 
- /* "Mais ou menos" → "O que faltou para ser um N?" (cada resposta puxa para um motivo; "outra coisa" abre o "Escrever o meu") */
+ /* "Chegou perto" (era "Mais ou menos") → "O que faltou para ser um N?" (cada resposta puxa para um motivo; "outra coisa" abre o "Escrever o meu") */
  faltou: [["alguém junto","soc"],["um tempo só para mim","pau"],["sentir mais com o corpo","sen"],["ganhar algo no fim","con"],["ser do meu jeito","jei"],["um desafio para vencer","des"],["outra coisa",null]],
 
  /* as 30 novidades (lista da Sala 3): uma entra no degrau 1 do 10 */

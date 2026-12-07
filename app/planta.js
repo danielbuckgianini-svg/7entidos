@@ -21,7 +21,16 @@ const PASTA = (NO_SITE?"/app/":"")+"fotos-canva/";
 const ANDARES = ["Fase 1","Fase 2","Fase 3","Fase 4","Fase 5","Fase 6","Fase 7"];
 /* 28/11 · as 7 fotos da plantinha (feitas pelo Daniel no Canva): uma por andar, desde o começo da Fase 1 */
 const FOTOS_PLANTA=["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
-const arqPlanta = k => FOTOS_PLANTA[Math.max(0,Math.min(6,k))];
+/* 06/12 · Paola (Bloco 2, item 2) · TESTE DA FLOR, SÓ NA PRÉVIA: ?previa&flor=a ou ?previa&flor=b (fica guardado na aba).
+   A) o girassol abre mais cedo (as fotos andam um passo) e a florzinha desenhada sai de cima da foto.
+   B) as fotos ficam como hoje e a florzinha ganha uma pétala por fase, cada uma da cor de um sentido (7 cores no fim).
+   Na prévia, "&fase=N" (0 a 7) mostra a plantinha como fica no fim da Fase N. No app oficial nada disso muda. */
+const FOTOS_A=["plantinha-1-broto.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg","plantinha-8-flor-cheia-b.jpg"];
+const florTeste = () => { if(typeof PREVIA==="undefined"||!PREVIA) return null; try{ const q=new URLSearchParams(location.search);
+  if(q.get("flor")) sessionStorage.setItem("7e_flor_teste",q.get("flor").toLowerCase()); if(q.get("fase")!=null) sessionStorage.setItem("7e_flor_fase",q.get("fase"));
+  const v=sessionStorage.getItem("7e_flor_teste"); return v==="a"||v==="b" ? v : null; }catch(e){ return null; } };
+const faseTeste = () => { if(!florTeste()) return null; try{ const v=sessionStorage.getItem("7e_flor_fase"); return v==null||v==="" ? null : Math.max(0,Math.min(7,+v||0)); }catch(e){ return null; } };
+const arqPlanta = k => (florTeste()==="a" ? FOTOS_A : FOTOS_PLANTA)[Math.max(0,Math.min(6,k))];
 const ARQ_FOLHA = "planta-folhinha.png";   /* 01/12: não é mais usada (a folhinha é desenhada no app: FOLHA_SVG) */
 const FOLHA_SVG = (cls) => `<span class="pl-svgfolha ${cls||""}" aria-hidden="true"><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M8 33 C8 17 18 7 34 6 C34 22 24 32 8 33 Z" fill="#7fd38a"/><path d="M8 33 C15 25 22 18 30 11" stroke="#2f7a45" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 25 L14 18 M21 20 L20 13 M19 23 L26 22 M24 17 L30 16" stroke="#2f7a45" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
 const I = FICHA._interno;
@@ -29,7 +38,8 @@ const I = FICHA._interno;
 const nascOk = () => { try{ return !!localStorage.getItem("7e_nasc_ok") || !!(I.carrega().planta||{}).plantou; }catch(e){ return true; } };
 
 /* quantos andares ela já subiu (nunca desce) */
-function andares(){ const f=I.carrega(); const k=Math.max(FICHA.fasesFeitas(), f.planta.max||0);
+function andares(){ const ft=faseTeste(); if(ft!=null) return ft;
+  const f=I.carrega(); const k=Math.max(FICHA.fasesFeitas(), f.planta.max||0);
   if(k>(f.planta.max||0)){ f.planta.max=k; I.salva(); } return k; }
 /* folhinhas da fase que está em andamento */
 function folhasAgora(){ const f=I.carrega(), k=andares(), fase=k+1, fl=f.planta.folhas||{};
@@ -76,9 +86,34 @@ function sentidoDaFlor(){ if(typeof SENT==="undefined"||typeof resp==="undefined
   let melhor=null, nota=-1;
   SENT.forEach(s=>{ const o=resp["gosto_"+s.id]; if(!o) return; const v=temas(o).reduce((a,t)=>a+(pts[t]||0),0); if(v>nota){ nota=v; melhor=s; } });
   return melhor; }
-function flor(){ try{ return I.carrega().planta.flor||null; }catch(e){ return null; } }
+function flor(){ let fl=null; try{ fl=I.carrega().planta.flor||null; }catch(e){}
+  if(!fl && florTeste() && andares()>=1) fl={sentido:"audicao",nome:"Audição",cor:"#dcb6ff"};   /* só no teste da prévia: uma flor de exemplo (lilás) */
+  return fl; }
+/* opção B: 1 pétala por fase; a 1ª é da cor do sentido dela, as outras seguem a ordem dos sentidos do app */
+const CORES7 = ["#f5c542","#dcb6ff","#ff86c0","#ff8a3d","#5ccf8a","#7fd3ff","#a78bfa"];
+const FLOR7_SVG = (cor,n,cls) => { const L=[cor].concat(CORES7.filter(c=>c.toLowerCase()!==String(cor).toLowerCase())).slice(0,7), m=Math.max(1,Math.min(7,n));
+  return `<span class="pl-flor ${cls||""}" aria-hidden="true"><svg viewBox="0 0 40 40" width="100%" height="100%">${L.slice(0,m).map((c,i)=>`<ellipse cx="20" cy="9.5" rx="5.2" ry="9" fill="${c}" transform="rotate(${i*360/7} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="5.4" fill="#f4ecdc"/><circle cx="20" cy="20" r="3" fill="#f5c542"/></svg></span>`; };
 window.plantaFlor = flor;
-const florNaPlanta = (cls) => { const fl=flor(); return fl ? FLOR_SVG(fl.cor,cls||"pl-flor-g") : ""; };
+const florNaPlanta = (cls) => { const fl=flor(), t=florTeste(); if(!fl || t==="a") return "";
+  return t==="b" ? FLOR7_SVG(fl.cor,andares(),cls||"pl-flor-g") : FLOR_SVG(fl.cor,cls||"pl-flor-g"); };
+/* 06/12 · o controle do teste da flor (só na prévia, com ?flor=a ou ?flor=b): um quadro com a plantinha grande,
+   botões A e B e a fase (‹ ›). Funciona em qualquer tela; "Fechar" esconde o quadro e deixa só a barrinha. */
+if(florTeste()) addEventListener("load", () => { try{
+  try{ const u=new URL(location.href); u.searchParams.delete("flor"); u.searchParams.delete("fase"); history.replaceState(null,"",u.href); }catch(e){}
+  if(faseTeste()==null) sessionStorage.setItem("7e_flor_fase","1");
+  const st=document.createElement("style"); st.textContent="#florteste{position:fixed;left:8px;right:8px;bottom:8px;z-index:90;padding:10px;border-radius:20px;background:rgba(5,9,26,.97);border:1.5px solid #f5c542;color:#f4ecdc;font:700 18px Manrope,system-ui,sans-serif;text-align:center}#florteste .ft-v{position:relative;width:min(240px,62vw);margin:4px auto 8px}#florteste .ft-v .pl-ft{display:block;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden}#florteste .ft-v img{width:100%;height:100%;object-fit:cover}#florteste .ft-v .pl-flor{position:absolute;right:6%;top:5%;width:52px;height:52px}#florteste .ft-l{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}#florteste b{color:#f5c542}#florteste button{all:unset;cursor:pointer;min-width:56px;min-height:56px;display:grid;place-items:center;border-radius:14px;background:#1b2a5c;font-weight:800;padding:0 8px;box-sizing:border-box}#florteste button.on{background:#f5c542;color:#15110a}#florteste .ft-f{min-width:132px}#florteste.min .ft-v,#florteste.min .ft-x{display:none}";
+  document.head.appendChild(st); const d=document.createElement("div"); d.id="florteste"; document.body.appendChild(d);
+  const desenha=()=>{ const t=florTeste(), k=faseTeste();
+    d.innerHTML=`<div class="ft-l"><b>Teste da flor</b><button type="button" data-v="a"${t==="a"?' class="on"':""}>A</button><button type="button" data-v="b"${t==="b"?' class="on"':""}>B</button><button type="button" class="ft-x" data-x="1">Fechar</button></div>
+      <div class="ft-v">${foto(arqPlanta(k),"","Sua plantinha")}${florNaPlanta("ft-flor")}</div>
+      <div class="ft-l"><button type="button" data-f="-1" aria-label="Fase anterior">‹</button><span class="ft-f">${k===0?"Começo":"Fim da Fase "+k}</span><button type="button" data-f="1" aria-label="Próxima fase">›</button></div>`; };
+  desenha();
+  d.onclick=e=>{ const b=e.target.closest("button"); if(!b){ if(d.classList.contains("min")){ d.classList.remove("min"); } return; }
+    if(b.dataset.x){ d.classList.add("min"); return; }
+    if(b.dataset.v) sessionStorage.setItem("7e_flor_teste",b.dataset.v);
+    if(b.dataset.f) sessionStorage.setItem("7e_flor_fase",String(Math.max(0,Math.min(7,(faseTeste()||0)+(+b.dataset.f)))));
+    d.classList.remove("min"); desenha(); };
+}catch(e){} });
 /* chamada pela tela do fim da Fase 1 (fim1): a florzinha nasce uma vez só e nunca muda nem some */
 window.plantaFlorFim1 = function(){ try{ const f=I.carrega(); let fl=f.planta.flor;
     if(!fl){ const s=sentidoDaFlor(); if(!s) return ""; fl={sentido:s.id, nome:s.s, cor:s.cor, data:I.hoje()}; f.planta.flor=fl; I.salva(); }
@@ -117,6 +152,8 @@ function plantaHTML(){ const f=I.carrega(), k=andares(), fo=folhasAgora(), prime
     ${nFr?`<button class="linkflow pl-escrevi" type="button" onclick="fichaTelaFrases()">O que eu escrevi</button>`:""}
   </div>`; }
 window.plantaHTML = plantaHTML;
+/* 06/12 · Paola (Bloco 2, item 1): a plantinha do andar atual, pequena, para o topo do calendário dos 30 dias */
+window.plantaMiniHTML = function(){ return foto(arqPlanta(andares()),"pl-cal","Sua plantinha") + florNaPlanta("pl-flor-p"); };
 
 /* 4. tocar na planta: a Brisa diz em que fase ela está */
 /* 01/12 · plantinha, Bloco 2: a plantinha É a Brisa.
