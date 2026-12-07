@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embaixadores Fundadores do 7entidos</title>
+<meta name="description" content="Turma 1 dos Embaixadores Fundadores do 7entidos: só 30 vagas, para quem completou a Fase 2 do app.">
+<link rel="icon" href="/app/mandala-icone.png" type="image/png">
+<style>
+/* 07/12 · Embaixadores Fundadores (pendência app-formulario-contato-0512). Letra mínima 18 px, botões com 56 px. */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0a1128;color:#f6efe2;font:400 18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 20px 40px}
+main{max-width:440px;margin:0 auto;text-align:center}
+img.m{width:104px;height:104px;border-radius:50%;box-shadow:0 0 50px rgba(245,197,66,.5)}
+h1{font:400 30px/1.2 Georgia,serif;margin:16px 0 10px}
+p{margin:10px 0}
+.vagas{display:inline-block;margin:6px 0 4px;padding:8px 16px;border-radius:999px;background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.5);color:#f5c542;font-weight:700}
+.vagas[hidden]{display:none}
+.quando{color:#c9d1ea}
+form,.caixa{margin:22px 0 0;padding:20px 18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(245,197,66,.35);text-align:left}
+label.campo{display:block;margin:0 0 16px;font-weight:600}
+label.campo input{display:block;width:100%;margin-top:6px;min-height:56px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#0f1a3a;color:#f6efe2;font:400 18px system-ui,sans-serif}
+label.campo input:focus,.op input:focus-visible+span,.aceite input:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.ops{display:flex;gap:10px}
+.op{flex:1;position:relative}
+.op input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.op span{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.35);font-weight:600}
+.op input:checked+span{background:#f5c542;color:#111;border-color:#f5c542}
+.aviso{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:rgba(245,197,66,.1);color:#f6efe2}
+.aviso[hidden]{display:none}
+.aceite{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px}
+.aceite input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:#f5c542}
+a{color:#f5c542}
+.robo{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button,.botao{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:14px 16px;border:0;border-radius:16px;background:#f5c542;color:#111;font:700 18px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.erro{color:#ffb4a8;margin:12px 0 0}
+.erro:empty{display:none}
+.caixa{text-align:center}
+.caixa h2{font:400 26px/1.25 Georgia,serif;margin:0 0 10px}
+.caixa .botao{margin-top:16px}
+.pequeno{color:#c9d1ea}
+</style>
+</head>
+<body>
+<main id="conteudo">
+  <img class="m" src="/assets/home/mandala-7.webp" alt="Mandala do 7entidos">
+  <h1>Embaixadores Fundadores do 7entidos</h1>
+  <p class="vagas" id="vagas" hidden></p>
+  <p>Turma 1: são só 30 vagas, e quando lotar, fecha.</p>
+  <p>Quem entrar ganha o Premium e testa as novidades antes de todo mundo, ajudando a construir o app com a gente.</p>
+  <p>Pra participar, é só ter completado a Fase 2.</p>
+  <p class="quando">Inscrições até domingo, 13/12. A gente responde a partir de segunda.</p>
+
+  <form id="form" novalidate>
+    <label class="campo">Nome (como você quer ser chamado)
+      <input id="nome" name="nome" autocomplete="given-name" maxlength="60" required>
+    </label>
+    <label class="campo">WhatsApp com DDD
+      <input id="whats" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(13) 99999-9999" maxlength="20" required>
+    </label>
+    <fieldset>
+      <legend>Você já completou a Fase 2?</legend>
+      <div class="ops">
+        <label class="op"><input type="radio" name="fase2" value="sim"><span>Sim</span></label>
+        <label class="op"><input type="radio" name="fase2" value="nao"><span>Ainda não</span></label>
+      </div>
+    </fieldset>
+    <p class="aviso" id="falta" hidden>Falta pouco! As vagas são para quem já completou a Fase 2. Abra o app, termine a Fase 2 e volte aqui para garantir a sua vaga.<br><a href="/baixar/?utm_source=site&amp;utm_medium=embaixadores&amp;utm_campaign=embaixadores">Ainda não tenho o app</a></p>
+    <label class="aceite"><input type="checkbox" id="aceite"><span>Autorizo o 7entidos a guardar o meu nome e o meu WhatsApp para falar comigo sobre os Embaixadores Fundadores. Posso pedir para sair quando quiser. <a href="/privacidade.html#embaixadores">Política de Privacidade</a></span></label>
+    <label class="robo" aria-hidden="true">Não preencha<input id="site" tabindex="-1" autocomplete="off"></label>
+    <button id="enviar" type="submit">Garantir a minha vaga</button>
+    <p class="erro" id="erro" role="alert"></p>
+  </form>
+
+  <div class="caixa" id="pronto" hidden>
+    <h2 id="prontoTitulo"></h2>
+    <p id="prontoTexto"></p>
+    <a class="botao" href="https://whatsapp.com/channel/0029Vb9n7uX4yltPfSLUVm3n">Entrar no canal dos Embaixadores</a>
+  </div>
+</main>
+<script>
+(function(){
+  var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
+  var $ = function(id){ return document.getElementById(id); };
+  var form = $("form"), erro = $("erro");
+
+  /* Contador verdadeiro: o número vem do servidor. Se o servidor não responder, o contador não aparece (nunca inventar). */
+  function mostraVagas(v){
+    if (!v || !v.ok) return;
+    if (v.encerrado) return fim("As inscrições da Turma 1 terminaram", "Quando abrir a Turma 2, a gente avisa no canal dos Embaixadores.");
+    if (v.restam <= 0) return fim("As 30 vagas da Turma 1 acabaram", "Quando abrir a Turma 2, a gente avisa no canal dos Embaixadores.");
+    $("vagas").textContent = v.restam === 1 ? "Resta só 1 vaga de 30" : "Restam " + v.restam + " de 30 vagas";
+    $("vagas").hidden = false;
+  }
+  function fim(titulo, texto){
+    form.hidden = true; $("vagas").hidden = true;
+    $("prontoTitulo").textContent = titulo; $("prontoTexto").textContent = texto; $("pronto").hidden = false;
+  }
+  fetch(SERVIDOR + "/embaixadores/vagas", { cache: "no-store" }).then(function(r){ return r.json(); }).then(mostraVagas).catch(function(){});
+
+  form.addEventListener("change", function(e){
+    if (e.target.name === "fase2") { $("falta").hidden = e.target.value !== "nao"; $("enviar").disabled = e.target.value === "nao"; erro.textContent = ""; }
+  });
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault(); erro.textContent = "";
+    var nome = $("nome").value.trim(), whats = $("whats").value.trim();
+    var f2 = form.querySelector("input[name=fase2]:checked");
+    var digitos = whats.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+    if (nome.length < 2) { erro.textContent = "Escreva o seu nome."; return $("nome").focus(); }
+    if (digitos.length < 10 || digitos.length > 11) { erro.textContent = "Confira o WhatsApp: o DDD e o número, por exemplo (13) 99999-9999."; return $("whats").focus(); }
+    if (!f2) { erro.textContent = "Conte se você já completou a Fase 2."; return; }
+    if (f2.value !== "sim") { $("falta").hidden = false; return; }
+    if (!$("aceite").checked) { erro.textContent = "Para entrar, marque a caixinha da autorização."; return $("aceite").focus(); }
+    var b = $("enviar"); b.disabled = true; b.textContent = "Enviando...";
+    fetch(SERVIDOR + "/embaixadores/inscrever", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: nome, whatsapp: whats, fase2: "sim", aceite: true, site: $("site").value })
+    }).then(function(r){ return r.json(); }).then(function(r){
+      if (r.ok) {
+        var primeiro = nome.split(" ")[0];
+        fim(r.ja_inscrito ? primeiro + ", você já está na Turma 1!" : "Pronto, " + primeiro + "! A sua vaga está garantida.",
+            "Você é a vaga nº " + r.vaga + " da Turma 1. A gente responde a partir de segunda, pelo WhatsApp. Enquanto isso, entre no canal dos Embaixadores.");
+        return;
+      }
+      if (r.erro === "lotado") return fim("As 30 vagas da Turma 1 acabaram", "Quando abrir a Turma 2, a gente avisa no canal dos Embaixadores.");
+      if (r.erro === "encerrado") return fim("As inscrições da Turma 1 terminaram", "Quando abrir a Turma 2, a gente avisa no canal dos Embaixadores.");
+      if (r.erro === "whatsapp") erro.textContent = "Confira o WhatsApp: o DDD e o número, por exemplo (13) 99999-9999.";
+      else erro.textContent = "Não deu para enviar agora. Tente de novo em alguns minutos.";
+      b.disabled = false; b.textContent = "Garantir a minha vaga";
+    }).catch(function(){
+      erro.textContent = "Não deu para enviar agora. Confira a internet e tente de novo.";
+      b.disabled = false; b.textContent = "Garantir a minha vaga";
+    });
+  });
+})();
+</script>
+<script src="/js/consentimento.js?v=20261203"></script>
+<script src="/js/rodape.js?v=20261205"></script>
+</body>
+</html>

@@ -14,6 +14,8 @@
 //   RECADOS           (ligação R2)  recados em áudio do Presente de Natal (bucket "7entidos-recados"; regra: apagar em 30 dias)
 //   CODIGO_REVISAO    (segredo)     código XXXX-XXXX só para a revisão do Google Play; funciona várias vezes
 //   GOOGLE_PLAY_CONTA (segredo)     o .json da conta de serviço do Google (conferir e confirmar assinaturas do app)
+// 07/12 · Embaixadores Fundadores: usa o mesmo armazenamento PRESENTES e o mesmo CODIGO_REVISAO (para a lista do Daniel).
+//                                   Nada novo para configurar no painel: só colar o código novo.
 // Nenhuma chave fica escrita neste arquivo.
 
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
@@ -900,6 +902,77 @@ export async function verificarPasses(env, lista) {
   return { status: 200, dados: s };
 }
 
+
+// ---------- Embaixadores Fundadores (07/12, pendência app-formulario-contato-0512) ----------
+// Página 7entidos.com.br/embaixadores. Turma 1 = 30 vagas, por ordem de chegada, só para quem completou a Fase 2.
+// Guarda SÓ: nome (como quer ser chamado), WhatsApp, a resposta "completei a Fase 2", número da vaga e as datas
+// (inscrição e aceite). Nada das respostas do app. A lista só o Daniel vê, com o código de revisão (CODIGO_REVISAO).
+export const EMBAIXADORES = {
+  vagas: 30,
+  turma: 1,
+  fimInscricao: "2026-12-14T03:00:00Z", // domingo 13/12, 23h59 (Brasília)
+};
+const chaveEmbaixador = (whats) => "embaixador:" + whats;
+
+// WhatsApp do Brasil: aceita "(13) 99999-8888", "+55 13 99999 8888"... Devolve "5513999998888" ou null.
+export function whatsValido(v) {
+  let d = String(v == null ? "" : v).replace(/\D/g, "");
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
+  if (d.length !== 10 && d.length !== 11) return null;
+  if (d[0] === "0" || d[2] === "0") return null; // DDD e número não começam com 0
+  return "55" + d;
+}
+
+async function listarEmbaixadores(env) {
+  const lista = []; let cursor;
+  do {
+    const l = await env.PRESENTES.list({ prefix: "embaixador:", cursor });
+    for (const k of l.keys) {
+      const t = await env.PRESENTES.get(k.name); if (!t) continue;
+      try { lista.push(JSON.parse(t)); } catch (e) { /* ignora registro estragado */ }
+    }
+    cursor = l.list_complete ? undefined : l.cursor;
+  } while (cursor);
+  return lista.sort((a, b) => String(a.inscrito_em).localeCompare(String(b.inscrito_em)));
+}
+
+export async function vagasEmbaixadores(env, agora = Date.now()) {
+  if (!env.PRESENTES) return { ok: false, erro: "armazenamento_nao_configurado" };
+  const inscritos = (await listarEmbaixadores(env)).length;
+  return { ok: true, turma: EMBAIXADORES.turma, vagas: EMBAIXADORES.vagas, restam: Math.max(0, EMBAIXADORES.vagas - inscritos),
+    encerrado: agora >= Date.parse(EMBAIXADORES.fimInscricao) };
+}
+
+export async function inscreverEmbaixador(env, corpo, agora = Date.now()) {
+  corpo = corpo || {};
+  if (!env.PRESENTES) return { ok: false, erro: "armazenamento_nao_configurado" };
+  if (corpo.site) return { ok: false, erro: "invalido" }; // campo escondido: só robô preenche
+  if (agora >= Date.parse(EMBAIXADORES.fimInscricao)) return { ok: false, erro: "encerrado" };
+  const nome = limparTexto(corpo.nome, 60);
+  if (nome.length < 2) return { ok: false, erro: "nome" };
+  const whatsapp = whatsValido(corpo.whatsapp);
+  if (!whatsapp) return { ok: false, erro: "whatsapp" };
+  if (corpo.fase2 !== "sim") return { ok: false, erro: "fase2" };
+  if (corpo.aceite !== true) return { ok: false, erro: "aceite" };
+  const antes = await env.PRESENTES.get(chaveEmbaixador(whatsapp));
+  if (antes) { try { return { ok: true, ja_inscrito: true, vaga: JSON.parse(antes).vaga }; } catch (e) { /* segue */ } }
+  const inscritos = (await listarEmbaixadores(env)).length;
+  if (inscritos >= EMBAIXADORES.vagas) return { ok: false, erro: "lotado" };
+  const quando = new Date(agora).toISOString();
+  const vaga = inscritos + 1;
+  await env.PRESENTES.put(chaveEmbaixador(whatsapp), JSON.stringify({
+    nome, whatsapp, fase2: "sim", turma: EMBAIXADORES.turma, vaga, inscrito_em: quando, aceite_em: quando }));
+  console.log("embaixador_inscrito", vaga);
+  return { ok: true, vaga, restam: Math.max(0, EMBAIXADORES.vagas - vaga) };
+}
+
+function csvEmbaixadores(lista) {
+  const c = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const linhas = [["vaga", "nome", "whatsapp", "completou_fase2", "inscrito_em"].join(";")];
+  lista.forEach((e, i) => linhas.push([i + 1, c(e.nome), c(e.whatsapp), c(e.fase2), c(e.inscrito_em)].join(";")));
+  return "﻿" + linhas.join("\r\n") + "\r\n";
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -920,6 +993,34 @@ export default {
       const cod = String(url.searchParams.get("codigo") || "").trim().toUpperCase();
       if (!ehCodigoRevisao(env, cod)) return resposta({ ok: false, erro: "nao_autorizado" }, 403, origem);
       return resposta(await resumoVendas(env, url.searchParams.get("desde") || "2026-12-01"), 200, origem);
+    }
+
+    // 07/12 · Embaixadores Fundadores: vagas que restam (número verdadeiro), inscrição e a lista do Daniel.
+    if (url.pathname === "/embaixadores/vagas" && request.method === "GET") {
+      const r = await vagasEmbaixadores(env);
+      return resposta(r, r.ok ? 200 : 503, origem);
+    }
+    if (url.pathname === "/embaixadores/inscrever") {
+      if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
+      if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* sem corpo */ }
+      try {
+        const r = await inscreverEmbaixador(env, corpo);
+        return resposta(r, r.ok ? 200 : (r.erro === "armazenamento_nao_configurado" ? 503 : (r.erro === "lotado" || r.erro === "encerrado" ? 409 : 400)), origem);
+      } catch (e) {
+        console.log("erro_interno", String(e && e.message));
+        return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
+      }
+    }
+    // Lista só para o Daniel: /embaixadores/lista?codigo=SEU-CODIGO (planilha .csv, abre no Excel ou no Google Planilhas)
+    if (url.pathname === "/embaixadores/lista" && request.method === "GET") {
+      const cod = String(url.searchParams.get("codigo") || "").trim().toUpperCase();
+      if (!ehCodigoRevisao(env, cod)) return resposta({ ok: false, erro: "nao_autorizado" }, 403, origem);
+      if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
+      return new Response(csvEmbaixadores(await listarEmbaixadores(env)), { status: 200, headers: {
+        "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "private, no-store",
+        "Content-Disposition": 'attachment; filename="embaixadores-7entidos.csv"' } });
     }
 
     // Preço atual (vem do PRECO_PRESENTE), para a página mostrar antes do botão.
