@@ -983,14 +983,14 @@ body.sem-selos .selo{display:none}
 
 </script>
 <script src="js/icones.js"></script>
-<script src="js/depoimentos.js?v=20261203"></script>
+<script src="js/depoimentos.js?v=20261208"></script>
 <script>
 /* Sala 33 · Bloco 2: faixa do Natal aparece até 25/12/2026 às 23h59 (Brasília) e some sozinha depois */
 (function(){var f=document.getElementById("faixaNatal");if(f&&Date.now()<=Date.parse("2026-12-25T23:59:59-03:00"))f.hidden=false;})();
 /* depoimentos reais (js/depoimentos.js) */
 (function(){var l=window.DEPOIMENTOS||[],b=document.getElementById("depoimentos");if(!b||!l.length)return;
   var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-  b.innerHTML=l.map(function(d){var n=Math.max(0,Math.min(5,+d.nota||0));return '<blockquote class="pu-c"><span class="est" aria-label="Nota '+n+' de 5">'+"★★★★★".slice(0,n)+'<span style="opacity:.3">'+"★★★★★".slice(n)+'</span></span><p>“'+e(d.frase)+'”</p><cite>'+e(d.nome)+' · Google Play</cite></blockquote>'}).join("");})();
+  b.innerHTML=l.map(function(d){var n=Math.max(0,Math.min(5,+d.nota||0));return '<blockquote class="pu-c">'+(n?'<span class="est" aria-label="Nota '+n+' de 5">'+"★★★★★".slice(0,n)+'<span style="opacity:.3">'+"★★★★★".slice(n)+'</span></span>':'')+'<p>“'+e(d.frase)+'”</p><cite>'+e(d.nome)+', avaliação na Google Play</cite></blockquote>'}).join("");})();
 </script>
 <script src="js/teste-rapido.js?v=20261205"></script>
 <script src="/js/consentimento.js?v=20261203"></script>

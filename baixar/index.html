@@ -16,6 +16,8 @@ main a{display:block;margin:12px auto 0;max-width:300px;padding:16px;border-radi
 small{display:block;margin-top:16px;color:#a9b3d1}
 .dep{max-width:320px;margin:20px auto 0;padding:14px 16px;border-radius:16px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.4)}
 .dep blockquote{margin:0;font:400 18px/1.45 Georgia,serif;color:#f6efe2}
+.mil{margin:22px 0 0;font-size:18px;color:#f6efe2}.mil b{font:400 34px/1 Georgia,serif;color:#f5c542;margin-right:6px}
+.selo-ra{display:none;margin:18px auto 0;min-height:52px}.selo-ra.ok{display:flex;justify-content:center}
 .dep figcaption{margin-top:8px;font-size:18px;color:#f5c542}
 </style>
 </head>
@@ -27,10 +29,17 @@ small{display:block;margin-top:16px;color:#a9b3d1}
   <a class="p" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer=utm_source%3Dqrcode%26utm_medium%3Dvideo_cartaz%26utm_campaign%3Dapp">Disponível no Google Play</a>
   <a class="i" href="/app/?iphone=1&origem=qr">Tenho iPhone</a>
   <!-- 07/12 · depoimento real da Google Play (pendência depoimentos-play-0712): só o primeiro nome, texto sem mudar nenhuma palavra; sem estrelas (a nota dela não foi conferida) -->
+  <!-- 08/12 · as 3 provas juntas, logo abaixo dos botões (pendência depoimentos-play-0712, decisão do Daniel de 07/12 22h01):
+       1) +1.000 downloads na Google Play; 2) depoimentos reais (só de fora da família/equipe, só o primeiro nome, texto sem mudar nenhuma palavra, sem estrelas);
+       3) o selo oficial do Reclame Aqui (aparece só quando a imagem do RA chega; leva à página da marca no RA) -->
+  <p class="mil"><b>+1.000</b> downloads na Google Play</p>
   <figure class="dep"><blockquote>“muito bom esse joguinho pra se divertir relaxar e passar o tempo e bom pra memória e pro bem estar diário”</blockquote><figcaption>Dilane, avaliação na Google Play</figcaption></figure>
+  <figure class="dep"><blockquote>“Muito simples de navegar!”</blockquote><figcaption>Dani, avaliação na Google Play</figcaption></figure>
+  <div class="selo-ra" id="selo-ra"><div id="ra-verified-seal"></div></div>
   <small id="linkplanos"><a style="display:inline;padding:0;color:#f5c542" href="/planos/">Ver os planos Pro e Premium</a></small>
   <small>Tem mais lá no nosso canal: <a style="display:inline;padding:0;color:#f5c542" href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></small>
 </main>
+<script src="/js/selo-ra.js?v=3"></script>
 <script src="/pesquisa/config.js?v=20261124"></script>
 <script>
 /* QR code dos vídeos E anúncios: leva cada pessoa direto para o lugar certo do aparelho dela.
