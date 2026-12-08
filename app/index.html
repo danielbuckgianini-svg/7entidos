@@ -1752,7 +1752,7 @@ function saborear(p){
   mostra(`<div class="saborear"><div class="fundo" style="background-image:url('${img}')"></div><div class="dentro" id="sd">
       ${col}<p class="frasebela">${esc(frase)}</p>
       <p class="seg">${comNome("Fique um pouco aqui, {n}. Este momento é seu.","Fique um pouco aqui. Este momento é seu.")}</p><button class="btn sabseg" id="sbs">Seguir</button></div></div>`, c=>{
-    const ov=c.querySelector(".saborear"); document.body.appendChild(ov); somVitoria();
+    const ov=c.querySelector(".saborear"); document.body.appendChild(ov); if(window.SFX) SFX("saborear"); else somVitoria();   /* 08/12 · prévia: Dreamy Cloud Drift */
     const bt=ov.querySelector("#sbs"); bt.onclick=()=>{ click(); sigaSabor(); };
     saborTm=setTimeout(()=>bt.classList.add("on"),3500);
   });
@@ -1773,7 +1773,7 @@ const COR_NIVEL=["#4aa8ff","#3fd68a","#f5c542","#ff8a3d","#e86fd8","#a78bfa","#f
 function fraseNivel(o,n,max){ const f=n>=Math.ceil(max*.7)?`Seu ${o} pega detalhes que pouca gente percebe.`:n>=Math.ceil(max*.4)?`Seu ${o} é atento aos detalhes.`:`Seu ${o} gosta mais do todo do que dos detalhes.`;
   return `<div class="fimnivel"><b>Nível ${Math.max(1,n)}</b><p>${f}</p></div>`; }   /* 01/12: nunca "Nível 0" */
 const luzes=(s,arr)=>`<div class="luzes" style="--c:${s.cor}" aria-label="acertos">${arr.map(v=>`<i class="${v===1?"on":v===0?"off":""}"></i>`).join("")}</div>`;
-function acende(c,i,ok,s){ const el=c.querySelectorAll(".luzes i")[i]; if(!el) return; if(ok){ el.classList.add("on","pop"); somJogo(); vibra(12); } else el.classList.add("off"); }
+function acende(c,i,ok,s){ const el=c.querySelectorAll(".luzes i")[i]; if(!el) return; if(ok){ el.classList.add("on","pop"); if(window.SFX) SFX("acerto"); else somJogo(); vibra(12); } else el.classList.add("off"); }
 /* convite para a rodada bônus (só para quem acertou as 3) */
 function conviteBonus(c,s,arr,quero,seguir){ c.innerHTML=`${cab(s,"Você acertou as 3.")}${luzes(s,arr)}<h3 class="bonusq">Quer uma rodada bônus, bem difícil?</h3><div class="opts"><button class="opt" id="bq">Quero</button><button class="opt" id="bs">Seguir</button></div>`;
   c.querySelector("#bq").onclick=()=>{ somJogo(); resp[s.id+"_bonus"]="aceitou"; quero(); }; c.querySelector("#bs").onclick=()=>{ somJogo(); resp[s.id+"_bonus"]="recusou"; seguir(); }; }
@@ -1844,7 +1844,7 @@ const JOGOS={
     const rod=()=>{ const d=DIF[lv], x={hu:Math.floor(Math.random()*360),k:Math.floor(Math.random()*16)};
       mostra(`${cab(s,"Ache o quadrado de cor diferente.")}<div class="nivel">Nível ${lv+1}</div>
         <div class="grade4">${Array.from({length:16},(_,i)=>`<button data-i="${i}" aria-label="quadrado ${i+1}" style="background:hsl(${x.hu},55%,${i===x.k?46+d:46}%)"></button>`).join("")}</div><div class="res" id="res"></div>`, c=>{
-        c.querySelectorAll(".grade4 button").forEach(b=>b.onclick=()=>{ if(x.feito) return; x.feito=true; const okk=+b.dataset.i===x.k; somJogo();
+        c.querySelectorAll(".grade4 button").forEach(b=>b.onclick=()=>{ if(x.feito) return; x.feito=true; const okk=+b.dataset.i===x.k; if(window.SFX&&okk) SFX("acerto"); else somJogo();
           c.querySelectorAll(".grade4 button").forEach(y=>{ if(+y.dataset.i===x.k) y.classList.add(okk?"ok":"aqui"); });   /* 01/12: sem vermelho; quando não acha, borda dourada */
           if(okk&&lv<DIF.length-1){ c.querySelector("#res").innerHTML='<span class="bom">Achou! Agora fica mais parecido.</span>'; vibra(12); lv++; setTimeout(()=>{ if(aindaNoJogo(s)) rod(); },1000); return; }
           const nivel=okk?DIF.length:lv; resp.visao_nivel=nivel; resp.visao_acertos=nivel; const nb=c.querySelector(".nivel"); if(nb) nb.remove();
@@ -1860,7 +1860,7 @@ const JOGOS={
   audicao(s,fim){ const PARES=[[1046,262],[880,330],[784,440],[698,494],[659,554]], MAXE=3;   /* 01/12 (Paola): sons bem mais diferentes, principalmente nos primeiros níveis */ let lv=0, seguidos=0, erros=0, melhor=0;
     const barra=()=>`<div class="aud-nv" role="status" aria-label="Nível ${lv+1} de 5" style="--nv:${COR_NIVEL[lv]}"><span class="aud-bol">${PARES.map((_,k)=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><b>Nível ${lv+1}</b></div>`;
     const aviso=(txt,tipo)=>{ const a=document.createElement("div"); a.className="aud-aviso "+tipo; a.style.setProperty("--nv",COR_NIVEL[lv]); a.setAttribute("role","alert"); a.innerHTML=`<div>${txt}</div>`; document.body.appendChild(a);
-      if(tipo==="sobe"){ try{ [523,659,784].forEach((f,k)=>setTimeout(()=>tocaTom(f,.16),k*120)); }catch(e){} vibra([12,40,20]); }
+      if(tipo==="sobe"){ try{ if(window.SFX) SFX("plim"); else [523,659,784].forEach((f,k)=>setTimeout(()=>tocaTom(f,.16),k*120)); }catch(e){} vibra([12,40,20]); }   /* 08/12 · prévia: Gentle Reminder Chime ao subir de nível */
       setTimeout(()=>a.classList.add("sai"),1700); setTimeout(()=>a.remove(),2100); };
     const rod=(mudou)=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
     mostra(`${cab(s,"Diga qual som é mais fino.")}${barra()}
@@ -2932,11 +2932,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=45"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=46"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=10"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=11"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=26"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=27"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=2"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
@@ -2983,11 +2983,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=8"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=3"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=6"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=4"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=18"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
@@ -3014,7 +3014,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=3"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=2"><\/script>')</script>
 </body>
 </html>

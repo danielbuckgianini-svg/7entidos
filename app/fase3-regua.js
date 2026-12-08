@@ -1120,7 +1120,7 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
   RG.feitos[n]=rgHoje();
   const om=ordemP(A.P||P0());
   RG.reg[n]={base:A.foco?A.foco.t:null, sit:A.foco&&A.foco.sit||null, sentido:A.foco&&A.foco.s||null, porque:A.porque?A.porque.t:null, motivo:A.motivo||om[0], certeza:+((A.P||P0())[A.motivo||om[0]]).toFixed(2), P:Object.fromEntries(MOTS.map(m=>[m,+((A.P||P0())[m]).toFixed(3)])), final:A.final||null, menos:A.menos||null, palavra:A.palavra||null, momento:A.momento||null, pistas:A.pistas||[], hist:A.hist, rodadas:A.rodadas, pulou:!!A.pulou, quando:rgHoje()};
-  RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); somVitoria&&somVitoria(); rgAberto=n;
+  RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); if(window.SFX) SFX("fim-curto"); else somVitoria&&somVitoria(); rgAberto=n;   /* 08/12 · prévia: Level win curto ao fechar um número */
   rgTopo();
   mostra(`<div class="rot">Mais um número na sua régua</div>
     <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM[n]}">${LAB(n)}<small>${NOM(n)}</small></div>
@@ -1262,7 +1262,7 @@ window.rgReage = function(x){ let cor=null;
   else if(RG.atual&&RG.atual.foco&&RG.atual.foco.s) cor=corSent(RG.atual.foco.s);
   cor=cor||"#f5c542";
   const d=document.createElement("div"); d.className="rg-luz"; d.style.setProperty("--k",cor); document.body.appendChild(d); setTimeout(()=>d.remove(),900);
-  try{ tom(784,.22); setTimeout(()=>tom(1046,.28),90); }catch(e){} vibra([12,30,12]); };
+  try{ if(window.SFX) SFX("plim"); else { tom(784,.22); setTimeout(()=>tom(1046,.28),90); } }catch(e){} vibra([12,30,12]); };   /* 08/12 · prévia: Gentle Reminder Chime */
 
 /* 4. Algo diferente entre um dia e outro: ao abrir o dia seguinte, antes das perguntas, uma surpresa curta
       (curiosidade da ciência dos sentidos, 30 segundos de Momento de sentir ou o baú). Vale também para quem paga e avança dias. */

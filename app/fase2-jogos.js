@@ -189,7 +189,7 @@ function jBichos(s,k,pronto){ const t0=Date.now(); let toques=0, erros=0, foi=fa
     const termina=(como)=>{ if(foi) return; foi=true; guarda("bichos",{r:achou.size+" de 3", achou:[...achou], ms:Date.now()-t0, toques, erros, fim:como}); pronto(); };
     c.querySelector("#cena").addEventListener("click",e=>{ if(foi) return; toques++; const g=e.target.closest(".bicho");
       if(!g){ erros++; res.textContent="Aí são só folhas. Continue olhando."; return; }
-      const b=g.dataset.b; if(achou.has(b)) return; achou.add(b); g.classList.add("achou"); somJogo();
+      const b=g.dataset.b; if(achou.has(b)) return; achou.add(b); g.classList.add("achou"); if(window.SFX) SFX("acerto"); else somJogo();   /* 08/12 · prévia: acerto = Car Chime (1 toque) */
       conta.textContent="Achou "+achou.size+" de 3"; res.textContent="Achou "+(b==="gato"?"o gato":b==="passarinho"?"o passarinho":"a borboleta")+"!";
       if(achou.size===3){ res.textContent="Achou os 3!"; termina("terminou"); } });
     c.querySelector("#mostra").onclick=()=>{ if(foi) return; click(); c.querySelectorAll(".bicho").forEach(g=>g.classList.add("achou")); res.textContent="Estavam aqui. Tudo bem!"; termina("parou"); }; }); }

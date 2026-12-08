@@ -52,4 +52,26 @@
 
   /* Bloco 1 · item 4: o fim de todas as fases toca o Level win (antes: trilha-vitoria.mp3) */
   window.somVitoria = function(){ SFX("fim-fase"); };
+
+  /* Bloco 4 · itens 1 e 2: toque de qualquer botão = Soft pop; escolher uma resposta (foto, palavra, opção, nota, Tira-Teima) = UI Radio Select.
+     O toque espera 40 ms: se um som próprio daquele botão tocar junto (ex.: Fiz, Girar), o pop não toca por cima. */
+  var ESCOLHA = ".opt,.foto,.rg-op,.rg-opf,.hip-ops button,#rtc button,#rth button,#rtfim button,.chips button,.grade4 button,.ingr button," +
+    ".f2j-tex button,.f2j-pecas button,[data-v],[data-o],.vd-foto,.f6-op,.f6k-sn button,#f7epal button,#f7enotas button,.f7e-notas button," +
+    "#gccor button[data-r]:not([data-r=pula]),[onclick*='rgColNota'],[onclick*='tiGal('],[onclick*='tiQuizResp'],[onclick*='tiSouEu']";
+  var especialEm = 0, SO_TOQUE = { toque:1, escolha:1 };
+  var sfx0 = window.SFX; window.SFX = function(n, v){ if(!SO_TOQUE[n]) especialEm = Date.now(); return sfx0(n, v); };
+  window.SFX.depois = sfx0.depois;
+  /* um só ouvinte para o app inteiro: todo toque em botão ou opção toca o som (os botões com onclick="click()" nunca tocavam,
+     porque ali "click" é o próprio botão). Por isso o click() e o somJogo() antigos ficam mudos na prévia: o som vem daqui. */
+  var CLICAVEL = "button,[role=button],a[href],a[onclick],[onclick],label,.vd-carta," + ESCOLHA;
+  document.addEventListener("click", function(ev){ try{
+      var t = ev.target && ev.target.closest ? ev.target.closest(CLICAVEL) : null; if(!t || t.disabled) return;
+      if(t.id === "musicabtn") return;   /* o botão do Som não faz som */
+      var tipo = t.closest(ESCOLHA) ? "escolha" : "toque", em = Date.now();
+      setTimeout(function(){ if(especialEm >= em - 5) return; SFX(tipo); }, 40);
+    }catch(x){} }, true);
+  window.click = function(){};
+  window.somJogo = function(){};
+  /* Bloco 4 · item 7: fim do tempo de olhos fechados (e dos outros tempos dos jogos) = Copper Bell Ding */
+  window.avisoFim = function(){ SFX("olhos-fim"); try{ vibra([15,60,15]); }catch(x){} };
 })();

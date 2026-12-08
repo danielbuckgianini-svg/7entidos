@@ -196,7 +196,7 @@ const FRASE_DIA = {1:"Primeiras 5 duplas feitas. Você escolheu rápido e com si
 const PARTE = window.RG_LIVRE ? "parte" : "dia";
 function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); delete TI.emCurso; if(TI.dia>=4) TI.tipo=tiTipo(); tiSalva();
   if(TI.dia>=4){ try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(5); }catch(e){} }   /* 01/12 · liberação: fim da Fase 5 */
-  vibra([12,40,20]); somVitoria&&somVitoria();
+  vibra([12,40,20]); if(window.SFX) SFX("fim-curto"); else somVitoria&&somVitoria();   /* 08/12 · prévia: Level win curto no fim de cada parte da Fase 5 */
   if(TI.dia>=4) return tiResultado(true);
   window.rgTopo("teste de imagens");
   if(window.RG_LIVRE) return mostra(`<div class="rot">Fase 5 · Testes · parte ${TI.dia} de 4</div>

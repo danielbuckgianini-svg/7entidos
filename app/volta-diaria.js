@@ -142,7 +142,7 @@ function mostraCarta(){
     (bonusPode() ? '<button class="btn" type="button" data-a="bonus">Quer uma Rodada Bônus?</button><div style="height:10px"></div><button class="btn sec" type="button" data-a="ok">Agora não</button></div>'
                  : '<button class="btn" type="button" data-a="ok">Continuar</button></div>');
   document.body.appendChild(o);
-  var ct = o.querySelector(".vd-carta"); ct.onclick = function(){ tq(); ct.classList.add("vira"); o.querySelector(".vd-texto").hidden = false; try{ vibra(15); }catch(x){} };
+  var ct = o.querySelector(".vd-carta"); ct.onclick = function(){ tq(); try{ window.SFX && SFX("carta-vira"); }catch(x){} ct.classList.add("vira");   /* 08/12 · prévia: Page flip */ o.querySelector(".vd-texto").hidden = false; try{ vibra(15); }catch(x){} };
   setTimeout(function(){ if(ct.isConnected && !ct.classList.contains("vira")) ct.click(); }, 2500);   /* vira sozinha se ela não tocar */
   o.querySelector("[data-a=ok]").onclick = function(){ tq(); o.remove(); };
   var bb = o.querySelector("[data-a=bonus]"); if(bb) bb.onclick = function(){ tq(); bonus(o, hoje); };

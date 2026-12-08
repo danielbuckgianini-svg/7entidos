@@ -326,7 +326,7 @@ const FALA_016 = "Sua plantinha subiu um andar! Ela cresce a cada fase, junto co
 const vozFesta = k => k>=7 ? botaoBrisa("brisa-052.mp3","Você chegou ao topo da sua plantinha!") : botaoBrisa("brisa-016.mp3",FALA_016);
 const FRASE_FESTA = k => k>=7 ? "Você chegou ao topo da sua plantinha!" : "Sua plantinha subiu um andar! Agora ela tem "+k+" de 7.";
 function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.visto||0); f.planta.visto=k; f.planta.max=Math.max(f.planta.max||0,k); I.salva();
-  luz(); if(!naTela){ try{ somVitoria&&somVitoria(); }catch(e){} try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
+  luz(); if(!naTela){ try{ if(window.SFX) SFX("planta-sobe"); else somVitoria&&somVitoria(); }catch(e){}   /* 08/12 · prévia: Fantasy Healing Chime */ try{ vibra([15,60,15,60,25]); }catch(e){} }   /* na tela final da Fase 3 o som e a vibração já tocam */
   if(!naTela && typeof rgModal==="function") rgModal(`<div class="pl-festa">${fotoCresce(kAntes,k,"pl-media")}</div>
     <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
