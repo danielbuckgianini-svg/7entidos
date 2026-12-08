@@ -70,7 +70,8 @@ function hoje(s){ return soma(base(), (s || ler()).pulo || 0); }
 function dia(s, d){ d = d || hoje(s); s.dias[d] = s.dias[d] || {}; return s.dias[d]; }
 function minus(t){ t = String(t || ""); return t.charAt(0).toLowerCase() + t.slice(1); }
 var CALMO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-function somAbre(dourada){ try{ if(typeof tom !== "function") return; tom(784, .5); setTimeout(function(){ tom(1175, .7); }, 160); if(dourada) setTimeout(function(){ tom(1568, .9); }, 340); }catch(x){} try{ vibra(dourada ? [10,40,10,40,20] : [10,40,10]); }catch(x){} }
+function somAbre(dourada){ var fx = false; try{ if(window.SFX){ SFX(dourada ? "surpresa-dourada" : "embrulho"); fx = true; } }catch(x){}   /* 08/12 · sons (prévia): Magic Spell 02 na dourada; FX Piano Surprise nas outras */
+  try{ if(fx || typeof tom !== "function") throw 0; tom(784, .5); setTimeout(function(){ tom(1175, .7); }, 160); if(dourada) setTimeout(function(){ tom(1568, .9); }, 340); }catch(x){} try{ vibra(dourada ? [10,40,10,40,20] : [10,40,10]); }catch(x){} }
 function mandala(){ return img("mandala-7.webp"); }
 /* a frase da companhia antes de cada presente (Daniel 15:45: "venho guardando" = vínculo). Varia por dia e por presente. */
 var GUARDEI = ["Venho guardando uma coisa pra você…","Tinha guardado uma coisa pra você…","Guardei isso pensando em você…","Faz um tempinho que eu venho guardando isto pra você…","Separei com calma uma coisa pra você…","Estava guardando isto pra hoje…"];
@@ -181,7 +182,7 @@ window.f7eGira = function(){ tq();
 };
 
 /* o baú abre (uma vez na vida): luz, som suave, e a cartinha sobe de dentro dele */
-window.f7eAbreBau = function(){ tq(); try{ window.BAU_ABRE && window.BAU_ABRE(); }catch(x){} somAbre(true);
+window.f7eAbreBau = function(){ tq(); try{ window.BAU_ABRE && window.BAU_ABRE(); }catch(x){} if(window.SFX){ SFX("bau-abre"); try{ vibra([10,40,10,40,20]); }catch(x){} } else somAbre(true);   /* 08/12 · Bloco 2 dos sons: Magic Portal Open */
   mostra('<div class="rot">Fase 7</div><div class="f7e-brilho">' + window.BAU_IMG(7, "f7e-abre") + '</div>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…"));
   setTimeout(function(){ f7eCartinha(true); }, CALMO ? 300 : 1600); };
 /* =================== A CARTINHA (as leituras confirmadas) =================== */

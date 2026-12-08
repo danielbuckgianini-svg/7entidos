@@ -130,7 +130,7 @@ window.plantaBalao = function(texto){ try{ const velho=document.getElementById("
     if(alvo){ const r=alvo.getBoundingClientRect(); b.style.top=Math.max(8,r.bottom+10)+"px"; b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+"px"; b.classList.add("pl-balao-cima"); }
     else b.classList.add("pl-balao-meio");
     if(alvo) alvo.classList.add("pl-pula"); setTimeout(()=>{ if(alvo) alvo.classList.remove("pl-pula"); },900);
-    try{ vibra([10,40,10]); }catch(e){}
+    try{ vibra([10,40,10]); }catch(e){} try{ window.SFX&&SFX("folhinha"); }catch(e){}   /* 08/12 · som da folhinha nova (prévia): Fairy Sparkle */
     b.onclick=()=>b.remove(); setTimeout(()=>{ b.classList.add("pl-balao-sai"); setTimeout(()=>b.remove(),400); },4200);
   }catch(e){} };
 /* folhas que ela ainda não viu com o balão. Quem já tinha folhas antes desta mudança não recebe balão das antigas. */
@@ -341,7 +341,7 @@ window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fa
     <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}</div>`; };   /* 04/12 noite (item 36): a Brisa só em áudio, sem caixa de texto e sem a foto dela */
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
-window.plantaFolhaHTML = function(chave){ FICHA.folha(chave); try{ folhasNovas(); }catch(e){}   /* 04/12: a frase vira a fala da plantinha, com o nome */
+window.plantaFolhaHTML = function(chave){ FICHA.folha(chave); try{ folhasNovas(); }catch(e){} try{ window.SFX&&setTimeout(()=>SFX("folhinha"),1700); }catch(e){}   /* 08/12 · Fairy Sparkle depois do som de fechar o número */   /* 04/12: a frase vira a fala da plantinha, com o nome */
   return `<div class="pl-folhinha">${FOLHA_SVG("pl-sfg")}<span>${esc(FRASE_FOLHA())}</span></div>`; };
 
 /* colocar a planta na tela inicial: no lugar da mandala da entrada e da mandala do "Que bom te ver" */

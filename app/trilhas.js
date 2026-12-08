@@ -99,7 +99,7 @@
   /* ---- 3. botão fixo ---- */
   var b = document.createElement("button");
   b.type = "button"; b.id = "musicabtn"; b.className = "musicabtn";
-  function rotulo() { b.innerHTML = '<span aria-hidden="true">' + (ligada ? "♪" : "🔇") + '</span> Música: ' + (ligada ? "ligada" : "desligada"); b.setAttribute("aria-pressed", ligada ? "true" : "false"); }
+  function rotulo() { b.innerHTML = '<span aria-hidden="true">' + (ligada ? "♪" : "🔇") + '</span> ' + ((typeof PREVIA !== "undefined" && PREVIA) ? "Som: " + (ligada ? "ligado" : "desligado") : "Música: " + (ligada ? "ligada" : "desligada"));   /* 08/12 · prévia: o mesmo botão desliga música e efeitos */ b.setAttribute("aria-pressed", ligada ? "true" : "false"); }
   b.onclick = function () { ligada = !ligada; try { localStorage.setItem("7e_musica", ligada ? "1" : "0"); } catch (e) {} rotulo();
     if (ligada) { primeiroToque(); toca(faseDaTela() || faseTocando || 1); } else para(); };
   rotulo();

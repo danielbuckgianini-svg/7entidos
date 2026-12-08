@@ -332,6 +332,7 @@ function coringa(fase, dims, opts){
       else el.querySelector("[data-g]").addEventListener("click", function(ev){ ev.stopPropagation(); var b = ev.currentTarget; if(b.disabled) return; b.disabled = true;
         try{ click(); }catch(x){}
         var img = el.querySelector(".tt-m img"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try{ if(window.SFX){ SFX("girar"); if(!calmo) setTimeout(function(){ SFX("girar-mandala"); }, 120); } }catch(x){}   /* 08/12 · sons (prévia): Magical Whoosh no Girar + Spinner Sound enquanto a mandala gira */
         var ms = calmo ? 500 : 2600, alvo = (calmo ? 1 : 4) * 360 + Math.floor(Math.random() * 7) * (360 / 7);
         img.style.transition = "transform " + ms + "ms cubic-bezier(.12,.62,.2,1)"; img.getBoundingClientRect(); img.style.transform = "rotate(" + alvo + "deg)";
         setTimeout(function(){ if(!el.isConnected) return; t0 = Date.now();
