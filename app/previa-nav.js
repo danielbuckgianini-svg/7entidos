@@ -22,6 +22,7 @@ const FASES = [
    3) espaço embaixo da tela para o último botão da fase poder subir acima deles. */
 const cssTopo=document.createElement("style");
 cssTopo.textContent="html body .topo{background:linear-gradient(#0a1128 0,#0a1128 84%,rgba(10,17,40,0) 100%)!important}"+
+  "html body .musicabtn{top:calc(104px + env(safe-area-inset-top))!important}"+   /* 08/12 · o Música fica dentro da faixa do topo (antes passava 21 px para baixo dela) */
  "html body #libbtn,html body #pl-prev{top:auto!important;right:8px!important;width:56px!important;height:56px!important;box-sizing:border-box!important;overflow:hidden!important;white-space:nowrap!important;padding:0 0 0 17px!important;display:flex!important;align-items:center!important;font-size:18px!important;word-spacing:80px!important}"+
  "html body #libbtn{bottom:calc(80px + env(safe-area-inset-bottom))!important}html body #pl-prev{bottom:calc(144px + env(safe-area-inset-bottom))!important}"+
  "html body .vbtn{top:auto!important;right:auto!important;left:178px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}"+

@@ -936,6 +936,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 
 <script>/* prévia: abre direto na Fase 3 em modo teste. O botão "Ver a Fase 1" (só na prévia) desliga isso nesta aba. */
 try{ window.F3_TESTE = sessionStorage.getItem("7e_previa_fase1")==="1" ? 0 : 1; }catch(e){ window.F3_TESTE=1; }</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'fotos-leves.js?v=1"><\/script>')</script>
 <script>
 /* 28/11 · Sala 21: foto do Canva que ainda não chegou → espaço reservado com o nome do arquivo (para o Daniel fazer no Canva) */
 document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG"||im.dataset.semfoto) return; const src=im.getAttribute("src")||""; if(!/fotos-canva\//.test(src)&&!im.dataset.canva) return;
@@ -2977,7 +2978,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
 <script src="acessivel.js?v=3"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=7"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=8"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
