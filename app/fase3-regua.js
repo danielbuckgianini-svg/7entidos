@@ -77,7 +77,14 @@ const NOMES = {10:"Êxtase",9:"Excelente",8:"Muito bom",7:"Bom",6:"Legal",5:"Tan
    Grupos: 1º grupo 10 e 1 → 2º grupo 9, 8, 7 → 3º grupo 6, 5, 4 → 4º grupo 3, 2, 0.
    Com as travas ligadas, um grupo só abre quando o anterior termina. A ordem sugerida é a ORDEM abaixo (o 10 primeiro, depois o 1).
    O 1 usa as situações ruins do banco do Péssimo (BANCO_RUIM), nunca coisas boas. */
-const BLOCOS = [[10,1],[9,8,7],[6,5,4],[3,2,0]];
+/* 08/12 · Nova inteligência, Bloco 1 (só na prévia): a régua vira 6 blocos grandes e coloridos: 0-1, 2-3, 4-5, 6-7, 8-9 e o 10 sozinho
+   (aprovado pela Paola). Por dentro, cada bloco usa o número de cima do par (1, 3, 5, 7, 9) e o 10; é esse número que vai para a ficha. */
+const REGUA6 = !!PREVIA;
+const PAR6 = {10:null, 9:8, 7:6, 5:4, 3:2, 1:0};
+const SEIS = [1,3,5,7,9,10];
+const LAB = n => REGUA6 && PAR6[n]!=null ? PAR6[n]+" e "+n : String(n);
+const NOM = n => REGUA6 && PAR6[n]!=null ? NOMES[n]+" ou "+NOMES[PAR6[n]].toLowerCase() : NOMES[n];
+const BLOCOS = REGUA6 ? [[10,1],[9,7],[5,3]] : [[10,1],[9,8,7],[6,5,4],[3,2,0]];
 const ORDEM = BLOCOS.flat();   /* 10, 1, 9, 8, 7, 6, 5, 4, 3, 2, 0 */
 const LIMITE_DIA = 5;
 /* os números que já dá para fazer: todos (desde 27/11 o 4 ao 0 também, com o banco do Péssimo) */
@@ -251,6 +258,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-q b{color:var(--ouro)}.rg-q b.menos{color:#7fd3ff}
 .rg-esc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 14px}
 .rg-esc button{all:unset;cursor:pointer;display:grid;place-items:center;width:calc((100% - 52px)/6);aspect-ratio:1;border-radius:16px;font:800 22px Inter,system-ui,sans-serif;background:rgba(32,48,100,.55);border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.rg-esc button.seis{width:calc((100% - 16px)/3);aspect-ratio:auto;min-height:64px;background:color-mix(in srgb,var(--k) 30%,rgba(32,48,100,.55))}
 .rg-esc button.sel{background:var(--k);color:#0b1020;box-shadow:0 0 22px var(--k)}
 .rg-pontos{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
 .rg-pontos i{width:10px;height:10px;border-radius:50%;background:rgba(169,179,209,.25)}
@@ -366,6 +374,12 @@ const css=document.createElement("style"); css.textContent=`
 .rg-b.ab i{transform:scale(1.22);outline:3px solid #fff3c4;outline-offset:2px}
 .rg-b.nova i{animation:rgAcende 1.3s ease-out}
 .rg-balao{max-width:440px;margin:4px auto 0}
+.rg-b11.seis{gap:6px;padding:0 6px}
+.rg-b11.seis .rg-b{max-width:none;min-height:64px}
+.rg-b11.seis .rg-b i{width:100%;height:58px;border-radius:16px;font-size:18px;background:linear-gradient(90deg,color-mix(in srgb,var(--k2,var(--k)) 28%,transparent),color-mix(in srgb,var(--k) 28%,transparent))}
+.rg-b11.seis .rg-b.ok i{background:linear-gradient(90deg,var(--k2,var(--k)),var(--k))}
+.rg-b11.seis .rg-b.ab i{transform:scale(1.08)}
+.rg-bal>b span{min-width:40px;width:auto!important;padding:0 8px;border-radius:20px!important}
 .rg-bal{text-align:left;padding:14px 16px;border-radius:20px;background:rgba(17,27,61,.9);border:2px solid var(--k);position:relative}
 .rg-bal>b{display:flex;align-items:center;gap:10px;font-size:22px}
 .rg-bal>b span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--k);color:#0a1128;font-size:20px}
@@ -493,19 +507,19 @@ function rgEscolhaDe(n){ const r=RG.reg[n]; if(!r) return ""; if(r.pulou) return
    Tocar numa bolinha abre um balão com o nome e a explicação (e, se der, o botão para fazer aquele número). */
 function rgBarra11(o){ o=o||{}; const abertos=rgAbertos();
   if(rgAberto==null) rgAberto = o.nova!=null ? o.nova : ((RG.atual&&RG.atual.num!=null)?RG.atual.num:(ORDEM.find(n=>abertos.includes(n)&&RG.feitos[n]==null) ?? 10));
-  let h=`<div class="rg-b11" role="group" aria-label="Sua régua, do 0 ao 10">`;
-  for(let n=0;n<=10;n++){ const ok=RG.feitos[n]!=null;
-    h+=`<button type="button" class="rg-b${ok?" ok":""}${rgAberto===n?" ab":""}${o.nova===n?" nova":""}" style="--k:${COR_NUM[n]};--t:${TXT_NUM(n)}" onclick="rgInfo(${n})" aria-label="${n}, ${NOMES[n]}${ok?", pronto":""}"><i>${n}</i></button>`; }
+  let h=`<div class="rg-b11${REGUA6?" seis":""}" role="group" aria-label="Sua régua, do 0 ao 10">`;
+  for(const n of (REGUA6?SEIS:[0,1,2,3,4,5,6,7,8,9,10])){ const ok=RG.feitos[n]!=null;
+    h+=`<button type="button" class="rg-b${ok?" ok":""}${rgAberto===n?" ab":""}${o.nova===n?" nova":""}" style="--k:${COR_NUM[n]};--t:${TXT_NUM(n)}" data-n="${n}" onclick="rgInfo(${n})" aria-label="${LAB(n)}, ${NOM(n)}${ok?", pronto":""}"${REGUA6&&PAR6[n]!=null?` data-de="${COR_NUM[PAR6[n]]}"`:""}><i${REGUA6&&PAR6[n]!=null?` style="--k2:${COR_NUM[PAR6[n]]}"`:""}>${LAB(n).replace(" e ","-")}</i></button>`; }
   h+=`</div><div class="rg-balao" id="rgbalao">${rgBalao(rgAberto,o)}</div>`;
   return h; }
 function rgBalao(n,o){ o=o||{}; const ok=RG.feitos[n]!=null, obra=EM_CONSTRUCAO.includes(n), pode=rgAbertos().includes(n)&&!ok, anda=RG.atual&&RG.atual.num===n, sua=ok?rgEscolhaDe(n):"";
-  return `<div class="rg-bal" style="--k:${COR_NUM[n]}"><b><span>${n}</span> ${NOMES[n]}</b><p>${FRASE_NUM[n]}</p>
-    ${sua?`<p class="rg-sua">Sua escolha: <b>${esc(cap(sua))}</b></p>`:""}
+  return `<div class="rg-bal" style="--k:${COR_NUM[n]}"><b><span>${LAB(n).replace(" e ","-")}</span> ${NOM(n)}</b><p>${FRASE_NUM[n]}</p>
+    ${sua&&!REGUA6?`<p class="rg-sua">Sua escolha: <b>${esc(cap(sua))}</b></p>`:""}
     ${obra?`<p class="rg-obra">🔒 Em construção</p>`:""}
-    ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${anda?"Continuar o meu "+n:"Fazer o meu "+n}</button>`:""}
+    ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${anda?"Continuar o meu "+LAB(n):"Fazer o meu "+LAB(n)}</button>`:""}
     ${o.acao&&!pode&&!ok&&!obra?`<p class="rg-obra">🔒 Abre depois dos números de cima.</p>`:""}</div>`; }
 window.rgInfo = function(n){ click&&click(); rgAberto=n; const acao=window.RG_TELA==="escolhe";
-  document.querySelectorAll(".rg-b11 .rg-b").forEach((b,k)=>b.classList.toggle("ab",k===n));
+  document.querySelectorAll(".rg-b11 .rg-b").forEach(b=>b.classList.toggle("ab",+b.dataset.n===n));
   const bl=document.getElementById("rgbalao"); if(bl) bl.innerHTML=rgBalao(n,{acao}); };
 /* compatibilidade: quem chamava a escada recebe a barra */
 function rgEscada(o){ return rgBarra11(o); }
@@ -621,7 +635,7 @@ function rgColoque(){
     <div class="rg-colfoto">${rgFotoHTML(CANVA+"regua-coloque-"+c.sid+".png","regua-coloque-"+c.sid+".png")}</div>
     <h2 class="rg-sit">${esc(c.txt)}</h2>
     <p class="rg-dica">Onde isso fica na sua régua, de 0 a 10?</p>
-    <div class="rg-esc" style="--k:${k}">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" onclick="rgColNota(this,'${c.sid}',${n})" aria-label="${n}">${n}</button>`).join("")}</div>
+    <div class="rg-esc" style="--k:${k}">${(REGUA6?SEIS:[0,1,2,3,4,5,6,7,8,9,10]).map(n=>`<button type="button" class="${REGUA6?"seis":""}" style="${REGUA6?`--k:${COR_NUM[n]};`:""}" onclick="rgColNota(this,'${c.sid}',${n})" aria-label="${LAB(n)}">${LAB(n).replace(" e ","-")}</button>`).join("")}</div>
     ${rgPreviaBotoes()}`);
 }
 window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(window.rgAntes) rgAntes(); window.SALVO=true; click(); vibra(8+n);
@@ -814,15 +828,15 @@ function rgMontaRodada(A){ const n=A.num;
    o último degrau completa a escolha dela ("Um banho demorado depois do trabalho é um 8 para você quando é…") */
 const OPOSTO = n => n>=6 ? "nota mais baixa" : n<=4 ? "nota mais alta" : "mais longe do 5";
 const PERGUNTA = (A,op,parte) => { const n=A.num;
-  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${n}</b>?`;
-  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(cap(A.foco.t))}</b> é um ${n} para você quando é…`;
+  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
+  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(cap(A.foco.t))}</b> é um ${LAB(n)} para você quando é…`;
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
   if(op.tipo==="deslizar") return `Onde isso fica na sua régua?`;
-  if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${n}</b>?`;
-  return `Qual destas você <b>daria nota ${n}</b>?`; };
+  if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${LAB(n)}</b>?`;
+  return `Qual destas você <b>daria nota ${LAB(n)}</b>?`; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
-const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+A.num+".")
+const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
   : op.tipo==="deslizar" ? "Toque no número (ou arraste a bolinha)."
@@ -883,24 +897,24 @@ function rgRodada(){
     /* último degrau: a inteligência do app (se ligada) escolhe as 4 melhores dentro da lista aprovada */
     /* 04/12 noite (Daniel, item 11): antes do último degrau, a mandala gira ("A Brisa está pensando…") e a Brisa volta
        com o que aprendeu sobre o número e pede para a pessoa confirmar (sim/não). Uma vez por número. */
-    if(A.op.tipo==="ultimo" && !A.palpiteFeito){ A.palpiteFeito=true; rgSalva(); const t0=Date.now(), ia=!A.op.iaFeita && window.rgIA && rgIA.pode(A);
+    if(A.op.tipo==="ultimo" && !A.palpiteFeito && !PREVIA){   /* 08/12 · Bloco 1: sem o "Isso combina com você?" (eco) */ A.palpiteFeito=true; rgSalva(); const t0=Date.now(), ia=!A.op.iaFeita && window.rgIA && rgIA.pode(A);
       if(!ia) rgPensando();
       return (ia?rgIA.ultimo(A):Promise.resolve()).then(()=>setTimeout(()=>rgPalpite(A),Math.max(300,2200-(Date.now()-t0)))); }
     if(A.op.tipo==="ultimo" && !A.op.iaFeita && window.rgIA && rgIA.pode(A)){ return rgIA.ultimo(A).then(()=>rgRodada()); } }
   const op=A.op, sel=A.sel||{}; RG.ultFmt=op.fmt; window.RG_TELA="rodada";
-  rgTopo(n+" · "+NOMES[n]);
+  rgTopo(LAB(n)+" · "+NOM(n));
   const parte = op.tipo==="mm"&&sel.mais!=null ? "menos" : "mais";
   const cima = op.tipo!=="mm" && op.tipo!=="leve" && op.tipo!=="deslizar" && A.foco;
   const card=(x,i)=>{ const c=sel.mais===i?" mais":sel.menos===i?" menos":sel.um===i?" sel":"";
-    const selo=sel.mais===i?`<span class="selo">NOTA ${n}</span>`:sel.menos===i?`<span class="selo">${A.num===5?"MAIS LONGE":A.num>=6?"MAIS BAIXA":"MAIS ALTA"}</span>`:"";
+    const selo=sel.mais===i?`<span class="selo">Nota ${LAB(n)}</span>`:sel.menos===i?`<span class="selo">${A.num===5?"MAIS LONGE":A.num>=6?"MAIS BAIXA":"MAIS ALTA"}</span>`:"";
     const f=rgArqFoto(x), ft=f?rgFotoHTML(f.src,f.arq):`<span class="rg-ft rg-eu"><span>Você contou</span></span>`;
     if(op.fmt==="lista") return `<button class="rg-op rg-opl${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-lt">${esc(cap(x.t))}</span></button>`;
     return `<button class="rg-op rg-opf${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-cap">${esc(cap(x.t))}</span></button>`; };
   const corpo = op.fmt==="deslizar" && window.rgDeslizarHTML ? rgDeslizarHTML(A,op)
     : `<div class="rg-ops ${op.fmt==="lista"?"lista":op.fmt==="duelo"?"fotos duelo":"fotos"}${op.fmt==="fotos"&&op.itens.length%2?" impar":""}">${op.itens.map(card).join("")}</div>`;
-  mostra(`<div class="rg-tit pq">${n}<small>${NOMES[n]}</small></div>
+  mostra(`<div class="rg-tit pq">${LAB(n)}<small>${NOM(n)}</small></div>
     ${cima?rgCartaoFoco(A):""}
-    ${FRASE_NUM[n]?`<p class="rg-criterio"><b>${n} é:</b> ${esc(FRASE_NUM[n].charAt(0).toLowerCase()+FRASE_NUM[n].slice(1))}</p>`:""}
+    ${FRASE_NUM[n]?`<p class="rg-criterio"><b>${LAB(n)} é:</b> ${esc(FRASE_NUM[n].charAt(0).toLowerCase()+FRASE_NUM[n].slice(1))}</p>`:""}
     <h2 class="rg-q">${PERGUNTA(A,op,parte)}</h2>
     <p class="rg-dica">${DICA(A,op,parte)}</p>
     ${corpo}
@@ -914,7 +928,7 @@ function rgRodada(){
 /* a Brisa conta o que aprendeu e pede validação */
 function rgPalpite(A){ if(RG.atual!==A||!A.op) return rgRodada(); const n=A.num, m=A.op.m, fr=(B.degrau2[n]||{})[m]||(m==="des"?DES_GERAL:"");
   if(!fr) return rgRodada();
-  rgTopo(n+" · "+NOMES[n]); window.RG_TELA="palpite";
+  rgTopo(LAB(n)+" · "+NOM(n)); window.RG_TELA="palpite";
   mostra(`<div class="rot">A Brisa aprendeu uma coisa</div>
     <div class="rg-palp">${window.ICONE7?ICONE7(m,"g"):""}<p>Pelo que você me mostrou, no seu <b style="color:${COR_NUM[n]}">${n}</b> o que mais pesa é:</p><b class="rg-palpf">“${esc(cap(fr))}”</b></div>
     <h2 class="rg-q">Isso combina com você?</h2>
@@ -985,7 +999,7 @@ window.rgMaisOuMenos = function(){ const A=RG.atual, op=A.op, sel=A.sel||{}; cli
    Do 0 ao 4: "O que faria isso incomodar menos?". A opção do mesmo motivo da frase escolhida sai (não repete). */
 window.rgMMquase = function(i){ click(); const A=RG.atual, x=A.op.itens[i], n=A.num, baixo=n<=4;
   const ops=FALTOU.map((f,k)=>[f,k]).filter(([f])=>!(x.m&&f[1]===x.m));
-  rgModal(`<p class="rg-perto">Você disse que <b>“${esc(cap(x.t))}”</b> chegou perto${baixo?" do seu "+n:""}.</p><h3>${baixo?"O que faria isso incomodar menos?":"O que faria isso virar um "+n+"?"}</h3><div class="col">
+  rgModal(`${REGUA6?"":`<p class="rg-perto">Você disse que <b>“${esc(cap(x.t))}”</b> chegou perto${baixo?" do seu "+n:""}.</p>`}<h3>${baixo?"O que faria isso incomodar menos?":"O que faria isso virar um "+LAB(n)+"?"}</h3><div class="col">
     ${ops.map(([[t],k])=>`<button class="btn sec" type="button" onclick="rgFaltou(${i},${k})">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join("")}
     <button class="btn sec" type="button" onclick="rgFechaModal()">← Voltar</button></div>`); };
 window.rgFaltou = function(i,k){ click(); rgFechaModal(); if(window.rgAntes) rgAntes(); const A=RG.atual, op=A.op, x=op.itens[i], [txt,dim]=FALTOU[k];
@@ -1021,7 +1035,7 @@ window.rgTextoSim = function(onde){ click(); RG.texto=true; rgSalva(); rgCaixaTe
 window.rgTextoNao = function(){ click(); RG.texto=false; rgSalva(); rgFechaModal(); if(RG.atual&&!RG.atual.fim) rgRodada(); else rgTela(); };
 function rgCaixaTexto(onde){
   const A=RG.atual, n=A?A.num:10, pode=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-  const tit = onde==="momento" ? `Conte o seu momento` : onde==="faltou" ? `O que faltou? Conte do seu jeito` : `Qual é o seu ${n}? Conte do seu jeito`;
+  const tit = onde==="momento" ? `Conte o seu momento` : onde==="faltou" ? `O que faltou? Conte do seu jeito` : `Qual é o seu ${LAB(n)}? Conte do seu jeito`;
   rgModal(`<h3>${tit}</h3>${pode?`<button class="mic" id="rgmic" type="button" onclick="rgFala()">🎤 Falar</button>`:`<p class="rg-nota">Para falar, toque no microfone do teclado.</p>`}
     <textarea id="rgtxt" maxlength="280" placeholder="Escreva aqui…" aria-label="Escreva aqui"></textarea>
     <p class="rg-seguro">O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>
@@ -1073,10 +1087,10 @@ function rgFimEtapa(){ const A=RG.atual, n=A.num;
   if(!A.palavraFeita) return rgPalavra();
   rgFechaNumero(); }
 /* Bloco 4 (V4): o principal é CONTAR (escrever ou falar); as sugestões são só uma ajuda. "Agora não" grande e visível. */
-function rgMomento(){ const A=RG.atual, n=A.num; rgTopo(n+" · "+NOMES[n]);
+function rgMomento(){ const A=RG.atual, n=A.num; rgTopo(LAB(n)+" · "+NOM(n));
   const pode = RG.texto!==false;
-  mostra(`<div class="rg-tit pq">${n}<small>${NOMES[n]}</small></div>
-    <p class="rg-seu">Seu ${n}: “${esc(A.final||"")}”</p>
+  mostra(`<div class="rg-tit pq">${LAB(n)}<small>${NOM(n)}</small></div>
+    ${REGUA6?"":`<p class="rg-seu">Seu ${n}: “${esc(A.final||"")}”</p>`}
     <h2 class="rg-q">Você lembra de um momento real assim?</h2>
     <p class="rg-dica">Conte para a gente do seu jeito.</p>
     <div class="rg-conta">${pode?`<button class="btn" type="button" onclick="rgMomentoConta(false)">✎ Escrever</button><button class="btn" type="button" onclick="rgMomentoConta(true)">🎤 Falar</button>`
@@ -1088,9 +1102,9 @@ window.rgMomentoConta = function(falar){ click(); if(RG.texto!==true){ RG._falar
   rgCaixaTexto("momento"); if(falar) setTimeout(()=>window.rgFala&&rgFala(),120); };
 window.rgMomentoSug = function(i){ click(); vibra(10); if(window.rgAntes) rgAntes(); const A=RG.atual; A.momento={sugestao:MOMENTO_SUG[i]}; A.momentoFeito=true; rgSalva(); rgTela(); };
 window.rgMomentoPula = function(){ click(); if(window.rgAntes) rgAntes(); const A=RG.atual; A.momentoFeito=true; rgSalva(); rgTela(); };
-function rgPalavra(){ const A=RG.atual, n=A.num, k=corNum(n); rgTopo(n+" · "+NOMES[n]);
-  mostra(`<div class="rg-tit pq">${n}<small>${NOMES[n]}</small></div>
-    <h2 class="rg-q">Quando algo é o seu ${n}, você fica…</h2>
+function rgPalavra(){ const A=RG.atual, n=A.num, k=corNum(n); rgTopo(LAB(n)+" · "+NOM(n));
+  mostra(`<div class="rg-tit pq">${LAB(n)}<small>${NOM(n)}</small></div>
+    <h2 class="rg-q">Quando algo é o seu ${LAB(n)}, você fica…</h2>
     <div class="rg-palavras${palavrasDe(n).every(w=>PALAVRA_FOTO.has(slugP(w)))?" comfoto":""}" style="--k:${k}">${palavrasDe(n).map((w,i)=>`<button type="button" onclick="rgPalavraEsc(this,${i})">${PALAVRA_FOTO.has(slugP(w))?`<img src="${fotoPalavra(w)}" alt="" onerror="this.remove()">`:""}<span>${w}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="rgPalavraEsc(null,-1)">Seguir sem escolher</button>`); }
 window.rgPalavraEsc = function(b,i){ if(ocupado) return; if(window.rgAntes) rgAntes(); window.SALVO=!!b; click(); vibra(10); const A=RG.atual;
@@ -1103,10 +1117,10 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
   RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); somVitoria&&somVitoria(); rgAberto=n;
   rgTopo();
   mostra(`<div class="rot">Mais um número na sua régua</div>
-    <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM[n]}">${n}<small>${NOMES[n]}</small></div>
+    <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM[n]}">${LAB(n)}<small>${NOM(n)}</small></div>
     ${rgReforco(n,A)}
     ${rgEstrela(true)}${rgBarra()}
-    <h2 style="margin-top:10px">${rgReguaPronta()?"Você completou a sua régua, do 10 ao 0.":A.pulou?"Tudo bem pular o 0.":"Seu "+n+" está na régua."}</h2>
+    <h2 style="margin-top:10px">${rgReguaPronta()?"Você completou a sua régua, do 10 ao 0.":A.pulou?"Tudo bem pular o 0.":"Seu "+LAB(n)+" está na régua."}</h2>
     ${(rgAberto=null,rgBarra11({nova:n}))}
     ${window.plantaFolhaHTML&&!A.pulou?plantaFolhaHTML("f3:"+n):""}
     <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>🎁</span>Abrir o baú surpresa</button></div>
@@ -1492,7 +1506,7 @@ window.rgFimFase3 = function(){ rgTopo("régua montada"); const temTipo=!FASES_S
   /* V5 · Bloco 9: o resumo do fim da fase (Brisa + 3 destaques) mostra SÓ o que ela escolheu, tirado da ficha, sem interpretar,
      com a frase da "primeira visão". Nada de força das pistas ou gavetas. */
   const dest = window.FICHA&&FICHA.destaques ? FICHA.destaques(3) : [];
-  const resumo = typeof resumoBrisa==="function" ? resumoBrisa(3,dest,"Você escolheu")+(window.FICHA?FICHA.htmlPrimeiraVisao():"") : "";
+  const resumo = typeof resumoBrisa==="function" ? resumoBrisa(3,PREVIA?[]:dest,"Você escolheu")+(window.FICHA?FICHA.htmlPrimeiraVisao():"") : "";
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 3 · A sua régua</div>${resumo}${rgEstrela(true)}
     <h2>Sua régua está montada.</h2>${resumo||FASES_SEPARADAS?"":`<p class="sub">Na próxima fase, você confere o que eu percebi.</p>`}
     ${window.plantaFestaHTML?plantaFestaHTML(3):""}

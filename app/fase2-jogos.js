@@ -106,9 +106,9 @@ function jTexturas(s,k,pronto){ const t0=Date.now(); let toques=0, foi=false;
     <div class="f2j-acoes"><button class="btn sec" type="button" id="nenhuma">Nenhuma dessas</button></div><div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
     c.querySelectorAll(".f2j-tex button").forEach(b=>b.onclick=()=>{ toques++; if(foi) return; foi=true; somJogo(); b.classList.add("sel");
       const x=TEXTURAS[+b.dataset.i]; guarda("texturas",{r:x[0], rotulo:x[1]+" · "+x[2], ms:Date.now()-t0, toques, fim:"terminou"});
-      c.querySelector("#res").textContent="Você escolheu: "+x[1].toLowerCase()+"."; pronto(); });
+      c.querySelector("#res").textContent=PREVIA?"":"Você escolheu: "+x[1].toLowerCase()+"."; pronto(); });
     c.querySelector("#nenhuma").onclick=()=>{ if(foi) return; foi=true; click(); guarda("texturas",{r:null, ms:Date.now()-t0, toques, fim:"nenhuma"});
-      c.querySelector("#res").textContent="Tudo bem. Fica anotado."; pronto(); }; }); }
+      c.querySelector("#res").textContent=PREVIA?"Tudo bem.":"Tudo bem. Fica anotado."; pronto(); }; }); }
 
 /* 2 · Bolhinhas (tipo pop-it): 16 bolhas, sem tempo; pode parar quando quiser */
 function jBolhinhas(s,k,pronto){ const N=16, t0=Date.now(); let toques=0, rodadas=1, foi=false;

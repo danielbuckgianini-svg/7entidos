@@ -1068,6 +1068,7 @@ const R = [{t:"brisa",f:1},{t:"nome",f:1},{t:"nasc",f:1},{t:"escala",id:"chegada
 SENT.forEach((s,i)=>{ R.push({t:"gosto",i,f:1}); });
 /* 30/11 · Fase 1 · Tesouro escondido (SÓ NA PRÉVIA): 10 cartões (01/12) depois das 7 perguntas de gosto, antes da nota de saída e do resumo. Lógica em fase1-tesouro.js */
 if(PREVIA) R.push({t:"tesouro",f:1});
+if(PREVIA) R.push({t:"rotina",f:1});   /* 08/12 · nova inteligência: os momentos do dia dela, para o Coringa Rei (fase1-rotina.js) */
 R.push({t:"escala",id:"saida1",f:1},{t:"fim1",f:1});
 R.push({t:"abre2",f:2},{t:"escala",id:"entrada2",f:2});
 /* 18/11: na Fase 2 o Olfato (viagem da brisa do mar) vem antes do Paladar (limão → milkshake). A Fase 1 continua na ordem de sempre. */
@@ -1076,6 +1077,9 @@ const JOGOS_FORA=PREVIA?[]:["tato"];   /* 06/12 · Paola: na PRÉVIA o Tato volt
 const ORDEM_JOGOS=[0,1,2,4,3,5,6].filter(i=>!JOGOS_FORA.includes(SENT[i].id));
 ORDEM_JOGOS.forEach(i=>{ R.push({t:"jogo",i,f:2}); });
 R.push({t:"saborear",f:2},{t:"escala",id:"saida",f:2},{t:"chute",f:2},{t:"revela",f:2},{t:"grafico",f:2},{t:"trava3",f:2});
+/* 08/12 · Nova inteligência, Bloco 1 (só na prévia): "Como você está se sentindo agora?" (palavra + nota) sai das Fases 1 e 2.
+   As Fases 1 a 3 são de conhecimento; essa pergunta passa a morar na Fase 7 (de manhã e no fim do dia). */
+if(PREVIA) for(let i=R.length-1;i>=0;i--) if(R[i].t==="escala") R.splice(i,1);
 
 let pos=0, resp={}, inicio=null, inicio2=null, ocupado=false;
 const palco=document.getElementById("palco");
@@ -2537,7 +2541,7 @@ function f3Tela(){ f3Carrega(); f3Painel();
   const s=f3Proxima(), orig=(F3.orig||{})[s.id]; f3Sel={a:null,b:null};
   f3Topo(`Dia ${F3.dia||1} · ${f3HojeN()+1} de ${F3_POR_DIA}`);
   mostra(`<h2 class="f3q">${esc(s.txt.charAt(0).toUpperCase()+s.txt.slice(1))}.</h2><div class="rot">O que mais combina com você?</div>
-    ${orig?`<div class="f3orig"><img src="${foto(orig.sid,orig.j)}" alt=""><span>Você escolheu na Fase 1:<b>${esc(orig.foto)}</b></span></div>`:""}
+    ${orig&&!PREVIA?`<div class="f3orig"><img src="${foto(orig.sid,orig.j)}" alt=""><span>Você escolheu na Fase 1:<b>${esc(orig.foto)}</b></span></div>`:""}
     <p class="sub f3dica" id="f3dica">Toque em uma opção.</p>
     <div class="opts f3opts">${f3Ordem(s).map(k=>`<button class="opt f3op" type="button" data-m="${MOTIVOS[k].id}" onclick="f3Toca(this)"><span class="f3t">${esc(s.o[k]||(MOTIVOS[k].id==="des"?DES_TXT:""))}</span><span class="f3tag"></span></button>`).join("")}</div>
     <button class="f3nenhuma" type="button" onclick="f3Nenhuma()">Nenhuma dessas</button>
@@ -2568,7 +2572,7 @@ function f3MostraResultado(){ const rk=f3Ranking(), d=F3.descoberta||(rk[0].p>=F
   const cab=!d?`<h2>Ainda não deu para ver.</h2>`:d.tipo==="principal"?`<p class="sub">Nas suas escolhas, o que mais aparece é</p><h2 class="f3prin">${MOTIVO_NOME[d.a]}</h2>`
     :`<p class="sub">Nas suas escolhas, você é uma mistura de</p><h2 class="f3prin">${MOTIVO_NOME[d.a]} e ${MOTIVO_NOME[d.b]}</h2>`;
   const barras=`<div class="f3barras">${rk.map(m=>`<div class="f3bar"><span>${m.nome}</span><i style="--w:${Math.round(m.p*100)}%"></i><b>${Math.round(m.p*100)}%</b></div>`).join("")}</div>
-    <p class="f3crit">Como cheguei aqui: cada resposta sobe a chance do motivo que você escolheu e desce um pouco a dos outros (a 2ª opção conta pela metade). A Brisa só te conta uma pista quando um motivo passa de 75%.</p>`;
+    <p class="f3crit"${PREVIA?" hidden":""}>Como cheguei aqui: cada resposta sobe a chance do motivo que você escolheu e desce um pouco a dos outros (a 2ª opção conta pela metade). A Brisa só te conta uma pista quando um motivo passa de 75%.</p>`;
   mostra(`<div class="rot">Fase 3 · Suas pistas</div>${cab}${d.pistas&&d.pistas.length?`<div class="f3pistas"><div class="rot">Pensei nisso porque você escolheu…</div>${d.pistas.map(x=>`<div class="f3pi"><b>“${esc(x.op)}”</b><small>${esc(x.sit)}</small></div>`).join("")}</div>`:""}${barras}<p class="f3pista">É uma pista sobre você, nunca um rótulo.</p>
     <div class="rot" style="margin-top:8px">Seu mapa: sentidos × motivos</div>${f3Mapa("",true)}
     <button class="btn" type="button" onclick="click();f4Abre()">Seguir para a Fase 4</button>
@@ -2585,7 +2589,8 @@ function f3Exemplo(){ f3Zera(); const ex=["jei","pau","sen","pau","jei","pau","p
 /* as pistas: até 3 respostas dela em que a 1ª opção foi daquele motivo (as mais recentes) */
 function f3Pistas(m,n){ const k=MOTIVOS.findIndex(x=>x.id===m);
   return (F3.seq||[]).filter(id=>F3.r[id]&&F3.r[id].a===m).slice(-(n||3)).reverse().map(id=>({sit:SIT[id].txt,op:SIT[id].o[k]||(m==="des"?DES_TXT:"")})); }
-const f3PistasHtml=m=>{ const p=f3Pistas(m); if(!p.length) return ""; return `<div class="f3pistas"><div class="rot">Pensei nisso porque você escolheu…</div>${p.map(x=>`<div class="f3pi"><b>“${esc(x.op)}”</b><small>${esc(x.sit)}</small></div>`).join("")}</div>`; };
+const f3PistasHtml=m=>{ if(PREVIA) return "";   /* 08/12 · Bloco 1: nada de "pensei nisso porque você escolheu" */
+  const p=f3Pistas(m); if(!p.length) return ""; return `<div class="f3pistas"><div class="rot">Pensei nisso porque você escolheu…</div>${p.map(x=>`<div class="f3pi"><b>“${esc(x.op)}”</b><small>${esc(x.sit)}</small></div>`).join("")}</div>`; };
 /* "A Brisa está pensando…": a mandala gira até 2 segundos antes do palpite */
 function f3Pensando(depois){ f3Topo("pensando…");
   mostra(`<div class="f3pensa">${mandala(150,"mpensa")}<p class="f3frase">A Brisa está pensando…</p></div>`,()=>{ const m=document.getElementById("mpensa"); if(m) poeMandala(m,{pos:TODOS,luz:TODOS,miolo:true}); });
@@ -2925,7 +2930,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=41"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=42"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=9"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -2974,9 +2979,10 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=7"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=2"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=6"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=2"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->

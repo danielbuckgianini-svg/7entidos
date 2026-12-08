@@ -98,7 +98,7 @@ function montaHipoteses(c){
       <p class="sub">Qual dessas tem mais a ver com você?</p>
       <div class="hip-ops">${H.map(h=>`<button class="btn sec ${ja&&ja.escolha===h.tema?"sel":""}" type="button" data-t="${h.tema}">${esc(TEMAS[h.tema].frase)}</button>`).join("")}
         <button class="btn sec ${ja&&ja.escolha==="nenhuma"?"sel":""}" type="button" data-t="nenhuma">Nenhuma tem a ver comigo</button></div>
-      <p class="hip-ok" id="hipok" ${ja?"":"hidden"}>Anotado! Gostei de saber.</p>
+      <p class="hip-ok" id="hipok" ${ja?"":"hidden"}>${PREVIA?"":"Anotado! Gostei de saber."}</p>
     </div>
     <div class="hip-segue" id="hipsegue" ${ja?"":"hidden"}>${segue}</div>`;
   fim.querySelectorAll(".hip-ops button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(10); }catch(e){}
