@@ -55,6 +55,7 @@ document.head.appendChild(css);
 
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function tq(){ try{ click(); }catch(x){} }
+function fx(n, depois){ try{ if(window.SFX){ if(depois) SFX.depois(n, depois); else SFX(n); } }catch(x){} }   /* 08/12 · sons do Daniel (prévia) */
 function noFim(){ try{ entrou = true; pos = R.length - 1; }catch(x){} }
 function topo(t){ try{ if(typeof window.rgSaiF4 === "function") window.rgSaiF4(); if(typeof window.rgTopo === "function") window.rgTopo(t || "fase 7 · sensações do dia"); }catch(x){} }
 function img(a){ return ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + a; }
@@ -171,14 +172,14 @@ window.f7Chave = function(){
     brisa("Esta é a última porta antes da Fase 7.") +
     '<h2>Falta só girar a chave.</h2><button class="btn" type="button" onclick="f7eGira()">Girar a chave</button>');
 };
-window.f7eGira = function(){ tq();
+window.f7eGira = function(){ tq(); try{ window.SFX && SFX("chave"); }catch(x){}   /* 08/12 · Turning key in the door lock (prévia) */
   var s = ler(); s.chave = s.chave || Date.now(); grava(s);
   mostra('<div class="rot">Fase 7 aberta</div><div class="f7e-chave" aria-hidden="true">🔑</div>' +
     '<h2>Você chegou.</h2>' +
     brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.") +
     (window.BAU_IMG ? window.BAU_IMG(6) + companhia("Desde a Fase 1 eu venho guardando isso pra você…") + '<button class="btn" type="button" onclick="f7eAbreBau()">Abrir o baú</button>'
       : '<button class="btn" type="button" onclick="f7eCartinha()">Abrir</button>'),
-    function(){ try{ vibra([10,40,10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
+    function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });   /* 08/12 · 'Você chegou.': Clean Logo Reveal, depois do clique da chave */
 };
 
 /* o baú abre (uma vez na vida): luz, som suave, e a cartinha sobe de dentro dele */
@@ -207,7 +208,7 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
     else { var L = pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean).slice(0, 3);
       html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : ''; }
     mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + brisa("Olha o que eu já sei de você") + '<div class="f7e-sobe">' + html + '</div>' +
-      '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>'); }); };
+      '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(){ fx("cartinha", 200); }); }); };   /* Envelope Opening */
 
 /* =================== COMO VOCÊ SE SENTE (manhã e noite) =================== */
 function perguntaSente(quando){
@@ -220,7 +221,8 @@ function perguntaSente(quando){
     '<div class="f7e-pal" id="f7epal">' + PALAVRAS.map(function(p){ return '<button type="button" data-p="' + p + '">' + p + '</button>'; }).join("") + '</div>' +
     '<p class="sub">E de 0 a 10?</p><div class="f7e-notas" id="f7enotas">' + [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div>' +
     '<button class="btn" type="button" onclick="f7eGuardaSente(\'' + quando + '\')">Pronto</button>',
-    function(c){ (c || document).querySelectorAll("#f7epal button,#f7enotas button").forEach(function(b){ b.onclick = function(){ tq(); b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); }; }); });
+    function(c){ if(quando !== "noite") fx("bom-dia", 150);   /* Bom dia: Wind chime small */
+      (c || document).querySelectorAll("#f7epal button,#f7enotas button").forEach(function(b){ b.onclick = function(){ tq(); b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); }; }); });
 }
 window.f7eGuardaSente = function(quando){ tq(); var s = ler(), d = dia(s);
   var p = document.querySelector("#f7epal button.on"), n = document.querySelector("#f7enotas button.on");
@@ -293,12 +295,12 @@ function registra(i, o){ var s = ler(), d = dia(s), g = d.rei.sugestoes[i]; d.re
   if(!h){ h = { id:g.id, quando:hoje(s), sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto }; s.historico.push(h); }
   Object.assign(h, o); grava(s); return { s:s, g:g }; }
 function volta(){ var d = dia(ler()); if(d.verTodas && d.vendo == null) return f7eTodas(true); f7eManha(); }
-window.f7eFiz = function(i){ tq(); registra(i, { feito:true }); volta(); };
-window.f7eHojeNao = function(i){ tq(); registra(i, { hoje:true }); volta(); };
-window.f7eNaoQuero = function(i){ tq(); var x = registra(i, { naoQuero:true });
+window.f7eFiz = function(i){ tq(); fx("fiz"); registra(i, { feito:true }); volta(); };
+window.f7eHojeNao = function(i){ tq(); fx("hoje-nao"); registra(i, { hoje:true }); volta(); };
+window.f7eNaoQuero = function(i){ tq(); fx("nao-quero"); var x = registra(i, { naoQuero:true });
   try{ FICHA.nao(7, { id:"f7:nao:" + x.g.id, tipo:"sugestao-recusada", item:x.g.id, rotulo:x.g.texto, forca:"forte" }); }catch(z){}
   volta(); };
-window.f7eNota = function(i, n){ tq(); var x = registra(i, { nota:n });
+window.f7eNota = function(i, n){ tq(); if(n === 10) fx("nota10"); var x = registra(i, { nota:n });   /* nota 10 (Hall da Fama): Sparkle */
   if(n === 10 && x.s.hall.indexOf(x.g.texto) < 0){ x.s.hall.push(x.g.texto); grava(x.s); }
   try{ FICHA.escreve(7, { id:"f7:fez:" + x.g.id, tipo:"sugestao-feita", item:x.g.id, rotulo:x.g.texto, forca:n >= 7 ? "forte" : "media", extra:{ nota:n } }); }catch(z){}
   volta(); };
@@ -313,7 +315,7 @@ function fechaNoite(s, d){
     '<p class="sub">3 coisas boas de hoje (se quiser)</p><input class="f7e-in" maxlength="80" aria-label="Coisa boa 1"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 2"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 3">' +
     '<button class="btn" type="button" onclick="f7eBoaNoite()">Boa noite</button>');
 }
-window.f7eBoaNoite = function(){ tq(); var s = ler(), d = dia(s);
+window.f7eBoaNoite = function(){ tq(); fx("boa-noite"); var s = ler(), d = dia(s);
   d.boas = [].slice.call(document.querySelectorAll(".f7e-in")).map(function(i){ return i.value.trim(); }).filter(Boolean).length; grava(s);
   mostra('<div class="rot">Fase 7 · Noite</div>' + companhia("Até amanhã. Vou separar novas surpresas para você.") +
     '<button class="f7e-prev" type="button" onclick="f7eAmanha()">Passar para amanhã (só no teste)</button>' +

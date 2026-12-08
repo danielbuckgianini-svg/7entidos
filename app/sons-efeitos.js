@@ -34,9 +34,16 @@
         var s = c.createBufferSource(), g = c.createGain();
         g.gain.value = (vol != null ? vol : (VOL[n] != null ? VOL[n] : .45)) * GERAL;
         s.buffer = b; s.connect(g).connect(c.destination); s.start(0);
+        if(b.duration > .9) livreEm = Math.max(livreEm, Date.now() + b.duration * 1000);
       });
     }).catch(function(){});
   };
+  /* SFX.depois: espera o som mais longo que está tocando acabar (ex.: a folhinha e a luz do baú vêm depois do som do fim da fase) */
+  var livreEm = 0;
+  function agora(n){ var ms2 = livreEm - Date.now(); if(ms2 > 0) return setTimeout(function(){ agora(n); }, ms2 + 150);
+    livreEm = Date.now() + (buf[n] ? buf[n].duration : 1.2) * 1000;   /* reserva a vez já agora: dois sons na fila não tocam juntos */
+    SFX(n); }
+  window.SFX.depois = function(n, minimo){ setTimeout(function(){ agora(n); }, Math.max(minimo || 0, livreEm - Date.now() + 150)); };
   window.SFX_NOMES = NOMES.slice();
   /* deixa os sons prontos depois do primeiro toque (o celular só libera o som depois de um toque) */
   var pre = function(){ document.removeEventListener("pointerdown", pre, true);

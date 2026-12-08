@@ -341,7 +341,7 @@ window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fa
     <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}</div>`; };   /* 04/12 noite (item 36): a Brisa só em áudio, sem caixa de texto e sem a foto dela */
 
 /* 11.1 folhinha na Fase 3: a cada número fechado */
-window.plantaFolhaHTML = function(chave){ FICHA.folha(chave); try{ folhasNovas(); }catch(e){} try{ window.SFX&&setTimeout(()=>SFX("folhinha"),1700); }catch(e){}   /* 08/12 · Fairy Sparkle depois do som de fechar o número */   /* 04/12: a frase vira a fala da plantinha, com o nome */
+window.plantaFolhaHTML = function(chave){ FICHA.folha(chave); try{ folhasNovas(); }catch(e){} try{ window.SFX&&SFX.depois("folhinha",400); }catch(e){}   /* 08/12 · Fairy Sparkle depois do som de fechar o número */   /* 04/12: a frase vira a fala da plantinha, com o nome */
   return `<div class="pl-folhinha">${FOLHA_SVG("pl-sfg")}<span>${esc(FRASE_FOLHA())}</span></div>`; };
 
 /* colocar a planta na tela inicial: no lugar da mandala da entrada e da mandala do "Que bom te ver" */
