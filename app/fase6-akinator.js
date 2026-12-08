@@ -24,6 +24,9 @@ if(typeof PREVIA === "undefined" || !PREVIA || typeof mostra !== "function") ret
 var K = "7e_fase6_ak", KP = "7e_pontes";
 var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9000, TRAVA = 40, N_PONTES = 3, MAX_PONTES = 5, TENTATIVAS = 4;
 var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
+/* 08/12 · ordem "IA de verdade", Bloco 2: a IA escolhe as 3 pontes que mais valem testar e escreve, para cada uma, a leitura nova,
+   as cenas (e as rivais) e a frase de fecho. Vai só o suco (respostas de listas) e as pontes candidatas. Se a IA não responder, segue o banco. */
+var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 30000, pedido6 = null, pedido6em = 0;
 /* 08/12 · revisão da Fase 6 (Daniel e Paola): sem a tela dos copos; progresso em bolinhas pintadas */
 var PASSOS = ["cena:0","anti:0","cena:1","anti:1","cena:2","melhor","pausa","anti:2","ontem","frase","retrato","desempate","ajusta","pico"];
 var GENERICAS = ["Você gosta de momentos de paz, mas às vezes precisa de agito.","Você dá valor às pessoas próximas, mas também precisa do seu espaço.","Você é forte, mas às vezes se cobra demais."];
@@ -49,6 +52,19 @@ function brisa(t){ return '<div class="rg-reforco"><img src="' + img("brisa-nova
 function ler(){ var s = null; try{ s = JSON.parse(localStorage.getItem(K) || "null"); }catch(x){} return s && s.v === 2 ? s : null; }
 function grava(s){ try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} try{ localStorage.setItem(KP, JSON.stringify(resumoPontes(s))); }catch(x){} }
 function novo(){ return { v:2, i:0, n:0, atual:null, pontes:null, usadas:{}, comecou:Date.now(), log:[] }; }
+function rotPeca(d, id){ var g = G(); return d + ": " + (((g.NOME || {})[d] || {})[id] || id); }
+function candidatas(){ var g = G(); g.atualiza(); return g.entrega().hipoteses.slice(0, 6).map(function(h){
+  return { dims:h.dims, ids:h.ids, c:{ pecas:h.dims.map(function(d){ return rotPeca(d, h.ids[d]); }), ja_sabe:h.dims.filter(function(d){ return g.certeza(d) >= g.META; }).map(function(d){ return rotPeca(d, h.ids[d]); }) } }; }); }
+function pedeIA6(){ if(pedido6) return pedido6; var s0 = ler(); if(s0 && s0.ia) return (pedido6 = Promise.resolve(s0.ia));
+  if(s0 && s0.pontes) return Promise.resolve(null);
+  var C = candidatas(), sc = {}; try{ sc = window.F7_SUCO ? window.F7_SUCO() : {}; }catch(x){}
+  sc = { fortes:sc.fortes, jeito:sc.jeito, seu_10:sc.seu_10, ama_e_quase_nunca_faz:sc.ama_e_quase_nunca_faz, o_que_atrapalha:sc.o_que_atrapalha, ama_e_faz:sc.ama_e_faz, rotina:sc.rotina, naos:sc.naos, cidade:sc.cidade };
+  var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, 45000);
+  pedido6em = Date.now();
+  pedido6 = fetch(IA6_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ suco:sc, candidatas:C.map(function(x){ return x.c; }) }), signal:ctrl ? ctrl.signal : undefined })
+    .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
+    .then(function(j){ clearTimeout(tm); var ia = { em:Date.now(), ms:Date.now() - pedido6em, suco:sc, cands:C, r:j }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); } return ia; });
+  return pedido6; }
 function sorteia(L, sal){ return L.map(function(x, i){ var h = 0, t = sal + "|" + i + "|" + JSON.stringify(x); for(var k = 0; k < t.length; k++){ h = (h * 31 + t.charCodeAt(k)) | 0; } return [h, x]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }); }
 function cap(t){ t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
 
@@ -73,12 +89,13 @@ css.textContent =
  ".f6k-ontem .lin button{all:unset;cursor:pointer;flex:1;min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:#203064;border:1.5px solid rgba(169,179,209,.4);text-align:center}" +
  ".f6k-ontem .lin button.sel{background:#f5c542;color:#15110a;border-color:#f5c542}" +
  ".f6k-txt{width:100%;box-sizing:border-box;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 19px Manrope,system-ui,sans-serif;padding:12px}" +
+ ".f6k-esp{display:flex;gap:10px;justify-content:center;margin:24px 0}.f6k-esp i{width:14px;height:14px;border-radius:50%;background:#f5c542;animation:f6kp 1.2s infinite}.f6k-esp i:nth-child(2){animation-delay:.2s}.f6k-esp i:nth-child(3){animation-delay:.4s}@keyframes f6kp{0%,100%{opacity:.25}50%{opacity:1}}@media (prefers-reduced-motion:reduce){.f6k-esp i{animation:none;opacity:.8}}" +
  ".f6k-pico{font:600 26px/1.35 Fraunces,Georgia,serif;margin:16px 0;text-align:center;color:#ffe9a8}";
 document.head.appendChild(css);
 
 /* ---------- as pontes ---------- */
 /* só o pedaço em dúvida (o que o app já sabe não aparece de novo) */
-function leituraDuvida(p){ var g = G(), ds = p.dims.filter(function(d){ return g.certeza(d) < g.META; }); if(!ds.length || ds.length === p.dims.length) return p.leitura;
+function leituraDuvida(p){ if(p.ia) return p.leitura; var g = G(), ds = p.dims.filter(function(d){ return g.certeza(d) < g.META; }); if(!ds.length || ds.length === p.dims.length) return p.leitura;
   return cap(ds.map(function(d){ return LEIT[d][p.ids[d]]; }).join(", e ")) + "."; }
 function leitura(p){ return cap(LEIT[p.dims[0]][p.ids[p.dims[0]]]) + ", e " + LEIT[p.dims[1]][p.ids[p.dims[1]]] + "."; }
 function novaPonte(h){ var p = { id:h.dims.join("+") + ":" + h.dims.map(function(d){ return h.ids[d]; }).join("+"), dims:h.dims, ids:h.ids, placar:h.placar,
@@ -86,6 +103,12 @@ function novaPonte(h){ var p = { id:h.dims.join("+") + ":" + h.dims.map(function
 function jaSabe(h){ var g = G(); return h.dims.every(function(d){ return g.certeza(d) >= g.META; }); }
 function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {};
   s.pontes = [];
+  var ia = s.ia && s.ia.r && s.ia.r.status === "ok" ? s.ia : null;
+  if(ia){ (ia.r.pontes || []).forEach(function(q){ var c = ia.cands[q.ref]; if(!c || s.pontes.length >= N_PONTES) return; var k = c.dims.join("+"); if(usados[k]) return; usados[k] = 1;
+      var h = E.hipoteses.filter(function(x){ return x.dims.join("+") === k; })[0] || { dims:c.dims, ids:c.ids, placar:0 };
+      var p = novaPonte({ dims:c.dims, ids:c.ids, placar:h.placar }); p.leitura = q.leitura; p.ia = { cenas:q.cenas, rivais:q.rivais, fecho:q.fecho, de:q.de };
+      if(jaSabe(p)) p.ja = true; s.pontes.push(p); });
+    if(ia.r.retrato && s.pontes.length >= 2) s.retratoIA = { frase:ia.r.retrato, ids:[s.pontes[0].id, s.pontes[1].id] }; }
   /* 08/12 · Daniel: se o app já sabe, não pergunta de novo. Primeiro as pontes em dúvida; as já confirmadas entram prontas, sem tela */
   var H = E.hipoteses.filter(function(h){ return !jaSabe(h); }).concat(E.hipoteses.filter(jaSabe));
   H.forEach(function(h){ if(s.pontes.length >= N_PONTES) return; var k = h.dims.join("+"); if(usados[k]) return; usados[k] = 1; var p = novaPonte(h); if(jaSabe(h)) p.ja = true; s.pontes.push(p); });
@@ -102,7 +125,7 @@ function troca(s){ if(s.pontes.length >= MAX_PONTES) return; G().atualiza(); var
   var h = E.hipoteses.find(function(h){ return !tem[novaPonte(h).id]; }); if(h) s.pontes.push(novaPonte(h)); }
 function resumoPontes(s){ if(!s || !s.pontes) return null;
   return { v:1, em:Date.now(), pontes:s.pontes.map(function(p){ return { id:p.id, dims:p.dims, ids:p.ids, leitura:p.leitura, placar:p.placar, provas:p.provas, n:nProvas(p), invisiveis:invis(p),
-    contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela }; }), ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n }; }
+    contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela, ia:!!p.ia, de:p.ia ? p.ia.de : null }; }), ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n }; }
 function confirmadas(s){ return (s.pontes || []).filter(passou); }
 function vivas(s){ return (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p) && !x.p.ja; }); }
 function vistas(s){ s.vistas = s.vistas || {}; return s.vistas; }
@@ -112,7 +135,9 @@ function nucleo(t){ return String(t).split(",")[0].trim(); }
 function marcaVistas(s, L){ var v = vistas(s); L.forEach(function(t){ v[t] = 1; if(t.indexOf(",") > 0 || L.length > 1) v["n:" + nucleo(t)] = (v["n:" + nucleo(t)] || 0) + 1; }); if(L.length === 2) v["par:" + L.map(nucleo).sort().join("|")] = 1; }
 function parVisto(s, a, b){ return !!vistas(s)["par:" + [nucleo(a), nucleo(b)].sort().join("|")]; }
 /* uma cena para a ponte (ou para a rival: as 2ªs colocadas nas duas dimensões) */
-function cenaDe(p, rival){ var g = G(), h = {}; p.dims.forEach(function(d){ h[d] = rival ? (g.dist(d)[1] || g.dist(d)[0]).id : p.ids[d]; }); return { h:h, t:g.cena(h) }; }
+function cenaDe(p, rival, s, pula){ var g = G(), h = {}; p.dims.forEach(function(d){ h[d] = rival ? (g.dist(d)[1] || g.dist(d)[0]).id : p.ids[d]; });
+  if(p.ia && s){ var L = (rival ? p.ia.rivais : p.ia.cenas) || []; for(var i = 0; i < L.length; i++){ if(!jaVista(s, L[i]) && !(pula && pula[nucleo(L[i])])) return { h:h, t:L[i], ia:true }; } }
+  return { h:h, t:g.cena(h) }; }
 
 /* ---------- copos: os 4 sucos + o copo das pontes ---------- */
 function nivelCopos(s){ var g = G(); g.atualiza(); var m = g.META, ps = (s && s.pontes) || [];
@@ -164,7 +189,7 @@ function telaCena(s, k, pergunta, extra){
   var p = s.pontes[k]; if(!p || caiu(p)) return extra ? volta(s) : segue(s);
   if(s.atual && s.atual.tipo === "cena" && s.atual.k === k && s.atual.extra === !!extra){ mostra(cab(s, pergunta) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kCena")); t0 = Date.now(); return; }
   var A = null, B = null;
-  for(var t = 0; t < 8; t++){ var a1 = cenaDe(p, false), b1 = cenaDe(p, true); if(a1.t === b1.t) continue;
+  for(var t = 0; t < 8; t++){ var a1 = cenaDe(p, false, s), b1 = cenaDe(p, true, s); if(a1.t === b1.t) continue;
     if(jaVista(s, a1.t) || jaVista(s, b1.t) || parVisto(s, a1.t, b1.t)) continue; A = a1; B = b1; break; }
   if(!A) return extra ? volta(s) : segue(s);   /* não tem par novo: não repete, segue */
   marcaVistas(s, [A.t, B.t]);
@@ -204,9 +229,10 @@ function telaMelhor(s){
   if(s.atual && s.atual.tipo === "melhor"){ s.atual.melhor = null; grava(s); mostra(cab(s, "Qual destas é a mais a sua cara?") + '<p class="sub" id="f6kmsub">Toque na melhor.</p>' + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kMelhor")); t0 = Date.now(); return; }
   var vv = vivas(s).slice(0, 3); if(!vv.length) return segue(s);
   var ops = [], usou = {};
-  vv.forEach(function(x){ for(var t = 0; t < 6; t++){ var c = cenaDe(x.p, false); if(!jaVista(s, c.t) && !usou[nucleo(c.t)]){ usou[nucleo(c.t)] = 1; ops.push({ t:c.t, k:x.k }); return; } } });
+  vv.forEach(function(x){ for(var t = 0; t < 6; t++){ var c = cenaDe(x.p, false, s, usou); if(!jaVista(s, c.t) && !usou[nucleo(c.t)]){ usou[nucleo(c.t)] = 1; ops.push({ t:c.t, k:x.k }); return; } } });
   var g = G(), h = {}; vv[0].p.dims.forEach(function(d){ var dd = g.dist(d); h[d] = dd[dd.length - 1].id; });
-  for(var t = 0; t < 6; t++){ var r = g.cena(h); if(!jaVista(s, r) && !usou[nucleo(r)]){ ops.push({ t:r, k:-1 }); break; } }
+  var rIA = vv[0].p.ia ? cenaDe(vv[0].p, true, s, usou) : null; if(rIA && rIA.ia) ops.push({ t:rIA.t, k:-1 });
+  else for(var t = 0; t < 6; t++){ var r = g.cena(h); if(!jaVista(s, r) && !usou[nucleo(r)]){ ops.push({ t:r, k:-1 }); break; } }
   if(ops.length < 3) return segue(s);
   marcaVistas(s, ops.map(function(o){ return o.t; }));
   s.atual = { tipo:"melhor", ops:sorteia(ops, s.comecou + "m"), melhor:null }; grava(s);
@@ -275,6 +301,7 @@ function retrato(s){
   /* junta as peças das duas pontes sem repetir (ex.: tema igual nas duas) */
   var pecas = [], vistos = {}; vv.forEach(function(x){ x.p.dims.forEach(function(d){ var k = d + ":" + x.p.ids[d]; if(vistos[k]) return; vistos[k] = 1; pecas.push(LEIT[d][x.p.ids[d]]); }); });
   var frase = cap(pecas.length > 1 ? pecas.slice(0, -1).join(", ") + " e " + pecas[pecas.length - 1] : pecas[0]) + ".";
+  if(s.retratoIA && vv.length === 2 && vv.every(function(x){ return s.retratoIA.ids.indexOf(x.p.id) >= 0; })) frase = s.retratoIA.frase;
   if(vv.every(function(x){ return x.p.provas.anti; }) || vistas(s)[frase]) return segue(s);   /* ela já disse "é você" para essas leituras: não pergunta de novo */
   marcaVistas(s, [frase]);
   s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }), frase:frase }; grava(s);
@@ -309,16 +336,24 @@ function pico(s){
   var forte = conf[0] || (s.pontes || []).filter(function(p){ return !caiu(p); }).sort(function(a, b){ return nProvas(b) - nProvas(a); })[0];
   try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:4, fim:Date.now(), ak:true, pontes:conf.length })); }catch(x){}
   s.fim = s.fim || Date.now(); grava(s);
-  var nova = conf.concat(forte ? [forte] : []).filter(function(p){ return !vistas(s)[p.leitura]; })[0];
-  mostra('<div class="rot">Fase 6 completa</div>' + (nova ? '<p class="f6k-pico">' + e(nova.leitura) + '</p>' : '') +
+  var nova = conf.concat(forte ? [forte] : []).filter(function(p){ return (p.ia && p.ia.fecho) || !vistas(s)[p.leitura]; })[0];
+  var fim = nova ? (nova.ia && nova.ia.fecho ? nova.ia.fecho : nova.leitura) : "";
+  mostra('<div class="rot">Fase 6 completa</div>' + (fim ? '<p class="f6k-pico">' + e(fim) + '</p>' : '') +
     brisa("Agora eu sei o que te faz bem. Vamos começar?") + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
-    '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>',
+    '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>' + painelIA6(s),
     function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
 }
 window.f6kChave = function(){ tq();
   try{ window.FICHA && FICHA.marcaFase(6); }catch(x){} try{ LIB.terminou(6); }catch(x){}
   if(typeof window.f7Chave === "function") return window.f7Chave();
   if(typeof window.jfAbre === "function") return window.jfAbre(7); };
+/* só na prévia: o que foi para a IA e o que voltou */
+function painelIA6(s){ var ia = s.ia; if(!ia) return '<p class="sub" style="margin-top:14px">IA: não foi pedida (Fase 6 começou antes desta versão).</p>';
+  var r = ia.r || {}, ok = r.status === "ok";
+  return '<details style="margin-top:16px;text-align:left"><summary style="font-size:18px;min-height:56px;display:flex;align-items:center">O que foi para a IA (só na prévia)</summary>' +
+    '<p style="font-size:18px">' + (ok ? "A IA escreveu as pontes (" + e(r.modelo || "") + ", " + Math.round((r.ms || ia.ms || 0) / 1000) + " s, US$ " + e(r.custo_usd) + ")." : "A IA não respondeu (" + e(r.motivo || "?") + "): usei o banco.") + '</p>' +
+    '<pre style="white-space:pre-wrap;font-size:15px;background:#101a3a;padding:10px;border-radius:12px">' + e(JSON.stringify({ suco:ia.suco, candidatas:(ia.cands || []).map(function(c){ return c.c; }) }, null, 1)) + '</pre>' +
+    (ok ? '<pre style="white-space:pre-wrap;font-size:15px;background:#101a3a;padding:10px;border-radius:12px">' + e(JSON.stringify({ pontes:r.pontes, retrato:r.retrato, jogadas:r.jogadas }, null, 1)) + '</pre>' : '') + '</details>'; }
 window.F6_PONTES = function(){ return resumoPontes(ler()); };
 
 /* a entrada da Fase 6 na prévia */
@@ -327,11 +362,17 @@ window.f6Validacao = function(){
   if(!window.GC){ return; }
   var s = ler(), velho = null; try{ velho = JSON.parse(localStorage.getItem("7e_fase6") || "null"); }catch(x){}
   if(s && !velho && s.fim){ s = null; }
-  if(!s){ s = novo(); grava(s);
+  if(s && !s.pontes && !s.ia && !s.fim){ pedeIA6(); return window.f6kComeca(); }   /* voltou antes de começar: pede à IA e espera */
+  if(!s){ s = novo(); grava(s); pedeIA6();
     topo(); return mostra('<div class="rot">Fase 6</div>' + brisa("Agora eu confiro com você o que percebi até aqui. São duas partes curtas, e dá para pausar quando quiser.") +
       '<h2>Vamos conferir juntas?</h2><p class="sub">Não tem resposta certa. É só escolher o que tem mais a ver com você hoje.</p>' +
       '<button class="btn" type="button" onclick="f6kComeca()">Começar</button>'); }
   passo();
 };
-window.f6kComeca = function(){ tq(); passo(); };
+window.f6kComeca = function(){ tq(); var s = ler();
+  if(!s || s.pontes || s.ia || !pedido6) return passo();
+  mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div>');
+  var resta = Math.max(1500, IA6_ESPERA - (Date.now() - pedido6em)), feito = false;
+  function vai(){ if(feito) return; feito = true; passo(); }
+  pedido6.then(vai); setTimeout(vai, resta); };
 })();

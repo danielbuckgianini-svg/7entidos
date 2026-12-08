@@ -34,6 +34,7 @@ export default {
     }
     if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
     if (url.pathname === "/f7" && request.method === "POST") return f7(request, env, cors, origin);
+    if (url.pathname === "/f6" && request.method === "POST") return f6(request, env, cors, origin);
     if (url.pathname !== "/pergunta" || request.method !== "POST") {
       return new Response(JSON.stringify({ erro: "Endereço não encontrado" }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8" } });
     }
@@ -267,5 +268,100 @@ async function f7(request, env, cors, origin) {
   if (c.texto && c.que_tal && !textoOk(c.que_tal, suco) && !temProibida(c.texto))
     cartinha = { texto: String(c.texto).slice(0, 400), que_tal: String(c.que_tal).slice(0, 240), de: (c.de || []).filter((x) => typeof x === "string").slice(0, 4) };
   return new Response(JSON.stringify({ status: "ok", cartinha, surpresas: boas.slice(0, suco.quantas), jogadas, modelo, ms: Date.now() - t0,
+    uso: { entrada: tIn, saida: tOut }, custo_usd: Number(custo.toFixed(5)) }), { status: 200, headers: cors });
+}
+
+/* ===================== 08/12 · FASE 6 com hipóteses criadas pela IA (Bloco 2) =====================
+   O app manda o suco (só listas) + as pontes candidatas (pares de peças do guarda-chuva, com o nome de cada peça
+   e se o app já tem certeza). A IA escolhe as 3 pontes que mais valem testar, escreve para cada uma uma LEITURA NOVA
+   (uma hipótese que liga fases diferentes e que ela nunca disse com essas palavras), cenas de sábado à tarde que
+   só quem tem essa ponte escolheria, cenas rivais e uma frase de fecho. */
+const F6_INSTRUCAO = `Você é a inteligência do app 7entidos, que descobre o que faz bem a uma mulher brasileira (45 anos ou mais), pelos 7 sentidos.
+Ela já passou pelas Fases 1 a 5. A Fase 6 confere, no jeito do jogo Akinator, as HIPÓTESES que cruzam as fases.
+Você recebe o "suco" (só respostas de listas, nunca textos dela) e as "pontes candidatas": cada uma junta duas peças do perfil dela (ex.: tema Calma × sentido Audição), com o que o app já tem certeza ("ja_sabe").
+
+Sua tarefa:
+1) Escolher as 3 pontes que mais valem testar agora (as que, se confirmadas, mais dizem sobre ela e que o app ainda não sabe). Devolva o número "ref" de cada uma em ponte_1 (a mais forte), ponte_2 e ponte_3. As três têm refs diferentes. Se houver menos de 3 candidatas, repita a mais forte com cenas novas.
+2) Para cada ponte escolhida, escrever:
+ - "leitura": UMA frase curta (até 120 letras) com uma hipótese NOVA sobre ela, que liga as duas peças e cruza fases diferentes. Ela nunca disse isso com essas palavras: é uma descoberta, não um eco. Se uma das peças já está certa ("ja_sabe"), a leitura fala sobretudo da parte em dúvida. Tom de amiga próxima, na segunda pessoa ("você"). Ex.: "Quando o mundo fica barulhento, é um som baixinho que te traz de volta."
+ - "de": de quais fases vem a ponte (ex.: "Fase 1 · tesouro + Fase 3 · o seu 10").
+ - "cenas": 4 cenas de sábado à tarde (até 70 letras cada), concretas e diferentes entre si, que só quem tem ESSA ponte escolheria. Sem citar o que está sendo testado. Nada de devolver a resposta dela (se ela disse que ama ver fotos antigas, "ver fotos antigas" é proibido).
+ - "rivais": 4 cenas de sábado à tarde (até 70 letras), igualmente gostosas e plausíveis, mas que puxam para o OUTRO lado (outra peça). Mesmo tamanho e tom das cenas, para a escolha ser justa.
+ - "fecho": uma frase de fecho (até 120 letras), calorosa, para o fim da Fase 6 se a ponte for confirmada. Diferente da leitura.
+3) "retrato": UMA frase (até 140 letras) que junta as duas primeiras pontes numa leitura só.
+
+NUNCA
+- Repetir a mesma atividade em duas cenas (nada de bolo no forno duas vezes). Todas as 24 cenas são diferentes entre si.
+- Usar as palavras: terapia, tratamento, cura, ansiedade, depressão, melhorar, se cuidar, autocuidado.
+- Explicar o porquê, dizer "acertei" ou "eu sei que você".
+- Falar de doença, dieta, peso, dinheiro grande, bebida alcoólica, religião específica.
+- Sugerir algo da lista "naos".
+Responda só com o JSON pedido.`;
+const F6_PONTE = { type: "object", additionalProperties: false, required: ["ref", "leitura", "de", "cenas", "rivais", "fecho"], properties: {
+    ref: { type: "integer" }, leitura: { type: "string" }, de: { type: "string" },
+    cenas: { type: "array", items: { type: "string" } }, rivais: { type: "array", items: { type: "string" } }, fecho: { type: "string" } } };
+const F6_SCHEMA = { type: "object", additionalProperties: false, required: ["ponte_1", "ponte_2", "ponte_3", "retrato"], properties: {
+  ponte_1: F6_PONTE, ponte_2: F6_PONTE, ponte_3: F6_PONTE, retrato: { type: "string" } } };
+function limpaCandidatas(L) { return (Array.isArray(L) ? L : []).slice(0, 8).map((c, i) => ({ ref: i,
+  pecas: (Array.isArray(c.pecas) ? c.pecas : []).filter((x) => typeof x === "string" && x.length <= 60).slice(0, 2),
+  ja_sabe: (Array.isArray(c.ja_sabe) ? c.ja_sabe : []).filter((x) => typeof x === "string" && x.length <= 60).slice(0, 2) })).filter((c) => c.pecas.length === 2); }
+function sucoRespostas(s) { const L = [];
+  if (s.seu_10) ["o_que", "quando"].forEach((k) => { if (s.seu_10[k]) L.push(s.seu_10[k]); });
+  return L.concat(s.ama_e_faz || [], s.ama_e_quase_nunca_faz || []); }
+function f6TextoOk(t, min, max, suco, ecoa) { t = String(t || "").trim();
+  if (t.length < min || t.length > max) return "tamanho";
+  if (temProibida(t)) return "palavra proibida";
+  if (ecoa && sucoRespostas(suco).some((r) => { const w = [...palavrasF7(r)]; return w.length >= 2 && w.every((p) => palavrasF7(t).has(p)); })) return "devolve a resposta dela";
+  if ((suco.naos || []).some((x) => { const n = norm(t), w = [...palavrasF7(x)].filter((p) => p.length >= 5); return w.length && w.every((p) => n.includes(p)); })) return "parece um 'não' dela";
+  return null; }
+async function f6(request, env, cors, origin) {
+  if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response('{"erro":"Origem não autorizada"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
+  let d; try { d = await request.json(); } catch { return responderUsarBanco(cors); }
+  const suco = limpaSuco((d && d.suco) || {}), cands = limpaCandidatas(d && d.candidatas);
+  if (cands.length < 1) return responderUsarBanco(cors, { motivo: "sem pontes candidatas" });
+  const agora = new Date(), dataHoje = agora.toISOString().slice(0, 10), mesAtual = agora.toISOString().slice(0, 7);
+  const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
+  const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
+  const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
+  if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, { motivo: "limite do dia" });
+  const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
+  const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
+  if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors, { motivo: "limite do mês" });
+  const { quantas, ja_sugerido, como_acordou, dia_semana, ...resto } = suco;
+  const entrada = { "o que o app sabe dela": rotulado({ ...resto }), "pontes candidatas": cands };
+  delete entrada["o que o app sabe dela"].quantas; delete entrada["o que o app sabe dela"].ja_sugerido; delete entrada["o que o app sabe dela"]["dia da semana"]; delete entrada["o que o app sabe dela"]["como acordou hoje"];
+  const t0 = Date.now(), ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), F7_TEMPO_MS);
+  let res, modelo = F7_MODELO;
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctrl.signal,
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY || "", "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: F7_MODELO, max_tokens: 8000, fallbacks: "default", system: F6_INSTRUCAO,
+        output_config: { effort: "low", format: { type: "json_schema", schema: F6_SCHEMA } },
+        messages: [{ role: "user", content: JSON.stringify(entrada) }] }) });
+    clearTimeout(tm);
+    if (!r.ok) return responderUsarBanco(cors, { motivo: "ia status " + r.status, detalhe: (await r.text()).slice(0, 200) });
+    res = await r.json(); modelo = res.model || modelo;
+  } catch (e) { clearTimeout(tm); return responderUsarBanco(cors, { motivo: "ia demorou ou caiu" }); }
+  if (res.stop_reason === "refusal") return responderUsarBanco(cors, { motivo: "ia recusou" });
+  const txt = (res.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+  const j = extrairJsonObjeto(txt); if (!j) return responderUsarBanco(cors, { motivo: "resposta fora do formato" });
+  const tIn = Number(res.usage?.input_tokens || 0), tOut = Number(res.usage?.output_tokens || 0), p = PRECOS[modelo] || PRECOS[F7_MODELO];
+  const custo = (tIn / 1e6) * p[0] + (tOut / 1e6) * p[1];
+  await registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, registroMes, 6, tIn, tOut, custo);
+  /* confere tudo: tamanho, palavras proibidas, "nãos", eco da resposta dela e cenas repetidas (mesma atividade) */
+  const jogadas = [], todas = [], pontes = [], refs = {};
+  [j.ponte_1, j.ponte_2, j.ponte_3].filter(Boolean).forEach((q) => { const ref = Number(q.ref); if (!cands.some((c) => c.ref === ref) || refs[ref]) return; refs[ref] = 1;
+    const leit = String(q.leitura || "").trim(), rl = f6TextoOk(leit, 20, 160, suco, true);
+    if (rl) { jogadas.push({ texto: leit, motivo: rl }); return; }
+    const filtra = (L) => (Array.isArray(L) ? L : []).map((t) => String(t || "").trim()).filter((t) => {
+      const r = f6TextoOk(t, 8, 90, suco, true) || (todas.some((o) => parecido(o, t)) ? "cena parecida com outra" : null);
+      if (r) { jogadas.push({ texto: t, motivo: r }); return false; } todas.push(t); return true; }).slice(0, 4);
+    const cenas = filtra(q.cenas), rivais = filtra(q.rivais);
+    const fecho = String(q.fecho || "").trim(), fechoOk = !f6TextoOk(fecho, 20, 160, suco, true);
+    if (cenas.length < 2 || rivais.length < 2) { jogadas.push({ texto: leit, motivo: "poucas cenas boas" }); return; }
+    pontes.push({ ref, leitura: leit, de: String(q.de || "").slice(0, 120), cenas, rivais, fecho: fechoOk ? fecho : null }); });
+  const ret = String(j.retrato || "").trim(), retrato = !f6TextoOk(ret, 20, 180, suco, true) ? ret : null;
+  if (!pontes.length) return responderUsarBanco(cors, { motivo: "nenhuma ponte passou na conferência", jogadas });
+  return new Response(JSON.stringify({ status: "ok", pontes: pontes.slice(0, 3), retrato, jogadas, modelo, ms: Date.now() - t0,
     uso: { entrada: tIn, saida: tOut }, custo_usd: Number(custo.toFixed(5)) }), { status: 200, headers: cors });
 }
