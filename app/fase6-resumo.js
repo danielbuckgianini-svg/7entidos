@@ -110,6 +110,21 @@ css.textContent=`#f6sabe{position:fixed;inset:0;z-index:9992;background:rgba(5,9
 document.head.appendChild(css);
 const pct = v => Math.round(v*100)+"%";
 const linha = (t, v) => `<li>${esc(t)}: <b>${v==null||v===""?'<span class="vazio">ainda não tem</span>':esc(v)}</b></li>`;
+const FNOME={forte:"forte",media:"média",fraca:"fraca"};
+const DNOME={tema:"Fase 1 · tema",sentido:"Fase 2 · sentido",motivo:"Fases 3 e 4 · motivo",tipo:"Fase 5 · tipo"};
+/* 08/12 · o guarda-chuva (guarda-chuva.js): as chances de cada hipótese, a força e as pistas de cada mecânica */
+function guardaChuva(){ if(!window.GC) return "";
+  GC.atualiza();
+  const dims=Object.keys(GC.DIMS).map(d=>{ const L=GC.dist(d).slice(0,3);
+    return `<li>${esc(DNOME[d])}: ${L.map((x,i)=>`${i?"":"<b>"}${esc(x.nome)} ${pct(x.p)}${i?"":"</b>"}`).join(" · ")} <b>(${FNOME[GC.forca(L[0].p)]})</b></li>`; }).join("");
+  const z=GC.dez();
+  const pf=GC.porFase(), mec=Object.keys(pf).sort().map(f=>`<li>Fase ${esc(f)}: ${Object.keys(pf[f]).map(t=>esc(t)+" "+pf[f][t]).join(" · ")}</li>`).join("");
+  const ps=GC.pistas().slice(0,40).map(p=>`<li>F${esc(p.fase)} · ${esc(p.tipo)} · ${esc(p.rotulo)} <b>(${FNOME[p.forca]||esc(p.forca)})</b></li>`).join("");
+  const st=GC.estado(), resp=st.ev.length, corr=Object.keys(st.corr).map(d=>GC.NOME[d][st.corr[d]]).join(" · ");
+  return `<section><h3>Guarda-chuva · o que a inteligência acha agora</h3><p class="sub">Meta para abrir a Fase 7: ${pct(GC.META)} em cada hipótese. Forte = chegou à meta · média = 50% ou mais · fraca = abaixo.</p>
+    <ul>${dims}${linha("O seu 10",z?z.rotulo+" ("+FNOME[z.forca]+")":"")}${linha("Respostas do Akinator até agora",resp)}${linha("Correções dela (sempre vencem)",corr)}${linha("Falta certeza em",GC.duvidas().map(d=>DNOME[d]).join(" · "))}</ul></section>
+    <section><h3>Suco de cada mecânica (quantas pistas)</h3>${mec?`<ul>${mec}</ul>`:'<p class="vazio">Ainda não tem pistas.</p>'}</section>
+    <section><h3>As pistas e a força de cada uma</h3>${ps?`<ul>${ps}</ul>`:'<p class="vazio">Ainda não tem pistas.</p>'}</section>`; }
 function mostra(){
   const R = resumo(); let el=document.getElementById("f6sabe"); if(el) el.remove();
   el=document.createElement("div"); el.id="f6sabe"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","O que a Fase 6 já sabe");
@@ -121,6 +136,7 @@ function mostra(){
     el.innerHTML=`<div class="in">
       <h2>O que a Fase 6 já sabe</h2>
       <p class="sub">Só na prévia. É o que as Fases 1 a 5 deixaram na ficha deste celular. A pessoa nunca vê esta tela.</p>
+      ${guardaChuva()}
       <section><h3>Fase 1 · Escolhas</h3><ul>${linha("Tema mais forte",R.fase1.temaForte&&TEMA_NOME[R.fase1.temaForte])}${linha("Os 6 temas",t1)}${linha("Escolhas",Object.keys(R.fase1.gostos).length?Object.keys(R.fase1.gostos).length+" de 7":"")}</ul></section>
       <section><h3>Fase 2 · Jogos</h3><ul>${linha("Sentido mais forte",R.fase2.sentidoForte&&SENT_NOME[R.fase2.sentidoForte])}${linha("Nível nos jogos",nv)}${linha("Jogou de novo",R.fase2.repetiu.map(s=>SENT_NOME[s]).join(", "))}${linha("Pistas fortes dos jogos",R.fase2.pistasFortes.map(p=>p.mostrou||p.rotulo).join(" · "))}</ul></section>
       <section><h3>Fase 3 · Régua</h3><ul>${linha("O seu 10",R.fase3.dez&&R.fase3.dez.rotulo)}</ul>${notas?`<ul>${notas}</ul>`:'<p class="vazio">Ainda não tem notas da régua.</p>'}</section>
@@ -129,7 +145,7 @@ function mostra(){
       <section><h3>Os "nãos"</h3><ul>${linha("Recusou",R.naos.slice(0,8).join(" · "))}</ul></section>
       <button type="button">Fechar</button></div>`;
   }
-  el.querySelector("button").onclick=()=>el.remove();
+  el.querySelector("button:last-of-type").onclick=()=>el.remove();
   document.body.appendChild(el);
 }
 window.f6MostraSabe = mostra;
