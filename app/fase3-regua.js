@@ -388,6 +388,12 @@ const css=document.createElement("style"); css.textContent=`
 .rg-bal .rg-fazer{width:100%;margin-top:12px}
 /* V4 · Bloco 6: situações dos motivos (1ª e 2ª escolha) */
 .rg-mot{justify-content:space-between}
+.rg-mot.rg-motic{display:grid;grid-template-columns:56px 1fr auto;grid-template-areas:"ic pal tag" "ic lt tag";align-items:center;column-gap:14px;row-gap:2px;text-align:left;min-height:76px}
+.rg-motic .rg-mic{grid-area:ic;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(5,14,45,.65);color:#E8C478}
+.rg-motic .rg-mic svg{width:38px;height:38px}
+.rg-motic .rg-mpal{grid-area:pal;font:800 21px/1.2 Manrope,system-ui,sans-serif;color:#E8C478}
+.rg-motic .rg-lt{grid-area:lt;font-size:18px;line-height:1.35}
+.rg-motic .rg-mtag{grid-area:tag}
 .rg-mot.sel{border-color:var(--ouro);background:rgba(245,197,66,.2)}
 .rg-mot.sel2{border-color:rgba(245,197,66,.75);border-style:dashed;background:rgba(245,197,66,.07)}
 .rg-mtag{flex:none;min-width:44px;font:800 18px "Space Mono",monospace;color:var(--ouro);text-align:right}
@@ -1375,6 +1381,10 @@ const OPCOES_MOT = {   /* 01/12: 6ª frase de cada situação = Desafio (aprovad
  correr:["Correr com um grupo ou com alguém querido", "Deixar as preocupações para trás", "Sentir o coração bater e o vento", "Ganhar medalha em corrida de rua", "Escolher o percurso e o ritmo", "Bater o meu tempo da última vez"],
  respirar:["Ficar deitada perto de alguém querido", "Parar tudo por alguns minutos", "Sentir o ar entrar e sair devagar", "Tomar um chá quentinho depois", "Escolher a hora e o lugar", "Respirar mais devagar a cada vez, contando"]
 };
+/* 08/12 · pendência icones-fluent-fase4-0712 (SÓ NA PRÉVIA): cada opção ganha um ícone Microsoft Fluent grande à esquerda
+   e a palavra com artigo em cima da frase (ex.: "A pausa" / "Ninguém me pedir nada por umas horas"). */
+const F4_PAL = {soc:["people","As pessoas"], pau:["pause_circle","A pausa"], sen:["sparkle","A sensação"], con:["gift","A recompensa"], jei:["compass_northwest","Do meu jeito"], des:["trophy","O desafio"]};
+const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<span class="rg-mic">${FLUENT(x[0])}</span><b class="rg-mpal">${x[1]}</b>` : ""; }) : null;
 let rgMSel={a:null,b:null};
 function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
@@ -1384,7 +1394,7 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
   mostra(`<div class="rg-colfoto">${ft}</div>
     <h2 class="rg-q">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
     <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>
-    <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)"><span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k]||(MOTIVOS[k].id==="des"?DES_GERAL:""))}</span><span class="rg-mtag"></span></button>`).join("")}</div>
+    <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot${F4_IC?" rg-motic":""}" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)">${F4_IC?F4_IC(MOTIVOS[k].id):""}<span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k]||(MOTIVOS[k].id==="des"?DES_GERAL:""))}</span><span class="rg-mtag"></span></button>`).join("")}</div>
     <div class="rg-tres"><button type="button" onclick="rgMotNenhuma()">Nenhuma dessas</button></div>
     <div style="margin-top:10px"><button class="btn" id="rgmseguir" type="button" onclick="rgMotSeguir()" disabled>Seguir</button></div>`); }
 function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m=b.dataset.m; b.classList.toggle("sel",m===rgMSel.a); b.classList.toggle("sel2",m===rgMSel.b);
