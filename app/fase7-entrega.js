@@ -84,11 +84,14 @@ function contexto(s){ var d = hoje(s), P = pontes(), sens = [];
   Object.keys(s.dias).forEach(function(k){ var x = s.dias[k]; if(x.manha && x.manha.nota != null) sens.push({ dia:k, nota:x.manha.nota }); if(x.noite && x.noite.nota != null) sens.push({ dia:k, nota:x.noite.nota }); });
   return { pontes:P.filter(function(p){ return p.passou; }), pontesFracas:P.filter(function(p){ return !p.passou && !p.caiu; }),
     rotina:js("7e_rotina") || null, historico:s.historico, sensacoes:sens, manha:(s.dias[d] || {}).manha || null, nasc:js("7e_nasc") || null,
-    hoje:{ data:d, diaSemana:new Date(d + "T12:00:00").getDay() }, escolhidos:escolhidos(), cidade:"santos", fios:fios() }; }
+    hoje:{ data:d, diaSemana:new Date(d + "T12:00:00").getDay() }, escolhidos:escolhidos(), cidade:"santos", fios:fios(), quantas:quantas() }; }
+/* 08/12 · Daniel: grátis 1 surpresa por dia · Pro 3 · Premium 6 */
+var POR_PLANO = { gratis:1, pro:3, premium:6 };
+function quantas(){ var t = "gratis"; try{ t = (LIB.plano() || {}).tipo || "gratis"; }catch(x){} return POR_PLANO[t] || 1; }
 var carregando = null;
 function rei(){ if(window.REI) return Promise.resolve(window.REI);
   function um(nome){ return new Promise(function(ok){ var sc = document.createElement("script");
-    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=5";
+    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=6";
     sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
   if(!carregando) carregando = um("rei-logica.js").then(function(){ return um("rei-banco-extra.js"); }).then(function(){ return um("rei-fios.js"); }).then(function(){ return window.REI || null; });
   return carregando; }

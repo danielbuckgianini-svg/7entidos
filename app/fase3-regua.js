@@ -1436,16 +1436,18 @@ function rgPlantaHTML(){ const c=rgPlantaConta();
     <span>${PLANTA_TXT[c.fase-1]} · toque para ver</span></button>`; }
 window.rgPlantaInfo = function(){ click(); const c=rgPlantaConta(), J=JOGAVEIS.length;
   const feito=[], falta=[];
-  feito.push(c.r ? `${c.r} de ${J} números da régua` : "Você começou a Fase 3");
-  if(c.t.diasFeitos||c.t.pronto) feito.push(c.t.pronto ? "o teste de imagens inteiro" : `${c.t.diasFeitos} de 4 dias do teste de imagens`);
-  if(c.m) feito.push(c.m===1 ? "1 pergunta dos motivos" : `${c.m} perguntas dos motivos`);
-  if(c.r<J) falta.push(J-c.r===1 ? "1 número da régua" : `${J-c.r} números da régua`);
-  if(!c.t.pronto) falta.push(`${4-c.t.diasFeitos} ${4-c.t.diasFeitos===1?"dia":"dias"} do teste de imagens`);
-  if(!c.mOk) falta.push("algumas perguntas dos motivos");
+  /* 08/12 · bug da Paola: a plantinha contava as Fases 3, 4 e 5 como se fossem todas a "Fase 3". Na prévia, cada item diz a sua fase. */
+  const F3=PREVIA?"Fase 3: ":"", F4=PREVIA?"Fase 4: ":"", F5=PREVIA?"Fase 5: ":"";
+  feito.push(c.r ? `${F3}${c.r} de ${J} números da régua` : (PREVIA?"Você começou a régua (Fase 3)":"Você começou a Fase 3"));
+  if(c.m) feito.push(F4+(c.m===1 ? "1 pergunta dos motivos" : `${c.m} perguntas dos motivos`));
+  if(c.t.diasFeitos||c.t.pronto) feito.push(F5+(c.t.pronto ? "o teste de imagens inteiro" : `${c.t.diasFeitos} de 4 dias do teste de imagens`));
+  if(c.r<J) falta.push(F3+(J-c.r===1 ? "1 número da régua" : `${J-c.r} números da régua`));
+  if(!c.mOk) falta.push(F4+"algumas perguntas dos motivos");
+  if(!c.t.pronto) falta.push(`${F5}${4-c.t.diasFeitos} ${4-c.t.diasFeitos===1?"dia":"dias"} do teste de imagens`);
   rgModal(`<div class="rg-plmod"><img src="${CANVA}plantinha-${c.fase}-${["broto","muda","folhas","botao-fechado"][c.fase-1]}.jpg" alt="">
     <h2>A sua plantinha</h2>
     <p><b>O que você já fez:</b> ${esc(feito.join(", "))}.</p>
-    <p>${c.fim ? "<b>Fase 3 completa.</b> A sua plantinha virou um botão de flor. Nas próximas fases, ela abre." : `<b>O que falta:</b> ${esc(falta.join(", "))}.`}</p>
+    <p>${c.fim ? (PREVIA?"<b>Fases 3, 4 e 5 completas.</b>":"<b>Fase 3 completa.</b>")+" A sua plantinha virou um botão de flor. Nas próximas fases, ela abre." : `<b>O que falta:</b> ${esc(falta.join(PREVIA?"; ":", "))}.`}</p>
     <button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); };
 window.f3Mapa3 = function(){ { const vb=document.getElementById("rgvoltaf3"); if(vb) vb.remove(); } rgCarrega(); rgFechaModal(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){}
   if(!RG.intro) return desenha();
@@ -1553,7 +1555,7 @@ function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o 
   if(rgF4Feitas()>=F4_MIN && rgMotivosOk()) return rgF4Fim();
   if(!fila() && !rgMotProxima() && !(rgF4Feitas()<F4_MIN && rgF4Repete())) return rgF4Fim();
   return rgMotivo(); }
-function rgF4Fim(){ rgTopo("motivos"); RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
+function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n=motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}

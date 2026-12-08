@@ -96,7 +96,9 @@ function termometro(ctx){ var L = [];
   return L.length ? Math.round(L.reduce(function(a, b){ return a + b; }, 0) / L.length * 10) / 10 : null; }
 
 function sugere(ctx){
-  ctx = ctx || {}; var hoje = ctx.hoje || {}, H = ctx.historico || [], pontes = (ctx.pontes || []).filter(function(p){ return p.passou; });
+  ctx = ctx || {};
+  /* 08/12 · decisão do Daniel: quantas surpresas por dia depende do plano (grátis 1 · Pro 3 · Premium 6); o app manda em ctx.quantas */
+  var N = Math.max(1, Math.min(6, +ctx.quantas || N_SUGESTOES)); var hoje = ctx.hoje || {}, H = ctx.historico || [], pontes = (ctx.pontes || []).filter(function(p){ return p.passou; });
   var ja = {}; (ctx.escolhidos || []).forEach(function(t){ ja[String(t).toLowerCase()] = 1; });
   var recente = {}, nunca = {}, ruim = {}, boasNotas = 0;
   var feito14 = {}, recente7 = {};
@@ -108,7 +110,7 @@ function sugere(ctx){
   /* o tipo da Fase 5 só entra se estiver FORTE (o app manda em fios.fortes só o que tem certeza) */
   var FI = ctx.fios || null, tipoF = FI && FI.fortes && FI.fortes.tipo ? (FI.fortes.tipo.id || FI.fortes.tipo) : null;
   if(tipoF === "abe" || tipoF === "ext") nLonge++; if(tipoF === "cal" || tipoF === "org") nLonge = Math.min(nLonge, 1);
-  nLonge = Math.min(nLonge, 2);
+  nLonge = Math.min(nLonge, 2, N - 1);
   /* os momentos dela (rotina); com chuva, prefere os de casa */
   var momentos = ((ctx.rotina && ctx.rotina.momentos) || []).filter(function(m){ return MOMENTO[m]; });
   var chuva = ctx.clima && ctx.clima.chuva;
@@ -173,9 +175,9 @@ function sugere(ctx){
   /* uma ideia por grupo no dia (ex.: só uma de cozinhar) */
   var grupos = {}; pool = pool.filter(function(c){ if(!c.grupo) return true; if(grupos[c.grupo]) return false; grupos[c.grupo] = 1; return true; });
   var perto = pool.filter(function(c){ return c.tipo !== "longe"; }), longe = pool.filter(function(c){ return c.tipo === "longe"; });
-  var out = perto.slice(0, N_SUGESTOES - nLonge).concat(longe.slice(0, nLonge));
-  if(out.length < N_SUGESTOES) out = out.concat(perto.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
-  if(out.length < N_SUGESTOES) out = out.concat(longe.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
+  var out = perto.slice(0, N - nLonge).concat(longe.slice(0, nLonge));
+  if(out.length < N) out = out.concat(perto.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N - out.length));
+  if(out.length < N) out = out.concat(longe.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N - out.length));
   /* o "como" do seu 10 (ou do motivo forte) entra na primeira sugestão */
   var cm = FIOS ? FIOS.como(ctx) : null;
   /* só nas que nascem do que ela contou: o tesouro; ou a do motivo forte, quando o "como" vem do seu 10. Nunca "alguém" + "com alguém" */
@@ -199,7 +201,7 @@ function sugere(ctx){
   /* série em capítulos (paladar): uma receita por semana, até formar um caderno */
   var serie = base.some(function(p){ return p.ids.sentido === "paladar"; }) ? { nome:"O seu caderno de receitas", capitulo:Math.floor((H.filter(function(h){ return h.fonte === "serie"; }).length)) + 1 } : null;
   return {
-    sugestoes:out.slice(0, N_SUGESTOES).map(function(c){ var g = gancho(c.fora, sal + c.id); return { id:c.id, texto:g + ", " + c.acao + ".", tipo:c.tipo, ponte:c.ponte || null,
+    sugestoes:out.slice(0, N).map(function(c){ var g = gancho(c.fora, sal + c.id); return { id:c.id, texto:g + ", " + c.acao + ".", tipo:c.tipo, ponte:c.ponte || null,
       sentido:c.sentido || null, tema:c.tema || null, degrau:c.degrau, fonte:c.fonte, ritual:!!c.ritual, dourada:!!c.dourada, link:c.link || null, origem:c.origem || [] }; }),
     degrau:dg, termometro:termometro(ctx), memoria:memoria, extras:extra, serie:serie, cartinha:FIOS ? FIOS.cartinha(ctx) : null,
     desligado:{ genteParecida:!GENTE_PARECIDA, boaNoticia:!BOA_NOTICIA } };
