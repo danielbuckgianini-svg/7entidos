@@ -86,6 +86,14 @@ function daFicha(){
     porFase[f] = porFase[f] || {}; porFase[f][p.tipo] = (porFase[f][p.tipo] || 0) + 1;
     lista.push({ fase:f, tipo:p.tipo, rotulo:p.rotulo || p.item || "", forca:p.forca || "media" });
   }); });
+  /* 08/12 (furo apontado pela Central): as telas antigas das Fases 4 e 5 (7e_descoberta_10, 7e_fase5), quando existirem no celular */
+  try{ var d10 = JSON.parse(localStorage.getItem("7e_descoberta_10") || "null");
+    if(d10){ (d10.top || []).forEach(function(id, i){ soma("motivo", id, i === 0 ? 1 : 0.5); }); if(d10.ingrediente) soma("motivo", d10.ingrediente, 1); porFase[4] = porFase[4] || {}; porFase[4]["descoberta-10"] = 1; } }catch(e){}
+  try{ var f5 = JSON.parse(localStorage.getItem("7e_fase5") || "null");
+    if(f5){ (f5.ensinou || []).forEach(function(x){ if(x && x.motivo) soma("motivo", x.motivo, 1); });
+      (f5.aceitas || []).forEach(function(id){ TM().temasDe(id).forEach(function(t){ soma("tema", t, 0.6); }); });
+      Object.keys(f5.nao || {}).forEach(function(id){ TM().temasDe(id).forEach(function(t){ soma("tema", t, -0.3); }); });
+      porFase[5] = porFase[5] || {}; porFase[5]["para-agora"] = (f5.aceitas || []).length + (f5.ensinou || []).length + Object.keys(f5.nao || {}).length; } }catch(e){}
   if(R){
     Object.keys(R.fase2.niveis || {}).forEach(function(sid){ soma("sentido", sid, 2 * R.fase2.niveis[sid]); });
     (R.fase2.repetiu || []).forEach(function(sid){ soma("sentido", sid, 0.5); });

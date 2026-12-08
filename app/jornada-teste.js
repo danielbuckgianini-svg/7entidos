@@ -27,5 +27,7 @@ try{
     history.replaceState(null, "", location.pathname + nq + location.hash);
   }
   window.JORNADA_TESTE = localStorage.getItem(K) === "1";
+  /* a prévia costuma abrir direto na Fase 3 em modo teste; na jornada, começa pela Fase 1 de verdade (ficha de verdade) */
+  if(window.JORNADA_TESTE) sessionStorage.setItem("7e_previa_fase1", "1");
 }catch(e){}
 })();
