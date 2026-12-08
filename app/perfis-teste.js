@@ -82,7 +82,8 @@ function painel(){
       else if(a === "refaz6") refaz(6);
       else if(a === "refaz7") refaz(7);
       else if(a === "tt"){ d.remove(); if(!window.GC || !GC.coringa){ alert("O Tira-Teima ainda não carregou. Recarregue a página."); return; }
-        GC.coringa(5, GC.FASE_DIMS[5], { fonte:"tira-teima-previa-" + Date.now() }).then(function(n){ if(!n && !document.getElementById("gccor")) alert(n === 0 ? "Pronto. Se não apareceu nenhuma pergunta, é porque o app já tem certeza (ou você tocou em Agora não)." : "Pronto."); }); }
+        GC.atualiza(); if(!GC.duvidas(GC.FASE_DIMS[5]).length){ GC.coringa(5, GC.FASE_DIMS[5], { demo:true, titulo:"Tira-Teima" }); return; }   /* já tem certeza: modo demonstração, sem gravar nada */
+        var fT = "tira-teima-previa-" + Date.now(); GC.coringa(5, GC.FASE_DIMS[5], { fonte:fT }).then(function(n){ var rg = (GC.estado().coringas || {})[fT] || {}; if(n === 0 && !rg.pulou && !document.getElementById("gccor")) GC.coringa(5, GC.FASE_DIMS[5], { demo:true, titulo:"Tira-Teima" }); }); }
       else if(a === "copia") copiaFicha();
       else if(a === "cola") colaFicha(document.getElementById("pfCola").value);
       else if(a === "persona") aplica(personas[i].dados);
@@ -92,7 +93,7 @@ function painel(){
 }
 window.perfisTeste = painel;
 /* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada): vai dentro da barra da prévia, ao lado de "PRÉVIA". */
-var SELO = "Atualizado 08/12 · Tira-Teima";
+var SELO = "Atualizado 08/12 · Tira-Teima 2";
 function selo(){ var bar = document.getElementById("prevnav"); if(!bar){ if((selo.n = (selo.n || 0) + 1) < 20) setTimeout(selo, 500); return; }
   if(document.getElementById("seloPrev")) return; var d = document.createElement("b"); d.id = "seloPrev"; d.textContent = SELO;
   var b0 = bar.querySelector("b"); if(b0) b0.after(d); else bar.prepend(d); }

@@ -242,6 +242,10 @@ function montaPergunta(fase, k, pegaJa){
   var outra = par[0] === u ? par[1] : par[0]; if(certeza(outra) < META) B[outra] = segundo(outra).id;   /* as duas em dúvida: a cena B muda as duas */
   var cA = { h:A, t:cena(A) }, cB = { h:B, t:cena(B) };
   return { tipo:"duas", par:par, u:u, cenas:embaralha([cA, cB]), aposta:pCena(A) >= pCena(B) ? cA.t : cB.t }; }
+/* só para o modo demonstração da prévia: uma pergunta de exemplo com o que o app acha hoje (não grava nada) */
+function perguntaDemo(fase){ var u0 = JSON.stringify(ler().usadas || {}), q = perguntaDemo2(fase), s = ler(); s.usadas = JSON.parse(u0); grava(s); return q; }   /* devolve o contador de cenas como estava */
+function perguntaDemo2(fase){ var par = pares(fase)[0], A = hipotese(par), u = incerto(par), B = Object.assign({}, A); B[u] = segundo(u).id;
+  return { tipo:"duas", par:par, u:u, cenas:embaralha([{ h:A, t:cena(A) }, { h:B, t:cena(B) }]), aposta:cena(A), demo:true }; }
 function embaralha(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 /* aplica a resposta (a evidência cruza as dimensões da cena) */
 var QMF = { quente:2.5, morno:1, frio:0.4 };
@@ -274,7 +278,11 @@ css.textContent =
  "#gccor .tt-m:after{content:'';position:absolute;left:50%;top:6px;margin-left:-8px;border:8px solid transparent;border-top:22px solid #F5C542;border-bottom:0;height:0;z-index:2}" +
  "#gccor .tt-m img{display:block;width:100%;height:auto;border-radius:50%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(245,197,66,.18));transform:rotate(0deg)}" +
  "#gccor .tt-g{background:#F5C542!important;color:#15110a;border-color:#F5C542!important;border-radius:999px!important;font-size:22px!important;font-weight:800;width:78%;margin:0 auto}" +
- "#gccor .tt-g[disabled]{opacity:.6;cursor:default}";
+ "#gccor .tt-g[disabled]{opacity:.6;cursor:default}" +
+ /* 08/12 · Paola: as opções do Tira-Teima uma em cada linha, com um pontinho na frente */
+ "#gccor .tt .qmf{grid-template-columns:1fr}#gccor .tt .gr button:not(.tt-g){justify-content:flex-start;text-align:left;padding-left:18px}" +
+ "#gccor .tt .gr button:not(.tt-g):before{content:'';flex:0 0 10px;height:10px;border-radius:50%;background:#F5C542;margin-right:14px}" +
+ "#gccor .tt-demo{font-size:18px;color:#F5C542;margin:0 0 8px}";
 document.head.appendChild(css);
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function telaPergunta(q, titulo, primeira){
@@ -290,16 +298,21 @@ function coringa(fase, dims, opts){
   var reg = { fase:fase, fonte:fonte, em:Date.now(), perguntas:[], contradicoes:[] }, k = 0;
   var posPega = 1 + Math.floor(Math.random() * Math.min(2, max - 1));   /* a pegadinha entra na 2ª ou 3ª pergunta */
   if(max < 2) posPega = -1;
-  function certo(){ return pares(fase).every(function(par){ return certeza(par[0]) >= META && certeza(par[1]) >= META; }); }
+  var demo = !!opts.demo;   /* 08/12 · Daniel: na prévia, ver o Tira-Teima mesmo quando o app já tem certeza (modo demonstração: não grava nada) */
+  if(demo) max = 1;
+  function certo(){ if(demo) return false; return pares(fase).every(function(par){ return certeza(par[0]) >= META && certeza(par[1]) >= META; }); }
   return new Promise(function(fim){
     function termina(){ var el = document.getElementById("gccor"); if(el) el.remove();
+      if(demo) return fim(-1);
       GC.atualiza(); reg.hipoteses = pares(fase).map(function(par){ return { dims:par, hipotese:txtHip(par), ids:hipotese(par), placar:placar(par) }; });
       reg.sobrou = duvidas(FASE_DIMS[fase]); var s = ler(); (s.coringas = s.coringas || {})[fonte] = reg; grava(s); fim(reg.perguntas.length); }
     function proximaTela(){
       GC.atualiza();
       if(k >= max || certo() || (k >= CORINGA_MIN && k !== posPega && certo())) return termina();
-      var q = null; for(var t = 0; t < 4 && (!q || jaPerguntou(q)); t++) q = montaPergunta(fase, k + t, k === posPega && t === 0);
-      if(!q || jaPerguntou(q)) return termina(); marcaPerguntada(q); GC.ultima = q;   /* só para o robô de teste das personas */
+      var q = null;
+      if(demo) q = perguntaDemo(fase);
+      else { for(var t = 0; t < 4 && (!q || jaPerguntou(q)); t++) q = montaPergunta(fase, k + t, k === posPega && t === 0);
+        if(!q || jaPerguntou(q)) return termina(); marcaPerguntada(q); } GC.ultima = q;   /* só para o robô de teste das personas */
       var antes = q.par ? +(certeza(q.par[0]) * certeza(q.par[1])).toFixed(3) : null;
       var el = document.getElementById("gccor"); if(el) el.remove();
       el = document.createElement("div"); el.id = "gccor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Tira-Teima");
@@ -309,16 +322,19 @@ function coringa(fase, dims, opts){
         '<div class="tt-m"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'mandala-7.webp" alt="Mandala do 7entidos"></div>' +
         '<div class="gr"><button class="tt-g" type="button" data-g="1">Girar</button></div><button class="pula" data-r="pula">Agora não</button></div>';
       document.body.appendChild(el);
-      el.querySelector("[data-g]").addEventListener("click", function(ev){ ev.stopPropagation(); var b = ev.currentTarget; if(b.disabled) return; b.disabled = true;
+      /* 08/12 · Daniel: a mandala gira SÓ UMA VEZ por fase, antes da 1ª pergunta; as outras seguem direto */
+      if(k > 0) el.innerHTML = '<div class="cx tt">' + telaPergunta(q, titulo, false) + '<button class="pula" data-r="pula">Agora não</button></div>';
+      else el.querySelector("[data-g]").addEventListener("click", function(ev){ ev.stopPropagation(); var b = ev.currentTarget; if(b.disabled) return; b.disabled = true;
         try{ click(); }catch(x){}
         var img = el.querySelector(".tt-m img"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         var ms = calmo ? 500 : 2600, alvo = (calmo ? 1 : 4) * 360 + Math.floor(Math.random() * 7) * (360 / 7);
         img.style.transition = "transform " + ms + "ms cubic-bezier(.12,.62,.2,1)"; img.getBoundingClientRect(); img.style.transform = "rotate(" + alvo + "deg)";
         setTimeout(function(){ if(!el.isConnected) return; t0 = Date.now();
-          el.innerHTML = '<div class="cx tt">' + telaPergunta(q, titulo, k === 0) + '<button class="pula" data-r="pula">Agora não</button></div>'; }, ms + 350); });
+          el.innerHTML = '<div class="cx tt">' + (demo ? '<p class="tt-demo">Demonstração: nada do que você tocar aqui será gravado.</p>' : '') + telaPergunta(q, titulo, k === 0) + '<button class="pula" data-r="pula">Agora não</button></div>'; }, ms + 350); });
       el.addEventListener("click", function(ev){ var b = ev.target.closest("button[data-r]"); if(!b) return; var r = b.dataset.r;
         try{ click(); }catch(x){}
         if(r === "pula"){ reg.pulou = true; return termina(); }
+        if(demo) return termina();
         var rr = q.tipo === "qmf" ? r : +r, txt = respostaTexto(q, rr), acertou = txt === q.aposta;
         reg.perguntas.push({ tipo:q.tipo, pegadinha:!!q.pegadinha, dims:q.par, cenas:q.cenas.map(function(c){ return c.t; }), resposta:txt,
           aposta:q.aposta, acertou:acertou, certezaAntes:antes, ms:Date.now() - t0 });
