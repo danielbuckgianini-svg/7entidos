@@ -96,8 +96,8 @@ window.PREMIUM_BTN = { nome:function(){ return qual; },
 
 var css = document.createElement("style");
 css.textContent =
- ".prembtn{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;position:absolute;right:12px;bottom:12px;min-height:56px;padding:6px 14px 6px 12px;border-radius:18px;" +
- "display:flex;align-items:center;gap:8px;background:rgba(17,27,61,.92);border:1.5px solid rgba(245,197,66,.55);color:#f4ecdc;font:800 18px/1.05 Manrope,system-ui,sans-serif;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.35)}" +
+ ".prembtn{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;position:absolute;right:12px;bottom:12px;min-height:56px;padding:6px 10px 6px 10px;border-radius:18px;" +
+ "display:flex;align-items:center;gap:6px;background:rgba(17,27,61,.92);border:1.5px solid rgba(245,197,66,.55);color:#f4ecdc;font:800 18px/1.05 Manrope,system-ui,sans-serif;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.35)}" +
  ".prembtn[hidden]{display:none}.prembtn span{color:#f5c542;font-size:20px}.prembtn b{font-weight:800}" +
  ".prembtn:focus-visible{outline:3px solid #f5c542;outline-offset:2px}" +
  ".prembtn.brilha{animation:premb 1.4s ease-in-out 3}" +
