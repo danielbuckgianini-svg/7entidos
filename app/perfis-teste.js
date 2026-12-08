@@ -62,7 +62,8 @@ function painel(){
     d.innerHTML = '<h2>Perfis de teste</h2><p>Só na prévia. Ninguém vê isto no app das lojas.</p>' +
       '<div class="pf"><b>Trabalhar só nas Fases 6 e 7</b><small>Com as respostas que já estão neste celular.</small>' +
       '<button class="s" type="button" data-a="refaz6">Refazer só a Fase 6</button><button class="s" type="button" data-a="refaz7">Refazer só a Fase 7</button>' +
-      '<button class="s" type="button" data-a="tt">Ver o Tira-Teima agora</button></div>' +
+      '<button class="s" type="button" data-a="tt">Ver o Tira-Teima agora</button>' +
+      '<button class="s" type="button" data-a="bau">Ver o baú abrindo e os presentes</button></div>' +
       '<div class="pf"><b>A minha ficha</b><small>Leva as suas respostas para outro navegador ou para a equipe testar. Tem tudo o que você respondeu: não mande para quem não é da equipe.</small>' +
       '<button class="s" type="button" data-a="copia">Copiar minha ficha</button>' +
       '<textarea id="pfCola" rows="3" aria-label="Cole aqui a ficha" placeholder="Cole aqui a ficha copiada" style="width:100%;box-sizing:border-box;min-height:56px;margin-top:10px;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 18px Manrope,system-ui,sans-serif;padding:12px"></textarea>' +
@@ -84,6 +85,7 @@ function painel(){
       else if(a === "tt"){ d.remove(); if(!window.GC || !GC.coringa){ alert("O Tira-Teima ainda não carregou. Recarregue a página."); return; }
         GC.atualiza(); if(!GC.duvidas(GC.FASE_DIMS[5]).length){ GC.coringa(5, GC.FASE_DIMS[5], { demo:true, titulo:"Tira-Teima" }); return; }   /* já tem certeza: modo demonstração, sem gravar nada */
         var fT = "tira-teima-previa-" + Date.now(); GC.coringa(5, GC.FASE_DIMS[5], { fonte:fT }).then(function(n){ var rg = (GC.estado().coringas || {})[fT] || {}; if(n === 0 && !rg.pulou && !document.getElementById("gccor")) GC.coringa(5, GC.FASE_DIMS[5], { demo:true, titulo:"Tira-Teima" }); }); }
+      else if(a === "bau"){ d.remove(); if(typeof window.f7eDemoRitual !== "function"){ alert("A Fase 7 ainda não carregou. Recarregue a página."); return; } window.f7eDemoRitual(); }
       else if(a === "copia") copiaFicha();
       else if(a === "cola") colaFicha(document.getElementById("pfCola").value);
       else if(a === "persona") aplica(personas[i].dados);
@@ -93,7 +95,7 @@ function painel(){
 }
 window.perfisTeste = painel;
 /* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada): vai dentro da barra da prévia, ao lado de "PRÉVIA". */
-var SELO = "Atualizado 08/12 · IA nas Fases 6 e 7";
+var SELO = "Atualizado 08/12 · IA nas Fases 6 e 7 · baú";
 function selo(){ var bar = document.getElementById("prevnav"); if(!bar){ if((selo.n = (selo.n || 0) + 1) < 20) setTimeout(selo, 500); return; }
   if(document.getElementById("seloPrev")) return; var d = document.createElement("b"); d.id = "seloPrev"; d.textContent = SELO;
   var b0 = bar.querySelector("b"); if(b0) b0.after(d); else bar.prepend(d); }

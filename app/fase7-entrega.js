@@ -37,6 +37,19 @@ css.textContent =
  ".f7e-prev{all:unset;cursor:pointer;display:block;text-align:center;min-height:56px;line-height:56px;margin-top:8px;color:#a9b3d1;font-size:18px;text-decoration:underline}" +
  ".f7e-nota{font-size:18px;color:#c9d1ea;margin:6px 0}" +
  ".f7e-onde{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(21,17,10,.08);border:1px dashed rgba(21,17,10,.35);font-size:18px;line-height:1.35;font-weight:600}";
+css.textContent +=
+ /* 08/12 · ritual do embrulho: o presente fechado, a revelação e a dourada */
+ ".f7e-emb{position:relative;margin:12px auto 14px;width:100%;max-width:300px;aspect-ratio:16/10;border-radius:22px;background:linear-gradient(150deg,#1b2a5c,#0e1838);border:1.5px solid rgba(245,197,66,.5);box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:hidden}" +
+ ".f7e-emb:before,.f7e-emb:after{content:'';position:absolute;background:linear-gradient(90deg,#c99a2e,#f5c542,#c99a2e)}.f7e-emb:before{left:50%;top:0;bottom:0;width:22px;margin-left:-11px}.f7e-emb:after{top:50%;left:0;right:0;height:22px;margin-top:-11px}" +
+ ".f7e-emb img{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;z-index:2;box-shadow:0 0 0 5px #f5c542,0 0 22px rgba(245,197,66,.6)}" +
+ ".f7e-emb.dourada{background:linear-gradient(150deg,#fff3c4,#e0a800);border-color:#fff3c4;box-shadow:0 0 40px rgba(245,197,66,.65)}.f7e-emb.dourada:before,.f7e-emb.dourada:after{background:linear-gradient(90deg,#8a5a00,#5a3b00,#8a5a00)}" +
+ ".f7e-emb.mexe{animation:f7emexe 2.4s ease-in-out infinite}@keyframes f7emexe{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-2.5deg)}94%{transform:rotate(2.5deg)}}" +
+ ".f7e-abre{animation:f7eabre .9s cubic-bezier(.2,.8,.2,1) both}@keyframes f7eabre{0%{opacity:0;transform:scale(.6) rotateY(80deg)}60%{opacity:1}100%{transform:scale(1) rotateY(0)}}" +
+ ".f7e-brilho{position:relative}.f7e-brilho:before{content:'';position:absolute;inset:-30px;z-index:-1;background:radial-gradient(circle,rgba(245,197,66,.55),transparent 65%);animation:f7ebr 1.8s ease-out both}@keyframes f7ebr{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:.25;transform:scale(1.15)}}" +
+ ".f7e-carta.grande b{font-size:26px;line-height:1.3}" +
+ ".f7e-sobe{animation:f7esobe 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes f7esobe{0%{opacity:0;transform:translateY(60px) scale(.8)}100%{opacity:1;transform:none}}" +
+ ".f7e-mais{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;min-height:56px;margin:14px 0 4px;border-radius:16px;border:1.5px dashed rgba(245,197,66,.7);color:#ffe9a8;font-weight:800;font-size:19px;line-height:56px}" +
+ "@media (prefers-reduced-motion:reduce){.f7e-emb.mexe,.f7e-abre,.f7e-brilho:before,.f7e-sobe{animation:none}}";
 document.head.appendChild(css);
 (function(){ var c2 = document.createElement("style"); c2.textContent = ".f7e-ia{margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(32,48,100,.45);font-size:18px;text-align:left}.f7e-ia summary{cursor:pointer;font-weight:800;min-height:44px}.f7e-ia ul{padding-left:20px;margin:8px 0}.f7e-ia li{margin:4px 0}"; document.head.appendChild(c2); })();
 
@@ -56,6 +69,14 @@ function soma(d, n){ var x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + 
 function hoje(s){ return soma(base(), (s || ler()).pulo || 0); }
 function dia(s, d){ d = d || hoje(s); s.dias[d] = s.dias[d] || {}; return s.dias[d]; }
 function minus(t){ t = String(t || ""); return t.charAt(0).toLowerCase() + t.slice(1); }
+var CALMO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function somAbre(dourada){ try{ if(typeof tom !== "function") return; tom(784, .5); setTimeout(function(){ tom(1175, .7); }, 160); if(dourada) setTimeout(function(){ tom(1568, .9); }, 340); }catch(x){} try{ vibra(dourada ? [10,40,10,40,20] : [10,40,10]); }catch(x){} }
+function mandala(){ return img("mandala-7.webp"); }
+/* a frase da companhia antes de cada presente (Daniel 15:45: "venho guardando" = vínculo). Varia por dia e por presente. */
+var GUARDEI = ["Venho guardando uma coisa pra você…","Tinha guardado uma coisa pra você…","Guardei isso pensando em você…","Faz um tempinho que eu venho guardando isto pra você…","Separei com calma uma coisa pra você…","Estava guardando isto pra hoje…"];
+var GUARDEI_D = ["Essa eu guardei com um carinho especial…","Essa é das raras. Venho guardando há um tempo…"];
+function hashT(t){ var h = 0; for(var k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) | 0; return h >>> 0; }
+function fraseGuardei(d, i, dourada){ var L = dourada ? GUARDEI_D : GUARDEI; return L[(hashT(d) + i) % L.length]; }
 function notasHtml(fn, extra){ return '<div class="f7e-notas">' + [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" onclick="' + fn + '(' + (extra != null ? extra + ',' : '') + n + ')">' + n + '</button>'; }).join("") + '</div>'; }
 
 /* ---------- o que vai para o Rei ---------- */
@@ -132,7 +153,9 @@ function pedeAoRei(s){ var ctx = contexto(s);
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; return r; }
     var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, origem:origemIA(g.de), fonte:"ia" }; });
     var resto = (r.sugestoes || []).filter(function(g){ return novas.every(function(n){ return n.id !== g.id; }); });
-    r.sugestoes = novas.concat(resto).slice(0, N);
+    var dour = (r.sugestoes || []).some(function(g){ return g.dourada; });
+    r.sugestoes = novas.concat(resto).slice(0, N).map(function(g){ var c = Object.assign({}, g); c.dourada = false; return c; });
+    if(dour && r.sugestoes.length) r.sugestoes[r.sugestoes.length - 1].dourada = true;
     if(j.cartinha) r.cartinha = [{ texto:j.cartinha.texto, ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }), origem:origemIA(j.cartinha.de) }];
     r.ia = { usou:true, modelo:j.modelo, custo:j.custo_usd, ms:j.ms, jogadas:j.jogadas || [], daIA:novas.length }; return r; }); }
 function pedeAoRei0(s, ctx){
@@ -152,10 +175,15 @@ window.f7eGira = function(){ tq();
   mostra('<div class="rot">Fase 7 aberta</div><div class="f7e-chave" aria-hidden="true">🔑</div>' +
     '<h2>Você chegou.</h2>' +
     brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.") +
-    '<button class="btn" type="button" onclick="f7eCartinha()">Abrir</button>',
+    (window.BAU_IMG ? window.BAU_IMG(6) + companhia("Desde a Fase 1 eu venho guardando isso pra você…") + '<button class="btn" type="button" onclick="f7eAbreBau()">Abrir o baú</button>'
+      : '<button class="btn" type="button" onclick="f7eCartinha()">Abrir</button>'),
     function(){ try{ vibra([10,40,10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
 };
 
+/* o baú abre (uma vez na vida): luz, som suave, e a cartinha sobe de dentro dele */
+window.f7eAbreBau = function(){ tq(); try{ window.BAU_ABRE && window.BAU_ABRE(); }catch(x){} somAbre(true);
+  mostra('<div class="rot">Fase 7</div><div class="f7e-brilho">' + window.BAU_IMG(7, "f7e-abre") + '</div>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…"));
+  setTimeout(function(){ f7eCartinha(true); }, CALMO ? 300 : 1600); };
 /* =================== A CARTINHA (as leituras confirmadas) =================== */
 /* 08/12 · Sala 33 Bloco 3: a cartinha CRUZA respostas de fases diferentes (o Rei monta: servidor-rei/rei-fios.js) */
 function deOnde(o){ if(!o || !o.length) return '<p class="f7e-onde">De onde veio (só na prévia): lista fixa do app</p>';
@@ -167,16 +195,17 @@ function painelIA(s){ var ia = dia(s).ia; if(!ia) return "";
   return '<details class="f7e-ia"><summary>O que foi para a IA (só na prévia)</summary><p>Só respostas de listas do app. Nada do que você escreveu com as suas palavras sai do celular.</p><ul>' + L.join("") + '</ul>' +
     (j.status === "ok" ? '<p>Resposta: ' + e(j.modelo) + ' · ' + e(String(j.ms)) + ' ms · custo US$ ' + e(String(j.custo_usd)) + (j.jogadas && j.jogadas.length ? ' · jogadas fora: ' + j.jogadas.map(function(x){ return e(x.texto) + ' (' + e(x.motivo) + ')'; }).join("; ") : '') + '</p>'
       : '<p>A IA não respondeu (' + e(j.motivo || "?") + '). As surpresas vieram da lista do app.</p>') + '</details>'; }
-window.f7eCartinha = function(){ tq(); noFim(); topo();
+window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
-  mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Olha o que eu já sei de você") + companhia("Juntando as suas respostas…"));
+  var topoBau = window.BAU_IMG && window.BAU_ABERTO && window.BAU_ABERTO() ? '<div class="f7e-brilho">' + window.BAU_IMG(7) + '</div>' : '';
+  if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…"));
   pedeAoRei(s).then(function(r){
     var C = (r && r.cartinha) || [], html;
     if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
       (c.ideia ? '<p style="margin:8px 0 0;font-weight:800;font-size:19px">Que tal? ' + e(c.ideia) + '</p>' : '') + deOnde(c.origem) + '</div>'; }).join("");
     else { var L = pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean).slice(0, 3);
       html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : ''; }
-    mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Olha o que eu já sei de você") + html +
+    mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + brisa("Olha o que eu já sei de você") + '<div class="f7e-sobe">' + html + '</div>' +
       '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>'); }); };
 
 /* =================== COMO VOCÊ SE SENTE (manhã e noite) =================== */
@@ -209,40 +238,69 @@ window.f7eManha = function(){ tq(); noFim(); topo();
       /* o que apareceu hoje entra no histórico (não repete em 14 dias) */
       d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto }); });
       grava(s2); f7eManha(); }); }
-  var r = d.rei, resp = d.resp || {}, html = '<div class="rot">Fase 7 · Manhã</div>';
-  if(r.termometro != null) html += '<p class="sub" style="margin:0">A sua semana: ' + String(r.termometro).replace(".", ",") + ' de 10</p><div class="f7e-barra"><i style="width:' + Math.round(r.termometro * 10) + '%"></i></div>';
-  html += companhia(r.sugestoes.length > 1 ? "Separei " + r.sugestoes.length + " surpresas para hoje. Escolha a que quiser." : r.sugestoes.length ? "Separei uma surpresa para hoje." : "Hoje eu ainda estou te conhecendo.");
-  (r.extras || []).forEach(function(x){ html += '<p class="f7e-nota">' + e(x.texto) + '</p>'; });
-  if(r.memoria) html += '<p class="f7e-nota">' + e(r.memoria.texto) + '</p>';
-  r.sugestoes.forEach(function(g, i){ var rr = resp[g.id] || {};
-    var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "");
+  var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · Manhã</div>';
+  var bauTopo = window.BAU_IMG ? '<div style="max-width:150px;margin:0 auto">' + window.BAU_IMG(7) + '</div>' : '';
+  function cartaHtml(g, i, grande){ var rr = resp[g.id] || {}, h = '';
+    var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + (grande ? " grande" : "");
     var rot = g.dourada ? "Surpresa dourada" : g.ritual ? "O ritual da semana" : "Surpresa " + (i + 1);
-    html += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
-    if(rr.feito && rr.nota == null) html += '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i);
-    else if(rr.feito) html += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>';
-    else if(rr.hoje) html += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>';
-    else if(rr.naoQuero) html += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Combinado. Não volta mais.</p>';
-    else html += '<div class="f7e-ops"><button type="button" onclick="f7eFiz(' + i + ')">Fiz</button><button type="button" onclick="f7eHojeNao(' + i + ')">Hoje não</button><button type="button" onclick="f7eNaoQuero(' + i + ')">Não quero</button></div>';
-    html += '</div>'; });
+    h += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
+    if(rr.feito && rr.nota == null) h += '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i);
+    else if(rr.feito) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>';
+    else if(rr.hoje) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>';
+    else if(rr.naoQuero) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Combinado. Não volta mais.</p>';
+    else h += '<div class="f7e-ops"><button type="button" onclick="f7eFiz(' + i + ')">Fiz</button><button type="button" onclick="f7eHojeNao(' + i + ')">Hoje não</button><button type="button" onclick="f7eNaoQuero(' + i + ')">Não quero</button></div>';
+    return h + '</div>'; }
+  function rodape(){ var h = '';
+    if(s.hall.length) h += '<p class="f7e-nota">Os seus momentos nota 10: ' + s.hall.slice(-3).map(e).join(" · ") + '</p>';
+    return h + painelIA(s) + '<button class="f7e-prev" type="button" onclick="f7eNoite()">Pular para a noite (só no teste)</button>'; }
+  if(!N){ mostra(html + companhia("Hoje eu ainda estou te conhecendo.") + rodape()); return; }
+  /* 1) acabou de abrir um presente: ele aparece sozinho, grande, com a revelação */
+  if(d.vendo != null && d.vendo < ab){ var gv = r.sugestoes[d.vendo];
+    html += '<div class="f7e-brilho f7e-abre">' + cartaHtml(gv, d.vendo, true) + '</div>';
+    if(ab < N) html += '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>';
+    else html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '');
+    mostra(html + rodape(), function(){ if(d.som !== d.vendo){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); } }); return; }
+  /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
+  if(ab < N){ var g = r.sugestoes[ab];
+    html += bauTopo + companhia(fraseGuardei(hoje(s), ab, g.dourada)) +
+      '<div class="f7e-emb mexe' + (g.dourada ? ' dourada' : '') + '" role="img" aria-label="' + (g.dourada ? "Um presente dourado, fechado" : "Um presente fechado") + '"><img src="' + mandala() + '" alt=""></div>' +
+      '<button class="btn" type="button" onclick="f7eAbrePresente()">' + (g.dourada ? "Abrir o presente dourado" : "Abrir") + '</button>' +
+      (ab > 0 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as que você já abriu</button>' : '');
+    mostra(html + rodape()); return; }
+  /* 3) todas abertas: despedida e as de hoje (para marcar Fiz / Hoje não depois) */
+  html += companhia("Por hoje é tudo. Amanhã tem mais guardado pra você.");
+  if(r.termometro != null) html += '<p class="sub" style="margin:0">A sua semana: ' + String(r.termometro).replace(".", ",") + ' de 10</p><div class="f7e-barra"><i style="width:' + Math.round(r.termometro * 10) + '%"></i></div>';
+  (r.extras || []).forEach(function(x){ html += '<p class="f7e-nota">' + e(x.texto) + '</p>'; }); if(r.memoria) html += '<p class="f7e-nota">' + e(r.memoria.texto) + '</p>';
   if(r.serie) html += '<p class="f7e-nota">' + e(r.serie.nome) + ': capítulo ' + r.serie.capitulo + '.</p>';
-  if(s.hall.length) html += '<p class="f7e-nota">Os seus momentos nota 10: ' + s.hall.slice(-3).map(e).join(" · ") + '</p>';
-  html += painelIA(s);
-  html += '<button class="f7e-prev" type="button" onclick="f7eNoite()">Pular para a noite (só no teste)</button>';
+  r.sugestoes.forEach(function(g, i){ html += cartaHtml(g, i, false); });
+  mostra(html + rodape()); };
+window.f7eAbrePresente = function(){ tq(); var s = ler(), d = dia(s), N = ((d.rei || {}).sugestoes || []).length; d.abertas = Math.min(N, (d.abertas || 0) + 1); d.vendo = d.abertas - 1; grava(s);
+  f7eManha(); };
+window.f7eProximo = function(){ tq(); var s = ler(), d = dia(s); d.vendo = null; d.verTodas = false; grava(s); f7eManha(); };
+window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s); d.vendo = null; d.verTodas = true; grava(s);
+  var r = d.rei, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · As de hoje</div>' + companhia(ab < N ? "Estas você já abriu. Ainda tem presente fechado esperando." : "As surpresas de hoje.");
+  /* só as que ela já abriu */
+  var resp = d.resp || {};
+  r.sugestoes.slice(0, ab).forEach(function(g, i){ var rr = resp[g.id] || {}; html += '<div class="f7e-carta' + (g.dourada ? " dourada" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + '"><small>' + (g.dourada ? "Surpresa dourada" : "Surpresa " + (i + 1)) + '</small><b>' + e(g.texto) + '</b>' +
+    (rr.feito && rr.nota == null ? '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i) : rr.feito ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>' : rr.hoje ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>' : rr.naoQuero ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Combinado. Não volta mais.</p>' :
+      '<div class="f7e-ops"><button type="button" onclick="f7eFiz(' + i + ')">Fiz</button><button type="button" onclick="f7eHojeNao(' + i + ')">Hoje não</button><button type="button" onclick="f7eNaoQuero(' + i + ')">Não quero</button></div>') + '</div>'; });
+  html += ab < N ? '<button class="btn" type="button" onclick="f7eProximo()">Abrir o próximo presente</button>' : '<button class="btn" type="button" onclick="f7eProximo()">Voltar</button>';
   mostra(html); };
 function registra(i, o){ var s = ler(), d = dia(s), g = d.rei.sugestoes[i]; d.resp = d.resp || {};
   d.resp[g.id] = Object.assign(d.resp[g.id] || {}, o);
   var h = s.historico.filter(function(x){ return x.id === g.id && x.quando === hoje(s); })[0];
   if(!h){ h = { id:g.id, quando:hoje(s), sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto }; s.historico.push(h); }
   Object.assign(h, o); grava(s); return { s:s, g:g }; }
-window.f7eFiz = function(i){ tq(); registra(i, { feito:true }); f7eManha(); };
-window.f7eHojeNao = function(i){ tq(); registra(i, { hoje:true }); f7eManha(); };
+function volta(){ var d = dia(ler()); if(d.verTodas && d.vendo == null) return f7eTodas(true); f7eManha(); }
+window.f7eFiz = function(i){ tq(); registra(i, { feito:true }); volta(); };
+window.f7eHojeNao = function(i){ tq(); registra(i, { hoje:true }); volta(); };
 window.f7eNaoQuero = function(i){ tq(); var x = registra(i, { naoQuero:true });
   try{ FICHA.nao(7, { id:"f7:nao:" + x.g.id, tipo:"sugestao-recusada", item:x.g.id, rotulo:x.g.texto, forca:"forte" }); }catch(z){}
-  f7eManha(); };
+  volta(); };
 window.f7eNota = function(i, n){ tq(); var x = registra(i, { nota:n });
   if(n === 10 && x.s.hall.indexOf(x.g.texto) < 0){ x.s.hall.push(x.g.texto); grava(x.s); }
   try{ FICHA.escreve(7, { id:"f7:fez:" + x.g.id, tipo:"sugestao-feita", item:x.g.id, rotulo:x.g.texto, forca:n >= 7 ? "forte" : "media", extra:{ nota:n } }); }catch(z){}
-  f7eManha(); };
+  volta(); };
 
 /* =================== NOITE =================== */
 window.f7eNoite = function(){ tq(); noFim(); topo(); perguntaSente("noite"); };
@@ -261,6 +319,10 @@ window.f7eBoaNoite = function(){ tq(); var s = ler(), d = dia(s);
     '<button class="f7e-prev" type="button" onclick="f7eManha()">Voltar para a manhã (só no teste)</button>'); };
 window.f7eAmanha = function(){ tq(); var s = ler(); s.pulo = (s.pulo || 0) + 1; grava(s); f7eManha(); };
 
+/* só na prévia: rever o baú abrindo e os presentes de hoje (não chama a IA de novo: as surpresas de hoje ficam as mesmas) */
+window.f7eDemoRitual = function(){ var s = ler(), d = dia(s); s.cartinha = null; d.abertas = 0; d.vendo = null; d.som = null; d.verTodas = false; grava(s);
+  try{ window.BAU_FECHA_TESTE && window.BAU_FECHA_TESTE(); }catch(x){}
+  if(!s.chave) return window.f7Chave(); window.f7eGira(); };
 /* a entrada da Fase 7 na prévia */
 window.f7Home = function(){ var s = ler(); if(!s.chave) return window.f7Chave(); if(!s.cartinha) return window.f7eCartinha(); return window.f7eManha(); };
 })();
