@@ -26,7 +26,8 @@ const ATRAPALHA = ["Falta de tempo","Cansaço","Falta de dinheiro","Não tenho c
 const slug = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const IDS = CARTOES.map(slug);
 const arqFoto = k => "tesouro-"+IDS[k]+".png";
-window.TESOURO_FOTOS = IDS.map((_,k)=>arqFoto(k));   /* lista das 10 fotos a fazer no Canva */
+window.TESOURO_FOTOS = IDS.map((_,k)=>arqFoto(k));
+window.TESOURO_NOMES = Object.fromEntries(IDS.map((id,k)=>[id,CARTOES[k]]));   /* lista das 10 fotos a fazer no Canva */
 
 /* 01/12: 2 cartões mudaram de nome; quem já respondeu continua com a resposta, no nome novo */
 const NOMES_ANTIGOS = {"bater-papo-com-uma-amiga":"bater-papo-com-alguem-querido","dancar-sozinha-em-casa":"dancar-em-casa-do-meu-jeito"};
@@ -114,7 +115,8 @@ function fimTesouro(){
     <div class="ts-ops atr">${ATRAPALHA.map(t=>`<button class="btn sec ${atual===t?"sel":""}" type="button" onclick="tsAtrapalha(this)">${esc(t)}</button>`).join("")}</div>
     <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
 }
-function sair(){ resp.tesouro_completo = true; window.VOLTA_SUB = null; salvaLocal(); avanca(); }
+function guardaTesouro(){ if(typeof PREVIA==="undefined"||!PREVIA) return; try{ localStorage.setItem("7e_tesouro", JSON.stringify({ r1:r1(), r2:r2(), atrapalha:resp.tesouro_atrapalha || null, em:Date.now() })); }catch(e){} }   /* 08/12 · a Fase 7 usa (não some quando a Fase 1 recomeça a tela) */
+function sair(){ resp.tesouro_completo = true; window.VOLTA_SUB = null; salvaLocal(); guardaTesouro(); avanca(); }
 
 /* ---------- respostas ---------- */
 window.tsVai = (f,n) => { click(); f==="r1" ? rodada1(n) : rodada2(n); };

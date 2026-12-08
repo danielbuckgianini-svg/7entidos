@@ -6,8 +6,8 @@
      - um armazenamento KV chamado REI (Workers KV), ligado ao Worker com o nome "REI";
      - um gatilho semanal (Cron Trigger), por exemplo "0 9 * * 1" (toda segunda, 6h da manhã em Brasília), para os eventos.
    Rotas:
-     POST /rei/sugestoes   corpo: { pontes, rotina, historico, sensacoes, manha, nasc:{d,m,a}, hoje:{data,diaSemana}, escolhidos, cidade }
-                           responde: { sugestoes:[5], termometro, memoria, extras, serie }   (o degrau nunca volta para o app)
+     POST /rei/sugestoes   corpo: { pontes, rotina, historico, sensacoes, manha, nasc:{d,m,a}, hoje:{data,diaSemana}, escolhidos, cidade, fios }
+                           responde: { sugestoes:[5], termometro, memoria, extras, serie, cartinha }   (o degrau nunca volta para o app)
      GET  /rei/eventos?cidade=santos   a lista conferida (só para conferência)
    Só aceita chamadas do site 7entidos (e da prévia).
    ===================================================================== */

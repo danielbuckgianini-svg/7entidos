@@ -214,8 +214,10 @@ function tiVolteAmanha(){ window.rgTopo("teste de imagens");
     ${voltaMapa()}`); }
 
 /* ---------- 3 · o resultado (só o tipo e uma frase) ---------- */
+/* 08/12 · Daniel: o nome do tipo ("Lago calmo" etc.) nunca aparece para a pessoa; só a frase. Só na prévia por enquanto. */
+const SEM_NOME = typeof PREVIA!=="undefined" && PREVIA;
 function tiResultadoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
-  return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><h2>${T.n}</h2><p>${esc(T.f)}</p>
+  return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div>${SEM_NOME?"":`<h2>${T.n}</h2>`}<p>${esc(T.f)}</p>
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div>
     <p class="ti-aviso">${AVISO}</p>`; }
 window.tiResultadoHTML = () => { tiCarrega(); return TI.tipo ? tiResultadoHTML() : ""; };
@@ -240,7 +242,7 @@ function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g
       const r=Math.max(fw/foto.width,fh/foto.height); g.drawImage(foto,x+(fw-foto.width*r)/2,y+(fh-foto.height*r)/2,foto.width*r,foto.height*r); g.restore(); }
     g.textAlign="center"; g.fillStyle="#f5c542"; g.font="700 34px 'Space Mono', monospace"; g.fillText("MEU TIPO NO 7ENTIDOS",W/2,120);
     const y0=foto?720:430; g.font="150px serif"; g.fillText(T.e,W/2,y0+40);
-    g.fillStyle=T.cor; g.font="800 108px Fraunces, Georgia, serif"; g.fillText(T.n,W/2,y0+190);
+    g.fillStyle=T.cor; g.font="800 108px Fraunces, Georgia, serif"; if(!SEM_NOME) g.fillText(T.n,W/2,y0+190);
     g.fillStyle="#f3ecd8"; g.font="500 46px Inter, system-ui, sans-serif";
     const linhas=[]; let l=""; T.f.split(" ").forEach(w=>{ const t=l?l+" "+w:w; if(g.measureText(t).width>880){ linhas.push(l); l=w; } else l=t; }); if(l) linhas.push(l);
     linhas.forEach((t,k)=>g.fillText(t,W/2,y0+280+k*62));
@@ -250,7 +252,7 @@ function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g
    };
     const gera=()=>new Promise((ok,er)=>{ try{ cv.toBlob(b=>b?ok(b):er(),"image/png"); }catch(e){ er(e); } });
     desenha(foto0,mand0); return gera().catch(()=>{ desenha(null,null); return gera(); }); }); }
-const textoShare = () => { const T=TIPOS[TI.tipo||tiTipo()]; return `Fiz o teste de imagens do 7entidos e deu: ${T.e} ${T.n}! ${T.f} Descubra o seu. Assista aos episódios no nosso canal: ${YT}`; };
+const textoShare = () => { const T=TIPOS[TI.tipo||tiTipo()]; return SEM_NOME ? `Fiz o teste de imagens do 7entidos. ${T.f} Descubra o seu. Assista aos episódios no nosso canal: ${YT}` : `Fiz o teste de imagens do 7entidos e deu: ${T.e} ${T.n}! ${T.f} Descubra o seu. Assista aos episódios no nosso canal: ${YT}`; };
 /* 01/12 (Paola): abre o cartão na tela primeiro e manda a imagem certa com o link do 7entidos (compartilhar.js) */
 window.tiCompartilha = function(){ click(); tiCarrega(); if(window.cartaoMostra) return cartaoMostra({ titulo:"Meu tipo", gerar:tiCartao, nome:"Meu-tipo-7entidos.png", texto:textoShare() }); };
 

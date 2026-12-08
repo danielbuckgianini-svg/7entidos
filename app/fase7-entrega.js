@@ -34,7 +34,8 @@ css.textContent =
  ".f7e-barra{height:14px;border-radius:999px;background:rgba(169,179,209,.25);overflow:hidden;margin:4px 0 14px}.f7e-barra i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#7ddb8b)}" +
  ".f7e-chave{font-size:76px;text-align:center;margin:6px 0;filter:drop-shadow(0 0 22px #f5c542)}" +
  ".f7e-prev{all:unset;cursor:pointer;display:block;text-align:center;min-height:56px;line-height:56px;margin-top:8px;color:#a9b3d1;font-size:18px;text-decoration:underline}" +
- ".f7e-nota{font-size:18px;color:#c9d1ea;margin:6px 0}";
+ ".f7e-nota{font-size:18px;color:#c9d1ea;margin:6px 0}" +
+ ".f7e-onde{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(21,17,10,.08);border:1px dashed rgba(21,17,10,.35);font-size:18px;line-height:1.35;font-weight:600}";
 document.head.appendChild(css);
 
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -57,18 +58,39 @@ function notasHtml(fn, extra){ return '<div class="f7e-notas">' + [0,1,2,3,4,5,6
 
 /* ---------- o que vai para o Rei ---------- */
 function pontes(){ try{ return (F6_PONTES() || {}).pontes || []; }catch(x){ return []; } }
+/* 08/12 · Sala 33 Bloco 2: os FIOS — o que o app já sabe com certeza (só o forte; o fraco fica de fora) */
+function tesouro(){ var r = null, t = js("7e_tesouro"); if(t) r = t; else { var a = js("7e_app_novo"); if(a && a.resp) r = { r1:a.resp.tesouro_r1, r2:a.resp.tesouro_r2, atrapalha:a.resp.tesouro_atrapalha }; }
+  if(!r || !r.r1) return null; var N = window.TESOURO_NOMES || {};
+  var ama = Object.keys(r.r1).filter(function(k){ return r.r1[k] === "amo"; });
+  return { itens:ama.filter(function(k){ return (r.r2 || {})[k] === "quase_nunca"; }).slice(0, 3), atrapalha:r.atrapalha || null,
+    amaJa:ama.filter(function(k){ return (r.r2 || {})[k] && (r.r2 || {})[k] !== "quase_nunca"; }),
+    amaSempre:ama.filter(function(k){ return (r.r2 || {})[k] === "sempre"; }).map(function(k){ return N[k] || k; }),
+    naoGosta:Object.keys(r.r1).filter(function(k){ return r.r1[k] === "nao_gosto"; }).map(function(k){ return N[k] || k; }) }; }
+function fios(){ var F = { fortes:{}, fracos:[], dez:null, tesouro:null, naos:[], vistos:[] };
+  try{ GC.atualiza(); ["tema","sentido","motivo","tipo"].forEach(function(d){ var t = GC.topo(d);
+    if(t && t.p >= GC.META) F.fortes[d] = { id:t.id, nome:t.nome, p:Math.round(t.p * 100) }; else F.fracos.push(d); }); }catch(x){}
+  try{ var z = GC.dez(); if(z && z.forca !== "fraca"){ var rg = js("7e_regua"), r = rg && rg.reg && rg.reg[10], fin = (r && r.final) || "";
+    F.dez = { rotulo:z.rotulo, motivo:z.motivo || null, quando:fin.indexOf(" · ") > 0 ? fin.split(" · ").slice(1).join(" · ") : null, porque:(r && r.porque) || null };
+    try{ var q = (FICHA.carrega().gavetas.regua || []).filter(function(p){ return p.id === "f3:regua:10"; })[0], qx = (q && q.extra) || {};
+      if(!F.dez.quando && qx.quando_e) F.dez.quando = qx.quando_e; if(!F.dez.porque && qx.porque) F.dez.porque = qx.porque; }catch(x){} } }catch(x){}
+  F.tesouro = tesouro();
+  try{ F.naos = ((F6_RESUMO() || {}).naos || []).slice(); }catch(x){}
+  if(F.tesouro) F.naos = F.naos.concat(F.tesouro.naoGosta);
+  try{ F.vistos = Object.keys(GC.estado().perguntadas || {}); }catch(x){}
+  return F; }
+window.F7_FIOS = fios;
 function escolhidos(){ var L = []; try{ var f = FICHA.carrega(); Object.keys(f.gavetas || {}).forEach(function(k){ (f.gavetas[k] || []).forEach(function(p){ if(p.rotulo) L.push(p.rotulo); if(p.item) L.push(p.item); }); }); }catch(x){} return L; }
 function contexto(s){ var d = hoje(s), P = pontes(), sens = [];
   Object.keys(s.dias).forEach(function(k){ var x = s.dias[k]; if(x.manha && x.manha.nota != null) sens.push({ dia:k, nota:x.manha.nota }); if(x.noite && x.noite.nota != null) sens.push({ dia:k, nota:x.noite.nota }); });
   return { pontes:P.filter(function(p){ return p.passou; }), pontesFracas:P.filter(function(p){ return !p.passou && !p.caiu; }),
     rotina:js("7e_rotina") || null, historico:s.historico, sensacoes:sens, manha:(s.dias[d] || {}).manha || null, nasc:js("7e_nasc") || null,
-    hoje:{ data:d, diaSemana:new Date(d + "T12:00:00").getDay() }, escolhidos:escolhidos(), cidade:"santos" }; }
+    hoje:{ data:d, diaSemana:new Date(d + "T12:00:00").getDay() }, escolhidos:escolhidos(), cidade:"santos", fios:fios() }; }
 var carregando = null;
 function rei(){ if(window.REI) return Promise.resolve(window.REI);
   function um(nome){ return new Promise(function(ok){ var sc = document.createElement("script");
-    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=4";
+    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=5";
     sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
-  if(!carregando) carregando = um("rei-logica.js").then(function(){ return um("rei-banco-extra.js"); }).then(function(){ return window.REI || null; });
+  if(!carregando) carregando = um("rei-logica.js").then(function(){ return um("rei-banco-extra.js"); }).then(function(){ return um("rei-fios.js"); }).then(function(){ return window.REI || null; });
   return carregando; }
 function pedeAoRei(s){ var ctx = contexto(s);
   if(REI_URL) return fetch(REI_URL + "/rei/sugestoes", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(ctx) })
@@ -92,12 +114,20 @@ window.f7eGira = function(){ tq();
 };
 
 /* =================== A CARTINHA (as leituras confirmadas) =================== */
+/* 08/12 · Sala 33 Bloco 3: a cartinha CRUZA respostas de fases diferentes (o Rei monta: servidor-rei/rei-fios.js) */
+function deOnde(o){ if(!o || !o.length) return '<p class="f7e-onde">De onde veio (só na prévia): lista fixa do app</p>';
+  return '<p class="f7e-onde">De onde veio (só na prévia): ' + o.map(function(x){ return "Fase " + e(x.fase) + " · " + e(x.de) + ": " + e(x.resposta); }).join(" + ") + '</p>'; }
 window.f7eCartinha = function(){ tq(); noFim(); topo();
-  var L = pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean).slice(0, 3);
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
-  mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Olha o que eu já sei de você") +
-    (L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : '') +
-    '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>'); };
+  mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Olha o que eu já sei de você") + companhia("Juntando as suas respostas…"));
+  pedeAoRei(s).then(function(r){
+    var C = (r && r.cartinha) || [], html;
+    if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
+      (c.ideia ? '<p style="margin:8px 0 0;font-weight:800;font-size:19px">Que tal? ' + e(c.ideia) + '</p>' : '') + deOnde(c.origem) + '</div>'; }).join("");
+    else { var L = pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean).slice(0, 3);
+      html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : ''; }
+    mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Olha o que eu já sei de você") + html +
+      '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>'); }); };
 
 /* =================== COMO VOCÊ SE SENTE (manhã e noite) =================== */
 function perguntaSente(quando){
@@ -137,7 +167,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   r.sugestoes.forEach(function(g, i){ var rr = resp[g.id] || {};
     var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "");
     var rot = g.dourada ? "Surpresa dourada" : g.ritual ? "O ritual da semana" : "Surpresa " + (i + 1);
-    html += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '');
+    html += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
     if(rr.feito && rr.nota == null) html += '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i);
     else if(rr.feito) html += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>';
     else if(rr.hoje) html += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>';

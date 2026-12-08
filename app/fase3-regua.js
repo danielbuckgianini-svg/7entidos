@@ -176,7 +176,7 @@ function rgParaFicha(){ if(!window.FICHA||!RG) return; const W=o=>FICHA.escreve(
       const pc = Object.assign({}, mom.pecas||{}, {sentidos:[r.sentido].concat((mom.pecas&&mom.pecas.sentidos)||[]).filter(Boolean), motivo:r.certeza>=.5?r.motivo:null});
       W({id:"f3:regua:"+n, tipo:"regua", item:contou?null:r.base, rotulo:contou?null:cap(r.base), pecas:pc, forca:fracos.has(n)?"fraca":undefined,
          extra:{numero:n, nome_do_numero:NOMES[n], porque:r.porque&&r.porque!=="o que você contou"?cap(r.porque):null, motivo_porque:r.motivo||null, certeza:r.certeza, palavra:r.palavra||null,
-                menos:r.menos?cap(r.menos):null, contou_do_jeito_dela:contou}});
+                menos:r.menos?cap(r.menos):null, contou_do_jeito_dela:contou, quando_e:PREVIA&&r.final&&r.final.indexOf(" · ")>0?r.final.split(" · ").slice(1).join(" · "):null}});
       if(mom.pecas||mom.sugestao) W({id:"f3:momento:"+n, tipo:"momento", pecas:mom.pecas||(window.FICHA.pecasDe?FICHA.pecasDe(mom.sugestao):{}), extra:{numero:n, de:mom.sugestao?"sugestao":"contou", sugestao:mom.sugestao||null}});
     });
     /* "Coloque na régua" */

@@ -105,6 +105,9 @@ function sugere(ctx){
     if(h.feito && h.nota >= 8) boasNotas++; });
   var dg = degrau(ctx), bomDia = ctx.manha && ctx.manha.nota != null && ctx.manha.nota >= 7;
   var nLonge = Math.min(2, Math.floor(boasNotas / 3)) + (bomDia ? 1 : 0); if(dg.dificil) nLonge = 0;   /* contraste: dia ruim = conforto, dia bom = novidade */
+  /* o tipo da Fase 5 só entra se estiver FORTE (o app manda em fios.fortes só o que tem certeza) */
+  var FI = ctx.fios || null, tipoF = FI && FI.fortes && FI.fortes.tipo ? (FI.fortes.tipo.id || FI.fortes.tipo) : null;
+  if(tipoF === "abe" || tipoF === "ext") nLonge++; if(tipoF === "cal" || tipoF === "org") nLonge = Math.min(nLonge, 1);
   nLonge = Math.min(nLonge, 2);
   /* os momentos dela (rotina); com chuva, prefere os de casa */
   var momentos = ((ctx.rotina && ctx.rotina.momentos) || []).filter(function(m){ return MOMENTO[m]; });
@@ -113,12 +116,25 @@ function sugere(ctx){
     if(!L.length) return HORA_GANCHO[(ctx.rotina && ctx.rotina.hora) || "varia"] || HORA_GANCHO.varia; return MOMENTO[L[hash(sal) % L.length]].g; }
   function cand(fonte, chave, deg, tipo, ponte){ var banco = SENTIDOS.indexOf(chave) >= 0 ? B[chave] : BT[chave]; if(!banco) return [];
     var nivel = banco[Math.min(deg, banco.length) - 1] || []; return nivel.map(function(a, i){ return { id:chave + ":" + deg + ":" + i, acao:a.t, fora:!!a.fora, sentido:SENTIDOS.indexOf(chave) >= 0 ? chave : null,
-      tema:SENTIDOS.indexOf(chave) < 0 ? chave : null, degrau:deg, tipo:tipo, ponte:ponte ? ponte.id : null, fonte:fonte }; }); }
+      tema:SENTIDOS.indexOf(chave) < 0 ? chave : null, degrau:deg, tipo:tipo, ponte:ponte ? ponte.id : null, fonte:fonte, prio:2,
+      origem:origemDe(ponte, chave, tipo) }; }); }
+  function origemDe(ponte, chave, tipo){ if(!ponte) return [];
+    if(ponte.origemDe){ var eS = SENTIDOS.indexOf(chave) >= 0, o = ponte.origemDe[eS ? "sentido" : "tema"];
+      if(tipo === "longe" && ponte.origemDe.sentido) return [{ fase:"2 a 6", de:"Surpresa longe: sentido vizinho do forte", resposta:ponte.origemDe.sentido.resposta }];
+      return o ? [o] : []; }
+    return [{ fase:6, de:"Ponte confirmada", resposta:ponte.leitura || ponte.id }]; }
   var pool = [];
   var base = pontes.length ? pontes : (ctx.pontesFracas || []);
+  /* 08/12 · Sala 33 Bloco 2: o que o guarda-chuva diz que está FORTE vale como uma ponte (fraco fica de fora) */
+  if(FI && FI.fortes && (FI.fortes.tema || FI.fortes.sentido)){ var ft = FI.fortes;
+    base = [{ id:"forte", passou:true, ids:{ tema:ft.tema ? ft.tema.id || ft.tema : null, sentido:ft.sentido ? ft.sentido.id || ft.sentido : null },
+      origemDe:{ tema:ft.tema ? { fase:"1 a 6", de:"Tema forte (guarda-chuva)", resposta:ft.tema.nome || ft.tema } : null,
+        sentido:ft.sentido ? { fase:"2 a 6", de:"Sentido forte (guarda-chuva)", resposta:ft.sentido.nome || ft.sentido } : null } }]
+      .concat(base.filter(function(p){ return p.id !== "forte"; })); }
   base.forEach(function(p){ var s = p.ids.sentido, t = p.ids.tema;
     /* o degrau de hoje e o de baixo; de reserva, o de cima e os mais baixos (só se faltar) */
     var niveis = [dg.hoje, Math.max(1, dg.hoje - 1)], res = [Math.min(4, dg.hoje + 1)]; for(var q = dg.hoje - 2; q >= 1; q--) res.push(q);
+    if(FI) [1, 2, 3, 4].forEach(function(x){ if(res.indexOf(x) < 0) res.push(x); });   /* com os fios: a lista fixa inteira fica de reserva */
     niveis.concat(res).filter(function(x, i, a){ return a.indexOf(x) === i; }).forEach(function(dd){ var reserva = dd !== dg.hoje && dd !== dg.hoje - 1;
       var add = function(L){ L.forEach(function(c){ c.reserva = reserva; }); pool = pool.concat(L); };
       if(s && !ruim[s]) add(cand("ponte", s, dd, "perto", p));
@@ -126,10 +142,10 @@ function sugere(ctx){
       if(s && VIZINHO[s]) add(cand("longe", VIZINHO[s], dd, "longe", p)); }); });
   if(dg.dificil) CONFORTO.forEach(function(t){ pool = pool.concat(cand("contraste", t, 1, "perto", base[0])); });
   /* novidade no caminho de sempre: só para quem tem momento fora de casa */
-  if(momentos.some(function(m){ return !MOMENTO[m].casa; })) NOVIDADE.forEach(function(n, i){ if(i < dg.hoje) pool.push({ id:"novidade:" + n.n, acao:n.t, fora:!!n.fora, degrau:i + 1, tipo:i ? "longe" : "perto", ponte:base[0] ? base[0].id : null, fonte:"novidade-" + n.n }); });
+  if(momentos.some(function(m){ return !MOMENTO[m].casa; })) NOVIDADE.forEach(function(n, i){ if(i < dg.hoje) pool.push({ id:"novidade:" + n.n, acao:n.t, fora:!!n.fora, degrau:i + 1, tipo:i ? "longe" : "perto", ponte:base[0] ? base[0].id : null, fonte:"novidade-" + n.n, origem:[{ fase:1, de:"Seu dia a dia", resposta:"tem momentos fora de casa" }] }); });
   /* natureza dentro da rotina, mesmo para quem não é de natureza (esforço pequeno, num momento fora de casa) */
   if(!base.some(function(p){ return p.ids.tema === "natureza"; }) && momentos.some(function(m){ return !MOMENTO[m].casa; }))
-    pool.push({ id:"natureza:rotina", acao:"repare numa árvore ou numa planta no caminho", fora:true, degrau:1, tipo:"longe", ponte:base[0] ? base[0].id : null, fonte:"natureza-rotina" });
+    pool.push({ id:"natureza:rotina", acao:"repare numa árvore ou numa planta no caminho", fora:true, degrau:1, tipo:"longe", ponte:base[0] ? base[0].id : null, fonte:"natureza-rotina", origem:[{ fase:1, de:"Seu dia a dia", resposta:"tem momentos fora de casa" }] });
   /* lembranças da época dela (música, novela, receita) */
   if(ctx.nasc && ctx.nasc.a && base.some(function(p){ return p.ids.tema === "memoria" || p.ids.sentido === "audicao" || p.ids.sentido === "paladar"; })){
     var ano = ctx.nasc.a + 20;
@@ -140,19 +156,34 @@ function sugere(ctx){
   /* eventos da cidade (lista do servidor, já conferida): só no 4º degrau e se combinar com uma ponte */
   (ctx.eventos || []).forEach(function(ev, i){ if(dg.hoje < 4) return; var bate = base.some(function(p){ return (ev.temas || []).indexOf(p.ids.tema) >= 0; });
     if(bate) pool.push({ id:"evento:" + (ev.id || i), acao:"que tal ir a " + ev.nome + " (" + ev.data + ", " + ev.local + ")", fora:true, degrau:4, tipo:"longe", fonte:"evento", link:ev.link }); });
+  /* 08/12 · Sala 33 Bloco 2: as sugestões que nascem do que ela contou (tesouro escondido) vêm antes da lista fixa */
+  var FIOS = raiz.REI_FIOS && FI ? raiz.REI_FIOS : null;
+  if(FIOS) pool = FIOS.candidatos(ctx, dg).concat(pool);
+  var barra = FIOS ? FIOS.barrado(ctx) : function(){ return false; };
   /* filtros: nada que ela já escolheu (eco), nada em 14 dias, nada que ela disse "não quero"; com chuva, nada na rua */
-  var todos = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !nunca[c.id] && !feito14[c.id] && !(chuva && c.fora); });
+  var todos = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !nunca[c.id] && !feito14[c.id] && !(chuva && c.fora) && !barra(c.acao); });
   var vistos = {}; todos = todos.filter(function(c){ if(vistos[c.id]) return false; vistos[c.id] = 1; return true; });
   /* camadas: 0 = novo no degrau de hoje · 1 = novo, degrau de reserva · 2 = só apareceu (sem fazer) há 7 dias ou mais */
-  function nivel(c){ return !recente[c.id] ? (c.reserva ? 1 : 0) : (recente7[c.id] ? 9 : 2); }
+  function nivel(c){ return !recente[c.id] ? (c.reserva ? 1 : 0) : (FI || recente7[c.id] ? 9 : 2); }   /* com os fios: nada que apareceu nos últimos 14 dias (resposta 6 do Daniel) */
   var sal = (hoje.data || "") + "|" + (ctx.id || "");
   pool = todos.filter(function(c){ return nivel(c) < 9; });
-  pool.sort(function(a, b){ return nivel(a) - nivel(b) || hash(sal + a.id) - hash(sal + b.id); });
+  function prio(c){ return c.prio == null ? 2 : c.prio; }
+  pool.sort(function(a, b){ return nivel(a) - nivel(b) || prio(a) - prio(b) || hash(sal + a.id) - hash(sal + b.id); });
   /* escolhe: perto primeiro, até (5 - nLonge); depois longe; se faltar, completa com perto antes de longe */
+  /* uma ideia por grupo no dia (ex.: só uma de cozinhar) */
+  var grupos = {}; pool = pool.filter(function(c){ if(!c.grupo) return true; if(grupos[c.grupo]) return false; grupos[c.grupo] = 1; return true; });
   var perto = pool.filter(function(c){ return c.tipo !== "longe"; }), longe = pool.filter(function(c){ return c.tipo === "longe"; });
   var out = perto.slice(0, N_SUGESTOES - nLonge).concat(longe.slice(0, nLonge));
   if(out.length < N_SUGESTOES) out = out.concat(perto.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
   if(out.length < N_SUGESTOES) out = out.concat(longe.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
+  /* o "como" do seu 10 (ou do motivo forte) entra na primeira sugestão */
+  var cm = FIOS ? FIOS.como(ctx) : null;
+  /* só nas que nascem do que ela contou: o tesouro; ou a do motivo forte, quando o "como" vem do seu 10. Nunca "alguém" + "com alguém" */
+  var social = cm && /alguém|quem você ama|família|amiga/.test(cm.t);
+  var ic = -1; for(var q2 = 0; q2 < out.length && ic < 0; q2++){ var o2 = out[q2];
+    if(o2.fora || (social && /alguém|quem você ama/.test(o2.acao))) continue;
+    if(o2.fonte === "tesouro" || (o2.fonte === "motivo-forte" && cm && cm.origem.fase === 3)) ic = q2; }
+  if(cm && ic >= 0){ out[ic] = Object.assign({}, out[ic], { acao:out[ic].acao + ", " + cm.t, origem:(out[ic].origem || []).concat([cm.origem]) }); }
   /* ritual (sexta-feira): a sugestão da ponte mais forte vira um ritual da semana */
   if(hoje.diaSemana === 5 && out[0]) out[0].ritual = true;
   /* surpresa dourada rara (mais ou menos 1 a cada 10 dias) */
@@ -169,8 +200,8 @@ function sugere(ctx){
   var serie = base.some(function(p){ return p.ids.sentido === "paladar"; }) ? { nome:"O seu caderno de receitas", capitulo:Math.floor((H.filter(function(h){ return h.fonte === "serie"; }).length)) + 1 } : null;
   return {
     sugestoes:out.slice(0, N_SUGESTOES).map(function(c){ var g = gancho(c.fora, sal + c.id); return { id:c.id, texto:g + ", " + c.acao + ".", tipo:c.tipo, ponte:c.ponte || null,
-      sentido:c.sentido || null, tema:c.tema || null, degrau:c.degrau, fonte:c.fonte, ritual:!!c.ritual, dourada:!!c.dourada, link:c.link || null }; }),
-    degrau:dg, termometro:termometro(ctx), memoria:memoria, extras:extra, serie:serie,
+      sentido:c.sentido || null, tema:c.tema || null, degrau:c.degrau, fonte:c.fonte, ritual:!!c.ritual, dourada:!!c.dourada, link:c.link || null, origem:c.origem || [] }; }),
+    degrau:dg, termometro:termometro(ctx), memoria:memoria, extras:extra, serie:serie, cartinha:FIOS ? FIOS.cartinha(ctx) : null,
     desligado:{ genteParecida:!GENTE_PARECIDA, boaNoticia:!BOA_NOTICIA } };
 }
 raiz.REI = { sugere:sugere, degrau:degrau, termometro:termometro, versao:"2026-12-08", _bancos:{ B:B, BT:BT } };
