@@ -61,11 +61,11 @@ function painel(){
   });
 }
 window.perfisTeste = painel;
-/* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada). Fica no topo e não bloqueia toques. */
+/* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada): vai dentro da barra da prévia, ao lado de "PRÉVIA". */
 var SELO = "Atualizado 08/12 · Blocos 1 a 6";
-function selo(){ if(document.getElementById("seloPrev")) return; var d = document.createElement("div"); d.id = "seloPrev"; d.textContent = SELO;
-  d.style.cssText = "position:fixed;right:8px;top:6px;z-index:9990;pointer-events:none;opacity:.9;background:rgba(11,20,48,.85);color:#f5c542;font:700 18px Manrope,system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #f5c542;cursor:pointer";
-  d.onclick = function(){ d.remove(); }; document.body.appendChild(d); }
+function selo(){ var bar = document.getElementById("prevnav"); if(!bar){ if((selo.n = (selo.n || 0) + 1) < 20) setTimeout(selo, 500); return; }
+  if(document.getElementById("seloPrev")) return; var d = document.createElement("b"); d.id = "seloPrev"; d.textContent = SELO;
+  var b0 = bar.querySelector("b"); if(b0) b0.after(d); else bar.prepend(d); }
 function inicio(){
   selo();
   if(/[?&]perfis\b/.test(location.search)) return painel();
