@@ -29,6 +29,8 @@ function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }cat
 function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
 /* ---------- relógio (na prévia dá para adiantar) ---------- */
+/* 08/12 · teste da jornada inteira (jornada-teste.js): só na prévia, tudo liberado */
+function jornada(){ return ehPrevia() && !!window.JORNADA_TESTE; }
 function previa(){ return ehPrevia() ? (ler(K_PREVIA) || {}) : {}; }
 function agora(){ return Date.now() + (previa().desloc || 0); }
 
@@ -71,6 +73,7 @@ function planosGuardados(){
 }
 function plano(){
   var t = agora(), pv = previa();
+  if(jornada() && !pv.plano) return { tipo:"premium", ate:t + 3650*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
   var L = pv.plano ? [ { tipo:pv.plano, ate: pv.planoAte || (t + 3650*DIA) } ].filter(function(x){ return x.tipo !== "gratis"; }) : planosGuardados();
   var ativo = null, anterior = null;
   L.forEach(function(x){
@@ -142,6 +145,7 @@ function jaTem(n, s){ return s.fim[n] != null || comecouFase(n) || (n === 3 && j
 function precisaPlano(n, s){ return n >= 3 && regraNova() && plano().tipo === "gratis" && !jaTem(n, s); }
 function abreEm(n, s){
   s = s || estado(); if(n <= 1) return 0;
+  if(jornada()) return s.fim[n-1] != null ? s.fim[n-1] : null;   /* 08/12 · teste da jornada (só na prévia): sem esperas */
   if(n >= 3 && regraNova() && plano().tipo === "gratis"){       /* Grátis (regra nova): só o que ela já tem */
     if(!jaTem(n, s)) return null;
     return (s.abriuPlano && s.abriuPlano[n]) || s.abriu[n] || s.fim[n-1] || 0;
@@ -197,7 +201,7 @@ window.LIB = {
   abreEm:function(n){ return abreEm(n); }, info:info, atual:atual, aberta:function(n){ return info(n).aberta; },
   terminou:terminou, quando:quando, hora:hora,
   precisaPlano:function(n){ return precisaPlano(n, estado()); }, regraNova:regraNova, androidApp:androidApp,
-  _estado:estado, _previa:previa
+  _estado:estado, _previa:previa, jornada:jornada
 };
 
 /* =================== SÓ NA PRÉVIA · painel de teste da liberação =================== */

@@ -1,0 +1,31 @@
+/* =====================================================================
+   7entidos · SÓ NA PRÉVIA · teste da jornada inteira (Fase 1 à 7), pedido do Daniel em 08/12
+   Link: /app/?previa&limpo&jornada&zero
+     · jornada → tudo liberado neste celular: sem esperas entre as fases e sem trava do Pro/Premium.
+                 Fica guardado ("7e_jornada_teste") até apagar os dados do navegador.
+     · zero    → começa do zero como usuária nova: apaga tudo o que o app guardou neste celular (só as chaves "7e_"),
+                 uma vez por aba, e tira o "zero" do endereço (recarregar a página não apaga de novo).
+   Fora da prévia (7entidos.com.br sem ?previa, ou com ?publico) este arquivo não faz nada.
+   Carrega antes de todos os outros arquivos do app.
+   ===================================================================== */
+(function(){
+var q = location.search;
+var previa = (!/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(q)) && !/[?&]publico/.test(q);
+window.JORNADA_TESTE = false;
+if(!previa) return;
+var K = "7e_jornada_teste";
+try{
+  if(/[?&]zero\b/.test(q) && sessionStorage.getItem("7e_zero_feito") !== "1"){
+    var tira = [];
+    for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf("7e_") === 0) tira.push(k); }
+    tira.forEach(function(k){ localStorage.removeItem(k); });
+    sessionStorage.setItem("7e_zero_feito", "1");
+  }
+  if(/[?&]jornada\b/.test(q)) localStorage.setItem(K, "1");
+  if(/[?&]zero\b/.test(q) && history.replaceState){
+    var nq = q.replace(/([?&])zero\b(=[^&]*)?&?/, "$1").replace(/[?&]$/, "");
+    history.replaceState(null, "", location.pathname + nq + location.hash);
+  }
+  window.JORNADA_TESTE = localStorage.getItem(K) === "1";
+}catch(e){}
+})();
