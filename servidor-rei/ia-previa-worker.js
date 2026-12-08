@@ -7,7 +7,7 @@ const MODELO_RESERVA = "claude-haiku-5-5";
 const PRECOS = { "claude-fable-5-2": [8, 40], "claude-opus-5-5": [4, 20], "claude-sonnet-5-5": [2, 10], "claude-haiku-5-5": [0.10, 0.50] };
 const RESERVA_MS = 2500;   /* tempo guardado para o Haiku, se o principal falhar */
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
-const LIMITE_PEDIDOS_POR_DIA = 30;
+const LIMITE_PEDIDOS_POR_DIA = 60;   /* prévia: 60 por dia (o limite de gasto do mês continua) */
 const TEMPO_MAXIMO_MS = 9500;   /* o app espera 10 s */
 const MOTIVOS_VALIDOS = ["soc", "pau", "sen", "con", "jei", "des"];
 const SENTIDOS_VALIDOS = ["visao", "audicao", "tato", "paladar", "olfato", "equilibrio", "corpo"];
@@ -188,7 +188,8 @@ O QUE FAZ UMA BOA SURPRESA
 - As N surpresas são diferentes entre si: atividades diferentes, nada de duas com cozinha ou duas com foto.
 
 NUNCA
-- Repetir ou parafrasear nada da lista "ja_sugerido" (últimos 14 dias).
+- Repetir ou parafrasear nada da lista "ja_sugerido" (últimos 14 dias). Trocar só um detalhe (outra fruta, outro horário, outra pessoa) continua sendo repetir: a IDEIA tem que ser outra.
+- Variar a forma: não usar o mesmo começo nem o mesmo final de frase que já aparece em "ja_sugerido" (ex.: se já houve "com o celular guardado em outro cômodo", lidar com o que atrapalha de outro jeito, ou nem citar). Se cozinhar/comer já apareceu nos últimos dias, escolher outro tipo de coisa.
 - Sugerir algo da lista "naos" (o que ela recusou), nem parecido.
 - Usar as palavras: terapia, tratamento, cura, ansiedade, depressão, melhorar, se cuidar, autocuidado.
 - Falar de doença, dieta, peso, dinheiro grande, bebida alcoólica, religião específica.
@@ -203,10 +204,11 @@ const F7_SCHEMA = { type: "object", additionalProperties: false, required: ["car
     texto: { type: "string" }, tipo: { type: "string", enum: ["aposta", "surpresa"] }, de: { type: "array", items: { type: "string" } } } } } } };
 
 function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
-function palavrasF7(t) { const PARE = { para: 1, com: 1, voce: 1, uma: 1, que: 1, seu: 1, sua: 1, dos: 1, das: 1, por: 1, mais: 1, hoje: 1, hora: 1, antes: 1, depois: 1, minutos: 1, alguns: 1 };
-  return new Set(norm(t).split(" ").filter((w) => w.length >= 4 && !PARE[w])); }
+function palavrasF7(t) { const PARE = { para: 1, com: 1, voce: 1, uma: 1, que: 1, seu: 1, sua: 1, dos: 1, das: 1, por: 1, mais: 1, hoje: 1, hora: 1, antes: 1, depois: 1, minutos: 1, alguns: 1,
+    minuto: 1, minutinho: 1, minutinhos: 1, cinco: 1, dois: 1, tres: 1, quem: 1, alguem: 1, querido: 1, querida: 1 };
+  return new Set(norm(t).split(" ").filter((w) => w.length >= 4 && !PARE[w]).map((w) => w.slice(0, 5))); }   /* raiz de 5 letras: bolinho = bolinhos */
 function parecido(a, b) { const A = palavrasF7(a), B = palavrasF7(b); if (!A.size || !B.size) return false; let c = 0; A.forEach((w) => { if (B.has(w)) c++; });
-  return c / Math.min(A.size, B.size) >= 0.6; }
+  return c / Math.min(A.size, B.size) >= 0.5; }
 function textoOk(t, suco) { const n = norm(t);
   if (t.length < 20 || t.length > 240) return "tamanho";
   if (temProibida(t)) return "palavra proibida";
@@ -220,7 +222,7 @@ function limpaSuco(d) { const L = (a, n) => (Array.isArray(a) ? a : []).filter((
   return { quantas: q, dia_semana: T(d.dia_semana), como_acordou: T(d.como_acordou), cidade: T(d.cidade),
     fortes: L(d.fortes, 6), jeito: T(d.jeito), seu_10: d.seu_10 && typeof d.seu_10 === "object" ? { o_que: T(d.seu_10.o_que), quando: T(d.seu_10.quando), por_que: T(d.seu_10.por_que) } : null,
     ama_e_quase_nunca_faz: L(d.ama_e_quase_nunca_faz, 5), o_que_atrapalha: T(d.o_que_atrapalha), ama_e_faz: L(d.ama_e_faz, 8),
-    rotina: L(d.rotina, 12), gostou_de_fazer: L(d.gostou_de_fazer, 10), naos: L(d.naos, 30), ja_sugerido: L(d.ja_sugerido, 90) }; }
+    rotina: L(d.rotina, 12), gostou_de_fazer: L(d.gostou_de_fazer, 10), naos: L(d.naos, 30), ja_sugerido: (Array.isArray(d.ja_sugerido) ? d.ja_sugerido : []).filter((x) => typeof x === "string" && x.length <= 300).slice(-120) }; }
 /* o suco com o nome da fase de cada resposta (para a IA citar a fase certa em "de") */
 function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_semana, "como acordou hoje": s.como_acordou, cidade: s.cidade,
   "confirmado nas Fases 1 a 6 (guarda-chuva)": s.fortes, "Fase 5 · o jeito dela": s.jeito,
