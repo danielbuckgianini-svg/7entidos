@@ -51,6 +51,11 @@ css.textContent =
  ".vd-aviso label{display:block;font:700 18px Manrope,system-ui,sans-serif;margin:12px 0 6px;color:#f5e6b8}" +
  ".vd-aviso select{width:100%;min-height:56px;font:700 20px Manrope,system-ui,sans-serif;border-radius:14px;background:#0a1128;color:#f4ecdc;border:1.5px solid rgba(245,197,66,.6);padding:0 12px}" +
  ".vd-ok{font:700 19px/1.4 Manrope,system-ui,sans-serif;color:#7ee0a1;margin:10px 0 0}" +
+ ".vd-par{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}" +
+ ".vd-foto{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#0b1236;border:2px solid rgba(169,179,209,.35);box-shadow:0 5px 0 rgba(3,6,18,.7)}" +
+ ".vd-foto img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}.vd-foto span{padding:10px 8px;font:700 18px/1.3 Manrope,system-ui,sans-serif;color:#f4ecdc;min-height:56px;display:grid;place-items:center}" +
+ ".vd-foto.sel{border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.4)}" +
+ ".vd-esc{font:600 22px/1.4 Fraunces,Georgia,serif;color:#f4ecdc;margin:0 0 14px}.vd-estrela{color:#f5c542;font-size:24px;margin-right:6px}" +
  ".vd-fundo{position:fixed;inset:0;z-index:9500;background:rgba(5,9,26,.86);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto}" +
  ".vd-caixa{margin:auto;width:100%;max-width:440px;background:#111b3d;border:1.5px solid rgba(245,197,66,.6);border-radius:24px;padding:20px 18px;text-align:center;color:#f4ecdc;font-family:Manrope,system-ui,sans-serif}" +
  ".vd-caixa h2{font:600 28px/1.2 Fraunces,Georgia,serif;color:#f5c542;margin:0 0 6px}.vd-caixa .vd-sub{font-size:19px;margin:0 0 14px}" +
@@ -134,12 +139,42 @@ function mostraCarta(){
     '<span class="v"><img src="' + e(c.src) + '" alt=""><span><small style="display:block;font-weight:700;color:#f5c542">' + e(c.sentido) + '</small>' + e(c.nome) + '</span></span></span></button>' +
     '<p class="vd-texto" hidden>Hoje, procure um momento assim: <b>' + e(c.nome.toLowerCase()) + '</b>.</p>' +
     '<div class="vd-planta"><img src="' + PASTA + plantaArq() + '" alt="Sua plantinha"><span>' + FOLHA + 'Sua plantinha ganhou uma folha nova.</span></div>' +
-    '<button class="btn" type="button" data-a="ok">Continuar</button></div>';
+    (bonusPode() ? '<button class="btn" type="button" data-a="bonus">Quer uma Rodada Bônus?</button><div style="height:10px"></div><button class="btn sec" type="button" data-a="ok">Agora não</button></div>'
+                 : '<button class="btn" type="button" data-a="ok">Continuar</button></div>');
   document.body.appendChild(o);
   var ct = o.querySelector(".vd-carta"); ct.onclick = function(){ tq(); ct.classList.add("vira"); o.querySelector(".vd-texto").hidden = false; try{ vibra(15); }catch(x){} };
   setTimeout(function(){ if(ct.isConnected && !ct.classList.contains("vira")) ct.click(); }, 2500);   /* vira sozinha se ela não tocar */
   o.querySelector("[data-a=ok]").onclick = function(){ tq(); o.remove(); };
+  var bb = o.querySelector("[data-a=bonus]"); if(bb) bb.onclick = function(){ tq(); bonus(o, hoje); };
 }
+/* ---------------- RODADA BÔNUS · "Este ou aquele" (SÓ NA PRÉVIA) ----------------
+   08/12 · pendência app-tecnicas-instalar-e-voltar-0512 (escolha do Daniel em 05/12: opção 1).
+   Num dia novo, depois da carta do dia: 3 pares de fotos ligados aos sentidos que ela escolheu na Fase 1
+   (as duas fotos de cada par são outras opções do mesmo sentido, nunca a escolha dela). Toca numa foto e já passa.
+   No fim: "Hoje você escolheu: …" e uma estrelinha na plantinha. Menos de 1 minuto. Fica guardado só no celular. */
+function bonusPode(){ return typeof PREVIA !== "undefined" && PREVIA && escolhasF1().length >= 1; }
+function paresBonus(dia){ var L = escolhasF1(), P = [];
+  for(var k = 0; k < L.length && P.length < 3; k++){ var x = L[(dia + k) % L.length], outras = x.s.o.map(function(o, j){ return j; }).filter(function(j){ return j !== x.j; });
+    if(outras.length < 2) continue; var a = outras[(dia * 2) % outras.length], b = outras[(dia * 2 + 1) % outras.length]; if(a === b) b = outras[(dia * 2 + 2) % outras.length];
+    P.push({ s:x.s, ops:[a, b] }); }
+  return P; }
+function bonus(o, dia){ var P = paresBonus(dia), i = 0, esc = [], cx = o.querySelector(".vd-caixa");
+  if(!P.length){ o.remove(); return; }
+  function sent(s){ return (typeof PALAVRA_SENT !== "undefined" && PALAVRA_SENT[s.id]) || s.s; }
+  function tela(){ var p = P[i];
+    cx.innerHTML = '<h2 id="vd-tit">Rodada Bônus</h2><p class="vd-sub">' + (i + 1) + ' de ' + P.length + ' · ' + e(sent(p.s)) + '<br>Qual você prefere?</p>' +
+      '<div class="vd-par">' + p.ops.map(function(j){ return '<button type="button" class="vd-foto" data-j="' + j + '"><img src="' + e(foto(p.s.id, j)) + '" alt=""><span>' + e(p.s.o[j]) + '</span></button>'; }).join("") + '</div>';
+    cx.querySelectorAll(".vd-foto").forEach(function(b){ b.onclick = function(){ tq(); try{ vibra(10); }catch(x){} esc.push(p.s.o[+b.dataset.j]); b.classList.add("sel");
+      setTimeout(function(){ i++; if(i < P.length) tela(); else fim(); }, 350); }; }); }
+  function fim(){ var v = ler(); v.bonus = v.bonus || {}; v.bonus[dia] = esc; grava(v);
+    try{ var I = FICHA._interno, f = I.carrega(); f.planta.estrelas = f.planta.estrelas || {}; f.planta.estrelas["d:" + dia] = 1; I.salva(); }catch(x){}
+    var lista = esc.map(function(t){ return t.charAt(0).toLowerCase() + t.slice(1); });
+    var frase = lista.length > 1 ? lista.slice(0, -1).join(", ") + " e " + lista[lista.length - 1] : lista[0];
+    cx.innerHTML = '<h2 id="vd-tit">Hoje você escolheu:</h2><p class="vd-esc">' + e(frase) + '.</p>' +
+      '<div class="vd-planta"><img src="' + PASTA + plantaArq() + '" alt="Sua plantinha"><span><b class="vd-estrela" aria-hidden="true">★</b>Sua plantinha ganhou uma estrelinha.</span></div>' +
+      '<button class="btn" type="button" data-a="ok">Continuar</button>';
+    cx.querySelector("[data-a=ok]").onclick = function(){ tq(); o.remove(); }; }
+  tela(); }
 /* quando o app abre (ou volta para a frente) num dia novo */
 function talvezCarta(){ setTimeout(function(){ try{ if(document.body.classList.contains("emf3")) return; mostraCarta(); }catch(x){} }, 1800); }
 addEventListener("load", talvezCarta);
