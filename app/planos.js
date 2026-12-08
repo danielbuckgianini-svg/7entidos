@@ -130,9 +130,11 @@ function titulo(origem, extra){
   if(origem === "hall"){ var n = extra || 0; return n === 1 ? "Você já tem 1 sensação esperando no seu Hall." : "Você já tem " + n + " sensações esperando no seu Hall."; }
   if(origem === "fimF2") return "Imagine com as 7 fases.";
   if(origem === "porta") return "A Fase " + extra + " está esperando por você.";
+  if(origem === "botao_premium") return extra && extra.soPremium ? "Do Pro para o Premium." : "Escolha o seu ritmo.";
   return "Escolha o seu ritmo.";
 }
-function subtitulo(origem){
+function subtitulo(origem, extra){
+  if(origem === "botao_premium" && extra && extra.soPremium) return "Tudo o que você já tem no Pro continua. A Fase 7 abre mais cedo e chegam mais sensações por dia.";
   if(origem === "hall") return "Com o Pro ou o Premium, o Hall abre cheio, com tudo o que você guardou.";
   if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com um plano, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
   if(origem === "porta") return "As Fases 3 a 7 abrem com o Pro ou o Premium. Tudo o que você já fez continua guardado.";
@@ -150,7 +152,8 @@ function tq(){ try{ click(); }catch(e){} }
 function abre(origem, extra){
   return canal().then(function(cn){
     var p = plano();
-    if(p.tipo !== "gratis") return false;                       /* quem já tem plano: nada de oferta */
+    var soPremium = !!(extra && extra.soPremium && p.tipo === "pro");   /* 08/12 · botão Premium: quem é Pro vê só o cartão do Premium */
+    if(p.tipo !== "gratis" && !soPremium) return false;         /* quem já tem plano: nada de oferta */
     if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
     /* 04/12: pergunta os preços ao Google toda vez que a tela abre e ainda falta algum (antes perguntava uma vez só) */
@@ -172,10 +175,10 @@ function monta(origem, extra, cn){
   o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div>' +
     '<button type="button" class="pl-x" data-acao="fecha" aria-label="Fechar">×</button>' +
     '<div class="pl-miolo"><header class="pl-cab"><h2 id="pl-tit">' + titulo(origem, extra) + '</h2><p class="pl-sub">' +
-        (cn === "procura" ? "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar." : subtitulo(origem)) + '</p></header>' +
+        (cn === "procura" ? "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar." : subtitulo(origem, extra)) + '</p></header>' +
       '<div class="pl-um">' + cartao("premium", cn) + (cn === "procura" ? "" : confianca(cn)) + '</div>' +
-      '<button type="button" class="pl-outros" data-acao="outros" aria-expanded="false">Ver outros planos</button>' +
-      '<div class="pl-um pl-maisplanos" hidden>' + cartao("pro", cn) + '<div style="height:18px"></div>' + cartao("gratis", cn) + '</div>' +
+      (extra && extra.soPremium ? '' : '<button type="button" class="pl-outros" data-acao="outros" aria-expanded="false">Ver outros planos</button>' +
+      '<div class="pl-um pl-maisplanos" hidden>' + cartao("pro", cn) + '<div style="height:18px"></div>' + cartao("gratis", cn) + '</div>') +
       '<button type="button" class="pl-seguir" data-acao="fecha">' + (cn === "procura" ? "Seguir no Grátis" : "Agora não") + '</button>' +
       (cn === "web" ? '<p class="pl-rodape">Já tem um código? Use "Resgatar código" na tela inicial do app.</p>' : '') +
     '</div>';
@@ -209,12 +212,13 @@ function compra(p, c, cn, origem, cx){
     bt.disabled = true; bt.textContent = "Abrindo o Google Play…"; er.textContent = "";
     return PLANOS_PLAY.comprar(SKU[p][c]).then(function(r){
       bt.disabled = false; bt.textContent = txt;
-      if(r && r.ok){ fecha(); obrigado(r.tipo || p, r.ate); return; }
+      if(r && r.ok){ try{ window.PREMIUM_BTN && PREMIUM_BTN.comprou(origem, r.tipo || p); }catch(x){} fecha(); obrigado(r.tipo || p, r.ate); return; }
       if(r && r.erro !== "desistiu") er.textContent = MSG[r.erro] || MSG.outro;   /* desistiu: volta sem mensagem, sem insistir */
     });
   }
   /* navegador: a página de planos do site, com o Pix (Bloco D) */
   var base = /7entidos\.com\.br$/i.test(location.hostname) ? "https://" + location.hostname + "/planos/" : "../planos/index.html";
+  try{ window.PREMIUM_BTN && PREMIUM_BTN.foiAoPix(origem, p); }catch(x){}
   location.href = base + "?plano=" + p + "&ciclo=" + c + "&de=app-" + origem;
 }
 function obrigado(p, ate){
