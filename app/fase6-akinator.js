@@ -1,20 +1,43 @@
 /* =====================================================================
-   7entidos · FASE 6 · A GUARDIÃ DA FASE 7, jeito Akinator (08/12, ordem do Daniel 08h36) · SÓ NA PRÉVIA
-   Mecânicas aprovadas na Sala da Fase 6 (9 de 10; "Monte o seu momento 10" ficou de fora), nesta ordem:
-     Copos que enchem (a fase toda) · Eu aposto que… · Anti-horóscopo ×2 · Duelo de cenários ×2 · Situação nova ×2 ·
-     Akinator do desempate (só enquanto faltar certeza) · Retrato cruzado + O retrato que ela ajusta · Final de pico → A Chave.
-   Regras: só hipóteses que JUNTAM os sucos; cada resposta mexe nas chances do guarda-chuva (guarda-chuva.js);
-   a próxima pergunta do desempate é a que mais separa as hipóteses em dúvida; para quando chega à META (90%, em guarda-chuva.js);
-   nunca repete pergunta; a correção dela sempre vence; nunca explica "por que".
-   Fora da prévia, continua a Fase 6 antiga (fase6.js).
-   Guardado só no celular: "7e_fase6_ak" (andamento) e "7e_fase6" (fim, para a jornada saber que terminou).
+   7entidos · FASE 6 · A GUARDIÃ DA FASE 7 · SÓ NA PRÉVIA
+   v2 (08/12 tarde · nova inteligência, Bloco 3): a Fase 6 valida PONTES, não escolhas.
+   - Ponte = hipótese que cruza duas dimensões que os Coringas já aqueceram (tema × sentido, tema × motivo, sentido × motivo,
+     … × tipo). O placar de certeza (guarda-chuva) escolhe quais pontes testar (as de placar mais alto).
+   - Cada ponte começa com uma LEITURA NOVA sobre ela, que ela nunca disse com essas palavras (ex.: "o silêncio é onde você recarrega").
+   - QUATRO PROVAS por ponte, por caminhos diferentes, pelo menos duas invisíveis. Caminhos:
+       visíveis:   anti (anti-horóscopo: a leitura × uma frase genérica) · retrato (Sou eu · Quase · Não sou eu)
+       invisíveis: cena (duas cenas novas, sem dizer o que está sendo testado) · melhor (a melhor e a pior entre 4 cenas)
+                   veloc (escolheu a cena da ponte rápido, sem hesitar) · frase (a frase dela às cegas, "Eu me sinto bem quando…")
+     Só vai para a Fase 7 a ponte com 4 provas (e pelo menos 2 invisíveis). Se ela hesita, a ponte ganha mais um teste.
+     A missão na vida real entra na Fase 7, como reforço (a nota de 0 a 10 depois do "feito").
+   - Mecânicas: Copos que enchem · Ponte numa cena nova (duelo de cenas) · Anti-horóscopo · A melhor e a pior · O ontem de novo ·
+     A frase dela às cegas · Desempate (só enquanto faltar prova) · Retrato cruzado + O retrato que ela ajusta · Final de pico.
+   - A Fase 6 é dividida em 2 partes (~5 min cada), com pausa no meio. Sem limite fixo de perguntas (precisão antes de brevidade);
+     só uma trava de segurança (TRAVA) para nunca ficar em laço.
+   - Nada de "Eu sabia", "Anotado" ou "Você me mostrou X": a aposta é invisível, nada de eco, nunca explica o porquê.
+   - Termina no ponto alto, com a ponte mais forte; logo depois vem a Chave ("Você chegou." · "A partir de agora…").
+   Guardado só no celular: "7e_fase6_ak" (andamento), "7e_pontes" (as pontes, para a Fase 7) e "7e_fase6" (fim).
+   Textos das leituras e das telas novas: PROVISÓRIOS (pendência "decidir" na Central).
    ===================================================================== */
 (function(){
 if(typeof PREVIA === "undefined" || !PREVIA || typeof mostra !== "function") return;
-var K = "7e_fase6_ak";
-var PASSOS = ["copos","aposta","anti","anti","duelo","duelo","situacao","situacao","desempate","retrato","ajusta","pico"];
+var K = "7e_fase6_ak", KP = "7e_pontes";
+var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9000, TRAVA = 40, N_PONTES = 3, MAX_PONTES = 5, TENTATIVAS = 4;
+var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
+var PASSOS = ["copos","cena:0","anti:0","cena:1","anti:1","cena:2","melhor","pausa","anti:2","ontem","frase","retrato","desempate","ajusta","pico"];
 var GENERICAS = ["Você gosta de momentos de paz, mas às vezes precisa de agito.","Você dá valor às pessoas próximas, mas também precisa do seu espaço.","Você é forte, mas às vezes se cobra demais."];
-var SITUACOES = ["Você ganhou uma tarde livre numa cidade que não conhece. O que faz primeiro?","Choveu o dia todo e a casa está só pra você. O que você faz?"];
+/* leituras novas (PROVISÓRIAS): o que cada peça diz sobre ela, com palavras que ela nunca usou */
+var LEIT = {
+  tema:{ natureza:"o verde e a água são onde você recarrega", pessoas:"a sua energia volta quando tem gente querida por perto", aconchego:"o seu sossego mora dentro de casa",
+    calma:"o silêncio é onde você recarrega", alegria:"o movimento te devolve a leveza", memoria:"as lembranças são o seu lugar seguro" },
+  sentido:{ visao:"os seus olhos chegam antes de tudo", audicao:"um som muda o seu dia antes de você perceber", tato:"o toque é o seu jeito de saber que está tudo bem",
+    olfato:"um cheiro te leva longe em um segundo", paladar:"um sabor bom é o seu jeito de se dar carinho", equilibrio:"o seu corpo pede um ritmo mais lento", corpo:"o seu corpo avisa antes da cabeça" },
+  motivo:{ soc:"o que te faz bem vem dividido: sozinha, vale menos", pau:"você precisa desligar para voltar inteira", sen:"você vive o momento pelos sentidos, não pela cabeça",
+    con:"um agrado no fim te dá força para começar", jei:"você floresce quando ninguém te apressa", des:"vencer um desafio te enche de orgulho" },
+  tipo:{ ext:"a sua energia cresce com gente e movimento", abe:"o novo te acende", gen:"cuidar é o seu jeito de estar bem", org:"o que é seu de sempre te dá chão", cal:"a calma é o seu combustível" }
+};
+var ONTEM = ["Quando você acordou","O café da manhã","As tarefas do dia","O almoço","O fim da tarde","A noite"];
+var COMO = [["bem","Bem"],["meio","Mais ou menos"],["mal","Mal"]];
 function G(){ return window.GC; }
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t); }
 function tq(){ try{ click(); }catch(x){} }
@@ -22,12 +45,11 @@ function noFim(){ try{ entrou = true; pos = R.length - 1; }catch(x){} }
 function topo(){ try{ if(typeof window.rgSaiF4 === "function") window.rgSaiF4(); if(typeof window.rgTopo === "function") window.rgTopo("fase 6"); }catch(x){} }
 function img(a){ return ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + a; }
 function brisa(t){ return '<div class="rg-reforco"><img src="' + img("brisa-nova.jpg") + '" alt="Brisa"><p><small>Brisa</small>' + t + '</p></div>'; }
-function ler(){ var s = null; try{ s = JSON.parse(localStorage.getItem(K) || "null"); }catch(x){} return s && s.v === 1 ? s : null; }
-function grava(s){ try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} }
-function novo(){ return { v:1, i:0, n:0, atual:null, usadas:{}, comecou:Date.now() }; }
-function sorteia(L, sal){ return L.map(function(x, i){ var h = 0, t = sal + "|" + i + "|" + x; for(var k = 0; k < t.length; k++){ h = (h * 31 + t.charCodeAt(k)) | 0; } return [h, x]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }); }
-var CURTO = { soc:"quem você ama", pau:"o seu jeito de desligar", sen:"as boas sensações", con:"um agrado no fim", jei:"o seu jeito", des:"um bom desafio" };
-function minus(t){ t = String(t || ""); return t.charAt(0).toLowerCase() + t.slice(1); }
+function ler(){ var s = null; try{ s = JSON.parse(localStorage.getItem(K) || "null"); }catch(x){} return s && s.v === 2 ? s : null; }
+function grava(s){ try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} try{ localStorage.setItem(KP, JSON.stringify(resumoPontes(s))); }catch(x){} }
+function novo(){ return { v:2, i:0, n:0, atual:null, pontes:null, usadas:{}, comecou:Date.now(), log:[] }; }
+function sorteia(L, sal){ return L.map(function(x, i){ var h = 0, t = sal + "|" + i + "|" + JSON.stringify(x); for(var k = 0; k < t.length; k++){ h = (h * 31 + t.charCodeAt(k)) | 0; } return [h, x]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }); }
+function cap(t){ t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
 
 var css = document.createElement("style");
 css.textContent =
@@ -38,183 +60,214 @@ css.textContent =
  ".f6k-copos.cheio .f6k-copo{box-shadow:0 0 18px #f5c542;border-color:#f5c542}" +
  ".f6k-ops{display:grid;gap:10px;margin:14px 0}" +
  ".f6k-op{all:unset;cursor:pointer;display:block;min-height:56px;box-sizing:border-box;padding:14px 16px;border-radius:16px;border:2px solid rgba(169,179,209,.4);background:rgba(32,48,100,.45);font-weight:700;font-size:19px;line-height:1.35}" +
- ".f6k-op.sel{border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.35)}" +
- ".f6k-res{min-height:30px;font-size:22px;font-weight:800;text-align:center;margin:8px 0}" +
+ ".f6k-op.sel{border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.35)}.f6k-op.pior{border-color:#9b8cc4;opacity:.7;box-shadow:none}" +
  ".f6k-frase{font:600 24px/1.35 Fraunces,Georgia,serif;margin:12px 0 16px;text-align:center}" +
  ".f6k-card{padding:14px 16px;border-radius:16px;background:rgba(32,48,100,.55);border:1.5px solid rgba(169,179,209,.35);margin:10px 0}" +
  ".f6k-card p{margin:0 0 10px;font-size:19px;font-weight:700}.f6k-card.ok{border-color:#7ddb8b}.f6k-card.fora{opacity:.55}" +
  ".f6k-card .lin{display:flex;gap:8px;flex-wrap:wrap}.f6k-card .lin button{all:unset;cursor:pointer;flex:1;min-width:90px;min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:#203064;border:1.5px solid rgba(169,179,209,.4)}" +
  ".f6k-card .lin button.s{background:#f5c542;color:#15110a;border-color:#f5c542}" +
- ".f6k-txt{width:100%;box-sizing:border-box;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 18px Manrope,system-ui,sans-serif;padding:12px}";
+ ".f6k-ontem{display:grid;gap:12px;margin:14px 0}.f6k-ontem>div{padding:12px;border-radius:16px;background:rgba(32,48,100,.45)}" +
+ ".f6k-ontem p{margin:0 0 8px;font-weight:700;font-size:19px}.f6k-ontem .lin{display:flex;gap:8px}" +
+ ".f6k-ontem .lin button{all:unset;cursor:pointer;flex:1;min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:#203064;border:1.5px solid rgba(169,179,209,.4);text-align:center}" +
+ ".f6k-ontem .lin button.sel{background:#f5c542;color:#15110a;border-color:#f5c542}" +
+ ".f6k-txt{width:100%;box-sizing:border-box;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 19px Manrope,system-ui,sans-serif;padding:12px}" +
+ ".f6k-pico{font:600 26px/1.35 Fraunces,Georgia,serif;margin:16px 0;text-align:center;color:#ffe9a8}";
 document.head.appendChild(css);
 
-/* ---------- Copos que enchem: cada copo é o suco de uma fase; enche com a certeza ---------- */
-function nivelCopos(){ var g = G(); g.atualiza(); var m = g.META, z = g.dez();
-  var dz = !z ? 0.2 : z.forca === "forte" ? 1 : z.forca === "media" ? 0.6 : 0.3;
-  return [g.certeza("tema") / m, g.certeza("sentido") / m, dz, g.certeza("motivo") / m, g.certeza("tipo") / m].map(function(v){ return Math.max(0.12, Math.min(1, v)); }); }
-function copos(){ var L = nivelCopos(), cheio = L.every(function(v){ return v >= 1; });
-  return '<div class="f6k-copos' + (cheio ? ' cheio' : '') + '" aria-label="Os 5 copos">' + L.map(function(v, k){ return '<div class="f6k-copo"><i style="height:' + Math.round(v * 100) + '%"></i><b>' + (k + 1) + '</b></div>'; }).join("") + '</div><div style="height:18px"></div>'; }
-function cab(t){ return '<div class="rot">Fase 6</div>' + copos() + (t ? '<h2 class="rg-q">' + t + '</h2>' : ''); }
-function opcoes(L, acao){ return '<div class="f6k-ops">' + L.map(function(o, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(o.t) + '</button>'; }).join("") + '</div><div class="f6k-res" id="f6kres" aria-live="polite"></div>'; }
-var ocupado = false;
-function segue(s, espera){ s.i++; s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); }
-function marca(btn){ try{ btn.parentNode.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); btn.classList.add("sel"); vibra(10); }catch(x){} }
-function diz(t){ var r = document.getElementById("f6kres"); if(r) r.textContent = t; }
+/* ---------- as pontes ---------- */
+function leitura(p){ return cap(LEIT[p.dims[0]][p.ids[p.dims[0]]]) + ", e " + LEIT[p.dims[1]][p.ids[p.dims[1]]] + "."; }
+function novaPonte(h){ var p = { id:h.dims.join("+") + ":" + h.dims.map(function(d){ return h.ids[d]; }).join("+"), dims:h.dims, ids:h.ids, placar:h.placar,
+  provas:{}, contra:0, hes:0, fora:false, ok:false }; p.leitura = leitura(p); return p; }
+function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {};
+  s.pontes = [];
+  E.hipoteses.forEach(function(h){ if(s.pontes.length >= N_PONTES) return; var k = h.dims.join("+"); if(usados[k]) return; usados[k] = 1; s.pontes.push(novaPonte(h)); });
+  s.coringas = { sobrou:E.sobrou, contradicoes:E.contradicoes, calibragem:E.calibragem }; }
+function invis(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k] && INVISIVEIS[k]; }).length; }
+function nProvas(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k]; }).length; }
+function passou(p){ return !p.fora && p.contra < 2 && nProvas(p) >= PROVAS_PARA_PASSAR && invis(p) >= INVISIVEIS_MIN && p.hes === 0; }
+function caiu(p){ return p.fora || p.contra >= 2; }
+function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; p.ok = passou(p); }
+function contra(s, k){ var p = s.pontes[k]; if(!p) return; var antes = caiu(p); p.contra++; p.ok = passou(p); if(!antes && caiu(p)) troca(s); }
+/* se uma ponte cai, entra a próxima hipótese (até MAX_PONTES) */
+function troca(s){ if(s.pontes.length >= MAX_PONTES) return; G().atualiza(); var E = G().entrega(), tem = {};
+  s.pontes.forEach(function(p){ tem[p.id] = 1; });
+  var h = E.hipoteses.find(function(h){ return !tem[novaPonte(h).id]; }); if(h) s.pontes.push(novaPonte(h)); }
+function resumoPontes(s){ if(!s || !s.pontes) return null;
+  return { v:1, em:Date.now(), pontes:s.pontes.map(function(p){ return { id:p.id, dims:p.dims, ids:p.ids, leitura:p.leitura, placar:p.placar, provas:p.provas, n:nProvas(p), invisiveis:invis(p),
+    contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela }; }), ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n }; }
+function confirmadas(s){ return (s.pontes || []).filter(passou); }
+function vivas(s){ return (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p); }); }
+/* uma cena para a ponte (ou para a rival: as 2ªs colocadas nas duas dimensões) */
+function cenaDe(p, rival){ var g = G(), h = {}; p.dims.forEach(function(d){ h[d] = rival ? (g.dist(d)[1] || g.dist(d)[0]).id : p.ids[d]; }); return { h:h, t:g.cena(h) }; }
 
-/* ---------- montar cada passo com o que o guarda-chuva acha AGORA ---------- */
-function monta(s, tipo){
-  var g = G(); g.atualiza();
-  var T = g.dist("tema"), M = g.dist("motivo"), P = g.dist("tipo"), sal = String(s.comecou);
-  if(tipo === "aposta"){
-    var forte = T[0].id, outros = sorteia(T.slice(1).map(function(x){ return x.id; }), sal).slice(0, 2);
-    var ops = sorteia([forte].concat(outros), sal + "o").map(function(t){ return { t:sorteia(g.TRIO[t], sal + t)[0], hip:[{ dim:"tema", h:t }] }; });
-    return { tipo:tipo, ops:ops, aposta:forte };
-  }
-  if(tipo === "anti"){
-    var k = s.usadas.anti || 0;               /* 1ª vez: as hipóteses de cima · 2ª vez: as que ainda estão em dúvida (a 2ª colocada) */
-    function pega(D, dim){ return k === 0 || g.certeza(dim) >= g.META ? D[0].id : D[1].id; }
-    var t = pega(T, "tema"), m = pega(M, "motivo"), p = pega(P, "tipo");
-    var A = { t:"Você se sente bem " + g.LUGAR[t] + ", " + g.MOT_FRASE[m] + ", e " + g.TIPO_FRASE[p] + ".", hip:[{ dim:"tema", h:t }, { dim:"motivo", h:m }, { dim:"tipo", h:p }] };
-    var B = { t:sorteia(GENERICAS, sal)[k % GENERICAS.length], hip:[] };
-    s.usadas.anti = k + 1;
-    return { tipo:tipo, ops:sorteia([A, B], sal + k), dela:A.t };
-  }
-  if(tipo === "duelo"){
-    var d = s.usadas.duelo || 0, a, b;
-    if(d === 0){ a = M[0].id; b = M[1].id; } else { a = s.usadas.venceu || M[0].id; b = M.map(function(x){ return x.id; }).filter(function(x){ return x !== a && x !== s.usadas.perdeu; })[0]; }
-    s.usadas.duelo = d + 1;
-    return { tipo:tipo, q:"Sábado à tarde, o que você escolhe?", ops:sorteia([a, b], sal + "d" + d).map(function(m){ return { t:cap(g.MOT_CENARIO[m]), m:m, hip:[{ dim:"motivo", h:m }] }; }) };
-  }
-  if(tipo === "situacao"){
-    var q = s.usadas.situacao || 0, ops2;
-    if(q === 0) ops2 = M.slice(0, 3).map(function(x){ return { t:cap(g.MOT_CENARIO[x.id]), hip:[{ dim:"motivo", h:x.id }] }; });
-    else ops2 = T.slice(0, 3).map(function(x){ return { t:sorteia(g.TRIO[x.id], sal + "s" + x.id)[1], hip:[{ dim:"tema", h:x.id }] }; });
-    ops2 = sorteia(ops2.map(function(o){ return o.t; }), sal + "q" + q).map(function(t){ return ops2.find(function(o){ return o.t === t; }); });
-    ops2.push({ t:"Outra coisa", outra:true, hip:[] });
-    s.usadas.situacao = q + 1;
-    return { tipo:tipo, q:SITUACOES[q], ops:ops2 };
-  }
-}
-function cap(t){ t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
+/* ---------- copos: os 4 sucos + o copo das pontes ---------- */
+function nivelCopos(s){ var g = G(); g.atualiza(); var m = g.META, ps = (s && s.pontes) || [];
+  var base = [g.certeza("tema") / m, g.certeza("sentido") / m, g.certeza("motivo") / m, g.certeza("tipo") / m];
+  var pt = ps.length ? ps.reduce(function(a, p){ return a + (caiu(p) ? 0 : Math.min(1, nProvas(p) / PROVAS_PARA_PASSAR)); }, 0) / Math.max(1, ps.filter(function(p){ return !caiu(p); }).length) : 0.12;
+  return base.concat([pt]).map(function(v){ return Math.max(0.12, Math.min(1, v)); }); }
+function copos(s){ var L = nivelCopos(s), cheio = L.every(function(v){ return v >= 1; });
+  return '<div class="f6k-copos' + (cheio ? ' cheio' : '') + '" aria-label="Os 5 copos">' + L.map(function(v, k){ return '<div class="f6k-copo"><i style="height:' + Math.round(v * 100) + '%"></i><b>' + (k + 1) + '</b></div>'; }).join("") + '</div><div style="height:18px"></div>'; }
+function cab(s, t){ return '<div class="rot">Fase 6' + (s && s.parte ? ' · parte ' + s.parte + ' de 2' : '') + '</div>' + copos(s) + (t ? '<h2 class="rg-q">' + t + '</h2>' : ''); }
+var ocupado = false, t0 = 0;
+function segue(s, espera){ s.i++; s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); }
+function volta(s, espera){ s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; desempate(ler()); }, espera || 0); }
+function marca(btn){ try{ btn.parentNode.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); btn.classList.add("sel"); vibra(10); }catch(x){} }
+function botoes(L, acao){ return '<div class="f6k-ops">' + L.map(function(t, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>'; }).join("") + '</div>'; }
+function registra(s, o){ o.em = Date.now(); s.log.push(o); s.n++; }
 
 /* ---------- as telas ---------- */
 function passo(){
   topo(); noFim();
   var s = ler(); if(!s){ s = novo(); grava(s); }
-  var tipo = PASSOS[s.i]; if(!tipo) return pico(s);
-  if(tipo === "copos"){
-    return mostra(cab("") + brisa("Seus 5 copos já têm um pouco do que você me mostrou. Vamos encher?") +
-      '<button class="btn" type="button" onclick="f6kSegue()">Vamos</button>');
-  }
-  if(tipo === "desempate") return desempate(s);
-  if(tipo === "retrato") return retrato(s);
-  if(tipo === "ajusta") return ajusta(s);
-  if(tipo === "pico") return pico(s);
-  if(!s.atual){ s.atual = monta(s, tipo); grava(s); }
-  var a = s.atual;
-  if(tipo === "aposta") return mostra(cab("Escolhe uma. Eu já fiz a minha aposta…") + opcoes(a.ops, "f6kAposta"));
-  if(tipo === "anti") return mostra(cab("Qual dessas é você?") + opcoes(a.ops, "f6kEscolhe"));
-  if(tipo === "duelo") return mostra(cab(a.q) + opcoes(a.ops, "f6kEscolhe"));
-  if(tipo === "situacao") return mostra(cab(a.q) + opcoes(a.ops, "f6kEscolhe"));
+  montaPontes(s); s.parte = s.i <= PASSOS.indexOf("pausa") ? 1 : 2; grava(s);
+  var tp = PASSOS[s.i]; if(!tp) return pico(s);
+  var nome = tp.split(":")[0], k = tp.indexOf(":") > 0 ? +tp.split(":")[1] : null;
+  if(nome === "copos") return mostra(cab(s, "") + brisa("Seus 5 copos já têm um pouco do que você me mostrou. Vamos encher?") + '<button class="btn" type="button" onclick="f6kSegue()">Vamos</button>');
+  if(nome === "cena") return telaCena(s, k, "Sábado à tarde, o que você escolhe?", false);
+  if(nome === "anti") return telaAnti(s, k, false);
+  if(nome === "melhor") return telaMelhor(s);
+  if(nome === "pausa") return telaPausa(s);
+  if(nome === "ontem") return telaOntem(s);
+  if(nome === "frase") return telaFrase(s);
+  if(nome === "desempate") return desempate(s);
+  if(nome === "retrato") return retrato(s);
+  if(nome === "ajusta") return ajusta(s);
+  return pico(s);
 }
-window.f6kSegue = function(){ if(ocupado) return; tq(); var s = ler(); segue(s); };
-window.f6kAposta = function(k, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[k]; marca(btn); s.n++;
-  G().escolha(a.ops, k, "f6-aposta", "f6:aposta"); grava(s);
-  if(o.hip[0].h === a.aposta){ diz("Eu sabia!"); return segue(s, 1500); }
-  diz("Essa eu não esperava! O que te puxou nela?");
-  setTimeout(function(){ var r = document.getElementById("f6kres"); if(!r) return;
-    r.insertAdjacentHTML("afterend", '<input class="f6k-txt" id="f6kpuxou" maxlength="80" placeholder="Se quiser, escreve aqui" aria-label="O que te puxou nela?"><button class="btn" type="button" onclick="f6kPuxou()" style="margin-top:10px">Seguir</button>'); }, 400); };
-window.f6kPuxou = function(){ tq(); var s = ler(), v = (document.getElementById("f6kpuxou") || {}).value || "";
-  if(v.trim()) try{ FICHA.escreve(6, { id:"f6:puxou", tipo:"resposta-dela", item:v.trim().slice(0, 80), rotulo:v.trim().slice(0, 80), forca:"media" }); }catch(x){}
-  segue(s); };
-window.f6kEscolhe = function(k, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[k]; marca(btn); s.n++;
-  var qid = "f6:" + a.tipo + ":" + s.i;
-  if(a.tipo === "anti" && !o.hip.length){            /* escolheu a frase genérica: as pistas da frase dela perdem força */
-    var dela = a.ops.find(function(x){ return x.hip.length; });
-    G().aplica(dela.hip.map(function(x){ return { dim:x.dim, h:x.h, f:0.5 }; }), "f6-anti", qid);
-  } else if(o.outra){ G().marca(qid, "f6-outra"); }
-  else G().escolha(a.ops, k, "f6-" + a.tipo, qid);
-  if(a.tipo === "duelo"){ s.usadas.venceu = o.m; s.usadas.perdeu = a.ops.find(function(x){ return x !== o; }).m; }
-  diz("Anotado."); grava(s);
-  if(o.outra){ setTimeout(function(){ var r = document.getElementById("f6kres"); if(!r) return;
-    r.insertAdjacentHTML("afterend", '<input class="f6k-txt" id="f6kpuxou" maxlength="80" placeholder="Conta aqui, se quiser" aria-label="Outra coisa"><button class="btn" type="button" onclick="f6kPuxou()" style="margin-top:10px">Seguir</button>'); }, 300); return; }
-  segue(s, 900); };
+window.f6kSegue = function(){ if(ocupado) return; tq(); segue(ler()); };
 
-/* ---------- Akinator do desempate: só enquanto faltar certeza; a pergunta que mais separa ---------- */
-var OPS5 = [["sim","Sim"],["prov","Provavelmente"],["naosei","Não sei"],["provnao","Provavelmente não"],["nao","Não"]];
+/* Ponte numa cena nova: a cena da ponte × a cena rival. Ela não sabe o que está sendo testado (invisível). */
+function telaCena(s, k, pergunta, extra){
+  var p = s.pontes[k]; if(!p || caiu(p)) return extra ? volta(s) : segue(s);
+  var A = cenaDe(p, false), B = cenaDe(p, true);
+  if(A.t === B.t) B = { h:B.h, t:G().cena(B.h) };
+  s.atual = { tipo:"cena", k:k, extra:!!extra, ops:sorteia([{ t:A.t, h:A.h, ponte:true }, { t:B.t, h:B.h }], s.comecou + "c" + k + "|" + s.n) }; grava(s);
+  mostra(cab(s, pergunta) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kCena")); t0 = Date.now(); }
+window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
+  var L = []; a.ops.forEach(function(x, j){ Object.keys(x.h).forEach(function(d){ if(a.ops[1 - j].h[d] !== x.h[d]) L.push({ dim:d, h:x.h[d], f:j === i ? 3 : 0.6 }); }); });
+  G().aplica(L, "f6-cena");
+  if(o.ponte){
+    if(ms > HESITOU_MS) p.hes++;                       /* hesitou: a ponte ganha mais um teste */
+    else { if(p.hes > 0 && a.extra) p.hes--; prova(s, a.k, "cena"); if(ms < RAPIDO_MS) prova(s, a.k, "veloc"); }
+  } else contra(s, a.k);
+  p.ok = passou(p);
+  registra(s, { tela:"cena", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
+  if(a.extra) return volta(s, 350);
+  segue(s, 350); };
+
+/* Anti-horóscopo: a leitura da ponte (específica, pode estar errada) × uma frase que serve para todo mundo */
+function telaAnti(s, k, extra){
+  var p = s.pontes[k]; if(!p || caiu(p)) return extra ? volta(s) : segue(s);
+  var gen = sorteia(GENERICAS, s.comecou + (extra ? "x" : ""))[k % GENERICAS.length];
+  s.atual = { tipo:"anti", k:k, extra:!!extra, ops:sorteia([{ t:p.leitura, ponte:true }, { t:gen }], s.comecou + "a" + k) }; grava(s);
+  mostra(cab(s, "Qual dessas é você?") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kAnti")); t0 = Date.now(); }
+window.f6kAnti = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
+  if(o.ponte){ prova(s, a.k, "anti"); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:2 }; }), "f6-anti"); }
+  else { contra(s, a.k); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:0.5 }; }), "f6-anti"); }
+  registra(s, { tela:"anti", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
+  if(a.extra) return volta(s, 350);
+  segue(s, 350); };
+
+/* A melhor e a pior: 4 cenas (as das pontes + uma rival); ela marca a mais e a menos a cara dela */
+function telaMelhor(s){
+  var vv = vivas(s).slice(0, 3); if(!vv.length) return segue(s);
+  var ops = vv.map(function(x){ var c = cenaDe(x.p, false); return { t:c.t, k:x.k }; });
+  var g = G(), h = {}; vv[0].p.dims.forEach(function(d){ var dd = g.dist(d); h[d] = dd[dd.length - 1].id; }); ops.push({ t:g.cena(h), k:-1 });
+  s.atual = { tipo:"melhor", ops:sorteia(ops, s.comecou + "m"), melhor:null }; grava(s);
+  mostra(cab(s, "Qual destas é a mais a sua cara?") + '<p class="sub" id="f6kmsub">Toque na melhor.</p>' + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kMelhor")); t0 = Date.now(); }
+window.f6kMelhor = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i];
+  if(a.melhor == null){ a.melhor = i; a.msMelhor = Date.now() - t0; grava(s); btn.classList.add("sel"); btn.disabled = true; try{ vibra(10); }catch(x){}
+    var h2 = document.querySelector(".rg-q"); if(h2) h2.textContent = "E qual é a menos a sua cara?"; var sb = document.getElementById("f6kmsub"); if(sb) sb.textContent = "Agora toque na pior.";
+    return; }
+  if(i === a.melhor) return; marca(btn); btn.classList.add("pior");
+  var m = a.ops[a.melhor]; if(m.k >= 0){ prova(s, m.k, "melhor"); if(a.msMelhor < RAPIDO_MS) prova(s, m.k, "veloc"); }
+  if(o.k >= 0) contra(s, o.k);
+  registra(s, { tela:"melhor-pior", melhor:m.t, pior:o.t }); segue(s, 450); };
+
+/* Pausa entre as partes (~5 min cada) */
+function telaPausa(s){
+  mostra(cab(s, "Primeira parte pronta.") + '<p class="sub">Quer seguir agora? Se preferir, a Fase 6 fica guardada e continua daqui.</p>' +
+    '<button class="btn" type="button" onclick="f6kSegue()">Seguir agora</button><div style="height:12px"></div>' +
+    '<button class="btn sec" type="button" onclick="f6kDepois()">Continuar depois</button>'); }
+window.f6kDepois = function(){ tq(); var s = ler(); s.i++; grava(s);
+  mostra('<div class="rot">Fase 6</div><h2>Tudo guardado.</h2><p class="sub">Quando você voltar, a gente continua daqui.</p>' +
+    '<button class="btn" type="button" onclick="f6kSai()">Ok</button>'); };
+window.f6kSai = function(){ try{ if(typeof window.plantaTelaInicio === "function") return window.plantaTelaInicio(); }catch(x){} passo(); };
+
+/* O ontem de novo: ela relembra uns momentos de ontem e diz como se sentiu (vai para o Coringa Rei) */
+function telaOntem(s){
+  s.atual = { tipo:"ontem", r:{} }; grava(s);
+  mostra(cab(s, "Lembra de ontem?") + '<p class="sub">Toque em como você se sentiu em cada momento. Pule o que não lembrar.</p><div class="f6k-ontem">' +
+    ONTEM.map(function(m, k){ return '<div><p>' + e(m) + '</p><div class="lin">' + COMO.map(function(c){ return '<button type="button" data-k="' + k + '" data-c="' + c[0] + '" onclick="f6kOntem(this)">' + c[1] + '</button>'; }).join("") + '</div></div>'; }).join("") +
+    '</div><button class="btn" type="button" onclick="f6kOntemOk()">Seguir</button>'); }
+window.f6kOntem = function(b){ tq(); var s = ler(); s.atual.r[ONTEM[+b.dataset.k]] = b.dataset.c; grava(s);
+  b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x === b); }); };
+window.f6kOntemOk = function(){ if(ocupado) return; tq(); var s = ler(), r = (s.atual && s.atual.r) || {}; s.ontem = { dia:new Date().toISOString().slice(0, 10), r:r };
+  try{ FICHA.escreve(6, { id:"f6:ontem", tipo:"ontem", item:"ontem", rotulo:null, pecas:{}, forca:"media", extra:{ momentos:r, para:"coringa-rei" } }); }catch(x){}
+  registra(s, { tela:"ontem", r:r }); segue(s); };
+
+/* A frase dela às cegas: "Eu me sinto bem quando…" (o app confere em silêncio se bate com as pontes) */
+function telaFrase(s){
+  mostra(cab(s, "Complete do seu jeito:") + '<p class="f6k-frase">Eu me sinto bem quando…</p>' +
+    '<input class="f6k-txt" id="f6kfr" maxlength="120" aria-label="Eu me sinto bem quando…"><div style="height:12px"></div>' +
+    '<button class="btn" type="button" onclick="f6kFrase(true)">Seguir</button><div style="height:8px"></div><button class="btn sec" type="button" onclick="f6kFrase(false)">Agora não</button>'); }
+window.f6kFrase = function(ok){ if(ocupado) return; tq(); var s = ler(), v = ok ? ((document.getElementById("f6kfr") || {}).value || "").trim() : "";
+  if(v){ var pc = {}, temas = []; try{ pc = FICHA.pecasDe ? FICHA.pecasDe(v) : {}; }catch(x){} try{ temas = window.F1_TEMAS ? F1_TEMAS.temasDe(v) : []; }catch(x){}
+    var bate = { tema:temas || [], sentido:pc.sentidos || [], motivo:pc.motivo ? [pc.motivo] : [], tipo:[] };
+    s.pontes.forEach(function(p, k){ if(p.dims.some(function(d){ return (bate[d] || []).indexOf(p.ids[d]) >= 0; })) prova(s, k, "frase"); });
+    var L = []; Object.keys(bate).forEach(function(d){ bate[d].forEach(function(h){ L.push({ dim:d, h:h, f:1.5 }); }); }); if(L.length) G().aplica(L, "f6-frase");
+    s.frase = true;
+    try{ FICHA.escreve(6, { id:"f6:frase", tipo:"frase-dela", item:v.slice(0, 120), rotulo:null, pecas:pc, forca:"forte", extra:{ temas:temas } }); }catch(x){} }
+  registra(s, { tela:"frase", escreveu:!!v }); segue(s); };
+
+/* Desempate: só enquanto houver ponte viva sem as 4 provas (ou que hesitou); testa a de placar mais alto */
 function desempate(s){
-  var g = G(); g.atualiza();
-  var q = s.n < g.LIMITE_FASE6 ? g.proxima(["tema","sentido","motivo","tipo","dez"], "f6-desempate") : null;
-  if(!q) return segue(s);
-  s.atual = q; grava(s);
-  mostra(cab(e(q.texto)) + '<div class="f6k-ops">' +
-    (q.dim === "dez" ? '<button class="f6k-op" type="button" onclick="f6kDes(\'sim\',this)">Sim</button><button class="f6k-op" type="button" onclick="f6kDes(\'nao\',this)">Não</button>'
-      : OPS5.map(function(o){ return '<button class="f6k-op" type="button" onclick="f6kDes(\'' + o[0] + '\',this)">' + o[1] + '</button>'; }).join("")) + '</div>');
+  /* só testa a ponte que ainda pode ganhar prova por aqui (cena, velocidade, anti) ou que hesitou */
+  var L = vivas(s).filter(function(x){ var p = x.p; return !passou(p) && (p.tent || 0) < TENTATIVAS && (p.hes > 0 || !p.provas.cena || !p.provas.veloc || !p.provas.anti); }).sort(function(a, b){ return b.p.placar - a.p.placar; });
+  if(!L.length || s.n >= TRAVA || confirmadas(s).length >= N_PONTES) return segue(s);
+  var x = L[0]; x.p.tent = (x.p.tent || 0) + 1; grava(s);
+  if(!x.p.provas.anti && !x.p.hes) return telaAnti(s, x.k, true);
+  return telaCena(s, x.k, "E agora, qual você escolhe?", true);
 }
-window.f6kDes = function(r, btn){ if(ocupado) return; tq(); var s = ler(), q = s.atual; marca(btn); s.n++;
-  if(q.dim === "dez"){ G().confirmaDez(r === "sim"); G().marca("dez", "f6-desempate"); }
-  else G().respostaSimNao(q.dim, q.h, r, "f6-desempate", q.qid);
-  s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; desempate(ler()); }, 350); };
 
-/* ---------- Retrato cruzado (junta 3 sucos) ---------- */
+/* Retrato cruzado: junta as duas pontes mais fortes numa leitura só (Sou eu · Quase · Não sou eu) */
 function retrato(s){
-  var g = G(); g.atualiza(); var t = g.topo("tema").id, m = g.topo("motivo").id, z = g.dez();
-  var fim = z && z.forca !== "fraca" ? ", e o seu 10 é " + minus(z.rotulo) + "." : ", e " + g.TIPO_FRASE[g.topo("tipo").id] + ".";
-  var frase = "Pelo que você me mostrou: você recarrega " + g.LUGAR[t] + ", " + g.MOT_FRASE[m] + fim;
-  s.atual = { t:t, m:m }; grava(s);
-  mostra(cab("") + brisa("Pelo que você me mostrou…") + '<p class="f6k-frase">' + e(frase.replace("Pelo que você me mostrou: ", "")) + '</p>' +
-    '<div class="f6k-ops"><button class="f6k-op" type="button" onclick="f6kRetrato(\'sim\',this)">Sou eu</button><button class="f6k-op" type="button" onclick="f6kRetrato(\'quase\',this)">Quase</button><button class="f6k-op" type="button" onclick="f6kRetrato(\'nao\',this)">Não sou eu</button></div>');
-}
-window.f6kRetrato = function(r, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn); s.n++;
-  var f = r === "sim" ? 4 : r === "quase" ? 1.5 : 0.3;
-  G().aplica([{ dim:"tema", h:a.t, f:f }, { dim:"motivo", h:a.m, f:f }], "f6-retrato", "f6:retrato");
-  segue(s, 400); };
+  var vv = vivas(s).sort(function(a, b){ return nProvas(b.p) - nProvas(a.p) || b.p.placar - a.p.placar; }).slice(0, 2);
+  if(!vv.length) return segue(s);
+  /* junta as peças das duas pontes sem repetir (ex.: tema igual nas duas) */
+  var pecas = [], vistos = {}; vv.forEach(function(x){ x.p.dims.forEach(function(d){ var k = d + ":" + x.p.ids[d]; if(vistos[k]) return; vistos[k] = 1; pecas.push(LEIT[d][x.p.ids[d]]); }); });
+  var frase = cap(pecas.length > 1 ? pecas.slice(0, -1).join(", ") + " e " + pecas[pecas.length - 1] : pecas[0]) + ".";
+  s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }) }; grava(s);
+  mostra(cab(s, "") + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
+window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
+  a.ks.forEach(function(k){ var p = s.pontes[k]; if(i === 0) prova(s, k, "retrato"); if(i === 2) contra(s, k);
+    G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:i === 0 ? 3 : i === 1 ? 1.3 : 0.4 }; }), "f6-retrato"); });
+  registra(s, { tela:"retrato", resposta:["sim","quase","nao"][i] }); segue(s, 350); };
 
-/* ---------- O retrato que ela ajusta: 5 cartões; tira ou troca o que não for ela (a correção dela vence) ---------- */
-function cartoes(){
-  var g = G(); g.atualiza(); var z = g.dez(), est = g.estado();
-  var L = [
-    { dim:"tema", t:"Você se sente bem " + g.LUGAR[g.topo("tema").id] + "." },
-    { dim:"motivo", t:"O que te move: " + g.NOME.motivo[g.topo("motivo").id] + ", " + g.MOT_FRASE[g.topo("motivo").id] + "." },
-    { dim:"dez", t:z ? "O seu 10: " + z.rotulo + "." : null },
-    { dim:"sentido", t:"O seu sentido mais forte: " + g.NOME.sentido[g.topo("sentido").id] + "." },
-    { dim:"tipo", t:"Você é " + g.NOME.tipo[g.topo("tipo").id] + ": " + g.TIPO_FRASE[g.topo("tipo").id] + "." } ];
-  return L.filter(function(c){ return c.t; }).map(function(c){
-    c.ok = c.dim === "dez" ? est.dez === "sim" : !!est.corr[c.dim]; c.fora = c.dim === "dez" ? est.dez === "nao" : !!(est.fora || {})[c.dim]; return c; });
-}
+/* O retrato que ela ajusta: as pontes vivas como cartões; ela tira o que não for ela (a correção dela vence) */
 function ajusta(s){
-  var L = cartoes();
-  mostra(cab("O seu retrato") + '<p class="sub">Tira ou troca o que não for você. O que ficar é o que eu vou usar.</p>' +
-    L.map(function(c){ return '<div class="f6k-card' + (c.ok ? ' ok' : '') + (c.fora ? ' fora' : '') + '"><p>' + e(c.t) + '</p>' +
-      (c.ok ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : c.fora ? '<p style="margin:0">Tirei.</p>' :
-      '<div class="lin"><button class="s" type="button" onclick="f6kCard(\'' + c.dim + '\',\'ok\')">É isso</button>' +
-      (c.dim !== "dez" ? '<button type="button" onclick="f6kCard(\'' + c.dim + '\',\'troca\')">Trocar</button>' : '') +
-      '<button type="button" onclick="f6kCard(\'' + c.dim + '\',\'tira\')">Tirar</button></div>') + '</div>'; }).join("") +
-    '<button class="btn" type="button" onclick="f6kPronto()">Pronto</button>');
-}
-window.f6kCard = function(dim, acao){ tq(); var g = G(), st = g.estado();
-  if(dim === "dez"){ g.confirmaDez(acao === "ok"); return ajusta(ler()); }
-  if(acao === "ok"){ g.corrige(dim, g.topo(dim).id, "f6-retrato-ajusta"); return ajusta(ler()); }
-  if(acao === "tira"){ g.tira(dim, "f6-retrato-ajusta"); st = g.estado(); st.fora = st.fora || {}; st.fora[dim] = 1; g.grava(st); g.atualiza(); return ajusta(ler()); }
-  /* trocar: ela escolhe a certa */
-  var L = g.dist(dim).slice(1);
-  function rot(id){ return dim === "tema" ? cap(g.LUGAR[id]) : dim === "motivo" ? g.NOME.motivo[id] + ": " + g.MOT_FRASE[id] : dim === "tipo" ? g.NOME.tipo[id] + ": " + g.TIPO_FRASE[id] : g.NOME[dim][id]; }
-  mostra(cab("O que tem mais a ver com você?") + '<div class="f6k-ops">' + L.map(function(x){ return '<button class="f6k-op" type="button" onclick="f6kTroca(\'' + dim + '\',\'' + x.id + '\')">' + e(rot(x.id)) + '</button>'; }).join("") +
-    '<button class="f6k-op" type="button" onclick="f6kCard(\'' + dim + '\',\'tira\')">Nenhuma dessas</button></div>'); };
-window.f6kTroca = function(dim, id){ tq(); G().corrige(dim, id, "f6-retrato-ajusta"); ajusta(ler()); };
-window.f6kPronto = function(){ tq(); var s = ler(); segue(s); };
+  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return x.p.fora || !caiu(x.p); });
+  if(!L.length) return segue(s);
+  mostra(cab(s, "O seu retrato") + '<p class="sub">Tira o que não for você.</p>' +
+    L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '"><p>' + e(p.leitura) + '</p>' +
+      (p.dela ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : p.fora ? '<p style="margin:0">Tirei.</p>' :
+      '<div class="lin"><button class="s" type="button" onclick="f6kCard(' + x.k + ',\'ok\')">É isso</button><button type="button" onclick="f6kCard(' + x.k + ',\'tira\')">Tirar</button></div>') + '</div>'; }).join("") +
+    '<button class="btn" type="button" onclick="f6kPronto()">Pronto</button>'); }
+window.f6kCard = function(k, acao){ tq(); var s = ler(), p = s.pontes[k];
+  if(acao === "ok"){ p.dela = true; G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:2 }; }), "f6-ajusta"); }
+  else { p.fora = true; G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:0.3 }; }), "f6-ajusta");
+    try{ FICHA.nao(6, { id:"f6:nao:ponte:" + p.id, tipo:"ponte-tirada", itens:[p.id], rotulos:[p.leitura], forca:"forte" }); }catch(x){} }
+  p.ok = passou(p); grava(s); ajusta(s); };
+window.f6kPronto = function(){ tq(); segue(ler()); };
 
-/* ---------- Final de pico (com festa) → A Chave ---------- */
+/* Final de pico: fecha com a ponte mais forte; depois, a Chave ("Você chegou.") */
 function pico(s){
-  var g = G(); g.atualiza(); var R = null; try{ R = F6_RESUMO(); }catch(x){}
-  var coisas = [];
-  try{ var t = g.topo("tema").id; Object.keys(R.fase1.gostos).forEach(function(sid){ var r = R.fase1.gostos[sid]; if(coisas.length < 2 && window.F1_TEMAS && F1_TEMAS.temasDe(r).indexOf(t) >= 0) coisas.push(minus(r)); }); }catch(x){}
-  var z = g.dez(); if(z && z.forca !== "fraca") coisas.push(minus(z.rotulo)); else coisas.push(CURTO[g.topo("motivo").id]);
-  var lista = coisas.length > 1 ? coisas.slice(0, -1).join(", ") + " e " + coisas[coisas.length - 1] : coisas[0];
-  try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:3, fim:Date.now(), ak:true })); }catch(x){}
+  var conf = confirmadas(s).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || nProvas(b) - nProvas(a) || b.placar - a.placar; });
+  var forte = conf[0] || (s.pontes || []).filter(function(p){ return !caiu(p); }).sort(function(a, b){ return nProvas(b) - nProvas(a); })[0];
+  try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:4, fim:Date.now(), ak:true, pontes:conf.length })); }catch(x){}
   s.fim = s.fim || Date.now(); grava(s);
-  mostra('<div class="rot">Fase 6 completa</div>' + copos() + brisa("Você me mostrou " + e(lista) + ". Agora eu sei o que te faz bem. Vamos começar?") +
-    (nivelCopos().every(function(v){ return v >= 1; }) ? '<h2>Seus copos estão cheios.</h2>' : '<h2>Você terminou a Fase 6.</h2>') + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
+  mostra('<div class="rot">Fase 6 completa</div>' + copos(s) + (forte ? '<p class="f6k-pico">' + e(forte.leitura) + '</p>' : '') +
+    brisa("Agora eu sei o que te faz bem. Vamos começar?") + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
     '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>',
     function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
 }
@@ -222,15 +275,16 @@ window.f6kChave = function(){ tq();
   try{ window.FICHA && FICHA.marcaFase(6); }catch(x){} try{ LIB.terminou(6); }catch(x){}
   if(typeof window.f7Chave === "function") return window.f7Chave();
   if(typeof window.jfAbre === "function") return window.jfAbre(7); };
+window.F6_PONTES = function(){ return resumoPontes(ler()); };
 
 /* a entrada da Fase 6 na prévia */
 window.f6Validacao = function(){
   noFim(); try{ localStorage.setItem("7e_fase3_ativa", "1"); }catch(x){}
   if(!window.GC){ return; }
   var s = ler(), velho = null; try{ velho = JSON.parse(localStorage.getItem("7e_fase6") || "null"); }catch(x){}
-  if(s && !velho && s.fim){ s = null; }                      /* "Começar de novo" apagou o fim: recomeça do zero */
+  if(s && !velho && s.fim){ s = null; }
   if(!s){ s = novo(); grava(s);
-    topo(); return mostra('<div class="rot">Fase 6</div>' + brisa("Agora eu confiro com você o que percebi até aqui. Uns 9 minutos, e dá para pausar quando quiser.") +
+    topo(); return mostra('<div class="rot">Fase 6</div>' + brisa("Agora eu confiro com você o que percebi até aqui. São duas partes curtas, e dá para pausar quando quiser.") +
       '<h2>Vamos conferir juntas?</h2><p class="sub">Não tem resposta certa. É só escolher o que tem mais a ver com você hoje.</p>' +
       '<button class="btn" type="button" onclick="f6kComeca()">Começar</button>'); }
   passo();
