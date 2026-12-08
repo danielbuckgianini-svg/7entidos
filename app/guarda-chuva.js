@@ -264,11 +264,21 @@ css.textContent =
  "#gccor .cena1{font:600 21px/1.35 Manrope,system-ui,sans-serif;background:#203064;border-radius:16px;padding:16px;margin:0 0 14px}" +
  "#gccor .gr{display:grid;gap:10px}#gccor button{all:unset;cursor:pointer;min-height:56px;padding:10px 14px;box-sizing:border-box;border-radius:16px;font-weight:700;font-size:19px;line-height:1.35;display:flex;align-items:center;justify-content:center;text-align:center;background:#203064;border:1.5px solid rgba(169,179,209,.4)}" +
  "#gccor .qmf{grid-template-columns:1fr 1fr 1fr}#gccor .qmf button{font-weight:800}" +
- "#gccor .pula{min-height:48px;background:none;border:0;color:#a9b3d1;font-size:18px;text-decoration:underline;margin-top:8px}";
+ "#gccor .pula{min-height:56px;background:none;border:0;color:#a9b3d1;font-size:18px;text-decoration:underline;margin-top:8px}" +
+ /* 08/12 · ordem do Daniel: a Carta Coringa virou TIRA-TEIMA (roleta da mandala, versão 3 do Canva). Não é jogo: sem prêmio, sem moeda, sem confete. */
+ "#gccor .tt{background:linear-gradient(180deg,#0A1128,#111B3D);border-color:rgba(245,197,66,.55)}" +
+ "#gccor .tt-t{font:600 40px/1.1 Fraunces,Georgia,serif;color:#F4ECDC;margin:4px 0 8px}#gccor .tt .ct{font:600 24px Fraunces,Georgia,serif;color:#F4ECDC;letter-spacing:0}" +
+ "#gccor .tt-f{font:500 22px/1.35 Manrope,system-ui,sans-serif;color:#A9B3D1;margin:0 0 6px}" +
+ "#gccor .tt-m{position:relative;width:min(78vw,300px);margin:6px auto 14px;padding-top:30px}" +
+ "#gccor .tt-m:before{content:'';position:absolute;left:50%;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#F5C542}" +
+ "#gccor .tt-m:after{content:'';position:absolute;left:50%;top:6px;margin-left:-8px;border:8px solid transparent;border-top:22px solid #F5C542;border-bottom:0;height:0;z-index:2}" +
+ "#gccor .tt-m img{display:block;width:100%;height:auto;border-radius:50%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(245,197,66,.18));transform:rotate(0deg)}" +
+ "#gccor .tt-g{background:#F5C542!important;color:#15110a;border-color:#F5C542!important;border-radius:999px!important;font-size:22px!important;font-weight:800;width:78%;margin:0 auto}" +
+ "#gccor .tt-g[disabled]{opacity:.6;cursor:default}";
 document.head.appendChild(css);
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function telaPergunta(q, titulo, primeira){
-  var cab = '<div class="ct">' + e(titulo) + '</div>' + (primeira ? '<p class="sub">Umas perguntas rápidas, para eu te conhecer melhor.</p>' : "");
+  var cab = '<div class="ct">' + e(titulo) + '</div>';
   if(q.tipo === "duas") return cab + '<h2>Sábado à tarde, o que você escolhe?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
   if(q.tipo === "trio") return cab + '<h2>Qual destas fica de fora para você?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
   return cab + '<div class="cena1">' + e(q.cenas[0].t) + '</div><h2>Quente, morno ou frio para você?</h2><div class="gr qmf"><button data-r="quente">Quente</button><button data-r="morno">Morno</button><button data-r="frio">Frio</button></div>';
@@ -292,9 +302,20 @@ function coringa(fase, dims, opts){
       if(!q || jaPerguntou(q)) return termina(); marcaPerguntada(q); GC.ultima = q;   /* só para o robô de teste das personas */
       var antes = q.par ? +(certeza(q.par[0]) * certeza(q.par[1])).toFixed(3) : null;
       var el = document.getElementById("gccor"); if(el) el.remove();
-      el = document.createElement("div"); el.id = "gccor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Carta Coringa");
-      el.innerHTML = '<div class="cx">' + telaPergunta(q, opts.titulo || "Carta Coringa", k === 0) + '<button class="pula" data-r="pula">Agora não</button></div>';
-      document.body.appendChild(el); var t0 = Date.now();
+      el = document.createElement("div"); el.id = "gccor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Tira-Teima");
+      var titulo = opts.titulo || "Tira-Teima", t0 = Date.now();
+      /* o Tira-Teima: a mandala gira como roleta (2 a 3 segundos, desacelerando) e para com um dos 7 círculos sob o marcador; então vem a pergunta */
+      el.innerHTML = '<div class="cx tt"><div class="tt-t">' + e(titulo) + '</div><p class="tt-f">Me ajuda a entender uma coisa sobre você</p>' +
+        '<div class="tt-m"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'mandala-7.webp" alt="Mandala do 7entidos"></div>' +
+        '<div class="gr"><button class="tt-g" type="button" data-g="1">Girar</button></div><button class="pula" data-r="pula">Agora não</button></div>';
+      document.body.appendChild(el);
+      el.querySelector("[data-g]").addEventListener("click", function(ev){ ev.stopPropagation(); var b = ev.currentTarget; if(b.disabled) return; b.disabled = true;
+        try{ click(); }catch(x){}
+        var img = el.querySelector(".tt-m img"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var ms = calmo ? 500 : 2600, alvo = (calmo ? 1 : 4) * 360 + Math.floor(Math.random() * 7) * (360 / 7);
+        img.style.transition = "transform " + ms + "ms cubic-bezier(.12,.62,.2,1)"; img.getBoundingClientRect(); img.style.transform = "rotate(" + alvo + "deg)";
+        setTimeout(function(){ if(!el.isConnected) return; t0 = Date.now();
+          el.innerHTML = '<div class="cx tt">' + telaPergunta(q, titulo, k === 0) + '<button class="pula" data-r="pula">Agora não</button></div>'; }, ms + 350); });
       el.addEventListener("click", function(ev){ var b = ev.target.closest("button[data-r]"); if(!b) return; var r = b.dataset.r;
         try{ click(); }catch(x){}
         if(r === "pula"){ reg.pulou = true; return termina(); }
