@@ -14,6 +14,7 @@
 if(typeof PREVIA === "undefined" || !PREVIA || typeof mostra !== "function") return;
 var BONECA = false;
 var K = "7e_f7e";
+var IA_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f7";   /* 08/12 · ordem "IA de verdade": a IA escreve a cartinha e as surpresas (só na prévia) */
 var REI_URL = "";   /* ex.: "https://7entidos-rei.SEU-USUARIO.workers.dev" — vazio = teste com a lógica carregada no site */
 var PALAVRAS = ["Animada","Tranquila","Bem","Cansada","Preocupada","Triste"];
 
@@ -37,6 +38,7 @@ css.textContent =
  ".f7e-nota{font-size:18px;color:#c9d1ea;margin:6px 0}" +
  ".f7e-onde{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(21,17,10,.08);border:1px dashed rgba(21,17,10,.35);font-size:18px;line-height:1.35;font-weight:600}";
 document.head.appendChild(css);
+(function(){ var c2 = document.createElement("style"); c2.textContent = ".f7e-ia{margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(32,48,100,.45);font-size:18px;text-align:left}.f7e-ia summary{cursor:pointer;font-weight:800;min-height:44px}.f7e-ia ul{padding-left:20px;margin:8px 0}.f7e-ia li{margin:4px 0}"; document.head.appendChild(c2); })();
 
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function tq(){ try{ click(); }catch(x){} }
@@ -95,7 +97,45 @@ function rei(){ if(window.REI) return Promise.resolve(window.REI);
     sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
   if(!carregando) carregando = um("rei-logica.js").then(function(){ return um("rei-banco-extra.js"); }).then(function(){ return um("rei-fios.js"); }).then(function(){ return window.REI || null; });
   return carregando; }
+/* ---------- 08/12 · O SUCO: o que vai para a IA. Só respostas de listas do app; nada que ela escreveu com as próprias palavras ---------- */
+var DIAS_SEM = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+var ROTINA = { cafe:"Tomo café", onibus:"Pego ônibus ou condução", cachorro:"Passeio com o cachorro", louca:"Lavo a louça", cozinho:"Cozinho", caminho:"Vou a pé a algum lugar",
+  cuido:"Cuido de alguém", novela:"Vejo novela ou série", plantas:"Rego as plantas", mercado:"Vou ao mercado ou à feira", igreja:"Vou à igreja", trabalho:"Trabalho fora de casa" };
+var ATRAPALHA = ["Falta de tempo","Cansaço","Falta de dinheiro","Não tenho companhia","Esqueço de fazer"];
+function listaFixa(t, L){ return L.indexOf(t) >= 0 ? t : null; }
+function quandoDaLista(q){ try{ var U = (window.RG_BANCO || {}).ultimo || {}; return Object.keys(U).some(function(k){ return (U[k] || []).indexOf(q) >= 0; }) ? q : null; }catch(x){ return null; } }
+function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(hoje(s), -14);
+  var fortes = []; ["tema","sentido","motivo"].forEach(function(k){ var f = F.fortes[k]; if(f) fortes.push(({ tema:"tema", sentido:"sentido", motivo:"motivo" })[k] + ": " + f.nome); });
+  var jeito = null; try{ if(F.fortes.tipo && GC.TIPO_FRASE) jeito = GC.TIPO_FRASE[F.fortes.tipo.id] || null; }catch(x){}
+  var naosF7 = s.historico.filter(function(x){ return x.naoQuero; }).map(function(x){ return x.texto; });
+  return { quantas:quantas(), dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
+    como_acordou:d.manha && d.manha.palavra ? listaFixa(d.manha.palavra, PALAVRAS) + (d.manha.nota != null ? ", nota " + d.manha.nota : "") : null,
+    cidade:"Santos (litoral)", fortes:fortes, jeito:typeof jeito === "string" ? jeito : null,
+    seu_10:F.dez ? { o_que:F.dez.rotulo, quando:quandoDaLista(F.dez.quando), por_que:F.dez.porque } : null,
+    ama_e_quase_nunca_faz:(t.itens || []).map(function(id){ return (window.TESOURO_NOMES || {})[id] || null; }).filter(Boolean),
+    o_que_atrapalha:listaFixa(t.atrapalha, ATRAPALHA), ama_e_faz:(t.amaSempre || []).slice(0, 8),
+    rotina:(((js("7e_rotina") || {}).momentos) || []).map(function(m){ return ROTINA[m]; }).filter(Boolean),
+    gostou_de_fazer:s.historico.filter(function(x){ return x.nota >= 8; }).map(function(x){ return x.texto; }).slice(-10),
+    naos:F.naos.concat(naosF7), ja_sugerido:s.historico.filter(function(x){ return x.quando >= h14 && x.texto; }).map(function(x){ return x.texto; }).concat(F.vistos) }; }
+window.F7_SUCO = function(){ return suco(ler()); };
+function idDe(t){ var h = 0; for(var k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) | 0; return "ia:" + (h >>> 0).toString(36); }
+/* uma chamada por dia (guarda a resposta no celular; fechar e abrir o app não chama de novo) */
+function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
+  var sc = suco(s), ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, 45000);
+  return fetch(IA_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(sc), signal:ctrl ? ctrl.signal : undefined })
+    .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
+    .then(function(j){ clearTimeout(tm); var s2 = ler(), d2 = dia(s2); d2.ia = { suco:sc, r:j, em:Date.now() }; grava(s2); return d2.ia; }); }
+function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; }); }
 function pedeAoRei(s){ var ctx = contexto(s);
+  if(!IA_URL) return pedeAoRei0(s, ctx);
+  return Promise.all([pedeAoRei0(s, ctx), pedeIA(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
+    if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; return r; }
+    var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, origem:origemIA(g.de), fonte:"ia" }; });
+    var resto = (r.sugestoes || []).filter(function(g){ return novas.every(function(n){ return n.id !== g.id; }); });
+    r.sugestoes = novas.concat(resto).slice(0, N);
+    if(j.cartinha) r.cartinha = [{ texto:j.cartinha.texto, ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }), origem:origemIA(j.cartinha.de) }];
+    r.ia = { usou:true, modelo:j.modelo, custo:j.custo_usd, ms:j.ms, jogadas:j.jogadas || [], daIA:novas.length }; return r; }); }
+function pedeAoRei0(s, ctx){
   if(REI_URL) return fetch(REI_URL + "/rei/sugestoes", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(ctx) })
     .then(function(r){ return r.json(); }).catch(function(){ return null; });
   return rei().then(function(R){ if(!R) return null; var r = R.sugere(ctx); delete r.degrau; return r; }); }
@@ -119,7 +159,14 @@ window.f7eGira = function(){ tq();
 /* =================== A CARTINHA (as leituras confirmadas) =================== */
 /* 08/12 · Sala 33 Bloco 3: a cartinha CRUZA respostas de fases diferentes (o Rei monta: servidor-rei/rei-fios.js) */
 function deOnde(o){ if(!o || !o.length) return '<p class="f7e-onde">De onde veio (só na prévia): lista fixa do app</p>';
-  return '<p class="f7e-onde">De onde veio (só na prévia): ' + o.map(function(x){ return "Fase " + e(x.fase) + " · " + e(x.de) + ": " + e(x.resposta); }).join(" + ") + '</p>'; }
+  return '<p class="f7e-onde">De onde veio (só na prévia): ' + o.map(function(x){ return x.texto ? e(x.texto) : "Fase " + e(x.fase) + " · " + e(x.de) + ": " + e(x.resposta); }).join(" + ") + '</p>'; }
+/* painel da prévia: o que foi para a IA (o suco) e o que voltou */
+function painelIA(s){ var ia = dia(s).ia; if(!ia) return "";
+  var c = ia.suco || {}, j = ia.r || {}, L = [];
+  Object.keys(c).forEach(function(k){ var v = c[k]; if(v == null || (Array.isArray(v) && !v.length)) return; L.push("<li><b>" + e(k.replace(/_/g, " ")) + ":</b> " + e(typeof v === "object" && !Array.isArray(v) ? Object.keys(v).map(function(z){ return z.replace(/_/g, " ") + " " + (v[z] || "—"); }).join(" · ") : Array.isArray(v) ? v.join(" · ") : v) + "</li>"); });
+  return '<details class="f7e-ia"><summary>O que foi para a IA (só na prévia)</summary><p>Só respostas de listas do app. Nada do que você escreveu com as suas palavras sai do celular.</p><ul>' + L.join("") + '</ul>' +
+    (j.status === "ok" ? '<p>Resposta: ' + e(j.modelo) + ' · ' + e(String(j.ms)) + ' ms · custo US$ ' + e(String(j.custo_usd)) + (j.jogadas && j.jogadas.length ? ' · jogadas fora: ' + j.jogadas.map(function(x){ return e(x.texto) + ' (' + e(x.motivo) + ')'; }).join("; ") : '') + '</p>'
+      : '<p>A IA não respondeu (' + e(j.motivo || "?") + '). As surpresas vieram da lista do app.</p>') + '</details>'; }
 window.f7eCartinha = function(){ tq(); noFim(); topo();
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
   mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + brisa("Olha o que eu já sei de você") + companhia("Juntando as suas respostas…"));
@@ -179,6 +226,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     html += '</div>'; });
   if(r.serie) html += '<p class="f7e-nota">' + e(r.serie.nome) + ': capítulo ' + r.serie.capitulo + '.</p>';
   if(s.hall.length) html += '<p class="f7e-nota">Os seus momentos nota 10: ' + s.hall.slice(-3).map(e).join(" · ") + '</p>';
+  html += painelIA(s);
   html += '<button class="f7e-prev" type="button" onclick="f7eNoite()">Pular para a noite (só no teste)</button>';
   mostra(html); };
 function registra(i, o){ var s = ler(), d = dia(s), g = d.rei.sugestoes[i]; d.resp = d.resp || {};

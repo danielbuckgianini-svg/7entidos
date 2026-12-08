@@ -93,7 +93,7 @@ function painel(){
 }
 window.perfisTeste = painel;
 /* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada): vai dentro da barra da prévia, ao lado de "PRÉVIA". */
-var SELO = "Atualizado 08/12 · Fase 6 revisada";
+var SELO = "Atualizado 08/12 · IA na Fase 7";
 function selo(){ var bar = document.getElementById("prevnav"); if(!bar){ if((selo.n = (selo.n || 0) + 1) < 20) setTimeout(selo, 500); return; }
   if(document.getElementById("seloPrev")) return; var d = document.createElement("b"); d.id = "seloPrev"; d.textContent = SELO;
   var b0 = bar.querySelector("b"); if(b0) b0.after(d); else bar.prepend(d); }

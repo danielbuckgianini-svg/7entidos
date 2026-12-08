@@ -1,0 +1,269 @@
+const INSTRUCAO_ESCOLHER = `Você recebe uma lista de frases aprovadas e o contexto de uma pessoa. Escolha as 4 posições da lista que mais combinam com o contexto, em ordem. As posições começam em 0. Nunca escreva frases. Responda apenas com o JSON, numa linha só, assim: {"escolhas":[2,0,5,1]}. Sem explicação, sem markdown, sem texto antes ou depois.`;
+const INSTRUCAO_PISTA = `Leia o texto e diga qual dos 6 motivos aparece mais (soc = estar com pessoas, pau = pausa e alívio, sen = prazer dos sentidos, con = ganhar algo concreto, jei = fazer do meu jeito, des = encarar um desafio e ver que consegue) e qual sentido aparece (visao, audicao, tato, paladar, olfato, equilibrio, corpo ou null). Responda apenas com o JSON, numa linha só, assim: {"motivo":"pau","sentido":"audicao"}. Sem explicação, sem markdown, sem texto antes ou depois.`;
+/* 05/12 · o modelo principal vem da variável MODELO_PRINCIPAL (sem ela, Haiku). A chave nova (créditos do plano) fica no segredo
+   ANTHROPIC_API_KEY_ULTRA. Se o principal falhar (sem crédito, recusa, erro), a resposta sai do Haiku, sem a pessoa ver erro.
+   Sem crédito: o principal fica pausado por 1 hora (memória "pausa_principal") e tudo vai direto para o Haiku. */
+const MODELO_RESERVA = "claude-haiku-5-5";
+const PRECOS = { "claude-fable-5-2": [8, 40], "claude-opus-5-5": [4, 20], "claude-sonnet-5-5": [2, 10], "claude-haiku-5-5": [0.10, 0.50] };
+const RESERVA_MS = 2500;   /* tempo guardado para o Haiku, se o principal falhar */
+const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
+const LIMITE_PEDIDOS_POR_DIA = 30;
+const TEMPO_MAXIMO_MS = 9500;   /* o app espera 10 s */
+const MOTIVOS_VALIDOS = ["soc", "pau", "sen", "con", "jei", "des"];
+const SENTIDOS_VALIDOS = ["visao", "audicao", "tato", "paladar", "olfato", "equilibrio", "corpo"];
+// TEMPORÁRIO: quando o "escolher" falhar, devolve o motivo na própria resposta (o "escolher" não tem texto da pessoa). Depois do teste, mude para false.
+const MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER = false;
+
+function montarCorsHeaders(origin) {
+  const h = { "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Content-Type": "application/json; charset=utf-8" };
+  if (origin && ORIGENS_PERMITIDAS.includes(origin)) h["Access-Control-Allow-Origin"] = origin;
+  return h;
+}
+function responderUsarBanco(cors, extra) {
+  return new Response(JSON.stringify(Object.assign({ status: "usar_banco", usar_banco: true }, extra || {})), { status: 200, headers: cors });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin");
+    const cors = montarCorsHeaders(origin);
+    if (request.method === "OPTIONS") {
+      if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response("Origem não autorizada", { status: 403 });
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
+    if (url.pathname === "/f7" && request.method === "POST") return f7(request, env, cors, origin);
+    if (url.pathname !== "/pergunta" || request.method !== "POST") {
+      return new Response(JSON.stringify({ erro: "Endereço não encontrado" }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8" } });
+    }
+    if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) {
+      return new Response(JSON.stringify({ erro: "Origem não autorizada" }), { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
+    }
+    let dados;
+    try { dados = await request.json(); } catch { return responderUsarBanco(cors); }
+    if (!dados || typeof dados !== "object") return responderUsarBanco(cors);
+    const tarefa = dados.tarefa, etapa = Number(dados.etapa);
+    if (tarefa !== "escolher" && tarefa !== "pista") return responderUsarBanco(cors);
+    if (Number.isNaN(etapa) || etapa <= 2 || etapa > 10) return responderUsarBanco(cors);
+
+    let instrucao = "", mensagem = "", tamanhoLista = 0;
+    if (tarefa === "escolher") {
+      const motivo = typeof dados.motivo === "string" ? dados.motivo.trim() : "";
+      const lista = Array.isArray(dados.lista) ? dados.lista : [];
+      const contexto = dados.contexto && typeof dados.contexto === "object" ? dados.contexto : {};
+      if (!motivo || lista.length < 4) return responderUsarBanco(cors, MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "lista curta ou sem motivo" } : {});
+      tamanhoLista = lista.length; instrucao = INSTRUCAO_ESCOLHER;
+      mensagem = JSON.stringify({ motivo, lista: lista.map((f, i) => `${i}: ${f}`), contexto });
+    } else {
+      const texto = typeof dados.texto === "string" ? dados.texto.trim() : "";
+      if (!texto || texto.length > 280) return responderUsarBanco(cors);
+      instrucao = INSTRUCAO_PISTA; mensagem = JSON.stringify({ texto });
+    }
+
+    const agora = new Date(), dataHoje = agora.toISOString().slice(0, 10), mesAtual = agora.toISOString().slice(0, 7);
+    const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
+    const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
+    const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
+    if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {});
+    const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
+    const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
+    if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors);
+
+    const principal = PRECOS[env.MODELO_PRINCIPAL] ? env.MODELO_PRINCIPAL : MODELO_RESERVA;
+    const r = await perguntaComReserva(env, principal, instrucao, mensagem, null);
+    if (!r.ok) return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: r.erro } : {});
+    await registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, registroMes, etapa, r.tIn, r.tOut, r.custo);
+    const saida = validar(tarefa, r.txt, tamanhoLista);
+    if (!saida) return responderUsarBanco(cors, MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER && tarefa === "escolher" ? { motivo_falha: "resposta fora do formato", resposta_crua: r.txt.slice(0, 400) } : {});
+    return new Response(JSON.stringify(Object.assign(saida, { uso: { entrada: r.tIn, saida: r.tOut }, custo_usd: Number(r.custo.toFixed(6)), modelo: r.modelo })), { status: 200, headers: cors });
+  },
+};
+
+async function registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, registroMes, etapa, tIn, tOut, custo) {
+  await env.MEMORIA.put(chaveDiaria, String(pedidosHoje + 1), { expirationTtl: 86400 });
+  registroMes.pedidos += 1; registroMes.tokens_entrada += tIn; registroMes.tokens_saida += tOut;
+  registroMes.custo_usd = Number((registroMes.custo_usd + custo).toFixed(6));
+  await env.MEMORIA.put(chaveMes, JSON.stringify(registroMes));
+  console.log(JSON.stringify({ data: agora.toISOString(), etapa, tokens_entrada: tIn, tokens_saida: tOut, custo_usd: Number(custo.toFixed(6)) }));
+}
+function extrairJsonObjeto(t) {
+  try { const s = String(t || "").replace(/```json|```/gi, "").trim(), a = s.indexOf("{"), b = s.lastIndexOf("}"); if (a < 0 || b <= a) return null; return JSON.parse(s.slice(a, b + 1)); } catch { return null; }
+}
+async function gerarHashAnonimo(t) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
+/* ---------- 05/12 · chamada à Anthropic, com o Haiku de reserva ---------- */
+function corpoPara(modelo, instrucao, mensagem) {
+  const base = { model: modelo, system: instrucao, messages: [{ role: "user", content: mensagem }] };
+  if (modelo === "claude-haiku-5-5") return Object.assign(base, { max_tokens: 200, thinking: { type: "disabled" } });
+  if (modelo === "claude-sonnet-5-5") return Object.assign(base, { max_tokens: 1024, thinking: { type: "between_tools" }, output_config: { effort: "low" } });
+  return Object.assign(base, { max_tokens: 4000, output_config: { effort: "low" } });   /* Opus 5.5 e Fable 5.2: o pensamento não desliga */
+}
+async function chamaClaude(modelo, chave, instrucao, mensagem, ms) {
+  const t0 = Date.now(), ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), Math.max(500, ms));
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctrl.signal,
+      headers: { "x-api-key": chave || "", "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify(corpoPara(modelo, instrucao, mensagem)) });
+    clearTimeout(tm);
+    if (!r.ok) { const t = (await r.text()).slice(0, 300); return { ok: false, modelo, ms: Date.now() - t0, status: r.status, semCredito: /credit balance|billing|insufficient/i.test(t), erro: "status " + r.status + ": " + t }; }
+    const res = await r.json();
+    if (res?.stop_reason === "refusal") return { ok: false, modelo, ms: Date.now() - t0, erro: "recusa" };
+    const txt = Array.isArray(res?.content) ? res.content.filter((b) => b?.type === "text").map((b) => b.text).join("\n").trim() : "";
+    const tIn = Number(res?.usage?.input_tokens || 0), tOut = Number(res?.usage?.output_tokens || 0), p = PRECOS[modelo] || PRECOS[MODELO_RESERVA];
+    return { ok: true, modelo, ms: Date.now() - t0, txt, tIn, tOut, custo: (tIn / 1e6) * p[0] + (tOut / 1e6) * p[1] };
+  } catch (e) { clearTimeout(tm); return { ok: false, modelo, ms: Date.now() - t0, erro: "demora ou rede" }; }
+}
+async function perguntaComReserva(env, principal, instrucao, mensagem, chaveForcada) {
+  const t0 = Date.now(), chaveUltra = chaveForcada || env.ANTHROPIC_API_KEY_ULTRA || env.ANTHROPIC_API_KEY;
+  let pausado = false; try { pausado = principal !== MODELO_RESERVA && !chaveForcada && !!(await env.MEMORIA.get("pausa_principal")); } catch {}
+  if (principal !== MODELO_RESERVA && !pausado) {
+    const r = await chamaClaude(principal, chaveUltra, instrucao, mensagem, TEMPO_MAXIMO_MS - RESERVA_MS);
+    if (r.ok) return r;
+    if (r.semCredito && !chaveForcada) { try { await env.MEMORIA.put("pausa_principal", "1", { expirationTtl: 3600 }); } catch {} }
+    const resta = TEMPO_MAXIMO_MS - (Date.now() - t0);
+    if (resta < 1500) return r;
+    const h = await chamaClaude(MODELO_RESERVA, env.ANTHROPIC_API_KEY || chaveUltra, instrucao, mensagem, resta);
+    h.reserva = true; h.falhaPrincipal = r.erro; return h;
+  }
+  const h = await chamaClaude(MODELO_RESERVA, env.ANTHROPIC_API_KEY || chaveUltra, instrucao, mensagem, TEMPO_MAXIMO_MS);
+  if (!h.ok && env.ANTHROPIC_API_KEY_ULTRA && env.ANTHROPIC_API_KEY) return chamaClaude(MODELO_RESERVA, env.ANTHROPIC_API_KEY_ULTRA, instrucao, mensagem, TEMPO_MAXIMO_MS - (Date.now() - t0));
+  return h;
+}
+function validar(tarefa, txt, tamanhoLista) {
+  const j = extrairJsonObjeto(txt);
+  if (tarefa === "escolher") {
+    const esc = (Array.isArray(j?.escolhas) ? j.escolhas : []).map((n) => Number(n));
+    const ok = esc.length === 4 && esc.every((n) => Number.isInteger(n) && n >= 0 && n < tamanhoLista) && new Set(esc).size === 4;
+    return ok ? { escolhas: esc } : null;
+  }
+  const mot = j?.motivo, sen = j?.sentido === undefined || j?.sentido === "null" ? null : j?.sentido;
+  if (!(typeof mot === "string" && MOTIVOS_VALIDOS.includes(mot)) || !(sen === null || SENTIDOS_VALIDOS.includes(sen))) return null;
+  return { motivo: mot, sentido: sen };
+}
+/* ---------- teste dos modelos (só com a senha de teste; não conta no limite do dia nem do mês) ---------- */
+async function testeModelos(request, env) {
+  const h = { "Content-Type": "application/json; charset=utf-8" };
+  if (!env.TESTE_SENHA || request.headers.get("x-teste") !== env.TESTE_SENHA) return new Response('{"erro":"sem permissão"}', { status: 403, headers: h });
+  const d = await request.json().catch(() => ({}));
+  const out = [];
+  for (const p of d.perguntas || []) {
+    const instrucao = p.tarefa === "escolher" ? INSTRUCAO_ESCOLHER : INSTRUCAO_PISTA;
+    const mensagem = p.tarefa === "escolher" ? JSON.stringify({ motivo: p.motivo, lista: p.lista.map((f, i) => `${i}: ${f}`), contexto: p.contexto || {} }) : JSON.stringify({ texto: p.texto });
+    for (const m of d.modelos || []) {
+      const r = d.simular_sem_credito ? await perguntaComReserva(env, m, instrucao, mensagem, "chave-invalida-de-teste")
+                                      : await chamaClaude(m, env.ANTHROPIC_API_KEY_ULTRA, instrucao, mensagem, d.espera_ms || 30000);
+      out.push({ pergunta: p.id, pedido: m, usado: r.modelo, reserva: !!r.reserva, ok: r.ok, valido: r.ok ? !!validar(p.tarefa, r.txt, (p.lista || []).length) : false,
+        ms: r.ms, entrada: r.tIn, saida: r.tOut, custo_usd: r.custo, resposta: r.ok ? r.txt.slice(0, 120) : r.erro });
+    }
+  }
+  return new Response(JSON.stringify({ tem_chave_nova: !!env.ANTHROPIC_API_KEY_ULTRA, resultados: out }), { status: 200, headers: h });
+}
+/* =====================================================================
+   08/12 · ORDEM "IA DE VERDADE" (Sala 33) · Fase 7 escrita pela IA · SÓ A PRÉVIA USA
+   O app manda o "suco": só respostas de listas fechadas (nunca o que a pessoa escreveu com as próprias palavras).
+   A IA escreve a cartinha (cruzando fases) e as surpresas do dia (1 Grátis · 3 Pro · 6 Premium).
+   O servidor confere tudo; o que não passa é jogado fora, e o app completa com o banco do Rei.
+   ===================================================================== */
+const F7_MODELO = "claude-opus-5-5";
+const F7_TEMPO_MS = 40000;
+/* palavras proibidas: palavra inteira (ou começo de palavra), para "procurar" não cair em "cura" */
+const PROIBIDAS = ["terapia", "terapeutic", "tratamento", "cura", "curar", "ansiedade", "ansios", "depressao", "depressiv", "melhorar", "melhore", "se cuidar", "se cuide", "autocuidado"];
+function temProibida(t) { const n = " " + norm(t) + " "; return PROIBIDAS.some((p) => n.includes(" " + p + " ") || (p.length >= 6 && n.includes(" " + p))); }
+const F7_INSTRUCAO = `Você é a companhia de uma mulher brasileira no app 7entidos. O app é sobre pequenos momentos que fazem bem, ligados aos 7 sentidos.
+Você recebe o "suco": o que o app já confirmou sobre ela nas Fases 1 a 6 (só respostas de listas, nunca textos dela).
+
+Sua tarefa: escrever, em português do Brasil,
+1) UMA cartinha "Olha o que eu já sei de você": 1 ou 2 frases que JUNTAM pelo menos duas coisas de fases diferentes e revelam algo que ela não tinha percebido. Depois, uma ideia concreta ("que_tal") que nasce desse cruzamento.
+2) Exatamente N surpresas para hoje (N vem no suco, campo "quantas").
+
+O QUE FAZ UMA BOA SURPRESA
+- É NOVA. Nunca devolva o que ela já respondeu com outras palavras ("ver fotos antigas" para quem disse que ama ver fotos antigas é proibido). Pegue o que ela ama e leve para um lugar, um jeito, uma pessoa ou um momento do dia que ela ainda não tentou.
+- Cada surpresa é uma APOSTA (cruza duas ou mais coisas confirmadas, ex.: o que ela ama e quase nunca faz + o que atrapalha + o jeito do 10 dela) ou uma SURPRESA (algo fora do óbvio, mas que combina com o que ela é). Marque qual é em "tipo".
+- Quando o suco diz o que atrapalha (ex.: falta companhia, falta tempo, cansaço), a aposta ajuda a contornar isso de um jeito simples.
+- Concreta e pequena: cabe em 5 a 20 minutos, custa pouco ou nada, dá para fazer hoje, em casa ou perto. Use os momentos da rotina dela para dizer QUANDO ("na hora do café", "antes da novela").
+- Frase curta, uma ou duas linhas, no tom de uma amiga próxima. Sem explicar o porquê, sem "acertei", sem "eu sei que você".
+- As N surpresas são diferentes entre si: atividades diferentes, nada de duas com cozinha ou duas com foto.
+
+NUNCA
+- Repetir ou parafrasear nada da lista "ja_sugerido" (últimos 14 dias).
+- Sugerir algo da lista "naos" (o que ela recusou), nem parecido.
+- Usar as palavras: terapia, tratamento, cura, ansiedade, depressão, melhorar, se cuidar, autocuidado.
+- Falar de doença, dieta, peso, dinheiro grande, bebida alcoólica, religião específica.
+- Usar letras maiúsculas para gritar.
+
+Em "de", diga de onde veio cada coisa, com as fases do suco (ex.: "Fase 1 · tesouro: Cozinhar para quem eu gosto", "Fase 3 · o seu 10: Céu estrelado").
+Responda só com o JSON pedido.`;
+const F7_SCHEMA = { type: "object", additionalProperties: false, required: ["cartinha", "surpresas"], properties: {
+  cartinha: { type: "object", additionalProperties: false, required: ["texto", "que_tal", "de"], properties: {
+    texto: { type: "string" }, que_tal: { type: "string" }, de: { type: "array", items: { type: "string" } } } },
+  surpresas: { type: "array", items: { type: "object", additionalProperties: false, required: ["texto", "tipo", "de"], properties: {
+    texto: { type: "string" }, tipo: { type: "string", enum: ["aposta", "surpresa"] }, de: { type: "array", items: { type: "string" } } } } } } };
+
+function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
+function palavrasF7(t) { const PARE = { para: 1, com: 1, voce: 1, uma: 1, que: 1, seu: 1, sua: 1, dos: 1, das: 1, por: 1, mais: 1, hoje: 1, hora: 1, antes: 1, depois: 1, minutos: 1, alguns: 1 };
+  return new Set(norm(t).split(" ").filter((w) => w.length >= 4 && !PARE[w])); }
+function parecido(a, b) { const A = palavrasF7(a), B = palavrasF7(b); if (!A.size || !B.size) return false; let c = 0; A.forEach((w) => { if (B.has(w)) c++; });
+  return c / Math.min(A.size, B.size) >= 0.6; }
+function textoOk(t, suco) { const n = norm(t);
+  if (t.length < 20 || t.length > 240) return "tamanho";
+  if (temProibida(t)) return "palavra proibida";
+  if ((suco.ja_sugerido || []).some((v) => parecido(t, v))) return "parecida com uma dos últimos 14 dias";
+  if ((suco.naos || []).some((x) => { const w = [...palavrasF7(x)].filter((p) => p.length >= 5); return w.length && w.every((p) => n.includes(p)); })) return "parece um 'não' dela";
+  return null; }
+/* o suco só pode ter textos curtos de listas: corta o que parecer texto livre */
+function limpaSuco(d) { const L = (a, n) => (Array.isArray(a) ? a : []).filter((x) => typeof x === "string" && x.length <= 80).slice(0, n || 20);
+  const T = (x) => (typeof x === "string" && x.length <= 80 ? x : null);
+  const q = Math.max(1, Math.min(6, Number(d.quantas) || 1));
+  return { quantas: q, dia_semana: T(d.dia_semana), como_acordou: T(d.como_acordou), cidade: T(d.cidade),
+    fortes: L(d.fortes, 6), jeito: T(d.jeito), seu_10: d.seu_10 && typeof d.seu_10 === "object" ? { o_que: T(d.seu_10.o_que), quando: T(d.seu_10.quando), por_que: T(d.seu_10.por_que) } : null,
+    ama_e_quase_nunca_faz: L(d.ama_e_quase_nunca_faz, 5), o_que_atrapalha: T(d.o_que_atrapalha), ama_e_faz: L(d.ama_e_faz, 8),
+    rotina: L(d.rotina, 12), gostou_de_fazer: L(d.gostou_de_fazer, 10), naos: L(d.naos, 30), ja_sugerido: L(d.ja_sugerido, 90) }; }
+/* o suco com o nome da fase de cada resposta (para a IA citar a fase certa em "de") */
+function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_semana, "como acordou hoje": s.como_acordou, cidade: s.cidade,
+  "confirmado nas Fases 1 a 6 (guarda-chuva)": s.fortes, "Fase 5 · o jeito dela": s.jeito,
+  "Fase 3 · o seu 10": s.seu_10, "Fase 1 · tesouro · ama e quase nunca faz": s.ama_e_quase_nunca_faz, "Fase 1 · tesouro · o que atrapalha": s.o_que_atrapalha,
+  "Fase 1 · tesouro · ama e já faz": s.ama_e_faz, "Fase 1 · rotina (momentos do dia)": s.rotina, "Fase 7 · o que ela fez e deu nota alta": s.gostou_de_fazer,
+  naos: s.naos, ja_sugerido: s.ja_sugerido }; }
+async function f7(request, env, cors, origin) {
+  if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response('{"erro":"Origem não autorizada"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
+  let d; try { d = await request.json(); } catch { return responderUsarBanco(cors); }
+  const suco = limpaSuco(d || {});
+  const agora = new Date(), dataHoje = agora.toISOString().slice(0, 10), mesAtual = agora.toISOString().slice(0, 7);
+  const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
+  const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
+  const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
+  if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, { motivo: "limite do dia" });
+  const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
+  const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
+  if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors, { motivo: "limite do mês" });
+  const t0 = Date.now(), ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), F7_TEMPO_MS);
+  let res, modelo = F7_MODELO;
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctrl.signal,
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY || "", "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: F7_MODELO, max_tokens: 8000, fallbacks: "default", system: F7_INSTRUCAO,
+        output_config: { effort: "low", format: { type: "json_schema", schema: F7_SCHEMA } },
+        messages: [{ role: "user", content: "Suco de hoje:\n" + JSON.stringify(rotulado(suco)) }] }) });
+    clearTimeout(tm);
+    if (!r.ok) return responderUsarBanco(cors, { motivo: "ia status " + r.status, detalhe: (await r.text()).slice(0, 200) });
+    res = await r.json(); modelo = res.model || modelo;
+  } catch (e) { clearTimeout(tm); return responderUsarBanco(cors, { motivo: "ia demorou ou caiu" }); }
+  if (res.stop_reason === "refusal") return responderUsarBanco(cors, { motivo: "ia recusou" });
+  const txt = (res.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+  const j = extrairJsonObjeto(txt); if (!j) return responderUsarBanco(cors, { motivo: "resposta fora do formato" });
+  const tIn = Number(res.usage?.input_tokens || 0), tOut = Number(res.usage?.output_tokens || 0), p = PRECOS[modelo] || PRECOS[F7_MODELO];
+  const custo = (tIn / 1e6) * p[0] + (tOut / 1e6) * p[1];
+  await registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, registroMes, 7, tIn, tOut, custo);
+  /* confere cada surpresa: fora o que repete, o que é "não" dela e as palavras proibidas */
+  const jogadas = [], boas = [];
+  (j.surpresas || []).forEach((g) => { const t = String(g.texto || "").trim(); const ruim = textoOk(t, suco) || (boas.some((b) => parecido(b.texto, t)) ? "parecida com outra de hoje" : null);
+    if (ruim) jogadas.push({ texto: t, motivo: ruim }); else boas.push({ texto: t, tipo: g.tipo === "surpresa" ? "surpresa" : "aposta", de: (g.de || []).filter((x) => typeof x === "string").slice(0, 4) }); });
+  let cartinha = null; const c = j.cartinha || {};
+  if (c.texto && c.que_tal && !textoOk(c.que_tal, suco) && !temProibida(c.texto))
+    cartinha = { texto: String(c.texto).slice(0, 400), que_tal: String(c.que_tal).slice(0, 240), de: (c.de || []).filter((x) => typeof x === "string").slice(0, 4) };
+  return new Response(JSON.stringify({ status: "ok", cartinha, surpresas: boas.slice(0, suco.quantas), jogadas, modelo, ms: Date.now() - t0,
+    uso: { entrada: tIn, saida: tOut }, custo_usd: Number(custo.toFixed(5)) }), { status: 200, headers: cors });
+}
