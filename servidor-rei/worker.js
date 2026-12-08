@@ -1,4 +1,4 @@
-/* GERADO por montar.sh — não edite aqui; edite rei-logica.js, eventos.js ou worker-base.js */
+/* GERADO por montar.sh — não edite aqui; edite rei-logica.js, rei-banco-extra.js, eventos.js ou worker-base.js */
 /* =====================================================================
    7entidos · O CORINGA REI (a "receita") · LÓGICA
    Nova inteligência, Blocos 4 e 5 (decisões do Daniel em 08/12).
@@ -100,7 +100,8 @@ function sugere(ctx){
   ctx = ctx || {}; var hoje = ctx.hoje || {}, H = ctx.historico || [], pontes = (ctx.pontes || []).filter(function(p){ return p.passou; });
   var ja = {}; (ctx.escolhidos || []).forEach(function(t){ ja[String(t).toLowerCase()] = 1; });
   var recente = {}, nunca = {}, ruim = {}, boasNotas = 0;
-  H.forEach(function(h){ if(dias(h.quando, hoje.data) < NAO_REPETE_DIAS) recente[h.id] = 1; if(h.naoQuero) nunca[h.id] = 1;
+  var feito14 = {}, recente3 = {};
+  H.forEach(function(h){ var dd = dias(h.quando, hoje.data); if(dd < NAO_REPETE_DIAS) recente[h.id] = 1; if(dd < 3) recente3[h.id] = 1; if(h.feito && dd < NAO_REPETE_DIAS) feito14[h.id] = 1; if(h.naoQuero) nunca[h.id] = 1;
     if(h.feito && h.nota != null && h.nota <= NOTA_BAIXA && h.sentido) ruim[h.sentido] = (ruim[h.sentido] || 0) + 1;
     if(h.feito && h.nota >= 8) boasNotas++; });
   var dg = degrau(ctx), bomDia = ctx.manha && ctx.manha.nota != null && ctx.manha.nota >= 7;
@@ -109,7 +110,7 @@ function sugere(ctx){
   /* os momentos dela (rotina); com chuva, prefere os de casa */
   var momentos = ((ctx.rotina && ctx.rotina.momentos) || []).filter(function(m){ return MOMENTO[m]; });
   var chuva = ctx.clima && ctx.clima.chuva;
-  function gancho(fora, sal){ var L = momentos.filter(function(m){ return fora ? !MOMENTO[m].casa : (chuva ? MOMENTO[m].casa : true); });
+  function gancho(fora, sal){ var L = momentos.filter(function(m){ return fora ? !MOMENTO[m].casa : MOMENTO[m].casa; });
     if(!L.length) return HORA_GANCHO[(ctx.rotina && ctx.rotina.hora) || "varia"] || HORA_GANCHO.varia; return MOMENTO[L[hash(sal) % L.length]].g; }
   function cand(fonte, chave, deg, tipo, ponte){ var banco = SENTIDOS.indexOf(chave) >= 0 ? B[chave] : BT[chave]; if(!banco) return [];
     var nivel = banco[Math.min(deg, banco.length) - 1] || []; return nivel.map(function(a, i){ return { id:chave + ":" + deg + ":" + i, acao:a.t, fora:!!a.fora, sentido:SENTIDOS.indexOf(chave) >= 0 ? chave : null,
@@ -117,10 +118,11 @@ function sugere(ctx){
   var pool = [];
   var base = pontes.length ? pontes : (ctx.pontesFracas || []);
   base.forEach(function(p){ var s = p.ids.sentido, t = p.ids.tema;
-    [dg.hoje, Math.max(1, dg.hoje - 1)].forEach(function(dd){
-      if(s && !ruim[s]) pool = pool.concat(cand("ponte", s, dd, "perto", p));
-      if(t && (!dg.dificil || CONFORTO.indexOf(t) >= 0)) pool = pool.concat(cand("ponte", t, dd, "perto", p));
-      if(s && VIZINHO[s]) pool = pool.concat(cand("longe", VIZINHO[s], dd, "longe", p)); }); });
+    [dg.hoje, Math.max(1, dg.hoje - 1), Math.min(4, dg.hoje + 1)].forEach(function(dd, nd){ var reserva = nd === 2;
+      var add = function(L){ L.forEach(function(c){ c.reserva = reserva; }); pool = pool.concat(L); };
+      if(s && !ruim[s]) add(cand("ponte", s, dd, "perto", p));
+      if(t && (!dg.dificil || CONFORTO.indexOf(t) >= 0)) add(cand("ponte", t, dd, "perto", p));
+      if(s && VIZINHO[s]) add(cand("longe", VIZINHO[s], dd, "longe", p)); }); });
   if(dg.dificil) CONFORTO.forEach(function(t){ pool = pool.concat(cand("contraste", t, 1, "perto", base[0])); });
   /* novidade no caminho de sempre: só para quem tem momento fora de casa */
   if(momentos.some(function(m){ return !MOMENTO[m].casa; })) NOVIDADE.forEach(function(n, i){ if(i < dg.hoje) pool.push({ id:"novidade:" + n.n, acao:n.t, fora:!!n.fora, degrau:i + 1, tipo:i ? "longe" : "perto", ponte:base[0] ? base[0].id : null, fonte:"novidade-" + n.n }); });
@@ -138,8 +140,12 @@ function sugere(ctx){
   (ctx.eventos || []).forEach(function(ev, i){ if(dg.hoje < 4) return; var bate = base.some(function(p){ return (ev.temas || []).indexOf(p.ids.tema) >= 0; });
     if(bate) pool.push({ id:"evento:" + (ev.id || i), acao:"que tal ir a " + ev.nome + " (" + ev.data + ", " + ev.local + ")", fora:true, degrau:4, tipo:"longe", fonte:"evento", link:ev.link }); });
   /* filtros: nada que ela já escolheu (eco), nada em 14 dias, nada que ela disse "não quero"; com chuva, nada na rua */
-  pool = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !recente[c.id] && !nunca[c.id] && !(chuva && c.fora); });
-  var vistos = {}; pool = pool.filter(function(c){ if(vistos[c.id]) return false; vistos[c.id] = 1; return true; });
+  var todos = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !nunca[c.id] && !feito14[c.id] && !(chuva && c.fora); });
+  var vistos = {}; todos = todos.filter(function(c){ if(vistos[c.id]) return false; vistos[c.id] = 1; return true; });
+  pool = todos.filter(function(c){ return !recente[c.id] && !c.reserva; });
+  /* se faltar para 5: primeiro o degrau de cima (reserva), depois o que só apareceu (sem fazer) há mais de 3 dias */
+  if(pool.length < N_SUGESTOES) pool = pool.concat(todos.filter(function(c){ return c.reserva && !recente[c.id]; }));
+  if(pool.length < N_SUGESTOES) pool = pool.concat(todos.filter(function(c){ return pool.indexOf(c) < 0 && !(recente3[c.id]); }));
   /* escolhe: perto primeiro, até (5 - nLonge); depois longe */
   var sal = (hoje.data || "") + "|" + (ctx.id || "");
   pool.sort(function(a, b){ return hash(sal + a.id) - hash(sal + b.id); });
@@ -166,7 +172,56 @@ function sugere(ctx){
     degrau:dg, termometro:termometro(ctx), memoria:memoria, extras:extra, serie:serie,
     desligado:{ genteParecida:!GENTE_PARECIDA, boaNoticia:!BOA_NOTICIA } };
 }
-raiz.REI = { sugere:sugere, degrau:degrau, termometro:termometro, versao:"2026-12-08" };
+raiz.REI = { sugere:sugere, degrau:degrau, termometro:termometro, versao:"2026-12-08", _bancos:{ B:B, BT:BT } };
+})(typeof self !== "undefined" ? self : globalThis);
+/* =====================================================================
+   7entidos · O CORINGA REI · BANCO EXTRA (08/12)
+   Mais ideias por sentido e por tema, nos mesmos 4 degraus (1 ela consigo · 2 a casa · 3 alguém · 4 bairro/cidade),
+   para dar 5 surpresas novas por dia sem repetir em 14 dias. TEXTOS PROVISÓRIOS (pendência "decidir" na Central).
+   Carregar DEPOIS de rei-logica.js: junta as ideias nos bancos dele.
+   ===================================================================== */
+(function(raiz){
+var MAIS_B = {
+  visao:[ ["olhe pela janela e procure a coisa mais bonita que dá para ver dali","repare na luz do sol batendo em alguma coisa da casa"],
+          ["coloque uma flor ou uma folha num copo com água à vista","arrume a mesa com uma toalha ou um pano bonito"],
+          ["mostre a alguém uma foto antiga de que você gosta","chame alguém para olhar o céu do fim da tarde com você"],
+          [{t:"passe por uma rua com casas antigas e repare nas janelas",fora:true},{t:"visite uma praça e procure a árvore mais bonita",fora:true}] ],
+  audicao:[ ["escute uma música inteira de olhos fechados","preste atenção no som da água enquanto ela cai"],
+          ["deixe um rádio tocando baixinho num canto da casa","coloque para tocar uma música que você não ouve faz tempo"],
+          ["cante uma música junto com alguém","ligue para alguém só para ouvir a voz dele"],
+          [{t:"escute o barulho do mar ou do vento por uns minutos",fora:true},{t:"entre numa igreja ou num lugar quieto e escute o silêncio",fora:true}] ],
+  tato:[ ["passe um creme nas mãos devagar, sentindo cada dedo","segure uma xícara quente com as duas mãos"],
+          ["vista hoje a roupa mais macia que você tem","deixe uma almofada gostosa no lugar onde você senta"],
+          ["faça um carinho demorado num bicho ou numa pessoa querida","penteie o cabelo de alguém com calma"],
+          [{t:"coloque os pés na água do mar ou de uma fonte",fora:true},{t:"sinta a areia ou a grama com as mãos",fora:true}] ],
+  olfato:[ ["cheire uma fruta antes de comer","sinta o cheiro da roupa limpa ao dobrar"],
+          ["acenda uma vela ou um incenso de cheiro suave","coloque umas gotas de perfume no travesseiro"],
+          ["dê para alguém um cheiro bom para guardar na gaveta","cozinhe algo cheiroso e chame alguém para sentir"],
+          [{t:"passe perto de uma floricultura e sinta o cheiro",fora:true},{t:"sinta o cheiro da chuva ou da terra molhada lá fora",fora:true}] ],
+  paladar:[ ["tome o café de hoje em silêncio, sentindo o gosto","coma um pedaço de chocolate bem devagar"],
+          ["faça hoje uma receita simples que você ama","arrume o prato bonito, mesmo comendo sozinha"],
+          ["convide alguém para um café da tarde","faça um bolo e leve um pedaço para alguém"],
+          [{t:"tome um caldo de cana ou um suco num lugar novo",fora:true},{t:"prove um doce de uma confeitaria que você não conhece",fora:true}] ],
+  equilibrio:[ ["fique na ponta dos pés por alguns segundos, devagar","balance o corpo de um lado para o outro com uma música calma"],
+          ["mude um móvel de lugar e veja o espaço novo","ande descalça pela casa um pouco"],
+          ["chame alguém para uma volta no quarteirão","ensine a alguém um passo de dança antigo"],
+          [{t:"ande de bicicleta ou de balanço numa praça",fora:true},{t:"caminhe pela beira da praia sem pressa",fora:true}] ],
+  corpo:[ ["alongue os braços para cima como quem acorda","massageie as mãos devagar por um minuto"],
+          ["deite no chão da sala e sinta as costas apoiadas","prepare um escalda-pés com água morna"],
+          ["caminhe um pouco ao lado de alguém querido","proponha a alguém um alongamento de 3 minutos"],
+          [{t:"faça uma caminhada curta à sombra das árvores",fora:true},{t:"sente num banco ao sol da manhã por uns minutos",fora:true}] ]
+};
+var MAIS_BT = {
+  natureza:[ ["procure um passarinho da janela","toque a terra de um vaso com os dedos"],["regue as plantas com calma, uma por uma","plante uma semente num copinho"],["dê uma mudinha de planta para alguém","mostre a alguém uma flor bonita que você viu"],[{t:"vá até a praia ou um parque só para olhar",fora:true},{t:"procure uma árvore florida no bairro",fora:true}] ],
+  pessoas:[ ["escreva o nome de 3 pessoas que te fazem bem","olhe uma foto de alguém querido"],["prepare algo gostoso pensando em alguém da casa","deixe um bilhete carinhoso para alguém de casa"],["mande uma mensagem de bom dia para alguém","convide alguém para um café"],[{t:"cumprimente pelo nome alguém do seu caminho",fora:true},{t:"visite alguém que mora perto",fora:true}] ],
+  aconchego:[ ["enrole-se numa manta por uns minutos","tome algo quente devagar, olhando pela janela"],["arrume a cama com capricho","acenda uma luz amarela e baixa à noite"],["chame alguém para ver um filme juntinho","prepare um lanche quentinho para dividir"],[{t:"sente num lugar tranquilo do bairro com uma bebida quente",fora:true},{t:"passe numa livraria ou num lugar calmo sem pressa",fora:true}] ],
+  calma:[ ["respire devagar contando até 4 na entrada e na saída","olhe para o céu por um minuto sem pensar em nada"],["arrume uma gaveta com calma, sem pressa","deixe o celular em outro cômodo por meia hora"],["sente com alguém em silêncio por uns minutos","faça uma tarefa devagar junto com alguém"],[{t:"sente num banco de praça e só olhe em volta",fora:true},{t:"vá até um lugar com água e fique quieta um pouco",fora:true}] ],
+  alegria:[ ["lembre de uma coisa engraçada e ria sozinha","cante alto uma música de que você gosta"],["coloque uma roupa colorida hoje","enfeite um cantinho da casa com algo alegre"],["conte uma história engraçada para alguém","faça uma brincadeira com alguém de casa"],[{t:"vá a uma feira ou a um lugar movimentado do bairro",fora:true},{t:"dance numa festa ou num baile do bairro",fora:true}] ],
+  memoria:[ ["lembre de um cheiro da sua infância","escute uma música da sua juventude"],["faça uma receita da sua mãe ou da sua avó","arrume uma caixinha com lembranças boas"],["mostre a alguém uma foto e conte a história dela","pergunte a alguém mais velho uma lembrança boa"],[{t:"passe pela rua onde você morou ou estudou",fora:true},{t:"visite um lugar antigo da cidade",fora:true}] ]
+};
+function junta(banco, mais){ Object.keys(mais).forEach(function(k){ banco[k] = banco[k] || [[],[],[],[]];
+  mais[k].forEach(function(nivel, i){ banco[k][i] = banco[k][i] || []; nivel.forEach(function(x){ banco[k][i].push(typeof x === "string" ? { t:x } : x); }); }); }); }
+if(raiz.REI && raiz.REI._bancos){ junta(raiz.REI._bancos.B, MAIS_B); junta(raiz.REI._bancos.BT, MAIS_BT); raiz.REI.versao += "+extra"; }
 })(typeof self !== "undefined" ? self : globalThis);
 /* =====================================================================
    7entidos · CORINGA REI · EVENTOS DA CIDADE (rotina automática no servidor, toda semana)

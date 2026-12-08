@@ -99,7 +99,8 @@ function sugere(ctx){
   ctx = ctx || {}; var hoje = ctx.hoje || {}, H = ctx.historico || [], pontes = (ctx.pontes || []).filter(function(p){ return p.passou; });
   var ja = {}; (ctx.escolhidos || []).forEach(function(t){ ja[String(t).toLowerCase()] = 1; });
   var recente = {}, nunca = {}, ruim = {}, boasNotas = 0;
-  H.forEach(function(h){ if(dias(h.quando, hoje.data) < NAO_REPETE_DIAS) recente[h.id] = 1; if(h.naoQuero) nunca[h.id] = 1;
+  var feito14 = {}, recente7 = {};
+  H.forEach(function(h){ var dd = dias(h.quando, hoje.data); if(dd < NAO_REPETE_DIAS) recente[h.id] = 1; if(dd < 7) recente7[h.id] = 1; if(h.feito && dd < NAO_REPETE_DIAS) feito14[h.id] = 1; if(h.naoQuero) nunca[h.id] = 1;
     if(h.feito && h.nota != null && h.nota <= NOTA_BAIXA && h.sentido) ruim[h.sentido] = (ruim[h.sentido] || 0) + 1;
     if(h.feito && h.nota >= 8) boasNotas++; });
   var dg = degrau(ctx), bomDia = ctx.manha && ctx.manha.nota != null && ctx.manha.nota >= 7;
@@ -108,7 +109,7 @@ function sugere(ctx){
   /* os momentos dela (rotina); com chuva, prefere os de casa */
   var momentos = ((ctx.rotina && ctx.rotina.momentos) || []).filter(function(m){ return MOMENTO[m]; });
   var chuva = ctx.clima && ctx.clima.chuva;
-  function gancho(fora, sal){ var L = momentos.filter(function(m){ return fora ? !MOMENTO[m].casa : (chuva ? MOMENTO[m].casa : true); });
+  function gancho(fora, sal){ var L = momentos.filter(function(m){ return fora ? !MOMENTO[m].casa : MOMENTO[m].casa; });
     if(!L.length) return HORA_GANCHO[(ctx.rotina && ctx.rotina.hora) || "varia"] || HORA_GANCHO.varia; return MOMENTO[L[hash(sal) % L.length]].g; }
   function cand(fonte, chave, deg, tipo, ponte){ var banco = SENTIDOS.indexOf(chave) >= 0 ? B[chave] : BT[chave]; if(!banco) return [];
     var nivel = banco[Math.min(deg, banco.length) - 1] || []; return nivel.map(function(a, i){ return { id:chave + ":" + deg + ":" + i, acao:a.t, fora:!!a.fora, sentido:SENTIDOS.indexOf(chave) >= 0 ? chave : null,
@@ -116,10 +117,13 @@ function sugere(ctx){
   var pool = [];
   var base = pontes.length ? pontes : (ctx.pontesFracas || []);
   base.forEach(function(p){ var s = p.ids.sentido, t = p.ids.tema;
-    [dg.hoje, Math.max(1, dg.hoje - 1)].forEach(function(dd){
-      if(s && !ruim[s]) pool = pool.concat(cand("ponte", s, dd, "perto", p));
-      if(t && (!dg.dificil || CONFORTO.indexOf(t) >= 0)) pool = pool.concat(cand("ponte", t, dd, "perto", p));
-      if(s && VIZINHO[s]) pool = pool.concat(cand("longe", VIZINHO[s], dd, "longe", p)); }); });
+    /* o degrau de hoje e o de baixo; de reserva, o de cima e os mais baixos (só se faltar) */
+    var niveis = [dg.hoje, Math.max(1, dg.hoje - 1)], res = [Math.min(4, dg.hoje + 1)]; for(var q = dg.hoje - 2; q >= 1; q--) res.push(q);
+    niveis.concat(res).filter(function(x, i, a){ return a.indexOf(x) === i; }).forEach(function(dd){ var reserva = dd !== dg.hoje && dd !== dg.hoje - 1;
+      var add = function(L){ L.forEach(function(c){ c.reserva = reserva; }); pool = pool.concat(L); };
+      if(s && !ruim[s]) add(cand("ponte", s, dd, "perto", p));
+      if(t && (!dg.dificil || CONFORTO.indexOf(t) >= 0)) add(cand("ponte", t, dd, "perto", p));
+      if(s && VIZINHO[s]) add(cand("longe", VIZINHO[s], dd, "longe", p)); }); });
   if(dg.dificil) CONFORTO.forEach(function(t){ pool = pool.concat(cand("contraste", t, 1, "perto", base[0])); });
   /* novidade no caminho de sempre: só para quem tem momento fora de casa */
   if(momentos.some(function(m){ return !MOMENTO[m].casa; })) NOVIDADE.forEach(function(n, i){ if(i < dg.hoje) pool.push({ id:"novidade:" + n.n, acao:n.t, fora:!!n.fora, degrau:i + 1, tipo:i ? "longe" : "perto", ponte:base[0] ? base[0].id : null, fonte:"novidade-" + n.n }); });
@@ -137,14 +141,18 @@ function sugere(ctx){
   (ctx.eventos || []).forEach(function(ev, i){ if(dg.hoje < 4) return; var bate = base.some(function(p){ return (ev.temas || []).indexOf(p.ids.tema) >= 0; });
     if(bate) pool.push({ id:"evento:" + (ev.id || i), acao:"que tal ir a " + ev.nome + " (" + ev.data + ", " + ev.local + ")", fora:true, degrau:4, tipo:"longe", fonte:"evento", link:ev.link }); });
   /* filtros: nada que ela já escolheu (eco), nada em 14 dias, nada que ela disse "não quero"; com chuva, nada na rua */
-  pool = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !recente[c.id] && !nunca[c.id] && !(chuva && c.fora); });
-  var vistos = {}; pool = pool.filter(function(c){ if(vistos[c.id]) return false; vistos[c.id] = 1; return true; });
-  /* escolhe: perto primeiro, até (5 - nLonge); depois longe */
+  var todos = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !nunca[c.id] && !feito14[c.id] && !(chuva && c.fora); });
+  var vistos = {}; todos = todos.filter(function(c){ if(vistos[c.id]) return false; vistos[c.id] = 1; return true; });
+  /* camadas: 0 = novo no degrau de hoje · 1 = novo, degrau de reserva · 2 = só apareceu (sem fazer) há 7 dias ou mais */
+  function nivel(c){ return !recente[c.id] ? (c.reserva ? 1 : 0) : (recente7[c.id] ? 9 : 2); }
   var sal = (hoje.data || "") + "|" + (ctx.id || "");
-  pool.sort(function(a, b){ return hash(sal + a.id) - hash(sal + b.id); });
+  pool = todos.filter(function(c){ return nivel(c) < 9; });
+  pool.sort(function(a, b){ return nivel(a) - nivel(b) || hash(sal + a.id) - hash(sal + b.id); });
+  /* escolhe: perto primeiro, até (5 - nLonge); depois longe; se faltar, completa com perto antes de longe */
   var perto = pool.filter(function(c){ return c.tipo !== "longe"; }), longe = pool.filter(function(c){ return c.tipo === "longe"; });
   var out = perto.slice(0, N_SUGESTOES - nLonge).concat(longe.slice(0, nLonge));
-  if(out.length < N_SUGESTOES) out = out.concat(pool.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
+  if(out.length < N_SUGESTOES) out = out.concat(perto.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
+  if(out.length < N_SUGESTOES) out = out.concat(longe.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
   /* ritual (sexta-feira): a sugestão da ponte mais forte vira um ritual da semana */
   if(hoje.diaSemana === 5 && out[0]) out[0].ritual = true;
   /* surpresa dourada rara (mais ou menos 1 a cada 10 dias) */
@@ -165,5 +173,5 @@ function sugere(ctx){
     degrau:dg, termometro:termometro(ctx), memoria:memoria, extras:extra, serie:serie,
     desligado:{ genteParecida:!GENTE_PARECIDA, boaNoticia:!BOA_NOTICIA } };
 }
-raiz.REI = { sugere:sugere, degrau:degrau, termometro:termometro, versao:"2026-12-08" };
+raiz.REI = { sugere:sugere, degrau:degrau, termometro:termometro, versao:"2026-12-08", _bancos:{ B:B, BT:BT } };
 })(typeof self !== "undefined" ? self : globalThis);

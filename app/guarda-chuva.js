@@ -283,7 +283,7 @@ function coringa(fase, dims, opts){
     function proximaTela(){
       GC.atualiza();
       if(k >= max || (k >= CORINGA_MIN && k !== posPega && certo())) return termina();
-      var q = montaPergunta(fase, k, k === posPega); if(!q) return termina();
+      var q = montaPergunta(fase, k, k === posPega); if(!q) return termina(); GC.ultima = q;   /* só para o robô de teste das personas */
       var antes = q.par ? +(certeza(q.par[0]) * certeza(q.par[1])).toFixed(3) : null;
       var el = document.getElementById("gccor"); if(el) el.remove();
       el = document.createElement("div"); el.id = "gccor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Carta Coringa");

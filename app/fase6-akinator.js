@@ -109,7 +109,10 @@ function copos(s){ var L = nivelCopos(s), cheio = L.every(function(v){ return v 
   return '<div class="f6k-copos' + (cheio ? ' cheio' : '') + '" aria-label="Os 5 copos">' + L.map(function(v, k){ return '<div class="f6k-copo"><i style="height:' + Math.round(v * 100) + '%"></i><b>' + (k + 1) + '</b></div>'; }).join("") + '</div><div style="height:18px"></div>'; }
 function cab(s, t){ return '<div class="rot">Fase 6' + (s && s.parte ? ' · parte ' + s.parte + ' de 2' : '') + '</div>' + copos(s) + (t ? '<h2 class="rg-q">' + t + '</h2>' : ''); }
 var ocupado = false, t0 = 0;
-function segue(s, espera){ s.i++; s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); }
+function segue(s, espera){ s.i++; s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); vigia(espera); }
+/* proteção: se a próxima tela não aparecer (toque muito rápido no meio da troca), mostra de novo a tela certa */
+window.f6kPasso = function(){ passo(); };
+function vigia(espera){ setTimeout(function(){ var c = document.querySelectorAll("#palco .cena"); if(c.length && [].every.call(c, function(x){ return x.classList.contains("sai"); })) passo(); }, (espera || 0) + 1600); }
 function volta(s, espera){ s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; desempate(ler()); }, espera || 0); }
 function marca(btn){ try{ btn.parentNode.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); btn.classList.add("sel"); vibra(10); }catch(x){} }
 function botoes(L, acao){ return '<div class="f6k-ops">' + L.map(function(t, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>'; }).join("") + '</div>'; }
