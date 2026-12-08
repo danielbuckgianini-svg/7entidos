@@ -75,7 +75,7 @@ var BT = {
 };
 var SENTIDOS = ["visao","audicao","tato","olfato","paladar","equilibrio","corpo"];
 var VIZINHO = { visao:"audicao", audicao:"tato", tato:"olfato", olfato:"paladar", paladar:"visao", equilibrio:"corpo", corpo:"equilibrio" };   /* a "surpresa longe" */
-var NOVIDADE = [ { n:"reparar", t:"repare numa coisa do caminho que você nunca tinha notado" }, { n:"desviar", t:"volte por uma rua diferente da de sempre", fora:true },
+var NOVIDADE = [ { n:"reparar", t:"repare numa coisa do caminho que você nunca tinha notado", fora:true }, { n:"desviar", t:"volte por uma rua diferente da de sempre", fora:true },
   { n:"encantar", t:"pare um minuto para olhar o céu ou o mar", fora:true } ];
 var CONFORTO = ["aconchego","calma"];
 

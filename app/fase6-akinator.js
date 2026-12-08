@@ -112,7 +112,9 @@ var ocupado = false, t0 = 0;
 function segue(s, espera){ s.i++; s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); vigia(espera); }
 /* proteção: se a próxima tela não aparecer (toque muito rápido no meio da troca), mostra de novo a tela certa */
 window.f6kPasso = function(){ passo(); };
-function vigia(espera){ setTimeout(function(){ var c = document.querySelectorAll("#palco .cena"); if(c.length && [].every.call(c, function(x){ return x.classList.contains("sai"); })) passo(); }, (espera || 0) + 1600); }
+function vigia(espera){ var s0 = ler(), i0 = s0 && s0.i;
+  setTimeout(function(){ var s = ler(); if(!s || s.i !== i0 || s.fim || !document.body.contains(document.querySelector("#palco .f6k-prog, #palco .cena"))) return;
+    var c = document.querySelectorAll("#palco .cena"); if(c.length && [].every.call(c, function(x){ return x.classList.contains("sai"); }) && PASSOS[s.i]) passo(); }, (espera || 0) + 1600); }
 function volta(s, espera){ s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; desempate(ler()); }, espera || 0); }
 function marca(btn){ try{ btn.parentNode.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); btn.classList.add("sel"); vibra(10); }catch(x){} }
 function botoes(L, acao){ return '<div class="f6k-ops">' + L.map(function(t, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>'; }).join("") + '</div>'; }

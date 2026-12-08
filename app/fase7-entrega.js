@@ -66,7 +66,7 @@ function contexto(s){ var d = hoje(s), P = pontes(), sens = [];
 var carregando = null;
 function rei(){ if(window.REI) return Promise.resolve(window.REI);
   function um(nome){ return new Promise(function(ok){ var sc = document.createElement("script");
-    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=3";
+    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=4";
     sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
   if(!carregando) carregando = um("rei-logica.js").then(function(){ return um("rei-banco-extra.js"); }).then(function(){ return window.REI || null; });
   return carregando; }

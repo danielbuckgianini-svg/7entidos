@@ -61,10 +61,10 @@ function painel(){
   });
 }
 window.perfisTeste = painel;
-/* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada). Some ao tocar. */
+/* selo da versão da prévia (pedido do Daniel: saber que a prévia foi mesmo atualizada). Fica no topo e não bloqueia toques. */
 var SELO = "Atualizado 08/12 · Blocos 1 a 6";
 function selo(){ if(document.getElementById("seloPrev")) return; var d = document.createElement("div"); d.id = "seloPrev"; d.textContent = SELO;
-  d.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:9990;background:rgba(11,20,48,.85);color:#f5c542;font:700 18px Manrope,system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #f5c542;cursor:pointer";
+  d.style.cssText = "position:fixed;right:8px;top:6px;z-index:9990;pointer-events:none;opacity:.9;background:rgba(11,20,48,.85);color:#f5c542;font:700 18px Manrope,system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #f5c542;cursor:pointer";
   d.onclick = function(){ d.remove(); }; document.body.appendChild(d); }
 function inicio(){
   selo();

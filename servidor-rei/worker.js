@@ -76,7 +76,7 @@ var BT = {
 };
 var SENTIDOS = ["visao","audicao","tato","olfato","paladar","equilibrio","corpo"];
 var VIZINHO = { visao:"audicao", audicao:"tato", tato:"olfato", olfato:"paladar", paladar:"visao", equilibrio:"corpo", corpo:"equilibrio" };   /* a "surpresa longe" */
-var NOVIDADE = [ { n:"reparar", t:"repare numa coisa do caminho que você nunca tinha notado" }, { n:"desviar", t:"volte por uma rua diferente da de sempre", fora:true },
+var NOVIDADE = [ { n:"reparar", t:"repare numa coisa do caminho que você nunca tinha notado", fora:true }, { n:"desviar", t:"volte por uma rua diferente da de sempre", fora:true },
   { n:"encantar", t:"pare um minuto para olhar o céu ou o mar", fora:true } ];
 var CONFORTO = ["aconchego","calma"];
 
@@ -100,8 +100,8 @@ function sugere(ctx){
   ctx = ctx || {}; var hoje = ctx.hoje || {}, H = ctx.historico || [], pontes = (ctx.pontes || []).filter(function(p){ return p.passou; });
   var ja = {}; (ctx.escolhidos || []).forEach(function(t){ ja[String(t).toLowerCase()] = 1; });
   var recente = {}, nunca = {}, ruim = {}, boasNotas = 0;
-  var feito14 = {}, recente3 = {};
-  H.forEach(function(h){ var dd = dias(h.quando, hoje.data); if(dd < NAO_REPETE_DIAS) recente[h.id] = 1; if(dd < 3) recente3[h.id] = 1; if(h.feito && dd < NAO_REPETE_DIAS) feito14[h.id] = 1; if(h.naoQuero) nunca[h.id] = 1;
+  var feito14 = {}, recente7 = {};
+  H.forEach(function(h){ var dd = dias(h.quando, hoje.data); if(dd < NAO_REPETE_DIAS) recente[h.id] = 1; if(dd < 7) recente7[h.id] = 1; if(h.feito && dd < NAO_REPETE_DIAS) feito14[h.id] = 1; if(h.naoQuero) nunca[h.id] = 1;
     if(h.feito && h.nota != null && h.nota <= NOTA_BAIXA && h.sentido) ruim[h.sentido] = (ruim[h.sentido] || 0) + 1;
     if(h.feito && h.nota >= 8) boasNotas++; });
   var dg = degrau(ctx), bomDia = ctx.manha && ctx.manha.nota != null && ctx.manha.nota >= 7;
@@ -118,7 +118,9 @@ function sugere(ctx){
   var pool = [];
   var base = pontes.length ? pontes : (ctx.pontesFracas || []);
   base.forEach(function(p){ var s = p.ids.sentido, t = p.ids.tema;
-    [dg.hoje, Math.max(1, dg.hoje - 1), Math.min(4, dg.hoje + 1)].forEach(function(dd, nd){ var reserva = nd === 2;
+    /* o degrau de hoje e o de baixo; de reserva, o de cima e os mais baixos (só se faltar) */
+    var niveis = [dg.hoje, Math.max(1, dg.hoje - 1)], res = [Math.min(4, dg.hoje + 1)]; for(var q = dg.hoje - 2; q >= 1; q--) res.push(q);
+    niveis.concat(res).filter(function(x, i, a){ return a.indexOf(x) === i; }).forEach(function(dd){ var reserva = dd !== dg.hoje && dd !== dg.hoje - 1;
       var add = function(L){ L.forEach(function(c){ c.reserva = reserva; }); pool = pool.concat(L); };
       if(s && !ruim[s]) add(cand("ponte", s, dd, "perto", p));
       if(t && (!dg.dificil || CONFORTO.indexOf(t) >= 0)) add(cand("ponte", t, dd, "perto", p));
@@ -142,16 +144,16 @@ function sugere(ctx){
   /* filtros: nada que ela já escolheu (eco), nada em 14 dias, nada que ela disse "não quero"; com chuva, nada na rua */
   var todos = pool.filter(function(c){ return !ja[c.acao.toLowerCase()] && !nunca[c.id] && !feito14[c.id] && !(chuva && c.fora); });
   var vistos = {}; todos = todos.filter(function(c){ if(vistos[c.id]) return false; vistos[c.id] = 1; return true; });
-  pool = todos.filter(function(c){ return !recente[c.id] && !c.reserva; });
-  /* se faltar para 5: primeiro o degrau de cima (reserva), depois o que só apareceu (sem fazer) há mais de 3 dias */
-  if(pool.length < N_SUGESTOES) pool = pool.concat(todos.filter(function(c){ return c.reserva && !recente[c.id]; }));
-  if(pool.length < N_SUGESTOES) pool = pool.concat(todos.filter(function(c){ return pool.indexOf(c) < 0 && !(recente3[c.id]); }));
-  /* escolhe: perto primeiro, até (5 - nLonge); depois longe */
+  /* camadas: 0 = novo no degrau de hoje · 1 = novo, degrau de reserva · 2 = só apareceu (sem fazer) há 7 dias ou mais */
+  function nivel(c){ return !recente[c.id] ? (c.reserva ? 1 : 0) : (recente7[c.id] ? 9 : 2); }
   var sal = (hoje.data || "") + "|" + (ctx.id || "");
-  pool.sort(function(a, b){ return hash(sal + a.id) - hash(sal + b.id); });
+  pool = todos.filter(function(c){ return nivel(c) < 9; });
+  pool.sort(function(a, b){ return nivel(a) - nivel(b) || hash(sal + a.id) - hash(sal + b.id); });
+  /* escolhe: perto primeiro, até (5 - nLonge); depois longe; se faltar, completa com perto antes de longe */
   var perto = pool.filter(function(c){ return c.tipo !== "longe"; }), longe = pool.filter(function(c){ return c.tipo === "longe"; });
   var out = perto.slice(0, N_SUGESTOES - nLonge).concat(longe.slice(0, nLonge));
-  if(out.length < N_SUGESTOES) out = out.concat(pool.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
+  if(out.length < N_SUGESTOES) out = out.concat(perto.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
+  if(out.length < N_SUGESTOES) out = out.concat(longe.filter(function(c){ return out.indexOf(c) < 0; }).slice(0, N_SUGESTOES - out.length));
   /* ritual (sexta-feira): a sugestão da ponte mais forte vira um ritual da semana */
   if(hoje.diaSemana === 5 && out[0]) out[0].ritual = true;
   /* surpresa dourada rara (mais ou menos 1 a cada 10 dias) */
