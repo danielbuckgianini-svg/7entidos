@@ -295,6 +295,7 @@ NUNCA
 - Usar as palavras: terapia, tratamento, cura, ansiedade, depressão, melhorar, se cuidar, autocuidado.
 - Explicar o porquê, dizer "acertei" ou "eu sei que você".
 - Falar de doença, dieta, peso, dinheiro grande, bebida alcoólica, religião específica.
+- Falar de sofrimento, aperto no peito, tristeza, problema ou "quando o dia pesar": fale só do que faz bem.
 - Sugerir algo da lista "naos".
 Responda só com o JSON pedido.`;
 const F6_PONTE = { type: "object", additionalProperties: false, required: ["ref", "leitura", "de", "cenas", "rivais", "fecho"], properties: {
@@ -308,7 +309,10 @@ function limpaCandidatas(L) { return (Array.isArray(L) ? L : []).slice(0, 8).map
 function sucoRespostas(s) { const L = [];
   if (s.seu_10) ["o_que", "quando"].forEach((k) => { if (s.seu_10[k]) L.push(s.seu_10[k]); });
   return L.concat(s.ama_e_faz || [], s.ama_e_quase_nunca_faz || []); }
+function limpaF6(t) { return String(t || "").replace(/["{}\[\]\\]+/g, "").replace(/([.!?…])\s*[0-9]+\s*$/, "$1").replace(/\s+/g, " ").trim(); }
+const F6_PESADO = ["peito apert", "aperto no peito", "dia pesar", "dia pesado", "tristeza", "sofri", "chorar", "problema"];
 function f6TextoOk(t, min, max, suco, ecoa) { t = String(t || "").trim();
+  if (F6_PESADO.some((w) => norm(t).includes(norm(w)))) return "fala de sofrimento";
   if (t.length < min || t.length > max) return "tamanho";
   if (temProibida(t)) return "palavra proibida";
   if (ecoa && sucoRespostas(suco).some((r) => { const w = [...palavrasF7(r)]; return w.length >= 2 && w.every((p) => palavrasF7(t).has(p)); })) return "devolve a resposta dela";
@@ -351,16 +355,16 @@ async function f6(request, env, cors, origin) {
   /* confere tudo: tamanho, palavras proibidas, "nãos", eco da resposta dela e cenas repetidas (mesma atividade) */
   const jogadas = [], todas = [], pontes = [], refs = {};
   [j.ponte_1, j.ponte_2, j.ponte_3].filter(Boolean).forEach((q) => { const ref = Number(q.ref); if (!cands.some((c) => c.ref === ref) || refs[ref]) return; refs[ref] = 1;
-    const leit = String(q.leitura || "").trim(), rl = f6TextoOk(leit, 20, 160, suco, true);
+    const leit = limpaF6(q.leitura), rl = f6TextoOk(leit, 20, 160, suco, true);
     if (rl) { jogadas.push({ texto: leit, motivo: rl }); return; }
-    const filtra = (L) => (Array.isArray(L) ? L : []).map((t) => String(t || "").trim()).filter((t) => {
+    const filtra = (L) => (Array.isArray(L) ? L : []).map(limpaF6).filter((t) => {
       const r = f6TextoOk(t, 8, 90, suco, true) || (todas.some((o) => parecido(o, t)) ? "cena parecida com outra" : null);
       if (r) { jogadas.push({ texto: t, motivo: r }); return false; } todas.push(t); return true; }).slice(0, 4);
     const cenas = filtra(q.cenas), rivais = filtra(q.rivais);
-    const fecho = String(q.fecho || "").trim(), fechoOk = !f6TextoOk(fecho, 20, 160, suco, true);
+    const fecho = limpaF6(q.fecho), fechoOk = !f6TextoOk(fecho, 20, 160, suco, true);
     if (cenas.length < 2 || rivais.length < 2) { jogadas.push({ texto: leit, motivo: "poucas cenas boas" }); return; }
     pontes.push({ ref, leitura: leit, de: String(q.de || "").slice(0, 120), cenas, rivais, fecho: fechoOk ? fecho : null }); });
-  const ret = String(j.retrato || "").trim(), retrato = !f6TextoOk(ret, 20, 180, suco, true) ? ret : null;
+  const ret = limpaF6(j.retrato), retrato = !f6TextoOk(ret, 20, 180, suco, true) ? ret : null;
   if (!pontes.length) return responderUsarBanco(cors, { motivo: "nenhuma ponte passou na conferência", jogadas });
   return new Response(JSON.stringify({ status: "ok", pontes: pontes.slice(0, 3), retrato, jogadas, modelo, ms: Date.now() - t0,
     uso: { entrada: tIn, saida: tOut }, custo_usd: Number(custo.toFixed(5)) }), { status: 200, headers: cors });
