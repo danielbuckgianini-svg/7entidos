@@ -24,7 +24,8 @@ if(typeof PREVIA === "undefined" || !PREVIA || typeof mostra !== "function") ret
 var K = "7e_fase6_ak", KP = "7e_pontes";
 var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9000, TRAVA = 40, N_PONTES = 3, MAX_PONTES = 5, TENTATIVAS = 4;
 var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
-var PASSOS = ["copos","cena:0","anti:0","cena:1","anti:1","cena:2","melhor","pausa","anti:2","ontem","frase","retrato","desempate","ajusta","pico"];
+/* 08/12 · revisão da Fase 6 (Daniel e Paola): sem a tela dos copos; progresso em bolinhas pintadas */
+var PASSOS = ["cena:0","anti:0","cena:1","anti:1","cena:2","melhor","pausa","anti:2","ontem","frase","retrato","desempate","ajusta","pico"];
 var GENERICAS = ["Você gosta de momentos de paz, mas às vezes precisa de agito.","Você dá valor às pessoas próximas, mas também precisa do seu espaço.","Você é forte, mas às vezes se cobra demais."];
 /* leituras novas (PROVISÓRIAS): o que cada peça diz sobre ela, com palavras que ela nunca usou */
 var LEIT = {
@@ -53,6 +54,7 @@ function cap(t){ t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice
 
 var css = document.createElement("style");
 css.textContent =
+ ".f6k-bol{display:flex;gap:10px;justify-content:center;margin:4px 0 14px}.f6k-bol i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(246,239,226,.55)}.f6k-bol i.on{background:#f5c542;border-color:#f5c542}" +
  ".f6k-copos{display:flex;gap:10px;justify-content:center;margin:2px 0 12px}" +
  ".f6k-copo{position:relative;width:40px;height:54px;border:2px solid rgba(246,239,226,.6);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}" +
  ".f6k-copo i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffd56a,#f5a742);transition:height .8s}" +
@@ -75,16 +77,22 @@ css.textContent =
 document.head.appendChild(css);
 
 /* ---------- as pontes ---------- */
+/* só o pedaço em dúvida (o que o app já sabe não aparece de novo) */
+function leituraDuvida(p){ var g = G(), ds = p.dims.filter(function(d){ return g.certeza(d) < g.META; }); if(!ds.length || ds.length === p.dims.length) return p.leitura;
+  return cap(ds.map(function(d){ return LEIT[d][p.ids[d]]; }).join(", e ")) + "."; }
 function leitura(p){ return cap(LEIT[p.dims[0]][p.ids[p.dims[0]]]) + ", e " + LEIT[p.dims[1]][p.ids[p.dims[1]]] + "."; }
 function novaPonte(h){ var p = { id:h.dims.join("+") + ":" + h.dims.map(function(d){ return h.ids[d]; }).join("+"), dims:h.dims, ids:h.ids, placar:h.placar,
   provas:{}, contra:0, hes:0, fora:false, ok:false }; p.leitura = leitura(p); return p; }
+function jaSabe(h){ var g = G(); return h.dims.every(function(d){ return g.certeza(d) >= g.META; }); }
 function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {};
   s.pontes = [];
-  E.hipoteses.forEach(function(h){ if(s.pontes.length >= N_PONTES) return; var k = h.dims.join("+"); if(usados[k]) return; usados[k] = 1; s.pontes.push(novaPonte(h)); });
+  /* 08/12 · Daniel: se o app já sabe, não pergunta de novo. Primeiro as pontes em dúvida; as já confirmadas entram prontas, sem tela */
+  var H = E.hipoteses.filter(function(h){ return !jaSabe(h); }).concat(E.hipoteses.filter(jaSabe));
+  H.forEach(function(h){ if(s.pontes.length >= N_PONTES) return; var k = h.dims.join("+"); if(usados[k]) return; usados[k] = 1; var p = novaPonte(h); if(jaSabe(h)) p.ja = true; s.pontes.push(p); });
   s.coringas = { sobrou:E.sobrou, contradicoes:E.contradicoes, calibragem:E.calibragem }; }
 function invis(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k] && INVISIVEIS[k]; }).length; }
 function nProvas(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k]; }).length; }
-function passou(p){ return !p.fora && p.contra < 2 && nProvas(p) >= PROVAS_PARA_PASSAR && invis(p) >= INVISIVEIS_MIN && p.hes === 0; }
+function passou(p){ if(p.ja && !p.fora) return true; return !p.fora && p.contra < 2 && nProvas(p) >= PROVAS_PARA_PASSAR && invis(p) >= INVISIVEIS_MIN && p.hes === 0; }
 function caiu(p){ return p.fora || p.contra >= 2; }
 function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; p.ok = passou(p); }
 function contra(s, k){ var p = s.pontes[k]; if(!p) return; var antes = caiu(p); p.contra++; p.ok = passou(p); if(!antes && caiu(p)) troca(s); }
@@ -96,7 +104,13 @@ function resumoPontes(s){ if(!s || !s.pontes) return null;
   return { v:1, em:Date.now(), pontes:s.pontes.map(function(p){ return { id:p.id, dims:p.dims, ids:p.ids, leitura:p.leitura, placar:p.placar, provas:p.provas, n:nProvas(p), invisiveis:invis(p),
     contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela }; }), ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n }; }
 function confirmadas(s){ return (s.pontes || []).filter(passou); }
-function vivas(s){ return (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p); }); }
+function vivas(s){ return (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p) && !x.p.ja; }); }
+function vistas(s){ s.vistas = s.vistas || {}; return s.vistas; }
+var NUCLEO_MAX = 2;   /* a mesma atividade (ex.: bolo no forno) aparece no máximo 2 vezes na Fase 6 */
+function jaVista(s, t){ var P = {}; try{ P = G().estado().perguntadas || {}; }catch(x){} var v = vistas(s); return !!(v[t] || P[t] || (v["n:" + nucleo(t)] || 0) >= NUCLEO_MAX); }
+function nucleo(t){ return String(t).split(",")[0].trim(); }
+function marcaVistas(s, L){ var v = vistas(s); L.forEach(function(t){ v[t] = 1; if(t.indexOf(",") > 0 || L.length > 1) v["n:" + nucleo(t)] = (v["n:" + nucleo(t)] || 0) + 1; }); if(L.length === 2) v["par:" + L.map(nucleo).sort().join("|")] = 1; }
+function parVisto(s, a, b){ return !!vistas(s)["par:" + [nucleo(a), nucleo(b)].sort().join("|")]; }
 /* uma cena para a ponte (ou para a rival: as 2ªs colocadas nas duas dimensões) */
 function cenaDe(p, rival){ var g = G(), h = {}; p.dims.forEach(function(d){ h[d] = rival ? (g.dist(d)[1] || g.dist(d)[0]).id : p.ids[d]; }); return { h:h, t:g.cena(h) }; }
 
@@ -107,7 +121,9 @@ function nivelCopos(s){ var g = G(); g.atualiza(); var m = g.META, ps = (s && s.
   return base.concat([pt]).map(function(v){ return Math.max(0.12, Math.min(1, v)); }); }
 function copos(s){ var L = nivelCopos(s), cheio = L.every(function(v){ return v >= 1; });
   return '<div class="f6k-copos' + (cheio ? ' cheio' : '') + '" aria-label="Os 5 copos">' + L.map(function(v, k){ return '<div class="f6k-copo"><i style="height:' + Math.round(v * 100) + '%"></i><b>' + (k + 1) + '</b></div>'; }).join("") + '</div><div style="height:18px"></div>'; }
-function cab(s, t){ return '<div class="rot">Fase 6' + (s && s.parte ? ' · parte ' + s.parte + ' de 2' : '') + '</div>' + copos(s) + (t ? '<h2 class="rg-q">' + t + '</h2>' : ''); }
+function bolinhas(s){ var n = 5, f = s ? Math.min(n, Math.round(n * (s.i || 0) / PASSOS.length)) : 0, h = '';
+  for(var k = 0; k < n; k++) h += '<i' + (k < f ? ' class="on"' : '') + '></i>'; return '<div class="f6k-bol" aria-hidden="true">' + h + '</div>'; }
+function cab(s, t){ return '<div class="rot">Fase 6' + (s && s.parte ? ' · parte ' + s.parte + ' de 2' : '') + '</div>' + bolinhas(s) + (t ? '<h2 class="rg-q">' + t + '</h2>' : ''); }
 var ocupado = false, t0 = 0;
 function segue(s, espera){ s.i++; s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); vigia(espera); }
 /* proteção: se a próxima tela não aparecer (toque muito rápido no meio da troca), mostra de novo a tela certa */
@@ -124,7 +140,9 @@ function registra(s, o){ o.em = Date.now(); s.log.push(o); s.n++; }
 function passo(){
   topo(); noFim();
   var s = ler(); if(!s){ s = novo(); grava(s); }
-  montaPontes(s); s.parte = s.i <= PASSOS.indexOf("pausa") ? 1 : 2; grava(s);
+  montaPontes(s);
+  (s.pontes || []).forEach(function(p){ if(!p.ja && !p.fora && jaSabe(p)) p.ja = true; });   /* ficou certo no meio do caminho: para de perguntar */
+  s.parte = s.i <= PASSOS.indexOf("pausa") ? 1 : 2; grava(s);
   var tp = PASSOS[s.i]; if(!tp) return pico(s);
   var nome = tp.split(":")[0], k = tp.indexOf(":") > 0 ? +tp.split(":")[1] : null;
   if(nome === "copos") return mostra(cab(s, "") + brisa("Seus 5 copos já têm um pouco do que você me mostrou. Vamos encher?") + '<button class="btn" type="button" onclick="f6kSegue()">Vamos</button>');
@@ -144,8 +162,12 @@ window.f6kSegue = function(){ if(ocupado) return; tq(); segue(ler()); };
 /* Ponte numa cena nova: a cena da ponte × a cena rival. Ela não sabe o que está sendo testado (invisível). */
 function telaCena(s, k, pergunta, extra){
   var p = s.pontes[k]; if(!p || caiu(p)) return extra ? volta(s) : segue(s);
-  var A = cenaDe(p, false), B = cenaDe(p, true);
-  if(A.t === B.t) B = { h:B.h, t:G().cena(B.h) };
+  if(s.atual && s.atual.tipo === "cena" && s.atual.k === k && s.atual.extra === !!extra){ mostra(cab(s, pergunta) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kCena")); t0 = Date.now(); return; }
+  var A = null, B = null;
+  for(var t = 0; t < 8; t++){ var a1 = cenaDe(p, false), b1 = cenaDe(p, true); if(a1.t === b1.t) continue;
+    if(jaVista(s, a1.t) || jaVista(s, b1.t) || parVisto(s, a1.t, b1.t)) continue; A = a1; B = b1; break; }
+  if(!A) return extra ? volta(s) : segue(s);   /* não tem par novo: não repete, segue */
+  marcaVistas(s, [A.t, B.t]);
   s.atual = { tipo:"cena", k:k, extra:!!extra, ops:sorteia([{ t:A.t, h:A.h, ponte:true }, { t:B.t, h:B.h }], s.comecou + "c" + k + "|" + s.n) }; grava(s);
   mostra(cab(s, pergunta) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kCena")); t0 = Date.now(); }
 window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
@@ -162,12 +184,16 @@ window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = 
 
 /* Anti-horóscopo: a leitura da ponte (específica, pode estar errada) × uma frase que serve para todo mundo */
 function telaAnti(s, k, extra){
-  var p = s.pontes[k]; if(!p || caiu(p)) return extra ? volta(s) : segue(s);
+  var p = s.pontes[k];
+  if(p && s.atual && s.atual.tipo === "anti" && s.atual.k === k){ mostra(cab(s, "Qual dessas é você?") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kAnti")); t0 = Date.now(); return; }
+  if(!p || caiu(p) || p.ja) return extra ? volta(s) : segue(s);
+  var lt = leituraDuvida(p); if(vistas(s)[lt]) return extra ? volta(s) : segue(s);   /* a mesma leitura não volta (nem o pedaço que o app já sabe) */
+  marcaVistas(s, [lt]);
   var gen = sorteia(GENERICAS, s.comecou + (extra ? "x" : ""))[k % GENERICAS.length];
-  s.atual = { tipo:"anti", k:k, extra:!!extra, ops:sorteia([{ t:p.leitura, ponte:true }, { t:gen }], s.comecou + "a" + k) }; grava(s);
+  s.atual = { tipo:"anti", k:k, extra:!!extra, ops:sorteia([{ t:lt, ponte:true }, { t:gen }], s.comecou + "a" + k) }; grava(s);
   mostra(cab(s, "Qual dessas é você?") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kAnti")); t0 = Date.now(); }
 window.f6kAnti = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
-  if(o.ponte){ prova(s, a.k, "anti"); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:2 }; }), "f6-anti"); }
+  if(o.ponte){ vivas(s).forEach(function(x){ if(x.k !== a.k && leituraDuvida(x.p) === o.t) prova(s, x.k, "anti"); }); prova(s, a.k, "anti"); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:2 }; }), "f6-anti"); }
   else { contra(s, a.k); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:0.5 }; }), "f6-anti"); }
   registra(s, { tela:"anti", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
   if(a.extra) return volta(s, 350);
@@ -175,9 +201,14 @@ window.f6kAnti = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = 
 
 /* A melhor e a pior: 4 cenas (as das pontes + uma rival); ela marca a mais e a menos a cara dela */
 function telaMelhor(s){
+  if(s.atual && s.atual.tipo === "melhor"){ s.atual.melhor = null; grava(s); mostra(cab(s, "Qual destas é a mais a sua cara?") + '<p class="sub" id="f6kmsub">Toque na melhor.</p>' + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kMelhor")); t0 = Date.now(); return; }
   var vv = vivas(s).slice(0, 3); if(!vv.length) return segue(s);
-  var ops = vv.map(function(x){ var c = cenaDe(x.p, false); return { t:c.t, k:x.k }; });
-  var g = G(), h = {}; vv[0].p.dims.forEach(function(d){ var dd = g.dist(d); h[d] = dd[dd.length - 1].id; }); ops.push({ t:g.cena(h), k:-1 });
+  var ops = [], usou = {};
+  vv.forEach(function(x){ for(var t = 0; t < 6; t++){ var c = cenaDe(x.p, false); if(!jaVista(s, c.t) && !usou[nucleo(c.t)]){ usou[nucleo(c.t)] = 1; ops.push({ t:c.t, k:x.k }); return; } } });
+  var g = G(), h = {}; vv[0].p.dims.forEach(function(d){ var dd = g.dist(d); h[d] = dd[dd.length - 1].id; });
+  for(var t = 0; t < 6; t++){ var r = g.cena(h); if(!jaVista(s, r) && !usou[nucleo(r)]){ ops.push({ t:r, k:-1 }); break; } }
+  if(ops.length < 3) return segue(s);
+  marcaVistas(s, ops.map(function(o){ return o.t; }));
   s.atual = { tipo:"melhor", ops:sorteia(ops, s.comecou + "m"), melhor:null }; grava(s);
   mostra(cab(s, "Qual destas é a mais a sua cara?") + '<p class="sub" id="f6kmsub">Toque na melhor.</p>' + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kMelhor")); t0 = Date.now(); }
 window.f6kMelhor = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i];
@@ -213,6 +244,7 @@ window.f6kOntemOk = function(){ if(ocupado) return; tq(); var s = ler(), r = (s.
 
 /* A frase dela às cegas: "Eu me sinto bem quando…" (o app confere em silêncio se bate com as pontes) */
 function telaFrase(s){
+  try{ var dz = G().dez(); if(dz && dz.forca !== "fraca") return segue(s); }catch(x){}   /* a Fase 3 já perguntou (o seu 10) */
   mostra(cab(s, "Complete do seu jeito:") + '<p class="f6k-frase">Eu me sinto bem quando…</p>' +
     '<input class="f6k-txt" id="f6kfr" maxlength="120" aria-label="Eu me sinto bem quando…"><div style="height:12px"></div>' +
     '<button class="btn" type="button" onclick="f6kFrase(true)">Seguir</button><div style="height:8px"></div><button class="btn sec" type="button" onclick="f6kFrase(false)">Agora não</button>'); }
@@ -237,12 +269,15 @@ function desempate(s){
 
 /* Retrato cruzado: junta as duas pontes mais fortes numa leitura só (Sou eu · Quase · Não sou eu) */
 function retrato(s){
+  if(s.atual && s.atual.tipo === "retrato" && s.atual.frase){ mostra(cab(s, "") + '<p class="f6k-frase">' + e(s.atual.frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); return; }
   var vv = vivas(s).sort(function(a, b){ return nProvas(b.p) - nProvas(a.p) || b.p.placar - a.p.placar; }).slice(0, 2);
   if(!vv.length) return segue(s);
   /* junta as peças das duas pontes sem repetir (ex.: tema igual nas duas) */
   var pecas = [], vistos = {}; vv.forEach(function(x){ x.p.dims.forEach(function(d){ var k = d + ":" + x.p.ids[d]; if(vistos[k]) return; vistos[k] = 1; pecas.push(LEIT[d][x.p.ids[d]]); }); });
   var frase = cap(pecas.length > 1 ? pecas.slice(0, -1).join(", ") + " e " + pecas[pecas.length - 1] : pecas[0]) + ".";
-  s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }) }; grava(s);
+  if(vv.every(function(x){ return x.p.provas.anti; }) || vistas(s)[frase]) return segue(s);   /* ela já disse "é você" para essas leituras: não pergunta de novo */
+  marcaVistas(s, [frase]);
+  s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }), frase:frase }; grava(s);
   mostra(cab(s, "") + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
 window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
   a.ks.forEach(function(k){ var p = s.pontes[k]; if(i === 0) prova(s, k, "retrato"); if(i === 2) contra(s, k);
@@ -251,8 +286,11 @@ window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a
 
 /* O retrato que ela ajusta: as pontes vivas como cartões; ela tira o que não for ela (a correção dela vence) */
 function ajusta(s){
-  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return x.p.fora || !caiu(x.p); });
-  if(!L.length) return segue(s);
+  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ var p = x.p;
+    if(p.ja || p.provas.anti || p.provas.retrato) return false;   /* já confirmado (por ela ou pelo app): não mostra de novo */
+    return p.fora || p.dela || !caiu(p); });
+  if(!L.length || (!s.ajustando && L.every(function(x){ return x.p.dela || x.p.fora; }))) return segue(s);
+  s.ajustando = true; grava(s);
   mostra(cab(s, "O seu retrato") + '<p class="sub">Tira o que não for você.</p>' +
     L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '"><p>' + e(p.leitura) + '</p>' +
       (p.dela ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : p.fora ? '<p style="margin:0">Tirei.</p>' :
@@ -271,7 +309,8 @@ function pico(s){
   var forte = conf[0] || (s.pontes || []).filter(function(p){ return !caiu(p); }).sort(function(a, b){ return nProvas(b) - nProvas(a); })[0];
   try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:4, fim:Date.now(), ak:true, pontes:conf.length })); }catch(x){}
   s.fim = s.fim || Date.now(); grava(s);
-  mostra('<div class="rot">Fase 6 completa</div>' + copos(s) + (forte ? '<p class="f6k-pico">' + e(forte.leitura) + '</p>' : '') +
+  var nova = conf.concat(forte ? [forte] : []).filter(function(p){ return !vistas(s)[p.leitura]; })[0];
+  mostra('<div class="rot">Fase 6 completa</div>' + (nova ? '<p class="f6k-pico">' + e(nova.leitura) + '</p>' : '') +
     brisa("Agora eu sei o que te faz bem. Vamos começar?") + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
     '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>',
     function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });

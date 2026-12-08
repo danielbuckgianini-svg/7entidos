@@ -194,7 +194,7 @@ var NOVA_DIM = { 1:"tema", 2:"sentido", 3:"motivo", 4:"motivo", 5:"tipo" };   /*
 /* pedaços das cenas (PROVISÓRIOS, o Daniel pode trocar): o jeito de cada sentido e de cada tipo */
 var SENT_CENA = { visao:"reparando nas cores e na luz", audicao:"ouvindo os sons em volta", tato:"sentindo tudo com as mãos", olfato:"sentindo o cheiro no ar",
   paladar:"com algo gostoso para provar", equilibrio:"num ritmo bem tranquilo", corpo:"sentindo o corpo relaxar" };
-var TIPO_CENA = { ext:"com gente e movimento em volta", abe:"num lugar onde você nunca foi", gen:"cuidando de alguém com carinho", org:"no seu lugar de sempre", cal:"sem pressa nenhuma" };
+var TIPO_CENA = { ext:"com gente e movimento em volta", abe:"de um jeito que você nunca experimentou", gen:"cuidando de alguém com carinho", org:"no seu lugar de sempre", cal:"sem pressa nenhuma" };
 function qualif(dim, h){ return dim === "sentido" ? SENT_CENA[h] : dim === "motivo" ? MOT_FRASE[h] : dim === "tipo" ? TIPO_CENA[h] : ""; }
 /* o que ela já escolheu (para nunca devolver) */
 function escolhidos(){ var o = {}; try{ var G = FICHA.carrega().gavetas || {};
@@ -209,8 +209,13 @@ function jaPerguntou(q){ var s = ler(), P = s.perguntadas || {}; return q.cenas.
 function marcaPerguntada(q){ var s = ler(); s.perguntadas = s.perguntadas || {}; q.cenas.forEach(function(c){ s.perguntadas[c.t] = Date.now(); }); grava(s); }
 /* uma cena = a atividade do tema + o jeito das outras dimensões */
 function cena(h){ var tema = h.tema || topo("tema").id, partes = [];
-  ["sentido","motivo","tipo"].forEach(function(d){ if(h[d]) partes.push(qualif(d, h[d])); });
-  var t = atividade(tema); return t + (partes.length ? ", " + partes.join(", ") : ""); }
+  var t = atividade(tema);
+  /* 08/12 · revisão da Fase 6: sem pedaço que repete palavra ("Cheiro de bolo no forno, sentindo o cheiro no ar, prestando atenção no cheiro…") */
+  var vistas = palavras(t);
+  ["sentido","motivo","tipo"].forEach(function(d){ if(!h[d]) return; var q = qualif(d, h[d]), w = palavras(q);
+    if(Object.keys(w).some(function(x){ return vistas[x]; })) return; partes.push(q); Object.keys(w).forEach(function(x){ vistas[x] = 1; }); });
+  return t + (partes.length ? ", " + partes.join(", ") : ""); }
+function palavras(t){ var o = {}; String(t || "").toLowerCase().replace(/[^a-zà-ú ]/g, " ").split(/\s+/).forEach(function(w){ if(w.length >= 5) o[w] = 1; }); return o; }
 /* as chances de uma cena (produto das chances das suas peças) */
 function pCena(h){ var p = 1; Object.keys(h).forEach(function(d){ p *= (C().P[d] || {})[h[d]] || 0; }); return p; }
 function segundo(d){ return dist(d)[1]; }
