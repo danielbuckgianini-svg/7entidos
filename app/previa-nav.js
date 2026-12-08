@@ -16,6 +16,17 @@ const FASES = [
  {n:"Fase 6 · Validação", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.f6Abre)) window.f6Abre(); }},
  {n:"Fase 7 · Sensações (rascunho)", f:()=>{ if(ok(window.f7Abre)) window.f7Abre(); else ir("f5"); }}
 ];
+/* 08/12 noite · pendência topo-cobre-texto-celular-0712 (só na prévia primeiro): 1) o topo (logo e nome da fase) fica com fundo
+   azul-noite firme, para o texto que rola nunca aparecer por trás; 2) os botões de teste da prévia saem de cima do "Música" e não ficam
+   um em cima do outro: "Liberação" e "Planos" viram botões redondos pequenos (só o desenho) no canto de baixo à direita, "Validar a prévia" fica ao lado do "Esconder teste";
+   3) espaço embaixo da tela para o último botão da fase poder subir acima deles. */
+const cssTopo=document.createElement("style");
+cssTopo.textContent="html body .topo{background:linear-gradient(#0a1128 0,#0a1128 84%,rgba(10,17,40,0) 100%)!important}"+
+ "html body #libbtn,html body #pl-prev{top:auto!important;right:8px!important;width:56px!important;height:56px!important;box-sizing:border-box!important;overflow:hidden!important;white-space:nowrap!important;padding:0 0 0 17px!important;display:flex!important;align-items:center!important;font-size:18px!important;word-spacing:80px!important}"+
+ "html body #libbtn{bottom:calc(80px + env(safe-area-inset-bottom))!important}html body #pl-prev{bottom:calc(144px + env(safe-area-inset-bottom))!important}"+
+ "html body .vbtn{top:auto!important;right:auto!important;left:178px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}"+
+ "html body #palco{padding-bottom:150px!important}";
+document.head.appendChild(cssTopo);
 const css=document.createElement("style");
 css.textContent=`#prevnav{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:rgba(5,9,26,.96);border-bottom:1px solid rgba(245,197,66,.45);scrollbar-width:none}
 #prevnav::-webkit-scrollbar{display:none}

@@ -3,7 +3,7 @@
    Nova inteligência, Bloco 1, item 5: guardar os momentos que ela já vive no dia a dia
    (ônibus, cachorro, café, louça...) para o Coringa Rei pendurar as sugestões neles depois.
    Duas telas curtas, depois do Tesouro escondido. Nada aparece de volta para ela.
-   TEXTOS PROVISÓRIOS (o Daniel decide; pendência na Central).
+   TEXTOS APROVADOS pelo Daniel em 08/12 12h46 (voz: "ficam assim"; pendência rotina-textos-0812).
    Guardado em: resp.rotina, localStorage "7e_rotina" e na ficha (gaveta Gostos, id "f1:rotina", sem peças:
    não mexe nas chances do guarda-chuva; é só para o Rei).
    ===================================================================== */
