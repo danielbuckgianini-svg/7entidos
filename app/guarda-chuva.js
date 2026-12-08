@@ -176,45 +176,142 @@ window.GC = { META:META, LIMITE_FASE6:LIMITE_FASE6, RESPOSTA:RESPOSTA, DIMS:DIMS
   porFase:function(){ return C().base.porFase; }, pistas:function(){ return C().base.lista; }, estado:ler, grava:grava };
 
 /* =====================================================================
-   A CARTA CORINGA do fim de cada fase (1 a 5): validação fria do suco daquela fase, SÓ do que ficou em dúvida.
-   Até 2 perguntas de Sim · Provavelmente · Não sei · Provavelmente não · Não. Se não tem dúvida, não aparece.
+   OS CORINGAS 1 A 5 (nova inteligência, Bloco 2, decisões do Daniel em 08/12). Um em cada passagem de fase (1→2 … 5→6).
+   1. Bola de neve: cada Coringa olha TUDO o que veio antes (as dimensões de todas as fases até ali) e testa HIPÓTESES
+      que cruzam duas dimensões (ex.: tema da Fase 1 × sentido da Fase 2). Nunca devolve uma escolha dela (eco):
+      as cenas são sempre novas e nenhuma é igual a algo que ela escolheu.
+   2. Formatos: duas cenas ("Sábado à tarde, o que você escolhe?"), trio ("qual fica de fora?") e quente · morno · frio.
+      Nunca "isso combina com você?".
+   3. Aposta escondida: antes de cada pergunta o app aposta a resposta. 100% invisível (só fica guardada, para medir a calibragem).
+   4. Para quando tem certeza: de 1 a 5 perguntas por Coringa, com 1 pegadinha honesta (uma cena que o app aposta que ela NÃO quer).
+   5. Entrega para a Fase 6 (GC.entrega()): hipóteses com placar de 0 a 10, a lista do que sobrou e as contradições;
+      e a calibragem: quando o app diz 8 de 10, quantas vezes acertou.
    ===================================================================== */
-var FASE_DIMS = { 1:["tema"], 2:["sentido"], 3:["dez","motivo"], 4:["motivo"], 5:["tipo"] };
+var CORINGA_MIN = 1, CORINGA_MAX = 5;
+/* cada Coringa olha as dimensões de todas as fases até ali */
+var FASE_DIMS = { 1:["tema","sentido"], 2:["tema","sentido"], 3:["tema","sentido","motivo"], 4:["tema","sentido","motivo"], 5:["tema","sentido","motivo","tipo"] };
+var NOVA_DIM = { 1:"tema", 2:"sentido", 3:"motivo", 4:"motivo", 5:"tipo" };   /* a dimensão da fase que acabou entra em toda hipótese */
+/* pedaços das cenas (PROVISÓRIOS, o Daniel pode trocar): o jeito de cada sentido e de cada tipo */
+var SENT_CENA = { visao:"reparando nas cores e na luz", audicao:"ouvindo os sons em volta", tato:"sentindo tudo com as mãos", olfato:"sentindo o cheiro no ar",
+  paladar:"com algo gostoso para provar", equilibrio:"num ritmo bem tranquilo", corpo:"sentindo o corpo relaxar" };
+var TIPO_CENA = { ext:"com gente e movimento em volta", abe:"num lugar onde você nunca foi", gen:"cuidando de alguém com carinho", org:"no seu lugar de sempre", cal:"sem pressa nenhuma" };
+function qualif(dim, h){ return dim === "sentido" ? SENT_CENA[h] : dim === "motivo" ? MOT_FRASE[h] : dim === "tipo" ? TIPO_CENA[h] : ""; }
+/* o que ela já escolheu (para nunca devolver) */
+function escolhidos(){ var o = {}; try{ var G = FICHA.carrega().gavetas || {};
+  ["gostos","jogo","regua","fase4","fase5"].forEach(function(g){ (G[g] || []).forEach(function(p){ [p.rotulo, p.item].forEach(function(t){ if(t) o[String(t).toLowerCase()] = 1; }); }); }); }catch(x){}
+  return o; }
+var usadas = {};
+function atividade(tema){ var ja = escolhidos(), L = (TRIO[tema] || []).filter(function(t){ return !ja[t.toLowerCase()]; });
+  if(!L.length) L = TRIO[tema] || ["Uma tarde livre"]; var n = usadas[tema] = (usadas[tema] || 0) + 1; return L[(n - 1) % L.length]; }
+/* uma cena = a atividade do tema + o jeito das outras dimensões */
+function cena(h){ var tema = h.tema || topo("tema").id, partes = [];
+  ["sentido","motivo","tipo"].forEach(function(d){ if(h[d]) partes.push(qualif(d, h[d])); });
+  var t = atividade(tema); return t + (partes.length ? ", " + partes.join(", ") : ""); }
+/* as chances de uma cena (produto das chances das suas peças) */
+function pCena(h){ var p = 1; Object.keys(h).forEach(function(d){ p *= (C().P[d] || {})[h[d]] || 0; }); return p; }
+function segundo(d){ return dist(d)[1]; }
+function terceiro(d){ return dist(d)[2]; }
+/* hipóteses cruzadas: a dimensão nova × cada dimensão anterior */
+function pares(fase){ var ds = FASE_DIMS[fase] || [], nv = NOVA_DIM[fase], L = [];
+  ds.forEach(function(d){ if(d !== nv) L.push([nv, d]); }); if(!L.length && ds.length > 1) L.push([ds[0], ds[1]]); return L; }
+function placar(par){ return Math.round(10 * certeza(par[0]) * certeza(par[1])); }
+function hipotese(par){ var h = {}; h[par[0]] = topo(par[0]).id; h[par[1]] = topo(par[1]).id; return h; }
+function txtHip(par){ return par.map(function(d){ return NOME[d][topo(d).id]; }).join(" + "); }
+function incerto(par){ return certeza(par[0]) <= certeza(par[1]) ? par[0] : par[1]; }
+/* monta a próxima pergunta */
+function montaPergunta(fase, k, pegaJa){
+  var L = pares(fase).map(function(par){ var u = incerto(par), c = certeza(u); return { par:par, u:u, ganho:c * (1 - c) + (1 - certeza(par[0]) * certeza(par[1])) * 0.2 }; })
+    .sort(function(a, b){ return b.ganho - a.ganho; });
+  if(!L.length) return null; var it = L[0], par = it.par, u = it.u, A = hipotese(par);
+  if(pegaJa){   /* pegadinha honesta: a cena que o app aposta que ela NÃO quer (o último colocado nas duas dimensões) */
+    var H = {}; par.forEach(function(d){ var dd = dist(d); H[d] = dd[dd.length - 1].id; });
+    return { tipo:"qmf", par:par, cenas:[{ h:H, t:cena(H) }], pegadinha:true, aposta:"frio" }; }
+  var fmt = ["duas","trio","qmf"][k % 3];
+  if(fmt === "trio" && dist(u).length >= 3){
+    var cs = [topo(u), segundo(u), terceiro(u)].map(function(x){ var h = Object.assign({}, A); h[u] = x.id; return { h:h, t:cena(h) }; });
+    var menor = cs.slice().sort(function(a, b){ return pCena(a.h) - pCena(b.h); })[0];
+    return { tipo:"trio", par:par, u:u, cenas:embaralha(cs), aposta:menor.t }; }
+  if(fmt === "qmf"){ var pa = pCena(A) / Math.max(1e-6, certeza(par[0]) * certeza(par[1]));
+    return { tipo:"qmf", par:par, cenas:[{ h:A, t:cena(A) }], aposta:certeza(par[0]) * certeza(par[1]) >= 0.5 ? "quente" : "morno" }; }
+  var B = Object.assign({}, A); B[u] = segundo(u).id;
+  var outra = par[0] === u ? par[1] : par[0]; if(certeza(outra) < META) B[outra] = segundo(outra).id;   /* as duas em dúvida: a cena B muda as duas */
+  var cA = { h:A, t:cena(A) }, cB = { h:B, t:cena(B) };
+  return { tipo:"duas", par:par, u:u, cenas:embaralha([cA, cB]), aposta:pCena(A) >= pCena(B) ? cA.t : cB.t }; }
+function embaralha(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+/* aplica a resposta (a evidência cruza as dimensões da cena) */
+var QMF = { quente:2.5, morno:1, frio:0.4 };
+function aplicaResposta(q, r, fonte){ var L = [];
+  if(q.tipo === "duas"){ q.cenas.forEach(function(c, i){ Object.keys(c.h).forEach(function(d){ var outra = q.cenas[1 - i].h[d]; if(outra === c.h[d]) return;
+      L.push({ dim:d, h:c.h[d], f:i === r ? ESCOLHIDA : NAO_ESCOLHIDA }); }); }); }
+  else if(q.tipo === "trio"){ q.cenas.forEach(function(c, i){ L.push({ dim:q.u, h:c.h[q.u], f:i === r ? 0.45 : 1.35 }); }); }
+  else { var c = q.cenas[0]; Object.keys(c.h).forEach(function(d){ L.push({ dim:d, h:c.h[d], f:QMF[r] }); }); }
+  aplica(L, fonte); }
+function respostaTexto(q, r){ return q.tipo === "qmf" ? r : q.cenas[r].t; }
+
+/* ---------- a tela da Carta Coringa ---------- */
 var css = document.createElement("style");
 css.textContent =
  "#gccor{position:fixed;inset:0;z-index:9993;background:rgba(5,9,26,.86);display:flex;align-items:center;justify-content:center;padding:16px;font:400 18px/1.45 Manrope,system-ui,sans-serif;color:#f4ecdc}" +
- "#gccor .cx{width:100%;max-width:440px;background:linear-gradient(160deg,#1c2b5e,#101a3a);border:2px solid #b98cff;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}" +
- "#gccor .ct{font:700 15px Manrope,system-ui,sans-serif;color:#d8c4ff;letter-spacing:.04em;margin-bottom:6px}" +
+ "#gccor .cx{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:linear-gradient(160deg,#1c2b5e,#101a3a);border:2px solid #b98cff;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}" +
+ "#gccor .ct{font:700 16px Manrope,system-ui,sans-serif;color:#d8c4ff;letter-spacing:.04em;margin-bottom:6px}" +
+ "#gccor .sub{font-size:18px;color:#c9d0e6;margin:0 0 10px}" +
  "#gccor h2{font:600 24px/1.3 Fraunces,Georgia,serif;margin:6px 0 16px}" +
- "#gccor .gr{display:grid;gap:8px}#gccor button{all:unset;cursor:pointer;min-height:56px;border-radius:16px;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;background:#203064;border:1.5px solid rgba(169,179,209,.4)}" +
- "#gccor button.s{background:#f5c542;color:#15110a;border-color:#f5c542}#gccor .pula{min-height:48px;background:none;border:0;color:#a9b3d1;font-size:18px;text-decoration:underline;margin-top:6px}";
+ "#gccor .cena1{font:600 21px/1.35 Manrope,system-ui,sans-serif;background:#203064;border-radius:16px;padding:16px;margin:0 0 14px}" +
+ "#gccor .gr{display:grid;gap:10px}#gccor button{all:unset;cursor:pointer;min-height:56px;padding:10px 14px;box-sizing:border-box;border-radius:16px;font-weight:700;font-size:19px;line-height:1.35;display:flex;align-items:center;justify-content:center;text-align:center;background:#203064;border:1.5px solid rgba(169,179,209,.4)}" +
+ "#gccor .qmf{grid-template-columns:1fr 1fr 1fr}#gccor .qmf button{font-weight:800}" +
+ "#gccor .pula{min-height:48px;background:none;border:0;color:#a9b3d1;font-size:18px;text-decoration:underline;margin-top:8px}";
 document.head.appendChild(css);
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
-var OPCOES = [["sim","Sim"],["prov","Provavelmente"],["naosei","Não sei"],["provnao","Provavelmente não"],["nao","Não"]];
+function telaPergunta(q, titulo, primeira){
+  var cab = '<div class="ct">' + e(titulo) + '</div>' + (primeira ? '<p class="sub">Umas perguntas rápidas, para eu te conhecer melhor.</p>' : "");
+  if(q.tipo === "duas") return cab + '<h2>Sábado à tarde, o que você escolhe?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
+  if(q.tipo === "trio") return cab + '<h2>Qual destas fica de fora para você?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
+  return cab + '<div class="cena1">' + e(q.cenas[0].t) + '</div><h2>Quente, morno ou frio para você?</h2><div class="gr qmf"><button data-r="quente">Quente</button><button data-r="morno">Morno</button><button data-r="frio">Frio</button></div>';
+}
+/* um Coringa inteiro: de 1 a 5 perguntas, para quando tem certeza */
 function coringa(fase, dims, opts){
-  opts = opts || {}; var max = opts.max || CORINGA_POR_FASE, feitas = 0, fonte = opts.fonte || ("coringa-f" + fase);
+  opts = opts || {}; var fonte = opts.fonte || ("coringa-f" + fase), max = Math.min(CORINGA_MAX, opts.max || CORINGA_MAX);
+  if(!FASE_DIMS[fase]){ fase = 5; }
+  var reg = { fase:fase, fonte:fonte, em:Date.now(), perguntas:[], contradicoes:[] }, k = 0;
+  var posPega = 1 + Math.floor(Math.random() * Math.min(2, max - 1));   /* a pegadinha entra na 2ª ou 3ª pergunta */
+  if(max < 2) posPega = -1;
+  function certo(){ return pares(fase).every(function(par){ return certeza(par[0]) >= META && certeza(par[1]) >= META; }); }
   return new Promise(function(fim){
+    function termina(){ var el = document.getElementById("gccor"); if(el) el.remove();
+      GC.atualiza(); reg.hipoteses = pares(fase).map(function(par){ return { dims:par, hipotese:txtHip(par), ids:hipotese(par), placar:placar(par) }; });
+      reg.sobrou = duvidas(FASE_DIMS[fase]); var s = ler(); (s.coringas = s.coringas || {})[fonte] = reg; grava(s); fim(reg.perguntas.length); }
     function proximaTela(){
-      GC.atualiza(); var q = feitas < max ? proxima(dims, fonte) : null;
+      GC.atualiza();
+      if(k >= max || (k >= CORINGA_MIN && k !== posPega && certo())) return termina();
+      var q = montaPergunta(fase, k, k === posPega); if(!q) return termina();
+      var antes = q.par ? +(certeza(q.par[0]) * certeza(q.par[1])).toFixed(3) : null;
       var el = document.getElementById("gccor"); if(el) el.remove();
-      if(!q) return fim(feitas);
       el = document.createElement("div"); el.id = "gccor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Carta Coringa");
-      el.innerHTML = '<div class="cx"><div class="ct">' + e(opts.titulo || "Carta Coringa") + '</div><h2>' + e(q.texto) + '</h2><div class="gr">' +
-        (q.dim === "dez" ? '<button class="s" data-r="sim">Sim</button><button data-r="nao">Não</button>'
-                         : OPCOES.map(function(o, i){ return '<button' + (i === 0 ? ' class="s"' : '') + ' data-r="' + o[0] + '">' + o[1] + '</button>'; }).join("")) +
-        '</div><button class="pula" data-r="pula">Agora não</button></div>';
-      document.body.appendChild(el);
+      el.innerHTML = '<div class="cx">' + telaPergunta(q, opts.titulo || "Carta Coringa", k === 0) + '<button class="pula" data-r="pula">Agora não</button></div>';
+      document.body.appendChild(el); var t0 = Date.now();
       el.addEventListener("click", function(ev){ var b = ev.target.closest("button[data-r]"); if(!b) return; var r = b.dataset.r;
         try{ click(); }catch(x){}
-        if(r === "pula"){ el.remove(); return fim(feitas); }
-        if(q.dim === "dez"){ confirmaDez(r === "sim"); GC.marca("dez", fonte); }
-        else respostaSimNao(q.dim, q.h, r, fonte, q.qid);
-        feitas++; proximaTela(); });
+        if(r === "pula"){ reg.pulou = true; return termina(); }
+        var rr = q.tipo === "qmf" ? r : +r, txt = respostaTexto(q, rr), acertou = txt === q.aposta;
+        reg.perguntas.push({ tipo:q.tipo, pegadinha:!!q.pegadinha, dims:q.par, cenas:q.cenas.map(function(c){ return c.t; }), resposta:txt,
+          aposta:q.aposta, acertou:acertou, certezaAntes:antes, ms:Date.now() - t0 });
+        if(q.pegadinha && r === "quente") reg.contradicoes.push({ dims:q.par, o_que:"Disse quente para a cena que o app apostava que ela não queria: " + q.cenas[0].t });
+        else if(!acertou && antes != null && antes >= 0.7) reg.contradicoes.push({ dims:q.par, o_que:"O app tinha " + Math.round(antes * 10) + " de 10 de certeza e errou: escolheu " + txt });
+        aplicaResposta(q, rr, fonte); k++; proximaTela(); });
     }
     proximaTela();
   });
 }
-GC.coringa = coringa; GC.FASE_DIMS = FASE_DIMS;
+/* o que os Coringas entregam para a Fase 6 */
+function entrega(){ GC.atualiza(); var s = ler(), cs = s.coringas || {}, apostas = [];
+  Object.keys(cs).forEach(function(f){ (cs[f].perguntas || []).forEach(function(p){ if(p.certezaAntes != null && !p.pegadinha) apostas.push(p); }); });
+  var faixas = {}; apostas.forEach(function(p){ var b = Math.min(9, Math.floor(p.certezaAntes * 10)); var x = faixas[b] = faixas[b] || { n:0, acertos:0 }; x.n++; if(p.acertou) x.acertos++; });
+  var todos = ["tema","sentido","motivo","tipo"], hip = [];
+  for(var i = 0; i < todos.length; i++) for(var j = i + 1; j < todos.length; j++){ var par = [todos[i], todos[j]]; hip.push({ dims:par, hipotese:txtHip(par), ids:hipotese(par), placar:placar(par) }); }
+  hip.sort(function(a, b){ return b.placar - a.placar; });
+  return { coringas:cs, hipoteses:hip, sobrou:duvidas(), contradicoes:Object.keys(cs).reduce(function(a, f){ return a.concat(cs[f].contradicoes || []); }, []),
+    calibragem:{ apostas:apostas.length, acertos:apostas.filter(function(p){ return p.acertou; }).length, faixas:faixas } }; }
+GC.coringa = coringa; GC.FASE_DIMS = FASE_DIMS; GC.entrega = entrega; GC.cena = cena; GC.montaPergunta = montaPergunta; GC.SENT_CENA = SENT_CENA; GC.TIPO_CENA = TIPO_CENA;
 document.addEventListener("7e-fase-terminou", function(ev){
   var n = ev.detail && ev.detail.fase; if(!FASE_DIMS[n]) return;
   var s = ler(); if(s.coringa[n]) return; s.coringa[n] = Date.now(); grava(s);
