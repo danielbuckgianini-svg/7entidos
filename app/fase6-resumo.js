@@ -120,7 +120,8 @@ function guardaChuva(){ if(!window.GC) return "";
   const z=GC.dez();
   const pf=GC.porFase(), mec=Object.keys(pf).sort().map(f=>`<li>Fase ${esc(f)}: ${Object.keys(pf[f]).map(t=>esc(t)+" "+pf[f][t]).join(" · ")}</li>`).join("");
   const ps=GC.pistas().slice(0,40).map(p=>`<li>F${esc(p.fase)} · ${esc(p.tipo)} · ${esc(p.rotulo)} <b>(${FNOME[p.forca]||esc(p.forca)})</b></li>`).join("");
-  const st=GC.estado(), resp=st.ev.length, corr=Object.keys(st.corr).map(d=>GC.NOME[d][st.corr[d]]).join(" · ");
+  const st=GC.estado(), resp=st.ev.length, cor=(()=>{ const C=st.coringas||{}, ks=Object.keys(C); if(!ks.length) return linha("Respostas das Cartas Coringa",""); const FMT={duas:"duas cenas",trio:"qual fica de fora",qmf:"quente, morno ou frio"};
+    return `<li>Respostas das Cartas Coringa:<ul>${ks.map(k=>{ const c=C[k]; return (c.perguntas||[]).map(q=>`<li>Fase ${esc(c.fase)} · ${esc(FMT[q.tipo]||q.tipo)}${q.pegadinha?" (pegadinha)":""}: ${esc(q.tipo==="qmf"?q.cenas[0]+" → "+q.resposta:q.resposta)}${q.acertou?" · o app apostou certo":" · o app apostou errado"}</li>`).join("")+(c.pulou?`<li>Fase ${esc(c.fase)}: ela tocou em "Agora não"</li>`:"")+(!(c.perguntas||[]).length&&!c.pulou?`<li>Fase ${esc(c.fase)}: nada em dúvida, não perguntou</li>`:""); }).join("")}</ul></li>`; })(), corr=Object.keys(st.corr).map(d=>GC.NOME[d][st.corr[d]]).join(" · ");
   /* lado a lado: o que veio de cada fase → o que a Fase 6 confirmou → o que a Fase 7 usa */
   const R=resumo()||{fase1:{},fase2:{},fase3:{},fase4:{motivos:[]},fase5:{}}, fora=st.fora||{};
   const veio={tema:R.fase1.temaForte&&TEMA_NOME[R.fase1.temaForte], sentido:R.fase2.sentidoForte&&SENT_NOME[R.fase2.sentidoForte], motivo:R.fase4.motivos[0]&&R.fase4.motivos[0].nome, tipo:R.fase5.tipo&&R.fase5.tipo.nome};
@@ -130,7 +131,7 @@ function guardaChuva(){ if(!window.GC) return "";
     return `<li><b>${n}</b>: veio ${esc(veio[d]||"nada")} → Fase 6: ${esc(t.nome)} ${pct(t.p)} (${FNOME[f]}${st.corr[d]?", confirmado por ela":""}${fora[d]?", ela tirou":""}) → Fase 7: ${usa?"usa":"não usa"}</li>`; }).join("");
   let f7=""; try{ const e7=JSON.parse(localStorage.getItem("7e_f7e")||"null"); if(e7){ const dd=e7.dias&&Object.values(e7.dias).pop()||{}; f7=`<li>Sensação do dia: ${esc(dd.sens||"-")} · Flow: ${esc(dd.flow||"-")}${dd.nota!=null?" · nota "+dd.nota:""}</li><li>Hall da Fama: ${esc((e7.hall||[]).join(" · ")||"-")}</li>`; } }catch(e){}
   return `<section><h3>Da Fase 1 à 7, lado a lado</h3><ul>${lado}${f7}</ul></section><section><h3>Guarda-chuva · o que a inteligência acha agora</h3><p class="sub">Meta para abrir a Fase 7: ${pct(GC.META)} em cada hipótese. Forte = chegou à meta · média = 50% ou mais · fraca = abaixo.</p>
-    <ul>${dims}${linha("O seu 10",z?z.rotulo+" ("+FNOME[z.forca]+")":"")}${linha("Respostas do Akinator até agora",resp)}${linha("Correções dela (sempre vencem)",corr)}${linha("Falta certeza em",GC.duvidas().map(d=>DNOME[d]).join(" · "))}</ul></section>
+    <ul>${dims}${linha("O seu 10",z?z.rotulo+" ("+FNOME[z.forca]+")":"")}${linha("Respostas do Akinator até agora",resp)}${cor}${linha("Correções dela (sempre vencem)",corr)}${linha("Falta certeza em",GC.duvidas().map(d=>DNOME[d]).join(" · "))}</ul></section>
     <section><h3>Suco de cada mecânica (quantas pistas)</h3>${mec?`<ul>${mec}</ul>`:'<p class="vazio">Ainda não tem pistas.</p>'}</section>
     <section><h3>As pistas e a força de cada uma</h3>${ps?`<ul>${ps}</ul>`:'<p class="vazio">Ainda não tem pistas.</p>'}</section>`; }
 function mostra(){

@@ -200,9 +200,13 @@ function qualif(dim, h){ return dim === "sentido" ? SENT_CENA[h] : dim === "moti
 function escolhidos(){ var o = {}; try{ var G = FICHA.carrega().gavetas || {};
   ["gostos","jogo","regua","fase4","fase5"].forEach(function(g){ (G[g] || []).forEach(function(p){ [p.rotulo, p.item].forEach(function(t){ if(t) o[String(t).toLowerCase()] = 1; }); }); }); }catch(x){}
   return o; }
-var usadas = {};
+/* as atividades já mostradas ficam guardadas: a próxima cena usa uma que ela ainda não viu */
 function atividade(tema){ var ja = escolhidos(), L = (TRIO[tema] || []).filter(function(t){ return !ja[t.toLowerCase()]; });
-  if(!L.length) L = TRIO[tema] || ["Uma tarde livre"]; var n = usadas[tema] = (usadas[tema] || 0) + 1; return L[(n - 1) % L.length]; }
+  if(!L.length) L = TRIO[tema] || ["Uma tarde livre"];
+  var s = ler(), u = (s.usadas = s.usadas || {}), n = u[tema] = (u[tema] || 0) + 1; grava(s); return L[(n - 1) % L.length]; }
+/* o que já foi perguntado (o texto das cenas): nunca repete */
+function jaPerguntou(q){ var s = ler(), P = s.perguntadas || {}; return q.cenas.some(function(c){ return P[c.t]; }); }
+function marcaPerguntada(q){ var s = ler(); s.perguntadas = s.perguntadas || {}; q.cenas.forEach(function(c){ s.perguntadas[c.t] = Date.now(); }); grava(s); }
 /* uma cena = a atividade do tema + o jeito das outras dimensões */
 function cena(h){ var tema = h.tema || topo("tema").id, partes = [];
   ["sentido","motivo","tipo"].forEach(function(d){ if(h[d]) partes.push(qualif(d, h[d])); });
@@ -220,7 +224,8 @@ function txtHip(par){ return par.map(function(d){ return NOME[d][topo(d).id]; })
 function incerto(par){ return certeza(par[0]) <= certeza(par[1]) ? par[0] : par[1]; }
 /* monta a próxima pergunta */
 function montaPergunta(fase, k, pegaJa){
-  var L = pares(fase).map(function(par){ var u = incerto(par), c = certeza(u); return { par:par, u:u, ganho:c * (1 - c) + (1 - certeza(par[0]) * certeza(par[1])) * 0.2 }; })
+  var L = pares(fase).filter(function(par){ return certeza(par[0]) < META || certeza(par[1]) < META; })
+    .map(function(par){ var u = incerto(par), c = certeza(u); return { par:par, u:u, ganho:c * (1 - c) + (1 - certeza(par[0]) * certeza(par[1])) * 0.2 }; })
     .sort(function(a, b){ return b.ganho - a.ganho; });
   if(!L.length) return null; var it = L[0], par = it.par, u = it.u, A = hipotese(par);
   if(pegaJa){   /* pegadinha honesta: a cena que o app aposta que ela NÃO quer (o último colocado nas duas dimensões) */
@@ -282,8 +287,9 @@ function coringa(fase, dims, opts){
       reg.sobrou = duvidas(FASE_DIMS[fase]); var s = ler(); (s.coringas = s.coringas || {})[fonte] = reg; grava(s); fim(reg.perguntas.length); }
     function proximaTela(){
       GC.atualiza();
-      if(k >= max || (k >= CORINGA_MIN && k !== posPega && certo())) return termina();
-      var q = montaPergunta(fase, k, k === posPega); if(!q) return termina(); GC.ultima = q;   /* só para o robô de teste das personas */
+      if(k >= max || certo() || (k >= CORINGA_MIN && k !== posPega && certo())) return termina();
+      var q = null; for(var t = 0; t < 4 && (!q || jaPerguntou(q)); t++) q = montaPergunta(fase, k + t, k === posPega && t === 0);
+      if(!q || jaPerguntou(q)) return termina(); marcaPerguntada(q); GC.ultima = q;   /* só para o robô de teste das personas */
       var antes = q.par ? +(certeza(q.par[0]) * certeza(q.par[1])).toFixed(3) : null;
       var el = document.getElementById("gccor"); if(el) el.remove();
       el = document.createElement("div"); el.id = "gccor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Carta Coringa");
