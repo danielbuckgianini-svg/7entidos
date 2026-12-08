@@ -89,7 +89,8 @@ css.textContent =
  ".f6k-ontem .lin button{all:unset;cursor:pointer;flex:1;min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:#203064;border:1.5px solid rgba(169,179,209,.4);text-align:center}" +
  ".f6k-ontem .lin button.sel{background:#f5c542;color:#15110a;border-color:#f5c542}" +
  ".f6k-txt{width:100%;box-sizing:border-box;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 19px Manrope,system-ui,sans-serif;padding:12px}" +
- ".f6k-esp{display:flex;gap:10px;justify-content:center;margin:24px 0}.f6k-esp i{width:14px;height:14px;border-radius:50%;background:#f5c542;animation:f6kp 1.2s infinite}.f6k-esp i:nth-child(2){animation-delay:.2s}.f6k-esp i:nth-child(3){animation-delay:.4s}@keyframes f6kp{0%,100%{opacity:.25}50%{opacity:1}}@media (prefers-reduced-motion:reduce){.f6k-esp i{animation:none;opacity:.8}}" +
+ ".f6k-sn{display:flex;flex-direction:column;gap:12px;margin-top:22px}.f6k-sn .btn{min-height:56px;font-size:20px}"+
+  ".f6k-esp{display:flex;gap:10px;justify-content:center;margin:24px 0}.f6k-esp i{width:14px;height:14px;border-radius:50%;background:#f5c542;animation:f6kp 1.2s infinite}.f6k-esp i:nth-child(2){animation-delay:.2s}.f6k-esp i:nth-child(3){animation-delay:.4s}@keyframes f6kp{0%,100%{opacity:.25}50%{opacity:1}}@media (prefers-reduced-motion:reduce){.f6k-esp i{animation:none;opacity:.8}}" +
  ".f6k-pico{font:600 26px/1.35 Fraunces,Georgia,serif;margin:16px 0;text-align:center;color:#ffe9a8}";
 document.head.appendChild(css);
 
@@ -369,7 +370,36 @@ window.f6Validacao = function(){
       '<button class="btn" type="button" onclick="f6kComeca()">Começar</button>'); }
   passo();
 };
-window.f6kComeca = function(){ tq(); var s = ler();
+/* 08/12 · pendência fase6-pistas-jogos-sim-nao-0612: as pistas FORTES dos jogos da Fase 2 viram perguntas de sim/não,
+   feitas logo no começo (enquanto a IA prepara as pontes). "Sim" confirma a pista; "Não" vai para "Os nãos". No máximo 3. */
+var JOGO_PERG = { bolhinhas:"Mexer com as mãos, sem pressa, como estourar plástico bolha, te faz bem?",
+  mandala:"Você costuma reparar nos detalhes que quase ninguém vê?",
+  bichos:"Você gosta de procurar coisas escondidas, como no jogo dos sete erros?" };
+var JOGO_ROT = { bolhinhas:"Mexer com as mãos, sem pressa", mandala:"Reparar nos detalhes", bichos:"Procurar coisas escondidas" };
+function pistasJogo(){ var F = window.FICHA; if(!F) return [];
+  var j = []; try{ j = F.le(6).jogo || []; }catch(x){}
+  var temTex = j.some(function(p){ return p.tipo === "preferencia-no-jogo" && p.forca === "forte" && /^Toque /.test(p.rotulo || ""); });
+  return j.filter(function(p){ if(p.forca !== "forte" || !p.rotulo || p.confirmada || p.recusada) return false;
+    if(p.tipo === "preferencia-no-jogo") return true;
+    if(p.tipo === "jogo-da-paola"){ var ch = (p.extra || {}).jogo; return !!JOGO_PERG[ch] || (ch === "texturas" && !temTex && (p.extra || {}).mostrou); }
+    return false; }).map(function(p){ var ch = (p.extra || {}).jogo, r = p.tipo === "jogo-da-paola" ? (ch === "texturas" ? p.extra.mostrou : JOGO_ROT[ch]) : p.rotulo;
+      var q = p.tipo === "jogo-da-paola" && JOGO_PERG[ch] ? JOGO_PERG[ch] : "Você gosta de " + r.charAt(0).toLowerCase() + r.slice(1) + "?";
+      return { id:p.id, q:q, rotulo:r, pecas:p.pecas }; }).slice(0, 3); }
+function perguntaJogo(s){ s.jogoPerg = s.jogoPerg || {}; var fila = pistasJogo().filter(function(p){ return !s.jogoPerg[p.id]; });
+  if(!fila.length || Object.keys(s.jogoPerg).length >= 3) return false;
+  var p = fila[0], n = Object.keys(s.jogoPerg).length + 1; topo();
+  mostra('<div class="rot">Fase 6 · antes de começar</div>' + (n === 1 ? brisa("Enquanto eu junto tudo, me conta uma coisa rápida.") : '') +
+    '<h2>' + e(p.q) + '</h2>' +
+    '<div class="f6k-sn"><button class="btn" type="button" data-r="sim">Sim</button><button class="btn sec" type="button" data-r="nao">Não</button></div>',
+    function(c){ c.querySelectorAll(".f6k-sn button").forEach(function(b){ b.onclick = function(){ tq(); respondeJogo(p, b.dataset.r); }; }); });
+  return true; }
+function respondeJogo(p, r){ var s = ler(); if(!s) return passo(); s.jogoPerg = s.jogoPerg || {}; s.jogoPerg[p.id] = r; s.log = s.log || []; s.log.push({ jogo:p.id, r:r }); grava(s);
+  try{ var I = FICHA._interno, f = I.carrega(), x = (f.gavetas.jogo || []).find(function(q){ return q.id === p.id; });
+    if(x){ if(r === "sim"){ x.confirmada = I.hoje(); x.forca = "forte"; } else { x.forca = "fraca"; x.recusada = I.hoje(); } I.salva(); }
+    if(r === "nao") FICHA.nao(6, { id:"f6:nao:" + p.id, tipo:"pista-do-jogo-recusada", itens:[p.rotulo], rotulos:[p.rotulo], pecas:p.pecas }); }catch(x){}
+  window.f6kComeca(true); }
+window.f6kComeca = function(semToque){ if(!semToque) tq(); var s = ler();
+  if(s && !s.pontes && perguntaJogo(s)) return;
   if(!s || s.pontes || s.ia || !pedido6) return passo();
   mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div>');
   var resta = Math.max(1500, IA6_ESPERA - (Date.now() - pedido6em)), feito = false;
