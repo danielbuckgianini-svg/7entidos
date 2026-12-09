@@ -51,6 +51,44 @@ css.textContent +=
  ".f7e-mais{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;min-height:56px;margin:14px 0 4px;border-radius:16px;border:1.5px dashed rgba(245,197,66,.7);color:#ffe9a8;font-weight:800;font-size:19px;line-height:56px}" +
  "@media (prefers-reduced-motion:reduce){.f7e-emb.mexe,.f7e-abre,.f7e-brilho:before,.f7e-sobe{animation:none}}";
 document.head.appendChild(css);
+
+/* 09/12 · ordem-sala33-fase7-carta-saindo-bau-0912 · BLOCO 1: cada surpresa aberta vira uma CARTA de verdade (imagem aprovada, opção 2 do Canva) */
+(function(){ var c3 = document.createElement("style"); c3.textContent =
+ ".f7c-palco{position:relative;margin:6px auto 10px;max-width:340px;perspective:900px}" +
+ ".f7c{position:relative;box-sizing:border-box;padding:14px 14px 12px;border-radius:22px;background:#F4ECDC;" +
+ "background-image:radial-gradient(rgba(140,110,60,.05) 1px,transparent 1.2px);background-size:5px 5px;" +
+ "box-shadow:inset 0 0 0 7px #F4ECDC,inset 0 0 0 8.5px #c9a24a,0 1px 0 #e6dcc7,0 2px 0 #ddd0b4,0 3px 0 #d3c39f,0 4px 0 #c7b58c,0 18px 36px rgba(0,0,0,.5),0 0 60px rgba(245,197,66,.18);" +
+ "transform-style:preserve-3d;will-change:transform}" +
+ ".f7c.dourada{box-shadow:inset 0 0 0 7px #F4ECDC,inset 0 0 0 10px #d9a514,0 1px 0 #e6dcc7,0 2px 0 #ddd0b4,0 3px 0 #d3c39f,0 4px 0 #c7b58c,0 18px 36px rgba(0,0,0,.5),0 0 70px rgba(245,197,66,.55)}" +
+ ".f7c-foto{position:relative;aspect-ratio:4/3.3;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#e9dcc0,#cdb98f)}" +
+ ".f7c-foto img{display:block;width:100%;height:100%;object-fit:cover}" +
+ ".f7c-frase{margin:16px 8px 10px;font:600 24px/1.32 Fraunces,Georgia,serif;color:#1b2340;text-align:center}" +
+ ".f7c-frase.longa{font-size:22px}" +
+ ".f7c-linha{height:1px;margin:4px 34px 10px;background:linear-gradient(90deg,transparent,#c9a24a,transparent)}" +
+ ".f7c-mandala{display:block;width:58px;height:58px;margin:0 auto 4px;border-radius:50%;box-shadow:0 0 0 2px #c9a24a}" +
+ ".f7c-fita{position:absolute;top:22px;left:22px;z-index:2;padding:4px 12px;border-radius:999px;background:rgba(27,35,64,.82);color:#ffe9a8;font-weight:800;font-size:18px}" +
+ ".f7c-acoes{max-width:340px;margin:0 auto}" +
+ /* BLOCO 2 · a carta sai de dentro do baú aberto, inclinada, e para reta na frente dela */
+ ".f7c-cena{position:relative;padding-top:4px;scroll-margin-top:112px}.f7c-cena .f7c-palco{z-index:2;max-width:296px}.f7c-cena .f7c{padding-bottom:46px}" +
+ ".f7c-cena .f7c-foto{aspect-ratio:4/3}.f7c-cena .f7c-frase{font-size:23px;margin:12px 6px 8px}.f7c-cena .f7c-frase.longa{font-size:22px}.f7c-cena .f7c-mandala{width:50px;height:50px}" +
+ ".f7c-bau{position:relative;z-index:3;display:block;width:230px;max-width:66%;margin:-58px auto 0;pointer-events:none;-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 71%);mask-image:radial-gradient(circle,#000 56%,transparent 71%)}" +
+ ".f7c-luz{position:absolute;z-index:1;left:50%;bottom:40px;width:380px;height:760px;margin-left:-190px;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 70%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 70%,#000 55%,transparent 100%);" +
+ "background:radial-gradient(ellipse 34% 46% at 50% 86%,rgba(255,214,110,.75),rgba(245,197,66,.25) 45%,transparent 70%),conic-gradient(from 0deg at 50% 88%,transparent 0deg,rgba(255,220,130,.22) 8deg,transparent 16deg,rgba(255,220,130,.18) 30deg,transparent 40deg,rgba(255,220,130,.2) 320deg,transparent 330deg,rgba(255,220,130,.16) 345deg,transparent 352deg);opacity:.55}" +
+ ".f7c-cena.sai .f7c-luz{animation:f7cluz 2.2s ease-out both}@keyframes f7cluz{0%{opacity:0;transform:scaleY(.3)}35%{opacity:1}100%{opacity:.55;transform:none}}" +
+ ".f7c-cena.sai .f7c{animation:f7csai 1.7s cubic-bezier(.22,.9,.25,1) both}" +
+ "@keyframes f7csai{0%{opacity:0;transform:translateY(330px) scale(.32) rotate(-9deg)}18%{opacity:1}62%{transform:translateY(-18px) scale(1.03) rotate(-6deg) rotateX(10deg)}82%{transform:translateY(4px) scale(.995) rotate(1deg)}100%{transform:none}}" +
+ "#f7cov{position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;" +
+ "background:radial-gradient(ellipse at 50% 80%,#1d2a5e 0%,#0a1128 62%);overflow:hidden}" +
+ "#f7cov .f7c-cena{width:100%;padding:0}#f7cov .f7c-palco{max-width:min(300px,calc((100vh - 360px) * .62),78vw)}" +
+ "#f7cov .f7c-bau{width:min(230px,26vh)}#f7cov .f7c-luz{bottom:30px}" +
+ "#f7cov .f7c-bts{display:flex;gap:10px;width:100%;max-width:380px;margin-top:10px}#f7cov .f7c-bts>*{flex:1 1 0;margin:0;min-width:0;padding:0 10px}" +
+ "#f7cov .btn{min-height:56px;margin:0}" +
+ ".f7c-ouvir{all:unset;cursor:pointer;display:block;box-sizing:border-box;margin:12px auto 4px;min-height:56px;padding:0 22px;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);color:#ffe9a8;font-weight:800;font-size:19px;line-height:1.2;text-align:center;display:flex;align-items:center;justify-content:center;white-space:nowrap}" +
+ ".f7c-ouvir.on{background:rgba(245,197,66,.18)}" +
+ /* BLOCO 3 · profundidade: o palco inclina (não a carta, que pode estar animando) e um reflexo de luz corre no papel */
+ ".f7c-palco{transform-style:preserve-3d;transition:transform .25s ease-out}.f7c-palco.mexendo{transition:transform .06s linear}" +
+ ".f7c:after{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.28),transparent 45%);opacity:var(--go,.0);transition:opacity .3s}" +
+ "@media (prefers-reduced-motion:reduce){.f7c-cena.sai .f7c,.f7c-cena.sai .f7c-luz{animation:none}.f7c-palco{transform:none!important;transition:none}.f7c:after{display:none}}"; document.head.appendChild(c3); })();
 (function(){ var c2 = document.createElement("style"); c2.textContent = ".f7e-ia{margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(32,48,100,.45);font-size:18px;text-align:left}.f7e-ia summary{cursor:pointer;font-weight:800;min-height:44px}.f7e-ia ul{padding-left:20px;margin:8px 0}.f7e-ia li{margin:4px 0}"; document.head.appendChild(c2); })();
 
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -211,6 +249,80 @@ function pedeAoRei0(s, ctx){
     .then(function(r){ return r.json(); }).catch(function(){ return null; });
   return rei().then(function(R){ if(!R) return null; var r = R.sugere(ctx); delete r.degrau; return r; }); }
 
+/* BLOCO 1 · a carta: foto grande no alto, uma frase curta, a mandala oficial pequena no rodapé */
+/* BLOCO 4 · a foto que combina com o tema da surpresa, do banco de fotos reais do app (fase7-fotos.js).
+   Compara as palavras da surpresa com o nome de cada foto (palavras raras valem mais), com alguns parentes de palavra (praia → mar, areia).
+   Duas surpresas do mesmo dia nunca usam a mesma foto. Sem nenhuma palavra em comum: foto do sentido da surpresa; senão, uma das cenas do dia a dia. */
+var PARA = { para:1, com:1, uma:1, que:1, seu:1, sua:1, seus:1, suas:1, voce:1, hoje:1, mais:1, antes:1, depois:1, quando:1, estiver:1, algum:1, alguma:1, alguem:1, minutos:1, minuto:1,
+  pouco:1, coisa:1, momento:1, hora:1, cara:1, escolha:1, couber:1, fazer:1, faca:1, deixe:1, deixa:1, pode:1, enquanto:1, durante:1, junto:1, prestando:1, atencao:1, guardado:1,
+  celular:1, outro:1, outra:1, comodo:1, simples:1, nos:1, nas:1, dos:1, das:1, por:1, sem:1, bem:1, tem:1, ela:1, ele:1, aquele:1, aquela:1, esse:1, essa:1, isso:1, tudo:1, vez:1,
+  vai:1, ver:1, dar:1, dia:1, meu:1, minha:1, eu:1, num:1, numa:1, the:1, nao:1, sim:1, so:1, ate:1, ao:1, aos:1, pelo:1, pela:1, troca:1, sempre:1, jeito:1,
+  nunca:1, algo:1, ali:1, notado:1, fazendo:1, tarde:1, manha:1, noite:1, fim:1, leve:1, devagar:1, inteira:1, inteiro:1, bonita:1, bonito:1, cada:1, tres:1, dois:1, duas:1,
+  boa:1, bom:1, boas:1, bons:1, tinha:1, feito:1, feita:1, mostrar:1, mostre:1, cuidando:1, ultimo:1, gostoso:1, gostosa:1, quentinho:1, quentinha:1, casa:1, gente:1, alguns:1, algumas:1, coisas:1, vezes:1, faz:1, tempo:1, perto:1, longe:1 };
+/* palavras de sentido (som, cheiro, cor…) ajudam pouco a achar a foto: valem menos */
+var FRACA = { som:1, cheiro:1, ouvir:1, olhar:1, sentir:1, gosto:1, toque:1, calor:1, cor:1, luz:1, olho:1, olhos:1, mao:1, maos:1 };
+var PARENTES = { praia:["mar","areia","orla","maresia","ondas","boiar"], beira:["mar","orla"], xicara:["cafe"], cozinhar:["cozinhar","bolo","massa"], receita:["cozinhar","bolo"],
+  cachorro:["bichinho","pelo"], gato:["bichinho","pelo","ronronando"], plantas:["plantas","flores","terra"], jardim:["plantas","flores","grama"], musica:["musica","samba","radio"],
+  cancao:["musica"], janela:["janela","respirar","brisa"], estrelas:["estrelas","ceu","noite"], ceu:["ceu","estrelas"], caminhar:["caminhar","andar"], caminhada:["caminhar","andar"],
+  passeio:["caminhar","passear"], netos:["crianca","risada"], neto:["crianca"], crianca:["crianca","brincar"], livro:["livro"], leitura:["livro"], ler:["livro"], amiga:["amiga","conversar"],
+  conversa:["conversar","papo"], vizinha:["vizinha"], sol:["sol","manha"], banho:["banho"], cheiro:["cheiro"], abraco:["abraco"], danca:["dancar"], dancar:["dancar"], chuva:["chuva"],
+  silencio:["silencio"], fotos:["fotos"], foto:["fotos"], feira:["feira"], padaria:["padaria","pao"], pao:["pao"], fruta:["fruta","manga"], sorvete:["sorvete"], cha:["cha"],
+  rede:["rede"], novela:["novela"], respirar:["respirar"], pes:["pes","grama"], areia:["areia"], mar:["mar"], onda:["ondas"], lencol:["lencol"], massagem:["massagem"], cafune:["cafune","carinho"],
+  engracada:["rir"], engracado:["rir"], piada:["rir"], rir:["rir"], quarteirao:["caminhar"], bebida:["cha","cafe"], filme:["novela","sofa"], ligue:["voz"], ligar:["voz"], telefone:["voz"],
+  historia:["lembranca"], juventude:["lembranca","fotos"], visite:["papo","conversar"], visitar:["papo","conversar"], fronha:["lencol"], travesseiro:["lencol"], erva:["plantas"], ervas:["plantas"] };
+function raizF(w){ if(w.length > 4) w = w.replace(/(oes|aes|es|s)$/, ""); return w.slice(0, 5); }
+function palavrasF(t){ return chaveS(t).split(" ").filter(function(w){ return w.length >= 3 && !PARA[w]; }); }
+var IDX = null;
+function indice(){ if(IDX) return IDX; var L = window.F7_FOTOS || [], df = {};
+  var fotos = L.map(function(f){ var nome = f.replace(/\.(png|jpe?g)$/i, "").replace(/^(regua|tesouro|sit|cheiro|corpo|movimento|olhar|ouvir|pele|sabor)-/, ""), set = {};
+    palavrasF(nome.replace(/-/g, " ")).forEach(function(w){ set[raizF(w)] = 1; }); Object.keys(set).forEach(function(r){ df[r] = (df[r] || 0) + 1; }); return { f:f, r:set, pre:f.split("-")[0] }; });
+  IDX = { fotos:fotos, df:df, n:fotos.length || 1 }; return IDX; }
+var SENT_PRE = { visao:"olhar", audicao:"ouvir", olfato:"cheiro", paladar:"sabor", tato:"pele", corpo:"corpo", equilibrio:"movimento" };
+function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
+  palavrasF(g.texto || "").forEach(function(w){ var v = FRACA[w] ? .3 : 1; q[raizF(w)] = Math.max(q[raizF(w)] || 0, v); (PARENTES[w] || []).forEach(function(p){ q[raizF(p)] = Math.max(q[raizF(p)] || 0, .8); }); });
+  var melhor = null, nota = 0;
+  I.fotos.forEach(function(f, k){ if(usadas[f.f]) return; var n = 0; Object.keys(q).forEach(function(r){ if(f.r[r]) n += q[r] * Math.log(1 + I.n / I.df[r]); });
+    if(n > nota + 1e-9 || (n > 0 && Math.abs(n - nota) < 1e-9 && hashT(g.id + f.f) % 2)){ nota = n; melhor = f; } });
+  if(melhor) return { f:melhor.f, como:"tema" };
+  var pre = SENT_PRE[chaveS(g.sentido || "")], L = I.fotos.filter(function(f){ return !usadas[f.f] && (pre ? f.pre === pre : f.pre === "sit"); });
+  if(!L.length) L = I.fotos.filter(function(f){ return !usadas[f.f]; });
+  return L.length ? { f:L[hashT(String(g.id || g.texto)) % L.length].f, como:pre ? "sentido" : "geral" } : null; }
+/* as fotos do dia: em ordem, sem repetir */
+function fotosDoDia(L){ var usadas = {}; (L || []).forEach(function(g){ if(g.foto && g.fotoV === 1){ usadas[g.foto] = 1; return; } var r = escolheFoto(g, usadas); if(r){ g.foto = r.f; g.fotoComo = r.como; g.fotoV = 1; usadas[r.f] = 1; } }); }
+window.F7_FOTO_TESTE = function(textos){ return textos.map(function(t, i){ var r = escolheFoto({ id:"t" + i, texto:t }, {}) || {}; return { texto:t, foto:r.f, como:r.como }; }); };
+function fotoDe(g){ return img("fotos-canva/" + (g.foto || "olhar-mar-azul.png")); }
+/* BLOCO 2 · o momento da revelação: uma tela inteira, por cima de tudo (o topo do app não tampa a carta), com o baú aberto embaixo */
+function revela(g, i){ var bau = img("bau/bau-4.webp"), ov = document.createElement("div"); ov.id = "f7cov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", g.dourada ? "Surpresa dourada" : "Surpresa");
+  ov.innerHTML = '<div class="f7c-cena sai"><div class="f7c-luz" aria-hidden="true"></div>' + cartaFoto(g, i) + '<img class="f7c-bau" src="' + bau + '" alt="O baú aberto, com luz saindo de dentro"></div>' +
+    '<div class="f7c-bts"><button class="f7c-ouvir" type="button" id="f7couvir">▶ Ouvir de novo</button><button class="btn" type="button" id="f7cseg">Continuar</button></div>';
+  document.body.appendChild(ov); setTimeout(function(){ mexe(ov.querySelector(".f7c-palco")); }, CALMO ? 0 : 1750);
+  var bt = ov.querySelector("#f7couvir"); bt.onclick = function(){ if(window.brisaFala) window.brisaFala(g.texto, bt); };
+  ov.querySelector("#f7cseg").onclick = function(){ tq(); try{ window.brisaPara && window.brisaPara(); }catch(x){} ov.remove(); try{ scrollTo(0, 0); }catch(x){} };
+  /* a companhia lê a frase sozinha quando a carta para reta (regra: já entra falando) */
+  setTimeout(function(){ if(bt.isConnected && window.brisaFala){ bt.dataset.auto = "1"; window.brisaFala(g.texto, bt); } }, CALMO ? 300 : 1700); }
+/* BLOCO 3 · a carta mexe de leve com o dedo e quando ela inclina o celular (cartão de verdade). Menos movimento no celular: carta parada e reta. */
+var MAX_INC = 9;
+function mexe(palco){ if(!palco || CALMO || palco.dataset.mexe) return; palco.dataset.mexe = "1"; var carta = palco.querySelector(".f7c");
+  function poe(x, y, dedo){ x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y));
+    palco.style.transform = "perspective(800px) rotateY(" + (x * MAX_INC).toFixed(2) + "deg) rotateX(" + (-y * MAX_INC).toFixed(2) + "deg)";
+    if(carta){ carta.style.setProperty("--gx", (50 + x * 40) + "%"); carta.style.setProperty("--gy", (40 + y * 35) + "%"); carta.style.setProperty("--go", Math.min(1, Math.abs(x) + Math.abs(y)).toFixed(2)); }
+    palco.classList.toggle("mexendo", !!dedo); }
+  function solta(){ palco.style.transform = ""; if(carta) carta.style.setProperty("--go", "0"); palco.classList.remove("mexendo"); }
+  function peloDedo(ev){ var r = palco.getBoundingClientRect(); poe(((ev.clientX - r.left) / r.width - .5) * 2, ((ev.clientY - r.top) / r.height - .5) * 2, true); }
+  palco.addEventListener("pointermove", peloDedo); palco.addEventListener("pointerdown", peloDedo);
+  ["pointerup","pointerleave","pointercancel"].forEach(function(t){ palco.addEventListener(t, solta); });
+  /* inclinar o celular: conta a partir de como ela está segurando agora */
+  var base = null; function gira(ev){ if(!palco.isConnected){ removeEventListener("deviceorientation", gira); return; } if(ev.beta == null || ev.gamma == null) return;
+    if(!base) base = { b:ev.beta, g:ev.gamma }; if(palco.classList.contains("mexendo")) return; poe((ev.gamma - base.g) / 25, (ev.beta - base.b) / 25, false); }
+  addEventListener("deviceorientation", gira); }
+window.F7_MEXE = mexe;
+window.f7eOuvir = function(i, bt){ var d = dia(ler()), g = ((d.rei || {}).sugestoes || [])[i]; if(!g || !window.brisaFala) return; window.brisaFala(g.texto, bt); };
+window.f7eOuvir = function(i, bt){ var d = dia(ler()), g = ((d.rei || {}).sugestoes || [])[i]; if(!g || !window.brisaFala) return; window.brisaFala(g.texto, bt); };
+function cartaFoto(g, i){ var fita = g.dourada ? "Surpresa dourada" : g.ritual ? "O ritual da semana" : g.certeza ? "" : "";
+  return '<div class="f7c-palco"><div class="f7c' + (g.dourada ? " dourada" : "") + '" id="f7c">' + (fita ? '<span class="f7c-fita">' + fita + '</span>' : '') +
+    '<div class="f7c-foto"><img src="' + fotoDe(g) + '" alt="" decoding="async" data-como="' + e(g.fotoComo || "") + '"></div>' +
+    '<p class="f7c-frase' + (String(g.texto || "").length > 110 ? " longa" : "") + '">' + e(g.texto) + '</p>' +
+    '<div class="f7c-linha"></div><img class="f7c-mandala" src="' + mandala() + '" alt="7entidos"></div></div>'; }
 /* =================== A CHAVE =================== */
 window.f7Chave = function(){
   noFim(); topo("a chave da fase 7");
@@ -288,11 +400,13 @@ window.f7eManha = function(){ tq(); noFim(); topo();
       d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
       grava(s2); f7eManha(); }); }
   var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · Manhã</div>';
+  if(r.sugestoes.some(function(g){ return g.fotoV !== 1; })){ fotosDoDia(r.sugestoes); grava(s); }   /* BLOCO 4: a foto de cada surpresa fica guardada com ela */
   var bauTopo = window.BAU_IMG ? '<div style="max-width:150px;margin:0 auto">' + window.BAU_IMG(7) + '</div>' : '';
   function cartaHtml(g, i, grande){ var rr = resp[g.id] || {}, h = '';
     var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + (grande ? " grande" : "");
     var rot = g.dourada ? "Surpresa dourada" : g.ritual ? "O ritual da semana" : "Surpresa " + (i + 1);
-    h += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
+    if(g.soAcoes) h += '<div class="f7e-carta' + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + '" style="background:#f6efe2;box-shadow:none">' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
+    else h += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
     if(rr.feito && rr.nota == null) h += '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i);
     else if(rr.feito) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>';
     else if(rr.hoje) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>';
@@ -305,10 +419,11 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!N){ mostra(html + companhia("Hoje eu ainda estou te conhecendo.") + rodape()); return; }
   /* 1) acabou de abrir um presente: ele aparece sozinho, grande, com a revelação */
   if(d.vendo != null && d.vendo < ab){ var gv = r.sugestoes[d.vendo];
-    html += '<div class="f7e-brilho f7e-abre">' + cartaHtml(gv, d.vendo, true) + '</div>';
+    var primeira = d.som !== d.vendo;
+    html += cartaFoto(gv, d.vendo) + '<button class="f7c-ouvir" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir</button><div class="f7c-acoes">' + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>';
     if(ab < N) html += '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>';
     else html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '');
-    mostra(html + rodape(), function(){ if(d.som !== d.vendo){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); } }); return; }
+    mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
   /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
   if(ab < N){ var g = r.sugestoes[ab];
     html += bauTopo + companhia(fraseGuardei(hoje(s), ab, g.dourada)) +
