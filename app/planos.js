@@ -25,6 +25,11 @@ var PRECO_PIX = {
 var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual", passe:"passe_pro_30" }, premium:{ mensal:"premium_mensal", anual:"premium_anual", passe:"passe_premium_30" } };
 /* 05/12 · PASSE de 30 dias (produto avulso; ligado para todos): no app da Google Play, o Passe vem PRIMEIRO
    (já marcado); "Mensal" e "Anual" (que renovam sozinhos) continuam como segunda opção. */
+/* 09/12 · PREÇO OPÇÃO A (decisão do Daniel, 09/12): uma oferta só, a Recarga 7entidos R$ 19,90 por 30 dias, sem renovação.
+   Abre as Fases 3 a 7 (é o Pro de 30 dias: no Google, "passe_pro_30"; no Pix do site, o Pro de 1 mês, R$ 19,90).
+   Por enquanto só na PRÉVIA; no ar continua o jeito antigo até o ok escrito do Daniel. */
+function soRecarga(){ return ehPrevia(); }
+var RECARGA_PIX = "R$ 19,90";
 function temPasse(cn){ return cn === "play" && window.PLANOS_PLAY && PLANOS_PLAY.vendePasse && PLANOS_PLAY.vendePasse(); }
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
 var FRASE = { gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." };
@@ -76,7 +81,7 @@ function dataCurta(ts){ var d = new Date(ts); return String(d.getDate()).padStar
 function linhaPlano(){
   var p = plano(); if(p.tipo === "gratis") return "";
   var ate = p.ate && p.ate - Date.now() < 3000*864e5 ? " até " + dataCurta(p.ate) : "";
-  return '<p class="pl-seu">Seu plano: <b>' + NOME[p.tipo] + ate + '</b></p>';
+  return '<p class="pl-seu">' + (soRecarga() && p.tipo === "pro" ? "Sua Recarga vale" : "Seu plano: ") + ' <b>' + (soRecarga() && p.tipo === "pro" ? "" : NOME[p.tipo]) + ate + '</b></p>';
 }
 
 /* ---------- preços na tela ---------- */
@@ -124,6 +129,21 @@ function cartao(p, cn){
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
 }
 
+function cartaoRecarga(cn){
+  var g = precosPlay && precosPlay[SKU.pro.passe], preco = cn === "play" ? (g ? g.texto : (precosPlay ? "O preço ainda não chegou da loja" : "…")) : RECARGA_PIX;
+  var lista = '<ul class="pl-itens">' + [
+      ["✦", "Abre", "As Fases 3 a 7"], ["☀", "Sensações por dia", "2 (manhã e tarde)"], ["✚", "Pedir mais", "Mais 3 por dia"],
+      ["↻", "Vale", "30 dias, sem renovação"] ].map(function(x){
+    return '<li class="on"><i aria-hidden="true">' + x[0] + '</i><span><small>' + x[1] + '</small><b>' + x[2] + '</b></span></li>'; }).join("") + '</ul>';
+  if(cn === "procura") return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' + lista +
+    '<button type="button" class="pl-bt" data-acao="procura">Quero a Recarga</button></article>';
+  return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
+    '<div class="pl-valor"><div class="pl-preco' + (cn === "play" && !g ? " pl-carrega" : "") + '"><b>' + preco + '</b><span>/30 dias</span></div></div>' +
+    '<p class="pl-conf">Paga uma vez, vale 30 dias. Sem renovação automática.</p>' + lista +
+    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !g ? " disabled" : "") + '>Comprar a Recarga</button>' +
+    '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
+}
+
 /* ---------- títulos de cada lugar ---------- */
 var NOME_FASE = ["","Escolhas","Jogos","A sua régua","Motivos","Testes","Validação","Sensações do dia"];
 function titulo(origem, extra){
@@ -134,6 +154,11 @@ function titulo(origem, extra){
   return "Escolha o seu ritmo.";
 }
 function subtitulo(origem, extra){
+  if(soRecarga() && !(origem === "botao_premium" && extra && extra.soPremium)){
+    if(origem === "hall") return "Com a Recarga, o Hall abre cheio, com tudo o que você guardou.";
+    if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com a Recarga, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
+    return "A Recarga abre as Fases 3 a 7. Tudo o que você já fez continua guardado.";
+  }
   if(origem === "botao_premium" && extra && extra.soPremium) return "Tudo o que você já tem no Pro continua. A Fase 7 abre mais cedo e chegam mais sensações por dia.";
   if(origem === "hall") return "Com o Pro ou o Premium, o Hall abre cheio, com tudo o que você guardou.";
   if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com um plano, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
@@ -157,13 +182,14 @@ function abre(origem, extra){
     if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
     /* 04/12: pergunta os preços ao Google toda vez que a tela abre e ainda falta algum (antes perguntava uma vez só) */
-    var falta = !precosPlay || ["pro","premium"].some(function(q){ return !precosPlay[SKU[q].mensal] || !precosPlay[SKU[q].anual] || (temPasse(cn) && !precosPlay[SKU[q].passe]); });
+    var falta = soRecarga() && !soPremium ? !precosPlay || !precosPlay[SKU.pro.passe] : !precosPlay || ["pro","premium"].some(function(q){ return !precosPlay[SKU[q].mensal] || !precosPlay[SKU[q].anual] || (temPasse(cn) && !precosPlay[SKU[q].passe]); });
     if(cn === "play" && falta) PLANOS_PLAY.precos().then(function(r){ precosPlay = r || {}; repinta(cn); }).catch(function(){ precosPlay = precosPlay || {}; repinta(cn); });
     return true;
   });
 }
 function repinta(cn){
   var o = document.getElementById("pl-tela"); if(!o) return;
+  if(o.querySelector(".pl-recarga")){ var cr = o.querySelector(".pl-recarga"); cr.outerHTML = cartaoRecarga(cn); return; }
   o.querySelectorAll(".pl-c").forEach(function(c){ var p = c.dataset.p; if(!SKU[p] || !c.querySelector(".pl-valor")) return; c.querySelector(".pl-valor").innerHTML = precoHTML(p, cn);
     c.querySelector("[data-acao=compra]").disabled = cn === "play" && !(precosPlay && precosPlay[SKU[p][ciclo[p]]]); });
 }
@@ -175,10 +201,11 @@ function monta(origem, extra, cn){
   o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div>' +
     '<button type="button" class="pl-x" data-acao="fecha" aria-label="Fechar">×</button>' +
     '<div class="pl-miolo"><header class="pl-cab"><h2 id="pl-tit">' + titulo(origem, extra) + '</h2><p class="pl-sub">' +
-        (cn === "procura" ? "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar." : subtitulo(origem, extra)) + '</p></header>' +
+        (cn === "procura" ? (soRecarga() ? "A Recarga está chegando aqui no app. Deixe um contato, e a gente te avisa quando liberar." : "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar.") : subtitulo(origem, extra)) + '</p></header>' +
+      (soRecarga() && !(extra && extra.soPremium) ? '<div class="pl-um">' + cartaoRecarga(cn) + '</div>' :
       '<div class="pl-um">' + cartao("premium", cn) + (cn === "procura" ? "" : confianca(cn)) + '</div>' +
       (extra && extra.soPremium ? '' : '<button type="button" class="pl-outros" data-acao="outros" aria-expanded="false">Ver outros planos</button>' +
-      '<div class="pl-um pl-maisplanos" hidden>' + cartao("pro", cn) + '<div style="height:18px"></div>' + cartao("gratis", cn) + '</div>') +
+      '<div class="pl-um pl-maisplanos" hidden>' + cartao("pro", cn) + '<div style="height:18px"></div>' + cartao("gratis", cn) + '</div>')) +
       '<button type="button" class="pl-seguir" data-acao="fecha">' + (cn === "procura" ? "Seguir no Grátis" : "Agora não") + '</button>' +
       (cn === "web" ? '<p class="pl-rodape">Já tem um código? Use "Resgatar código" na tela inicial do app.</p>' : '') +
     '</div>';
@@ -196,6 +223,7 @@ function monta(origem, extra, cn){
       c.querySelector(".pl-valor").innerHTML = precoHTML(qual, cn);
       var bc = c.querySelector("[data-acao=compra]"); bc.textContent = (ciclo[qual] === "passe" ? "Comprar a Recarga " : "Assinar o ") + NOME[qual];
       bc.disabled = cn === "play" && !(precosPlay && precosPlay[SKU[qual][ciclo[qual]]]); return; }
+    if(b.dataset.acao === "compra" && c && c.classList.contains("pl-recarga")){ tq(); return compra("pro", cn === "play" ? "passe" : "mensal", cn, origem, c); }
     if(b.dataset.acao === "compra" && qual){ tq(); return compra(qual, ciclo[qual], cn, origem, c); }
     if(b.dataset.acao === "procura" && qual){ tq(); return procura(qual, o); }
   });
@@ -223,7 +251,7 @@ function compra(p, c, cn, origem, cx){
 }
 function obrigado(p, ate){
   var d = document.createElement("div"); d.id = "pl-tela"; d.className = "pl-ok";
-  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo"><h2>Pronto! Seu ' + NOME[p] + ' está ativo.</h2>' +
+  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo"><h2>' + (soRecarga() && p === "pro" ? "Pronto! Sua Recarga está ativa." : "Pronto! Seu " + NOME[p] + " está ativo.") + '</h2>' +
     (ate ? '<p class="pl-seu">Seu plano: <b>' + NOME[p] + ' até ' + dataCurta(Date.parse(ate)) + '</b></p>' : linhaPlano()) +
     '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button></div>';
   d.addEventListener("click", function(e){ if(e.target.closest("[data-acao=fecha]")){ tq(); d.remove(); document.body.classList.remove("pl-aberta"); try{ if(typeof window.jfSegue === "function") jfSegue(); }catch(x){} } });
@@ -238,7 +266,7 @@ var K_PROC = "7e_procura_plano";
 function procuraFeita(){ try{ var v = localStorage.getItem(K_PROC); return v === "pro" || v === "premium" ? v : null; }catch(e){ return null; } }
 function procura(p, o){
   var m = o.querySelector(".pl-miolo");
-  m.innerHTML = '<header class="pl-cab"><h2 id="pl-tit">Quero o ' + NOME[p] + '</h2><p class="pl-sub">Deixe um contato. Assim que liberar aqui no app, a gente te avisa.</p></header>' +
+  m.innerHTML = '<header class="pl-cab"><h2 id="pl-tit">' + (soRecarga() ? "Quero a Recarga" : "Quero o " + NOME[p]) + '</h2><p class="pl-sub">Deixe um contato. Assim que liberar aqui no app, a gente te avisa.</p></header>' +
     '<form class="pl-form" novalidate>' +
       '<label for="pl-nome">Seu nome</label><input id="pl-nome" type="text" autocomplete="given-name" maxlength="60">' +
       '<label for="pl-zap">Seu WhatsApp com DDD</label><input id="pl-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(13) 99999-9999" maxlength="20">' +

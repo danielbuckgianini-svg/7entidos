@@ -24,7 +24,9 @@ var SKUS = ["premium_mensal", "premium_anual", "pro_mensal", "pro_anual"];
 var SKUS_PASSE = ["passe_premium_30", "passe_pro_30"];
 /* 06/12 (ok do Daniel: "Recarga escondida"): no ar, a Recarga fica DESLIGADA para todo mundo.
    Só liga no celular de quem tocar em "Ligar a Recarga neste celular" no Diagnóstico da loja (7 toques no nome 7entidos). */
-function passeLigado(){ try{ return localStorage.getItem("7e_passe_ligado") === "1"; }catch(e){ return false; } }
+/* 09/12 · preço opção A (Daniel): na PRÉVIA a Recarga fica ligada (é a única oferta da porta da Fase 3). No ar, segue escondida até o ok escrito. */
+function recargaPrevia(){ try{ return !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || (/[?&]previa/.test(location.search) && !/[?&]publico/.test(location.search)); }catch(e){ return false; } }
+function passeLigado(){ try{ return recargaPrevia() || localStorage.getItem("7e_passe_ligado") === "1"; }catch(e){ return false; } }
 function todos(){ return passeLigado() ? SKUS.concat(SKUS_PASSE) : SKUS; }
 var ultimosPrecos = {};
 var K_PLANO = "7e_plano", K_PLAY = "7e_play", K_PASSES = "7e_play_passes", HORA = 3600e3, DIA = 864e5;
