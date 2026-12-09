@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa dos 7 sentidos · 7entidos</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Jornada dos 7entidos: escolha 7 de 15 em cada sentido e descubra a imagem dos seus 7 sentidos.">
-<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/app/icones/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -410,7 +410,7 @@ function vFim(){const p=perfil();const [tn,ti,tk,td]=TAGS[p.top],[sn,si]=TAGS[p.
  <h2>✨ O que você talvez não tenha percebido</h2><div class="pal7">${insights(J,p,TAGS).filter(x=>x.s).map(x=>`<div class="pal7-i"><small>${esc(rotulo7(x))}</small><b>${esc(palavra7(x))}</b></div>`).join('')}</div>
  <div class="row"><span class="sp"></span><button class="btn pri big" data-a="fim">${QS.get('modo')==='refazer'?'Guardar este mapa →':'Continuar →'}</button></div><p class="small mute" id="bx"></p>
  <p class="small mute">O perfil mostra só as suas escolhas de hoje. Não é diagnóstico nem avaliação.</p>`;}
-function render(){if(typeof PD!=='undefined'&&PD)return renderPodio();salva();document.getElementById('app').innerHTML=`<div class="bar0"><a class="logo" aria-label="7entidos"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="30" height="30"><b class="f"><span style="color:#FFD43B">7</span>entidos</b></a><span class="sp"></span><span class="small mute" id="sv">${esc(saveTxt)}</span></div>`+(J.tela==='abre'?vAbre():J.tela==='sen'?vSen():vFim());}
+function render(){if(typeof PD!=='undefined'&&PD)return renderPodio();salva();document.getElementById('app').innerHTML=`<div class="bar0"><a class="logo" aria-label="7entidos"><img src="/assets/medalhao-96.webp?v=1" alt="" width="30" height="30"><b class="f"><span style="color:#FFD43B">7</span>entidos</b></a><span class="sp"></span><span class="small mute" id="sv">${esc(saveTxt)}</span></div>`+(J.tela==='abre'?vAbre():J.tela==='sen'?vSen():vFim());}
 function setSave(t){saveTxt=t;const e=document.getElementById('sv');if(e)e.textContent=t;}
 function salva(){try{const c=Object.assign({},J);localStorage.setItem(LSK,JSON.stringify(c));}catch(e){}}
 async function baixa(){const out=document.getElementById('bx');
@@ -629,7 +629,7 @@ function vStory(){const F=(PD.final||[]).map(v=>v.split('|'));const N=7;const st
  return `<div class="story" data-a="stz">${bars}<div class="stc">${c}</div>${st<6?`<div class="row" style="justify-content:space-between">${st>0?`<button class="btn" data-a="stv">←</button>`:'<span></span>'}<button class="btn pri" data-a="sta">Seguir →</button></div>`:''}</div>`;}
 function renderPodio(){pdSalva();const f=PD.fase;
  const v=f==='abre'?vF2Abre():f==='lembra'?vLembra():f==='jogo'?vJogo():f==='revela'?vRevela():f==='pausa'?vPausa():f==='surpresa'?vSurpresa():f==='adiado'?vAdiado():f==='pular'?vPdPular():f==='final'?vJogo():f==='fecha'&&window.FCH?FCH.tela(PD.ef||{}):vStory();
- document.getElementById('app').innerHTML=`<div class="bar0"><a class="logo" aria-label="7entidos"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="30" height="30"><b class="f"><span style="color:#FFD43B">7</span>entidos</b></a><span class="sp"></span></div>`+v;
+ document.getElementById('app').innerHTML=`<div class="bar0"><a class="logo" aria-label="7entidos"><img src="/assets/medalhao-96.webp?v=1" alt="" width="30" height="30"><b class="f"><span style="color:#FFD43B">7</span>entidos</b></a><span class="sp"></span></div>`+v;
  if(f==='pausa')padLiga();else padDesliga();arLiga();incLiga();
  if(f==='surpresa'&&!PD.acordeTocou){PD.acordeTocou=1;Object.keys(PD.res).forEach((x,i)=>setTimeout(()=>sino(i*2,.2),300+i*260));}
  if(f==='revela'&&PD.brilho){clearTimeout(window.__rv);window.__rv=setTimeout(()=>{if(!PD||PD.fase!=='revela')return;PD.brilho=false;renderPodio();const sv=PD.sent[idAtual()]||{};if(sv.acertou)festa();else{confete();sino(4,.2);vibra(25);}},1000);}}

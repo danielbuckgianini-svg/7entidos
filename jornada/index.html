@@ -9,7 +9,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Jornada dos 7entidos: escolha 7 de 15 em cada sentido e descubra a imagem dos seus 7 sentidos.">
-<link rel="icon" href="/assets/simbolo-contando-7.svg?v=20261102-novo" type="image/svg+xml">
+<link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/app/icones/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,7 @@ h1{font-size:23px;line-height:1.25;margin:4px 0 10px}h2{font-size:18px;margin:22
 </style><link rel="stylesheet" href="../css/marca.css">
 <script src="../js/icones.js"></script>
 </head><body class="pg-jornada pg-pesq">
-<header class="topo7"><a class="marca7" href="/" aria-label="7entidos, página inicial"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="30" height="30"><span>7entidos</span></a><a class="sair7" href="/">Sair</a></header>
+<header class="topo7"><a class="marca7" href="/" aria-label="7entidos, página inicial"><img src="/assets/medalhao-96.webp?v=1" alt="" width="30" height="30"><span>7entidos</span></a><a class="sair7" href="/">Sair</a></header>
 <div class="w" id="app"></div><input type="file" id="fotoin" accept="image/*" hidden>
 <script src="config.js"></script>
 <script>/* ---------- estímulos sensoriais (sons feitos aqui, sem arquivos) ---------- */
@@ -374,7 +374,7 @@ function vFim(){const p=perfil();const [tn,ti,tk,td]=TAGS[p.top],[sn]=TAGS[p.seg
  ${vAval()}
  <p class="erro" id="fimerro" role="alert"></p><button class="btn pri big" data-a="finaliza">Finalizar a pesquisa ✓</button>
  <p class="small mute">O perfil mostra só as suas escolhas de hoje. Não é diagnóstico nem avaliação. <button class="lnk" data-a="refaz">Refazer a Jornada</button></p>`;}
-function render(){salva();document.getElementById('app').innerHTML=`<div class="bar0"><a class="logo" href="/" aria-label="7entidos"><img src="/assets/simbolo-contando-7.svg?v=20261102-novo" alt="" width="30" height="30"><b class="f"><span style="color:#F5C542">7</span>entidos</b></a><span class="sp"></span><span class="small mute" id="sv">${esc(saveTxt)}</span></div>`+(J.tela==='abre'||!J.ok?vAbre():J.tela==='aquece'?vAquece():J.tela==='retorno'?vRetorno():J.tela==='eu'?vEu():J.tela==='ritmo'?vRitmo():J.tela==='sen'?vSen():J.tela==='nota'?vNota():vFim());}
+function render(){salva();document.getElementById('app').innerHTML=`<div class="bar0"><a class="logo" href="/" aria-label="7entidos"><img src="/assets/medalhao-96.webp?v=1" alt="" width="30" height="30"><b class="f"><span style="color:#F5C542">7</span>entidos</b></a><span class="sp"></span><span class="small mute" id="sv">${esc(saveTxt)}</span></div>`+(J.tela==='abre'||!J.ok?vAbre():J.tela==='aquece'?vAquece():J.tela==='retorno'?vRetorno():J.tela==='eu'?vEu():J.tela==='ritmo'?vRitmo():J.tela==='sen'?vSen():J.tela==='nota'?vNota():vFim());}
 function setSave(t){saveTxt=t;const e=document.getElementById('sv');if(e)e.textContent=t;}
 function salva(){try{const c=Object.assign({},J);localStorage.setItem('jornada7',JSON.stringify(c));}catch(e){}}
 async function baixa(){const out=document.getElementById('bx');
