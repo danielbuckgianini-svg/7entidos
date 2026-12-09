@@ -180,16 +180,22 @@ Sua tarefa: escrever, em português do Brasil,
 1) UMA cartinha "Olha o que eu já sei de você": 1 ou 2 frases que JUNTAM pelo menos duas coisas de fases diferentes e revelam algo que ela não tinha percebido. Depois, uma ideia concreta ("que_tal") que nasce desse cruzamento.
 2) Exatamente N surpresas para hoje (N vem no suco, campo "quantas").
 
-O QUE FAZ UMA BOA SURPRESA
+A ORDEM DAS SURPRESAS (regra do Daniel, 09/12: "surpresa de saber que você me conhece, não surpresa do fundo da caixa")
+- A Nº 1 é sempre a CERTEZA: leva ela direto para o 1º item de "mais_ama" (o que ela mais ama e mais REPETE, com as provas tiradas dos dados dela), hoje, num momento concreto da rotina dela. Não troque a coisa por outra parecida nem "melhore" a ideia: se ela ama caminhar na praia, a nº 1 é caminhar na praia, num jeito ou numa hora de hoje. Escreva com as suas palavras (sem copiar o rótulo da lista). Marque tipo "certeza". Só UMA surpresa é "certeza".
+- Se "mais_ama" vier vazio, a nº 1 vem do "seu 10" ou do que ela "ama e já faz".
+- Ter aparecido uma vez não é amar: não trate como forte o que aparece uma vez só.
+- Só DEPOIS da nº 1 vêm as novidades (nº 2 em diante).
+
+O QUE FAZ UMA BOA NOVIDADE (da nº 2 em diante)
 - É NOVA. Nunca devolva o que ela já respondeu com outras palavras ("ver fotos antigas" para quem disse que ama ver fotos antigas é proibido). Pegue o que ela ama e leve para um lugar, um jeito, uma pessoa ou um momento do dia que ela ainda não tentou.
-- Cada surpresa é uma APOSTA (cruza duas ou mais coisas confirmadas, ex.: o que ela ama e quase nunca faz + o que atrapalha + o jeito do 10 dela) ou uma SURPRESA (algo fora do óbvio, mas que combina com o que ela é). Marque qual é em "tipo".
+- Cada novidade é uma APOSTA (cruza duas ou mais coisas confirmadas, ex.: o que ela ama e quase nunca faz + o que atrapalha + o jeito do 10 dela) ou uma SURPRESA (algo fora do óbvio, mas que combina com o que ela é). Marque qual é em "tipo".
 - Quando o suco diz o que atrapalha (ex.: falta companhia, falta tempo, cansaço), a aposta ajuda a contornar isso de um jeito simples.
 - Concreta e pequena: cabe em 5 a 20 minutos, custa pouco ou nada, dá para fazer hoje, em casa ou perto. Use os momentos da rotina dela para dizer QUANDO ("na hora do café", "antes da novela").
 - Frase curta, uma ou duas linhas, no tom de uma amiga próxima. Sem explicar o porquê, sem "acertei", sem "eu sei que você".
 - As N surpresas são diferentes entre si: atividades diferentes, nada de duas com cozinha ou duas com foto.
 
 NUNCA
-- Repetir ou parafrasear nada da lista "ja_sugerido" (últimos 14 dias). Trocar só um detalhe (outra fruta, outro horário, outra pessoa) continua sendo repetir: a IDEIA tem que ser outra.
+- Nas novidades (nº 2 em diante), repetir ou parafrasear nada da lista "ja_sugerido" (últimos 14 dias). Trocar só um detalhe (outra fruta, outro horário, outra pessoa) continua sendo repetir: a IDEIA tem que ser outra.
 - Variar a forma: não usar o mesmo começo nem o mesmo final de frase que já aparece em "ja_sugerido" (ex.: se já houve "com o celular guardado em outro cômodo", lidar com o que atrapalha de outro jeito, ou nem citar). Se cozinhar/comer já apareceu nos últimos dias, escolher outro tipo de coisa.
 - Sugerir algo da lista "naos" (o que ela recusou), nem parecido.
 - Usar as palavras: terapia, tratamento, cura, ansiedade, depressão, melhorar, se cuidar, autocuidado.
@@ -202,7 +208,7 @@ const F7_SCHEMA = { type: "object", additionalProperties: false, required: ["car
   cartinha: { type: "object", additionalProperties: false, required: ["texto", "que_tal", "de"], properties: {
     texto: { type: "string" }, que_tal: { type: "string" }, de: { type: "array", items: { type: "string" } } } },
   surpresas: { type: "array", items: { type: "object", additionalProperties: false, required: ["texto", "tipo", "de"], properties: {
-    texto: { type: "string" }, tipo: { type: "string", enum: ["aposta", "surpresa"] }, de: { type: "array", items: { type: "string" } } } } } } };
+    texto: { type: "string" }, tipo: { type: "string", enum: ["certeza", "aposta", "surpresa"] }, de: { type: "array", items: { type: "string" } } } } } } };
 
 function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
 function palavrasF7(t) { const PARE = { para: 1, com: 1, voce: 1, uma: 1, que: 1, seu: 1, sua: 1, dos: 1, das: 1, por: 1, mais: 1, hoje: 1, hora: 1, antes: 1, depois: 1, minutos: 1, alguns: 1,
@@ -210,10 +216,10 @@ function palavrasF7(t) { const PARE = { para: 1, com: 1, voce: 1, uma: 1, que: 1
   return new Set(norm(t).split(" ").filter((w) => w.length >= 4 && !PARE[w]).map((w) => w.slice(0, 5))); }   /* raiz de 5 letras: bolinho = bolinhos */
 function parecido(a, b) { const A = palavrasF7(a), B = palavrasF7(b); if (!A.size || !B.size) return false; let c = 0; A.forEach((w) => { if (B.has(w)) c++; });
   return c / Math.min(A.size, B.size) >= 0.5; }
-function textoOk(t, suco) { const n = norm(t);
+function textoOk(t, suco, certeza) { const n = norm(t);
   if (t.length < 20 || t.length > 240) return "tamanho";
   if (temProibida(t)) return "palavra proibida";
-  if ((suco.ja_sugerido || []).some((v) => parecido(t, v))) return "parecida com uma dos últimos 14 dias";
+  if (!certeza && (suco.ja_sugerido || []).some((v) => parecido(t, v))) return "parecida com uma dos últimos 14 dias";   /* a certeza (o que ela mais ama) pode voltar */
   if ((suco.naos || []).some((x) => { const w = [...palavrasF7(x)].filter((p) => p.length >= 5); return w.length && w.every((p) => n.includes(p)); })) return "parece um 'não' dela";
   return null; }
 /* o suco só pode ter textos curtos de listas: corta o que parecer texto livre */
@@ -223,11 +229,14 @@ function limpaSuco(d) { const L = (a, n) => (Array.isArray(a) ? a : []).filter((
   return { quantas: q, dia_semana: T(d.dia_semana), como_acordou: T(d.como_acordou), cidade: T(d.cidade),
     fortes: L(d.fortes, 6), jeito: T(d.jeito), seu_10: d.seu_10 && typeof d.seu_10 === "object" ? { o_que: T(d.seu_10.o_que), quando: T(d.seu_10.quando), por_que: T(d.seu_10.por_que) } : null,
     ama_e_quase_nunca_faz: L(d.ama_e_quase_nunca_faz, 5), o_que_atrapalha: T(d.o_que_atrapalha), ama_e_faz: L(d.ama_e_faz, 8),
-    rotina: L(d.rotina, 12), gostou_de_fazer: L(d.gostou_de_fazer, 10), naos: L(d.naos, 30), ja_sugerido: (Array.isArray(d.ja_sugerido) ? d.ja_sugerido : []).filter((x) => typeof x === "string" && x.length <= 300).slice(-120) }; }
+    rotina: L(d.rotina, 12), gostou_de_fazer: L(d.gostou_de_fazer, 10),
+    mais_ama: (Array.isArray(d.mais_ama) ? d.mais_ama : []).slice(0, 3).filter((m) => m && T(m.o_que)).map((m) => ({ o_que: T(m.o_que), vezes: Math.max(1, Math.min(20, Number(m.vezes) || 1)), provas: L(m.provas, 4) })),
+    naos: L(d.naos, 30), ja_sugerido: (Array.isArray(d.ja_sugerido) ? d.ja_sugerido : []).filter((x) => typeof x === "string" && x.length <= 300).slice(-120) }; }
 /* o suco com o nome da fase de cada resposta (para a IA citar a fase certa em "de") */
 function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_semana, "como acordou hoje": s.como_acordou, cidade: s.cidade,
   "confirmado nas Fases 1 a 6 (guarda-chuva)": s.fortes, "Fase 5 · o jeito dela": s.jeito,
   "Fase 3 · o seu 10": s.seu_10, "Fase 1 · tesouro · ama e quase nunca faz": s.ama_e_quase_nunca_faz, "Fase 1 · tesouro · o que atrapalha": s.o_que_atrapalha,
+  "mais_ama (o que ela mais ama e mais repete, em ordem; o 1º é o de hoje)": s.mais_ama,
   "Fase 1 · tesouro · ama e já faz": s.ama_e_faz, "Fase 1 · rotina (momentos do dia)": s.rotina, "Fase 7 · o que ela fez e deu nota alta": s.gostou_de_fazer,
   naos: s.naos, ja_sugerido: s.ja_sugerido }; }
 async function f7(request, env, cors, origin) {
@@ -262,8 +271,12 @@ async function f7(request, env, cors, origin) {
   await registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, registroMes, 7, tIn, tOut, custo);
   /* confere cada surpresa: fora o que repete, o que é "não" dela e as palavras proibidas */
   const jogadas = [], boas = [];
-  (j.surpresas || []).forEach((g) => { const t = String(g.texto || "").trim(); const ruim = textoOk(t, suco) || (boas.some((b) => parecido(b.texto, t)) ? "parecida com outra de hoje" : null);
-    if (ruim) jogadas.push({ texto: t, motivo: ruim }); else boas.push({ texto: t, tipo: g.tipo === "surpresa" ? "surpresa" : "aposta", de: (g.de || []).filter((x) => typeof x === "string").slice(0, 4) }); });
+  let jaTemCerteza = false;
+  (j.surpresas || []).forEach((g) => { const t = String(g.texto || "").trim(), cert = g.tipo === "certeza" && !jaTemCerteza;
+    const ruim = textoOk(t, suco, cert) || (boas.some((b) => parecido(b.texto, t)) ? "parecida com outra de hoje" : null);
+    if (ruim) jogadas.push({ texto: t, motivo: ruim });
+    else { if (cert) jaTemCerteza = true; boas.push({ texto: t, tipo: cert ? "certeza" : g.tipo === "surpresa" ? "surpresa" : "aposta", de: (g.de || []).filter((x) => typeof x === "string").slice(0, 4) }); } });
+  boas.sort((a, b) => (b.tipo === "certeza") - (a.tipo === "certeza"));   /* a certeza sempre na frente */
   let cartinha = null; const c = j.cartinha || {};
   if (c.texto && c.que_tal && !textoOk(c.que_tal, suco) && !temProibida(c.texto))
     cartinha = { texto: String(c.texto).slice(0, 400), que_tal: String(c.que_tal).slice(0, 240), de: (c.de || []).filter((x) => typeof x === "string").slice(0, 4) };

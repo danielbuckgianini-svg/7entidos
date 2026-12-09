@@ -104,6 +104,49 @@ function fios(){ var F = { fortes:{}, fracos:[], dez:null, tesouro:null, naos:[]
   try{ F.vistos = Object.keys(GC.estado().perguntadas || {}); }catch(x){}
   return F; }
 window.F7_FIOS = fios;
+/* ---------- 09/12 · LIÇÃO DO DANIEL (licao-fase7-primeiro-o-que-mais-ama-0812) ----------
+   A 1ª surpresa do dia vem do que ELA mais ama e mais REPETE, com prova nos dados dela ("surpresa de saber que você me conhece",
+   não "surpresa do fundo da caixa"). A novidade só vem depois. Regras: (1) só dados dela (nunca demonstração/teste);
+   (2) contar as repetições: cada lugar onde a mesma coisa aparece é uma prova; ter aparecido uma vez não é amar;
+   (3) os "nãos" dela nunca entram. A mesma REGRA para todas; o resultado é único de cada uma. */
+var NOME_GAVETA = { gostos:"gostos", jogo:"jogos", regua:"Régua", fase4:"motivos", fase5:"teste de imagens" };
+function chaveS(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+function sinais(s){ var M = {}, F = fios(), naos = {}, T = window.TESOURO_NOMES || {};
+  function nao(t){ var k = chaveS(t); if(k) naos[k] = 1; }
+  (F.naos || []).forEach(nao); (s.historico || []).forEach(function(x){ if(x.naoQuero && x.sinal) naos[x.sinal] = 1; });
+  function poe(nome, onde, peso){ if(!nome || typeof nome !== "string" || nome.length > 80) return; var k = chaveS(nome); if(!k || naos[k]) return;
+    var m = M[k] = M[k] || { chave:k, o_que:nome, provas:[], peso:0 }; if(m.provas.indexOf(onde) >= 0) return; m.provas.push(onde); m.peso += peso; }
+  try{ var f = FICHA.carrega(); Object.keys(f.gavetas || {}).forEach(function(g){ if(g === "naos" || g === "correcoes") return;
+    (f.gavetas[g] || []).forEach(function(p){ if(!p || !p.rotulo || /demo|teste/i.test(String(p.id) + " " + String(p.fonte || ""))) return;
+      if(p.tipo === "regua"){ var n = +String(p.id).split(":")[2]; if(n >= 7) poe(p.rotulo, "Fase 3 · nota " + n + " na Régua", n >= 10 ? 3 : 2); return; }   /* nota baixa na Régua não é amar */
+      if(p.tipo === "motivo" || p.tipo === "teste-imagens" || p.tipo === "coloque") return;
+      poe(p.rotulo, "Fase " + p.fase + " · " + (NOME_GAVETA[g] || g), p.forca === "forte" ? 2 : 1); }); }); }catch(x){}
+  var t = F.tesouro; if(t){ var sempre = {}; (t.amaSempre || []).forEach(function(nm){ sempre[chaveS(nm)] = 1; poe(nm, "Fase 1 · tesouro: ama e faz sempre", 2); });
+    (t.amaJa || []).forEach(function(id){ var nm = T[id] || id; if(!sempre[chaveS(nm)]) poe(nm, "Fase 1 · tesouro: ama e faz", 1); });
+    (t.itens || []).forEach(function(id){ poe(T[id] || id, "Fase 1 · tesouro: ama e quase nunca faz", 1); }); }
+  if(F.dez && F.dez.rotulo){ var kd = M[chaveS(F.dez.rotulo)];   /* o seu 10 é a mesma resposta da nota 10 da Régua: não conta duas vezes */
+    if(!(kd && kd.provas.some(function(p){ return p.indexOf("nota 10") >= 0; }))) poe(F.dez.rotulo, "Fase 3 · o seu 10", 3); }
+  /* Fase 7: o que ela fez e deu nota alta reforça a coisa de onde a surpresa veio */
+  (s.historico || []).forEach(function(x){ if(!(x.nota >= 8)) return; var de = chaveS(x.de || "");
+    Object.keys(M).forEach(function(k){ if(x.sinal === k || (de && de.indexOf(k) >= 0)) poe(M[k].o_que, "Fase 7 · fez e deu nota " + x.nota + " (" + x.quando + ")", x.nota >= 10 ? 2 : 1); }); });
+  return Object.keys(M).map(function(k){ var m = M[k]; m.vezes = m.provas.length; return m; })
+    .sort(function(a, b){ return (b.vezes - a.vezes) || (b.peso - a.peso); }); }
+/* a certeza de hoje: a mais forte; se ontem já foi ela e há outra também repetida, a próxima (para não virar sempre a mesma) */
+function maisAma(s){ var L = sinais(s), ontem = (s.dias[soma(hoje(s), -1)] || {}).certeza;
+  if(L.length > 1 && L[0].chave === ontem && L[1].vezes >= 2) L = [L[1], L[0]].concat(L.slice(2));
+  return L.slice(0, 3); }
+window.F7_SINAIS = function(){ return sinais(ler()); };
+function origemCerteza(m){ return [{ texto:"Certeza · o que você mais ama (" + m.vezes + (m.vezes === 1 ? " vez" : " vezes") + "): " + m.o_que + " · " + m.provas.join(" + ") }]; }
+/* garante que a nº 1 é a certeza: a da IA marcada "certeza"; senão a que fala da mesma coisa; senão uma do próprio app */
+function garanteCerteza(r, s, N){ var L = maisAma(s), m = L[0]; r.sugestoes = r.sugestoes || []; if(!m) return r;
+  var raiz = chaveS(m.o_que).split(" ").filter(function(w){ return w.length >= 4; }).map(function(w){ return w.slice(0, 5); });
+  function fala(g){ var t = chaveS(g.texto); return raiz.length && raiz.every(function(w){ return t.indexOf(w) >= 0; }); }
+  var i = -1; r.sugestoes.forEach(function(g, k){ if(i < 0 && g.tipo === "certeza") i = k; });
+  if(i < 0) r.sugestoes.forEach(function(g, k){ if(i < 0 && fala(g)) i = k; });
+  var c; if(i >= 0){ c = r.sugestoes.splice(i, 1)[0]; }
+  else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:"Hoje tem um momento que é a sua cara: " + m.o_que.charAt(0).toLowerCase() + m.o_que.slice(1) + ". Escolha a hora que couber no seu dia.", fonte:"app" };
+  c = Object.assign({}, c, { tipo:"certeza", certeza:true, sinal:m.chave, origem:origemCerteza(m).concat((c.origem || []).filter(function(o){ return o.texto && o.texto.indexOf("Certeza") !== 0; })) });
+  r.sugestoes = [c].concat(r.sugestoes).slice(0, N); r.certeza = { chave:m.chave, o_que:m.o_que, vezes:m.vezes, provas:m.provas }; return r; }
 function escolhidos(){ var L = []; try{ var f = FICHA.carrega(); Object.keys(f.gavetas || {}).forEach(function(k){ (f.gavetas[k] || []).forEach(function(p){ if(p.rotulo) L.push(p.rotulo); if(p.item) L.push(p.item); }); }); }catch(x){} return L; }
 function contexto(s){ var d = hoje(s), P = pontes(), sens = [];
   Object.keys(s.dias).forEach(function(k){ var x = s.dias[k]; if(x.manha && x.manha.nota != null) sens.push({ dia:k, nota:x.manha.nota }); if(x.noite && x.noite.nota != null) sens.push({ dia:k, nota:x.noite.nota }); });
@@ -139,6 +182,7 @@ function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(ho
     o_que_atrapalha:listaFixa(t.atrapalha, ATRAPALHA), ama_e_faz:(t.amaSempre || []).slice(0, 8),
     rotina:(((js("7e_rotina") || {}).momentos) || []).map(function(m){ return ROTINA[m]; }).filter(Boolean),
     gostou_de_fazer:s.historico.filter(function(x){ return x.nota >= 8; }).map(function(x){ return x.texto; }).slice(-10),
+    mais_ama:maisAma(s).map(function(m){ return { o_que:m.o_que, vezes:m.vezes, provas:m.provas.slice(0, 4) }; }),
     naos:F.naos.concat(naosF7), ja_sugerido:s.historico.filter(function(x){ return x.quando >= h14 && x.texto; }).map(function(x){ return x.texto; }).concat(F.vistos) }; }
 window.F7_SUCO = function(){ return suco(ler()); };
 function idDe(t){ var h = 0; for(var k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) | 0; return "ia:" + (h >>> 0).toString(36); }
@@ -150,14 +194,16 @@ function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
     .then(function(j){ clearTimeout(tm); var s2 = ler(), d2 = dia(s2); d2.ia = { suco:sc, r:j, em:Date.now() }; grava(s2); return d2.ia; }); }
 function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; }); }
 function pedeAoRei(s){ var ctx = contexto(s);
-  if(!IA_URL) return pedeAoRei0(s, ctx);
+  if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ return garanteCerteza(r || { sugestoes:[] }, s, quantas()); });
   return Promise.all([pedeAoRei0(s, ctx), pedeIA(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
-    if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; return r; }
+    if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; garanteCerteza(r, s, quantas()); return r; }
     var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, origem:origemIA(g.de), fonte:"ia" }; });
+    var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
     var resto = (r.sugestoes || []).filter(function(g){ return novas.every(function(n){ return n.id !== g.id; }); });
     var dour = (r.sugestoes || []).some(function(g){ return g.dourada; });
     r.sugestoes = novas.concat(resto).slice(0, N).map(function(g){ var c = Object.assign({}, g); c.dourada = false; return c; });
-    if(dour && r.sugestoes.length) r.sugestoes[r.sugestoes.length - 1].dourada = true;
+    garanteCerteza(r, s, N);
+    if(dour && r.sugestoes.length > 1) r.sugestoes[r.sugestoes.length - 1].dourada = true;
     if(j.cartinha) r.cartinha = [{ texto:j.cartinha.texto, ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }), origem:origemIA(j.cartinha.de) }];
     r.ia = { usou:true, modelo:j.modelo, custo:j.custo_usd, ms:j.ms, jogadas:j.jogadas || [], daIA:novas.length }; return r; }); }
 function pedeAoRei0(s, ctx){
@@ -237,9 +283,9 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   var s = ler(), d = dia(s);
   if(!d.manha) return perguntaSente("manha");
   if(!d.rei){ mostra('<div class="rot">Fase 7 · Manhã</div>' + companhia("Separando as suas surpresas de hoje…"));
-    return pedeAoRei(s).then(function(r){ var s2 = ler(), d2 = dia(s2); d2.rei = r || { sugestoes:[] };
+    return pedeAoRei(s).then(function(r){ var s2 = ler(), d2 = dia(s2); d2.rei = r || { sugestoes:[] }; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
       /* o que apareceu hoje entra no histórico (não repete em 14 dias) */
-      d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto }); });
+      d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
       grava(s2); f7eManha(); }); }
   var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · Manhã</div>';
   var bauTopo = window.BAU_IMG ? '<div style="max-width:150px;margin:0 auto">' + window.BAU_IMG(7) + '</div>' : '';
@@ -292,7 +338,8 @@ window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s
 function registra(i, o){ var s = ler(), d = dia(s), g = d.rei.sugestoes[i]; d.resp = d.resp || {};
   d.resp[g.id] = Object.assign(d.resp[g.id] || {}, o);
   var h = s.historico.filter(function(x){ return x.id === g.id && x.quando === hoje(s); })[0];
-  if(!h){ h = { id:g.id, quando:hoje(s), sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto }; s.historico.push(h); }
+  if(!h){ h = { id:g.id, quando:hoje(s), sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null,
+    de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }; s.historico.push(h); }
   Object.assign(h, o); grava(s); return { s:s, g:g }; }
 function volta(){ var d = dia(ler()); if(d.verTodas && d.vendo == null) return f7eTodas(true); f7eManha(); }
 window.f7eFiz = function(i){ tq(); fx("fiz"); registra(i, { feito:true }); volta(); };
