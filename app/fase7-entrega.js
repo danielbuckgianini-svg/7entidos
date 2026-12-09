@@ -426,6 +426,8 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
   /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
   if(ab < N){ var g = r.sugestoes[ab];
+    /* BLOCO 4 · a foto da próxima carta já vai carregando enquanto o presente está fechado (a carta nunca sobe sem foto) */
+    try{ (window.__f7pre = window.__f7pre || []).push(Object.assign(new Image(), { src:img("fotos-canva/leve/" + String(g.foto || "").replace(/\.(png|jpe?g)$/i, ".webp")) })); }catch(x){}
     html += bauTopo + companhia(fraseGuardei(hoje(s), ab, g.dourada)) +
       '<div class="f7e-emb mexe' + (g.dourada ? ' dourada' : '') + '" role="img" aria-label="' + (g.dourada ? "Um presente dourado, fechado" : "Um presente fechado") + '"><img src="' + mandala() + '" alt=""></div>' +
       '<button class="btn" type="button" onclick="f7eAbrePresente()">' + (g.dourada ? "Abrir o presente dourado" : "Abrir") + '</button>' +
