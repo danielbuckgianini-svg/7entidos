@@ -68,6 +68,7 @@ document.head.appendChild(css);
  ".f7c-mandala{display:block;width:58px;height:58px;margin:0 auto 4px;border-radius:50%;box-shadow:0 0 0 2px #c9a24a}" +
  ".f7c-fita{position:absolute;top:22px;left:22px;z-index:2;padding:4px 12px;border-radius:999px;background:rgba(27,35,64,.82);color:#ffe9a8;font-weight:800;font-size:18px}" +
  ".f7c-acoes{max-width:340px;margin:0 auto}" +
+ ".f7e-meudia{margin:14px 0;padding:12px 14px;border-radius:16px;background:#F4ECDC;color:#1b2340;box-shadow:inset 0 0 0 1.5px #c9a24a}.f7e-meudia b{display:block;font-size:20px;margin-bottom:4px}.f7e-meudia p{margin:6px 0;font-size:18px;line-height:1.35}.f7e-meudia small{font-size:18px;color:#5a4a20}" +
  /* BLOCO 2 · a carta sai de dentro do baú aberto, inclinada, e para reta na frente dela */
  ".f7c-cena{position:relative;padding-top:4px;scroll-margin-top:112px}.f7c-cena .f7c-palco{z-index:2;max-width:296px}.f7c-cena .f7c{padding-bottom:46px}" +
  ".f7c-cena .f7c-foto{aspect-ratio:4/3}.f7c-cena .f7c-frase{font-size:23px;margin:12px 6px 8px}.f7c-cena .f7c-frase.longa{font-size:22px}.f7c-cena .f7c-mandala{width:50px;height:50px}" +
@@ -387,7 +388,7 @@ window.f7eGuardaSente = function(quando){ tq(); var s = ler(), d = dia(s);
   d[quando] = { palavra:p ? p.dataset.p : null, nota:n ? +n.dataset.n : null, em:Date.now() };
   grava(s);
   try{ FICHA.escreve(7, { id:"f7:sente:" + hoje(s) + ":" + quando, tipo:"como-se-sente", item:quando, rotulo:d[quando].palavra || "", forca:"media", extra:{ nota:d[quando].nota } }); }catch(x){}
-  if(quando === "noite") return fechaNoite(s, d);
+  if(quando === "noite") return confereNoite();
   f7eManha(); };
 
 /* =================== MANHÃ: as 5 surpresas =================== */
@@ -411,9 +412,9 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     else if(rr.feito) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>';
     else if(rr.hoje) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>';
     else if(rr.naoQuero) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Combinado. Não volta mais.</p>';
-    else h += '<div class="f7e-ops"><button type="button" onclick="f7eFiz(' + i + ')">Fiz</button><button type="button" onclick="f7eHojeNao(' + i + ')">Hoje não</button><button type="button" onclick="f7eNaoQuero(' + i + ')">Não quero</button></div>';
+    else h += escolhaHtml(rr, i);
     return h + '</div>'; }
-  function rodape(){ var h = '';
+  function rodape(){ var h = meuDia(d);
     if(s.hall.length) h += '<p class="f7e-nota">Os seus momentos nota 10: ' + s.hall.slice(-3).map(e).join(" · ") + '</p>';
     return h + painelIA(s) + '<button class="f7e-prev" type="button" onclick="f7eNoite()">Pular para a noite (só no teste)</button>'; }
   if(!N){ mostra(html + companhia("Hoje eu ainda estou te conhecendo.") + rodape()); return; }
@@ -449,9 +450,38 @@ window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s
   var resp = d.resp || {};
   r.sugestoes.slice(0, ab).forEach(function(g, i){ var rr = resp[g.id] || {}; html += '<div class="f7e-carta' + (g.dourada ? " dourada" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + '"><small>' + (g.dourada ? "Surpresa dourada" : "Surpresa " + (i + 1)) + '</small><b>' + e(g.texto) + '</b>' +
     (rr.feito && rr.nota == null ? '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i) : rr.feito ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>' : rr.hoje ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>' : rr.naoQuero ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Combinado. Não volta mais.</p>' :
-      '<div class="f7e-ops"><button type="button" onclick="f7eFiz(' + i + ')">Fiz</button><button type="button" onclick="f7eHojeNao(' + i + ')">Hoje não</button><button type="button" onclick="f7eNaoQuero(' + i + ')">Não quero</button></div>') + '</div>'; });
+      escolhaHtml(rr, i)) + '</div>'; });
   html += ab < N ? '<button class="btn" type="button" onclick="f7eProximo()">Abrir o próximo presente</button>' : '<button class="btn" type="button" onclick="f7eProximo()">Voltar</button>';
   mostra(html); };
+/* ---------- 09/12 · MECÂNICA NOVA (fase7-fiz-nao-fiz-mecanica-0912): de manhã ela ESCOLHE, à noite a Brisa CONFERE ----------
+   Manhã: em cada surpresa aberta, "Quero viver hoje" (e um "Hoje não" discreto, para o app aprender). Nada de Fiz / Não quero na hora.
+   As escolhidas ficam em "Meu dia". Noite: a Brisa volta só com as escolhidas, uma a uma: "Vivi" (e a nota de 0 a 10) ou "Não deu hoje". */
+function escolhaHtml(rr, i){
+  if(rr.quero) return '<button class="btn" type="button" style="margin:8px 0 0" onclick="f7eQuero(' + i + ')" aria-pressed="true">✓ Vou viver hoje</button><p class="f7e-nota" style="margin:6px 0 0;text-align:center;color:#5a4a20">Está no Meu dia. À noite eu te pergunto como foi.</p>';
+  if(rr.hojeNaoManha) return '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p><button class="f7e-prev" type="button" style="color:#5a4a20" onclick="f7eQuero(' + i + ')">Mudei de ideia: quero viver hoje</button>';
+  return '<button class="btn" type="button" style="margin:8px 0 0" onclick="f7eQuero(' + i + ')">Quero viver hoje</button><button class="f7e-prev" type="button" style="color:#5a4a20" onclick="f7eHojeNaoManha(' + i + ')">Hoje não</button>'; }
+function escolhidas(d){ var resp = d.resp || {}; return ((d.rei || {}).sugestoes || []).map(function(g, i){ return { g:g, i:i, rr:resp[g.id] || {} }; }).filter(function(x){ return x.rr.quero; }); }
+function meuDia(d){ var L = escolhidas(d); if(!L.length) return '';
+  return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(x.g.texto) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>'; }
+window.f7eQuero = function(i){ tq(); var s = ler(), d = dia(s), g = d.rei.sugestoes[i], rr = (d.resp || {})[g.id] || {};
+  var x = registra(i, { quero:!rr.quero, hojeNaoManha:false }); if(!rr.quero) fx("fiz");
+  volta(); };
+window.f7eHojeNaoManha = function(i){ tq(); fx("hoje-nao"); registra(i, { quero:false, hojeNaoManha:true }); volta(); };
+/* NOITE: confere uma a uma as escolhidas que ainda não tiveram resposta */
+function confereNoite(){ var s = ler(), d = dia(s), L = escolhidas(d).filter(function(x){ return !x.rr.feito && !x.rr.hoje; });
+  if(!L.length) return fechaNoite(s, d);
+  var x = L[0], tot = escolhidas(d).length, n = tot - L.length + 1;
+  if(x.rr.vivi) return mostra('<div class="rot">Fase 7 · Noite · ' + n + ' de ' + tot + '</div>' + cartaFoto(x.g, x.i) +
+    '<p style="margin:12px 0 0;font-weight:800;font-size:20px;text-align:center">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNotaNoite", x.i));
+  mostra('<div class="rot">Fase 7 · Noite · ' + n + ' de ' + tot + '</div>' + companhia(n === 1 ? "De manhã você escolheu esta. Você viveu?" : "E esta? Você viveu?") + cartaFoto(x.g, x.i) +
+    '<button class="btn" type="button" onclick="f7eVivi(' + x.i + ')">Vivi</button><button class="btn sec" type="button" onclick="f7eNaoDeu(' + x.i + ')">Não deu hoje</button>'); }
+window.f7eVivi = function(i){ tq(); fx("fiz"); registra(i, { vivi:true }); confereNoite(); };
+window.f7eNaoDeu = function(i){ tq(); fx("hoje-nao"); var x = registra(i, { hoje:true }); try{ ensina(x.s, x.g, "nao_deu"); grava(x.s); }catch(z){} confereNoite(); };
+window.f7eNotaNoite = function(i, n){ tq(); if(n === 10) fx("nota10"); var x = registra(i, { feito:true, nota:n });
+  if(n === 10 && x.s.hall.indexOf(x.g.texto) < 0){ x.s.hall.push(x.g.texto); grava(x.s); }
+  try{ ensina(x.s, x.g, "viveu", n); grava(x.s); }catch(z){}
+  try{ FICHA.escreve(7, { id:"f7:fez:" + x.g.id, tipo:"sugestao-feita", item:x.g.id, rotulo:x.g.texto, forca:n >= 7 ? "forte" : "media", extra:{ nota:n } }); }catch(z){}
+  confereNoite(); };
 function registra(i, o){ var s = ler(), d = dia(s), g = d.rei.sugestoes[i]; d.resp = d.resp || {};
   d.resp[g.id] = Object.assign(d.resp[g.id] || {}, o);
   var h = s.historico.filter(function(x){ return x.id === g.id && x.quando === hoje(s); })[0];
