@@ -112,6 +112,7 @@ async function guardar(env, p) {
   if (p.natal) limpo.natal = p.natal; // token do presente de Natal (não é dado pessoal)
   if (p.plano) limpo.plano = p.plano; // 02/12 · Bloco 4: "pro" ou "premium" (compra de plano no site)
   if (p.meses) limpo.meses = p.meses; // 1 (mensal) ou 12 (anual)
+  if (p.cupom) limpo.cupom = p.cupom;  // 10/12: impressão (hash) do e-mail do VOLTEI, para valer 1 vez por pessoa
   if (p.teste) limpo.teste = true;    // 02/12: Pix de teste (R$ 1,00 com o código de revisão): não entra na conta das vendas
   await env.PRESENTES.put(chaveKV(p.codigo), JSON.stringify(limpo));
 }
@@ -188,6 +189,7 @@ async function gerarPix(env, extra = {}) {
   if (extra.natal) registro.natal = extra.natal;
   if (extra.plano) { registro.plano = extra.plano; registro.meses = extra.meses; }
   if (extra.teste) registro.teste = true;
+  if (extra.cupom) registro.cupom = extra.cupom;   // 10/12: só a impressão (hash) do e-mail de quem usou o VOLTEI
   await guardar(env, registro);
   return {
     ok: true,
@@ -246,6 +248,7 @@ export async function confirmarPedido(env, pedido) {
   const agora = new Date().toISOString();
   await garantirPar(env, { ...p, data: agora }); // primeiro o "para passar adiante", depois o principal
   await guardar(env, { ...p, status: "pago", data: agora });
+  if (p.cupom) await env.PRESENTES.put("cupom:" + p.cupom, "1", { expirationTtl: 90 * 86400 });   // 10/12: VOLTEI já usado por esta pessoa
   await marcarNatalPago(env, p);
   console.log(p.teste ? "presente_pago_teste" : "presente_pago", codigo);
   return true;
@@ -559,6 +562,25 @@ async function criarNatalPix(env, corpo, agora = Date.now()) {
 // O mesmo "compra" devolve o MESMO Pix (clique duplo, página recarregada): nunca cobra duas vezes.
 // Nada da pessoa é guardado (só o código, o plano, o tempo, o valor e o número do pedido no Mercado Pago).
 // O e-mail de quem paga (04/12) vai só para o pedido do Mercado Pago.
+// 10/12 · Código VOLTEI (decisão do Daniel, voz 06h35): a Recarga pelo Pix sai por R$ 14,90 em vez de R$ 19,90,
+// só para quem já tinha o app, até 20/12 às 23h59 (horário de Brasília). Depois disso volta sozinho a R$ 19,90.
+// Uma vez por pessoa: precisa do e-mail; guardamos só uma "impressão" do e-mail (hash), nunca o e-mail,
+// e só depois que o Pix é pago. O Google Play não muda (continua R$ 19,90).
+export const CUPONS = { VOLTEI: { valor: 14.90, escolhas: ["pro-mensal"], ate: Date.parse("2026-12-21T02:59:59Z") } };
+export function lerCupom(texto, escolha, agora = Date.now()) {
+  const c = String(texto || "").trim().toUpperCase();
+  if (!c) return { ok: true, cupom: null };
+  const k = CUPONS[c];
+  if (!k) return { ok: false, erro: "cupom_invalido" };
+  if (agora > k.ate) return { ok: false, erro: "cupom_vencido" };
+  if (escolha && !k.escolhas.includes(escolha)) return { ok: false, erro: "cupom_so_recarga" };
+  return { ok: true, cupom: c, valor: k.valor };
+}
+async function impressaoEmail(cupom, email) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cupom + ":" + String(email).trim().toLowerCase()));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function criarPlanoPix(env, corpo, agora = Date.now()) {
   const escolha = String((corpo && corpo.escolha) || "");
   const prod = PLANOS[escolha];
@@ -569,7 +591,7 @@ export async function criarPlanoPix(env, corpo, agora = Date.now()) {
   const antes = await env.PRESENTES.get(chaveCompra);
   if (antes) {
     const a = JSON.parse(antes);
-    if (a.escolha === escolha) {
+    if (a.escolha === escolha && (a.cupom || "") === (lerCupom(corpo && corpo.cupom, escolha, agora).cupom || "")) {
       const pago = await lerPresente(env, a.codigo);
       if (pago && (pago.status === "pago" || pago.status === "usado")) return { status: 200, dados: { ok: true, ja_pago: true, codigo: a.codigo, plano: prod.plano, meses: prod.meses } };
       if (agora < Date.parse(a.expira_em)) return { status: 200, dados: a };
@@ -580,10 +602,18 @@ export async function criarPlanoPix(env, corpo, agora = Date.now()) {
   // Teste de ponta a ponta: com o código de revisão (segredo CODIGO_REVISAO) o Pix sai de R$ 1,00 e fica marcado "teste".
   const teste = !!(corpo && corpo.teste && ehCodigoRevisao(env, String(corpo.teste).trim().toUpperCase()));
   if (teste) console.log("plano_teste_1_real");
-  const produto = { titulo: prod.titulo, codigoInterno: escolha };
-  const g = await gerarPix(env, { plano: prod.plano, meses: prod.meses, produto, preco: teste ? 1 : prod.valor, teste, email });
+  const cup = lerCupom(corpo && corpo.cupom, escolha, agora);
+  if (!cup.ok) return { status: 400, dados: { ok: false, erro: cup.erro } };
+  let impressao = null;
+  if (cup.cupom) {
+    if (!email) return { status: 400, dados: { ok: false, erro: "cupom_precisa_email" } };
+    impressao = await impressaoEmail(cup.cupom, email);
+    if (await env.PRESENTES.get("cupom:" + impressao)) return { status: 409, dados: { ok: false, erro: "cupom_ja_usado" } };
+  }
+  const produto = { titulo: prod.titulo + (cup.cupom ? " (código " + cup.cupom + ")" : ""), codigoInterno: escolha };
+  const g = await gerarPix(env, { plano: prod.plano, meses: prod.meses, produto, preco: teste ? 1 : (cup.cupom ? cup.valor : prod.valor), teste, email, cupom: impressao });
   if (!g.ok) return { status: g.status, dados: { ok: false, erro: g.erro } };
-  const dados = { ok: true, escolha, plano: prod.plano, meses: prod.meses, codigo: g.codigo, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
+  const dados = { ok: true, escolha, cupom: cup.cupom || undefined, plano: prod.plano, meses: prod.meses, codigo: g.codigo, valor: g.valor, pix_copia_e_cola: g.pix_copia_e_cola,
     qr_code_imagem: g.qr_code_imagem, expira_em: g.expira_em, validade_minutos: g.validade_minutos };
   await env.PRESENTES.put(chaveCompra, JSON.stringify(dados), { expirationTtl: 2 * 86400 });
   return { status: 200, dados };
@@ -970,6 +1000,14 @@ export default {
         console.log("erro_interno", String(e && e.message));
         return resposta({ ok: false, erro: "erro_interno" }, 500, origem);
       }
+    }
+
+    // 10/12 · Código VOLTEI: a página pergunta se o código vale (antes de gerar o Pix). Não guarda nada.
+    if (url.pathname === "/planos/cupom" && request.method === "GET") {
+      const c = lerCupom(url.searchParams.get("c"), url.searchParams.get("escolha") || "pro-mensal");
+      if (!c.ok) return resposta({ ok: false, erro: c.erro }, 200, origem);
+      if (!c.cupom) return resposta({ ok: false, erro: "cupom_invalido" }, 200, origem);
+      return resposta({ ok: true, cupom: c.cupom, valor: precoEmTexto(c.valor), ate: "20/12 às 23h59" }, 200, origem);
     }
 
     // Bloco 4 · Comprar o Pro ou o Premium pelo Pix (só pedidos vindos do nosso site).

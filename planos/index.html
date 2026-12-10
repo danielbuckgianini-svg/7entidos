@@ -79,6 +79,10 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
 #gerar{margin-top:16px}#gerar:disabled{opacity:.45;cursor:not-allowed}
 #voltar-dados{margin-top:12px}
 /* 09/12 · cartão da Recarga: letra de 22 px ou mais (público 45+) */
+.cupom{margin:14px 0 0;text-align:left}.cupom summary{cursor:pointer;font-size:20px;color:#f5c542;min-height:48px;display:flex;align-items:center}
+.cupom .linha{display:flex;gap:10px;margin-top:8px}.cupom input{flex:1;min-width:0;font:700 22px/1 Manrope,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:12px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:#0a1030;color:#fff}
+.cupom button{all:unset;cursor:pointer;min-height:56px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(169,179,209,.6);color:#f4ecdc;font-size:20px;font-weight:700}
+.cupom .msg{font-size:20px;margin:10px 0 0;min-height:24px}.cupom .msg.ok{color:#5ccf8a}.preco s{opacity:.6;font-size:.6em;margin-right:8px}
 .c.recarga{font-size:22px}.c.recarga .itens small{font-size:22px}.c.recarga .itens b{font-size:22px}.c.recarga .preco span,.c.recarga .bt{font-size:22px}.frase-r{margin:10px 0 6px;font-size:22px;font-weight:800;line-height:1.35}
 .frase-mae{margin:0 0 10px;font:600 24px/1.3 Fraunces,Georgia,serif;color:var(--ouro)}
 </style>
@@ -179,7 +183,10 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   var ciclo = { pro:"mensal", premium:"mensal" };   /* MENSAL já marcado */
   if(q.get("ciclo") === "anual" && NOME[q.get("plano")]) ciclo[q.get("plano")] = "anual";
   var TESTE = (q.get("teste") || "").trim().toUpperCase();
-  var DE = String(q.get("de") || "").slice(0, 40);   /* de onde veio (ex.: app-porta): quem veio do app volta para ele depois de pagar */
+  var DE = String(q.get("de") || "").slice(0, 40);
+  /* 10/12 · código VOLTEI: por enquanto só aparece com ?previa (até o "Vicente ok" e o servidor novo no ar) */
+  var MOSTRA_CUPOM = /[?&]previa/.test(location.search);
+  var CUPOM_URL = String(q.get("codigo") || "").trim().toUpperCase().slice(0, 20);   /* de onde veio (ex.: app-porta): quem veio do app volta para ele depois de pagar */
   var K = "7e_planos_compra";   /* a última compra (para não perder o código se a página recarregar) */
   function $(id){ return document.getElementById(id); }
   function ler(){ try{ return JSON.parse(localStorage.getItem(K) || "null"); }catch(e){ return null; } }
@@ -196,7 +203,23 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   $("cartao-recarga").innerHTML = '<article class="c premium recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
     '<div class="valor"><div class="preco"><b>' + R.txt + '</b><span>/' + R.por + '</span></div></div>' +
     '<p class="frase-r">' + R.frase + '</p>' + itensHTML() +
-    '<button type="button" class="bt" data-compra>Pagar com Pix</button></article>';
+    '<button type="button" class="bt" data-compra>Pagar com Pix</button>' +
+    (MOSTRA_CUPOM ? '<details class="cupom" id="cupom"' + (CUPOM_URL ? ' open' : '') + '><summary>Já tinha o app? Tem um código?</summary>' +
+      '<div class="linha"><input id="cupom-in" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="Código de desconto" value="' + CUPOM_URL.replace(/[^A-Z0-9]/g, "") + '"><button type="button" id="cupom-bt">Usar</button></div>' +
+      '<p class="msg" id="cupom-msg" role="status"></p></details>' : '') + '</article>';
+  /* 10/12 · código VOLTEI (R$ 14,90 no Pix até 20/12 23h59, uma vez por pessoa). O servidor é quem confere e cobra. */
+  var cupom = null;
+  function usaCupom(){
+    var c = ($("cupom-in").value || "").trim().toUpperCase(); var m = $("cupom-msg"); m.className = "msg"; if(!c){ m.textContent = ""; return; }
+    m.textContent = "Conferindo…";
+    fetch(SERVIDOR + "/planos/cupom?c=" + encodeURIComponent(c), { cache:"no-store" }).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.ok){ cupom = d.cupom; m.className = "msg ok"; m.textContent = "Código " + d.cupom + " aplicado: " + d.valor + " no Pix. Vale até " + d.ate + ", uma vez por pessoa.";
+        $("cartao-recarga").querySelector(".preco b").innerHTML = "<s>" + R.txt + "</s>" + d.valor.replace("R$ ", "R$ "); conta("cupom_aplicado", { cupom:d.cupom }); }
+      else { cupom = null; $("cartao-recarga").querySelector(".preco b").textContent = R.txt;
+        m.textContent = d && d.erro === "cupom_vencido" ? "Este código venceu em 20/12. O preço é " + R.txt + "." : "Esse código não existe. Confira as letras e tente de novo."; }
+    }).catch(function(){ m.textContent = "Não conseguimos conferir o código agora. Confira a internet e tente de novo."; });
+  }
+  if(MOSTRA_CUPOM){ $("cupom-bt").onclick = usaCupom; $("cupom-in").addEventListener("keydown", function(e){ if(e.key === "Enter") usaCupom(); }); if(CUPOM_URL) usaCupom(); }
   document.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b || !b.hasAttribute("data-compra")) return; pedeEmail("pro", "mensal");
   });
@@ -230,7 +253,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     erro(""); var escolha = p + "-" + c, antes = ler();
     var compra = antes && antes.escolha === escolha && !antes.pago && antes.compra ? antes.compra : idCompra();   /* mesma escolha = o mesmo Pix */
     bt.disabled = true; var t = bt.textContent; bt.textContent = "Gerando o Pix…";
-    var corpo = { escolha:escolha, compra:compra }; if(TESTE) corpo.teste = TESTE; if(email) corpo.email = email;
+    var corpo = { escolha:escolha, compra:compra }; if(TESTE) corpo.teste = TESTE; if(email) corpo.email = email; if(cupom) corpo.cupom = cupom;
     fetch(SERVIDOR + "/planos/criar", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(corpo) })
       .then(function(r){ return r.json(); })
       .then(function(d){
@@ -240,7 +263,10 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
         if(atual.pago) return pronto();
         mostraPix();
       })
-      .catch(function(e){ erro(e && e.message === "email_invalido" ? "Confira o e-mail: ele parece estar incompleto." : "Não conseguimos gerar o Pix agora. Confira a internet e tente de novo."); })
+      .catch(function(e){ var q2 = e && e.message;
+        if(q2 === "cupom_ja_usado") return erro("O código " + cupom + " já foi usado com este e-mail. Ele vale uma vez por pessoa.");
+        if(q2 === "cupom_vencido") return erro("O código venceu em 20/12. Volte e pague " + R.txt + ".");
+        erro(e && e.message === "email_invalido" ? "Confira o e-mail: ele parece estar incompleto." : "Não conseguimos gerar o Pix agora. Confira a internet e tente de novo."); })
       .then(function(){ bt.disabled = false; bt.textContent = t; });
   }
   function nomeEscolha(a){ if(a.plano === "pro" && a.meses !== 12) return "Recarga 7entidos (30 dias)"; return NOME[a.plano] + (a.meses === 12 ? " anual (1 ano)" : " mensal (1 mês)"); }
