@@ -48,7 +48,7 @@ function faseDaTela(){ var t = document.getElementById("const"); if(!t || t.hidd
   var m = /FASE\s*(\d)/i.exec(t.innerText || ""); return m ? +m[1] : 0; }
 function confere(){
   var topo = document.querySelector(".topo"), n = faseDaTela(), p = plano();
-  var mostra = topo && !topo.hidden && n >= 1 && n <= 6 && p === "gratis" && !document.getElementById("pl-tela");
+  var mostra = topo && !topo.hidden && n >= 3 && n <= 6 && p === "gratis" && !document.getElementById("pl-tela");   /* 10/12 · item 20: não aparece nas Fases 1 e 2 (cedo demais) */
   if(mostra && b.parentNode !== topo) topo.appendChild(b);
   b.hidden = !mostra;
   if(mostra && !visto){ visto = true; ev("premium_botao_visto"); }

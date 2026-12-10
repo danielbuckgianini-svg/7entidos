@@ -1093,7 +1093,12 @@ const F1_VISIVEIS={
  /* 10/12 · Vicente 1.3 (só na prévia): o "Abraço apertado" também é cartão do Tesouro; no Tato da prévia entra o "Cafuné" (foto pele-cafune.png). Quem já escolheu o abraço continua com ele. */
  tato:PREVIA?["Cafuné","Lençol limpo","Areia nos pés","Banho morno","Massagem nos ombros","Brisa no rosto","Grama nos pés","Mãos dadas"]:["Abraço apertado","Lençol limpo","Areia nos pés","Banho morno","Massagem nos ombros","Brisa no rosto","Grama nos pés","Mãos dadas"],
  equilibrio:["Dançar","Caminhar na praia","Andar de bicicleta","Nadar no mar","Balançar na rede","Alongar","Subir uma trilha","Parque de diversões"],
- corpo:["Espreguiçar ao acordar","Respirar fundo","Banho quente relaxando","Cansaço bom depois de exercício","Deitar na grama","Alongamento","Pés para cima no fim do dia","Deitar na rede"]
+ /* 10/12 · avaliação do time, item 23 (só na prévia): cada sentido só com o que é dele. Saem do Corpo o banho (é do Tato),
+    a grama (Tato), o alongar e a rede (Equilíbrio); entram ombros soltando, cochilo da tarde e coração acelerado de alegria.
+    O Churrasco fica só no Sabor (sai do Cheiro). Quem já escolheu uma opção que saiu continua com a resposta guardada. */
+ corpo:PREVIA?["Espreguiçar ao acordar","Respirar fundo","Ombros soltando","Cansaço bom depois de exercício","Cochilo da tarde","Pés para cima no fim do dia","Coração acelerado de alegria"]
+   :["Espreguiçar ao acordar","Respirar fundo","Banho quente relaxando","Cansaço bom depois de exercício","Deitar na grama","Alongamento","Pés para cima no fim do dia","Deitar na rede"],
+ ...(PREVIA?{olfato:["Café passando","Bolo no forno","Roupa limpa","Terra molhada","Grama cortada","Maresia","Perfume de quem você ama","Rosas","Pão quentinho","Pipoca","Cheirinho de bebê"]}:{})
 };
 const F1_FOTO_PENDENTE=new Set(PREVIA?[]:["equilibrio|Parque de diversões"]);
 F1_FOTO_PENDENTE.forEach(k=>{ try{ const [sid,n]=k.split("|"), im=new Image(); im.onload=()=>F1_FOTO_PENDENTE.delete(k); im.src=CANVA_F+arqCanva(sid,n); }catch(e){} });
@@ -1477,6 +1482,10 @@ function nascFeito(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(e
 function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}"); }catch(e){}
   const anoMax=new Date().getFullYear()-18, opt=(a,b,sel,f)=>{ let h=""; for(let i=a;i<=b;i++) h+=`<option value="${i}" ${+sel===i?"selected":""}>${f?f(i):i}</option>`; return h; };
   let anos=""; for(let a=anoMax;a>=anoMax-82;a--) anos+=`<option value="${a}" ${+v.a===a?"selected":""}>${a}</option>`;
+  /* 10/12 · avaliação do time, item 21 (só na prévia): a lista do ano abre perto de 1975 (antes abria em 2008).
+     O "--" (nada escolhido) fica entre 1976 e 1975: o celular abre a lista ali. Nada vem marcado por ela. */
+  const ANO_MEIO=1975;
+  if(PREVIA && !v.a){ anos=""; for(let a=anoMax;a>=anoMax-82;a--){ if(a===ANO_MEIO) anos+=`<option value="" selected>--</option>`; anos+=`<option value="${a}">${a}</option>`; } }
   /* 01/12 · plantinha, Bloco 1: o que ela é, em frase curta, com "Ouvir" */
   const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
@@ -1486,7 +1495,7 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
     <div class="nasc">
       <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
       <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
-      <label>Ano<select id="na"><option value="">--</option>${anos}</select></label>
+      <label>Ano<select id="na">${PREVIA&&!v.a?"":`<option value="">--</option>`}${anos}</select></label>
     </div>
     ${PREVIA?"":`<button class="slink nasc-hlink" type="button" id="nhlink" ${v.h?"hidden":""} onclick="this.hidden=true;document.getElementById('nhcx').hidden=false">Sei a hora em que nasci</button>
       <label class="nasch" id="nhcx" ${v.h?"":"hidden"}>A hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
@@ -1722,9 +1731,14 @@ function pista1(){ const vis=resp.gosto_visao; if(!vis) return "";
   return `<div class="pista"><b>Primeira pista:</b> o que te faz bem de olhar é ${esc(vis).toLowerCase()}. Vamos ver se isso se confirma nos jogos.</div>`; }
 function comecar2(){ click(); destravaVideo(VID2); if(!inicio2){ inicio2=Date.now(); resp.inicio_fase2=new Date().toISOString(); } avanca(); }
 /* abertura da Fase 2: vídeo curto da Brisa (~15 s), do mesmo jeito do primeiro */
+/* 10/12 · avaliação do time, item 20 (só na prévia): ela fica sabendo da Recarga ANTES da Fase 3, no começo da Fase 2.
+   Sem preço e sem botão de compra aqui. No app Android e para quem já tem a Recarga, não aparece. */
+function avisoRecargaF2(){ try{ if(!PREVIA || !window.LIB || (LIB.androidApp && LIB.androidApp()) || (LIB.plano && LIB.plano().tipo!=="gratis")) return ""; }catch(e){ return ""; }
+  return `<p class="miud" style="font-size:18px;margin:6px 0 12px">As Fases 1 e 2 são grátis. Depois, as Fases 3 a 7 abrem com a Recarga de 30 dias, que não renova sozinha.</p>`; }
 function abre2(p){
   mostra(`<div class="rot">Fase 2</div>${videoBrisa(VID2,LEG2,"menor")}<div id="semvideo" hidden><p class="fala">${comNome("Você já me contou do que gosta, {n}. Agora vem a outra metade: desafios rápidos para os seus sentidos.","Você já me contou do que gosta. Agora vem a outra metade: desafios rápidos para os seus sentidos.")}</p></div>
     <p class="prontos">Agora é com você.<br><em>Seus sentidos estão prontos?</em></p>
+    ${avisoRecargaF2()}
     <button class="btn cta" onclick="click();avanca()">Começar os jogos</button>`,
     c=>ligaVideo(c,LEG2,()=>{ c.querySelector("#semvideo").hidden=false; },VID2));
 }
@@ -3016,7 +3030,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=62"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=15"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=17"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=35"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=3"><\/script>')</script>
@@ -3071,7 +3085,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=6"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=22"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=23"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
@@ -3093,7 +3107,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=7"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=19"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=5"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=6"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->

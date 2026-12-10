@@ -85,12 +85,13 @@ function portaTrancada(n){
   mostra(planta() + '<div data-jf-trava="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     (fimF2 ? brisa("Você terminou mais uma fase. Olha uma sensação que já é sua.", "brisa-049.mp3") : "") +
     '<h2>A Fase ' + n + ' está esperando por você.</h2>' + am +
-    '<p class="jf-quando">' + "As Fases 3 a 7 abrem com a Recarga de 30 dias." + ' Tudo o que você já fez continua guardado.</p>' + bloco +
+    '<p class="jf-quando">' + "As Fases 3 a 7 abrem com a Recarga de 30 dias." + ' Tudo o que você já fez continua guardado.</p>' +
+    (EH_PREVIA && !(LIB.androidApp && LIB.androidApp()) ? '<p class="jf-quando">A Recarga não renova sozinha: depois dos 30 dias, só continua se você quiser. Uma fase nova abre a cada dia, depois que você termina a anterior.</p>' : '') + bloco +   /* 10/12 · item 20 */
     /* 04/12 noite (URGENTE, pedido do Daniel): "Continuar" embaixo de "Ver planos": confere o plano na hora.
        Pago (Pro/Premium, inclusive Pix que acabou de cair) → entra direto na fase; não pago → mostra os planos de novo. */
     '<div class="jf-continuar"><button class="btn sec" type="button" onclick="jfConfere(this)">Continuar</button><p class="jf-msg" role="status" aria-live="polite"></p></div>');
   var K = "7e_oferta_vista", v = {}; try{ v = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(x){}
-  if(fimF2 && !v.f2 && window.PLANOS) setTimeout(function(){
+  if(fimF2 && !v.f2 && window.PLANOS && !EH_PREVIA) setTimeout(function(){   /* 10/12 · item 20 (prévia): a oferta não abre sozinha por cima da carta; ela toca quando quiser */
     if(!document.querySelector('[data-jf-trava="' + n + '"]') || document.getElementById("pl-tela")) return;
     PLANOS.abre("fimF2").then(function(ok){ if(ok){ v.f2 = LIB.agora(); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){} } });
   }, 2600);
