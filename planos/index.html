@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planos do 7entidos · Pro e Premium</title>
-<meta name="description" content="Escolha o seu plano do 7entidos: Pro ou Premium, mensal ou anual. Pagamento único por Pix, sem renovação automática.">
+<title>Recarga 7entidos · R$ 19,90 por 30 dias</title>
+<meta name="description" content="Recarga 7entidos: R$ 19,90 por 30 dias, pelo Pix. Abre as Fases 3 a 7. Paga uma vez, vale 30 dias. Sem renovação automática.">
 <link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/app/icones/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,6 +78,8 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
 .aviso-email{min-height:24px;color:#ffb48a;font-weight:700;font-size:18px;margin:10px 0 0}
 #gerar{margin-top:16px}#gerar:disabled{opacity:.45;cursor:not-allowed}
 #voltar-dados{margin-top:12px}
+/* 09/12 · cartão da Recarga: letra de 22 px ou mais (público 45+) */
+.c.recarga{font-size:22px}.c.recarga .itens small{font-size:22px}.c.recarga .itens b{font-size:22px}.c.recarga .preco span,.c.recarga .bt{font-size:22px}.frase-r{margin:10px 0 6px;font-size:22px;font-weight:800;line-height:1.35}
 </style>
 </head>
 <body>
@@ -88,13 +90,10 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   <!-- 1 · escolher -->
   <section id="escolher">
     <span class="teste" id="marca-teste" hidden>Modo teste · Pix de R$ 1,00</span>
-    <h1>Escolha o seu ritmo.</h1>
-    <p class="sub">O Grátis faz as Fases 1 e 2. Com o Pro ou o Premium, as Fases 3 a 7 abrem e as sensações chegam todo dia.</p>
-    <div id="cartao-premium"></div>
-    <p class="conf">🔔 A gente te avisa 2 dias antes de acabar.</p>
-    <p class="regra">Pagamento único por Pix. Não renova sozinho.</p>
-    <button type="button" class="outros" id="outros" aria-expanded="false">Ver outros planos</button>
-    <div class="maisplanos" id="cartao-pro" hidden></div>
+    <h1>Recarga 7entidos</h1>
+    <p class="sub">As Fases 1 e 2 são grátis. Com a Recarga, as Fases 3 a 7 abrem e as sensações chegam todo dia.</p>
+    <div id="cartao-recarga"></div>
+    <p class="conf">A gente te avisa 2 dias antes de acabar.</p>
     <div class="natal" id="natal" hidden>
       <b>🎁 Dê de presente: são 2 presentes.</b>
       <p>Um mês de Premium para quem você ama e outro para você.</p>
@@ -123,7 +122,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       <p class="regra">Usamos o seu e-mail só para o Mercado Pago te mandar o aviso do Pix e o comprovante. Ele não fica guardado com a gente.</p>
       <button type="submit" class="bt" id="gerar" disabled>Gerar o Pix</button>
     </form>
-    <button type="button" class="bt sec" id="voltar-dados">Voltar e trocar de plano</button>
+    <button type="button" class="bt sec" id="voltar-dados">Voltar</button>
   </section>
 
   <!-- 2 · pagar com Pix -->
@@ -135,10 +134,10 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     <textarea id="pix" readonly aria-label="Pix copia e cola"></textarea>
     <div class="grade"><button type="button" class="bt" id="copiar-pix">Copiar código do Pix</button></div>
     <p class="vale" id="vale"></p>
-    <p><b>Assim que o pagamento cair, o seu plano liga sozinho.</b> Pode deixar esta página aberta.</p>
+    <p><b>Assim que o pagamento cair, a sua Recarga liga sozinha.</b> Pode deixar esta página aberta.</p>
     <button type="button" class="bt" id="ja-paguei">Já paguei</button>
     <p class="vale" id="ja-msg" role="status" aria-live="polite" style="min-height:24px"></p>
-    <button type="button" class="bt sec" id="voltar">Voltar e trocar de plano</button>
+    <button type="button" class="bt sec" id="voltar">Voltar</button>
   </section>
 
   <!-- 3 · pago: o código -->
@@ -156,7 +155,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       <li>Digite o código acima e toque em <b>"Resgatar"</b>.</li>
     </ol>
     <a class="bt" id="ativar-aqui" href="/app/">Entrar no app agora</a>
-    <button type="button" class="bt sec" id="outra" style="margin-top:10px">Comprar outro plano</button>
+    <button type="button" class="bt sec" id="outra" style="margin-top:10px">Comprar outra Recarga</button>
     <p class="regra" style="margin-top:14px">Guarde o código: ele vale uma vez e liga o plano no aparelho em que for digitado.</p>
   </section>
 
@@ -167,7 +166,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     <p>Assista aos episódios no nosso canal: <a href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></p>
   </footer>
 </main>
-<script src="/js/planos-dados.js?v=20261203c"></script>
+<script src="/js/planos-dados.js?v=20261210"></script>
 <script>
 (function(){
   var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
@@ -187,30 +186,16 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   if(TESTE) $("marca-teste").hidden = false;
   if(Date.now() < new Date(2026, 11, 26).getTime()) $("natal").hidden = false;   /* a faixa do Natal some sozinha em 26/12/2026, à meia-noite */
 
-  function precoHTML(p){ var c = ciclo[p], x = PRECO[p][c];
-    return '<div class="preco"><b>' + x.txt + '</b><span>/' + x.por + '</span></div>' +
-      '<p class="mes">' + (c === "anual" ? "dá " + x.mes + " por mês" : "por 1 mês") + '</p>'; }
-  function cartao(p){
-    return '<article class="c ' + p + '" data-p="' + p + '">' + (p === "premium" ? '<span class="selo">Mais completo</span>' : '') +
-      '<h3>' + NOME[p] + '</h3><p class="frase">' + FRASE[p] + '</p>' +
-      '<div class="ciclo" role="group" aria-label="Mensal ou anual"><button type="button" data-ciclo="mensal" aria-pressed="' + (ciclo[p] === "mensal") + '">Mensal</button>' +
-      '<button type="button" data-ciclo="anual" aria-pressed="' + (ciclo[p] === "anual") + '">Anual</button></div>' +
-      '<div class="valor">' + precoHTML(p) + '</div>' +
-      '<ul class="itens">' + ITENS.map(function(it){ var v = it[p]; return '<li class="' + (v ? "on" : "off") + '"><i aria-hidden="true">' + it.ic + '</i><span><small>' + it.t + '</small><b>' + (v || "Não tem") + '</b></span></li>'; }).join("") + '</ul>' +
-      '<button type="button" class="bt" data-compra>Pagar com Pix</button></article>';
-  }
-  $("cartao-premium").innerHTML = cartao("premium");
-  function itensHTML(p){ return '<ul class="itens">' + ITENS.map(function(it){ var v = it[p]; return '<li class="' + (v ? "on" : "off") + '"><i aria-hidden="true">' + it.ic + '</i><span><small>' + it.t + '</small><b>' + (v || "Não tem") + '</b></span></li>'; }).join("") + '</ul>'; }
-  var gratis = '<article class="c" style="margin-top:18px"><h3>Grátis</h3><p class="frase">' + FRASE.gratis + '</p><div class="preco"><b>R$ 0</b></div><p class="mes">&nbsp;</p>' + itensHTML("gratis") +
-    '<a class="bt sec" href="/">Começar grátis</a></article>';
-  $("cartao-pro").innerHTML = cartao("pro") + gratis;
-  if(q.get("plano") === "pro"){ $("cartao-pro").hidden = false; $("outros").textContent = "Esconder outros planos"; $("outros").setAttribute("aria-expanded","true"); }
-  $("outros").onclick = function(){ var m = $("cartao-pro"), abrir = m.hidden; m.hidden = !abrir; this.setAttribute("aria-expanded", String(abrir));
-    this.textContent = abrir ? "Esconder outros planos" : "Ver outros planos"; if(abrir) m.scrollIntoView({ behavior:"smooth", block:"start" }); };
+  /* 09/12 · preço opção A: um cartão só, a Recarga (no servidor é o Pro de 1 mês, "pro-mensal", R$ 19,90) */
+  var R = D.RECARGA;
+  function itensHTML(){ return '<ul class="itens">' + [{ ic:"✦", t:"Abre", v:"As Fases 3 a 7" }].concat(ITENS.filter(function(it){ return it.pro; }).map(function(it){ return { ic:it.ic, t:it.t, v:it.pro }; }))
+      .concat([{ ic:"↻", t:"Vale", v:"30 dias, sem renovação" }]).map(function(it){ return '<li class="on"><i aria-hidden="true">' + it.ic + '</i><span><small>' + it.t + '</small><b>' + it.v + '</b></span></li>'; }).join("") + '</ul>'; }
+  $("cartao-recarga").innerHTML = '<article class="c premium recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
+    '<div class="valor"><div class="preco"><b>' + R.txt + '</b><span>/' + R.por + '</span></div></div>' +
+    '<p class="frase-r">' + R.frase + '</p>' + itensHTML() +
+    '<button type="button" class="bt" data-compra>Pagar com Pix</button></article>';
   document.addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b) return; var c = b.closest(".c"); if(!c) return; var p = c.dataset.p;
-    if(b.dataset.ciclo){ ciclo[p] = b.dataset.ciclo; c.querySelectorAll("[data-ciclo]").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.ciclo === ciclo[p])); }); c.querySelector(".valor").innerHTML = precoHTML(p); }
-    if(b.hasAttribute("data-compra")) pedeEmail(p, ciclo[p]);
+    var b = e.target.closest("button"); if(!b || !b.hasAttribute("data-compra")) return; pedeEmail("pro", "mensal");
   });
 
   /* ---------- criar o Pix ---------- */
@@ -229,7 +214,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   }
   function pedeEmail(p, c){
     erro(""); pendente = { p:p, c:c };
-    $("dados-sub").textContent = NOME[p] + (c === "anual" ? " anual (1 ano)" : " mensal (1 mês)") + ". Depois de pagar, o seu código aparece nesta página.";
+    $("dados-sub").textContent = nomeEscolha({ plano:p, meses: c === "anual" ? 12 : 1 }) + ". Depois de pagar, o seu código aparece nesta página.";
     tela("dados"); confereEmail(false); setTimeout(function(){ $("email1").focus(); }, 50);
   }
   $("email1").addEventListener("input", function(){ confereEmail(false); });
@@ -255,7 +240,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       .catch(function(e){ erro(e && e.message === "email_invalido" ? "Confira o e-mail: ele parece estar incompleto." : "Não conseguimos gerar o Pix agora. Confira a internet e tente de novo."); })
       .then(function(){ bt.disabled = false; bt.textContent = t; });
   }
-  function nomeEscolha(a){ return NOME[a.plano] + (a.meses === 12 ? " anual (1 ano)" : " mensal (1 mês)"); }
+  function nomeEscolha(a){ if(a.plano === "pro" && a.meses !== 12) return "Recarga 7entidos (30 dias)"; return NOME[a.plano] + (a.meses === 12 ? " anual (1 ano)" : " mensal (1 mês)"); }
   function tela(id){ ["escolher","dados","pagar","pronto"].forEach(function(x){ $(x).hidden = x !== id; }); scrollTo(0, 0); }
   function mostraPix(){
     tela("pagar");
