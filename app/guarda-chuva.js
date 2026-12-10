@@ -370,6 +370,7 @@ document.addEventListener("7e-fase-terminou", function(ev){
   setTimeout(tenta, 1400);
 });
 function telaDeEscolha(){
+  if(document.querySelector(".ct-ver")) return true;   /* 10/12: cartão dourado do fim da fase aberto */
   if(["gccor","pl-tela","rgmodal","f7cov"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0 && getComputedStyle(m).display !== "none"; })) return true;
   var p = document.getElementById("palco"); if(!p) return false;
   if(p.querySelector(".ti-gal,.rg-ops,.opts,.g22,.escala,.rg-esc,.rg-desl-n,.rg-palavras,.scol,.chips,.curtiu,.rg-sugs,input:not([type=hidden]),textarea,canvas")) return true;

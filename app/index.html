@@ -20,6 +20,13 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){})})}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+/* 10/12 · VISUAL DO BENTO (com os ajustes do Nizan) · SÓ NA PRÉVIA até o ok do Daniel e do Vicente.
+   Fora da prévia nada disto vale: a classe "bento" nem é posta. */
+var BENTO=(!/^(www\.)?7entidos\.com\.br$/i.test(location.hostname)||/[?&]previa/.test(location.search))&&!/[?&]publico/.test(location.search);
+if(BENTO){ document.documentElement.classList.add("bento");
+ document.write('<style>@font-face{font-family:"Atkinson Hyperlegible";font-weight:400 600;font-display:swap;src:url(/app/fontes/atkinson-400-normal.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:700 900;font-display:swap;src:url(/app/fontes/atkinson-700-normal.woff2) format("woff2")}@font-face{font-family:Manrope;font-weight:400 600;font-display:swap;src:url(/app/fontes/atkinson-400-normal.woff2) format("woff2")}@font-face{font-family:Manrope;font-weight:700 900;font-display:swap;src:url(/app/fontes/atkinson-700-normal.woff2) format("woff2")}<\/style>'); }
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
 <!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
@@ -924,6 +931,28 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 #voltar{font-size:19px!important;font-weight:800;padding:12px 20px!important;border:2px solid rgba(255,255,255,.35)!important;color:#f4ecdc!important;min-height:52px;box-sizing:border-box} /* 30/11 · Sala 30 */
 .jeito-fr2{font-size:19px;line-height:1.5;margin:10px 0;text-align:left} /* 30/11 · Sala 30 */
 </style>
+<style>
+/* ===== 10/12 · VISUAL DO BENTO · só vale com html.bento (prévia) ===== */
+html.bento body{font-family:"Atkinson Hyperlegible",Manrope,system-ui,sans-serif;line-height:1.4}
+/* abertura igual à cartela final dos anúncios (Nizan): azul-noite, medalhão girando 1 vez, "Um tempo seu, todo dia." */
+html.bento .entrar .entramdl .mdl{animation:mdlGira1 1s ease-out 1}
+@keyframes mdlGira1{from{transform:rotate(-360deg) scale(.9)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){html.bento .entrar .entramdl .mdl{animation:none}}
+html.bento .marcatxt span.piscadev{animation:none!important;font:700 24px/1.3 "Atkinson Hyperlegible",sans-serif!important;color:var(--ouro)!important;opacity:1!important}
+html.bento .duracao{font:700 18px "Atkinson Hyperlegible",sans-serif;letter-spacing:.02em;text-transform:none}
+/* nada piscando: o botão principal não pulsa */
+html.bento .btn.cta{animation:none}
+/* nada em MAIÚSCULAS, rótulos com 18 px ou mais */
+html.bento *:not(#rsg-cod){text-transform:none!important}
+html.bento .rot,html.bento .nomesent,html.bento .porta3 .pt-rot,html.bento .saborear .passo3,html.bento .grupoc,html.bento .gcard .titc,html.bento .f3dia,html.bento .scol small,html.bento .rsm-d>b,html.bento .ph-canva b,html.bento .jeito-rot,
+html.bento .rg-brisa b,html.bento .rg-bloco,html.bento .rg-curio b,html.bento .f3m-cur small,html.bento .rg-reforco small,html.bento .rg-foco small,html.bento .rg-ph b,html.bento .fd-selo,html.bento .fd-cartao small,html.bento .jf-crono small,html.bento .jf-amostra small,html.bento .f7-tx small,html.bento .jf-nota small,
+html.bento .rsg-linha,html.bento .rsg-msg{font-family:"Atkinson Hyperlegible",sans-serif!important;font-size:18px!important;letter-spacing:.01em!important;font-weight:700}
+html.bento .rsg-linha,html.bento .rsg-msg{font-weight:400}
+/* cabeçalho fixo das fases com o selo colorido da fase */
+html.bento .const .xde7{font:700 18px "Atkinson Hyperlegible",sans-serif}
+html.bento .const .xde7 small{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--creme);letter-spacing:0;margin:2px 0}
+html.bento .const .selo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#0a1128;font:700 18px/1 "Atkinson Hyperlegible",sans-serif;font-style:normal;box-shadow:0 0 0 2px rgba(10,17,40,.9),0 0 0 4px var(--c);flex:none}
+</style>
 </head>
 <body>
 <div class="fundo on" id="fundoA"></div><div class="fundo" id="fundoB"></div><div class="sete7" id="sete7"></div>
@@ -1268,7 +1297,7 @@ function claro(h){ const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); return "
 function mixCor(h,t){ const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), b=[10,17,40]; return "rgb("+a.map((x,k)=>Math.round(x*t+b[k]*(1-t))).join(",")+")"; }
 function rgba(h,al){ return "rgba("+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(",")+","+al+")"; }
 let FUNDO_ATUAL="noite";
-function fundoCor(cor){ const chave=cor||"noite"; if(chave===FUNDO_ATUAL) return; FUNDO_ATUAL=chave;
+function fundoCor(cor){ if(window.BENTO) cor=null; /* 10/12 Bento (prévia): fundo azul-noite fixo */ const chave=cor||"noite"; if(chave===FUNDO_ATUAL) return; FUNDO_ATUAL=chave;
   const a=document.getElementById("fundoA"), b=document.getElementById("fundoB"); if(!a||!b) return;
   const vai=a.classList.contains("on")?b:a, sai=vai===a?b:a;
   vai.style.background = cor
@@ -1276,7 +1305,7 @@ function fundoCor(cor){ const chave=cor||"noite"; if(chave===FUNDO_ATUAL) return
     : "";
   vai.classList.add("on"); sai.classList.remove("on");
   document.getElementById("sete7").classList.toggle("on",!cor); }
-function brilho(cor){ document.body.style.setProperty("--glow", cor?cor+"26":"rgba(245,197,66,.10)"); }
+function brilho(cor){ if(window.BENTO) cor=null; document.body.style.setProperty("--glow", cor?cor+"26":"rgba(245,197,66,.10)"); }
 function anel(cls="respira", acesa=-1, feitos=[], img=""){ return `<div class="anel ${cls}">${img?`<img src="${img}" alt="Brisa">`:""}${SENT.map((s,i)=>`<i style="--c:${s.cor};--a:${i*360/7}deg;--d:${i*.35}s" class="${acesa<0?"":(i===acesa?"acesa":(feitos.includes(i)?"":"apag"))}"></i>`).join("")}</div>`; }
 
 function desenha(){
@@ -1330,7 +1359,7 @@ function fraseAbertura(){ let i=0; if(PREVIA){ try{ const k=+localStorage.getIte
 function brisa(){
   if(!entrou){
     document.getElementById("pularbtn").hidden=true;
-    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">PRIMEIRA VISITA · UNS 7 MINUTOS</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
+    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">${window.BENTO?"Um tempo seu, todo dia.":"A vida é feita de boas sensações."}</span></div><p class="duracao">${window.BENTO?"Primeira visita · uns 7 minutos":"PRIMEIRA VISITA · UNS 7 MINUTOS"}</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
     return;
   }
   mostra(`${videoBrisa(VID1,LEG1)}
@@ -2928,6 +2957,8 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=7"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=5"><\/script>')</script>
+<!-- 10/12 · cartão dourado no fim de cada fase (Nizan) · SÓ NA PRÉVIA -->
+<script>if(window.BENTO) document.write('<script src="'+(NO_SITE?"/app/":"")+'cartao-fase.js?v=1"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
@@ -2999,7 +3030,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 08/12 · Fases 6 e 7, Bloco 1: o que as Fases 1 a 5 aprenderam, num pacote só para a Fase 6 (só lê a ficha; o painel aparece só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-resumo.js?v=5"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=10"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=11"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=8"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
@@ -3018,5 +3049,21 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=2"><\/script>')</script>
+<script>
+/* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
+(function(){ if(!window.BENTO) return;
+  const CORES=["#f5c542","#dcb6ff","#ff86c0","#ff8a3d","#5ccf8a","#7fd3ff","#a78bfa"];
+  function selo(){ const sm=document.querySelector("#xde7 small"); if(!sm||sm.querySelector(".selo")) return; const m=/Fase\s*(\d)/i.exec(sm.textContent||""); if(!m) return;
+    const n=+m[1]; if(n<1||n>7) return; const i=document.createElement("i"); i.className="selo"; i.setAttribute("aria-hidden","true"); i.style.setProperty("--c",CORES[n-1]); i.textContent=n; sm.insertBefore(i,sm.firstChild); }
+  const AVANCA=/^(começar|comecar|continuar|vamos|seguir|abrir|entrar|ganhar|pronto|próxim|proxim|concluir|terminar)/i;
+  function umOuro(){ const p=document.getElementById("palco"); if(!p) return; const cenas=p.querySelectorAll(".cena");
+    (cenas.length?[...cenas]:[p]).forEach(c=>{ const bs=[...c.querySelectorAll(".btn:not(.sec)")].filter(b=>b.offsetParent!==null&&!b.hidden); if(bs.length<2) return;
+      const pri=bs.find(b=>AVANCA.test((b.innerText||"").trim()))||bs[bs.length-1]; bs.forEach(b=>{ if(b!==pri) b.classList.add("sec","sec-auto"); }); }); }
+  let pend=0; function agenda(){ if(pend) return; pend=requestAnimationFrame(()=>{ pend=0; umOuro(); setTimeout(umOuro,400); }); }
+  function liga(){ const c=document.getElementById("const"); if(c){ new MutationObserver(selo).observe(c,{childList:true,subtree:true,characterData:true}); selo(); }
+    const p=document.getElementById("palco"); if(p){ new MutationObserver(agenda).observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]}); agenda(); } }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",liga); else liga();
+})();
+</script>
 </body>
 </html>
