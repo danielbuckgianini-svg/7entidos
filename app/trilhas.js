@@ -114,8 +114,8 @@
   /* 10/12 · ordem da voz da Brisa: com "Som: desligado", NENHUM som do app toca (falas gravadas, vídeos e efeitos ficam mudos).
      Por enquanto só na PRÉVIA. */
   if (typeof PREVIA !== "undefined" && PREVIA) try {
-    var play0 = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { if (!ligada && this !== au) this.muted = true; return play0.apply(this, arguments); };
+    var playSom0 = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { if (!ligada && this !== au) this.muted = true; return playSom0.apply(this, arguments); };
     /* desligou no meio de uma fala: cala o que estiver tocando agora */
     b.addEventListener("click", function () { if (!ligada) { try { window.brisaPara && window.brisaPara(); } catch (e) {} document.querySelectorAll("video").forEach(function (m) { m.muted = true; }); } });
   } catch (e) {}

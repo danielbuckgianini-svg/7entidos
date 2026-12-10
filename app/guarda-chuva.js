@@ -364,6 +364,17 @@ GC.coringa = coringa; GC.FASE_DIMS = FASE_DIMS; GC.entrega = entrega; GC.cena = 
 document.addEventListener("7e-fase-terminou", function(ev){
   var n = ev.detail && ev.detail.fase; if(!FASE_DIMS[n]) return;
   var s = ler(); if(s.coringa[n]) return; s.coringa[n] = Date.now(); grava(s);
-  setTimeout(function(){ coringa(n, FASE_DIMS[n]); }, 1400);
+  /* 10/12 · Vicente 5.1 (URGENTE): o Tira-Teima nunca abre por cima de uma tela de escolha (ex.: a Galeria "Escolha as 3 fotos",
+     que travava em 0 de 3). Se ela estiver escolhendo, espera e abre na próxima tela calma (fim de fase, mapa, tela de espera). */
+  var tenta = function(){ if(telaDeEscolha()) return setTimeout(tenta, 1500); coringa(n, FASE_DIMS[n]); };
+  setTimeout(tenta, 1400);
 });
+function telaDeEscolha(){
+  if(["gccor","pl-tela","rgmodal","f7cov"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0 && getComputedStyle(m).display !== "none"; })) return true;
+  var p = document.getElementById("palco"); if(!p) return false;
+  if(p.querySelector(".ti-gal,.rg-ops,.opts,.g22,.escala,.rg-esc,.rg-desl-n,.rg-palavras,.scol,.chips,.curtiu,.rg-sugs,input:not([type=hidden]),textarea,canvas")) return true;
+  var bts = [].filter.call(p.querySelectorAll("button"), function(b){ return b.offsetParent !== null && !b.disabled; });
+  return bts.length >= 3;   /* 3 ou mais botões na tela = ela está escolhendo */
+}
+GC.telaDeEscolha = telaDeEscolha;
 })();
