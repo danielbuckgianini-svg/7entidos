@@ -1145,7 +1145,7 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
     <h2 style="margin-top:10px">${rgReguaPronta()?"Você completou a sua régua, do 10 ao 0.":A.pulou?"Tudo bem pular o 0.":"Seu "+LAB(n)+" está na régua."}</h2>
     ${(rgAberto=null,rgBarra11({nova:n}))}
     ${window.plantaFolhaHTML&&!A.pulou?plantaFolhaHTML("f3:"+n):""}
-    <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>🎁</span>Abrir o baú surpresa</button></div>
+    <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>${window.IC7?IC7("🎁","presente"):"🎁"}</span>Abrir o baú surpresa</button></div>
     <div style="margin-top:12px"><button class="btn" type="button" onclick="click();rgTela()">Seguir</button></div>
     <div style="margin-top:12px"><button class="btn sec" type="button" onclick="rgCompartilhaRegua()">📲 Mandar no WhatsApp</button></div>`); }
 
@@ -1303,7 +1303,7 @@ function rgPrecisaSurpresa(){ return !!(RG.primeiroDia && rgDia()>1 && RG.surpre
 function rgSurpresa(){ window.RG_TELA="surpresa"; const tipo=["curiosidade","viagem","bau"][(rgDia()-2)%3]; RG.surpresaTipo=tipo; rgSalva(); rgTopo("surpresa");
   if(tipo==="viagem") return rgViagem30(0);
   if(tipo==="bau") return mostra(`<div class="rot">Surpresa do dia</div><h2>Tem um baú esperando você.</h2>
-      <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>🎁</span>Abrir o baú</button></div>
+      <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>${window.IC7?IC7("🎁","presente"):"🎁"}</span>Abrir o baú</button></div>
       <div style="margin-top:14px"><button class="btn" type="button" onclick="rgFimSurpresa()">Seguir</button></div>`);
   const cu=rgCurio(RG.curIdx,"Você sabia?"); RG.curIdx++; rgSalva();
   mostra(`<div class="rot">Surpresa do dia</div>${cu}

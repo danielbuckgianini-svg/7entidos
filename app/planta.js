@@ -183,7 +183,7 @@ window.plantaToca = function(){ try{ click(); }catch(e){} try{ vibra(10); }catch
   rgModal(`${cxFala(t)}
     <p class="pl-and">${ANDARES.map((a,i)=>`<span class="${i<k?"ok":i===k?"agora":""}">${i<k?"✓ ":""}${esc(a)}</span>`).join("")}</p>
     <div class="col"><button class="btn sec" type="button" id="plvoz" onclick="brisaFala(window.PL_FALA_FASE[${n}],this,'${arqFase(n)}')">▶ Ouvir a Brisa</button>
-      <button class="btn sec" type="button" onclick="plantaDuvida()">💬 Tenho uma dúvida</button>
+      <button class="btn sec" type="button" onclick="plantaDuvida()">${window.IC7?IC7("💬","balao"):"💬"} Tenho uma dúvida</button>
       ${nFr?`<button class="btn sec" type="button" onclick="brisaPara();rgFechaModal();fichaTelaFrases()">O que eu escrevi</button>`:""}
       <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
 window.plantaFala = function(){ const n=faseAgora(); brisaFala(FALA_FASE[n],document.getElementById("plvoz"),arqFase(n)); };
