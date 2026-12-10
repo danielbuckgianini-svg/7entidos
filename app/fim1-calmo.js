@@ -1,12 +1,12 @@
 /* =====================================================================
-   7entidos · FIM DA FASE 1 MAIS CALMO (10/12, avaliação do time, itens 17 e 18) · SÓ NA PRÉVIA
+   7entidos · FIM DA FASE 1 MAIS CALMO (10/12, avaliação do time, itens 17 e 18) · PRÉVIA E OFICIAL (10/12 19h36, ordem do Daniel)
    Item 17: a animação do retrato não segura mais o botão: em 3 s tudo fica à vista (a voz da Brisa continua).
    Item 18: uma coisa por vez. "Começar a Fase 2" em destaque logo depois do retrato; "Compartilhar meu retrato"
    e "Convidar alguém" ficam atrás de um botão só ("Mandar para alguém"); o pedido de aviso no celular
    sai daqui e fica para o fim da Fase 2 (o volta-diaria.js já oferece lá).
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA) return;
+if(!((typeof PREVIA !== "undefined" && PREVIA) || (typeof CORR !== "undefined" && CORR))) return;   /* 10/12 19h36: vale também no oficial */
 var css = document.createElement("style");
 css.textContent = ".f1-mais{display:flex;flex-direction:column;gap:10px;margin-top:10px}.f1-mais[hidden]{display:none}" +
   "#rtfim .f1-maisbt{margin-top:14px}#rtfim .f1-c2{margin:14px auto 4px}";

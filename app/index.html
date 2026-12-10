@@ -998,6 +998,9 @@ const LEG2 = [[1.0,3.0,"Você já me contou do que gosta."],[3.0,4.7,"Agora vem 
 /* 01/12 · liberação das fases: na prévia, "?publico" no fim do link mostra o app como uma pessoa comum vê (o painel de teste da liberação continua). */
 const PREVIA_SITE = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search) || false;
 const PREVIA = PREVIA_SITE && !/[?&]publico/.test(location.search);
+/* 10/12 19h36 · Daniel: as 23 correções da avaliação do time valem no app oficial. Para voltar tudo de uma vez, troque para false. */
+const CORR1012 = true;
+const CORR = PREVIA || CORR1012;
 /* 10/12 · Daniel (opção B, 16h58 UTC): as Fases 6 e 7 novas (com a IA) valem no OFICIAL. false = volta para as antigas (fase6.js/fase7.js). */
 const F67_NOVAS = true;
 /* 10/12 · Daniel: interruptor da IA + limite por pessoa por dia (arquivo app/ia.json, lido a cada abertura, sem cache).
@@ -1096,9 +1099,9 @@ const F1_VISIVEIS={
  /* 10/12 · avaliação do time, item 23 (só na prévia): cada sentido só com o que é dele. Saem do Corpo o banho (é do Tato),
     a grama (Tato), o alongar e a rede (Equilíbrio); entram ombros soltando, cochilo da tarde e coração acelerado de alegria.
     O Churrasco fica só no Sabor (sai do Cheiro). Quem já escolheu uma opção que saiu continua com a resposta guardada. */
- corpo:PREVIA?["Espreguiçar ao acordar","Respirar fundo","Ombros soltando","Cansaço bom depois de exercício","Cochilo da tarde","Pés para cima no fim do dia","Coração acelerado de alegria"]
+ corpo:CORR?["Espreguiçar ao acordar","Respirar fundo","Ombros soltando","Cansaço bom depois de exercício","Cochilo da tarde","Pés para cima no fim do dia","Coração acelerado de alegria"]
    :["Espreguiçar ao acordar","Respirar fundo","Banho quente relaxando","Cansaço bom depois de exercício","Deitar na grama","Alongamento","Pés para cima no fim do dia","Deitar na rede"],
- ...(PREVIA?{olfato:["Café passando","Bolo no forno","Roupa limpa","Terra molhada","Grama cortada","Maresia","Perfume de quem você ama","Rosas","Pão quentinho","Pipoca","Cheirinho de bebê"]}:{})
+ ...(CORR?{olfato:["Café passando","Bolo no forno","Roupa limpa","Terra molhada","Grama cortada","Maresia","Perfume de quem você ama","Rosas","Pão quentinho","Pipoca","Cheirinho de bebê"]}:{})
 };
 const F1_FOTO_PENDENTE=new Set(PREVIA?[]:["equilibrio|Parque de diversões"]);
 F1_FOTO_PENDENTE.forEach(k=>{ try{ const [sid,n]=k.split("|"), im=new Image(); im.onload=()=>F1_FOTO_PENDENTE.delete(k); im.src=CANVA_F+arqCanva(sid,n); }catch(e){} });
@@ -1485,7 +1488,7 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
   /* 10/12 · avaliação do time, item 21 (só na prévia): a lista do ano abre perto de 1975 (antes abria em 2008).
      O "--" (nada escolhido) fica entre 1976 e 1975: o celular abre a lista ali. Nada vem marcado por ela. */
   const ANO_MEIO=1975;
-  if(PREVIA && !v.a){ anos=""; for(let a=anoMax;a>=anoMax-82;a--){ if(a===ANO_MEIO) anos+=`<option value="" selected>--</option>`; anos+=`<option value="${a}">${a}</option>`; } }
+  if(CORR && !v.a){ anos=""; for(let a=anoMax;a>=anoMax-82;a--){ if(a===ANO_MEIO) anos+=`<option value="" selected>--</option>`; anos+=`<option value="${a}">${a}</option>`; } }
   /* 01/12 · plantinha, Bloco 1: o que ela é, em frase curta, com "Ouvir" */
   const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
@@ -1495,7 +1498,7 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
     <div class="nasc">
       <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
       <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
-      <label>Ano<select id="na">${PREVIA&&!v.a?"":`<option value="">--</option>`}${anos}</select></label>
+      <label>Ano<select id="na">${CORR&&!v.a?"":`<option value="">--</option>`}${anos}</select></label>
     </div>
     ${PREVIA?"":`<button class="slink nasc-hlink" type="button" id="nhlink" ${v.h?"hidden":""} onclick="this.hidden=true;document.getElementById('nhcx').hidden=false">Sei a hora em que nasci</button>
       <label class="nasch" id="nhcx" ${v.h?"":"hidden"}>A hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
@@ -1733,7 +1736,7 @@ function comecar2(){ click(); destravaVideo(VID2); if(!inicio2){ inicio2=Date.no
 /* abertura da Fase 2: vídeo curto da Brisa (~15 s), do mesmo jeito do primeiro */
 /* 10/12 · avaliação do time, item 20 (só na prévia): ela fica sabendo da Recarga ANTES da Fase 3, no começo da Fase 2.
    Sem preço e sem botão de compra aqui. No app Android e para quem já tem a Recarga, não aparece. */
-function avisoRecargaF2(){ try{ if(!PREVIA || !window.LIB || (LIB.androidApp && LIB.androidApp()) || (LIB.plano && LIB.plano().tipo!=="gratis")) return ""; }catch(e){ return ""; }
+function avisoRecargaF2(){ try{ if(!CORR || !window.LIB || (LIB.androidApp && LIB.androidApp()) || (LIB.plano && LIB.plano().tipo!=="gratis")) return ""; }catch(e){ return ""; }
   return `<p class="miud" style="font-size:18px;margin:6px 0 12px">As Fases 1 e 2 são grátis. Depois, as Fases 3 a 7 abrem com a Recarga de 30 dias, que não renova sozinha.</p>`; }
 function abre2(p){
   mostra(`<div class="rot">Fase 2</div>${videoBrisa(VID2,LEG2,"menor")}<div id="semvideo" hidden><p class="fala">${comNome("Você já me contou do que gosta, {n}. Agora vem a outra metade: desafios rápidos para os seus sentidos.","Você já me contou do que gosta. Agora vem a outra metade: desafios rápidos para os seus sentidos.")}</p></div>
@@ -1875,7 +1878,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   const el=c2.querySelector("#vleg"), lb=c2.querySelector("#vlegb"), area=c2.querySelector("#momento"), t0=Date.now();
   /* 10/12 · correções do time, item 3 (SÓ NA PRÉVIA): o momento de olhos fechados não fica parado. Foto suave do lugar no fundo,
      barra de tempo com "Faltam N s" e o toque responde desde o 1º segundo (antes: 20 a 50 s sem nada mudando na tela) */
-  if(PREVIA){ const FOTO_M={praia:"viagem-praia.webp",livro:"viagem-livros.webp",limao:"viagem-limao.webp",limaoMilk:"viagem-limao.webp",milk:"viagem-milkshake.webp"};
+  if(CORR){ const FOTO_M={praia:"viagem-praia.webp",livro:"viagem-livros.webp",limao:"viagem-limao.webp",limaoMilk:"viagem-limao.webp",milk:"viagem-milkshake.webp"};
     if(FOTO_M[id]){ area.classList.add("vcomfoto"); const fi=document.createElement("img"); fi.className="vfoto"; fi.src=FOTO_M[id]; fi.alt=""; area.insertBefore(fi,area.firstChild); }
     const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
     const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
@@ -2018,7 +2021,7 @@ const JOGOS={
         /* 04/12 · Bloco 2, item 4 (pedido do Daniel): depois das 4 comidas, tudo passa sozinho, sem botão.
            A tela do momento mostra a frase por 3 s e o momento começa sozinho (só se ela ainda estiver no jogo). */
         const intro=(dica,depois)=>mostra(`${cabSabor(dica)}<p class="gesto">Feche os olhos e imagine comigo.</p><div class="auto-segue" aria-hidden="true"><i></i></div>`, c4=>{ let foi=false;
-          if(PREVIA&&c4) c4.addEventListener("pointerdown",()=>{ if(foi||!aindaNoJogo(s)) return; foi=true; depois(); },{once:true});   /* 10/12 · item 3: o toque já começa o momento (antes esperava 3 s sem responder) */
+          if(CORR&&c4) c4.addEventListener("pointerdown",()=>{ if(foi||!aindaNoJogo(s)) return; foi=true; depois(); },{once:true});   /* 10/12 · item 3: o toque já começa o momento (antes esperava 3 s sem responder) */
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
@@ -2031,7 +2034,7 @@ const JOGOS={
           c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); },"Momento do cheiro"); }); }); },
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
   equilibrio(s,fim){ /* 10/12 · avaliação do time, item 6 (só na prévia): 3 níveis, "Terminei" sempre na tela, no "só tocar" a dica diz "toque", e o fim só diz o que mediu */
-    const P6=!!PREVIA, VEL=P6?[1700,1250,900]:[1700,1450,1250,1080,940,820,720,640]; resp.equilibrio_niveis=VEL.length; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
+    const P6=!!CORR, VEL=P6?[1700,1250,900]:[1700,1450,1250,1080,940,820,720,640]; resp.equilibrio_niveis=VEL.length; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
     mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1${P6?" de "+VEL.length:""}</div>
       <div class="trilha" id="tr" style="--nv:${COR_NIVEL[0]}" aria-label="Trilha da bolinha: toque na bolinha e segure"><span class="bola2" id="b2"><i class="anelb" id="ab"></i></span></div><div class="res" id="res"></div>
       <button class="btn sec" id="sotoque" type="button" style="margin-top:12px">Prefiro só tocar</button>${P6?'<button class="btn" id="eqfim" type="button" style="margin-top:12px">Terminei</button>':""}`, c=>{
@@ -3021,16 +3024,16 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=9"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=8"><\/script>')</script>
 <!-- 10/12 · cartão dourado no fim de cada fase (Nizan) · SÓ NA PRÉVIA -->
 <script>if(window.BENTO) document.write('<script src="'+(NO_SITE?"/app/":"")+'cartao-fase.js?v=1"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=62"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=63"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=17"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=18"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=35"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=3"><\/script>')</script>
@@ -3085,7 +3088,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=6"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=23"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=25"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
@@ -3121,10 +3124,10 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=6"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=5"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
