@@ -88,23 +88,35 @@ css.textContent = `
 `;
 document.head.appendChild(css);
 
+/* 10/12 · regra de ouro 2 (Sala 33): cada frase mostra de onde veio ("Você escolheu: barulho do mar e dançar") */
+function prova(tema){ const L=[];
+  SENT.forEach(s=>{ const o=resp["gosto_"+s.id]; if(o && temasDe(o).includes(tema)) L.push(o); });
+  const amo = resp.tesouro_r1 || {};
+  Object.keys(TAG).forEach(nome=>{ if(amo[slugT(nome)]==="amo" && temasDe(nome).includes(tema) && !L.includes(nome)) L.push(nome); });
+  if(!L.length) return "";
+  const n = L.slice(0,2).map(x=>x.toLowerCase());
+  return `<small class="hip-prova">Você escolheu: ${esc(n.join(" e "))}</small>`; }
+const cssProva = document.createElement("style");
+cssProva.textContent = ".hip-ops .btn:has(.hip-prova){flex-direction:column}.hip-prova{display:block;margin-top:6px;font-size:18px;font-weight:600;opacity:.85}";
+document.head.appendChild(cssProva);
 function montaHipoteses(c){
   const fim = c && c.querySelector("#rtfim"); if(!fim || fim.dataset.hip) return; fim.dataset.hip="1";
   const ja = resp.retrato_hipotese;
   let H = hipoteses();
   if(ja && ja.mostradas && ja.mostradas.length===3) H = ja.mostradas.map(t=>H.find(x=>x.tema===t) || {tema:t,pontos:0,sentidos:[]});
-  else H = embaralha(H);
+  else H = embaralha(H.filter(h=>h.pontos>0));   /* 10/12 · regra de ouro 2: só o que tem prova nas escolhas dela (antes entrava tema com 0 ponto) */
   const segue = fim.innerHTML;   /* "mapa exclusivo" + "Começar a Fase 2" (aparecem depois da escolha) */
   fim.innerHTML = `<div class="hip">
       <h3>O que eu aprendi sobre você</h3>
       <p class="sub">Qual dessas tem mais a ver com você?</p>
-      <div class="hip-ops">${H.map(h=>`<button class="btn sec ${ja&&ja.escolha===h.tema?"sel":""}" type="button" data-t="${h.tema}">${esc(TEMAS[h.tema].frase)}</button>`).join("")}
+      <div class="hip-ops">${H.map(h=>`<button class="btn sec ${ja&&ja.escolha===h.tema?"sel":""}" type="button" data-t="${h.tema}">${esc(TEMAS[h.tema].frase)}${prova(h.tema)}</button>`).join("")}
         <button class="btn sec ${ja&&ja.escolha==="nenhuma"?"sel":""}" type="button" data-t="nenhuma">Nenhuma tem a ver comigo</button></div>
       <p class="hip-ok" id="hipok" ${ja?"":"hidden"}>${PREVIA?"":"Anotado! Gostei de saber."}</p>
     </div>
     <div class="hip-segue" id="hipsegue" ${ja?"":"hidden"}>${segue}</div>`;
   /* 10/12 · Vicente 1.2: a tela final vira DUAS. 1ª: o retrato (Tesouro + fotos) e "Seguir". 2ª: só a pergunta e, depois dela, "Começar a Fase 2". */
   const hip = fim.querySelector(".hip"); hip.hidden = true;
+  if(!H.length){ hip.remove(); fim.querySelector("#hipsegue").hidden = false; return; }   /* regra de ouro 2: sem prova, não pergunta */
   fim.insertAdjacentHTML("afterbegin", `<div class="rt-segue1"><button class="btn" type="button" id="rtseg1">Seguir</button></div>`);
   fim.querySelector("#rtseg1").onclick = () => { try{ click(); }catch(e){}
     [...c.children].forEach(x=>{ if(x!==fim) x.hidden = true; }); fim.querySelector(".rt-segue1").remove(); hip.hidden = false;
