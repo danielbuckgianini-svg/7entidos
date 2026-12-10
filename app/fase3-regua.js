@@ -839,14 +839,14 @@ const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="ultimo" && A.foco) return `<b>${esc(cap(A.foco.t))}</b> é um ${LAB(n)} para você quando é…`;
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
-  if(op.tipo==="deslizar") return (typeof PREVIA!=="undefined"&&PREVIA)&&n===10 ? `É 10 mesmo?` : `Onde isso fica na sua régua?`;   /* 10/12 · Vicente 3.1 */
+  if(op.tipo==="deslizar") return n===10 ? `É 10 mesmo?` : `Onde isso fica na sua régua?`;   /* 10/12 · Vicente 3.1 */
   if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${LAB(n)}</b>?`;
   return `Qual destas você <b>daria nota ${LAB(n)}</b>?`; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
 const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
-  : op.tipo==="deslizar" ? ((typeof PREVIA!=="undefined"&&PREVIA)&&A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
+  : op.tipo==="deslizar" ? (A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
   : "Última pergunta deste número.";
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
@@ -1238,10 +1238,10 @@ window.rgRodadaExtra = function(A){ const n=A.num;
   if(A.confirmou || n<5 || !A.foco || A.rodadas>=MAX_RODADAS(n)) return null;
   if(n>=6 && !A.ultimoFeito) return null;
   if(RG.ultFmt==="deslizar") return null;
-  if((typeof PREVIA!=="undefined"&&PREVIA)&&n!==10) return null;   /* 10/12 · Vicente 3.1: não pergunta de novo onde fica o que ela acabou de dizer; só o 10 confere: "É 10 mesmo?" */
+  if(n!==10) return null;   /* 10/12 · Vicente 3.1: não pergunta de novo onde fica o que ela acabou de dizer; só o 10 confere: "É 10 mesmo?" */
   return {tipo:"deslizar", itens:[{t:A.final||cap(A.foco.t)+(A.porque?" · "+minus(A.porque.t):""),s:A.foco.s,o:"conf"}]}; };
 window.rgDeslizarHTML = function(A,op){ const v=A.sel&&A.sel.v!=null?A.sel.v:null, k=COR_NUM[A.num];
-  if((typeof PREVIA!=="undefined"&&PREVIA)&&A.num===10) return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
+  if(A.num===10) return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
   <div class="rg-dez"><button type="button" class="btn" onclick="rgDesliza(10)">Sim</button><button type="button" class="btn sec" onclick="rgDesliza(9)">Quase</button></div>`;
   return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
   <div class="rg-desl" style="--k:${k}">
@@ -1569,7 +1569,7 @@ function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o 
   if(rgF4Feitas()>=F4_MIN && rgMotivosOk()) return rgF4Fim();
   if(!fila() && !rgMotProxima() && !(rgF4Feitas()<F4_MIN && rgF4Repete())) return rgF4Fim();
   return rgMotivo(); }
-/* 10/12 · Vicente 4.1 (só na prévia): o fim da Fase 4 diz o motivo nº 1 ("Em 6 de 6, você escolheu a pausa.") */
+/* 10/12 · Vicente 4.1 (oficial desde 10/12, com os 3 oks): o fim da Fase 4 diz o motivo nº 1 ("Em 6 de 6, você escolheu a pausa.") */
 const MOT_CURTO = {soc:"quem você ama", pau:"a pausa", sen:"a sensação", con:"o agrado no fim", jei:"o seu jeito", des:"o desafio"};
 function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0;
   F.seq.forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; tot++; c[v.a]=(c[v.a]||0)+1; });
@@ -1580,7 +1580,7 @@ function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fas
   const n=motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
-    <h2>${(PREVIA&&rgF4Top())||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
+    <h2>${rgF4Top()||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
     ${window.plantaFestaHTML?plantaFestaHTML(4):""}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>
     ${PREVIA?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }
