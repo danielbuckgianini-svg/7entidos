@@ -20,7 +20,15 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){})})}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/* Letra Atkinson Hyperlegible (feita para leitura fácil). O nome "Manrope" aponta para ela,
+   porque muitas telas antigas pedem Manrope direto no código. */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400 600;font-display:swap;src:url(fontes/atkinson-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700 900;font-display:swap;src:url(fontes/atkinson-700-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:400 600;font-display:swap;src:url(fontes/atkinson-400-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:700 900;font-display:swap;src:url(fontes/atkinson-700-normal.woff2) format("woff2")}
+</style>
 <script src="/pesquisa/config.js"></script>
 <!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
 <!-- 02/12 · aviso de novidades: antes de tudo, para saber se a pessoa já usava o app -->
@@ -40,7 +48,7 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 /* ===== APP NOVO 7ENTIDOS · Fase 1 (a partir da pesquisa "Monte o app") ===== */
 :root{--noite:#0a1128;--noite2:#111b3d;--ouro:#f5c542;--creme:#f4ecdc;--azul:#a9b3d1;--linha:rgba(169,179,209,.18)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--noite);color:var(--creme);font-family:Manrope,system-ui,sans-serif;font-size:19px;line-height:1.45}
+html,body{margin:0;min-height:100%;background:var(--noite);color:var(--creme);font-family:"Atkinson Hyperlegible",Manrope,system-ui,sans-serif;font-size:19px;line-height:1.45}
 body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#1d2b6b 0%,#111b3d 38%,#0a1128 72%) fixed;overflow-x:hidden;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(169,179,209,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(169,179,209,.05) 1px,transparent 1px);background-size:52px 52px;-webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 15%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 20%,#000 15%,transparent 70%)}
