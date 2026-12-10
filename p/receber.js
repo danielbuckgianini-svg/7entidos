@@ -147,7 +147,7 @@
       .catch(function () { abrindo = false; erro("Sem internet agora", "Seu presente continua guardado. Abra o link de novo."); });
   }
   function jaAberto(d) {
-    $("ja-texto").textContent = "O presente foi aberto em outro celular." + (d.fim_premium ? " O mês de Premium vai até " + data(d.fim_premium) + "." : "");
+    $("ja-texto").textContent = "O presente foi aberto em outro celular." + (d.fim_premium ? " O mês de Recarga vai até " + data(d.fim_premium) + "." : "");
     ver("r-ja");
   }
   function continuarAberto() {
@@ -164,7 +164,7 @@
   function mostrarMes() {
     var c = recebido.conteudo || {};
     nomes(c.de_nome); caixa("caixa-aberta", c.embrulho);
-    $("premium-ate").textContent = recebido.fim_premium ? "Premium ligado neste celular até " + data(recebido.fim_premium) + "." : "";
+    $("premium-ate").textContent = recebido.fim_premium ? "Recarga ligada neste celular até " + data(recebido.fim_premium) + "." : "";
     $("recado").textContent = c.recado || "";
     $("cartao-recado").hidden = !c.recado;
     ver("r-mes");

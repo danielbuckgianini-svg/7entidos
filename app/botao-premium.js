@@ -17,7 +17,9 @@
 (function(){
 if(typeof PREVIA === "undefined" || !PREVIA) return;
 var KN = "7e_premium_nome", KC = "7e_premium_conta";
-var NOMES = { momento:"Meu momento Premium", cantinho:"Meu cantinho Premium" };
+/* 10/12 · aviso-geral-sem-pro-premium-1012: não existe mais Pro nem Premium, só a Recarga (abre as Fases 3 a 7). */
+var NOMES = { momento:"Abrir as fases", cantinho:"Ver a Recarga" };
+var NOMES_BR = { momento:"Abrir<br>as fases", cantinho:"Ver a<br>Recarga" };
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 var qual = lsGet(KN); if(!NOMES[qual]){ qual = Math.random() < 0.5 ? "momento" : "cantinho"; lsSet(KN, qual); }
@@ -36,7 +38,7 @@ var visto = false;
 
 /* ---------- Bloco 1 · o botão ---------- */
 var b = document.createElement("button"); b.type = "button"; b.id = "prembtn"; b.className = "prembtn";
-b.innerHTML = '<span aria-hidden="true">✦</span><b>' + NOMES[qual].replace(" Premium", "<br>Premium") + '</b>';
+b.innerHTML = '<span aria-hidden="true">✦</span><b>' + NOMES_BR[qual] + '</b>';
 b.setAttribute("aria-label", NOMES[qual]);
 b.onclick = function(){ tq(); ev("premium_botao_toque"); janela(); };
 
@@ -44,7 +46,7 @@ function faseDaTela(){ var t = document.getElementById("const"); if(!t || t.hidd
   var m = /FASE\s*(\d)/i.exec(t.innerText || ""); return m ? +m[1] : 0; }
 function confere(){
   var topo = document.querySelector(".topo"), n = faseDaTela(), p = plano();
-  var mostra = topo && !topo.hidden && n >= 1 && n <= 6 && p !== "premium" && !document.getElementById("pl-tela");
+  var mostra = topo && !topo.hidden && n >= 1 && n <= 6 && p === "gratis" && !document.getElementById("pl-tela");
   if(mostra && b.parentNode !== topo) topo.appendChild(b);
   b.hidden = !mostra;
   if(mostra && !visto){ visto = true; ev("premium_botao_visto"); }
@@ -60,17 +62,15 @@ setInterval(confere, 800);
 
 /* ---------- Bloco 3 · a janelinha ---------- */
 function janela(){
-  fechaJ(); var pro = plano() === "pro";
-  var itens = pro ?
-    [["✦","A Fase 7 abre no dia 3","no Pro, no dia 7"],["☀","3 sensações por dia","manhã, tarde e noite"],["✚","Mais 6 por dia","quando você quiser"],["↺","Refazer uma fase","sem limite"]] :
-    [["✦","As Fases 3 a 7 abrem","e a Fase 7 abre já no dia 3"],["☀","3 sensações por dia","manhã, tarde e noite"],["✚","Mais 6 por dia","quando você quiser"],["↺","Refazer uma fase","sem limite"]];
+  fechaJ(); var pro = false;
+  var itens = [["✦","As Fases 3 a 7 abrem","por 30 dias"],["♥","Tudo o que você fez","fica com você"],["↺","Sem renovação automática","renova só se quiser"]];
   var o = document.createElement("div"); o.id = "premjan"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "premjan-t");
   o.innerHTML = '<div class="cx">' +
     '<div class="ft"><img src="' + img("fotos-canva/sentir-radiante.png") + '" alt=""></div>' +
-    '<h2 id="premjan-t">' + NOMES[qual] + '</h2>' +
-    '<p class="sub">' + (pro ? "O que muda quando você passa do Pro para o Premium:" : "O que você ganha com o Premium:") + '</p>' +
+    '<h2 id="premjan-t">Recarga 7entidos</h2>' +
+    '<p class="sub">' + "O que a Recarga abre:" + '</p>' +
     '<ul>' + itens.map(function(i){ return '<li><i aria-hidden="true">' + i[0] + '</i><span><b>' + i[1] + '</b><small>' + i[2] + '</small></span></li>'; }).join("") + '</ul>' +
-    '<button type="button" class="btn" data-a="planos">' + (pro ? "Ver o Premium" : "Ver os planos") + '</button>' +
+    '<button type="button" class="btn" data-a="planos">' + "Ver a Recarga" + '</button>' +
     '<button type="button" class="btn sec" data-a="nao">Agora não</button></div>';
   document.body.appendChild(o);
   o.addEventListener("click", function(e){ var x = e.target.closest("button");
@@ -91,7 +91,7 @@ window.PREMIUM_BTN = { nome:function(){ return qual; },
   comprou:function(origem, p){ if(origem === "botao_premium") ev("premium_botao_compra", { plano_comprado:p }); },
   foiAoPix:function(origem, p){ if(origem === "botao_premium") ev("premium_botao_pix", { plano_escolhido:p }); },
   contagem:function(){ try{ return JSON.parse(lsGet(KC) || "{}"); }catch(e){ return {}; } },
-  _sorteia:function(q){ qual = NOMES[q] ? q : qual; lsSet(KN, qual); b.innerHTML = '<span aria-hidden="true">✦</span><b>' + NOMES[qual].replace(" Premium", "<br>Premium") + '</b>'; b.setAttribute("aria-label", NOMES[qual]); },
+  _sorteia:function(q){ qual = NOMES[q] ? q : qual; lsSet(KN, qual); b.innerHTML = '<span aria-hidden="true">✦</span><b>' + NOMES_BR[qual] + '</b>'; b.setAttribute("aria-label", NOMES[qual]); },
   _brilha:brilha, _janela:janela };
 
 var css = document.createElement("style");

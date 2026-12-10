@@ -209,7 +209,7 @@ function montaPainel(){
 if(!ehPrevia()) return;
 function salvaPrevia(o){ grava(K_PREVIA, Object.assign(previa(), o)); desenhaPainel(); }
 var NOMES = ["","Escolhas","Jogos","Régua","Motivos","Testes","Validação","Sensações do dia"];
-var PLANO_NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
+var PLANO_NOME = { gratis:"Grátis", pro:"Recarga", premium:"Recarga (antiga)" };
 function dataHora(ts){ var d = new Date(ts); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" "+hora(ts); }
 function diaDaJornada(ts){ var s = estado(); return s.fim[1] == null && ts == null ? null : (diaDe(ts) - diaDe(s.fim[1] != null ? s.fim[1] : agora()) + 1); }
 

@@ -81,7 +81,7 @@ function dataCurta(ts){ var d = new Date(ts); return String(d.getDate()).padStar
 function linhaPlano(){
   var p = plano(); if(p.tipo === "gratis") return "";
   var ate = p.ate && p.ate - Date.now() < 3000*864e5 ? " até " + dataCurta(p.ate) : "";
-  return '<p class="pl-seu">' + (soRecarga() && p.tipo === "pro" ? "Sua Recarga vale" : "Seu plano: ") + ' <b>' + (soRecarga() && p.tipo === "pro" ? "" : NOME[p.tipo]) + ate + '</b></p>';
+  return '<p class="pl-seu">' + (soRecarga() ? "Sua Recarga vale" : "Seu plano: ") + ' <b>' + (soRecarga() ? "" : NOME[p.tipo]) + ate + '</b></p>';
 }
 
 /* ---------- preços na tela ---------- */
@@ -165,9 +165,9 @@ function subtitulo(origem, extra){
   }
   if(origem === "botao_premium" && extra && extra.soPremium) return "Tudo o que você já tem no Pro continua. A Fase 7 abre mais cedo e chegam mais sensações por dia.";
   if(origem === "hall") return "Com a Recarga, o Hall abre cheio, com tudo o que você guardou.";
-  if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com um plano, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
-  if(origem === "porta") return "As Fases 3 a 7 abrem com o Pro ou o Premium. Tudo o que você já fez continua guardado.";
-  return "As Fases 3 a 7 abrem com o Pro ou o Premium.";
+  if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com a Recarga, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
+  if(origem === "porta") return "As Fases 3 a 7 abrem com a Recarga. Tudo o que você já fez continua guardado.";
+  return "As Fases 3 a 7 abrem com a Recarga.";
 }
 
 /* ---------- a tela ---------- */
@@ -181,7 +181,7 @@ function tq(){ try{ click(); }catch(e){} }
 function abre(origem, extra){
   return canal().then(function(cn){
     var p = plano();
-    var soPremium = !!(extra && extra.soPremium && p.tipo === "pro");   /* 08/12 · botão Premium: quem é Pro vê só o cartão do Premium */
+    var soPremium = !soRecarga() && !!(extra && extra.soPremium && p.tipo === "pro");   /* 08/12 · botão Premium: quem é Pro vê só o cartão do Premium */
     if(p.tipo !== "gratis" && !soPremium) return false;         /* quem já tem plano: nada de oferta */
     if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
@@ -235,7 +235,7 @@ function monta(origem, extra, cn){
   try{ if(typeof gtag === "function") gtag("event", "planos_aberta", { origem:origem, canal:cn }); }catch(e){}
 }
 
-var MSG = { rede:"Sem conexão agora. Confira a internet e tente de novo.", pendente:"O Google ainda está confirmando o pagamento. Assim que confirmar, o plano liga sozinho.",
+var MSG = { rede:"Sem conexão agora. Confira a internet e tente de novo.", pendente:"O Google ainda está confirmando o pagamento. Assim que confirmar, a Recarga liga sozinha.",
   outro:"Não deu certo agora. Tente de novo daqui a pouco.", sem_play:"A compra não está disponível nesta versão do app." };
 function compra(p, c, cn, origem, cx){
   if(cn === "play"){
@@ -255,8 +255,8 @@ function compra(p, c, cn, origem, cx){
 }
 function obrigado(p, ate){
   var d = document.createElement("div"); d.id = "pl-tela"; d.className = "pl-ok";
-  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo">' + (soRecarga() && p === "pro" ? '<img class="pl-medalhao" src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + 'assets/medalhao-96.webp" alt="" width="96" height="96"><h2>Pronto! A Fase 3 já abriu.</h2>' : '<h2>Pronto! Seu ' + NOME[p] + ' está ativo.</h2>') +
-    (ate ? '<p class="pl-seu">' + (soRecarga() && p === "pro" ? 'Sua Recarga vale até <b>' : 'Seu plano: <b>' + NOME[p] + ' até ') + dataCurta(Date.parse(ate)) + '</b></p>' : linhaPlano()) +
+  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo">' + (soRecarga() ? '<img class="pl-medalhao" src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + 'assets/medalhao-96.webp" alt="" width="96" height="96"><h2>Pronto! A Fase 3 já abriu.</h2>' : '<h2>Pronto! Seu ' + NOME[p] + ' está ativo.</h2>') +
+    (ate ? '<p class="pl-seu">' + (soRecarga() ? 'Sua Recarga vale até <b>' : 'Seu plano: <b>' + NOME[p] + ' até ') + dataCurta(Date.parse(ate)) + '</b></p>' : linhaPlano()) +
     '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button></div>';
   d.addEventListener("click", function(e){ if(e.target.closest("[data-acao=fecha]")){ tq(); d.remove(); document.body.classList.remove("pl-aberta"); try{ if(typeof window.jfSegue === "function") jfSegue(); }catch(x){} } });
   document.body.appendChild(d); document.body.classList.add("pl-aberta");
@@ -291,13 +291,13 @@ function procura(p, o){
     var url = typeof ENDPOINT !== "undefined" ? ENDPOINT : (window.PESQUISA_URL || "");
     try{ if(url) fetch(url, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ evento:"contato", pesquisa:"app", origem:"app-android-planos",
       /* 02/12: a planilha não tem coluna "Plano": o plano e de onde veio vão junto do nome (mesmo jeito do formulário da página inicial) */
-      nome:(n || "Sem nome") + " · Quero o " + NOME[p] + " · app Android · " + new Date().toLocaleDateString("pt-BR"),
+      nome:(n || "Sem nome") + " · " + (soRecarga() ? "Quero a Recarga" : "Quero o " + NOME[p]) + " · app Android · " + new Date().toLocaleDateString("pt-BR"),
       telefone: zapOk ? z : "", email: mailOk ? em : "", plano:NOME[p], de:"app Android", lgpd:true, quando:new Date().toISOString() }) }).catch(function(){}); }catch(x){}
     try{ localStorage.setItem(K_PROC, p); }catch(x){}
     try{ if(typeof gtag === "function") gtag("event", "procura_plano", { plano:p }); }catch(x){}
     m.innerHTML = '<header class="pl-cab"><h2 id="pl-tit">Pronto' + (n ? ", " + n.split(" ")[0].replace(/[<>&"]/g, "") : "") + '!</h2><p class="pl-sub">Assim que liberar aqui no app, a gente te avisa.</p></header>' +
       '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button>';
-    var bl = document.querySelectorAll(".pl-ver"); bl.forEach(function(x){ x.innerHTML = '<p class="pl-atualize">Você está na lista do ' + NOME[p] + '. Assim que liberar aqui no app, a gente te avisa.</p>'; });
+    var bl = document.querySelectorAll(".pl-ver"); bl.forEach(function(x){ x.innerHTML = '<p class="pl-atualize">Você está na lista ' + (soRecarga() ? "da Recarga" : "do " + NOME[p]) + '. Assim que liberar aqui no app, a gente te avisa.</p>'; });
   };
 }
 
@@ -313,7 +313,7 @@ function blocoTela(origem, extra){
     if(cn === "procura"){
       if(origem !== "fimF2" && origem !== "espera3" && origem !== "porta"){ el.remove(); return; }
       var ja = procuraFeita();
-      if(ja){ el.innerHTML = '<p class="pl-atualize">Você está na lista do ' + NOME[ja] + '. Assim que liberar aqui no app, a gente te avisa.</p>'; return; }
+      if(ja){ el.innerHTML = '<p class="pl-atualize">Você está na lista ' + (soRecarga() ? "da Recarga" : "do " + NOME[ja]) + '. Assim que liberar aqui no app, a gente te avisa.</p>'; return; }
     }
     el.innerHTML = '<button type="button" class="pl-link">' + (soRecarga() ? "Abrir as fases" : "Ver planos") + '</button>';
     el.firstChild.onclick = function(){ tq(); abre(origem, extra); }; }); });
