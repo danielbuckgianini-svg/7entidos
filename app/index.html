@@ -993,6 +993,18 @@ const LEG2 = [[1.0,3.0,"Você já me contou do que gosta."],[3.0,4.7,"Agora vem 
 /* 01/12 · liberação das fases: na prévia, "?publico" no fim do link mostra o app como uma pessoa comum vê (o painel de teste da liberação continua). */
 const PREVIA_SITE = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search) || false;
 const PREVIA = PREVIA_SITE && !/[?&]publico/.test(location.search);
+/* 10/12 · Daniel (opção B, 16h58 UTC): as Fases 6 e 7 novas (com a IA) valem no OFICIAL. false = volta para as antigas (fase6.js/fase7.js). */
+const F67_NOVAS = true;
+/* 10/12 · Daniel: interruptor da IA + limite por pessoa por dia (arquivo app/ia.json, lido a cada abertura, sem cache).
+   Sem o arquivo, com erro ou com "ligada": false → nada de IA: as Fases 6 e 7 usam as cartas prontas do app. */
+window.IA_CFG = null;
+try{ fetch((NO_SITE?"/app/":"")+"ia.json?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ window.IA_CFG=j||{ligada:false}; }).catch(()=>{ window.IA_CFG={ligada:false}; }); }catch(e){ window.IA_CFG={ligada:false}; }
+window.iaPode = function(){ try{
+  const c = window.IA_CFG; if(!c || c.ligada !== true) return false;
+  const max = +c.maxPorPessoaDia || 0; const hoje = new Date().toDateString();
+  let u = JSON.parse(localStorage.getItem("7e_ia_uso") || "{}") || {}; if(u.dia !== hoje) u = { dia:hoje, n:0 };
+  if(u.n >= max) return false;
+  u.n++; localStorage.setItem("7e_ia_uso", JSON.stringify(u)); return true; }catch(e){ return false; } };
 const ENDPOINT = window.PESQUISA_URL || "";
 const VERSAO = "app-v22";
 
@@ -2983,7 +2995,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=13"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=31"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=3"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -3045,12 +3057,12 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 08/12 · Fases 6 e 7, Bloco 1: o que as Fases 1 a 5 aprenderam, num pacote só para a Fase 6 (só lê a ficha; o painel aparece só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-resumo.js?v=5"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=13"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=13"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=20"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=21"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=10"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
