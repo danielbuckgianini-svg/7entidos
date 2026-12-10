@@ -7,8 +7,11 @@ window.PLANOS7 = {
     pro:     { mensal:{ txt:"R$ 19,90", por:"mês" }, anual:{ txt:"R$ 199", por:"ano", mes:"R$ 16,58" } },
     premium: { mensal:{ txt:"R$ 29,90", por:"mês" }, anual:{ txt:"R$ 299", por:"ano", mes:"R$ 24,92" } }
   },
-  NOME: { gratis:"Grátis", pro:"Pro", premium:"Premium" },
-  FRASE: { gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." },
+  /* 09/12 · PREÇO OPÇÃO A (ok do Daniel): o site vende UMA coisa só, a Recarga 7entidos.
+     É o Pro de 1 mês no servidor de pagamentos (escolha "pro-mensal", R$ 19,90): abre as Fases 3 a 7. */
+  RECARGA: { txt:"R$ 19,90", por:"30 dias", frase:"Paga uma vez, vale 30 dias. Sem renovação automática." },
+  NOME: { gratis:"Grátis", pro:"Pro", premium:"Premium", recarga:"Recarga 7entidos" },
+  FRASE: { recarga:"As Fases 3 a 7 abertas por 30 dias.", gratis:"Para conhecer, no seu tempo.", pro:"Suas sensações começam em 7 dias.", premium:"Suas sensações começam em 3 dias." },
   /* a tabela completa (página /planos) */
   ITENS: [
     /* 03/12 · lista conferida no código do app (fase7.js, liberacao.js, fim-do-dia.js, fase3-regua.js).

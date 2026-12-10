@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/pesquisa/config.js"></script>
-<script src="js/planos-dados.js?v=20261203c"></script>
+<script src="js/planos-dados.js?v=20261210"></script>
 <script src="js/diario.js?v=20261203b"></script>
 <style>
 :root{
@@ -90,6 +90,7 @@ p{margin:0}
 .pl-c.premium{border:2px solid var(--ouro);background:linear-gradient(170deg,#2b3a80 0%,#1b275e 55%,#141d4c 100%);box-shadow:0 0 0 4px rgba(245,197,66,.14),0 22px 50px -16px rgba(245,197,66,.35)}
 .pl-selo{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ouro);color:#15110a;font-weight:800;font-size:16px;padding:5px 16px;border-radius:999px}
 .pl-c h3{font:600 30px/1.15 var(--serif);margin:0}
+.pl-c{font-size:22px}.pl-c .pl-bol span,.pl-c .pl-bol small,.pl-c .pl-preco span,.pl-c .pl-frase{font-size:22px!important}.pl-frase-r{margin:10px 0 6px;font-size:22px;font-weight:800;line-height:1.35}
 .pl-frase{color:#d6dcf2;margin:4px 0 10px}
 .pl-preco b{font:700 34px/1.1 var(--sans)}.pl-preco span{font-size:18px;font-weight:700;color:#d6dcf2}
 .pl-ano{color:var(--ouro);font-weight:700;margin:2px 0 14px;font-size:18px}
@@ -543,9 +544,8 @@ body.sem-selos .selo{display:none}
     </div>
     <!-- 03/12 · Sala 34, item 18: em quantos dias as sensações começam, por plano -->
     <ul class="ritmo rev" style="--dl:.55s" aria-label="Quando as suas sensações começam">
-      <li><b>Premium</b> Suas sensações começam em 3 dias</li>
-      <li><b>Pro</b> em 7 dias</li>
       <li><b>Grátis</b> Fases 1 e 2</li>
+      <li><b>Recarga</b> Fases 3 a 7 · R$ 19,90 por 30 dias</li>
     </ul>
     <!-- 22/11: selo do Reclame Aqui subiu do rodapé para a primeira tela -->
     <div class="selo-ra selo-topo rev" style="--dl:.6s"><div id="ra-verified-seal"><script type="text/javascript" id="ra-embed-verified-seal" src="https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js" data-id="bHUwckItTVQyZlBPWkNHNDpkYmdpYW5pbmktbWFya2V0aW5nLWx0ZGE=" data-target="ra-verified-seal" data-model="horizontal_3"></script></div></div>
@@ -577,7 +577,7 @@ body.sem-selos .selo{display:none}
       <div class="b-mandala rev" aria-hidden="true"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720" loading="lazy"></div>
       <span class="etq rev">Já disponível · Android e iPhone</span>
       <h2 class="rev">O 7entidos já chegou. <em>Comece grátis.</em></h2>
-      <p class="b-sub rev">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver os planos</a></p>
+      <p class="b-sub rev">As Fases 1 e 2 são grátis. Com a Recarga de R$ 19,90 por 30 dias, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver a Recarga</a></p>
       <p class="b-sub rev">Baixe agora e descubra, junto com o app, o que te faz bem.</p>
       <div class="b-botoes rev">
         <a class="b-loja b-play" href="https://7entidos.com.br/baixar?utm_source=site&utm_medium=botao&utm_campaign=app" target="_blank" rel="noopener" data-baixar="google_play" aria-label="Disponível no Google Play">
@@ -691,10 +691,10 @@ body.sem-selos .selo{display:none}
     <div class="cab rev">
       <span class="etq">Planos</span>
       <h2 id="planosTit">Comece grátis. <em>Avance</em> quando quiser.</h2>
-      <p class="sub">As Fases 1 e 2 são grátis. Com o Pro ou o Premium, as Fases 3 a 7 abrem.</p>
+      <p class="sub">As Fases 1 e 2 são grátis. Com a Recarga de R$ 19,90 por 30 dias, as Fases 3 a 7 abrem.</p>
     </div>
     <div class="pl-cards" id="plCards"></div>
-    <div class="pl-ver"><a class="btn" href="planos/">Ver os planos <span class="seta" aria-hidden="true">→</span></a></div>
+    <div class="pl-ver"><a class="btn" href="planos/">Ver a Recarga <span class="seta" aria-hidden="true">→</span></a></div>
   </div>
 </section>
 
@@ -804,7 +804,7 @@ body.sem-selos .selo{display:none}
     <span class="etq">Sobre</span>
     <p>O 7entidos é um projeto feito em Santos que junta ciência e sensações.<br>Para você descobrir — e guardar — o que te faz bem.</p>
     <nav aria-label="Mais sobre o projeto">
-      <a href="/planos/">Planos Pro e Premium</a><a href="/sobre/#momentos">Momentos 10×10</a><a href="/sobre/#manifesto">Manifesto</a><a href="/sobre/">Sobre o projeto</a>
+      <a href="/planos/">Recarga 7entidos</a><a href="/sobre/#momentos">Momentos 10×10</a><a href="/sobre/#manifesto">Manifesto</a><a href="/sobre/">Sobre o projeto</a>
     </nav>
   </div>
 </section>
@@ -910,8 +910,11 @@ body.sem-selos .selo{display:none}
     return '<li class="'+(v?'':'nao')+'"><i aria-hidden="true">'+it.ic+'</i><span><small>'+it.t+'</small>'+(v||'Não inclui')+'</span></li>'; }).join("")+'</ul>';
   const preco=p=>p==="gratis"?'<div class="pl-preco"><b>R$ 0</b></div><p class="pl-ano">&nbsp;</p>'
     :'<div class="pl-preco"><b>'+D.PRECO[p].mensal.txt+'</b><span>/'+D.PRECO[p].mensal.por+'</span></div><p class="pl-ano">ou '+D.PRECO[p].anual.txt+' por '+D.PRECO[p].anual.por+'</p>';
-  box.innerHTML=["gratis","pro","premium"].map(p=>'<article class="pl-c '+p+'">'+(p==="premium"?'<span class="pl-selo">Mais completo</span>':'')+
-    '<h3>'+D.NOME[p]+'</h3><p class="pl-frase">'+D.FRASE[p]+'</p>'+preco(p)+bol(p)+'</article>').join("");
+  /* 09/12 · preço opção A: 2 cartões, Grátis e a Recarga (R$ 19,90 por 30 dias, sem renovação) */
+  const R=D.RECARGA, bolR='<ul class="pl-bol">'+[{ic:"✦",t:"Abre",v:"As Fases 3 a 7"}].concat(D.ITENS.filter(it=>it.pro).map(it=>({ic:it.ic,t:it.t,v:it.pro}))).concat([{ic:"↻",t:"Vale",v:"30 dias, sem renovação"}])
+    .map(it=>'<li><i aria-hidden="true">'+it.ic+'</i><span><small>'+it.t+'</small>'+it.v+'</span></li>').join("")+'</ul>';
+  box.innerHTML='<article class="pl-c gratis"><h3>Grátis</h3><p class="pl-frase">'+D.FRASE.gratis+'</p>'+preco("gratis")+bol("gratis")+'</article>'+
+    '<article class="pl-c premium recarga"><h3>Recarga 7entidos</h3><div class="pl-preco"><b>'+R.txt+'</b><span>/'+R.por+'</span></div><p class="pl-frase-r">'+R.frase+'</p>'+bolR+'</article>';
 })();
 
 /* Sala 33 · Bloco 3: "Tenho iPhone" abre as 3 imagens */
