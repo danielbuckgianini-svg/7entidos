@@ -21,13 +21,14 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
-/* 10/12 · VISUAL DO BENTO (com os ajustes do Nizan) · SÓ NA PRÉVIA até o ok do Daniel e do Vicente.
-   Fora da prévia nada disto vale: a classe "bento" nem é posta. */
-var BENTO=(!/^(www\.)?7entidos\.com\.br$/i.test(location.hostname)||/[?&]previa/.test(location.search))&&!/[?&]publico/.test(location.search);
+/* 10/12 · VISUAL DO BENTO (com os ajustes do Nizan) · NO OFICIAL desde 10/12 (Daniel 06h58 + Bento ok + Vicente ok + Samuel ok, com os 4 retoques). */
+var BENTO=true;
 if(BENTO){ document.documentElement.classList.add("bento");
- document.write('<style>@font-face{font-family:"Atkinson Hyperlegible";font-weight:400 600;font-display:swap;src:url(/app/fontes/atkinson-400-normal.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:700 900;font-display:swap;src:url(/app/fontes/atkinson-700-normal.woff2) format("woff2")}@font-face{font-family:Manrope;font-weight:400 600;font-display:swap;src:url(/app/fontes/atkinson-400-normal.woff2) format("woff2")}@font-face{font-family:Manrope;font-weight:700 900;font-display:swap;src:url(/app/fontes/atkinson-700-normal.woff2) format("woff2")}<\/style>'); }
+ document.write('<style>@font-face{font-family:"Atkinson Hyperlegible";font-weight:400 600;font-display:swap;src:url(/app/fontes/atkinson-400-normal.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:700 900;font-display:swap;src:url(/app/fontes/atkinson-700-normal.woff2) format("woff2")}<\/style>'); }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+<script>/* 10/12 · Bento: o nome "Manrope" passa a ser a letra Atkinson (vem DEPOIS do Google Fonts, senão o Manrope do Google ganha: plantinha, "Falta só 1.") */
+if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weight:400 600;font-display:swap;src:url(/app/fontes/atkinson-400-normal.woff2) format("woff2")}@font-face{font-family:Manrope;font-weight:700 900;font-display:swap;src:url(/app/fontes/atkinson-700-normal.woff2) format("woff2")}<\/style>');</script>
 <script src="/pesquisa/config.js"></script>
 <!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
 <!-- 02/12 · aviso de novidades: antes de tudo, para saber se a pessoa já usava o app -->
@@ -950,7 +951,8 @@ html.bento .rsg-linha,html.bento .rsg-msg{font-family:"Atkinson Hyperlegible",sa
 html.bento .rsg-linha,html.bento .rsg-msg{font-weight:400}
 /* cabeçalho fixo das fases com o selo colorido da fase */
 html.bento .const .xde7{font:700 18px "Atkinson Hyperlegible",sans-serif}
-html.bento .const .xde7 small{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--creme);letter-spacing:0;margin:2px 0}
+html.bento #aviso-estatisticas .aceitar{background:transparent!important;color:var(--creme,#f4ecdc)!important;border:1.5px solid rgba(246,239,226,.6)!important;box-shadow:none!important}   /* 10/12 · Bento: o OK da faixa de visitas com contorno, sem competir com o botão ouro */
+html.bento .const .xde7 small{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px!important;color:var(--creme);letter-spacing:0;margin:2px 0}
 html.bento .const .selo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#0a1128;font:700 18px/1 "Atkinson Hyperlegible",sans-serif;font-style:normal;box-shadow:0 0 0 2px rgba(10,17,40,.9),0 0 0 4px var(--c);flex:none}
 </style>
 </head>
@@ -1359,7 +1361,7 @@ function fraseAbertura(){ let i=0; if(PREVIA){ try{ const k=+localStorage.getIte
 function brisa(){
   if(!entrou){
     document.getElementById("pularbtn").hidden=true;
-    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">${window.BENTO?"Um tempo seu, todo dia.":"A vida é feita de boas sensações."}</span></div><p class="duracao">${window.BENTO?"Primeira visita · uns 7 minutos":"PRIMEIRA VISITA · UNS 7 MINUTOS"}</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
+    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">${window.BENTO?"Um tempo seu, todo dia.":"A vida é feita de boas sensações."}</span></div><p class="duracao">${window.BENTO?"Primeira visita · uns 7 minutos":"PRIMEIRA VISITA · UNS 7 MINUTOS"}</p>${window.BENTO?"":`<p class="gatilho">${fraseAbertura()}</p>`}<button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
     return;
   }
   mostra(`${videoBrisa(VID1,LEG1)}
