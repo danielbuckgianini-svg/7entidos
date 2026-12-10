@@ -95,6 +95,9 @@ window.mostraCartaoFase = function(n){
   imagemCarta(n, L).then(function(b){ if(b) arquivo = new File([b], "7entidos-carta-fase-" + n + ".png", { type:"image/png" }); }).catch(function(){});
   d.querySelector(".cf-manda").onclick = function(){ try{ click(); }catch(x){}
     var txt = "Olha o que eu descobri no 7entidos. Baixe também: " + LINK;
+    /* 10/12 · item 14: antes de mandar, ela vê a imagem e o texto (uma janela só), e escolhe WhatsApp, outros ou Facebook */
+    if(window.cartaoMostra) return window.cartaoMostra({ titulo:"Mandar para uma amiga", nome:"7entidos-carta-fase-" + n + ".png", texto:txt,
+      gerar:function(){ return arquivo ? Promise.resolve(arquivo) : imagemCarta(n, L); } });
     if(arquivo && navigator.canShare && navigator.canShare({ files:[arquivo] })) return navigator.share({ files:[arquivo], text:txt }).catch(function(){});
     if(navigator.share) return navigator.share({ text:txt, url:LINK }).catch(function(){});
     window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener"); };
