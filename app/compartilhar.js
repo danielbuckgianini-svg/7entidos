@@ -22,14 +22,22 @@ css.textContent =
  ".ct-esp{padding:60px 0;font-size:18px;opacity:.8}" +
  ".ct-bt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:8px 0 0;border-radius:999px;font-weight:800;font-size:19px;background:#f5c542;color:#15110a}" +
  ".ct-bt.sec{background:transparent;color:#f4ecdc;border:1.5px solid rgba(169,179,209,.5)}.ct-bt[disabled]{opacity:.5;cursor:default}" +
- ".ct-dica{font-size:15px;opacity:.85;margin:8px 0 0}";
+ ".ct-dica{font-size:15px;opacity:.85;margin:8px 0 0}" +
+ ".ct-vai{font-size:18px;line-height:1.4;text-align:left;overflow-wrap:anywhere;word-break:break-word;background:rgba(244,236,220,.08);border-radius:14px;padding:10px 12px;margin:0 0 6px}.ct-vai b{color:#f5c542}" +
+ ".ct-bt.face{background:#1877f2;color:#fff}";
 document.head.appendChild(css);
 
 /* abre o cartão na tela; o = { titulo, gerar: () => Promise<Blob>, nome, texto } */
+var PREV = typeof PREVIA !== "undefined" && !!PREVIA;
+/* 10/12 · avaliação do time, item 14 (só na prévia): UMA janela só (um toque a mais não empilha outra),
+   ela vê a imagem E o texto que vão ser enviados, e tem também o botão do Facebook. */
+var FACE_LINK = "https://7entidos.com.br/baixar?utm_source=facebook&utm_medium=compartilhar&utm_campaign=cartao";
 window.cartaoMostra = function(o){
+  if(PREV) document.querySelectorAll(".ct-ver").forEach(function(x){ x.remove(); });
   var v = document.createElement("div"); v.className = "ct-ver"; v.setAttribute("role","dialog"); v.setAttribute("aria-modal","true"); v.setAttribute("aria-label", o.titulo || "Compartilhar");
   v.innerHTML = '<div class="ct-caixa"><p class="ct-tit">' + e(o.titulo || "Compartilhar") + '</p><div class="ct-esp" id="ctesp">Preparando a imagem…</div>' +
     '<div id="ctbts"></div><button class="ct-bt sec" type="button" data-a="fechar">Fechar</button></div>';
+  if(PREV) v.style.zIndex = "100001";   /* por cima da carta do fim da fase */
   document.body.appendChild(v);
   var url = null, arquivo = null, texto = (o.texto || "") + (o.texto && o.texto.indexOf(LINK) < 0 ? " " + LINK : "");
   function fechar(){ v.remove(); if(url) setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); }
@@ -39,6 +47,7 @@ window.cartaoMostra = function(o){
     if(q === "compartilhar" && arquivo) return navigator.share({ files:[arquivo], text:texto, title:o.titulo || "7entidos" }).catch(function(){});
     if(q === "salvar" && url){ var l = document.createElement("a"); l.href = url; l.download = o.nome || "7entidos.png"; document.body.appendChild(l); l.click(); l.remove(); return; }
     if(q === "whats") return window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+    if(q === "face") return window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(FACE_LINK), "_blank", "noopener");
   });
   Promise.resolve().then(o.gerar).then(function(blob){
     if(!blob) throw new Error("sem imagem");
@@ -51,6 +60,9 @@ window.cartaoMostra = function(o){
       ? '<button class="ct-bt" type="button" data-a="compartilhar">Compartilhar (WhatsApp e outros)</button><p class="ct-dica">Vai a imagem e o link do 7entidos.</p>'
       : '<button class="ct-bt" type="button" data-a="salvar">Salvar a imagem</button><button class="ct-bt sec" type="button" data-a="whats">Abrir o WhatsApp</button>' +
         '<p class="ct-dica">Salve a imagem e mande junto com a mensagem no WhatsApp.</p>';
+    if(PREV){ var bx = v.querySelector("#ctbts");
+      bx.insertAdjacentHTML("afterbegin", '<p class="ct-vai"><b>Vai junto:</b> ' + e(texto) + '</p>');
+      bx.insertAdjacentHTML("beforeend", '<button class="ct-bt face" type="button" data-a="face">Facebook</button>'); }
   }).catch(function(){ var esp = v.querySelector("#ctesp"); if(esp) esp.textContent = "Não deu para montar a imagem agora. Tente de novo."; });
 };
 

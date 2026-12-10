@@ -68,6 +68,38 @@ function talvezVideo(){
 if(document.readyState === "complete") setTimeout(talvezVideo, 300); else addEventListener("load", function(){ setTimeout(talvezVideo, 300); });
 window.VX = { abre:abreVideo };
 
+/* ---------- 10/12 · avaliação do time, itens 5 e 8 (só na prévia) ----------
+   Item 8: a faixa "Podemos contar as visitas?" só aparece DEPOIS do vídeo de abertura, menor,
+   e no app ela fica no fim da página (fora de cima de qualquer botão ou da frase "nunca pede senha").
+   Item 5: quando o vídeo da Brisa termina, a tela não fica parada: o "Começar" se enche em 5 s e segue sozinho
+   (ela pode tocar antes; "Ver de novo" cancela). */
+var css2 = document.createElement("style");
+css2.textContent =
+ "body.vx-tocando #aviso-estatisticas{display:none!important}" +
+ "#aviso-estatisticas.ae-app{position:static!important;margin:18px auto calc(170px + env(safe-area-inset-bottom))!important;max-width:440px!important;width:calc(100% - 24px)!important;border:1px solid rgba(244,236,220,.25)!important;border-radius:16px!important;padding:8px 12px!important;box-shadow:none!important;background:rgba(17,27,61,.9)!important}" +
+ "#aviso-estatisticas.ae-app p,#aviso-estatisticas.ae-app a{font-size:18px!important}" +
+ "#aviso-estatisticas.ae-app button{min-height:56px!important;font-size:18px!important}" +
+ "#palco .btn.vx-segue{position:relative;overflow:hidden}" +
+ "#palco .btn.vx-segue::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:100%;background:rgba(10,17,40,.55);transform-origin:left;animation:vxenche 5s linear forwards}" +
+ "@keyframes vxenche{from{transform:scaleX(0)}to{transform:scaleX(1)}}" +
+ "@media (prefers-reduced-motion:reduce){#palco .btn.vx-segue::after{animation-duration:.01s}}";
+document.head.appendChild(css2);
+function arrumaAviso(){
+  document.body.classList.toggle("vx-tocando", !!document.getElementById("vx"));
+  var a = document.getElementById("aviso-estatisticas"), palco = document.getElementById("palco");
+  if(a && palco && !a.classList.contains("ae-app")){ a.classList.add("ae-app"); palco.insertAdjacentElement("afterend", a); }
+}
+new MutationObserver(arrumaAviso).observe(document.documentElement, { childList:true, subtree:true });
+arrumaAviso();
+window.vxSegueSozinho = function(c, btn, fn){
+  if(!btn || !btn.isConnected || btn.classList.contains("vx-segue")) return;
+  btn.classList.add("vx-segue");
+  try{ var r = btn.getBoundingClientRect(); if(r.bottom > innerHeight) btn.scrollIntoView({ block:"center", behavior:"smooth" }); }catch(x){}
+  var t = setTimeout(function(){ if(btn.isConnected && btn.classList.contains("vx-segue")) fn(); }, 5000);
+  var dn = c.querySelector("#denovo");
+  if(dn) dn.addEventListener("click", function(){ clearTimeout(t); btn.classList.remove("vx-segue"); }, { once:true });
+};
+
 /* ---------- 3 · o eco na porta da Fase 3 ---------- */
 function android(){ try{ return !!(window.LIB && LIB.androidApp && LIB.androidApp()); }catch(x){ return false; } }
 function poeEco(alvo){

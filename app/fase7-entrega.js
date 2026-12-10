@@ -177,13 +177,27 @@ function sinais(s){ var M = {}, F = fios(), naos = {}, T = window.TESOURO_NOMES 
   return Object.keys(M).map(function(k){ var m = M[k]; m.vezes = m.provas.length; return m; })
     .sort(function(a, b){ return (b.vezes - a.vezes) || (b.peso - a.peso); }); }
 /* a certeza de hoje: a mais forte; se ontem já foi ela e há outra também repetida, a próxima (para não virar sempre a mesma) */
-function maisAma(s){ var L = sinais(s), ontem = (s.dias[soma(hoje(s), -1)] || {}).certeza;
+function maisAma(s){ return maisAmaTodas(s).slice(0, 3); }
+/* 10/12 · correções do time, item 16: "nunca repetir tema" vale também para a carta "Você me contou": sai o que foi a certeza de ontem
+   E o que tem a mesma raiz de qualquer carta que ela abriu ontem (antes só olhava a certeza de ontem) */
+function semRepetir(L, certezaOntem, V){ var novo = L.filter(function(m){ var rm = raizes(m.o_que);
+    return m.chave !== certezaOntem && !V.some(function(v){ var rv = raizes(v.texto); return rm.some(function(x){ return rv.indexOf(x) >= 0; }); }); });
+  return novo.concat(L.filter(function(m){ return novo.indexOf(m) < 0; })); }
+function maisAmaTodas(s){ var L = sinais(s), ontem = (s.dias[soma(hoje(s), -1)] || {}).certeza;
   if(L.length > 1 && L[0].chave === ontem) L = [L[1], L[0]].concat(L.slice(2));   /* 10/12 · Íris 7 (Vicente aprova): nunca o mesmo tema em dias seguidos */
-  return L.slice(0, 3); }
+  return semRepetir(L, ontem, vistasOntem(s)); }
+/* 10/12 · item 10: "cansada" = algo em casa, hoje, em 2 minutos. Almoço de domingo, passeio, praia… não cabem num dia cansado. */
+var NAO_CABE = /(almo[cç]o|jantar|domingo|viagem|viajar|festa|churrasco|show|cinema|restaurante|passe(ar|io)|igreja|piquenique|dia (todo|inteiro)|tarde (toda|inteira))/i;
+function cabeHoje(t){ t = String(t || ""); return !R_FORA.test(t) && !NAO_CABE.test(t); }
+/* a certeza de hoje: 1º a da pista prometida ontem (item 16: a pista se cumpre); senão a mais forte que caiba no humor de hoje */
+function escolheCerteza(s){ var L = maisAmaTodas(s); if(!L.length) return null;
+  var pr = s.promessa && s.promessa.dia === hoje(s) && s.promessa.chave ? L.filter(function(m){ return m.chave === s.promessa.chave; })[0] : null;
+  if(pr) return pr;
+  var hm = humor(dia(s)); return (hm === "cansada" ? L.filter(function(m){ return cabeHoje(m.o_que); })[0] : null) || L[0]; }
 window.F7_SINAIS = function(){ return sinais(ler()); };
 function origemCerteza(m){ return [{ texto:"Certeza · o que você mais ama (" + m.vezes + (m.vezes === 1 ? " vez" : " vezes") + "): " + m.o_que + " · " + m.provas.join(" + ") }]; }
 /* garante que a nº 1 é a certeza: a da IA marcada "certeza"; senão a que fala da mesma coisa; senão uma do próprio app */
-function garanteCerteza(r, s, N){ var L = maisAma(s), m = L[0]; r.sugestoes = r.sugestoes || []; if(!m) return r;
+function garanteCerteza(r, s, N){ var m = escolheCerteza(s); r.sugestoes = r.sugestoes || []; if(!m) return r;
   var raiz = chaveS(m.o_que).split(" ").filter(function(w){ return w.length >= 4; }).map(function(w){ return w.slice(0, 5); });
   function fala(g){ var t = chaveS(g.texto); return raiz.length && raiz.every(function(w){ return t.indexOf(w) >= 0; }); }
   var i = -1; r.sugestoes.forEach(function(g, k){ if(i < 0 && g.tipo === "certeza") i = k; });
@@ -224,7 +238,7 @@ function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(ho
   var naosF7 = s.historico.filter(function(x){ return x.naoQuero; }).map(function(x){ return x.texto; });
   return { quantas:quantas(), dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
     como_acordou:d.manha && d.manha.palavra ? listaFixa(d.manha.palavra, PALAVRAS) + (d.manha.nota != null ? ", nota " + d.manha.nota : "") : null,
-    cidade:"Santos (litoral)", fortes:fortes, jeito:typeof jeito === "string" ? jeito : null,
+    cidade:null, fortes:fortes,   /* 10/12 · correções do time, item 1: sem cidade inventada (ela nunca disse onde mora) */ jeito:typeof jeito === "string" ? jeito : null,
     seu_10:F.dez ? { o_que:F.dez.rotulo, quando:quandoDaLista(F.dez.quando), por_que:F.dez.porque } : null,
     ama_e_quase_nunca_faz:(t.itens || []).map(function(id){ return (window.TESOURO_NOMES || {})[id] || null; }).filter(Boolean),
     o_que_atrapalha:listaFixa(t.atrapalha, ATRAPALHA), ama_e_faz:(t.amaSempre || []).slice(0, 8),
@@ -243,9 +257,16 @@ function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
     .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
     .then(function(j){ clearTimeout(tm); var s2 = ler(), d2 = dia(s2); d2.ia = { suco:sc, r:j, em:Date.now() }; grava(s2); return d2.ia; }); }
 function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; }); }
+/* 10/12 · correções do time, item 15: a IA chegava a deixar a tela parada ~20 s (até 45 s). Agora ela tem no máximo IA_ESPERA;
+   se não chegar, as surpresas vêm da lista do app na hora (a resposta que chegar depois fica guardada, mas não muda nada na tela). */
+var IA_ESPERA = 6000;
+function iaComPrazo(s){ var p = pedeIA(s); return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok({ r:{ status:"usar_banco", motivo:"a IA demorou mais de " + (IA_ESPERA / 1000) + " s" } }); }, IA_ESPERA); })]); }
+/* enquanto espera, a tela muda (nunca parece travada) */
+function esperaViva(id){ var L = ["Separando o que mais combina com você…","Quase pronto."], k = 0;
+  var t = setInterval(function(){ var el = document.getElementById(id); if(!el || k >= L.length) return clearInterval(t); el.textContent = L[k++]; }, 2200); }
 function pedeAoRei(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
-  return Promise.all([pedeAoRei0(s, ctx), pedeIA(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
+  return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
     var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, origem:origemIA(g.de), fonte:"ia" }; });
     var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
@@ -290,19 +311,30 @@ function indice(){ if(IDX) return IDX; var L = window.F7_FOTOS || [], df = {};
     palavrasF(nome.replace(/-/g, " ")).forEach(function(w){ set[raizF(w)] = 1; }); Object.keys(set).forEach(function(r){ df[r] = (df[r] || 0) + 1; }); return { f:f, r:set, pre:f.split("-")[0] }; });
   IDX = { fotos:fotos, df:df, n:fotos.length || 1 }; return IDX; }
 var SENT_PRE = { visao:"olhar", audicao:"ouvir", olfato:"cheiro", paladar:"sabor", tato:"pele", corpo:"corpo", equilibrio:"movimento" };
+/* 10/12 · correções do time, item 11: a foto vem do TEMA da frase. Conta também o que ela ama (a "certeza" de onde a carta veio);
+   só vale foto com pelo menos uma palavra forte em comum (palavra de sentido sozinha, como "som", não escolhe foto);
+   sem tema em comum, uma foto calma que não contradiz a frase (antes: uma foto qualquer do sentido, ou o mar por padrão) */
+var NEUTRAS = ["olhar-flores-coloridas.png","ouvir-passarinhos-de-manha.png","corpo-respirar-fundo.png","olhar-arco-iris.png","corpo-pes-para-cima-no-fim-do-dia.png"];
 function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
-  palavrasF(g.texto || "").forEach(function(w){ var v = FRACA[w] ? .3 : 1; q[raizF(w)] = Math.max(q[raizF(w)] || 0, v); (PARENTES[w] || []).forEach(function(p){ q[raizF(p)] = Math.max(q[raizF(p)] || 0, .8); }); });
+  function poeQ(t, peso){ palavrasF(t || "").forEach(function(w){ var v = (FRACA[w] ? .3 : 1) * peso; q[raizF(w)] = Math.max(q[raizF(w)] || 0, v); (PARENTES[w] || []).forEach(function(p){ q[raizF(p)] = Math.max(q[raizF(p)] || 0, .8 * peso); }); }); }
+  poeQ(g.texto, 1); if(g.sinal) poeQ(String(g.sinal), .9);
   var melhor = null, nota = 0;
-  I.fotos.forEach(function(f, k){ if(usadas[f.f]) return; var n = 0; Object.keys(q).forEach(function(r){ if(f.r[r]) n += q[r] * Math.log(1 + I.n / I.df[r]); });
+  I.fotos.forEach(function(f, k){ if(usadas[f.f]) return; var n = 0, forte = false; Object.keys(q).forEach(function(r){ if(f.r[r]){ n += q[r] * Math.log(1 + I.n / I.df[r]); if(q[r] >= .7) forte = true; } });
+    if(!forte) return;
     if(n > nota + 1e-9 || (n > 0 && Math.abs(n - nota) < 1e-9 && hashT(g.id + f.f) % 2)){ nota = n; melhor = f; } });
   if(melhor) return { f:melhor.f, como:"tema" };
+  var SN = { som:"ouvir-passarinhos-de-manha.png", ouvir:"ouvir-passarinhos-de-manha.png", cheiro:"cheiro-roupa-limpa.png", olhar:"olhar-flores-coloridas.png", cor:"olhar-arco-iris.png", luz:"olhar-arco-iris.png", respirar:"corpo-respirar-fundo.png" };
+  var sn = palavrasF(g.texto || "").map(function(w){ return SN[w]; }).filter(function(f){ return f && !usadas[f] && (window.F7_FOTOS || []).indexOf(f) >= 0; })[0];
+  if(sn) return { f:sn, como:"sentido da frase" };   /* "ouça um som" → passarinhos de manhã */
+  var N0 = NEUTRAS.filter(function(f){ return !usadas[f] && (window.F7_FOTOS || []).indexOf(f) >= 0; });
+  if(N0.length) return { f:N0[hashT(String(g.id || g.texto)) % N0.length], como:"calma" };
   var pre = SENT_PRE[chaveS(g.sentido || "")], L = I.fotos.filter(function(f){ return !usadas[f.f] && (pre ? f.pre === pre : f.pre === "sit"); });
   if(!L.length) L = I.fotos.filter(function(f){ return !usadas[f.f]; });
   return L.length ? { f:L[hashT(String(g.id || g.texto)) % L.length].f, como:pre ? "sentido" : "geral" } : null; }
 /* as fotos do dia: em ordem, sem repetir */
-function fotosDoDia(L){ var usadas = {}; (L || []).forEach(function(g){ if(g.foto && g.fotoV === 1){ usadas[g.foto] = 1; return; } var r = escolheFoto(g, usadas); if(r){ g.foto = r.f; g.fotoComo = r.como; g.fotoV = 1; usadas[r.f] = 1; } }); }
+function fotosDoDia(L){ var usadas = {}; (L || []).forEach(function(g){ if(g.foto && g.fotoV === 2){ usadas[g.foto] = 1; return; } var r = escolheFoto(g, usadas); if(r){ g.foto = r.f; g.fotoComo = r.como; g.fotoV = 2; usadas[r.f] = 1; } }); }
 window.F7_FOTO_TESTE = function(textos){ return textos.map(function(t, i){ var r = escolheFoto({ id:"t" + i, texto:t }, {}) || {}; return { texto:t, foto:r.f, como:r.como }; }); };
-function fotoDe(g){ return img("fotos-canva/" + (g.foto || "olhar-mar-azul.png")); }
+function fotoDe(g){ return img("fotos-canva/" + (g.foto || "olhar-flores-coloridas.png")); }   /* item 11: sem foto, uma calma (antes o mar: nem todo mundo mora na praia) */
 /* BLOCO 2 · o momento da revelação: uma tela inteira, por cima de tudo (o topo do app não tampa a carta), com o baú aberto embaixo */
 function revela(g, i){ var bau = img("bau/bau-4.webp"), ov = document.createElement("div"); ov.id = "f7cov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", g.dourada ? "Surpresa dourada" : "Surpresa");
   ov.innerHTML = '<div class="f7c-cena sai"><div class="f7c-luz" aria-hidden="true"></div>' + cartaFoto(g, i) + '<img class="f7c-bau" src="' + bau + '" alt="O baú aberto, com luz saindo de dentro"></div>' +
@@ -378,7 +410,9 @@ function painelIA(s){ var ia = dia(s).ia; if(!ia) return "";
 window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
   var topoBau = window.BAU_IMG && window.BAU_ABERTO && window.BAU_ABERTO() ? '<div class="f7e-brilho">' + window.BAU_IMG(7) + '</div>' : '';
-  if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…"));
+  if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>');
+  else { var cp = document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")) cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); }
+  esperaViva("f7eesp");
   pedeAoRei(s).then(function(r){
     var C = (r && r.cartinha) || [], html;
     if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
@@ -393,7 +427,7 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
    sem a nota de 0 a 10 e sem perguntar de novo à noite. A palavra continua mudando a surpresa (7.2: Cansada, Preocupada, Triste = leve). */
 var PV7 = typeof PREVIA !== "undefined" && !!PREVIA;
 function perguntaUma(){ var s = ler();
-  mostra('<div class="rot">Fase 7 · Manhã</div>' + companhia(saudacao() + " Agora, só uma perguntinha por dia.") +
+  mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia(saudacao() + " Agora, só uma perguntinha por dia.") +
     '<h2>Como você está?</h2><div class="f7e-pal" id="f7epal">' + PALAVRAS.map(function(p){ return '<button type="button" data-p="' + p + '">' + p + '</button>'; }).join("") + '</div>',
     function(c){ fx("bom-dia", 150);
       (c || document).querySelectorAll("#f7epal button").forEach(function(b){ b.onclick = function(){ tq(); b.classList.add("on"); setTimeout(function(){ f7eGuardaSente("manha"); }, 350); }; }); }); }
@@ -425,13 +459,13 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!d.manha) return perguntaSente("manha");
   if(cartaMesPendente(s)) return f7eCartaMes();   /* 10/12 · Íris 8: a carta do mês no 30º dia DELA */
   if(!d.rei && d.volta == null){ d.volta = faltou(s) >= 1; grava(s); }   /* 10/12 · Íris 6 */
-  if(!d.rei){ mostra('<div class="rot">Fase 7 · Manhã</div>' + companhia("Separando as suas surpresas de hoje…"));
+  if(!d.rei){ mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia("Separando as suas surpresas de hoje…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
     return pedeAoRei(s).then(function(r){ var s2 = ler(), d2 = dia(s2); d2.rei = r || { sugestoes:[] }; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
       /* o que apareceu hoje entra no histórico (não repete em 14 dias) */
       d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
       grava(s2); f7eManha(); }); }
-  var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · Manhã</div>';
-  if(r.sugestoes.some(function(g){ return g.fotoV !== 1; })){ fotosDoDia(r.sugestoes); grava(s); }   /* BLOCO 4: a foto de cada surpresa fica guardada com ela */
+  var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · ' + periodo() + '</div>';
+  if(r.sugestoes.some(function(g){ return g.fotoV !== 2; })){ fotosDoDia(r.sugestoes); grava(s); }   /* BLOCO 4: a foto de cada surpresa fica guardada com ela */
   var bauTopo = window.BAU_IMG ? '<div style="max-width:150px;margin:0 auto">' + window.BAU_IMG(7) + '</div>' : '';
   function cartaHtml(g, i, grande){ var rr = resp[g.id] || {}, h = '';
     var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + (grande ? " grande" : "");
@@ -573,7 +607,7 @@ function humor(d){ var m = (d && d.manha) || {};
   return "neutra"; }
 function textoCerteza(oque, h, frase){ var x = String(oque || "").charAt(0).toLowerCase() + String(oque || "").slice(1);
   var ini = frase ? "Você me contou: “" + String(frase).replace(/[.!…\s]+$/, "") + "”." : "Você me contou que ama " + x + ".";
-  if(h === "cansada") return ini + " Hoje, dois minutinhos disso já bastam.";
+  if(h === "cansada") return ini + (cabeHoje(oque) ? " Hoje, dois minutinhos disso já bastam." : " Hoje, sem sair de casa: dois minutinhos lembrando de um momento assim.");   /* 10/12 · item 10 */
   if(h === "animada") return ini + " Hoje, que tal viver isso com alguém?";
   return ini + " Hoje tem um momento pra isso."; }
 var R_GENTE = /(algu[eé]m|amig[ao]|junt[ao]s?\b|com gente|fam[ií]lia|filh[ao]|net[ao]s?\b|vizinh|marido|irm[aã]|\bm[aã]e\b|\bpai\b|lig(ue|ar) para|cham(e|ar)\b|convid|conversa|abra[cç]o)/i;
@@ -592,7 +626,12 @@ function pessoal(g, R){ if(g.certeza || (g.origem && g.origem.length)) return tr
 /* --- Íris 3: o que ela põe hoje melhora amanhã (a nota da noite guia por dentro; a frase nunca cita a nota) --- */
 function jeitosDeOntem(s){ var o = soma(hoje(s), -1), J = {};
   (s.historico || []).forEach(function(h){ if(h.quando !== o || h.nota == null) return; var j = jeitoDe(h); J[j] = Math.max(J[j] == null ? -1 : J[j], h.nota); }); return J; }
-function arruma(L, s){ L = (L || []).slice(); if(L.length < 2) return L;
+/* 10/12 · correções do time, item 10: a carta não junta dois momentos diferentes do dia ("cuidando de alguém… antes de levantar da cama") */
+var MOMENTOS = [/(antes de levantar|ao acordar|logo que acordar|na cama|antes de sair da cama)/i, /(no caf[eé] da manh[aã]|tomando caf[eé]|na hora do caf[eé])/i, /(no [oô]nibus|na condu[cç][aã]o|no caminho)/i,
+  /(lavando a lou[cç]a|na lou[cç]a)/i, /(cozinhando|enquanto cozinha|no fog[aã]o)/i, /(cuidando de|enquanto cuida)/i, /(novela|s[eé]rie)/i, /(regando|regar as plantas|rega as plantas)/i,
+  /(no mercado|na feira)/i, /(na igreja|na missa|no culto)/i, /(no trabalho|no servi[cç]o)/i, /(antes de dormir|ao deitar|hora de deitar|antes de pegar no sono)/i];
+function impossivel(g){ var t = String((g && g.texto) || ""), n = 0; MOMENTOS.forEach(function(r){ if(r.test(t)) n++; }); return n >= 2; }
+function arruma(L, s){ L = (L || []).filter(function(g){ return g && (g.certeza || !impossivel(g)); }); if(L.length < 2) return L;
   var d = dia(s), hm = humor(d), V = vistasOntem(s), h14 = soma(hoje(s), -14), J = jeitosDeOntem(s), R = {};
   try{ sinais(s).slice(0, 12).forEach(function(m){ raizes(m.o_que).forEach(function(x){ R[x] = 1; }); }); }catch(x){}
   var ja = {}; (s.historico || []).forEach(function(h){ if(h.quando >= h14 && h.quando < hoje(s)){ ja[h.id] = 1; ja[chaveS(h.texto)] = 1; } });
@@ -601,7 +640,7 @@ function arruma(L, s){ L = (L || []).slice(); if(L.length < 2) return L;
     if(repete(g, V)) p += 200;
     if(!pessoal(g, R)) p += 60;
     var j = jeitoDe(g), curta = R_CURTA.test(String(g.texto || ""));
-    if(hm === "cansada"){ if(curta) p -= 12; if(j === "fora" || j === "gente") p += 12; }
+    if(hm === "cansada"){ if(curta) p -= 12; if(j === "fora" || j === "gente") p += 12; if(!cabeHoje(g.texto) && !g.certeza) p += 300; }   /* item 10: o que não cabe num dia cansado vai para o fim */
     if(hm === "animada" && j === "gente") p -= 12;
     if(J[j] != null){ if(J[j] >= 8) p -= 6; else if(J[j] <= 4) p += 6; }
     return { g:g, p:p }; });
@@ -612,7 +651,10 @@ var INVESTE = { gente:"Hoje eu guardei outra coisa com gente junto.", fora:"Hoje
 /* --- Íris 5 (7.3 do Vicente): uma de manhã + uma guardada; acabou o dia, acabou --- */
 var GUARDADA = "Guardei mais uma pra tarde.";
 var DEITAR = /(antes de dormir|antes de deitar|hora de deitar|ao deitar|na cama|antes de pegar no sono)/i;
-function saudacao(){ var h = horaAgora(); return h >= 5 && h < 12 ? "Bom dia!" : h >= 12 && h < 18 ? "Boa tarde!" : "Boa noite!"; }
+/* 10/12 · correções do time, item 4: a saudação e o nome da parte do dia seguem a HORA REAL do celular (antes: "Manhã" fixo + "Boa noite") */
+function horaReal(){ return new Date().getHours(); }
+function periodo(){ var h = horaReal(); return h >= 5 && h < 12 ? "Manhã" : h >= 12 && h < 18 ? "Tarde" : "Noite"; }
+function saudacao(){ var h = horaReal(); return h >= 5 && h < 12 ? "Bom dia!" : h >= 12 && h < 18 ? "Boa tarde!" : "Boa noite!"; }
 function horaAgora(){ var t = Date.now(); try{ t = LIB.agora(); }catch(x){} return new Date(t).getHours(); }
 function livres(d){ var n = 1 + (d.volta ? 1 : 0), h = horaAgora(); return (h >= 12 || h < 5) ? 99 : n; }
 /* --- Íris 6: sem culpa quando falta (teto: "guardei duas", mesmo depois de 10 dias) --- */
@@ -633,9 +675,10 @@ function sentidoDe(oque){ var k = chaveS(oque), sid = null;
   if(!sid) try{ sid = (FICHA.pecasDe(oque).sentidos || [])[0] || null; }catch(x){}
   return sid; }
 function promete(s, d){ var L = []; try{ L = sinais(s); }catch(x){} if(!L.length) return null;
-  var m = (L.length > 1 && L[0].chave === d.certeza) ? L[1] : L[0];   /* a mesma conta que a manhã de amanhã vai fazer (maisAma) */
+  /* 10/12 · item 16: a pista sai da carta de AMANHÃ: nada do tema de hoje (a certeza de hoje e as cartas que ela abriu hoje); amanhã a certeza honra a chave guardada */
+  var V = ((d.rei || {}).sugestoes || []).slice(0, d.abertas || 0), m = semRepetir(L, d.certeza, V)[0];
   var p = PISTA[sentidoDe(m.o_que)] || ["manhã","Seu embrulho de hoje está esperando você."];
-  var am = soma(hoje(s), 1); s.promessa = { dia:am, pista:p[0] }; grava(s);
+  var am = soma(hoje(s), 1); s.promessa = { dia:am, pista:p[0], chave:m.chave }; grava(s);
   /* Íris 2 (Vicente muda): o aviso único só para quem ligou o aviso; nunca mais de 1 por dia (o service worker conta) */
   try{ var v = js("7e_volta"); if(v && v.aviso && v.aviso.estado === "aceito" && navigator.serviceWorker && !s.pulo){ var dt = new Date(am + "T12:00:00");
     navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({ tipo:"7e-pista", dia:dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate(), texto:p[1] }); }).catch(function(){}); } }catch(x){}

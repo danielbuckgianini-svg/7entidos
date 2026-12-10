@@ -26,6 +26,9 @@ const DUPLAS = {
  gen:[["ajudar a vizinha com as sacolas","defender sua opinião numa reunião"],["cuidar das plantas","ganhar um jogo de tabuleiro"],["cozinhar para os outros","ser servida num restaurante"],["abraço de reconciliação","dizer \"não\" com firmeza"]],
  cal:[["tranquila olhando a chuva forte","chorando de emoção num filme"],["lendo calma no avião","segurando a mão de alguém no avião"],["fila longa, sem pressa","olhando o relógio na fila"],["meditando numa pedra à beira-mar","gritando na montanha-russa"]]
 };
+/* 10/12 · avaliação do time, item 19 (só na prévia): fotos do dia a dia de gente 45+. Sai a montanha-russa,
+   entra a torcida gritando no gol, no bar (foto real que já está no app). A resposta guardada é por posição: nada muda nela. */
+if(typeof PREVIA!=="undefined" && PREVIA) DUPLAS.cal[3][1]="gritando no gol do time";
 const TIPOS = {
  ext:{e:"☀️",n:"Sol de verão",f:"Você ilumina qualquer lugar e se enche de energia com gente por perto.",cor:"#ffcf3f"},
  abe:{e:"🌊",n:"Mar aberto",f:"Curiosa, você adora provar, ver e sentir o que ainda não conhece.",cor:"#5ec8ff"},
@@ -58,7 +61,7 @@ function tiNovo(){ return {v:1,dia:0,resp:{},pontos:{ext:0,abe:0,gen:0,org:0,cal
 function tiCarrega(){ if(TI) return TI; try{ TI=JSON.parse(localStorage.getItem(CHAVE_TI)||"null"); }catch(e){} if(!TI||TI.v!==1) TI=tiNovo(); return TI; }
 function tiSalva(){ try{ localStorage.setItem(CHAVE_TI,JSON.stringify(TI));
   /* pista para a régua e as próximas fases (nunca aparece para ela) */
-  localStorage.setItem("7e_pistas_tracos",JSON.stringify({pontos:TI.pontos,respondidas:Object.keys(TI.resp).length,tipo:TI.tipo})); }catch(e){} }
+  localStorage.setItem("7e_pistas_tracos",JSON.stringify({pontos:TI.pontos,respondidas:Object.keys(TI.resp).length,tipo:TI.negou?null:TI.tipo})); }catch(e){} }   /* o "não" dela manda: sem tipo para as outras fases */
 function hoje(){ if(typeof window.rgHojeStr==="function") return window.rgHojeStr(); const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 window.tiEstado = () => { tiCarrega(); return {diasFeitos:TI.dia, pronto:TI.dia>=4, hojeFeito:TI.datas.includes(hoje()), tipo:TI.tipo}; };
 window.tiPontos = () => { tiCarrega(); return Object.assign({},TI.pontos); };
@@ -82,10 +85,13 @@ const css=document.createElement("style"); css.textContent=`
 .ti-uma .rg-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(180deg,transparent,rgba(5,9,26,.92) 55%)}
 .ti-sn{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:380px;margin:0 auto}
 .ti-sn .btn{min-height:56px;font-size:18px}
+.ti-deonde{font-size:18px;line-height:1.4;margin:10px 0 0;opacity:.95}.ti-conf{margin:14px 0 6px}.ti-conf h3{font:600 22px Fraunces,Georgia,serif;margin:0 0 8px}.ti-confbt{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:0 auto}
 .ti-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
 .ti-gal button{all:unset;cursor:pointer;position:relative;border-radius:14px;overflow:hidden;border:2px solid transparent}
 .ti-gal .rg-ft{aspect-ratio:1}
 .ti-gal button.sel{border-color:var(--ouro);box-shadow:0 0 16px rgba(245,197,66,.5)}
+html.tigal-grande .ti-gal button.sel::after{width:56px;height:56px;font-size:34px;top:50%;left:50%;right:auto;transform:translate(-50%,-60%);box-shadow:0 0 0 4px rgba(10,17,40,.6)}
+html.tigal-grande .ti-gal button.sel img{filter:brightness(.7)}
 .ti-gal button.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--ouro);color:#15110a;font-weight:800;display:grid;place-items:center}
 .ti-gal small{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 6px;font-size:12px;font-weight:700;line-height:1.2;color:#fff;background:linear-gradient(180deg,transparent,rgba(5,9,26,.9) 50%)}
 .ti-quiz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
@@ -173,13 +179,19 @@ function tiGaleria(){ const c=TI.emCurso, L=tiFotosVar(9,c.dia+3); c.gsel=c.gsel
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   mostra(`<div class="rot">Galeria · bônus do dia</div>
     <h2 class="rg-q">Escolha as 3 fotos de que você mais gosta</h2>
-    <p class="rg-dica" id="tigdica">${c.gsel.length}/3 escolhidas</p>
+    <p class="rg-dica" id="tigdica">${tiGalDica(c.gsel.length)}</p>
     <div class="ti-gal">${L.map((t,k)=>`<button type="button" class="${c.gsel.includes(t)?"sel":""}" onclick="tiGal(this,${k})">${fotoDe(t)}<small>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</small></button>`).join("")}</div>
-    <button class="btn" id="tigok" type="button" onclick="tiGalOk()" ${c.gsel.length===3?"":"disabled"}>Pronto</button>`); }
+    <button class="btn${PREVIA&&c.gsel.length!==3?" sec":""}" id="tigok" type="button" onclick="tiGalOk()" ${PREVIA||c.gsel.length===3?"":"disabled"}>${tiGalBotao(c.gsel.length)}</button>`); }
+/* 10/12 · avaliação do time, item 22 (só na prévia): ✓ grande na foto escolhida, a dica diz quantas faltam
+   ("Escolha mais 2"), desmarcar avisa, e o botão nunca fica mudo: com menos de 3 ele diz quantas faltam. */
+if(PREVIA) document.documentElement.classList.add("tigal-grande");
+function tiGalDica(n){ if(!PREVIA) return n+"/3 escolhidas"; return n>=3 ? "Pronto: as 3 escolhidas. Para trocar, toque numa marcada." : "Escolha mais "+(3-n)+(3-n===1?" foto.":" fotos."); }
+function tiGalBotao(n){ if(!PREVIA||n>=3) return "Pronto"; return "Escolha mais "+(3-n); }
 window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVar(9,c.dia+3)[k], i=c.gsel.indexOf(t);
-  if(i>=0) c.gsel.splice(i,1); else { if(c.gsel.length>=3) return window.rgAviso("Já são 3. Toque numa escolhida para trocar."); c.gsel.push(t); }
-  b.classList.toggle("sel",c.gsel.includes(t)); document.getElementById("tigdica").textContent=c.gsel.length+"/3 escolhidas"; document.getElementById("tigok").disabled=c.gsel.length!==3; tiSalva(); };
-window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3) return; click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
+  if(i>=0){ c.gsel.splice(i,1); if(PREVIA) window.rgAviso("Desmarcada. Escolha mais "+(3-c.gsel.length)+"."); } else { if(c.gsel.length>=3) return window.rgAviso("Já são 3. Toque numa escolhida para trocar."); c.gsel.push(t); }
+  b.classList.toggle("sel",c.gsel.includes(t)); document.getElementById("tigdica").textContent=tiGalDica(c.gsel.length); const ok=document.getElementById("tigok"); ok.textContent=tiGalBotao(c.gsel.length);
+  if(PREVIA) ok.classList.toggle("sec",c.gsel.length!==3); else ok.disabled=c.gsel.length!==3; tiSalva(); };
+window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ if(PREVIA){ click(); window.rgAviso("Escolha mais "+(3-c.gsel.length)+(3-c.gsel.length===1?" foto":" fotos")+" para seguir."); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
 const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
 function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.qi%QUIZ.length], volta=0;
   while(qOps(Q).length<2 && volta++<QUIZ.length){ c.qi++; Q=QUIZ[c.qi%QUIZ.length]; }
@@ -225,9 +237,30 @@ function tiVolteAmanha(){ window.rgTopo("teste de imagens");
 /* ---------- 3 · o resultado (só o tipo e uma frase) ---------- */
 /* 08/12 · Daniel: o nome do tipo ("Lago calmo" etc.) nunca aparece para a pessoa; só a frase. Só na prévia por enquanto. */
 const SEM_NOME = typeof PREVIA!=="undefined" && PREVIA;
-function tiResultadoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
+/* 10/12 · item 19 (só na prévia): o tipo diz de onde veio (até 2 escolhas dela no teste que levaram a ele) e pergunta "Isso é você?".
+   "Não muito" mostra os 2 outros jeitos mais perto das respostas dela e "Nenhuma dessas" (aí o app não fica com tipo nenhum). */
+function tiDeOnde(t){ const L=[]; for(let d=1; d<=4 && L.length<2; d++) duplasDoDia(d).forEach(x=>{ if(L.length<2 && x.t===t && TI.resp[x.t+"-"+x.i]==="a") L.push(x.a); }); return L; }
+function tiDeOndeHTML(t){ if(!PREVIA) return ""; const L=tiDeOnde(t);
+  if(TI.cruzou && TI.cruzou.escolheu===t && TI.cruzou.teste!==t) return `<p class="ti-deonde">Você escolheu esta frase quando eu perguntei.</p>`;
+  if(!L.length) return "";
+  return `<p class="ti-deonde">Porque no teste você escolheu ${L.map(x=>"“"+esc(x)+"”").join(" e ")}.</p>`; }
+function tiConfirmaHTML(){ if(!PREVIA || TI.confirmou) return "";
+  return `<div class="ti-conf" id="ticonf"><h3>Isso é você?</h3><div class="ti-confbt"><button class="btn" type="button" onclick="tiConfirma(1)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(0)">Não muito</button></div></div>`; }
+window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
+  if(sim){ TI.confirmou="sim"; TI.negou=false; tiSalva(); const c=document.getElementById("ticonf"); if(c) c.outerHTML=`<p class="ti-deonde">Anotado.</p>`; return; }
+  const t=TI.tipo||tiTipo(), outros=TRACOS.filter(k=>k!==t).sort((a,b)=>(TI.pontos[b]||0)-(TI.pontos[a]||0)).slice(0,2);
+  const c=document.getElementById("ticonf"); if(!c) return;
+  c.innerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${TIPOS[k].e} ${esc(TIPOS[k].f)}</span></button>`).join("")}
+    <button class="rg-op rg-opl" type="button" onclick="tiTroca2('')"><span class="rg-lt">Nenhuma dessas</span></button></div>`; };
+window.tiTroca2 = function(k){ try{ click(); }catch(e){} tiCarrega(); const t=TI.tipo||tiTipo();
+  if(k){ TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; TI.confirmou="trocou"; TI.negou=false; }
+  else { TI.confirmou="nenhuma"; TI.negou=true; }
+  tiSalva(); tiResultado(false, true); };
+function tiResultadoHTML(){ if(PREVIA && TI.negou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. O teste fica só como uma pista.</p></div>`;
+  const T=TIPOS[TI.tipo||tiTipo()];
   return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div>${SEM_NOME?"":`<h2>${T.n}</h2>`}<p>${esc(T.f)}</p>
-    ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div>
+    ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}${tiDeOndeHTML(TI.tipo||tiTipo())}</div>
+    ${tiConfirmaHTML()}
     <p class="ti-aviso">${AVISO}</p>`; }
 window.tiResultadoHTML = () => { tiCarrega(); return TI.tipo ? tiResultadoHTML() : ""; };
 /* 10/12 · Vicente 5.2 (Bloco C, só na prévia): o resultado cruza com as Fases 1 a 4.
@@ -242,7 +275,7 @@ function tiDasFases(){ const pts={}; TRACOS.forEach(t=>pts[t]=0);
   let best=null; TRACOS.forEach(t=>{ if(pts[t]>0 && (!best || pts[t]>pts[best])) best=t; }); return best && pts[best]>=3 ? best : null; }
 const OPOSTOS = {ext:["cal","org"], cal:["ext","abe"], abe:["org","cal"], org:["abe","ext"], gen:[]};
 function tiDiscorda(){ const t=TI.tipo||tiTipo(), f=tiDasFases(); return f && f!==t && (OPOSTOS[t]||[]).includes(f) ? f : null; }
-window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTipo(); TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; tiSalva(); tiResultado(true, true); };
+window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTipo(); TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; TI.confirmou="cruzou"; tiSalva(); tiResultado(true, true); };   /* já respondeu "Isso é você?" */
 function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
   if(PREVIA && novo && !jaCruzou && !TI.cruzou){ const alt=tiDiscorda();
     if(alt){ const t=TI.tipo||tiTipo(), A=TIPOS[t], B=TIPOS[alt];
@@ -254,7 +287,7 @@ function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
     ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>${tiVoz(4)}`:""}
     ${tiResultadoHTML()}
     ${novo&&window.plantaFestaHTML?plantaFestaHTML(5):""}
-    <div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar</button>
+    <div class="ti-com">${PREVIA&&TI.negou?"":`<button class="btn" type="button" onclick="tiCompartilha()">Compartilhar</button>`}
     ${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6</button>`:voltaMapa()}${PREVIA&&typeof window.f6Abre==="function"?voltaMapa():""}</div>`); }
 
 /* ---------- 4 · compartilhar: cartão bonito só com o tipo + link do YouTube ---------- */

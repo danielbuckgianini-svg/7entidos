@@ -67,7 +67,7 @@ function espera(n){
       '<button class="btn" type="button" onclick="jfAbre(' + n + ')">' + (n === 7 ? "Ver as minhas sensações" : "Começar a Fase " + n) + '</button>'); }
   var q = LIB.quando(i.abreEm);
   var h2 = n === 7 ? "Quase lá." : "A Fase " + n + " abre " + q + ".";
-  var sub = n === 7 ? "" : '<p class="jf-quando">Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';
+  var sub = n === 7 ? "" : '<p class="jf-quando">' + (typeof PREVIA !== "undefined" && PREVIA ? "Volte aqui e a sua plantinha te espera. " : "") + 'Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';   /* 10/12 · item 2: tela clara, sem botão que não faz nada */
   mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou mais uma fase. Até lá!", n === 7 ? "" : "brisa-049.mp3") +
     '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n) + procuraHTML(n), function(c){ ligaCronometro(n); return ligaNota(c); });
@@ -85,12 +85,13 @@ function portaTrancada(n){
   mostra(planta() + '<div data-jf-trava="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     (fimF2 ? brisa("Você terminou mais uma fase. Olha uma sensação que já é sua.", "brisa-049.mp3") : "") +
     '<h2>A Fase ' + n + ' está esperando por você.</h2>' + am +
-    '<p class="jf-quando">' + "As Fases 3 a 7 abrem com a Recarga de 30 dias." + ' Tudo o que você já fez continua guardado.</p>' + bloco +
+    '<p class="jf-quando">' + "As Fases 3 a 7 abrem com a Recarga de 30 dias." + ' Tudo o que você já fez continua guardado.</p>' +
+    (EH_PREVIA && !(LIB.androidApp && LIB.androidApp()) ? '<p class="jf-quando">A Recarga não renova sozinha: depois dos 30 dias, só continua se você quiser. Uma fase nova abre a cada dia, depois que você termina a anterior.</p>' : '') + bloco +   /* 10/12 · item 20 */
     /* 04/12 noite (URGENTE, pedido do Daniel): "Continuar" embaixo de "Ver planos": confere o plano na hora.
        Pago (Pro/Premium, inclusive Pix que acabou de cair) → entra direto na fase; não pago → mostra os planos de novo. */
     '<div class="jf-continuar"><button class="btn sec" type="button" onclick="jfConfere(this)">Continuar</button><p class="jf-msg" role="status" aria-live="polite"></p></div>');
   var K = "7e_oferta_vista", v = {}; try{ v = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(x){}
-  if(fimF2 && !v.f2 && window.PLANOS) setTimeout(function(){
+  if(fimF2 && !v.f2 && window.PLANOS && !EH_PREVIA) setTimeout(function(){   /* 10/12 · item 20 (prévia): a oferta não abre sozinha por cima da carta; ela toca quando quiser */
     if(!document.querySelector('[data-jf-trava="' + n + '"]') || document.getElementById("pl-tela")) return;
     PLANOS.abre("fimF2").then(function(ok){ if(ok){ v.f2 = LIB.agora(); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){} } });
   }, 2600);
@@ -149,6 +150,32 @@ function segue(){
 window.jfSegue = segue;
 
 /* ---------- 1 · as portas das fases ---------- */
+/* ---------- 10/12 · correções do time, item 2 (SÓ NA PRÉVIA): passar de fase com 1 toque ----------
+   Antes: o "Seguir para a Fase N" da carta só fechava a carta; o botão de baixo caía na espera (modo teste sem a hora do fim)
+   e voltava ao começo da fase, ou à Fase 3, sem explicar. Agora: 1 toque abre a próxima fase; se falta algo, a tela diz o quê. */
+var EH_PREVIA = typeof PREVIA !== "undefined" && !!PREVIA;
+function terminouMesmo(n){ if(n < 1) return true; if(LIB.info(n).terminou) return true;
+  try{ var m = window.FICHA && FICHA.carrega && FICHA.carrega().marcos; if(m && m["f" + n]) return true; }catch(x){}
+  try{ if(window.RG && ((n === 3 && RG.fase3Fim) || (n === 4 && RG.fase4Fim))) return true; }catch(x){}
+  return false; }
+var VOLTA = { 1:function(){ try{ entrou = true; desenha(); }catch(x){} }, 2:function(){ try{ entrou = true; desenha(); }catch(x){} },
+  3:function(){ if(typeof window.f3Mapa3 === "function") return window.f3Mapa3(); if(typeof ABRE[3] === "function") ABRE[3](); },
+  4:function(){ if(typeof ABRE[4] === "function") ABRE[4](); }, 5:function(){ if(typeof ABRE[5] === "function") ABRE[5](); }, 6:function(){ if(typeof ABRE[6] === "function") ABRE[6](); } };
+function faltaAntes(n){ noFim(); var a = n - 1, f = n === 4 && typeof window.rgFaltaRegua === "function" ? window.rgFaltaRegua() : 0;
+  topo("fase " + a + " · " + NOME[a].toLowerCase());
+  var txt = f ? "Antes, termine a sua régua (falta" + (f === 1 ? " 1 número" : "m " + f + " números") + ")." : "Antes, termine a Fase " + a + ".";
+  mostra('<div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
+    '<h2>' + txt + '</h2><p class="jf-quando">Tudo o que você já fez continua guardado.</p>' +
+    '<button class="btn" type="button" onclick="jfVoltaAnterior(' + a + ')">' + (f ? "Terminar a minha régua" : "Continuar a Fase " + a) + '</button>'); }
+window.jfVoltaAnterior = function(a){ tq(); var f = VOLTA[a]; if(f){ window.LIB_PULA = 1; try{ f(); } finally { window.LIB_PULA = 0; } } };
+/* a carta do fim da Fase n chama isto no "Seguir para a Fase n+1" */
+window.jfSegueDaCarta = function(n){ var m = n + 1; if(!(m >= 2 && m <= 7)) return;
+  if(m === 2){ try{ if(typeof comecar2 === "function" && R[pos] && R[pos].f === 1) return comecar2(); entrou = true; var i = R.findIndex(function(x){ return x.t === "abre2"; }); if(i >= 0) return ir(i); }catch(x){} return; }
+  if(m === 3 && document.body.classList.contains("emf3")) return;   /* já está na Fase 3 (a carta da Fase 2 abre na porta dela) */
+  var nome = { 3:"rgComeca", 4:"f4Motivos", 5:"tiAbre", 6:"f6Abre", 7:"f7Abre" }[m];
+  if(m === 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
+  if(typeof window[nome] === "function") return window[nome]();
+  return segue(); };
 /* guarda a entrada original e põe a porta: se a fase ainda não abriu, mostra a espera */
 function porta(n, nome, antes){
   var orig = window[nome]; if(typeof orig !== "function") return;
@@ -157,6 +184,10 @@ function porta(n, nome, antes){
     if(antes) antes();
     if(n === 3 && typeof F3_ABERTA !== "undefined" && !F3_ABERTA) return nome === "trava3" ? orig.apply(window, arguments) : window.trava3();   /* 02/12: Fase 3 trancada → vai direto para a porta com a lista de espera (sem a tela de espera) */
     if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
+    if(EH_PREVIA && n >= 4 && !livre() && !LIB.aberta(n)){                /* 10/12 · correções do time, item 2 (só na prévia) */
+      if(!terminouMesmo(n - 1)) return faltaAntes(n);           /* falta terminar a anterior: diz o que falta, sem voltar sem explicar */
+      LIB.abreJa(n);                                            /* terminou: a próxima abre na hora (sem esperar amanhã nem a Recarga) */
+    }
     if(!livre() && !LIB.aberta(n)) return espera(n);
     if(!livre() && !noAr(n)) return quasePronta(n);
     comecou(n);

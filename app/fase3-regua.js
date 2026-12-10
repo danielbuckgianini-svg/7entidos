@@ -439,6 +439,8 @@ html.luz-manha .rg-q b.menos,html.luz-tarde .rg-q b.menos{color:#1d5f8a}html.luz
 .rg-plmod{text-align:center}.rg-plmod img{width:160px;height:160px;object-fit:cover;border-radius:50%;margin:0 auto 8px;display:block}.rg-plmod p{font-size:19px;line-height:1.4;margin:8px 0}
 .rg-criterio{font-size:18px;opacity:.9;margin:4px auto 6px;max-width:30em;line-height:1.35}.rg-criterio b{color:#ffe14d}
 .rg-dica{font-size:17px;color:#fff3c4;margin:-6px 0 12px}
+.rg-colfoto.rg-f4curta{width:min(240px,64%);aspect-ratio:16/9;margin:2px auto 2px;border-radius:16px}.rg-q.rg-f4q{font-size:22px;margin:4px 0 6px}
+.rg-faltam{font:700 18px/1.3 Manrope,system-ui,sans-serif;color:#5CCF8A;margin:0 0 6px;text-align:center}html.luz-manha .rg-faltam,html.luz-tarde .rg-faltam{color:#1f6b40}
 .rg-colfoto{width:min(320px,86%);aspect-ratio:16/10;margin:6px auto 2px;border-radius:20px;overflow:hidden}
 .rg-palp{max-width:440px;margin:14px auto 6px;padding:20px;border-radius:24px;background:rgba(17,27,61,.9);border:1.5px solid rgba(245,197,66,.55);display:grid;justify-items:center;gap:8px}
 .rg-palp p{margin:0;font-size:20px;line-height:1.4}.rg-palpf{font:600 26px/1.25 Fraunces,Georgia,serif;color:#f4ecdc}
@@ -576,7 +578,7 @@ window.rgTesteMenu = function(){ click(); rgModal(`<h3>Modo teste (só na prévi
     <button class="btn sec" type="button" onclick="rgVerFase1()">Ver a Fase 1 (com as correções)</button>
     <button class="btn sec" type="button" onclick="rgFechaModal()">← Voltar</button></div>`); };
 /* prévia: sai do modo teste NESTA aba para ver a Fase 1 do começo */
-window.rgVerFase1 = function(){ try{ sessionStorage.setItem("7e_previa_fase1","1"); localStorage.removeItem("7e_app_novo"); localStorage.removeItem("7e_fase3_ativa"); }catch(e){} location.reload(); };
+window.rgVerFase1 = function(){ try{ sessionStorage.setItem("7e_previa_fase1","1"); sessionStorage.removeItem("7e_previa_teste"); localStorage.removeItem("7e_app_novo"); localStorage.removeItem("7e_fase3_ativa"); }catch(e){} location.reload(); };
 window.rgAvancaDia = function(){ click(); rgCarrega(); rgFechaModal(); if(!RG.primeiroDia) RG.primeiroDia=rgHoje(); RG.desloc=(RG.desloc||0)+1; rgSalva(); rgAviso("Passou um dia. Agora é o dia "+rgDia()+" da Fase 3."); rgTela(); };
 /* 27/11: pula direto para o fim (régua inteira preenchida), para ver o que vem depois */
 window.rgCompletaTeste = function(){ click&&click(); rgFechaModal(); rgCarrega(); RG.intro=true; if(!RG.primeiroDia) RG.primeiroDia=rgHoje();
@@ -828,7 +830,7 @@ function rgMontaRodada(A){ const n=A.num;
   if(!A.porqueFeito) return {tipo:"porque",itens:rgOpcoesPorque(A)};
   const [a]=ordemP(A.P), resta=MAX_RODADAS(n)-A.rodadas;
   if(!A.ultimoFeito){
-    if(A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};
+    if(!PREVIA && A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};   /* 10/12 · item 9 da avaliação (prévia): sem o duelo, menos telas por número */
     /* o último degrau só existe do 6 ao 10 (as listas aprovadas são de coisas boas); o 5 termina no porquê */
     if(n>=6 && (B.ultimo[a]||[]).length) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
     A.ultimoFeito=true; }   /* 01/12: motivo sem lista de último degrau (o Desafio, até as frases chegarem): pula essa pergunta */
@@ -909,6 +911,29 @@ function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return 
   rgIntroDepois=depois; return true; }
 let rgIntroDepois=null;
 window.rgIntroOk = function(k){ click(); RG.explica=RG.explica||{}; RG.explica[k]=1; rgSalva(); const f=rgIntroDepois; rgIntroDepois=null; if(f) f(); else rgTela(); };
+/* 10/12 · item 9 da avaliação do time (só na prévia): em toda tela de um número, quantas perguntas faltam nele (contando a atual) */
+function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tipo; let k=0;
+  if(n===0){ if(!A.fim) k++; }
+  else {
+    const semFoco=!A.foco;
+    if(semFoco || cur==="mm") k++;
+    if(n>4){
+      if(!A.porqueFeito && cur!=="porque"){ let tem;
+        if(!semFoco) tem=rgTemPorque(A);
+        else { const it=(op&&op.itens)||[], x=op&&A.sel&&A.sel.mais!=null?it[A.sel.mais]:null;
+          tem = x ? rgTemPorque({foco:x}) : it.filter(y=>rgTemPorque({foco:y})).length*2>=it.length; }
+        if(tem) k++; }
+      if(cur==="porque") k++;
+      if(n>=6 && !A.ultimoFeito) k++;
+      if(n===10 && !A.confirmou) k++;
+    }
+  }
+  if(n===10 && !A.momentoFeito) k++;
+  if(!A.palavraFeita) k++;
+  return k; }
+function rgFaltamHTML(A){ if(!PREVIA) return ""; const k=rgFaltamNum(A); if(!k) return "";
+  return `<p class="rg-faltam">${k===1?"Última pergunta deste número":"Faltam "+k+" perguntas neste número"}</p>`; }
+window.rgFaltamNum = rgFaltamNum; window.rgNumAtual = function(){ try{ rgCarrega(); return RG.atual ? RG.atual.num : null; }catch(e){ return null; } };
 function rgRodada(){
   const A=RG.atual, n=A.num;
   if(!A.rodadas && rgIntro("regua",rgRodada)) return;
@@ -935,8 +960,9 @@ function rgRodada(){
   mostra(`<div class="rg-tit pq">${LAB(n)}<small>${NOM(n)}</small></div>
     ${cima?rgCartaoFoco(A):""}
     ${FRASE_NUM[n]?`<p class="rg-criterio"><b>${LAB(n)} é:</b> ${esc(FRASE_NUM[n].charAt(0).toLowerCase()+FRASE_NUM[n].slice(1))}</p>`:""}
+    ${rgFaltamHTML(A)}
     <h2 class="rg-q">${PERGUNTA(A,op,parte)}</h2>
-    <p class="rg-dica">${DICA(A,op,parte)}</p>
+    <p class="rg-dica">${PREVIA&&DICA(A,op,parte)==="Última pergunta deste número."?"Toque em uma.":DICA(A,op,parte)}</p>
     ${corpo}
     ${op.fmt==="deslizar"?"":`<div class="rg-tres">
       <button type="button" onclick="rgNenhuma()">Nenhuma dessas</button>
@@ -1105,7 +1131,7 @@ window.rgPula0 = function(){ click(); const A=RG.atual; A.pulou=true; A.final=nu
 /* 6 a 10: "Um momento real" (opcional) → palavra do sentimento → fecha o número (estrelinha, mandala, baú) */
 const MOMENTO_SUG = ["Foi numa viagem","Foi em casa, num dia comum","Foi com alguém especial","Foi faz pouco tempo","Foi quando eu era criança"];
 function rgFimEtapa(){ const A=RG.atual, n=A.num;
-  if(n>=6 && !A.momentoFeito) return rgMomento();
+  if(n>=6 && !A.momentoFeito && (!PREVIA || n===10)) return rgMomento();   /* 10/12 · item 9 (prévia): o "momento real" só no 10 */
   if(!A.palavraFeita) return rgPalavra();
   rgFechaNumero(); }
 /* Bloco 4 (V4): o principal é CONTAR (escrever ou falar); as sugestões são só uma ajuda. "Agora não" grande e visível. */
@@ -1113,6 +1139,7 @@ function rgMomento(){ const A=RG.atual, n=A.num; rgTopo(LAB(n)+" · "+NOM(n));
   const pode = RG.texto!==false;
   mostra(`<div class="rg-tit pq">${LAB(n)}<small>${NOM(n)}</small></div>
     ${REGUA6?"":`<p class="rg-seu">Seu ${n}: “${esc(A.final||"")}”</p>`}
+    ${rgFaltamHTML(A)}
     <h2 class="rg-q">Você lembra de um momento real assim?</h2>
     <p class="rg-dica">Conte para a gente do seu jeito.</p>
     <div class="rg-conta">${pode?`<button class="btn" type="button" onclick="rgMomentoConta(false)">✎ Escrever</button><button class="btn" type="button" onclick="rgMomentoConta(true)">🎤 Falar</button>`
@@ -1126,6 +1153,7 @@ window.rgMomentoSug = function(i){ click(); vibra(10); if(window.rgAntes) rgAnte
 window.rgMomentoPula = function(){ click(); if(window.rgAntes) rgAntes(); const A=RG.atual; A.momentoFeito=true; rgSalva(); rgTela(); };
 function rgPalavra(){ const A=RG.atual, n=A.num, k=corNum(n); rgTopo(LAB(n)+" · "+NOM(n));
   mostra(`<div class="rg-tit pq">${LAB(n)}<small>${NOM(n)}</small></div>
+    ${rgFaltamHTML(A)}
     <h2 class="rg-q">Quando algo é o seu ${LAB(n)}, você fica…</h2>
     <div class="rg-palavras${palavrasDe(n).every(w=>PALAVRA_FOTO.has(slugP(w)))?" comfoto":""}" style="--k:${k}">${palavrasDe(n).map((w,i)=>`<button type="button" onclick="rgPalavraEsc(this,${i})">${PALAVRA_FOTO.has(slugP(w))?`<img src="${fotoPalavra(w)}" alt="" onerror="this.remove()">`:""}<span>${w}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="rgPalavraEsc(null,-1)">Seguir sem escolher</button>`); }
@@ -1426,8 +1454,10 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
   rgMSel={a:null,b:null}; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
   const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
-  mostra(`<div class="rg-colfoto">${ft}</div>
-    <h2 class="rg-q">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
+  const pl4 = PREVIA && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
+  const cont4 = pl4 ? `<p class="rg-faltam">Situação ${pl4.filter(x=>(RG.f4Rodada||[]).includes(x)).length+1} de ${pl4.length}</p>` : "";
+  mostra(`<div class="rg-colfoto${pl4?" rg-f4curta":""}">${ft}</div>${cont4}
+    <h2 class="rg-q${pl4?" rg-f4q":""}">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
     <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>
     <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot${F4_IC?" rg-motic":""}" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)">${F4_IC?F4_IC(MOTIVOS[k].id):""}<span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k]||(MOTIVOS[k].id==="des"?DES_GERAL:""))}</span><span class="rg-mtag"></span></button>`).join("")}</div>
     <div class="rg-tres"><button type="button" onclick="rgMotNenhuma()">Nenhuma dessas</button></div>
@@ -1482,6 +1512,8 @@ function rgPlantaHTML(){ const c=rgPlantaConta();
   return `<button class="rg-planta f${c.fase}" type="button" onclick="rgPlantaInfo()" aria-label="A sua plantinha. Toque para ver o que já fez e o que falta.">
     <img src="${CANVA}plantinha-${c.fase}-${["broto","muda","folhas","botao-fechado"][c.fase-1]}.jpg" alt="">
     <span>${PLANTA_TXT[c.fase-1]} · toque para ver</span></button>`; }
+/* 10/12 · correções do time, item 2: quantos números da régua ainda faltam (0 = régua pronta) */
+window.rgFaltaRegua = function(){ try{ rgCarrega(); if(RG.fase3Fim) return 0; return Math.max(0, JOGAVEIS.length - rgPlantaConta().r); }catch(e){ return 0; } };
 window.rgPlantaInfo = function(){ click(); const c=rgPlantaConta(), J=JOGAVEIS.length;
   const feito=[], falta=[];
   /* 08/12 · bug da Paola: a plantinha contava as Fases 3, 4 e 5 como se fossem todas a "Fase 3". Na prévia, cada item diz a sua fase. */
@@ -1596,8 +1628,19 @@ const rgF4Feitas = () => (RG.f4Rodada||[]).length;
 function rgF4Repete(){ const ja=new Set((RG.f4Rodada||[]).concat(RG.motFila||[])), temas=new Set(PREVIA?[...ja].map(id=>SIT_TEMA[id]).filter(Boolean):[]);
   const s=SITUACOES.find(x=>x.dia>0&&SIT[x.id]&&!ja.has(x.id)&&rgTemFotoSit(x.id)&&!(PREVIA&&SIT_TEMA[x.id]&&temas.has(SIT_TEMA[x.id]))); if(!s) return false;
   RG.motFila=(RG.motFila||[]).concat(s.id); rgSalva(); return true; }
+/* 10/12 · avaliação do time, itens 12 e 13 (só na prévia): a Fase 4 pergunta SÓ das situações que ela marcou
+   (as fotos da Fase 1 e as escolhas da régua), no máximo 8, numa lista fixa feita no começo da rodada.
+   Assim o contador "Situação X de N" e a conta do fim batem com as telas que ela viu. */
+const F4_MAX_PREVIA = 8;
+function rgF4Dela(){ const L=[], temas=new Set();
+  const poe=id=>{ if(!id||!SIT[id]||L.includes(id)||!rgTemFotoSit(id)) return; const t=SIT_TEMA[id]; if(t&&temas.has(t)) return; if(t) temas.add(t); L.push(id); };
+  rgGostos().forEach(g=>poe(g&&SIT_FASE1[g])); [10,9,8,7,6,5,4,3,2,1,0].forEach(n=>poe(rgSitDe(n))); return L; }
+function rgF4Plano(){ if(!RG.f4Plano||!RG.f4Plano.length){ let L=rgF4Dela(); if(!L.length) L=rgMotCandidatas(null); RG.f4Plano=L.slice(0,F4_MAX_PREVIA); rgSalva(); } return RG.f4Plano; }
 function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o "Modo teste · opções" aparece também na Fase 4 */
   if(!temF3()) return rgF4Fim();
+  if(PREVIA){ const pl=rgF4Plano(), feitas=RG.f4Rodada||[], falta=pl.filter(id=>!feitas.includes(id));
+    if(!falta.length) return rgF4Fim();
+    RG.motFila=[falta[0]]; rgSalva(); return rgMotivo(); }
   const fila = () => !!(RG.motFila&&RG.motFila.length);
   if(RG.fase4Fim && !fila()) return rgF4Fim();                       /* já terminou antes: mostra a festa */
   if(rgF4Feitas()>=F4_MIN && rgMotivosOk()) return rgF4Fim();
@@ -1606,7 +1649,9 @@ function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o 
 /* 10/12 · Vicente 4.1 (oficial desde 10/12, com os 3 oks): o fim da Fase 4 diz o motivo nº 1 ("Em 6 de 6, você escolheu a pausa.") */
 const MOT_CURTO = {soc:"quem você ama", pau:"a pausa", sen:"a sensação", con:"o agrado no fim", jei:"o seu jeito", des:"o desafio"};
 function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0;
-  F.seq.forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; tot++; c[v.a]=(c[v.a]||0)+1; });
+  const rod = PREVIA && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)) : null;
+  if(rod) tot=rod.length;   /* prévia: o total é o número de situações que ela viu nesta rodada (o "Nenhuma dessas" também conta) */
+  (rod || F.seq).forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; if(!rod) tot++; c[v.a]=(c[v.a]||0)+1; });
   const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); if(!tot||!ks.length||!MOT_CURTO[ks[0]]) return "";
   if(ks.length>1 && c[ks[1]]===c[ks[0]]) return "";   /* empate: não inventa um nº 1 */
   return "Em "+c[ks[0]]+" de "+tot+", você escolheu "+MOT_CURTO[ks[0]]+"."; }catch(e){ return ""; } }
@@ -1614,7 +1659,7 @@ function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0
 window.rgF4Contagem = function(){ try{ if(!temF3()) return null; const F=rgF3(), c={}; let tot=0;
   F.seq.forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; tot++; c[v.a]=(c[v.a]||0)+1; }); return tot?{c,tot}:null; }catch(e){ return null; } };
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
-  const n=motFeitas();
+  const n = PREVIA && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)).length : motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${PREVIA?(n?"Agora eu sei por que as coisas te fazem bem.":"Tudo bem pular. As situações ficam guardadas para outro dia.")+" A seguir, a Fase 5: testes rápidos com fotos.":"Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."}</p></div>${/* 10/12 · Vicente (Bloco E, SÓ NA PRÉVIA): a fala de 27 palavras vira 9; a gravação inteira continua no botão */""}${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
     <h2>${rgF4Top()||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
@@ -1627,7 +1672,7 @@ window.rgRecomecaF4 = function(){ try{ click(); }catch(e){} if(typeof rgFechaMod
   try{ document.querySelectorAll("#libpainel").forEach(e=>e.remove()); }catch(e){}
   rgCarrega(); try{ if(window.FICHA&&FICHA.recomeca) FICHA.recomeca(4); }catch(e){}
   const F=rgF3(); F.seq=[]; F.r={}; F.descoberta=null; F.atual=null; f3Salva();
-  RG.motFila=[]; RG.f4Rodada=[]; RG.fase4Fim=null; RG.explica=RG.explica||{}; delete RG.explica.mot;
+  RG.motFila=[]; RG.f4Rodada=[]; RG.f4Plano=null; RG.fase4Fim=null; RG.explica=RG.explica||{}; delete RG.explica.mot;
   RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){}
   try{ history.replaceState(null,"",location.pathname+location.search+"#fase4"); }catch(e){} window.scrollTo(0,0); rgF4Tela(); };
 /* voltar para a Fase 3 tira o modo da Fase 4 */

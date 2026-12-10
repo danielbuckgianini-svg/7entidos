@@ -26,6 +26,11 @@ function escolhas(n){ var L = [];
   try{ if(window.FICHA && FICHA.daFases12) FICHA.daFases12(resp, pos); }catch(x){}
   try{ if(n === 2 && window.F2J_DESC) L = F2J_DESC().map(function(x){ return { t:x.rot + ": " + x.v, img:x.img || "" }; }); }catch(x){}
   if(!L.length) try{ L = (FICHA.destaques(n) || []).map(function(x){ return { t:x.t, img:x.img || "" }; }); }catch(x){}
+  /* 10/12 · correções do time, item 1: a carta nunca sai vazia. Fase 6: o que ela confirmou; senão, o 10 dela e as escolhas da Fase 1 */
+  if(n === 6) try{ var P = window.F6_PONTES ? F6_PONTES() : null, C = P && P.pontes ? P.pontes.filter(function(p){ return p.passou && p.leitura; }).map(function(p){ return { t:p.leitura, img:"" }; }) : [];
+    if(C.length) L = C; }catch(x){}
+  if(!L.length) try{ var dz = window.F7_SUCO ? F7_SUCO().seu_10 : null; if(dz && dz.o_que) L.push({ t:"O seu 10: " + dz.o_que, img:"" }); }catch(x){}
+  if(L.length < 3) try{ (FICHA.destaques(1) || []).forEach(function(x){ if(L.length < 3 && x && x.t && !L.some(function(y){ return y.t === x.t; })) L.push({ t:x.t, img:x.img || "" }); }); }catch(x){}
   return L.filter(function(x){ return x && x.t; }).slice(0, 3); }
 
 var css = document.createElement("style");
@@ -90,10 +95,15 @@ window.mostraCartaoFase = function(n){
   imagemCarta(n, L).then(function(b){ if(b) arquivo = new File([b], "7entidos-carta-fase-" + n + ".png", { type:"image/png" }); }).catch(function(){});
   d.querySelector(".cf-manda").onclick = function(){ try{ click(); }catch(x){}
     var txt = "Olha o que eu descobri no 7entidos. Baixe também: " + LINK;
+    /* 10/12 · item 14: antes de mandar, ela vê a imagem e o texto (uma janela só), e escolhe WhatsApp, outros ou Facebook */
+    if(window.cartaoMostra) return window.cartaoMostra({ titulo:"Mandar para uma amiga", nome:"7entidos-carta-fase-" + n + ".png", texto:txt,
+      gerar:function(){ return arquivo ? Promise.resolve(arquivo) : imagemCarta(n, L); } });
     if(arquivo && navigator.canShare && navigator.canShare({ files:[arquivo] })) return navigator.share({ files:[arquivo], text:txt }).catch(function(){});
     if(navigator.share) return navigator.share({ text:txt, url:LINK }).catch(function(){});
     window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener"); };
-  d.querySelector(".cf-segue").onclick = function(){ try{ click(); }catch(x){} d.remove(); };
+  /* 10/12 · correções do time, item 2: 1 toque fecha a carta E abre a próxima fase (antes só fechava, e precisava de um 2º toque) */
+  d.querySelector(".cf-segue").onclick = function(){ try{ click(); }catch(x){} d.remove();
+    if(n < 7 && typeof window.jfSegueDaCarta === "function"){ try{ window.jfSegueDaCarta(n); }catch(x){ console.warn(x); } } };
 };
 window.CARTA_FASE = { imagem:imagemCarta, escolhas:escolhas, LINK:LINK };
 /* sem o cartão do Bento (cartao-fase.js), a carta abre sozinha quando a fase termina */

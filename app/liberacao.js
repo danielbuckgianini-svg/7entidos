@@ -201,7 +201,12 @@ window.LIB = {
   abreEm:function(n){ return abreEm(n); }, info:info, atual:atual, aberta:function(n){ return info(n).aberta; },
   terminou:terminou, quando:quando, hora:hora,
   precisaPlano:function(n){ return precisaPlano(n, estado()); }, regraNova:regraNova, androidApp:androidApp,
-  _estado:estado, _previa:previa, jornada:jornada
+  _estado:estado, _previa:previa, jornada:jornada,
+  /* 10/12 · correções do time, item 2 (SÓ NA PRÉVIA): "Seguir para a Fase N" abre a fase na hora, sem esperar o dia seguinte nem a Recarga.
+     Marca a anterior como terminada (sem disparar a carta de novo) e a fase como aberta para sempre. Fora da prévia não faz nada. */
+  abreJa:function(n){ if(!ehPrevia() || !(n >= 2 && n <= 7)) return false; var s = estado(), t = agora();
+    if(s.fim[n-1] == null) s.fim[n-1] = t; if(s.abriu[n] == null) s.abriu[n] = t; s.abriuPlano = s.abriuPlano || {}; if(s.abriuPlano[n] == null) s.abriuPlano[n] = t;
+    salva(s); return true; }
 };
 
 /* =================== SÓ NA PRÉVIA · painel de teste da liberação =================== */
