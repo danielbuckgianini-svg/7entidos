@@ -1482,6 +1482,8 @@ function rgPlantaHTML(){ const c=rgPlantaConta();
   return `<button class="rg-planta f${c.fase}" type="button" onclick="rgPlantaInfo()" aria-label="A sua plantinha. Toque para ver o que já fez e o que falta.">
     <img src="${CANVA}plantinha-${c.fase}-${["broto","muda","folhas","botao-fechado"][c.fase-1]}.jpg" alt="">
     <span>${PLANTA_TXT[c.fase-1]} · toque para ver</span></button>`; }
+/* 10/12 · correções do time, item 2: quantos números da régua ainda faltam (0 = régua pronta) */
+window.rgFaltaRegua = function(){ try{ rgCarrega(); if(RG.fase3Fim) return 0; return Math.max(0, JOGAVEIS.length - rgPlantaConta().r); }catch(e){ return 0; } };
 window.rgPlantaInfo = function(){ click(); const c=rgPlantaConta(), J=JOGAVEIS.length;
   const feito=[], falta=[];
   /* 08/12 · bug da Paola: a plantinha contava as Fases 3, 4 e 5 como se fossem todas a "Fase 3". Na prévia, cada item diz a sua fase. */

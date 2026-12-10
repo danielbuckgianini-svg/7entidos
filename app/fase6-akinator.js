@@ -70,7 +70,7 @@ function candidatas(){ var g = G(); g.atualiza(); return g.entrega().hipoteses.s
 function pedeIA6(){ if(pedido6) return pedido6; var s0 = ler(); if(s0 && s0.ia) return (pedido6 = Promise.resolve(s0.ia));
   if(s0 && s0.pontes) return Promise.resolve(null);
   var C = candidatas(), sc = {}; try{ sc = window.F7_SUCO ? window.F7_SUCO() : {}; }catch(x){}
-  sc = { fortes:sc.fortes, jeito:sc.jeito, seu_10:sc.seu_10, ama_e_quase_nunca_faz:sc.ama_e_quase_nunca_faz, o_que_atrapalha:sc.o_que_atrapalha, ama_e_faz:sc.ama_e_faz, rotina:sc.rotina, naos:sc.naos, cidade:sc.cidade };
+  sc = { fortes:sc.fortes, jeito:sc.jeito, seu_10:sc.seu_10, ama_e_quase_nunca_faz:sc.ama_e_quase_nunca_faz, o_que_atrapalha:sc.o_que_atrapalha, ama_e_faz:sc.ama_e_faz, rotina:sc.rotina, naos:sc.naos };   /* 10/12 · item 1: sem a "cidade" inventada */
   var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, 45000);
   pedido6em = Date.now();
   if(typeof window.iaPode === "function" && !window.iaPode()){ clearTimeout(tm);   /* 10/12: IA desligada ou passou do limite do dia → cartas prontas */
@@ -248,7 +248,7 @@ function atualizaGaveta(s){ GAV = montaGaveta(s); return GAV; }
 function peca(k){ return (GAV || {})[k] || { chave:k, palavras:[], fases:[], vezes:0, confirmou:false, forca:0, passa:false }; }
 function travadaNao(p){ return pecasDaPonte(p).some(function(k){ return peca(k).nao; }); }
 /* a ponte passa no portão quando TODAS as peças passam (e, se for um "jeito", quando ela escolheu o lado) */
-function passou(p){ if(!p || caiu(p) || travadaNao(p)) return false; if(p.jeito && !(p.jeito.conf && p.jeito.lado != null)) return false;
+function passou(p){ if(!p || caiu(p) || travadaNao(p) || (p.negada && !p.dela)) return false;   /* 10/12 · item 1: o "Não sou eu" dela vence */ if(p.jeito && !(p.jeito.conf && p.jeito.lado != null)) return false;
   return pecasDaPonte(p).every(function(k){ return peca(k).passa; }); }
 function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; atualizaGaveta(s); p.ok = passou(p); }
 function contra(s, k){ var p = s.pontes[k]; if(!p) return; var antes = caiu(p); p.contra++; atualizaGaveta(s); p.ok = passou(p); if(!antes && caiu(p)) troca(s); }
@@ -438,6 +438,8 @@ window.f6kSai = function(){ try{ if(typeof window.plantaTelaInicio === "function
 
 /* O ontem de novo: ela relembra uns momentos de ontem e diz como se sentiu (vai para o Coringa Rei) */
 function telaOntem(s){
+  /* 10/12 · correções do time, item 1: no 1º dia dela no app não existe "ontem" no app: não pergunta */
+  try{ var f1 = LIB.info(1).fimEm; if(f1 == null || LIB.diaDe(f1) >= LIB.hoje()) return segue(s); }catch(x){ return segue(s); }
   s.atual = { tipo:"ontem", r:{} }; mec(s, "ontem"); grava(s);
   mostra(cab(s, "Lembra de ontem?") + '<p class="sub">Qual foi o melhor momento do seu dia?</p>' +
     botoes(ONTEM.concat(["Não lembro"]), "f6kOntem")); }
@@ -476,7 +478,8 @@ function desempate(s){
   for(var n = 0; n < L.length; n++){ var x = L[n], p = x.p, A = null, B = null, kA = null, kB = null;
     if(p.jeito){ A = p.jeito.lados[0]; B = p.jeito.lados[1]; }
     else { kA = weakPeca(p); if(!kA) continue; var pa = peca(kA); kB = rivalDe(kA);
-      if(pa.forca + (pa.confirmou ? 0 : 3) < PORTAO_CORTE){ p.ttFeito = true; continue; }   /* nem com o "sim" dela passaria: não gasta pergunta */
+      if(pa.forca + (pa.confirmou ? 0 : 3) < PORTAO_CORTE){ p.ttFeito = true; continue; }
+      if(pa.palavras.length){ p.ttFeito = true; s.conf = s.conf || {}; s.conf[kA] = 1; atualizaGaveta(s); continue; }   /* 10/12 · item 1: ela já disse com as palavras dela (ex.: feijoada): não pergunta de novo */   /* nem com o "sim" dela passaria: não gasta pergunta */
       A = textoDe(kA) || (cenaDe(p, false, s) || {}).t; B = kB ? textoDe(kB) : (cenaDe(p, true, s) || {}).t; }
     if(!A || !B || A === B || (p.jeito && !(cenaPode(A) && cenaPode(B)))){ p.ttFeito = true; continue; }   /* as palavras dela valem como ela disse */
     p.ttFeito = true; s.tt++;
@@ -521,7 +524,7 @@ window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a
     G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:i === 0 ? 3 : i === 1 ? 1.3 : 0.4 }; }), "f6-retrato"); });
   s.retratoResp = ["sim","quase","nao"][i];
   registra(s, { tela:"retrato", resposta:s.retratoResp });
-  if(i === 2){ corrigiu(); return segue(s, 1600); }   /* 10/12 · S4 · G2.5: depois de uma correção dela */
+  if(i === 2){ s.reperguntar = true; a.ks.forEach(function(k){ var p = s.pontes[k]; if(p && !p.dela){ p.negada = true; p.ok = false; } }); grava(s); corrigiu(); return segue(s, 1600); }   /* 10/12 · item 1: "Não sou eu" vale: essas pontes não fecham a fase */   /* 10/12 · S4 · G2.5: depois de uma correção dela */
   segue(s, 350); };
 /* 10/12 · S4 · G2.5 (Vicente): depois de uma correção dela, a Brisa diz isto (1,5 s) */
 function corrigiu(){ try{ var b = document.querySelector("#palco .f6k-ops") || document.querySelector("#palco"); if(!b) return; var p = document.createElement("p"); p.className = "f6k-frase"; p.setAttribute("aria-live", "polite"); p.textContent = "Anotado. Agora eu te conheço melhor."; b.parentNode.insertBefore(p, b.nextSibling); }catch(x){} }
@@ -548,14 +551,19 @@ window.f6kPronto = function(){ tq(); segue(ler()); };
 
 /* Final de pico: fecha com a ponte mais forte; depois, a Chave ("Você chegou.") */
 function pico(s){
-  var conf = confirmadas(s).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || nProvas(b) - nProvas(a) || b.placar - a.placar; });
-  var forte = conf[0] || (s.pontes || []).filter(function(p){ return !caiu(p); }).sort(function(a, b){ return nProvas(b) - nProvas(a); })[0];
+  /* 10/12 · correções do time, item 1: só fecha com o que passou e ela não negou; se nada ficou forte, a Brisa diz a verdade
+     ("Ainda estou te conhecendo") e a pergunta volta outro dia. Nunca "Agora eu sei o que te faz bem" com nada na mão. */
+  var conf = confirmadas(s).filter(function(p){ return !p.negada || p.dela; }).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || nProvas(b) - nProvas(a) || b.placar - a.placar; });
+  var forte = conf[0] || null;
+  if(!conf.length){ s.reperguntar = true; try{ localStorage.setItem("7e_f6_reperguntar", JSON.stringify({ em:Date.now() })); }catch(x){} }
   try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:4, fim:Date.now(), ak:true, pontes:conf.length })); }catch(x){}
   s.fim = s.fim || Date.now(); mec(s, "pico"); grava(s);
-  var nova = conf.concat(forte ? [forte] : []).filter(function(p){ return (p.ia && p.ia.fecho) || !vistas(s)[p.leitura]; })[0];
+  var nova = conf.filter(function(p){ return (p.ia && p.ia.fecho) || !vistas(s)[p.leitura]; })[0] || conf[0];
   var fim = nova ? (nova.ia && nova.ia.fecho ? nova.ia.fecho : nova.leitura) : "";
+  var dez = ""; try{ var sc10 = window.F7_SUCO ? window.F7_SUCO().seu_10 : null; if(sc10 && sc10.o_que) dez = sc10.o_que; }catch(x){}
+  var falaFim = conf.length ? "Agora eu sei o que te faz bem. Vamos começar?" : (dez ? "Ainda estou te conhecendo. Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ". Outro dia eu te pergunto de outro jeito." : "Ainda estou te conhecendo. Outro dia eu te pergunto de outro jeito.");
   mostra('<div class="rot">Fase 6 completa</div>' + (fim ? '<p class="f6k-pico">' + e(fim) + '</p>' : '') +
-    brisa("Agora eu sei o que te faz bem. Vamos começar?") + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
+    brisa(falaFim) + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
     '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>' + painelIA6(s),
     function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
 }

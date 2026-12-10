@@ -224,7 +224,7 @@ function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(ho
   var naosF7 = s.historico.filter(function(x){ return x.naoQuero; }).map(function(x){ return x.texto; });
   return { quantas:quantas(), dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
     como_acordou:d.manha && d.manha.palavra ? listaFixa(d.manha.palavra, PALAVRAS) + (d.manha.nota != null ? ", nota " + d.manha.nota : "") : null,
-    cidade:"Santos (litoral)", fortes:fortes, jeito:typeof jeito === "string" ? jeito : null,
+    cidade:null, fortes:fortes,   /* 10/12 · correções do time, item 1: sem cidade inventada (ela nunca disse onde mora) */ jeito:typeof jeito === "string" ? jeito : null,
     seu_10:F.dez ? { o_que:F.dez.rotulo, quando:quandoDaLista(F.dez.quando), por_que:F.dez.porque } : null,
     ama_e_quase_nunca_faz:(t.itens || []).map(function(id){ return (window.TESOURO_NOMES || {})[id] || null; }).filter(Boolean),
     o_que_atrapalha:listaFixa(t.atrapalha, ATRAPALHA), ama_e_faz:(t.amaSempre || []).slice(0, 8),
@@ -243,9 +243,16 @@ function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
     .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
     .then(function(j){ clearTimeout(tm); var s2 = ler(), d2 = dia(s2); d2.ia = { suco:sc, r:j, em:Date.now() }; grava(s2); return d2.ia; }); }
 function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; }); }
+/* 10/12 · correções do time, item 15: a IA chegava a deixar a tela parada ~20 s (até 45 s). Agora ela tem no máximo IA_ESPERA;
+   se não chegar, as surpresas vêm da lista do app na hora (a resposta que chegar depois fica guardada, mas não muda nada na tela). */
+var IA_ESPERA = 6000;
+function iaComPrazo(s){ var p = pedeIA(s); return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok({ r:{ status:"usar_banco", motivo:"a IA demorou mais de " + (IA_ESPERA / 1000) + " s" } }); }, IA_ESPERA); })]); }
+/* enquanto espera, a tela muda (nunca parece travada) */
+function esperaViva(id){ var L = ["Separando o que mais combina com você…","Quase pronto."], k = 0;
+  var t = setInterval(function(){ var el = document.getElementById(id); if(!el || k >= L.length) return clearInterval(t); el.textContent = L[k++]; }, 2200); }
 function pedeAoRei(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
-  return Promise.all([pedeAoRei0(s, ctx), pedeIA(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
+  return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
     var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, origem:origemIA(g.de), fonte:"ia" }; });
     var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
@@ -378,7 +385,9 @@ function painelIA(s){ var ia = dia(s).ia; if(!ia) return "";
 window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
   var topoBau = window.BAU_IMG && window.BAU_ABERTO && window.BAU_ABERTO() ? '<div class="f7e-brilho">' + window.BAU_IMG(7) + '</div>' : '';
-  if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…"));
+  if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>');
+  else { var cp = document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")) cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); }
+  esperaViva("f7eesp");
   pedeAoRei(s).then(function(r){
     var C = (r && r.cartinha) || [], html;
     if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
@@ -425,7 +434,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!d.manha) return perguntaSente("manha");
   if(cartaMesPendente(s)) return f7eCartaMes();   /* 10/12 · Íris 8: a carta do mês no 30º dia DELA */
   if(!d.rei && d.volta == null){ d.volta = faltou(s) >= 1; grava(s); }   /* 10/12 · Íris 6 */
-  if(!d.rei){ mostra('<div class="rot">Fase 7 · Manhã</div>' + companhia("Separando as suas surpresas de hoje…"));
+  if(!d.rei){ mostra('<div class="rot">Fase 7 · Manhã</div>' + companhia("Separando as suas surpresas de hoje…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
     return pedeAoRei(s).then(function(r){ var s2 = ler(), d2 = dia(s2); d2.rei = r || { sugestoes:[] }; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
       /* o que apareceu hoje entra no histórico (não repete em 14 dias) */
       d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
