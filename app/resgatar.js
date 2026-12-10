@@ -44,9 +44,9 @@
 
   /* Linha discreta para as telas de entrada: "Resgatar código" (e, se tiver, até quando vai o Premium). */
   function linkResgatar(){
-    var d = premiumAte(), ativo = premiumAtivo(), txt = ativo ? "Premium ativo até " + dataBR(d) : "";
+    var d = premiumAte(), ativo = premiumAtivo(), txt = ativo ? "Recarga ativa até " + dataBR(d) : "";
     /* 02/12 · plano do Google Play (ou outro em "7e_plano"): mostra o melhor que estiver valendo */
-    try{ if(window.LIB && LIB.plano){ var p = LIB.plano(); if(p.tipo !== "gratis" && p.ate) txt = (p.tipo === "premium" ? "Premium" : "Pro") + " ativo até " + dataBR(new Date(p.ate)); } }catch(e){}
+    try{ if(window.LIB && LIB.plano){ var p = LIB.plano(); if(p.tipo !== "gratis" && p.ate) txt = "Recarga ativa até " + dataBR(new Date(p.ate)); } }catch(e){}
     var play = window.PLANOS_PLAY && window.PLANOS_PLAY.disponivel;
     return '<p class="rsg-linha">' + (txt ? '<span class="rsg-ok">✦ ' + txt + '</span><br>' : '') +
       '<button type="button" class="rsg-link" onclick="abreResgatar()">Resgatar código</button>' +
@@ -60,7 +60,7 @@
     if(bt){ bt.disabled = true; bt.textContent = "Procurando…"; }
     PLANOS_PLAY.restaurar().then(function(r){
       var t;
-      if(r && r.achou && r.ativo) t = "Pronto! Seu " + (r.tipo === "premium" ? "Premium" : "Pro") + " está ativo até " + dataBR(new Date(r.ate)) + ".";
+      if(r && r.achou && r.ativo) t = "Pronto! Sua Recarga está ativa até " + dataBR(new Date(r.ate)) + ".";
       else if(r && r.achou) t = "Encontramos a sua assinatura, mas ela terminou em " + dataBR(new Date(r.ate)) + ".";
       else if(r && r.erro === "rede") t = MSG.rede;
       else t = "Não encontramos nenhuma assinatura nesta conta do Google.";
@@ -117,7 +117,7 @@
             else ate = somaMeses(d.meses || 1);
             try{ localStorage.setItem(K_COD, codigo); }catch(e){}
             o.querySelector(".rsg-caixa").innerHTML =
-              '<h2 id="rsg-tit">Pronto!</h2><p class="rsg-sub">Seu ' + (tipo === "pro" ? "Pro" : "Premium") + ' está ativo até <b>' + dataBR(ate) + '</b>.</p>' +
+              '<h2 id="rsg-tit">Pronto!</h2><p class="rsg-sub">Sua Recarga está ativa até <b>' + dataBR(ate) + '</b>.</p>' +
               '<button class="btn" type="button" id="rsg-fim">Continuar</button>';
             o.querySelector("#rsg-fim").onclick = function(){ fecha(); atualizaLinhas(); segueFase(); };
             if(typeof vibra === "function") try{ vibra(30); }catch(e){}
@@ -171,8 +171,8 @@
   function boasVindas(r){
     fecha(); var pl = document.getElementById("pl-tela"); if(pl){ pl.remove(); document.body.classList.remove("pl-aberta"); }
     var o = document.createElement("div"); o.id = "rsg"; o.className = "rsg-fundo";
-    o.innerHTML = '<div class="rsg-caixa" role="dialog" aria-modal="true" aria-labelledby="rsg-tit"><div class="rsg-estrela" aria-hidden="true">✦</div><h2 id="rsg-tit">Bem-vindo ao ' + (r.tipo === "pro" ? "Pro" : "Premium") + '!</h2>' +
-      '<p class="rsg-sub">Seu pagamento caiu. Seu plano está ativo até <b>' + dataBR(r.ate) + '</b>. A Fase 3 já está aberta para você.</p>' +
+    o.innerHTML = '<div class="rsg-caixa" role="dialog" aria-modal="true" aria-labelledby="rsg-tit"><div class="rsg-estrela" aria-hidden="true">✦</div><h2 id="rsg-tit">Sua Recarga chegou!</h2>' +
+      '<p class="rsg-sub">Seu pagamento caiu. Sua Recarga está ativa até <b>' + dataBR(r.ate) + '</b>. A Fase 3 já está aberta para você.</p>' +
       '<button class="btn" type="button" id="rsg-fim">Ir para a Fase 3</button></div>';
     document.body.appendChild(o);
     o.querySelector("#rsg-fim").onclick = function(){ if(typeof click === "function") try{ click(); }catch(e){} fecha(); atualizaLinhas(); segueFase(); };

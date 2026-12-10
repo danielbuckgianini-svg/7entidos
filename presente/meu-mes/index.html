@@ -32,7 +32,7 @@
     <h1>O seu mês</h1>
     <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
     <div class="cartao-oferta">
-      <p class="oferta-grande">1 mês de Premium</p>
+      <p class="oferta-grande">1 mês de Recarga</p>
       <p class="oferta-linha">um tempo só seu</p>
       <p class="oferta-pe">Não renova sozinho.</p>
     </div>
@@ -88,7 +88,7 @@
       dados = d;
       if (d.recado) { $("ouvir-recado").href = "/presente/recado/#" + d.recado.token_recado; $("caixa-recado").hidden = false; }
       if (d.usado) {
-        if (window.Premium7 && Premium7.ativo()) $("usado-texto").textContent = "O Premium está ativo neste celular até " + data(Premium7.ate()) + ".";
+        if (window.Premium7 && Premium7.ativo()) $("usado-texto").textContent = "A Recarga está ativa neste celular até " + data(Premium7.ate()) + ".";
         return mostrar("usado");
       }
       $("codigo").textContent = d.codigo;
@@ -104,7 +104,7 @@
       .then(function (d) {
         if (d && d.ok) {
           var fim = window.Premium7 ? Premium7.somarUmMes("presente-natal-comprador") : null;
-          $("ativo-texto").textContent = "Seu mês de Premium está ativo neste celular" + (fim ? " até " + data(fim) : "") + ".";
+          $("ativo-texto").textContent = "Seu mês de Recarga está ativo neste celular" + (fim ? " até " + data(fim) : "") + ".";
           return mostrar("ativo");
         }
         if (d && d.erro === "ja_usado") return mostrar("usado");

@@ -273,10 +273,29 @@ function amostraHTML(n){
   if(n !== 3) return "";
   var f2 = LIB.info(2).fimEm; if(f2 == null || LIB.diaDe(f2) !== LIB.hoje()) return "";   /* só no dia 1, logo depois da Fase 2 */
   var a = amostra(); if(!a) return "";
+  if(typeof PREVIA !== "undefined" && PREVIA){ var c = cartaAmostra(a); if(c) return c; }
   return '<div class="jf-amostra"><small>Uma sensação para hoje</small><b>' + e(a.item) + '</b>' +
     (SENT_NOME[a.sentido] ? '<span>' + SENT_NOME[a.sentido] + '</span>' : '') +
     '<p>Essa sensação saiu de 2 das 7 fases. Imagine com as 7.</p></div>';
 }
+
+/* 10/12 · Bloco F 2 do Vicente (só na prévia; texto provisório até o Elias revisar): no fim da Fase 2, logo antes da porta,
+   uma carta pequena feita com o que ela mesma disse. Só pista forte (Augusto): "amo" + "quase nunca faço" da Fase 1,
+   ou uma coisa que ela escolheu do sentido que mais curtiu nos jogos. Nada de adivinhar. */
+function minus(t){ t = String(t || ""); return t.charAt(0).toLowerCase() + t.slice(1); }
+function cartaAmostra(a){
+  var nome = ""; try{ nome = (localStorage.getItem("7e_nome") || "").trim().split(/\s+/)[0]; }catch(x){}
+  var q = []; try{ q = typeof window.tesouroQuaseNunca === "function" ? window.tesouroQuaseNunca() : []; }catch(x){}
+  var frase = q.length ? "Você me contou que ama " + e(minus(q[0])) + " e quase nunca faz."
+                       : "Você me contou que " + e(minus(a.item)) + " te faz bem.";
+  return '<div class="jf-amostra jf-carta"><small>Uma carta para você</small>' +
+    '<p class="jf-carta-t">' + (nome ? e(nome) + ", " + minus(frase) : frase) + '</p>' +
+    '<p class="jf-carta-t">Eu guardei. É com coisas assim que as Fases 3 a 7 montam as suas sensações de cada dia.</p>' +
+    '<p class="jf-carta-ass">7entidos</p></div>';
+}
+(function(){ var st = document.createElement("style");
+  st.textContent = ".jf-carta{text-align:left}.jf-carta .jf-carta-t{font-size:22px!important;line-height:1.4;margin:8px 0 0}.jf-carta .jf-carta-ass{font-size:18px!important;text-align:right;font-style:italic;margin:10px 0 0;opacity:.85}";
+  document.head.appendChild(st); })();
 
 /* ---------- 2 · a nota do dia (dias de espera) ---------- */
 var KN = "7e_nota_dia";

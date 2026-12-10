@@ -27,8 +27,8 @@ function confere(){
   var passe = g && g.produto && /^passe_/.test(g.produto) && g.ate && Math.abs(Date.parse(g.ate) - p.ate) < 60e3 &&
     window.PLANOS_PLAY && PLANOS_PLAY.passeLigado && PLANOS_PLAY.passeLigado() && PLANOS_PLAY.disponivel;
   if(passe) return avisoPasse(p, g);
-  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
-  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu plano acaba ' + quandoAcaba(p.ate) + '.</b>' +
+  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso da sua Recarga");
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga acaba ' + quandoAcaba(p.ate) + '.</b>' +
     '<p>Tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
     '<button type="button" class="afp-ok">Fechar</button></div>';
   d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };
@@ -38,7 +38,7 @@ function confere(){
 function avisoPasse(p, g){
   var nome = p.tipo === "premium" ? "Premium" : "Pro";
   var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso da sua Recarga");
-  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga ' + (p.tipo === "premium" ? "Premium " : "") + 'acaba ' + quandoAcaba(p.ate) + '.</b>' +
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga acaba ' + quandoAcaba(p.ate) + '.</b>' +
     '<p>Sem mensalidade. Sem cobrança escondida. Acabou? Recarrega se quiser.</p>' +
     '<p>Se não recarregar, tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
     '<p class="afp-msg" aria-live="polite"></p>' +
@@ -61,8 +61,8 @@ function avisoRenova(p, g){
   var nome = p.tipo === "premium" ? "Premium" : "Pro";
   function mostra(preco){
     if(document.getElementById("aviso-fim-plano")) return;
-    var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
-    d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu ' + nome + ' renova ' + quandoAcaba(p.ate) + '.</b>' +
+    var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso da sua Recarga");
+    d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga renova ' + quandoAcaba(p.ate) + '.</b>' +
       '<p>A renovação é feita pelo Google Play' + (preco ? ', no valor de <b>' + preco + '</b>' : '') + '.</p>' +
       '<p>Se quiser cancelar, é na Play Store: toque na sua foto › Pagamentos e assinaturas › Assinaturas. Tudo o que você já fez continua com você.</p>' +
       '<button type="button" class="afp-ok">Fechar</button></div>';
@@ -95,8 +95,8 @@ function confereFim(){
   else if(n >= 3 && !i.terminou && !i.aberta && i.abreEm != null) prox = '<p>A Fase ' + n + ' abre ' + LIB.quando(i.abreEm) + '.</p>';
   else if(n >= 3 && i.aberta && n < 7 && !i.terminou) prox = '<p>A Fase ' + n + ' já está aberta para você.</p>';
   var f7 = LIB.info(7).aberta ? '<p>Na Fase 7, você continua recebendo a sua sensação da manhã.</p>' : '';
-  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso do seu plano");
-  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Seu plano terminou.</b>' +
+  var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso da sua Recarga");
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga terminou.</b>' +
     '<p>Tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' + prox + f7 +
     '<button type="button" class="afp-ok">Fechar</button></div>';
   d.querySelector(".afp-ok").onclick = function(){ try{ click(); }catch(e){} d.remove(); };

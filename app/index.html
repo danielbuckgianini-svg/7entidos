@@ -35,11 +35,11 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=13"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=7"><\/script>')</script>
 <!-- 02/12 · Cobrança do Google Play: só funciona no app baixado da Google Play (no navegador fica desligada). -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'cobranca-play.js?v=10"><\/script>')</script>
 <!-- 01/12 · Presente de Natal: boas-vindas na 1ª semana para quem recebeu (sem preço, sem compra, sem pedir avaliação). -->
@@ -1856,6 +1856,8 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   if(AUDIO_VIAGEM[id]&&LG){
     /* com a voz da Brisa: o som do lugar já vem no áudio; a legenda começa desligada e liga no botão */
     el.hidden=true; lb.hidden=false; let cur=-1; const ini=AUDIO_INICIO[id]||0;
+    /* 10/12 · trava 3 dos novos (só na prévia): com "Som: desligado" a voz toca muda; a legenda aparece sozinha para a tela não parecer parada */
+    if(PREVIA&&window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()){ el.hidden=false; lb.classList.add("on"); lb.setAttribute("aria-pressed","true"); resp["viagem_"+id+"_legenda"]=true; }
     lb.onclick=()=>{ click(); const on=el.hidden; el.hidden=!on; lb.classList.toggle("on",on); lb.setAttribute("aria-pressed",on); resp["viagem_"+id+"_legenda"]=on; };
     try{ au=(typeof plVozEl!=="undefined"&&plVozEl&&!(typeof plAudio!=="undefined"&&plAudio===plVozEl))?plVozEl:new Audio(); try{ au.pause(); }catch(_){} au.src=AUDIO_VIAGEM[id]; }catch(_){ return semAudio(); }  /* 04/12 noite (item 38): mesmo tocador da Brisa, já destravado no 1º toque */
     if(ini){ try{ au.currentTime=ini; }catch(_){} au.addEventListener("loadedmetadata",()=>{ try{ if(au.currentTime<ini) au.currentTime=ini; }catch(_){} },{once:true});
@@ -1914,7 +1916,7 @@ const JOGOS={
             setTimeout(()=>{ if(aindaNoJogo(s)) rod(mudou); },1500); return; } }
         const nivel=okk?PARES.length:melhor; resp.audicao_nivel=nivel; resp.audicao_acertos=nivel; resp.audicao_niveis=PARES.length;
         const nb=c.querySelector(".aud-nv"); if(nb) nb.remove();
-        res.innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="bom">${TREINOU}</span>`)+fraseNivel("ouvido",nivel,PARES.length);
+        res.innerHTML=(okk?(PREVIA&&erros>0?'<span class="bom">Chegou até o último.</span>':'<span class="bom">Acertou até o último!</span>'):`<span class="bom">${TREINOU}</span>`)+fraseNivel("ouvido",PREVIA&&erros>1?Math.min(nivel,Math.ceil(PARES.length*.4)):nivel,PARES.length);   /* 10/12 · trava 4 dos novos (só na prévia): com erros no caminho, não diz "acertou até o último" nem "pega detalhes que pouca gente percebe" */
         setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
@@ -2242,7 +2244,7 @@ function jeitoDados(){ const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="complet
            corpo?{ic:"✦",t:"No corpo",v:corpo==="Igual"?"Ficou igual":corpo}:null ].filter(Boolean); }
 /* 30/11 · Sala 30: "Seu jeito de sentir" em 3 frases com o que ela fez e o que isso diz */
 function jeitoFrases(){ const seg=s=>Math.round(+resp["jogo_"+s.id+"_seg"]||0);
-  const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&seg(s)>0).sort((a,b)=>seg(a)-seg(b));
+  const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&seg(s)>0&&!(PREVIA&&(resp[s.id+"_nivel"]===0||seg(s)<5))).sort((a,b)=>seg(a)-seg(b));   /* 10/12 · trava 4 dos novos (só na prévia): jogo de nível 0 ou de menos de 5 s não vira "responde rápido" */
   const cu=null, F=[];   /* 01/12: o "quanto curtiu" saiu */
   const rap=feitos[0], dev=feitos.length>1?feitos[feitos.length-1]:null;
   if(rap) F.push(`No jogo "${rap.jogo}" (${rap.s}), você foi direto ao ponto: ${seg(rap)} segundos. Esse sentido responde rápido em você.`);
@@ -2968,7 +2970,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=53"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=13"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=31"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=2"><\/script>')</script>
@@ -3005,7 +3007,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
   }catch(e){}
 })();
 </script>
-<script src="medicao.js?v=2"></script>
+<script src="medicao.js?v=3"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
 <script src="ponte-app.js?v=3"></script>
 <script src="/js/consentimento.js?v=20261203"></script>
@@ -3015,7 +3017,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=7"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=9"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=11"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=6"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
@@ -3023,7 +3025,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=4"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=20"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=21"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
@@ -3042,10 +3044,10 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=10"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=7"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=17"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=18"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=3"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=6"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
