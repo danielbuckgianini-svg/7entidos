@@ -347,8 +347,9 @@ window.f7eGira = function(){ tq(); try{ window.SFX && SFX("chave"); }catch(x){} 
   var s = ler(); s.chave = s.chave || Date.now(); grava(s);
   if(window.BAU_IMG){   /* 10/12 · Vicente 7.1: baú e botão "Abrir o baú" logo no começo, visíveis sem rolar; a fala da Brisa vem depois */
     mostra('<div class="rot">Fase 7 aberta</div><h2>Você chegou.</h2><div class="f7e-bau1">' + window.BAU_IMG(6) + '</div>' +
-      '<button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">Abrir o baú</button>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…") +
-      brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem."),
+      '<button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">Abrir o baú</button>' +
+      (PV7 ? "" : companhia("Desde a Fase 1 eu venho guardando isso pra você…") +   /* 10/12 · Vicente (Bloco E, SÓ NA PRÉVIA): saem os 2 balões da entrada */
+      brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.")),
       function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
     return; }
   mostra('<div class="rot">Fase 7 aberta</div><div class="f7e-chave" aria-hidden="true">🔑</div>' +
@@ -388,7 +389,16 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(){ fx("cartinha", 200); }); }); };   /* Envelope Opening */
 
 /* =================== COMO VOCÊ SE SENTE (manhã e noite) =================== */
+/* 10/12 · Vicente 7.4 (Bloco E, SÓ NA PRÉVIA): "Agora só uma perguntinha por dia". De manhã, só a palavra (um toque e segue);
+   sem a nota de 0 a 10 e sem perguntar de novo à noite. A palavra continua mudando a surpresa (7.2: Cansada, Preocupada, Triste = leve). */
+var PV7 = typeof PREVIA !== "undefined" && !!PREVIA;
+function perguntaUma(){ var s = ler();
+  mostra('<div class="rot">Fase 7 · Manhã</div>' + companhia(saudacao() + " Agora, só uma perguntinha por dia.") +
+    '<h2>Como você está?</h2><div class="f7e-pal" id="f7epal">' + PALAVRAS.map(function(p){ return '<button type="button" data-p="' + p + '">' + p + '</button>'; }).join("") + '</div>',
+    function(c){ fx("bom-dia", 150);
+      (c || document).querySelectorAll("#f7epal button").forEach(function(b){ b.onclick = function(){ tq(); b.classList.add("on"); setTimeout(function(){ f7eGuardaSente("manha"); }, 350); }; }); }); }
 function perguntaSente(quando){
+  if(PV7 && quando !== "noite") return perguntaUma();
   var s = ler(), d = dia(s), ant = s.dias[soma(hoje(s), -1)] || {};
   var ref = quando === "noite" ? (d.manha ? "De manhã você estava " + minus(d.manha.palavra || "") + (d.manha.nota != null ? ", nota " + d.manha.nota : "") + "." : "")
     : (ant.noite ? "Ontem à noite você estava " + minus(ant.noite.palavra || "") + (ant.noite.nota != null ? ", nota " + ant.noite.nota : "") + "." : "");
@@ -527,7 +537,7 @@ window.f7eNota = function(i, n){ tq(); if(n === 10) fx("nota10"); var x = regist
   volta(); };
 
 /* =================== NOITE =================== */
-window.f7eNoite = function(){ tq(); noFim(); topo(); perguntaSente("noite"); };
+window.f7eNoite = function(){ tq(); noFim(); topo(); if(PV7) return confereNoite(); perguntaSente("noite"); };
 function fechaNoite(s, d){
   var a = d.manha && d.manha.nota, b = d.noite && d.noite.nota, fala;
   if(a != null && b != null) fala = b > a ? "De manhã " + a + ", agora " + b + ". Que bom." : b < a ? "De manhã " + a + ", agora " + b + ". Obrigada por me contar." : "De manhã e agora, " + b + ".";
