@@ -1,0 +1,103 @@
+/* =====================================================================
+   7entidos · IDENTIDADE NOVA · BLOCO 4 · CARTA DE FIM DE FASE (10/12, Sala 33) · SÓ NA PRÉVIA
+   No lugar do cartão dourado (cartao-fase.js), ao terminar cada fase:
+   1) carta creme com moldura dourada fina, medalhão no topo, "Yara, olha o que você me contou" e as 3 escolhas dela
+      (fotos grandes, nome embaixo);
+   2) "Mandar para uma amiga": compartilhar do celular com a imagem da carta + o link
+      https://7entidos.com.br/baixar?utm_source=whatsapp&utm_medium=mensagem&utm_campaign=carta-fase;
+   3) link "Seguir para a Fase N";
+   4) a plantinha cresce uma etapa na frente dela (troca suave, sem piscar);
+   5) o fundo segue a luz do horário (manhã, tarde, noite); a carta é sempre creme.
+   Sem números inventados: só o que ela escolheu.
+   ===================================================================== */
+(function(){
+if(typeof PREVIA === "undefined" || !PREVIA) return;
+var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
+var MEDALHAO = PASTA + "mandala-7.webp";
+var LINK = "https://7entidos.com.br/baixar?utm_source=whatsapp&utm_medium=mensagem&utm_campaign=carta-fase";
+var PLANTA = ["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
+var NOME_FASE = ["", "Escolhas", "Jogos", "A sua régua", "Motivos", "Testes", "Validação", "Sensações do dia"];
+function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+function nomeDela(){ try{ if(typeof NOME === "function" && NOME()) return NOME(); return (localStorage.getItem("7e_nome") || "").trim().split(" ")[0].slice(0, 20); }catch(x){ return ""; } }
+function titulo(){ var n = nomeDela(); return n ? n + ", olha o que você me contou" : "Olha o que você me contou"; }
+
+/* as 3 escolhas da fase (só o que ela escolheu) */
+function escolhas(n){ var L = [];
+  try{ if(window.FICHA && FICHA.daFases12) FICHA.daFases12(resp, pos); }catch(x){}
+  try{ if(n === 2 && window.F2J_DESC) L = F2J_DESC().map(function(x){ return { t:x.rot + ": " + x.v, img:x.img || "" }; }); }catch(x){}
+  if(!L.length) try{ L = (FICHA.destaques(n) || []).map(function(x){ return { t:x.t, img:x.img || "" }; }); }catch(x){}
+  return L.filter(function(x){ return x && x.t; }).slice(0, 3); }
+
+var css = document.createElement("style");
+css.textContent =
+ "#cfx{position:fixed;inset:0;z-index:9995;overflow:auto;background:radial-gradient(120% 70% at 88% 0%,var(--luz-destaque,#f2b84b) 0,transparent 55%),linear-gradient(180deg,var(--luz-fundo1,#141c48),var(--luz-fundo2,#0b1131));padding:18px 14px 28px;box-sizing:border-box}" +
+ "#cfx .cf-carta{max-width:440px;margin:0 auto;background:#fffaf0;color:#2a2440;border-radius:22px;padding:18px 16px 20px;border:1.5px solid #c9a23a;box-shadow:inset 0 0 0 6px #fffaf0,inset 0 0 0 7px rgba(201,162,58,.55),0 20px 40px -20px rgba(0,0,0,.55);text-align:center}" +
+ "#cfx .cf-med{width:88px;height:88px;display:block;margin:0 auto 8px;border-radius:50%}" +
+ "#cfx .cf-fase{font:700 18px 'Atkinson Hyperlegible',Manrope,sans-serif;color:#8a6a1c;margin:0}" +
+ "#cfx h2{font:600 28px/1.2 Fraunces,Georgia,serif;color:#2a2440;margin:6px 0 14px}" +
+ "#cfx .cf-esc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}" +
+ "#cfx .cf-esc.um{grid-template-columns:1fr}#cfx .cf-esc.dois{grid-template-columns:1fr 1fr}" +
+ "#cfx .cf-esc div{background:#fff;border:1px solid #ead9ad;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}" +
+ "#cfx .cf-esc img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}" +
+ "#cfx .cf-esc span{font:700 18px/1.2 'Atkinson Hyperlegible',Manrope,sans-serif;padding:8px 6px 10px;color:#2a2440}" +
+ "#cfx .cf-esc .semfoto span{padding:16px 8px}" +
+ "#cfx .cf-planta{position:relative;width:150px;height:150px;margin:16px auto 0;border-radius:50%;overflow:hidden;border:2px solid #c9a23a}" +
+ "#cfx .cf-planta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.4s ease}" +
+ "#cfx .cf-planta .nova{opacity:0}#cfx .cf-planta.cresceu .nova{opacity:1}" +
+ "#cfx .cf-cresce{font:600 18px 'Atkinson Hyperlegible',Manrope,sans-serif;color:#5a4a20;margin:8px 0 0}" +
+ "#cfx .cf-bts{max-width:440px;margin:16px auto 0;display:flex;flex-direction:column;gap:10px;align-items:center}" +
+ "#cfx .cf-manda{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:56px;border-radius:999px;background:var(--luz-acao,#f2b84b);color:var(--luz-acao-texto,#15110a);font:800 19px 'Atkinson Hyperlegible',Manrope,sans-serif;display:flex;align-items:center;justify-content:center}" +
+ "#cfx .cf-segue{all:unset;cursor:pointer;min-height:56px;padding:0 16px;font:700 19px 'Atkinson Hyperlegible',Manrope,sans-serif;color:var(--luz-texto,#f4ead8);text-decoration:underline;text-underline-offset:4px;display:flex;align-items:center}" +
+ "#cfx .cf-msg{font-size:18px;color:var(--luz-texto,#f4ead8);margin:0;min-height:1em}" +
+ "@media (prefers-reduced-motion:reduce){#cfx .cf-planta img{transition:none}}";
+document.head.appendChild(css);
+
+/* a imagem da carta (para mandar): montada no celular, nada vai para o servidor */
+function carrega(src){ return new Promise(function(ok){ if(!src) return ok(null); var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ ok(null); }; im.src = src; }); }
+function imagemCarta(n, L){
+  var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d");
+  var fontes = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("600 70px Fraunces"), document.fonts.load("700 40px 'Atkinson Hyperlegible'")]).catch(function(){}) : Promise.resolve();
+  return fontes.then(function(){ return Promise.all([carrega(MEDALHAO)].concat(L.map(function(x){ return carrega(x.img); }))); }).then(function(ims){
+    g.fillStyle = "#fffaf0"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#c9a23a"; g.lineWidth = 4; g.strokeRect(40, 40, W - 80, H - 80); g.lineWidth = 1.5; g.strokeRect(58, 58, W - 116, H - 116);
+    if(ims[0]) g.drawImage(ims[0], W / 2 - 90, 100, 180, 180);
+    g.textAlign = "center"; g.fillStyle = "#8a6a1c"; g.font = "700 40px 'Atkinson Hyperlegible', Manrope, sans-serif"; g.fillText("Fase " + n + " · " + NOME_FASE[n], W / 2, 340);
+    g.fillStyle = "#2a2440"; g.font = "600 64px Fraunces, Georgia, serif"; quebra(g, titulo(), W / 2, 430, W - 200, 74);
+    var k = L.length || 1, larg = Math.min(300, (W - 200 - (k - 1) * 30) / k), x0 = W / 2 - (k * larg + (k - 1) * 30) / 2;
+    L.forEach(function(x, i){ var px = x0 + i * (larg + 30), py = 600, im = ims[i + 1], alt = larg * 4 / 3;
+      if(im){ var r = Math.max(larg / im.width, alt / im.height), sw = larg / r, sh = alt / r; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, px, py, larg, alt); }
+      else { g.fillStyle = "#f3e6c4"; g.fillRect(px, py, larg, alt); }
+      g.fillStyle = "#2a2440"; g.font = "700 34px 'Atkinson Hyperlegible', Manrope, sans-serif"; quebra(g, x.t, px + larg / 2, py + alt + 46, larg, 40); });
+    g.fillStyle = "#5a4a20"; g.font = "700 40px 'Atkinson Hyperlegible', Manrope, sans-serif"; g.fillText("Um tempo seu, todo dia.", W / 2, 1220);
+    g.fillStyle = "#8a6a1c"; g.font = "700 34px 'Atkinson Hyperlegible', Manrope, sans-serif"; g.fillText("7entidos.com.br", W / 2, 1275);
+    return new Promise(function(ok){ cv.toBlob(ok, "image/png"); }); }); }
+function quebra(g, t, x, y, max, alt){ var p = String(t).split(" "), l = "", ls = []; p.forEach(function(w){ var tt = l ? l + " " + w : w; if(g.measureText(tt).width > max && l){ ls.push(l); l = w; } else l = tt; }); if(l) ls.push(l); ls.forEach(function(s, i){ g.fillText(s, x, y + i * alt); }); }
+
+window.mostraCartaoFase = function(n){
+  if(!(n >= 1 && n <= 7) || document.getElementById("cfx")) return;
+  var L = escolhas(n), antes = PLANTA[Math.max(0, Math.min(6, n - 1))], depois = PLANTA[Math.max(0, Math.min(6, n))];
+  var d = document.createElement("div"); d.id = "cfx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
+  d.innerHTML = '<div class="cf-carta"><img class="cf-med" src="' + MEDALHAO + '" alt="7entidos">' +
+    '<p class="cf-fase">Fase ' + n + ' · ' + e(NOME_FASE[n]) + '</p><h2>' + e(titulo()) + '</h2>' +
+    (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
+    '<div class="cf-planta"><img src="' + PASTA + "fotos-canva/" + antes + '" alt=""><img class="nova" src="' + PASTA + "fotos-canva/" + depois + '" alt="Sua plantinha"></div>' +
+    '<p class="cf-cresce">Sua plantinha cresceu.</p></div>' +
+    '<div class="cf-bts"><button type="button" class="cf-manda">Mandar para uma amiga</button><p class="cf-msg" role="status" aria-live="polite"></p>' +
+    '<button type="button" class="cf-segue">' + (n < 7 ? "Seguir para a Fase " + (n + 1) : "Fechar") + '</button></div>';
+  document.body.appendChild(d);
+  setTimeout(function(){ var p = d.querySelector(".cf-planta"); if(p) p.classList.add("cresceu"); }, 900);
+  var arquivo = null;
+  imagemCarta(n, L).then(function(b){ if(b) arquivo = new File([b], "7entidos-carta-fase-" + n + ".png", { type:"image/png" }); }).catch(function(){});
+  d.querySelector(".cf-manda").onclick = function(){ try{ click(); }catch(x){}
+    var txt = "Olha o que eu descobri no 7entidos. Baixe também: " + LINK;
+    if(arquivo && navigator.canShare && navigator.canShare({ files:[arquivo] })) return navigator.share({ files:[arquivo], text:txt }).catch(function(){});
+    if(navigator.share) return navigator.share({ text:txt, url:LINK }).catch(function(){});
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener"); };
+  d.querySelector(".cf-segue").onclick = function(){ try{ click(); }catch(x){} d.remove(); };
+};
+window.CARTA_FASE = { imagem:imagemCarta, escolhas:escolhas, LINK:LINK };
+/* sem o cartão do Bento (cartao-fase.js), a carta abre sozinha quando a fase termina */
+if(!window.BENTO) document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(!(n >= 1 && n <= 7)) return;
+  var vezes = 0, tenta = function(){ vezes++; var ocupada = !!document.querySelector(".ct-ver") || ["gccor","pl-tela","rgmodal","f7cov","vx"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0; });
+    if(ocupada && vezes < 40) return setTimeout(tenta, 1500); window.mostraCartaoFase(n); }; setTimeout(tenta, 1500); });
+})();

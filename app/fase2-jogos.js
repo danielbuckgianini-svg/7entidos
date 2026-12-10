@@ -268,6 +268,7 @@ function descobertas2(){ const d=dados(), L=[];
   if(resp.corpo_agora) L.push({ic:"✦",rot:"No corpo",v:resp.corpo_agora==="Igual"?"ficou igual":String(resp.corpo_agora).toLowerCase()});
   return L.slice(0,4); }
 function cartaoDesc(x){ return `<div class="f2f-c">${x.img?`<img src="${x.img}" alt="">`:x.svg?`<div class="f2f-svg">${x.svg}</div>`:`<div class="f2f-ic" aria-hidden="true">${x.num?`<b>${esc(x.num)}</b>`:x.ic}</div>`}<span><em>${esc(x.rot)}</em>${esc(x.v)}</span></div>`; }
+window.F2J_DESC = descobertas2;   /* a carta do fim da Fase 2 (carta-fase.js) mostra estas descobertas */
 window.F2J_FIM = function(){
   const feito=s=>resp["jogo_"+s.id]==="completou", pul=s=>resp["jogo_"+s.id]==="pulado";
   const v=SENT.map(s=>feito(s)||JOGOS_FORA.includes(s.id)?2:0);
