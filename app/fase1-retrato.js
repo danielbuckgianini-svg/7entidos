@@ -83,6 +83,7 @@ css.textContent = `
 .hip-ops .btn.sel{outline:4px solid #fff;outline-offset:2px}
 .hip-ok{font-size:20px;font-weight:800;color:#7ee0a1;margin:16px 0 4px;text-align:center}
 .hip-segue[hidden]{display:none!important}
+.rt-tesouro{margin:4px 0 10px}.rt-ts-tit{text-align:center;font-size:22px;font-weight:700;margin:0 0 10px;color:var(--ouro,#f5c542)}
 `;
 document.head.appendChild(css);
 
@@ -108,11 +109,13 @@ function montaHipoteses(c){
     setTimeout(()=>{ try{ sg.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },120); });
 }
 
+/* 10/12 · Vicente 1.1: o Tesouro vem logo abaixo do título do retrato */
+function poeTesouro(c){ if(c.querySelector(".rt-tesouro")||!window.tesouroRetrato) return; const h=tesouroRetrato(); if(!h) return; const t=c.querySelector(".retratotit"); if(t) t.insertAdjacentHTML("afterend",h); }
 /* liga no fim da Fase 1 (fim1): depois que a tela aparece, troca o fim pelo bloco das hipóteses */
 const fim1Original = window.fim1;
 window.fim1 = function(){
   const r = fim1Original.apply(this, arguments);
-  let n = 0; const espera = () => { const c = palco.querySelector(".cena:not(.sai)"); if(c && c.querySelector("#rtfim")) return montaHipoteses(c); if(++n < 40) setTimeout(espera, 80); };
+  let n = 0; const espera = () => { const c = palco.querySelector(".cena:not(.sai)"); if(c && c.querySelector("#rtfim")){ poeTesouro(c); return montaHipoteses(c); } if(++n < 40) setTimeout(espera, 80); };
   espera(); return r;
 };
 window.F1_HIPOTESES = hipoteses;   /* para conferência na prévia */

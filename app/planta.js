@@ -119,7 +119,7 @@ window.plantaFlorFim1 = function(){ try{ const f=I.carrega(); let fl=f.planta.fl
     if(!fl){ const s=sentidoDaFlor(); if(!s) return ""; fl={sentido:s.id, nome:s.s, cor:s.cor, data:I.hoje()}; f.planta.flor=fl; I.salva(); }
     const inf=FLOR_INFO[fl.sentido]||{art:"do",cor:""}, n=nomeP();
     return `<div class="pl-florfim">${FLOR_SVG(fl.cor,"pl-flor-fim")}<p><b>Nasceu uma florzinha na sua plantinha${n?", "+esc(n):""}!</b>
-      Ela é ${esc(inf.cor)}, a cor ${inf.art} ${esc(fl.nome)}: o sentido que mais combinou com as suas escolhas até agora.</p></div>`;
+      ${(typeof PREVIA!=="undefined"&&PREVIA)?"":`Ela é ${esc(inf.cor)}, a cor ${inf.art} ${esc(fl.nome)}: o sentido que mais combinou com as suas escolhas até agora.`}</p></div>`;   /* 10/12 · Vicente 1.1: na prévia sai a frase do sentido que mais combinou */
   }catch(e){ return ""; } };
 /* 2A · o balãozinho da folha nova */
 const FRASE_FOLHA = () => { const n=nomeP(); return n ? "Cresci mais uma folha, "+n+"!" : "Cresci mais uma folha!"; };

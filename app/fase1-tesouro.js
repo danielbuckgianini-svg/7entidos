@@ -70,6 +70,10 @@ body.ts-on #pularbtn{display:none!important}
 document.head.appendChild(css);
 
 const foto = (k,alt) => `<span class="ts-foto"><img src="${CANVA_F+arqFoto(k)}" alt="${alt?esc(CARTOES[k]):""}" draggable="false" data-semfoto="1" onload="this.classList.add('ok')" onerror="this.remove()"></span>`;
+/* 10/12 · Vicente 1.1 (só na prévia): o retrato do fim da Fase 1 abre com o Tesouro (ama e quase nunca faz; senão, o que ela ama) */
+window.tesouroRetrato = function(){ try{ let T=amaQuaseNunca(), quase=true; if(!T.length){ T=amados().slice(0,3); quase=false; } if(!T.length) return "";
+  return `<div class="rt-tesouro"><p class="rt-ts-tit">${quase?"Você ama e quase nunca faz:":"Você ama:"}</p>
+    <div class="ts-trio" style="grid-template-columns:repeat(${T.length},1fr)">${T.map(k=>`<span>${foto(k,false)}${esc(CARTOES[k])}</span>`).join("")}</div></div>`; }catch(e){ return ""; } };
 
 /* ---------- telas ---------- */
 /* abertura: uma frase só */
