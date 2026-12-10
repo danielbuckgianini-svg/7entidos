@@ -1569,11 +1569,18 @@ function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o 
   if(rgF4Feitas()>=F4_MIN && rgMotivosOk()) return rgF4Fim();
   if(!fila() && !rgMotProxima() && !(rgF4Feitas()<F4_MIN && rgF4Repete())) return rgF4Fim();
   return rgMotivo(); }
+/* 10/12 · Vicente 4.1 (só na prévia): o fim da Fase 4 diz o motivo nº 1 ("Em 6 de 6, você escolheu a pausa.") */
+const MOT_CURTO = {soc:"quem você ama", pau:"a pausa", sen:"a sensação", con:"o agrado no fim", jei:"o seu jeito", des:"o desafio"};
+function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0;
+  F.seq.forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; tot++; c[v.a]=(c[v.a]||0)+1; });
+  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); if(!tot||!ks.length||!MOT_CURTO[ks[0]]) return "";
+  if(ks.length>1 && c[ks[1]]===c[ks[0]]) return "";   /* empate: não inventa um nº 1 */
+  return "Em "+c[ks[0]]+" de "+tot+", você escolheu "+MOT_CURTO[ks[0]]+"."; }catch(e){ return ""; } }
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n=motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
-    <h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>
+    <h2>${(PREVIA&&rgF4Top())||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
     ${window.plantaFestaHTML?plantaFestaHTML(4):""}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>
     ${PREVIA?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }
