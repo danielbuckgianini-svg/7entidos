@@ -102,7 +102,7 @@ function cartao(k, rot){
   var sentido = (SENT.find(function(x){ return x.id === it.sid; }) || {}).s || "";
   var ouvir = it.som && typeof SONS_OK !== "undefined" && SONS_OK.indexOf(it.som) >= 0 ? '<button class="ouvir f7-ouvir" type="button" onclick="tocarAmbiente(\'' + it.som + '\',this)">Ouvir</button>' : "";
   return '<div class="f7-c">' + img + '<div class="f7-tx"><small>' + e(rot) + ' · ' + e(sentido) + '</small><b>' + e(it.nome) + '</b>' + ouvir +
-    '<div class="f7-bt">' + (r === "gostei" ? '<span class="f7-ok">💛 Você gostou</span>' : r === "nao" ? '<span class="f7-ok">Anotado: não é para você</span>' :
+    '<div class="f7-bt">' + (r === "gostei" ? '<span class="f7-ok">' + (window.IC7?IC7("💛","coracoes"):"💛") + ' Você gostou</span>' : r === "nao" ? '<span class="f7-ok">Anotado: não é para você</span>' :
       '<button type="button" onclick="f7Reage(\'' + encodeURIComponent(k) + '\',\'gostei\')">Gostei</button><button type="button" class="sec" onclick="f7Reage(\'' + encodeURIComponent(k) + '\',\'nao\')">Não é para mim</button>') +
     '</div></div></div>';
 }
@@ -165,7 +165,7 @@ window.f7MissaoNota = function(n){ tq(); var s = ler(), m = s.missao[LIB.hoje() 
   try{ var o = MISSOES.find(function(x){ return x.id === m.id; }); if(o && n >= 0 && window.FICHA && FICHA.escreve) FICHA.anotaCorrecao && FICHA.anotaCorrecao(7, { id:"f7:missao:" + m.id, tipo:"missao", item:o.t, rotulo:o.t, de:null, para:String(n) }); }catch(x){}
   f7Home(); };
 function flowHTML(){ var s = ler(), d = LIB.hoje(); s.flow = s.flow || {}; var f = s.flow[d];
-  if(f) return f.sim ? '<div class="f7-ext"><div class="rot">Caça ao Flow</div><p class="sub">Anotado: hoje o tempo voou' + (f.oque ? ' com ' + e(f.oque.toLowerCase()) : '') + '. 💛</p></div>' : "";
+  if(f) return f.sim ? '<div class="f7-ext"><div class="rot">Caça ao Flow</div><p class="sub">Anotado: hoje o tempo voou' + (f.oque ? ' com ' + e(f.oque.toLowerCase()) : '') + '. ' + (window.IC7?IC7("💛","coracoes"):"💛") + '</p></div>' : "";
   return '<div class="f7-ext"><div class="rot">Caça ao Flow</div><p class="f7-mis">Hoje teve um momento em que o tempo voou?</p>' +
     '<div class="f7-bt"><button type="button" onclick="f7Flow(1)">Teve sim</button><button type="button" class="sec" onclick="f7Flow(0)">Hoje não</button></div></div>'; }
 window.f7Flow = function(sim){ tq(); var s = ler(), d = LIB.hoje(); s.flow = s.flow || {};

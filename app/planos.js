@@ -17,6 +17,8 @@
    ===================================================================== */
 (function(){
 
+function ic7(g){ var m = { "✦":"brilho", "♥":"coracoes" }; return window.IC7 && m[g] ? IC7(g, m[g]) : g; }   /* 10/12 prévia: ícone de traço fino */
+
 /* ---------- preços do site (Pix). No app Android, os preços vêm do Google (PLANOS_PLAY.precos()). ---------- */
 var PRECO_PIX = {
   pro:     { mensal:{ txt:"R$ 19,90", por:"mês" }, anual:{ txt:"R$ 199", por:"ano", mes:"R$ 16,58" } },
@@ -108,7 +110,7 @@ function confianca(cn){
 function bolinhas(p){
   return '<ul class="pl-itens">' + itens().map(function(it){
     var v = it[p], on = v != null;
-    return '<li class="' + (on ? "on" : "off") + '"><i aria-hidden="true">' + it.ic + '</i><span><small>' + it.t + '</small><b>' + (on ? v : "Não tem") + '</b></span></li>';
+    return '<li class="' + (on ? "on" : "off") + '"><i aria-hidden="true">' + ic7(it.ic) + '</i><span><small>' + it.t + '</small><b>' + (on ? v : "Não tem") + '</b></span></li>';
   }).join("") + '</ul>';
 }
 function cartao(p, cn){
@@ -135,7 +137,7 @@ function cartaoRecarga(cn){
   var g = precosPlay && precosPlay[SKU.pro.passe], preco = cn === "play" ? (g ? g.texto : (precosPlay ? "O preço ainda não chegou da loja" : "…")) : RECARGA_PIX;
   var lista = '<ul class="pl-itens pl-ganha">' + [
       ["✦", "As 5 fases que faltam (Fases 3 a 7)"], ["☀", "A companhia do dia, na Fase 7"], ["♥", "Tudo o que você fez fica com você"] ].map(function(x){
-    return '<li class="on"><i aria-hidden="true">' + x[0] + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
+    return '<li class="on"><i aria-hidden="true">' + ic7(x[0]) + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
   if(cn === "procura") return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' + lista +
     '<button type="button" class="pl-bt" data-acao="procura">Quero a Recarga</button></article>';
   var como = cn === "play" ? "Pagamento pelo Google Play, em 1 toque. As fases abrem na hora." : "Pagamento por Pix. Assim que o Pix cair, as fases abrem.";

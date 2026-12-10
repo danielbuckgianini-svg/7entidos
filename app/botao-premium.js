@@ -15,6 +15,8 @@
    Benefícios: tirados da tabela dos planos (planos.js, itens()), sem inventar nada.
    ===================================================================== */
 (function(){
+
+function ic7(g){ var m = { "✦":"brilho", "♥":"coracoes" }; return window.IC7 && m[g] ? IC7(g, m[g]) : g; }   /* 10/12 prévia: ícone de traço fino */
 if(typeof PREVIA === "undefined" || !PREVIA) return;
 var KN = "7e_premium_nome", KC = "7e_premium_conta";
 /* 10/12 · aviso-geral-sem-pro-premium-1012: não existe mais Pro nem Premium, só a Recarga (abre as Fases 3 a 7). */
@@ -69,7 +71,7 @@ function janela(){
     '<div class="ft"><img src="' + img("fotos-canva/sentir-radiante.png") + '" alt=""></div>' +
     '<h2 id="premjan-t">Recarga 7entidos</h2>' +
     '<p class="sub">' + "O que a Recarga abre:" + '</p>' +
-    '<ul>' + itens.map(function(i){ return '<li><i aria-hidden="true">' + i[0] + '</i><span><b>' + i[1] + '</b><small>' + i[2] + '</small></span></li>'; }).join("") + '</ul>' +
+    '<ul>' + itens.map(function(i){ return '<li><i aria-hidden="true">' + ic7(i[0]) + '</i><span><b>' + i[1] + '</b><small>' + i[2] + '</small></span></li>'; }).join("") + '</ul>' +
     '<button type="button" class="btn" data-a="planos">' + "Ver a Recarga" + '</button>' +
     '<button type="button" class="btn sec" data-a="nao">Agora não</button></div>';
   document.body.appendChild(o);
