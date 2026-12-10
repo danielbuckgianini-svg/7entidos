@@ -8,7 +8,7 @@ const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#flowov")
 const idx = (t,id) => R.findIndex(x=>x.t===t&&(id==null||x.id===id));
 const FASES = [
  {n:"Início", f:()=>{ entrou=false; ir(-1); }},
- {n:"Fase 1 · Escolhas", f:()=>{ entrou=true; ir(idx("escala","chegada")); }},
+ {n:"Fase 1 · Escolhas", f:()=>{ entrou=true; const k=idx("escala","chegada"); ir(k>=0?k:R.findIndex(x=>x.f===1&&x.t!=="brisa")); }},   /* 10/12: a tela "chegada" saiu da Fase 1; sem ela, ia para o Início (sem topo) */
  {n:"Fase 2 · Jogos", f:()=>{ entrou=true; ir(idx("abre2")); }},
  {n:"Fase 3 · Régua", f:()=>{ if(ok(window.rgSaiF4)) window.rgSaiF4(); if(ok(window.f3DaBrisa)) window.f3DaBrisa(); }},
  {n:"Fase 4 · Motivos", f:()=>{ if(ok(window.f4Motivos)) window.f4Motivos(); }},

@@ -103,6 +103,7 @@ html.tigal-grande .ti-gal button.sel img{filter:brightness(.7)}
 .ti-res p{font-size:20px;line-height:1.5;margin:0}
 .ti-res .ti-ft{width:100%;aspect-ratio:16/10;border-radius:18px;margin:14px 0 0}
 .ti-aviso{font-size:15px;color:var(--azul);margin:12px auto 0;max-width:420px}
+.ti-faltam{text-align:center;font-size:20px;font-weight:700;color:var(--luz-acao,#f5c542);margin:2px 0 10px}
 .ti-com{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0}
 `; document.head.appendChild(css);
 
@@ -208,8 +209,11 @@ window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vi
 /* ---------- fim de cada dia do teste ---------- */
 /* 01/12 · mapa de liberação: o teste é a Fase 5 e é feito de uma vez, em 4 partes curtas (pode pausar e continuar de onde parou) */
 /* 02/12: falas gravadas (parte 1 → brisa-042 … fim → brisa-045) */
-const tiVoz = d => window.botaoBrisa&&FRASE_DIA[d]&&!(PREVIA&&d===1) ? botaoBrisa("brisa-0"+(41+d)+".mp3",FRASE_DIA[d]) : "";   /* prévia: a frase 1 mudou (a gravação antiga não toca) */
-const FRASE_DIA = {1:PREVIA?"Primeiras 5 duplas feitas. Faltam 3 partes.":"Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!",   /* 10/12 · regra de ouro 2 e 3 (prévia): sem afirmar o que não mediu, e dizendo quanto falta */2:"Mais 5! Estou começando a ver o seu jeito.",3:"Falta só uma parte. Você está indo muito bem.",4:"Pronto! Você terminou os testes."};
+/* 10/12 · prévia: a frase 1 ficou "Primeiras 5 duplas feitas." e toca a gravação verdadeira da Brisa cortada nesse ponto (brisa-042b.mp3,
+   recortada da brisa-042.mp3 logo antes de "Você escolheu…"); o quanto falta vai no contador da tela (tiFaltam) */
+const tiVoz = d => window.botaoBrisa&&FRASE_DIA[d] ? botaoBrisa(PREVIA&&d===1?"brisa-042b.mp3":"brisa-0"+(41+d)+".mp3",FRASE_DIA[d]) : "";
+const tiFaltam = d => PREVIA&&d>=1&&d<=2 ? `<p class="ti-faltam">Faltam ${4-d} partes.</p>` : "";
+const FRASE_DIA = {1:PREVIA?"Primeiras 5 duplas feitas.":"Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!",   /* 10/12 · regra de ouro 2 (prévia): sem afirmar o que não mediu; o "Faltam 3 partes" (regra 3) fica no contador da tela */2:"Mais 5! Estou começando a ver o seu jeito.",3:"Falta só uma parte. Você está indo muito bem.",4:"Pronto! Você terminou os testes."};
 const PARTE = window.RG_LIVRE ? "parte" : "dia";
 function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); delete TI.emCurso; if(TI.dia>=4) TI.tipo=tiTipo(); tiSalva();
   if(TI.dia>=4){ try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(5); }catch(e){} }   /* 01/12 · liberação: fim da Fase 5 */
@@ -217,11 +221,11 @@ function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); de
   if(TI.dia>=4) return tiResultado(true);
   window.rgTopo("teste de imagens");
   if(window.RG_LIVRE) return mostra(`<div class="rot">Fase 5 · Testes · parte ${TI.dia} de 4</div>
-    <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>
+    <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>${tiFaltam(TI.dia)}
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>${tiVoz(TI.dia)}
     <div class="ti-com"><button class="btn" type="button" onclick="click();tiAbre()">Continuar</button></div>`);
   mostra(`<div class="rot">Teste de imagens · dia ${TI.dia} de 4</div>
-    <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>
+    <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>${tiFaltam(TI.dia)}
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>${tiVoz(TI.dia)}
     <h2>Por hoje é isso. Amanhã tem mais.</h2>${window.RG_LIVRE?`<p class="sub" style="font-size:18px">Só enquanto as travas estão desligadas: dá para seguir agora.</p>`:""}
     <div class="ti-com">${window.RG_LIVRE?`<button class="btn" type="button" onclick="click();tiAbre()">Fazer o dia ${TI.dia+1} agora</button>`:""}
