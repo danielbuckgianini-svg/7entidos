@@ -1,0 +1,73 @@
+/* =====================================================================
+   7entidos · IDENTIDADE NOVA · BLOCO 2 · LETRA E BOTÕES (10/12) · SÓ NA PRÉVIA
+   ordem-sala33-identidade-nova-1012 (referência https://claude.ai/artifact/LCw5AfKUiaSsXhVX3oQfLN)
+   1) Títulos em Fraunces 600; textos e botões em Atkinson Hyperlegible; mínimo 18 px; frases importantes 22 px; entrelinha 1,4.
+   2) Um botão de ação por tela, na cor de ação da luz (a cor vem do luzes.js; o "um só" vem do umOuro do Bento), toque de 48 dp ou mais.
+   3) "Voltar" pequeno, em texto, no topo (sai a pílula grande).
+   4) "Pular" sempre no rodapé, à esquerda, em texto; a tela ganha espaço embaixo para ele nunca cobrir conteúdo.
+   5) Topo de toda fase: "Fase N · nome da fase" + plantinha pequena à direita (igual em todas as fases, inclusive a 3).
+   ===================================================================== */
+(function(){
+if(typeof PREVIA === "undefined" || !PREVIA) return;
+var NOMES = ["", "Escolhas", "Jogos", "A sua régua", "Motivos", "Testes", "Validação", "Sensações do dia"];
+document.documentElement.classList.add("letra2");
+
+var css = [
+/* 1) letra */
+"html.letra2 body{line-height:1.4}",
+"html.letra2 #palco h1,html.letra2 #palco h2,html.letra2 #palco h3,html.letra2 .retratotit,html.letra2 #rgmodal h2,html.letra2 .rgmodal h2{font-family:Fraunces,Georgia,serif!important;font-weight:600!important;letter-spacing:0!important;line-height:1.2!important}",
+"html.letra2 #palco h2{font-size:max(26px,1em)}",
+"html.letra2 #palco p,html.letra2 #palco li,html.letra2 #palco label{line-height:1.4}",
+"html.letra2 .btn,html.letra2 button{font-family:'Atkinson Hyperlegible',system-ui,sans-serif}",
+"html.letra2 #palco .btn{min-height:56px}",
+/* 3) Voltar pequeno em texto, no topo */
+"html.letra2 #voltar{background:transparent!important;border:0!important;box-shadow:none!important;min-height:48px!important;padding:0 10px!important;font:700 18px/1 'Atkinson Hyperlegible',system-ui,sans-serif!important;color:var(--luz-texto,#f4ecdc)!important;text-decoration:underline;text-underline-offset:4px}",
+/* 4) Pular no rodapé, à esquerda, em texto */
+"html.letra2 #pularbtn{left:12px!important;right:auto!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;background:var(--luz-fundo2,#0b1131)!important;border:0!important;box-shadow:none!important;min-height:48px!important;padding:0 12px!important;font:700 18px/1 'Atkinson Hyperlegible',system-ui,sans-serif!important;color:var(--luz-texto,#f4ecdc)!important;text-decoration:underline;text-underline-offset:4px;border-radius:12px!important}",
+"html.letra2 body.tem-pular #palco{padding-bottom:84px!important}",
+"html.letra2 body.tem-pular #limpabtn{bottom:calc(68px + env(safe-area-inset-bottom))!important}",   /* só existe na prévia: sobe para não cobrir o Pular */
+/* 5) topo: Fase N · nome + plantinha à direita */
+"html.letra2 #const{max-width:calc(100% - 178px)}",
+"html.letra2 #const .xde7{display:flex!important;align-items:center;gap:10px;min-width:0}",
+"html.letra2 #const .l2-fase{font:600 20px/1.2 Fraunces,Georgia,serif;color:var(--luz-texto,#f4ecdc);white-space:normal}",
+"html.letra2 #const .xde7 .selo{flex:none}",
+"html.letra2 #const #mtopo{display:none!important}",
+"html.letra2 #const .l2-pl{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:48px;height:48px;border-radius:12px;overflow:hidden;display:grid;place-items:center}",
+"html.letra2 #const .l2-pl img{width:48px;height:48px;object-fit:cover}",
+"html.letra2 #const .l2-pl svg{display:none}",
+"html.letra2 #const #plmini{display:none!important}"
+].join("\n");
+var st = document.createElement("style"); st.id = "letra2css"; st.textContent = css; document.head.appendChild(st);
+
+/* topo igual em todas as fases */
+var CORES = ["#f5c542","#dcb6ff","#ff86c0","#ff8a3d","#5ccf8a","#7fd3ff","#a78bfa"];
+function topo(){
+  var x = document.getElementById("xde7"); if(!x) return;
+  var txt = x.textContent || "", m = /Fase\s*(\d)/i.exec(txt);
+  if(!m){ if(x.dataset.l2) { delete x.dataset.l2; } return; }
+  var n = +m[1]; if(n < 1 || n > 7) return;
+  var chave = "f" + n;
+  if(x.dataset.l2 === chave && x.querySelector(".l2-fase")) return;
+  x.dataset.l2 = chave;
+  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase">Fase ' + n + ' · ' + NOMES[n] + '</span>';
+  var c = document.getElementById("const"), pl = c && c.querySelector(".l2-pl");
+  if(c && !pl && typeof window.plantaMiniHTML === "function"){
+    try{
+      pl = document.createElement("button"); pl.type = "button"; pl.className = "l2-pl";
+      pl.setAttribute("aria-label", "Sua plantinha. Toque para a Brisa dizer em que fase você está.");
+      pl.innerHTML = window.plantaMiniHTML();
+      pl.onclick = function(){ if(typeof window.plantaToca === "function") window.plantaToca(); };
+      c.appendChild(pl);
+    }catch(e){}
+  }
+}
+function pular(){ var b = document.getElementById("pularbtn"); document.body.classList.toggle("tem-pular", !!(b && !b.hidden)); }
+function liga(){
+  var c = document.getElementById("const");
+  if(c) new MutationObserver(function(){ topo(); }).observe(c, { childList:true, subtree:true, characterData:true });
+  var b = document.getElementById("pularbtn");
+  if(b) new MutationObserver(pular).observe(b, { attributes:true, attributeFilter:["hidden"] });
+  topo(); pular();
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", liga); else liga();
+})();

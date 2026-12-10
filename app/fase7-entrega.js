@@ -328,7 +328,7 @@ function cartaFoto(g, i){ var fita = g.dourada ? "Surpresa dourada" : g.ritual ?
     '<div class="f7c-linha"></div><img class="f7c-mandala" src="' + mandala() + '" alt="7entidos"></div></div>'; }
 /* =================== A CHAVE =================== */
 window.f7Chave = function(){
-  noFim(); topo("a chave da fase 7");
+  noFim(); topo("fase 7 · a chave");   /* 10/12: começa com "fase 7" para o topo não dizer "Fase 3 · hoje" */
   mostra('<div class="rot">A Chave da Fase 7</div><div class="f7e-chave" aria-hidden="true">🔑</div>' +
     brisa("Esta é a última porta antes da Fase 7.") +
     '<h2>Falta só girar a chave.</h2><button class="btn" type="button" onclick="f7eGira()">Girar a chave</button>');
