@@ -275,8 +275,8 @@ const plFalando=()=>{ try{ if(plAudio&&!plAudio.paused&&!plAudio.ended) return t
 function plSegue(){ const f=plFila; plFila=null; if(f&&f.bt&&f.bt.isConnected){ f.bt.dataset.auto="1"; window.brisaFala(f.t,f.bt,f.arq); } }
 window.brisaPara = function(){ plFila=null; try{ speechSynthesis.cancel(); }catch(e){} if(plAudio){ try{ plAudio.onended=plAudio.onerror=null; plAudio.pause(); }catch(e){} plAudio=null; } plParou(); };
 /* 10/12 · REGRA FIXA DO DANIEL (09/12): nada de voz robótica (a voz do celular). Sem a gravação da Brisa, fica só a legenda (o texto na tela).
-   O texto que ficou sem gravação vai para window.BRISA_SEM_AUDIO (lista para a Rita e o Luan gravarem). Por enquanto só na PRÉVIA. */
-window.BRISA_SEM_ROBO = typeof PREVIA !== "undefined" && !!PREVIA;
+   O texto que ficou sem gravação vai para window.BRISA_SEM_AUDIO (lista para a Rita e o Luan gravarem). 10/12: ok escrito do Daniel, vale para todos. */
+window.BRISA_SEM_ROBO = true;
 window.BRISA_SEM_AUDIO = window.BRISA_SEM_AUDIO || [];
 function plSemAudio(t){ t=String(t||"").trim(); if(t && window.BRISA_SEM_AUDIO.indexOf(t)<0) window.BRISA_SEM_AUDIO.push(t); }
 function plVozCelular(t){ if(window.BRISA_SEM_ROBO){ plSemAudio(t); plParou(); plSegue(); return; }

@@ -99,7 +99,7 @@
   /* ---- 3. botão fixo ---- */
   var b = document.createElement("button");
   b.type = "button"; b.id = "musicabtn"; b.className = "musicabtn";
-  function rotulo() { b.innerHTML = '<span aria-hidden="true">' + (ligada ? "♪" : "🔇") + '</span> ' + ((typeof PREVIA !== "undefined" && PREVIA) ? "Som: " + (ligada ? "ligado" : "desligado") : "Música: " + (ligada ? "ligada" : "desligada"));   /* 08/12 · prévia: o mesmo botão desliga música e efeitos */ b.setAttribute("aria-pressed", ligada ? "true" : "false"); }
+  function rotulo() { b.innerHTML = '<span aria-hidden="true">' + (ligada ? "♪" : "🔇") + '</span> ' + "Som: " + (ligada ? "ligado" : "desligado");   /* 08/12 · prévia: o mesmo botão desliga música e efeitos */ b.setAttribute("aria-pressed", ligada ? "true" : "false"); }
   b.onclick = function () { ligada = !ligada; try { localStorage.setItem("7e_musica", ligada ? "1" : "0"); } catch (e) {} rotulo();
     if (ligada) { primeiroToque(); toca(faseDaTela() || faseTocando || 1); } else para(); };
   rotulo();
@@ -112,8 +112,8 @@
   var poe = function () { if (!document.getElementById("musicabtn")) document.body.appendChild(b); };
   if (document.body) poe(); else document.addEventListener("DOMContentLoaded", poe);
   /* 10/12 · ordem da voz da Brisa: com "Som: desligado", NENHUM som do app toca (falas gravadas, vídeos e efeitos ficam mudos).
-     Por enquanto só na PRÉVIA. */
-  if (typeof PREVIA !== "undefined" && PREVIA) try {
+     10/12: ok escrito do Daniel, vale para todos. */
+  try {
     var playSom0 = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { if (!ligada && this !== au) this.muted = true; return playSom0.apply(this, arguments); };
     /* desligou no meio de uma fala: cala o que estiver tocando agora */
