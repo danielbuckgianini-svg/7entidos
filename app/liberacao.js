@@ -218,7 +218,7 @@ css.textContent =
  "#libbtn{all:unset;position:fixed;right:10px;top:calc(var(--navh,0px) + 10px);z-index:9990;cursor:pointer;font:800 14px Manrope,system-ui,sans-serif;color:#15110a;background:#f5c542;border-radius:999px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}"+
  "#libpainel{position:fixed;inset:0;z-index:9991;background:rgba(5,9,26,.72);display:flex;align-items:flex-end;justify-content:center}"+
  "#libpainel .cx{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#101a3a;color:#f4ecdc;border-radius:20px 20px 0 0;padding:18px 16px 26px;font:16px/1.45 Manrope,system-ui,sans-serif;border-top:2px solid #f5c542}"+
- "#libpainel h3{margin:0 0 4px;font-size:19px}#libpainel .rot{font:700 12px 'Space Mono',monospace;color:#f5c542;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px}"+
+ "#libpainel h3{margin:0 0 4px;font-size:19px}#libpainel .rot{font:700 18px Manrope,sans-serif;color:#f5c542;letter-spacing:.01em;text-transform:none;margin:14px 0 6px}"+
  "#libpainel .lin{display:flex;flex-wrap:wrap;gap:6px}#libpainel button{all:unset;cursor:pointer;min-height:42px;padding:0 14px;border-radius:12px;background:#203064;border:1.5px solid rgba(169,179,209,.35);font-weight:800;font-size:15px;display:inline-flex;align-items:center}"+
  "#libpainel button.on{background:#f5c542;color:#15110a;border-color:#f5c542}#libpainel table{width:100%;border-collapse:collapse;font-size:14.5px}#libpainel td{padding:6px 4px;border-bottom:1px solid rgba(169,179,209,.18);vertical-align:top}"+
  "#libpainel .ok{color:#7ddb8b;font-weight:800}#libpainel .esp{color:#f5c542;font-weight:800}#libpainel .fe{color:#a9b3d1}#libpainel small{color:#a9b3d1}";

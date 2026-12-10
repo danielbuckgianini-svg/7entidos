@@ -35,7 +35,7 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=13"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -117,8 +117,10 @@ button{font-family:inherit}
 .const i.on{background:var(--c);border-color:var(--c);box-shadow:0 0 12px 3px var(--c)}
 .const i.agora{animation:pulsa 1.8s ease-in-out infinite}
 @keyframes pulsa{50%{box-shadow:0 0 22px 7px var(--c)}}
-.const .xde7{font:700 16px "Space Mono",monospace;color:var(--ouro);white-space:nowrap}
-.const .xde7 small{display:block;font-weight:400;font-size:12px;color:var(--azul);letter-spacing:.08em;text-transform:uppercase}
+.const .xde7{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);white-space:nowrap}
+.const .xde7 small{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--creme);letter-spacing:0;text-transform:none;margin:2px 0}
+/* 10/12 · Bento: selo colorido da fase no cabeçalho fixo */
+.const .selo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#0a1128;font:700 18px/1 "Atkinson Hyperlegible",Manrope,sans-serif;font-style:normal;box-shadow:0 0 0 2px rgba(10,17,40,.9),0 0 0 4px var(--c);flex:none}
 .voltar{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;all:unset;cursor:pointer;color:var(--azul);font-size:16px;padding:10px 14px;border-radius:999px}
 .voltar:hover{color:var(--creme)}
 /* PULAR: discreto, no canto de baixo à direita, em todas as telas que pedem resposta ou jogo */
@@ -133,7 +135,7 @@ button{font-family:inherit}
 @keyframes entra{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
 @keyframes sai{to{opacity:0;transform:translateY(-70px)}}
 
-.rot{font:400 15px "Space Mono",monospace;color:var(--ouro);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.rot{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);letter-spacing:.01em;text-transform:none;margin-bottom:8px}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0 0 12px;line-height:1.08}
 h1{font-size:clamp(36px,9vw,54px)}
 h2{font-size:clamp(28px,7vw,40px)}
@@ -163,7 +165,7 @@ h1 em,h2 em{color:var(--ouro)}
 .anel.comfoto i{transform:rotate(var(--a)) translateY(-136px)}
 .anel.comfoto img{position:absolute;inset:26px;width:calc(100% - 52px);height:calc(100% - 52px);border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(245,197,66,.55),0 0 50px rgba(245,197,66,.35),0 20px 40px rgba(0,0,0,.6)}
 .anel .centro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px}
-.nomesent{font:700 16px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.nomesent{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;letter-spacing:.01em;text-transform:none}
 
 /* opções (texto) */
 .opts{display:grid;gap:12px;margin:0 auto;max-width:440px}
@@ -328,7 +330,7 @@ body.foco #vinheta{opacity:.55}
 .pt-img{position:relative;display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 26px 50px -22px rgba(0,0,0,.9);animation:ptEntra .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ptPulsa{50%{opacity:.55;transform:scale(.95)}}
 @keyframes ptEntra{from{opacity:0;transform:translateY(16px) scale(.96)}}
-.porta3 .pt-rot{font:700 14px "Space Mono",monospace;letter-spacing:.12em;color:var(--ouro);text-transform:uppercase}
+.porta3 .pt-rot{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;letter-spacing:.01em;color:var(--ouro);text-transform:none}
 .porta3 h2{margin:6px 0 8px;font-size:clamp(30px,8vw,38px)}
 .porta3 .pt-txt{font-size:19px;line-height:1.5;margin:0 0 6px}
 @media (prefers-reduced-motion:reduce){.pt-luz,.pt-img{animation:none}}
@@ -469,7 +471,7 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 .saborear .dentro{text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.8)}
 .saborear .dentro .fala{font-size:clamp(30px,8vw,38px)}
 .saborear .fundo::after{background:radial-gradient(ellipse at 50% 50%,rgba(10,17,40,.55),rgba(10,17,40,.9) 80%)!important}
-.saborear .passo3{font-size:17px!important;font:400 15px "Space Mono",monospace;color:var(--ouro);letter-spacing:.12em;text-transform:uppercase}
+.saborear .passo3{font-size:18px!important;font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);letter-spacing:.01em;text-transform:none}
 .saborear .bola{width:170px;height:170px;border-radius:50%;margin:8px auto;border:4px solid #f5c542;background:radial-gradient(circle,rgba(245,197,66,.25),transparent 70%);box-shadow:0 0 40px rgba(245,197,66,.35) inset,0 0 40px rgba(245,197,66,.25);transform:scale(.6);transition:transform 4s ease-in-out}
 .saborear .bola.cheia{transform:scale(1)}
 .saborear .carta{position:relative;width:170px;aspect-ratio:3/4;margin:8px auto;border-radius:18px;overflow:hidden;border:3px solid #f5c542;box-shadow:0 0 40px rgba(245,197,66,.5);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;transition:transform .6s}
@@ -500,7 +502,7 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 .denovo[hidden]{display:none}
 .vbotoes .ouvirb{min-height:34px;padding:0 14px;font-size:14px;font-weight:700;border:1px solid var(--linha);color:var(--azul);background:transparent;margin:0;opacity:.75}
 .vbotoes .ouvirb.on{background:transparent;color:var(--creme);border-color:rgba(245,197,66,.4)}
-.btn.cta{min-height:68px;padding:0 46px;font-size:23px;box-shadow:0 0 0 0 rgba(245,197,66,.6),0 16px 40px -10px rgba(245,197,66,.75);animation:ctapulsa 2.2s ease-in-out infinite}
+.btn.cta{min-height:68px;padding:0 46px;font-size:23px;box-shadow:0 0 0 0 rgba(245,197,66,.6),0 16px 40px -10px rgba(245,197,66,.75);animation:none}
 @keyframes ctapulsa{0%,100%{box-shadow:0 0 0 0 rgba(245,197,66,.55),0 16px 40px -10px rgba(245,197,66,.75)}50%{box-shadow:0 0 0 12px rgba(245,197,66,0),0 16px 40px -10px rgba(245,197,66,.75)}}
 .legfora.menor{font-size:17px;font-weight:600;min-height:2.6em}
 .logocom{display:block;width:min(92vw,430px);height:auto;margin:-46px auto 18px}
@@ -555,7 +557,7 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 @keyframes respira{0%,100%{transform:scale(.8)}40%{transform:scale(1.15)}}
 .vleg{font-family:Fraunces,serif;font-size:clamp(24px,6.5vw,32px);line-height:1.3;max-width:520px;margin:0;opacity:0;transition:opacity 1.2s}
 .vleg.on{opacity:1}
-.grupoc{font:400 13px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--azul);margin:14px 0 6px}
+.grupoc{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;letter-spacing:.01em;text-transform:none;color:var(--azul);margin:14px 0 6px}
 .ingr .emo,.mesa .ing .emo{display:block;font-size:34px;line-height:1.2}
 .mesa .ing .emo{font-size:46px}
 @media (prefers-reduced-motion:reduce){.vlua{animation:none}}
@@ -606,7 +608,7 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 .graf .meio{position:absolute;inset:31%;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,rgba(17,27,61,.9),rgba(10,17,40,0) 72%)}
 .gcard{display:none;padding:26px 20px 22px;border-radius:26px;background:linear-gradient(160deg,rgba(35,50,110,.7),rgba(17,27,61,.85));border:1px solid var(--linha);box-shadow:0 30px 60px -30px rgba(0,0,0,.9);margin:0 auto 18px;max-width:460px}
 .gcard.on{display:block;animation:entra .5s cubic-bezier(.2,.8,.2,1) both}
-.gcard .titc{font:400 15px "Space Mono",monospace;color:var(--azul);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.gcard .titc{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--azul);letter-spacing:.01em;text-transform:none;margin-bottom:10px}
 .gcard .forte{font-family:Fraunces,serif;font-size:clamp(44px,13vw,60px);line-height:1.02;margin:10px 0 8px}
 .gcard .luzg{width:64px;height:64px;border-radius:50%;margin:8px auto 14px;background:var(--c);box-shadow:0 0 30px 10px var(--c);animation:pulsa 2.4s ease-in-out infinite}
 .gcard .txt{font-size:21px;line-height:1.4}
@@ -712,7 +714,7 @@ body.foco .topo:hover,body.foco #pularbtn:focus-visible,body.foco #voltar:focus-
 .f3nenhuma:active{transform:translateY(2px)}
 #f3seguir[disabled]{opacity:.4;filter:grayscale(.6);pointer-events:none}
 .f3lista{margin:6px 0 12px;max-height:340px;overflow:auto;border-radius:12px;background:rgba(5,9,26,.5);padding:10px 12px;text-align:left}
-.f3dia{font:700 14px "Space Mono",monospace;color:var(--ouro);margin:10px 0 4px;text-transform:uppercase}
+.f3dia{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);margin:10px 0 4px;text-transform:none}
 .f3sit{margin:0 0 12px;font-size:15px}
 .f3sit b{display:block;margin-bottom:4px}
 .f3sit div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(169,179,209,.15);padding:3px 0}
@@ -779,7 +781,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .spad b{color:var(--ouro)}
 .scols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .scol{display:flex;flex-direction:column;gap:8px}
-.scol small{font:700 13px "Space Mono",monospace;color:var(--ouro);text-transform:uppercase;letter-spacing:.05em}
+.scol small{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);text-transform:none;letter-spacing:.01em}
 .scol button{all:unset;cursor:pointer;padding:12px 8px;border-radius:14px;font-weight:700;font-size:17px;line-height:1.2;text-align:center;background:rgba(32,48,100,.6);border:1.5px solid var(--linha)}
 .scol button.sel{border-color:var(--ouro);background:rgba(245,197,66,.18)}
 .soutro{display:flex;gap:8px;margin-top:12px}
@@ -796,7 +798,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .rsm-tag{position:absolute;left:8px;right:8px;bottom:8px;font:700 11px "Space Mono",monospace;color:#0a1128;background:rgba(245,197,66,.92);border-radius:8px;padding:4px 6px;text-align:center}
 .rsm-leg{font-size:18px;line-height:1.55;margin:12px 0 0;padding:14px 16px;border-radius:18px;background:rgba(17,27,61,.85);border:1px solid rgba(245,197,66,.35);text-align:left}
 .rsm-d{margin:14px 0 0}
-.rsm-d>b{display:block;font:700 13px "Space Mono",monospace;color:var(--ouro);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.rsm-d>b{display:block;font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);text-transform:none;letter-spacing:.01em;margin-bottom:8px}
 .rsm-dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rsm-dl span{position:relative;display:block;border-radius:14px;overflow:hidden;background:rgba(32,48,100,.6);aspect-ratio:1;border:1.5px solid rgba(245,197,66,.4)}
 .rsm-dl img{width:100%;height:100%;object-fit:cover;display:block}
@@ -806,7 +808,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 /* ===== 28/11 · Sala das 21 Observações ===== */
 .ph-canva{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;min-height:90px;padding:8px;box-sizing:border-box;background:repeating-linear-gradient(45deg,rgba(245,197,66,.10) 0 10px,rgba(245,197,66,.04) 10px 20px);border:2px dashed rgba(245,197,66,.6);border-radius:inherit;text-align:center}
 .ph-canva.ph-pub{border:0;background:radial-gradient(circle at 50% 35%,rgba(245,197,66,.22),rgba(17,27,61,.9) 70%)}
-.ph-canva b{font:700 13px "Space Mono",monospace;color:var(--ouro);text-transform:uppercase}
+.ph-canva b{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);text-transform:none}
 .ph-canva code{font-size:12px;color:#e4e8f6;word-break:break-all;line-height:1.2}
 .selo-gp{display:inline-block;padding:13px;margin:-28px auto -16px;line-height:0;border-radius:12px}
 .selo-gp img{height:52px;width:auto;display:block}
@@ -896,7 +898,7 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .rt-fim{opacity:0;pointer-events:none;transition:opacity .6s}.rt-fim.on{opacity:1;pointer-events:auto}
 .ciencia1{font-size:18px;color:var(--creme);margin:0 auto 8px;max-width:420px;padding:10px 14px;border-radius:14px;background:rgba(127,211,255,.12);border:1px solid rgba(127,211,255,.4)}.ciencia1 a{color:#bfe9ff;font-weight:700}
 .jeito{max-width:440px;margin:10px auto 18px;padding:18px 16px;border-radius:24px;background:linear-gradient(160deg,rgba(245,197,66,.16),rgba(17,27,61,.85) 55%);border:2px solid rgba(245,197,66,.6);box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
-.jeito-rot{font:700 15px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro);margin-bottom:12px}
+.jeito-rot{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;letter-spacing:.01em;text-transform:none;color:var(--ouro);margin-bottom:12px}
 .jeito-lista{display:grid;gap:10px}
 .jeito-it{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border-radius:16px;padding:10px 12px}
 .jeito-ic{grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(245,197,66,.2);color:var(--ouro);font-size:22px}
@@ -1280,7 +1282,7 @@ function claro(h){ const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); return "
 function mixCor(h,t){ const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), b=[10,17,40]; return "rgb("+a.map((x,k)=>Math.round(x*t+b[k]*(1-t))).join(",")+")"; }
 function rgba(h,al){ return "rgba("+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(",")+","+al+")"; }
 let FUNDO_ATUAL="noite";
-function fundoCor(cor){ const chave=cor||"noite"; if(chave===FUNDO_ATUAL) return; FUNDO_ATUAL=chave;
+function fundoCor(cor){ cor=null; /* 10/12 · Bento: fundo azul-noite fixo em todas as telas (a cor do sentido fica só no selo) */ const chave=cor||"noite"; if(chave===FUNDO_ATUAL) return; FUNDO_ATUAL=chave;
   const a=document.getElementById("fundoA"), b=document.getElementById("fundoB"); if(!a||!b) return;
   const vai=a.classList.contains("on")?b:a, sai=vai===a?b:a;
   vai.style.background = cor
@@ -1288,7 +1290,7 @@ function fundoCor(cor){ const chave=cor||"noite"; if(chave===FUNDO_ATUAL) return
     : "";
   vai.classList.add("on"); sai.classList.remove("on");
   document.getElementById("sete7").classList.toggle("on",!cor); }
-function brilho(cor){ document.body.style.setProperty("--glow", cor?cor+"26":"rgba(245,197,66,.10)"); }
+function brilho(cor){ cor=null; document.body.style.setProperty("--glow", cor?cor+"26":"rgba(245,197,66,.10)"); }
 function anel(cls="respira", acesa=-1, feitos=[], img=""){ return `<div class="anel ${cls}">${img?`<img src="${img}" alt="Brisa">`:""}${SENT.map((s,i)=>`<i style="--c:${s.cor};--a:${i*360/7}deg;--d:${i*.35}s" class="${acesa<0?"":(i===acesa?"acesa":(feitos.includes(i)?"":"apag"))}"></i>`).join("")}</div>`; }
 
 function desenha(){
@@ -2944,7 +2946,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=46"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=47"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=11"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -3001,11 +3003,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=4"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=20"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=21"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=4"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=13"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=14"><\/script>')</script>
 <!-- 01/12 · Bloco B: a Fase 6 (Validação) com as 6 mecânicas da Sala 23, feita de uma vez -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6.js?v=3"><\/script>')</script>
 <!-- 08/12 · Fases 6 e 7, Bloco 1: o que as Fases 1 a 5 aprenderam, num pacote só para a Fase 6 (só lê a ficha; o painel aparece só na prévia) -->
@@ -3030,5 +3032,29 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=2"><\/script>')</script>
+<script>
+/* 10/12 · Bento: o cabeçalho das fases ganha o selo colorido da fase (vale para todas as fases, que escrevem "Fase N" no topo) */
+(function(){ const CORES=["#f5c542","#dcb6ff","#ff86c0","#ff8a3d","#5ccf8a","#7fd3ff","#a78bfa"];
+  function poe(){ const sm=document.querySelector("#xde7 small"); if(!sm||sm.querySelector(".selo")) return; const m=/Fase\s*(\d)/i.exec(sm.textContent||""); if(!m) return;
+    const n=+m[1]; if(n<1||n>7) return; const i=document.createElement("i"); i.className="selo"; i.setAttribute("aria-hidden","true"); i.style.setProperty("--c",CORES[n-1]); i.textContent=n; sm.insertBefore(i,sm.firstChild); }
+  function liga(){ const c=document.getElementById("const"); if(!c) return; new MutationObserver(poe).observe(c,{childList:true,subtree:true,characterData:true}); poe(); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",liga); else liga();
+})();
+</script>
+<script>
+/* 10/12 · Bento: um botão principal (ouro) por tela. Se uma tela tiver mais de um botão ouro,
+   fica ouro só o que leva adiante (Começar, Continuar...) ou o último; os outros ficam com contorno. */
+(function(){ const AVANCA=/^(começar|comecar|continuar|vamos|seguir|abrir|entrar|ganhar|pronto|próxim|proxim|concluir|terminar)/i;
+  function arruma(){ const p=document.getElementById("palco"); if(!p) return;
+    const cenas=p.querySelectorAll(".cena"); (cenas.length?[...cenas]:[p]).forEach(c=>{
+      const bs=[...c.querySelectorAll(".btn:not(.sec)")].filter(b=>b.offsetParent!==null&&!b.hidden);
+      if(bs.length<2) return;
+      const pri=bs.find(b=>AVANCA.test((b.innerText||"").trim()))||bs[bs.length-1];
+      bs.forEach(b=>{ if(b!==pri) b.classList.add("sec","sec-auto"); }); }); }
+  let pend=0; function agenda(){ if(pend) return; pend=requestAnimationFrame(()=>{ pend=0; arruma(); setTimeout(arruma,400); }); }
+  function liga(){ const p=document.getElementById("palco"); if(!p) return; new MutationObserver(agenda).observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]}); agenda(); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",liga); else liga();
+})();
+</script>
 </body>
 </html>

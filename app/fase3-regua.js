@@ -224,7 +224,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-brisa{display:flex;gap:14px;align-items:flex-start;text-align:left;background:rgba(17,27,61,.78);border:1px solid rgba(245,197,66,.35);border-radius:22px;padding:16px;margin:4px 0 18px}
 .rg-brisa img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--ouro)}
 .rg-brisa p{margin:0;font-size:19px;line-height:1.5}
-.rg-brisa b{display:block;color:var(--ouro);font:400 14px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.rg-brisa b{display:block;color:var(--ouro);font:700 18px Manrope,sans-serif;letter-spacing:.01em;text-transform:none;margin-bottom:4px}
 .rg-vslot{display:none}
 .rg-tag{display:inline-block;font:700 13px "Space Mono",monospace;color:#0a1128;background:#7fd3ff;border-radius:8px;padding:3px 8px;margin:0 0 10px}
 .rg-mand{position:relative;width:min(230px,58vw);aspect-ratio:1;margin:6px auto 4px}
@@ -249,7 +249,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-num.anda{border-color:#fff3c4;box-shadow:0 0 0 2px rgba(255,243,196,.35),0 6px 0 rgba(0,0,0,.35)}
 .rg-num.tranca{opacity:.35;cursor:default;border-style:dashed;box-shadow:none}
 .rg-num:active:not(.ok):not(.tranca){transform:translateY(3px)}
-.rg-bloco{font:400 16px "Space Mono",monospace;color:var(--azul);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 0}
+.rg-bloco{font:700 18px Manrope,sans-serif;color:var(--azul);letter-spacing:.01em;text-transform:none;margin:18px 0 0}
 .rg-tit{font:800 clamp(44px,13vw,64px)/1 Fraunces,Georgia,serif;color:var(--ouro);margin:6px 0 2px}
 .rg-tit small{display:block;font:700 22px Inter,system-ui,sans-serif;color:var(--creme);margin-top:8px}
 .rg-tit.pq{font-size:40px}.rg-tit.pq small{font-size:18px;margin-top:4px}
@@ -308,7 +308,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-curio2{max-width:440px;margin:10px auto 6px;border-radius:24px;overflow:hidden;background:rgba(17,27,61,.9);border:1.5px solid rgba(245,197,66,.55);text-align:left;box-shadow:0 18px 40px -22px #000}
 .rg-cft{display:block;aspect-ratio:4/3;overflow:hidden}.rg-cft img{width:100%;height:100%;object-fit:cover;display:block}
 .rg-ctx{padding:16px 20px 18px}.rg-ctx b{display:flex;gap:8px;align-items:center;color:var(--ouro);font:600 24px Fraunces,Georgia,serif;margin-bottom:6px}.rg-ctx p{margin:0;font-size:20px;line-height:1.45}
-.rg-curio b{display:block;color:var(--ouro);font:700 13px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.rg-curio b{display:block;color:var(--ouro);font:700 18px Manrope,sans-serif;text-transform:none;letter-spacing:.01em;margin-bottom:6px}
 .rg-aviso{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;width:min(420px,92vw);padding:16px 18px;border-radius:20px;background:#111b3d;border:1.5px solid rgba(245,197,66,.7);font-size:19px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:guiaSobe .4s ease-out}
 .rg-aviso p{margin:0 0 12px}.rg-aviso .btn{min-width:140px}
 .rg-previa{margin-top:22px;padding-top:14px;border-top:1px dashed rgba(169,179,209,.35);display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -325,7 +325,7 @@ const css=document.createElement("style"); css.textContent=`
 .f3m-it em{font-style:normal;font:700 12px "Space Mono",monospace;color:#0a1128;background:var(--ouro);border-radius:8px;padding:3px 8px}
 .f3m-it.fecha em{background:none;color:var(--azul);font-size:16px}
 .f3m-cur{max-width:440px;margin:12px auto 0;padding:14px 16px;border-radius:20px;background:rgba(17,27,61,.85);border:1.5px dashed rgba(245,197,66,.55);text-align:left}
-.f3m-cur small{display:block;font:700 12px "Space Mono",monospace;color:var(--ouro);text-transform:uppercase;letter-spacing:.06em}
+.f3m-cur small{display:block;font:700 18px Manrope,sans-serif;color:var(--ouro);text-transform:none;letter-spacing:.01em}
 .f3m-cur b{display:block;font-size:20px;line-height:1.35;margin:4px 0 8px}
 .f3m-cur p{margin:0;font-size:17px;color:#fff3c4}
 .f3m-cur .rg-tres{justify-content:flex-start;margin:0}
@@ -442,18 +442,18 @@ const css=document.createElement("style"); css.textContent=`
 .rg-reforco{display:flex;gap:14px;align-items:center;text-align:left;max-width:440px;margin:12px auto 4px;padding:12px 16px;border-radius:22px;background:rgba(17,27,61,.85);border:1.5px solid rgba(245,197,66,.5)}
 .rg-reforco img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--ouro)}
 .rg-reforco p{margin:0;font-size:19px;line-height:1.4;font-weight:700}
-.rg-reforco small{display:block;font:700 12px "Space Mono",monospace;color:var(--ouro);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.rg-reforco small{display:block;font:700 18px Manrope,sans-serif;color:var(--ouro);text-transform:none;letter-spacing:.01em;margin-bottom:2px}
 /* 27/11 · cartão de cima (a escolha dela) e fotos */
 .rg-foco{display:flex;gap:14px;align-items:center;text-align:left;margin:10px 0 4px;padding:10px;border-radius:20px;background:rgba(17,27,61,.8);border:1.5px solid color-mix(in srgb,var(--c,#f5c542) 60%,transparent)}
 .rg-foco .rg-ft{width:96px;height:96px;flex:none;border-radius:14px}
-.rg-foco small{display:block;font:700 12px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--azul)}
+.rg-foco small{display:block;font:700 18px Manrope,sans-serif;letter-spacing:.01em;text-transform:none;color:var(--azul)}
 .rg-foco b{display:block;font-size:21px;line-height:1.25;margin:2px 0}
 .rg-foco span{display:block;font-size:16px;color:#fff3c4}
 .rg-ft{display:block;position:relative;overflow:hidden;background:rgba(5,9,26,.6)}
 .rg-ft img{display:block;width:100%;height:100%;object-fit:cover}
 .rg-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;padding:8px;box-sizing:border-box;position:relative;background:radial-gradient(circle at 30% 25%,rgba(245,197,66,.40),transparent 60%),radial-gradient(circle at 75% 80%,rgba(232,140,170,.32),transparent 60%),linear-gradient(135deg,#2b3a6b,#4a3570);border:0;border-radius:inherit}
 .rg-ph::after{content:"✦";font-size:22px;color:rgba(255,236,190,.8)}   /* 01/12: foto que ainda não chegou = um fundo bonito, sem cara de erro */
-.rg-ph b{font:700 13px "Space Mono",monospace;color:var(--azul);text-transform:uppercase;letter-spacing:.05em}
+.rg-ph b{font:700 18px Manrope,sans-serif;color:var(--azul);text-transform:none;letter-spacing:.01em}
 .rg-ph code{font:400 11px "Space Mono",monospace;color:#cdd5f0;word-break:break-all;line-height:1.3}
 /* modo teste */
 #rgteste{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:55;font:700 12px "Space Mono",monospace;color:#0a1128;background:#7fd3ff;border-radius:8px;padding:3px 8px;pointer-events:none;opacity:.92}

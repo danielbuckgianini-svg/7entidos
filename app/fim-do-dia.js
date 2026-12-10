@@ -215,7 +215,7 @@ css.textContent =
  ".fd{text-align:left}.fd-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}" +
  ".fd-volta{all:unset;cursor:pointer;min-height:48px;padding:0 18px;border-radius:999px;border:2px solid rgba(255,255,255,.35);font:800 17px Manrope,system-ui,sans-serif;display:inline-flex;align-items:center}" +
  ".fd-passo{font:400 15px 'Space Mono',monospace;color:#a9b3d1}" +
- ".fd-rot,.fd-selo{text-align:center;font:700 15px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#f5c542;margin:12px 0 4px}" +
+ ".fd-rot,.fd-selo{text-align:center;font:700 18px Manrope,sans-serif;letter-spacing:.01em;text-transform:none;color:#f5c542;margin:12px 0 4px}" +
  ".fd-selo i,.fd-ver-t i,.fd-b{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:8px}" +
  ".fd-h{text-align:center;font-size:clamp(26px,7.4vw,32px);line-height:1.15;margin:6px 0 8px}.fd-sub{text-align:center;font-size:18px;opacity:.85;margin:0 0 12px}" +
  ".fd-cores{display:flex;flex-direction:column;gap:12px;margin:14px 0 8px}" +
@@ -252,7 +252,7 @@ css.textContent =
  ".fd-res{border:1px solid rgba(245,197,66,.45)}.fd-res-t{font-weight:800;color:#f5c542;margin:0;font-size:17px}.fd-res p,.fd-res ul{margin:0;font-size:16px;line-height:1.45}.fd-res ul{padding-left:20px}" +
  ".fd-ver-t{margin:0;font-weight:800;font-size:16px}" +
  ".fd-cartao{margin:16px 0 6px;padding:14px;border-radius:18px;border:1.5px solid rgba(169,179,209,.35);background:rgba(32,48,100,.35);text-align:left}" +
- ".fd-cartao small{display:block;font:700 12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#f5c542}.fd-cartao p{font-size:18px;margin:6px 0 10px}" +
+ ".fd-cartao small{display:block;font:700 18px Manrope,sans-serif;letter-spacing:.01em;text-transform:none;color:#f5c542}.fd-cartao p{font-size:18px;margin:6px 0 10px}" +
  ".fd-cartao .btn{margin-top:12px}.fd-cartao .fd-obs{text-align:left}" +
  ".fd-fita{display:flex;gap:6px;margin-top:4px}.fd-fita i{flex:1;height:12px;border-radius:6px;background:rgba(169,179,209,.18)}" +
  ".fd-cartao-bt{display:flex;gap:16px;margin-top:12px}.fd-cartao-bt button{all:unset;cursor:pointer;min-height:44px;font-weight:700;font-size:16px;color:#f5c542;text-decoration:underline;display:inline-flex;align-items:center}";
