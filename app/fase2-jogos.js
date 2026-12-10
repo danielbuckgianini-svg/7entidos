@@ -77,7 +77,7 @@ function topo(s,k,dica){ const L=SEQ[s.id], nome=L[k][1];
   return `<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]} · jogo ${k+1} de ${L.length}</p>
     <div class="f2j-pts" style="--c:${s.cor}">${L.map((_,q)=>`<i class="${q<=k?"on":""}"></i>`).join("")}</div>
     <h2 class="jtit">${esc(nome)}</h2><p class="dica curta">${esc(dica)}</p>
-    <div class="f2j-ouvir"><button class="btn sec" type="button" data-t="${esc(dica)}" onclick="brisaFala(this.dataset.t,this)">▶ Ouvir a Brisa</button></div>`; }
+    ${window.BRISA_SEM_ROBO?"":`<div class="f2j-ouvir"><button class="btn sec" type="button" data-t="${esc(dica)}" onclick="brisaFala(this.dataset.t,this)">▶ Ouvir a Brisa</button></div>`}`; }
 
 /* roda os 3 jogos de um sentido, um por tela */
 function sequencia(s,fim,JS){

@@ -111,5 +111,13 @@
   document.head.appendChild(css);
   var poe = function () { if (!document.getElementById("musicabtn")) document.body.appendChild(b); };
   if (document.body) poe(); else document.addEventListener("DOMContentLoaded", poe);
+  /* 10/12 · ordem da voz da Brisa: com "Som: desligado", NENHUM som do app toca (falas gravadas, vídeos e efeitos ficam mudos).
+     Por enquanto só na PRÉVIA. */
+  if (typeof PREVIA !== "undefined" && PREVIA) try {
+    var play0 = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { if (!ligada && this !== au) this.muted = true; return play0.apply(this, arguments); };
+    /* desligou no meio de uma fala: cala o que estiver tocando agora */
+    b.addEventListener("click", function () { if (!ligada) { try { window.brisaPara && window.brisaPara(); } catch (e) {} document.querySelectorAll("video").forEach(function (m) { m.muted = true; }); } });
+  } catch (e) {}
   window.trilhas = { fase: function () { return faseTocando; }, arquivo: function () { return arqTocando; }, alvo: alvo, ligada: function () { return ligada; } };   /* para o teste */
 })();

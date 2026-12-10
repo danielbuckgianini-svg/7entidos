@@ -50,7 +50,7 @@ window.ouvirBrisa=function(){ const b=document.getElementById("ouvirbrisa");
   const q=(document.querySelector("#palco .cena h2")||{}).innerText||"";
   b&&(b.classList.add("on"),b.textContent="■ Parar");
   if(AUDIOS_GRAVADOS[q]){ audioGravado=new Audio(AUDIOS_GRAVADOS[q]); audioGravado.onended=paraDeFalar; audioGravado.play().catch(paraDeFalar); return; }
-  if(!fala){ paraDeFalar(); return; }
+  if(!fala || window.BRISA_SEM_ROBO !== false){ paraDeFalar(); return; }   /* 10/12 · regra fixa do Daniel: nunca a voz do celular */
   try{ fala.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; if(vozPT||achaVoz()) u.voice=vozPT; u.rate=.92; u.pitch=1.05; u.onend=paraDeFalar; u.onerror=paraDeFalar; fala.speak(u); }catch(e){ paraDeFalar(); } };
 const ob=document.createElement("button"); ob.id="ouvirbrisa"; ob.type="button"; ob.className="ouvirbrisa"; ob.textContent="🔊 Ouvir a Brisa"; ob.setAttribute("aria-label","Ouvir a Brisa ler a tela"); ob.onclick=()=>{ try{ click(); }catch(e){} ouvirBrisa(); };
 /* 01/12 · o botão "Ouvir a Brisa" do canto de cima, à direita, saiu de todas as telas, no app e na prévia (pedido do Daniel).

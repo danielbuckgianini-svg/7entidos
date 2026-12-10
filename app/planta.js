@@ -206,7 +206,7 @@ window.plantaDuvida = function(){ try{ click(); }catch(e){} brisaPara();
 window.plantaResponde = function(i){ try{ click(); }catch(e){} brisaPara(); const d=DUVIDAS[i]; if(!d) return;
   const n=faseAgora(), t=d.fase?FALA_FASE[n]:d.r, arq=d.fase?arqFase(n):(d.arq||"");
   rgModal(`<p class="pl-pergunta">${esc(d.q)}</p>${cxFala(t)}
-    <div class="col"><button class="btn sec" type="button" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this,'${arq}'||undefined)">▶ Ouvir a Brisa</button>
+    <div class="col">${arq||!window.BRISA_SEM_ROBO?`<button class="btn sec" type="button" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this,'${arq}'||undefined)">▶ Ouvir a Brisa</button>`:""}
       <button class="btn sec" type="button" onclick="plantaDuvida()">Outra dúvida</button>
       <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); };
 
@@ -253,7 +253,7 @@ window.plantaEnvia = function(){ const ta=document.getElementById("plduv"), q=(t
   rgModal(`${cxFala("Deixa eu pensar…")}<div class="pl-pensa" aria-live="polite"><i></i><i></i><i></i></div>`);
   plantaPergunta(q).then(r=>{
     rgModal(`${cxFala(r.t)}
-      <div class="col"><button class="btn sec" type="button" id="plvozr" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this)">▶ Ouvir a Brisa</button>
+      <div class="col">${window.BRISA_SEM_ROBO?"":`<button class="btn sec" type="button" id="plvozr" onclick="brisaFala(document.getElementById('plfalatxt').textContent,this)">▶ Ouvir a Brisa</button>`}
         <button class="btn sec" type="button" onclick="plantaDuvidaIA()">Perguntar outra coisa</button>
         <button class="btn" type="button" onclick="brisaPara();rgFechaModal()">Ok</button></div>`); }); };
 
@@ -274,13 +274,20 @@ let plFila=null;
 const plFalando=()=>{ try{ if(plAudio&&!plAudio.paused&&!plAudio.ended) return true; if(window.speechSynthesis&&speechSynthesis.speaking) return true; }catch(e){} return false; };
 function plSegue(){ const f=plFila; plFila=null; if(f&&f.bt&&f.bt.isConnected){ f.bt.dataset.auto="1"; window.brisaFala(f.t,f.bt,f.arq); } }
 window.brisaPara = function(){ plFila=null; try{ speechSynthesis.cancel(); }catch(e){} if(plAudio){ try{ plAudio.onended=plAudio.onerror=null; plAudio.pause(); }catch(e){} plAudio=null; } plParou(); };
-function plVozCelular(t){ const f=window.speechSynthesis; if(!f||!t) return plParou();
+/* 10/12 · REGRA FIXA DO DANIEL (09/12): nada de voz robótica (a voz do celular). Sem a gravação da Brisa, fica só a legenda (o texto na tela).
+   O texto que ficou sem gravação vai para window.BRISA_SEM_AUDIO (lista para a Rita e o Luan gravarem). Por enquanto só na PRÉVIA. */
+window.BRISA_SEM_ROBO = typeof PREVIA !== "undefined" && !!PREVIA;
+window.BRISA_SEM_AUDIO = window.BRISA_SEM_AUDIO || [];
+function plSemAudio(t){ t=String(t||"").trim(); if(t && window.BRISA_SEM_AUDIO.indexOf(t)<0) window.BRISA_SEM_AUDIO.push(t); }
+function plVozCelular(t){ if(window.BRISA_SEM_ROBO){ plSemAudio(t); plParou(); plSegue(); return; }
+  const f=window.speechSynthesis; if(!f||!t) return plParou();
   try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
     u.onend=()=>{ plParou(); plSegue(); }; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } }
 window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
   if(auto && plFalando()){ plFila={t,bt,arq}; if(bt&&bt.dataset.espera) bt.hidden=true; return; }
   window.brisaPara(); if(!t && !arq) return;
+  if(!arq && window.BRISA_SEM_ROBO){ plSemAudio(t); if(bt) bt.hidden=true; return; }   /* sem gravação: o botão some e fica só o texto */
   if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; if(bt.dataset.espera) bt.hidden=true; else bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
   document.body.classList.add("brisa-falando");
   if(!arq) return plVozCelular(t);

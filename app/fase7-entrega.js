@@ -297,7 +297,8 @@ function revela(g, i){ var bau = img("bau/bau-4.webp"), ov = document.createElem
   ov.innerHTML = '<div class="f7c-cena sai"><div class="f7c-luz" aria-hidden="true"></div>' + cartaFoto(g, i) + '<img class="f7c-bau" src="' + bau + '" alt="O baú aberto, com luz saindo de dentro"></div>' +
     '<div class="f7c-bts"><button class="f7c-ouvir" type="button" id="f7couvir">▶ Ouvir de novo</button><button class="btn" type="button" id="f7cseg">Continuar</button></div>';
   document.body.appendChild(ov); setTimeout(function(){ mexe(ov.querySelector(".f7c-palco")); }, CALMO ? 0 : 1750);
-  var bt = ov.querySelector("#f7couvir"); bt.onclick = function(){ if(window.brisaFala) window.brisaFala(g.texto, bt); };
+  var bt = ov.querySelector("#f7couvir"); if(window.BRISA_SEM_ROBO) bt.hidden = true;   /* 10/12: sem gravação, sem voz do celular */
+  bt.onclick = function(){ if(window.brisaFala) window.brisaFala(g.texto, bt); };
   ov.querySelector("#f7cseg").onclick = function(){ tq(); try{ window.brisaPara && window.brisaPara(); }catch(x){} ov.remove(); try{ scrollTo(0, 0); }catch(x){} };
   /* a companhia lê a frase sozinha quando a carta para reta (regra: já entra falando) */
   setTimeout(function(){ if(bt.isConnected && window.brisaFala){ bt.dataset.auto = "1"; window.brisaFala(g.texto, bt); } }, CALMO ? 300 : 1700); }
@@ -421,7 +422,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   /* 1) acabou de abrir um presente: ele aparece sozinho, grande, com a revelação */
   if(d.vendo != null && d.vendo < ab){ var gv = r.sugestoes[d.vendo];
     var primeira = d.som !== d.vendo;
-    html += cartaFoto(gv, d.vendo) + '<button class="f7c-ouvir" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir</button><div class="f7c-acoes">' + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>';
+    html += cartaFoto(gv, d.vendo) + (window.BRISA_SEM_ROBO ? '' : '<button class="f7c-ouvir" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir</button>') + '<div class="f7c-acoes">' + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>';
     if(ab < N) html += '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>';
     else html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '');
     mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
