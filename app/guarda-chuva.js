@@ -201,18 +201,27 @@ function escolhidos(){ var o = {}; try{ var G = FICHA.carrega().gavetas || {};
   ["gostos","jogo","regua","fase4","fase5"].forEach(function(g){ (G[g] || []).forEach(function(p){ [p.rotulo, p.item].forEach(function(t){ if(t) o[String(t).toLowerCase()] = 1; }); }); }); }catch(x){}
   return o; }
 /* as atividades já mostradas ficam guardadas: a próxima cena usa uma que ela ainda não viu */
-function atividade(tema){ var ja = escolhidos(), L = (TRIO[tema] || []).filter(function(t){ return !ja[t.toLowerCase()]; });
-  if(!L.length) L = TRIO[tema] || ["Uma tarde livre"];
+/* 10/12 · Vicente 3.5 (Bloco E): nunca oferecer o que ela recusou. Palavras de tudo o que está nos "nãos" e do que ela pôs de 0 a 3 na régua */
+function recusadas(){ var o = {}; try{ var G = FICHA.carrega().gavetas || {};
+  (G.naos || []).forEach(function(p){ if(p.tipo === "correcao-guarda-chuva") return; [].concat(p.rotulos || [], p.itens || [], p.rotulo || [], p.item || []).forEach(function(t){ Object.assign(o, palavras(t)); }); });
+  (G.regua || []).forEach(function(p){ if(p.extra && p.extra.numero != null && +p.extra.numero <= 3) [p.rotulo, p.item].forEach(function(t){ Object.assign(o, palavras(t)); }); });
+  ["situacao","quando","nenhuma","jogo"].forEach(function(w){ delete o[w]; }); }catch(x){}
+  return o; }
+function recusou(t){ var R = recusadas(); return Object.keys(palavras(t)).some(function(w){ return R[w]; }); }
+function atividade(tema){ var ja = escolhidos(), L = (TRIO[tema] || []).filter(function(t){ return !ja[t.toLowerCase()] && !recusou(t); });
+  if(!L.length){ L = Object.keys(TRIO).filter(function(k){ return k !== tema; }).reduce(function(a, k){ return a.concat(TRIO[k]); }, []).filter(function(t){ return !ja[t.toLowerCase()] && !recusou(t); }).slice(0, 3); }
+  if(!L.length) L = ["Uma tarde livre"];
   var s = ler(), u = (s.usadas = s.usadas || {}), n = u[tema] = (u[tema] || 0) + 1; grava(s); return L[(n - 1) % L.length]; }
 /* o que já foi perguntado (o texto das cenas): nunca repete */
 function jaPerguntou(q){ var s = ler(), P = s.perguntadas || {}; return q.cenas.some(function(c){ return P[c.t]; }); }
 function marcaPerguntada(q){ var s = ler(); s.perguntadas = s.perguntadas || {}; q.cenas.forEach(function(c){ s.perguntadas[c.t] = Date.now(); }); grava(s); }
 /* uma cena = a atividade do tema + o jeito das outras dimensões */
-function cena(h){ var tema = h.tema || topo("tema").id, partes = [];
+/* 10/12 · Vicente 3.5: frase clara. "iguais" = o que é igual em todas as opções da pergunta: não aparece (não ajuda a escolher) */
+function cena(h, iguais){ var tema = h.tema || topo("tema").id, partes = [];
   var t = atividade(tema);
   /* 08/12 · revisão da Fase 6: sem pedaço que repete palavra ("Cheiro de bolo no forno, sentindo o cheiro no ar, prestando atenção no cheiro…") */
   var vistas = palavras(t);
-  ["sentido","motivo","tipo"].forEach(function(d){ if(!h[d]) return; var q = qualif(d, h[d]), w = palavras(q);
+  ["sentido","motivo","tipo"].forEach(function(d){ if(!h[d] || (iguais && iguais[d])) return; var q = qualif(d, h[d]), w = palavras(q);
     if(Object.keys(w).some(function(x){ return vistas[x]; })) return; partes.push(q); Object.keys(w).forEach(function(x){ vistas[x] = 1; }); });
   return t + (partes.length ? ", " + partes.join(", ") : ""); }
 function palavras(t){ var o = {}; String(t || "").toLowerCase().replace(/[^a-zà-ú ]/g, " ").split(/\s+/).forEach(function(w){ if(w.length >= 5) o[w] = 1; }); return o; }
@@ -238,14 +247,16 @@ function montaPergunta(fase, k, pegaJa){
     return { tipo:"qmf", par:par, cenas:[{ h:H, t:cena(H) }], pegadinha:true, aposta:"frio" }; }
   var fmt = ["duas","trio","qmf"][k % 3];
   if(fmt === "trio" && dist(u).length >= 3){
-    var cs = [topo(u), segundo(u), terceiro(u)].map(function(x){ var h = Object.assign({}, A); h[u] = x.id; return { h:h, t:cena(h) }; });
+    var igT = {}; par.forEach(function(d){ if(d !== u) igT[d] = 1; });
+    var cs = [topo(u), segundo(u), terceiro(u)].map(function(x){ var h = Object.assign({}, A); h[u] = x.id; return { h:h, t:cena(h, igT) }; });
     var menor = cs.slice().sort(function(a, b){ return pCena(a.h) - pCena(b.h); })[0];
     return { tipo:"trio", par:par, u:u, cenas:embaralha(cs), aposta:menor.t }; }
   if(fmt === "qmf"){ var pa = pCena(A) / Math.max(1e-6, certeza(par[0]) * certeza(par[1]));
     return { tipo:"qmf", par:par, cenas:[{ h:A, t:cena(A) }], aposta:certeza(par[0]) * certeza(par[1]) >= 0.5 ? "quente" : "morno" }; }
   var B = Object.assign({}, A); B[u] = segundo(u).id;
   var outra = par[0] === u ? par[1] : par[0]; if(certeza(outra) < META) B[outra] = segundo(outra).id;   /* as duas em dúvida: a cena B muda as duas */
-  var cA = { h:A, t:cena(A) }, cB = { h:B, t:cena(B) };
+  var igD = {}; par.forEach(function(d){ if(A[d] === B[d]) igD[d] = 1; });
+  var cA = { h:A, t:cena(A, igD) }, cB = { h:B, t:cena(B, igD) };
   return { tipo:"duas", par:par, u:u, cenas:embaralha([cA, cB]), aposta:pCena(A) >= pCena(B) ? cA.t : cB.t }; }
 /* só para o modo demonstração da prévia: uma pergunta de exemplo com o que o app acha hoje (não grava nada) */
 function perguntaDemo(fase){ var u0 = JSON.stringify(ler().usadas || {}), q = perguntaDemo2(fase), s = ler(); s.usadas = JSON.parse(u0); grava(s); return q; }   /* devolve o contador de cenas como estava */
@@ -293,8 +304,8 @@ function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c)
 function telaPergunta(q, titulo, primeira){
   var cab = '<div class="ct">' + e(titulo) + '</div>';
   if(q.tipo === "duas") return cab + '<h2>Sábado à tarde, o que você escolhe?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
-  if(q.tipo === "trio") return cab + '<h2>Qual destas fica de fora para você?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
-  return cab + '<div class="cena1">' + e(q.cenas[0].t) + '</div><h2>Quente, morno ou frio para você?</h2><div class="gr qmf"><button data-r="quente">Quente</button><button data-r="morno">Morno</button><button data-r="frio">Frio</button></div>';
+  if(q.tipo === "trio") return cab + '<h2>Qual destas você não faria?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
+  return cab + '<div class="cena1">' + e(q.cenas[0].t) + '</div><h2>Você gostaria disso?</h2><div class="gr qmf"><button data-r="quente">Sim, muito</button><button data-r="morno">Um pouco</button><button data-r="frio">Não</button></div>';
 }
 /* um Coringa inteiro: de 1 a 5 perguntas, para quando tem certeza */
 function coringa(fase, dims, opts){
