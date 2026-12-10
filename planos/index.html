@@ -88,6 +88,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
 #pronto{text-align:center}.pc-ok{font-size:22px;font-weight:800;color:#5ccf8a;margin:0 0 6px}
 .pc-tit{font-size:30px;line-height:1.2;margin:0 0 14px;color:#f4ecdc}
 .pc-cod{display:block;font:700 36px/1.2 "Space Mono",monospace;letter-spacing:3px;color:#f5c542;background:#0a1030;border:2px solid #f5c542;border-radius:18px;padding:14px 10px;margin:0 0 12px}
+#pronto:not([hidden]) ~ footer .rod-duv{display:none}   /* 10/12 · Samuel: a frase de dúvidas não aparece 2 vezes */
 .pc-bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;font-size:22px;box-sizing:border-box}
 .pc-passos{list-style:none;padding:0;margin:14px 0;text-align:left;font-size:21px;line-height:1.45;color:#f4ecdc}.pc-passos li{margin:2px 0}
 .pc-duv{font-size:20px;color:#f4ecdc;margin:14px 0 0}.pc-duv a{color:#f5c542}
@@ -160,7 +161,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     <p class="pc-ok">Pagamento confirmado! 🎉</p>
     <h2 class="pc-tit">Falta só 1 passo para abrir as fases</h2>
     <span class="codigo pc-cod" id="codigo"></span>
-    <button type="button" class="bt pc-bt" id="copiar-codigo">Copiar código</button>
+    <button type="button" class="bt sec pc-bt" id="copiar-codigo">Copiar código</button>
     <ol class="pc-passos">
       <li>1. Copie o código</li>
       <li>2. Abra o app 7entidos</li>
@@ -179,7 +180,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   <p class="erro" id="erro" role="alert"></p>
 
   <footer>
-    <p>Dúvidas? <a href="mailto:contato@7entidos.com.br">contato@7entidos.com.br</a></p>
+    <p class="rod-duv">Dúvidas? <a href="mailto:contato@7entidos.com.br">contato@7entidos.com.br</a></p>
     <p>Assista aos episódios no nosso canal: <a href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></p>
   </footer>
 </main>
