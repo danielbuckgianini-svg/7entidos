@@ -178,7 +178,7 @@
     o.querySelector("#rsg-fim").onclick = function(){ if(typeof click === "function") try{ click(); }catch(e){} fecha(); atualizaLinhas(); segueFase(); };
     if(typeof vibra === "function") try{ vibra(30); }catch(e){}
   }
-  function confereEAvisa(){ return confereCompraSite().then(function(r){ if(r && r.ok) boasVindas(r); return r; }); }
+  function confereEAvisa(){ if(window.__rsgLink) return Promise.resolve({ ok:false, erro:"link" }); return confereCompraSite().then(function(r){ if(r && r.ok) boasVindas(r); return r; }); }
   addEventListener("load", function(){ setTimeout(confereEAvisa, 1500); });
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) confereEAvisa(); });
   addEventListener("pageshow", function(e){ if(e.persisted) confereEAvisa(); });
@@ -203,14 +203,67 @@
     ".rsg-msg.erro{color:#ffb4a8}" +
     ".rsg-caixa .btn{width:100%;box-sizing:border-box}" +
     ".rsg-caixa .btn[disabled]{opacity:.6}" +
-    ".rsg-estrela{font-size:40px;color:var(--ouro,#f5c542);margin-bottom:4px}" + ".rsg-sub{font-size:18px!important}";
+    ".rsg-estrela{font-size:40px;color:var(--ouro,#f5c542);margin-bottom:4px}" +
+    ".rsg-cf{position:fixed;inset:0;z-index:9800;background:#0a1128;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}" +
+    ".rsg-cf-caixa{width:100%;max-width:420px;text-align:center;color:#f4ecdc}.rsg-cf-caixa h2{font:600 28px/1.25 Fraunces,Georgia,serif;margin:12px 0 10px;color:#f4ecdc}" +
+    ".rsg-cf-med{display:block;margin:0 auto;width:120px;height:120px;animation:rsgGira 1s ease-out 1}@keyframes rsgGira{from{transform:rotate(-360deg) scale(.9)}to{transform:none}}" +
+    "@media (prefers-reduced-motion:reduce){.rsg-cf-med{animation:none}}" +
+    ".rsg-cf-vale,.rsg-cf-msg{font-size:22px;margin:0 0 22px}.rsg-cf-vale b{color:#f5c542}.rsg-cf .btn{width:100%;min-height:62px;margin:0 0 12px}" +
+    ".rsg-cf-contato{font-size:18px;margin:14px 0 0}.rsg-cf-contato a{color:#f5c542}" + ".rsg-sub{font-size:18px!important}";
   document.head.appendChild(css);
 
+
+  /* 10/12 · URGENTE (1ª compra real): /app/?resgatar=CÓDIGO SEMPRE mostra primeiro uma tela dizendo se o código valeu.
+     Nunca cai direto numa fase sem dizer. (Por enquanto só na prévia, até o "Vicente ok".) */
+  function previa(){ try{ return typeof PREVIA !== "undefined" && !!PREVIA; }catch(e){ return false; } }
+  function planoAqui(){ try{ var p = JSON.parse(localStorage.getItem("7e_plano") || "null"); var d = p && p.ate ? new Date(p.ate) : null; return d && d.getTime() > Date.now() ? d : null; }catch(e){ return null; } }
+  function faseAgora(){ try{ return window.LIB && LIB.atual ? LIB.atual() : 3; }catch(e){ return 3; } }
+  var MEDALHAO = /7entidos\.com\.br$/i.test(location.hostname) ? "/app/mandala-7.webp" : "mandala-7.webp";
+  function telaCodigo(html){
+    var o = document.getElementById("rsg-cf"); if(!o){ o = document.createElement("div"); o.id = "rsg-cf"; o.className = "rsg-cf"; document.body.appendChild(o); }
+    o.innerHTML = '<div class="rsg-cf-caixa" role="dialog" aria-modal="true" aria-live="polite">' + html + '</div>'; return o; }
+  function fechaCodigo(){ var o = document.getElementById("rsg-cf"); if(o) o.remove(); }
+  var CONTATO = '<p class="rsg-cf-contato">Fale com a gente: <a href="mailto:contato@7entidos.com.br">contato@7entidos.com.br</a></p>';
+  function cfOk(ate){
+    var f = faseAgora(), seg = f > 3;
+    var o = telaCodigo('<img class="rsg-cf-med" src="' + MEDALHAO + '" alt="" width="120" height="120"><h2>Pronto! Sua Recarga está ativa.</h2>' +
+      '<p class="rsg-cf-vale">Vale até <b>' + (ate ? dataBR(ate) : "") + '</b></p>' +
+      '<button class="btn" type="button" id="rsg-cf-ir">' + (seg ? "Continuar de onde parei" : "Ir para a Fase 3") + '</button>');
+    o.querySelector("#rsg-cf-ir").onclick = function(){ if(typeof click === "function") try{ click(); }catch(e){} fechaCodigo(); fecha(); atualizaLinhas(); if(!seg) segueFase(); };
+    if(typeof vibra === "function") try{ vibra(30); }catch(e){}
+  }
+  function cfErro(msg, c){
+    var o = telaCodigo('<h2>O código não abriu as fases</h2><p class="rsg-cf-msg">' + msg + '</p>' +
+      '<button class="btn" type="button" id="rsg-cf-dig">Digitar o código de novo</button><button class="btn sec" type="button" id="rsg-cf-fim">Fechar</button>' + CONTATO);
+    o.querySelector("#rsg-cf-dig").onclick = function(){ fechaCodigo(); abreResgatar(); var i = document.getElementById("rsg-cod"); if(i) i.value = c; };
+    o.querySelector("#rsg-cf-fim").onclick = fechaCodigo;
+  }
+  var MSG = {
+    ja_usado: "Este código já foi usado em outro celular ou navegador. Cada código abre as fases uma vez só.",
+    nao_encontrado: "Não encontramos este código. Confira as letras e os números.",
+    codigo_invalido: "Não encontramos este código. Confira as letras e os números.",
+    nao_pago: "O Pix deste código ainda não caiu. Espere alguns minutos e abra o link de novo.",
+    rede: "Estamos sem internet agora. Confira a conexão e abra o link de novo."
+  };
+  function resgateComTela(c){
+    window.__rsgLink = true;
+    telaCodigo('<img class="rsg-cf-med" src="' + MEDALHAO + '" alt="" width="120" height="120"><h2>Conferindo o seu código…</h2><p class="rsg-cf-vale">' + c + '</p>');
+    var aqui = planoAqui();
+    if(aqui && (usados().indexOf(c) >= 0 || localStorage.getItem(K_COD) === c)) return cfOk(aqui);   /* já foi usado neste aparelho e está valendo */
+    usarCodigo(c).then(function(r){
+      if(r.ok) return cfOk(r.ate);
+      if(r.erro === "ja_usado" && planoAqui() && usados().indexOf(c) >= 0 && localStorage.getItem(K_COD) === c) return cfOk(planoAqui());
+      cfErro(MSG[r.erro] || "Não conseguimos conferir o código agora. Tente de novo em alguns minutos.", c);
+    });
+  }
   /* 02/12 · Bloco D: /app/?resgatar=XXXX-XXXX (botão "Usar o app neste aparelho" da página /planos) abre o "Resgatar código" já preenchido */
   (function(){ var m = /[?&]resgatar=([^&#]+)/.exec(location.search); if(!m) return; var c = arruma(decodeURIComponent(m[1]));
     if(!FORMATO.test(c)) return;
+    var novo = false;   /* na prévia, com link de código, a conferência da compra do site espera (não usa o mesmo código duas vezes) */
+    function decide(){ if(previa()){ novo = true; resgateComTela(c); } }
+    if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", decide); else decide();
     function manual(){ abreResgatar(); var i = document.getElementById("rsg-cod"); if(i) i.value = c; }
-    function vai(){ if(usados().indexOf(c) >= 0) return; usarCodigo(c).then(function(r){ if(r.ok) boasVindas(r); else if(r.erro !== "ja_usado") manual(); }); }
+    function vai(){ if(novo || usados().indexOf(c) >= 0) return; usarCodigo(c).then(function(r){ if(r.ok) boasVindas(r); else if(r.erro !== "ja_usado") manual(); }); }
     if(document.readyState === "complete") setTimeout(vai, 1200); else addEventListener("load", function(){ setTimeout(vai, 1200); }); })();
   window.linkResgatar = linkResgatar;
   window.abreResgatar = abreResgatar;
