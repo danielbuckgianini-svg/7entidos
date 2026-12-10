@@ -129,18 +129,21 @@ function cartao(p, cn){
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
 }
 
+/* 10/12 · porta do Samuel (ordem-sala33-tudo-no-oficial-1012, Bloco 3): uma tela, uma decisão. Preço grande com "por 30 dias" embaixo,
+   3 linhas do que ela ganha (ícone + palavra), botão ouro "Abrir as fases", pagamento em palavras simples, "Agora não" escrito. */
 function cartaoRecarga(cn){
   var g = precosPlay && precosPlay[SKU.pro.passe], preco = cn === "play" ? (g ? g.texto : (precosPlay ? "O preço ainda não chegou da loja" : "…")) : RECARGA_PIX;
-  var lista = '<ul class="pl-itens">' + [
-      ["✦", "Abre", "As Fases 3 a 7"], ["☀", "Sensações por dia", "2 (manhã e tarde)"], ["✚", "Pedir mais", "Mais 3 por dia"],
-      ["↻", "Vale", "30 dias, sem renovação"] ].map(function(x){
-    return '<li class="on"><i aria-hidden="true">' + x[0] + '</i><span><small>' + x[1] + '</small><b>' + x[2] + '</b></span></li>'; }).join("") + '</ul>';
+  var lista = '<ul class="pl-itens pl-ganha">' + [
+      ["✦", "As 5 fases que faltam (Fases 3 a 7)"], ["☀", "A companhia do dia, na Fase 7"], ["♥", "Tudo o que você fez fica com você"] ].map(function(x){
+    return '<li class="on"><i aria-hidden="true">' + x[0] + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
   if(cn === "procura") return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' + lista +
     '<button type="button" class="pl-bt" data-acao="procura">Quero a Recarga</button></article>';
+  var como = cn === "play" ? "Pagamento pelo Google Play, em 1 toque. As fases abrem na hora." : "Pagamento por Pix. Assim que o Pix cair, as fases abrem.";
   return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
-    '<div class="pl-valor"><div class="pl-preco' + (cn === "play" && !g ? " pl-carrega" : "") + '"><b>' + preco + '</b><span>/30 dias</span></div></div>' +
-    '<p class="pl-conf">Paga uma vez, vale 30 dias. Sem renovação automática.</p>' + lista +
-    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !g ? " disabled" : "") + '>Comprar a Recarga</button>' +
+    '<div class="pl-valor"><div class="pl-preco pl-preco-r' + (cn === "play" && !g ? " pl-carrega" : "") + '"><b>' + preco + '</b></div><p class="pl-por">por 30 dias</p></div>' +
+    lista + '<p class="pl-conf">Paga uma vez, vale 30 dias. Sem renovação automática.</p>' +
+    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !g ? " disabled" : "") + '>Abrir as fases</button>' +
+    '<p class="pl-como">' + como + '</p>' +
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
 }
 
@@ -148,6 +151,7 @@ function cartaoRecarga(cn){
 var NOME_FASE = ["","Escolhas","Jogos","A sua régua","Motivos","Testes","Validação","Sensações do dia"];
 function titulo(origem, extra){
   if(origem === "hall"){ var n = extra || 0; return n === 1 ? "Você já tem 1 sensação esperando no seu Hall." : "Você já tem " + n + " sensações esperando no seu Hall."; }
+  if(soRecarga() && (origem === "fimF2" || origem === "porta" || origem === "hall")) return "Gostou? As Fases 3 a 7 te esperam.";
   if(origem === "fimF2") return "Imagine com as 7 fases.";
   if(origem === "porta") return "A Fase " + extra + " está esperando por você.";
   if(origem === "botao_premium") return extra && extra.soPremium ? "Do Pro para o Premium." : "Escolha o seu ritmo.";
@@ -157,7 +161,7 @@ function subtitulo(origem, extra){
   if(soRecarga() && !(origem === "botao_premium" && extra && extra.soPremium)){
     if(origem === "hall") return "Com a Recarga, o Hall abre cheio, com tudo o que você guardou.";
     if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com a Recarga, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
-    return "A Recarga abre as Fases 3 a 7. Tudo o que você já fez continua guardado.";
+    return "Tudo o que você já fez continua guardado.";
   }
   if(origem === "botao_premium" && extra && extra.soPremium) return "Tudo o que você já tem no Pro continua. A Fase 7 abre mais cedo e chegam mais sensações por dia.";
   if(origem === "hall") return "Com a Recarga, o Hall abre cheio, com tudo o que você guardou.";
@@ -251,8 +255,8 @@ function compra(p, c, cn, origem, cx){
 }
 function obrigado(p, ate){
   var d = document.createElement("div"); d.id = "pl-tela"; d.className = "pl-ok";
-  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo"><h2>' + (soRecarga() && p === "pro" ? "Pronto! Sua Recarga está ativa." : "Pronto! Seu " + NOME[p] + " está ativo.") + '</h2>' +
-    (ate ? '<p class="pl-seu">Seu plano: <b>' + NOME[p] + ' até ' + dataCurta(Date.parse(ate)) + '</b></p>' : linhaPlano()) +
+  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo">' + (soRecarga() && p === "pro" ? '<img class="pl-medalhao" src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + 'assets/medalhao-96.webp" alt="" width="96" height="96"><h2>Pronto! A Fase 3 já abriu.</h2>' : '<h2>Pronto! Seu ' + NOME[p] + ' está ativo.</h2>') +
+    (ate ? '<p class="pl-seu">' + (soRecarga() && p === "pro" ? 'Sua Recarga vale até <b>' : 'Seu plano: <b>' + NOME[p] + ' até ') + dataCurta(Date.parse(ate)) + '</b></p>' : linhaPlano()) +
     '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button></div>';
   d.addEventListener("click", function(e){ if(e.target.closest("[data-acao=fecha]")){ tq(); d.remove(); document.body.classList.remove("pl-aberta"); try{ if(typeof window.jfSegue === "function") jfSegue(); }catch(x){} } });
   document.body.appendChild(d); document.body.classList.add("pl-aberta");
@@ -311,7 +315,7 @@ function blocoTela(origem, extra){
       var ja = procuraFeita();
       if(ja){ el.innerHTML = '<p class="pl-atualize">Você está na lista do ' + NOME[ja] + '. Assim que liberar aqui no app, a gente te avisa.</p>'; return; }
     }
-    el.innerHTML = '<button type="button" class="pl-link">Ver planos</button>';
+    el.innerHTML = '<button type="button" class="pl-link">' + (soRecarga() ? "Abrir as fases" : "Ver planos") + '</button>';
     el.firstChild.onclick = function(){ tq(); abre(origem, extra); }; }); });
   return '<div class="pl-ver" id="' + id + '"></div>';
 }
@@ -394,7 +398,9 @@ css.textContent =
  ".pl-conf::before{content:'🔔 ';}" +
  ".pl-regra{margin:2px 0 0;font-size:18px;line-height:1.35;color:#c3cae6}" +
  ".pl-outros{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:56px;margin-top:12px;padding:0 24px;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);color:#f5c542;font-weight:800;font-size:18px}" +
- ".pl-seguir{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;min-height:52px;margin:14px auto 0;padding:0 20px;font-size:19px;font-weight:700;color:#f6efe2;text-decoration:underline;text-underline-offset:4px}" +
+ ".pl-preco-r b{font-size:52px!important}.pl-por{margin:0 0 10px;font-size:22px;font-weight:700;color:#f6ecd8}.pl-ganha b{font-size:21px}.pl-como{margin:10px 0 0;font-size:19px;text-align:center;color:#d6dcf2}" +
+  ".pl-medalhao{display:block;margin:0 auto 12px;animation:plGira 1.2s ease-out 1}@keyframes plGira{from{transform:rotate(-360deg) scale(.6)}to{transform:none}}@media (prefers-reduced-motion:reduce){.pl-medalhao{animation:none}}" +
+  ".pl-seguir{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;min-height:56px;margin:14px auto 0;padding:0 20px;font-size:19px;font-weight:700;color:#f6efe2;text-decoration:underline;text-underline-offset:4px}" +
  ".pl-rodape{margin:6px 0 0;font-size:18px;color:#c3cae6}" +
  ".pl-atualize{margin:6px 0;font-size:19px;font-weight:700;color:#f5c542}" +
  ".pl-form{display:grid;gap:6px;text-align:left}.pl-form label{font-weight:700;margin-top:6px}" +
