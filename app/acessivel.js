@@ -93,6 +93,6 @@ window.depoisDeMostrar=function(c){ paraDeFalar(); setTimeout(()=>poeMao(c),950)
 if(typeof painel==="function"){ const painel0=window.painel; window.painel=function(){ painel0.apply(this,arguments);
   let fase1=false; try{ fase1=sessionStorage.getItem("7e_previa_fase1")==="1"; }catch(e){}
   const cx=document.querySelector("#vp .vcaixa"); if(fase1&&cx&&!cx.querySelector(".volta-teste")){ const b=document.createElement("button"); b.className="btn volta-teste"; b.type="button"; b.style.margin="0 0 16px";
-    b.textContent="Voltar ao teste da Fase 3 (régua)"; b.onclick=()=>{ try{ sessionStorage.removeItem("7e_previa_fase1"); }catch(e){} location.reload(); }; cx.insertBefore(b,cx.firstChild); } }; }
+    b.textContent="Voltar ao teste da Fase 3 (régua)"; b.onclick=()=>{ try{ sessionStorage.removeItem("7e_previa_fase1"); sessionStorage.setItem("7e_previa_teste","1"); }catch(e){} location.reload(); }; cx.insertBefore(b,cx.firstChild); } }; }
 
 })();

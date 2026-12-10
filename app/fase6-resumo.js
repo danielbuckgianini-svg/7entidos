@@ -48,7 +48,8 @@ function resumo(){
   let audMax = NIVEL_MAX.audicao; try{ if(typeof resp!=="undefined" && +resp.audicao_niveis) audMax=+resp.audicao_niveis; }catch(e){}
   (G.jogo||[]).filter(vale).forEach(p=>{ const sid=(p.pecas&&p.pecas.sentidos||[])[0], x=p.extra||{};
     if(p.tipo==="jogo" && sid){
-      const max = sid==="audicao" ? audMax : NIVEL_MAX[sid];
+      let max = sid==="audicao" ? audMax : NIVEL_MAX[sid];
+      try{ if(sid==="equilibrio" && typeof resp!=="undefined" && +resp.equilibrio_niveis) max=+resp.equilibrio_niveis; }catch(e){}   /* 10/12: a prévia tem 3 níveis */
       if(max && x.nivel!=null && x.jogou!==false) R.fase2.niveis[sid]=Math.max(0,Math.min(1,(+x.nivel)/max));
       if(+x.repetiu>0) R.fase2.repetiu.push(sid); }
     if(p.forca==="forte" && (p.tipo==="preferencia-no-jogo" || p.tipo==="jogo-da-paola"))

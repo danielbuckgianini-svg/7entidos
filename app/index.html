@@ -970,8 +970,9 @@ html.bento .const .selo{display:inline-grid;place-items:center;width:30px;height
 <button class="voltar" id="voltar" type="button" onclick="voltar()" hidden>← Voltar</button>
 <button class="pularbtn" id="pularbtn" type="button" onclick="pular()" hidden>Pular →</button>
 
-<script>/* prévia: abre direto na Fase 3 em modo teste. O botão "Ver a Fase 1" (só na prévia) desliga isso nesta aba. */
-try{ window.F3_TESTE = sessionStorage.getItem("7e_previa_fase1")==="1" ? 0 : 1; }catch(e){ window.F3_TESTE=1; }</script>
+<script>/* prévia: 10/12 (item 7 da avaliação do time) · pessoa nova abre SEMPRE no Início.
+   O modo teste da Fase 3 só liga com ?teste no link ou pelo botão "Voltar ao teste da Fase 3" (nesta aba). */
+try{ window.F3_TESTE = (sessionStorage.getItem("7e_previa_teste")==="1" && sessionStorage.getItem("7e_previa_fase1")!=="1") ? 1 : 0; }catch(e){ window.F3_TESTE=0; }</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'fotos-leves.js?v=1"><\/script>')</script>
 <script>
 /* 28/11 · Sala 21: foto do Canva que ainda não chegou → espaço reservado com o nome do arquivo (para o Daniel fazer no Canva) */
@@ -1362,7 +1363,7 @@ function ligaVideo(c,leg,falha,src){ const lg=c.querySelector("#leg"), lb=c.quer
   const poeLeg=()=>{ const t=v.currentTime, l=leg.find(x=>t>=x[0]&&t<x[1]); lg.textContent=l?l[2]:""; };
   const ligaLeg=on=>{ if(!leg.length) return; legOn=on; lg.hidden=!on; lb.classList.toggle("on",on); lb.setAttribute("aria-pressed",on); poeLeg(); };
   v.ontimeupdate=poeLeg;
-  v.onended=()=>{ dn.hidden=false; lg.textContent=""; if(src===VID1) acendeLuz0(); };
+  v.onended=()=>{ dn.hidden=false; lg.textContent=""; if(src===VID1){ acendeLuz0(); if(window.vxSegueSozinho) vxSegueSozinho(c, c.querySelector(".btn.cta"), ()=>comecar()); } };
   v.onerror=()=>{ const vb=c.querySelector("#vb"); if(vb) vb.outerHTML=anel("respira comfoto",-1,[],BRISA); lb.remove(); dn.remove(); lg.remove(); if(falha) falha(); };
   v.onclick=()=>{ if(v.muted){ v.muted=false; v.currentTime=0; v.play().catch(()=>{}); resp.ouviu_brisa=true; } };
   lb.onclick=()=>{ click(); ligaLeg(!legOn); };
@@ -2015,24 +2016,30 @@ const JOGOS={
         viagem(null,v,s,c=>{ if(!aindaNoJogo(s)) return; fundo(s); c.innerHTML=`${cab(s,"De volta.")}<h2 class="mudou">Você conseguiu sentir o cheiro?</h2><div class="opts">${["Sim","Um pouco","Não"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`;
           c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); },"Momento do cheiro"); }); }); },
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
-  equilibrio(s,fim){ const VEL=[1700,1450,1250,1080,940,820,720,640]; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
-    mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1</div>
+  equilibrio(s,fim){ /* 10/12 · avaliação do time, item 6 (só na prévia): 3 níveis, "Terminei" sempre na tela, no "só tocar" a dica diz "toque", e o fim só diz o que mediu */
+    const P6=!!PREVIA, VEL=P6?[1700,1250,900]:[1700,1450,1250,1080,940,820,720,640]; resp.equilibrio_niveis=VEL.length; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
+    mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1${P6?" de "+VEL.length:""}</div>
       <div class="trilha" id="tr" style="--nv:${COR_NIVEL[0]}" aria-label="Trilha da bolinha: toque na bolinha e segure"><span class="bola2" id="b2"><i class="anelb" id="ab"></i></span></div><div class="res" id="res"></div>
-      <button class="btn sec" id="sotoque" type="button" style="margin-top:12px">Prefiro só tocar</button>`, c=>{
-      let soToque=false; const st=c.querySelector("#sotoque"); if(st) st.onclick=()=>{ click(); soToque=!soToque; resp.equilibrio_so_toque=soToque; st.textContent=soToque?"Voltar a segurar":"Prefiro só tocar"; };
+      <button class="btn sec" id="sotoque" type="button" style="margin-top:12px">Prefiro só tocar</button>${P6?'<button class="btn" id="eqfim" type="button" style="margin-top:12px">Terminei</button>':""}`, c=>{
+      let soToque=false; const st=c.querySelector("#sotoque"); if(st) st.onclick=()=>{ click(); soToque=!soToque; resp.equilibrio_so_toque=soToque; st.textContent=soToque?"Voltar a segurar":"Prefiro só tocar";
+        if(P6){ const dc=c.querySelector(".dica"); if(dc) dc.textContent=soToque?"Toque na bolinha.":"Pegue a bolinha e segure."; c.querySelector("#tr").setAttribute("aria-label",soToque?"Trilha da bolinha: toque na bolinha":"Trilha da bolinha: toque na bolinha e segure"); } };
+      const ef=c.querySelector("#eqfim"); if(ef) ef.onclick=()=>{ if(acabou) return; click(); resp.equilibrio_parou=true; termina(false,true); };
       const tr=c.querySelector("#tr"), b2=c.querySelector("#b2"), ab=c.querySelector("#ab"), res=c.querySelector("#res"), nv=c.querySelector("#nv");
       const anda=t=>{ if(acabou||!aindaNoJogo(s)){ cancelAnimationFrame(raf); return; } if(!t0) t0=t; if(preso){ pausa=t; raf=requestAnimationFrame(anda); return; } if(pausa){ t0+=t-pausa; pausa=0; }
         const per=VEL[lv]*2, f=((t-t0)%per)/per; x=f<.5?f*2:2-f*2; b2.style.left=(6+x*88)+"%"; raf=requestAnimationFrame(anda); };
       raf=requestAnimationFrame(anda);
-      const termina=ok=>{ acabou=true; cancelAnimationFrame(raf); clearInterval(htm); const nivel=ok?VEL.length:lv; resp.equilibrio_nivel=nivel; nv.remove();
+      const termina=(ok,parou)=>{ acabou=true; cancelAnimationFrame(raf); clearInterval(htm); const nivel=ok?VEL.length:lv; resp.equilibrio_nivel=nivel; nv.remove();
+        if(P6){ const ef2=c.querySelector("#eqfim"); if(ef2) ef2.remove(); if(st) st.remove();
+          const fr6=nivel>=VEL.length?"Você pegou a bolinha nos "+VEL.length+" ritmos.":nivel>0?"Você pegou a bolinha em "+nivel+" de "+VEL.length+" ritmos.":(parou?"Você parou antes de pegar a bolinha. Tudo bem.":"Desta vez a bolinha escapou. Tudo bem.");
+          res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':"")+`<div class="fimnivel"><p>${fr6}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); return; }
         const fr=nivel>=Math.ceil(VEL.length*.7)?"Você acompanha até o ritmo mais rápido.":nivel>=Math.ceil(VEL.length*.4)?"Você segue o ritmo com firmeza.":"Você gosta de um ritmo mais calmo.";
         res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':`<span class="bom">${TREINOU}</span>`)+`<div class="fimnivel"><b>Nível ${Math.max(1,nivel)}</b><p>${fr}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); };
       tr.addEventListener("pointerdown",e=>{ e.preventDefault(); if(acabou||preso) return; somPronto().catch(()=>{}); const r=tr.getBoundingClientRect(), bx=r.left+r.width*(6+x*88)/100;
         if(Math.abs(e.clientX-bx)>Math.max(30,r.width*.07)){ somJogo(); return termina(false); }
-        if(soToque){ somJogo(); vibra(14); if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; return; }
+        if(soToque){ somJogo(); vibra(14); if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1}${P6?" de "+VEL.length:""} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; return; }
         try{ tr.setPointerCapture(e.pointerId); }catch(_){} preso=true; hold=0; b2.classList.add("presa"); res.textContent="Segure…"; vibra(8);
         htm=setInterval(()=>{ hold+=50; ab.style.setProperty("--p",Math.min(100,hold/10)+"%"); if(hold>=1000){ clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); somJogo(); vibra(14);
-          if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; } },50); });
+          if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1}${P6?" de "+VEL.length:""} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; } },50); });
       const solta=()=>{ if(!preso) return; clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); if(!acabou) res.innerHTML='<span class="bom">Quase! Pegue de novo e segure mais um pouquinho.</span>'; };
       tr.addEventListener("pointerup",solta); tr.addEventListener("pointercancel",solta);
     }); },
@@ -3007,7 +3014,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=59"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=61"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=15"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -3052,7 +3059,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
-<script src="acessivel.js?v=4"></script>
+<script src="acessivel.js?v=5"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=7"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
@@ -3072,7 +3079,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 01/12 · Bloco B: a Fase 6 (Validação) com as 6 mecânicas da Sala 23, feita de uma vez -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6.js?v=3"><\/script>')</script>
 <!-- 08/12 · Fases 6 e 7, Bloco 1: o que as Fases 1 a 5 aprenderam, num pacote só para a Fase 6 (só lê a ficha; o painel aparece só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-resumo.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-resumo.js?v=6"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=15"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
@@ -3100,7 +3107,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
