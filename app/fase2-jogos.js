@@ -74,14 +74,15 @@ css.textContent = `
 .f2j-cena .bicho.achou .contorno{stroke:#f5c542;stroke-width:4}
 .f2j-cena .bicho.achou{filter:drop-shadow(0 0 6px #f5c542)}
 /* 10/12 · Vicente 2.5: o título do jogo nunca fica embaixo da faixa escura de cima (ela é fixa e alta no celular) */
-#palco:has(.cena .jtit){padding-top:calc(var(--topo-h,258px) + 16px)!important}
+#palco:has(.cena .jtit){padding-top:calc(var(--topo-h,258px) + 16px)!important;place-items:start center}
 /* vaso */
 .f2j-vaso{width:min(280px,70vw);display:block;margin:0 auto;border-radius:16px}
 `;
 document.head.appendChild(css);
 
-/* 10/12 · Vicente 2.5: mede a altura da faixa escura de cima (muda com a letra e com a barra da prévia) */
-function medeTopo(){ try{ const t=document.querySelector(".topo"); if(!t) return; const h=Math.ceil(t.getBoundingClientRect().bottom); if(h>60) document.documentElement.style.setProperty("--topo-h",h+"px"); }catch(e){} }
+/* 10/12 · Vicente 2.5: mede a altura da faixa escura de cima (muda com a letra e com a barra da prévia).
+   10/12 · vão do Bento: mede a partir do começo do palco, senão a barra da prévia era contada duas vezes (sobrava um vão de ~80 px) */
+function medeTopo(){ try{ const t=document.querySelector(".topo"); if(!t) return; const p=document.getElementById("palco"), base=p?p.getBoundingClientRect().top:0; const h=Math.ceil(t.getBoundingClientRect().bottom-Math.max(0,base)); if(h>60) document.documentElement.style.setProperty("--topo-h",h+"px"); }catch(e){} }
 medeTopo(); addEventListener("resize",medeTopo); addEventListener("load",medeTopo);
 try{ const t=document.querySelector(".topo"); if(t && window.ResizeObserver) new ResizeObserver(medeTopo).observe(t); }catch(e){}
 
