@@ -1,7 +1,7 @@
 /* =====================================================================
    7entidos · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (10/12, Sala 33) · SÓ NA PRÉVIA
    Pendência video-app-v2-encanto-1012 (ordemSala33Video1012_1426):
-   1) O vídeo aprovado (v8 = a v7 aprovada pelo Daniel às 14h25 + 3 correções do pente fino) toca quando ela
+   1) O vídeo aprovado (v10, aprovada pelo Daniel às 14h51) toca quando ela
       abre o app pela 1ª vez, antes da Fase 1. Na prévia, ?previa&video mostra de novo.
    2) Botão "Pular": antes de pular, um recado carinhoso (linha do Daniel), com o nome dela se o app já souber.
       Botões "Ver o vídeo" (destaque) e "Pular mesmo assim".
@@ -11,7 +11,7 @@
 (function(){
 if(typeof PREVIA === "undefined" || !PREVIA) return;
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
-var VID = PASTA + "video-abertura-v8.mp4", CAPA = PASTA + "video-abertura-capa.jpg", CARTA = PASTA + "eco-fase7-carta.jpg";
+var VID = PASTA + "video-abertura-v10.mp4", CAPA = PASTA + "video-abertura-capa.jpg", CARTA = PASTA + "eco-fase7-carta.jpg";
 var K = "7e_video_abertura";
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function nome(){ try{ return typeof NOME === "function" ? NOME() : ""; }catch(x){ return ""; } }
