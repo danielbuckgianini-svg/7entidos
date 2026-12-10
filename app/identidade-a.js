@@ -205,7 +205,10 @@ var RE_OUVIR = /^\s*[▶↻]\s*Ouvir(\s+a\s+Brisa|\s+de\s+novo)?\s*$/;
 function trocaOuvir(raiz){
   (raiz.querySelectorAll ? raiz.querySelectorAll("button") : []).forEach(function(b){
     var t = b.textContent;
-    if(RE_OUVIR.test(t)){ b.classList.add("idA-ouvir"); var novo = /de novo/.test(t) ? "Ouvir de novo" : (b.closest(".f7e-carta,.f7c-palco") || document.body.classList.contains("idA-f7carta") ? "Ouvir a carta" : "Ouvir em voz alta");
+    if(RE_OUVIR.test(t)){ b.classList.add("idA-ouvir");
+      /* dentro de uma opção (som para escolher) é só "Ouvir"; nas telas de leitura, "Ouvir em voz alta"; na carta da Fase 7, "Ouvir a carta" */
+      var opcao = b.closest(".id3g,.g22,.g6,.ts-foto,.sabcol") || (b.parentElement && b.parentElement.closest("button"));
+      var novo = /de novo/.test(t) ? "Ouvir de novo" : opcao ? "Ouvir" : (b.closest(".f7e-carta,.f7c-palco") || document.body.classList.contains("idA-f7carta") ? "Ouvir a carta" : "Ouvir em voz alta");
       if(t !== novo) b.textContent = novo; b.setAttribute("aria-label", novo); }
     else if(/^\s*■\s*Parar/.test(t)) b.classList.add("idA-ouvir");
   });
@@ -215,6 +218,9 @@ function entrada(){
   var d = document.createElement("div"); d.innerHTML = icone(190); var s = d.firstChild; s.setAttribute("class", "idA-marca"); e.appendChild(s);
 }
 function fimDeFase(){
+  var sg = document.querySelector("#cfx .cf-segue"), md = document.querySelector("#cfx .cf-manda");   /* o acerto de cor do luzes.js escreve por cima; aqui volta a cor certa */
+  if(sg && sg.style.getPropertyValue("background") !== C.terra){ sg.style.setProperty("background", C.terra, "important"); sg.style.setProperty("color", "#fff", "important"); sg.style.setProperty("border", "0", "important"); }
+  if(md && md.style.getPropertyValue("background") !== "transparent"){ md.style.setProperty("background", "transparent", "important"); md.style.setProperty("color", C.terra, "important"); md.style.setProperty("border", "2px solid " + C.terra, "important"); }
   var c = document.querySelector("#cfx .cf-carta"); if(!c || c.querySelector(".idA-selo")) return;
   var d = document.createElement("div"); d.innerHTML = selo(64); var s = d.firstChild; s.setAttribute("class", "idA-selo"); s.setAttribute("aria-hidden", "true"); c.insertBefore(s, c.firstChild);
 }
