@@ -187,6 +187,15 @@ window.fichaEntaoEscolhe = function(i){ const e=window._fichaEntao; window._fich
    escolheu em outro lugar; o que ela já escolheu (ex.: nas fotos da Fase 1) continua valendo. Os outros "nãos" bloqueiam sempre. */
 function itensNaos(){ const f=carrega(), escolhidos=new Set(["gostos","jogo","regua","fase4","fase5"].flatMap(g=>f.gavetas[g]).filter(p=>p.item&&p.forca!=="fraca").map(p=>p.item));
   return new Set(f.gavetas.naos.flatMap(x=>(x.itens||[]).filter(it=>x.tipo!=="nenhuma"||!escolhidos.has(it)))); }
+/* 10/12 · Vicente 5.3 (Bloco E): a gaveta dos "nãos" vale desde a Fase 3 para todas as fases seguintes.
+   recusouTexto(t): o texto t lembra algo que ela recusou (nos "nãos") ou pôs de 0 a 3 na régua? (por palavra de 5+ letras) */
+function palavrasRec(t){ const o={}; String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").split(/\s+/).forEach(w=>{ if(w.length>=5) o[w]=1; }); return o; }
+const REC_FORA=["situacao","quando","nenhuma","jogo","voce","coisa","coisas"];
+FICHA.recusadas = function(){ const f=carrega(), o={};
+  (f.gavetas.naos||[]).forEach(p=>{ if(p.tipo==="correcao-guarda-chuva"||p.tipo==="jogo-pulado") return; [].concat(p.rotulos||[],p.itens||[],p.rotulo||[],p.item||[]).forEach(t=>Object.assign(o,palavrasRec(t))); });
+  (f.gavetas.regua||[]).forEach(p=>{ if(p.extra&&p.extra.numero!=null&&+p.extra.numero<=3) [p.rotulo,p.item].forEach(t=>Object.assign(o,palavrasRec(t))); });
+  REC_FORA.forEach(w=>delete o[w]); return o; };
+FICHA.recusouTexto = function(t){ const R=FICHA.recusadas(); return Object.keys(palavrasRec(t)).some(w=>R[w]); };
 FICHA.podeSugerir = function(item){ const s=slug(item); if(!s) return false; if(itensNaos().has(s)) return false;
   return !negados().has(s); };
 /* para as opções do 4 ao 0: o que ela recusou como novidade (só o rótulo do app) */

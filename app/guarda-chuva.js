@@ -207,7 +207,7 @@ function recusadas(){ var o = {}; try{ var G = FICHA.carrega().gavetas || {};
   (G.regua || []).forEach(function(p){ if(p.extra && p.extra.numero != null && +p.extra.numero <= 3) [p.rotulo, p.item].forEach(function(t){ Object.assign(o, palavras(t)); }); });
   ["situacao","quando","nenhuma","jogo"].forEach(function(w){ delete o[w]; }); }catch(x){}
   return o; }
-function recusou(t){ var R = recusadas(); return Object.keys(palavras(t)).some(function(w){ return R[w]; }); }
+function recusou(t){ try{ if(FICHA.recusouTexto) return FICHA.recusouTexto(t); }catch(x){} var R = recusadas(); return Object.keys(palavras(t)).some(function(w){ return R[w]; }); }
 function atividade(tema){ var ja = escolhidos(), L = (TRIO[tema] || []).filter(function(t){ return !ja[t.toLowerCase()] && !recusou(t); });
   if(!L.length){ L = Object.keys(TRIO).filter(function(k){ return k !== tema; }).reduce(function(a, k){ return a.concat(TRIO[k]); }, []).filter(function(t){ return !ja[t.toLowerCase()] && !recusou(t); }).slice(0, 3); }
   if(!L.length) L = ["Uma tarde livre"];

@@ -64,7 +64,9 @@ window.tiEstado = () => { tiCarrega(); return {diasFeitos:TI.dia, pronto:TI.dia>
 window.tiPontos = () => { tiCarrega(); return Object.assign({},TI.pontos); };
 window.tiZera = () => { TI=tiNovo(); tiSalva(); };
 /* as 5 duplas de um dia (dia 1 a 4): uma de cada traço, em ordem que muda a cada dia */
-function duplasDoDia(d){ const k=d-1; const ord=TRACOS.slice(k%5).concat(TRACOS.slice(0,k%5)); return ord.map(t=>({t,i:k,a:DUPLAS[t][k][0],b:DUPLAS[t][k][1]})); }
+/* 10/12 · Vicente 5.3 (Bloco E, SÓ NA PRÉVIA): o que ela recusou desde a Fase 3 (gaveta dos "nãos") não volta no teste */
+const tiRecusou = t => { try{ return !!(PREVIA && window.FICHA && FICHA.recusouTexto && FICHA.recusouTexto(t)); }catch(e){ return false; } };
+function duplasDoDia(d){ const k=d-1; const ord=TRACOS.slice(k%5).concat(TRACOS.slice(0,k%5)); return ord.map(t=>({t,i:k,a:DUPLAS[t][k][0],b:DUPLAS[t][k][1]})).filter(x=>!tiRecusou(x.a)&&!tiRecusou(x.b)); }
 function tiTipo(){ let best=TRACOS[0]; TRACOS.forEach(t=>{ if(TI.pontos[t]>TI.pontos[best]) best=t; }); return best; }
 
 /* ---------- estilos ---------- */
@@ -131,6 +133,7 @@ function tiPasso(){ const c=TI.emCurso; if(!c) return tiAbre();
 
 /* ---------- 1 · o duelo ---------- */
 function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
+  if(!d){ c.fase = VARIACAO[c.dia] ? "variacao" : "fim"; c.vi=0; tiSalva(); return tiPasso(); }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
   mostra(`<div class="rot">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
@@ -142,14 +145,14 @@ window.tiEscolhe = function(btn,lado){ if(ocupado) return; ocupado=true; click()
   btn.classList.add("sel"); const c=TI.emCurso, d=duplasDoDia(c.dia)[c.i], id=d.t+"-"+d.i;
   TI.resp[id]=lado;
   TRACOS.forEach(t=>{ TI.pontos[t]=Object.entries(TI.resp).filter(([k,v])=>k.startsWith(t+"-")&&v==="a").length; });
-  c.i++; if(c.i>=5){ c.fase = VARIACAO[c.dia] ? "variacao" : "fim"; c.vi=0; }
+  c.i++; if(c.i>=duplasDoDia(c.dia).length){ c.fase = VARIACAO[c.dia] ? "variacao" : "fim"; c.vi=0; }
   tiSalva(); setTimeout(()=>{ ocupado=false; tiPasso(); },450); };
 
 /* ---------- 2 · as variações (não pesam no resultado) ---------- */
 function tiVariacao(){ const c=TI.emCurso, v=VARIACAO[c.dia];
   if(v==="desliza") return tiDesliza(); if(v==="galeria") return tiGaleria(); return tiQuiz(); }
 /* fotos da variação: as do dia anterior (ela já conhece) misturadas com outras */
-function tiFotosVar(qtd,semente){ const out=[]; let k=semente*7; while(out.length<qtd){ const t=TODAS[k%TODAS.length]; if(!out.includes(t)) out.push(t); k+=11; } return out; }
+function tiFotosVar(qtd,semente){ const P=TODAS.filter(t=>!tiRecusou(t)), out=[]; let k=semente*7, n=0; while(out.length<qtd&&n++<500){ const t=P[k%P.length]; if(!out.includes(t)) out.push(t); k+=11; } return out; }
 function tiDesliza(){ const c=TI.emCurso, L=tiFotosVar(5,c.dia), t=L[c.vi||0];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   mostra(`<div class="rot">Desliza · bônus do dia</div>
@@ -176,16 +179,18 @@ window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVa
   if(i>=0) c.gsel.splice(i,1); else { if(c.gsel.length>=3) return window.rgAviso("Já são 3. Toque numa escolhida para trocar."); c.gsel.push(t); }
   b.classList.toggle("sel",c.gsel.includes(t)); document.getElementById("tigdica").textContent=c.gsel.length+"/3 escolhidas"; document.getElementById("tigok").disabled=c.gsel.length!==3; tiSalva(); };
 window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3) return; click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
-function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; const Q=QUIZ[c.qi%QUIZ.length];
+const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
+function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.qi%QUIZ.length], volta=0;
+  while(qOps(Q).length<2 && volta++<QUIZ.length){ c.qi++; Q=QUIZ[c.qi%QUIZ.length]; }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   mostra(`<div class="rot">Quiz · Qual sensação é você?</div>
     <div class="ti-pontos">${[0,1,2].map(k=>`<i class="${k<c.qn?"on":""}"></i>`).join("")}</div>
     <h2 class="rg-q">${esc(Q.q)}</h2>
-    <div class="ti-quiz">${Q.o.map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`).join("")}</div>
+    <div class="ti-quiz">${qOps(Q).map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="tiTroca()">↻ Trocar pergunta</button>`); }
 window.tiTroca = function(){ click(); TI.emCurso.qi=(TI.emCurso.qi||0)+1; tiSalva(); tiQuiz(); };
 window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vibra(10); b.classList.add("sel"); const c=TI.emCurso, Q=QUIZ[c.qi%QUIZ.length];
-  (TI.var.quiz=TI.var.quiz||[]).push({q:Q.q,r:Q.o[k]}); c.qn++; c.qi++; if(c.qn>=3) c.fase="fim";
+  (TI.var.quiz=TI.var.quiz||[]).push({q:Q.q,r:qOps(Q)[k]}); c.qn++; c.qi++; if(c.qn>=3) c.fase="fim";
   tiSalva(); setTimeout(()=>{ ocupado=false; tiPasso(); },420); };
 
 /* ---------- fim de cada dia do teste ---------- */
