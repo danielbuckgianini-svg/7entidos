@@ -35,7 +35,7 @@ let r = await req("/planos/criar", { escolha: "pro-anual", compra: "compra-teste
 let d = await r.json();
 assert.strictEqual(r.status, 200); assert.strictEqual(d.ok, true);
 assert.strictEqual(d.valor, "R$ 199,00"); assert.strictEqual(d.plano, "pro"); assert.strictEqual(d.meses, 12);
-assert.strictEqual(pedidos.get("ORD1").items[0].title, "7entidos Pro: 1 ano");
+assert.strictEqual(pedidos.get("ORD1").items[0].title, "Recarga 7entidos: 1 ano");
 const reg = JSON.parse(KV.get("presente:" + d.codigo));
 assert.strictEqual(reg.status, "aguardando"); assert.strictEqual(reg.plano, "pro"); assert.strictEqual(reg.meses, 12); assert.strictEqual(reg.par, undefined, "plano não tem código para passar adiante");
 

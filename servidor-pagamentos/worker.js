@@ -19,18 +19,20 @@
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
 
 const PRODUTO = {
-  titulo: "Presente 7entidos: 1 mês de Premium para duas",
+  titulo: "Presente 7entidos: 1 mês de Recarga para duas",
   codigoInterno: "presente-premium-1-mes",
 };
 
 // 02/12 · Bloco 4: venda do Pro e do Premium pelo Pix (pagamento único, NÃO renova sozinho).
 // A pessoa paga e recebe UM código. No app, em "Resgatar código", o código liga o plano pelo tempo comprado.
 // Preços iguais aos do app (decisão do Daniel): Pro R$ 19,90/mês ou R$ 199/ano; Premium R$ 29,90/mês ou R$ 299/ano.
+// 10/12 · não existe mais Pro nem Premium: o título do Pix (o que a pessoa vê no banco) fala só em Recarga.
+// Os nomes internos ("pro", "premium") continuam iguais, para os códigos já vendidos seguirem valendo.
 export const PLANOS = {
-  "pro-mensal":     { plano: "pro",     meses: 1,  valor: 19.90, titulo: "7entidos Pro: 1 mês" },
-  "pro-anual":      { plano: "pro",     meses: 12, valor: 199,   titulo: "7entidos Pro: 1 ano" },
-  "premium-mensal": { plano: "premium", meses: 1,  valor: 29.90, titulo: "7entidos Premium: 1 mês" },
-  "premium-anual":  { plano: "premium", meses: 12, valor: 299,   titulo: "7entidos Premium: 1 ano" },
+  "pro-mensal":     { plano: "pro",     meses: 1,  valor: 19.90, titulo: "Recarga 7entidos: 1 mês" },
+  "pro-anual":      { plano: "pro",     meses: 12, valor: 199,   titulo: "Recarga 7entidos: 1 ano" },
+  "premium-mensal": { plano: "premium", meses: 1,  valor: 29.90, titulo: "Recarga 7entidos: 1 mês" },
+  "premium-anual":  { plano: "premium", meses: 12, valor: 299,   titulo: "Recarga 7entidos: 1 ano" },
 };
 
 // O Mercado Pago exige um e-mail de comprador. Para não pedir dado pessoal, usamos o e-mail da empresa

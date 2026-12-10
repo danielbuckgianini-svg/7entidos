@@ -19,7 +19,7 @@ O menor valor aceito é R$ 1,00. Valor escrito errado: a loja mostra "Não deu c
 
 ## 2. Onde ver as vendas
 - **Mercado Pago** (o dinheiro): **Atividade** (ou **Seu negócio** > **Vendas**). A venda aparece como
-  "Presente 7entidos: 1 mês de Premium para duas". A "referência externa" é o código do Pix (ex.: `K7HM-4QRT`).
+  "Presente 7entidos: 1 mês de Recarga para duas". A "referência externa" é o código do Pix (ex.: `K7HM-4QRT`).
 - **Cloudflare** (os presentes): **Armazenamento e bancos de dados** > **Workers KV** > **7entidos-presentes**.
 
 ### O que é cada linha no KV
