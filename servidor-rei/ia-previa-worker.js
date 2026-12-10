@@ -9,6 +9,11 @@ const RESERVA_MS = 2500;   /* tempo guardado para o Haiku, se o principal falhar
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
 const LIMITE_PEDIDOS_POR_DIA = 60;   /* prévia: 60 por dia (o limite de gasto do mês continua) */
 const TEMPO_MAXIMO_MS = 9500;   /* o app espera 10 s */
+/* 10/12 · Daniel: "limite de gasto por dia na IA e um botão pra desligar a IA rápido, voltando pras cartas prontas".
+   Limite do dia: variável LIMITE_DIARIO_USD (sem ela, 2 dólares), contado no dia de Brasília. Botão: página /painel (link com o
+   código do segredo PAINEL_CODIGO, que não fica no código). Também desliga com a variável IA_LIGADA = "nao" no painel do Cloudflare.
+   Desligada ou no limite, toda rota responde "usar_banco" e o app segue com as cartas prontas, sem a pessoa ver erro. */
+const LIMITE_DIARIO_PADRAO_USD = 2;
 const MOTIVOS_VALIDOS = ["soc", "pau", "sen", "con", "jei", "des"];
 const SENTIDOS_VALIDOS = ["visao", "audicao", "tato", "paladar", "olfato", "equilibrio", "corpo"];
 // TEMPORÁRIO: quando o "escolher" falhar, devolve o motivo na própria resposta (o "escolher" não tem texto da pessoa). Depois do teste, mude para false.
@@ -32,6 +37,7 @@ export default {
       if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response("Origem não autorizada", { status: 403 });
       return new Response(null, { status: 204, headers: cors });
     }
+    if (url.pathname === "/painel") return painel(request, env, url);
     if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
     if (url.pathname === "/f7" && request.method === "POST") return f7(request, env, cors, origin);
     if (url.pathname === "/f6" && request.method === "POST") return f6(request, env, cors, origin);
@@ -65,6 +71,7 @@ export default {
     const agora = new Date(), dataHoje = agora.toISOString().slice(0, 10), mesAtual = agora.toISOString().slice(0, 7);
     const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
     const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
+    const fechada = await iaFechada(env, agora); if (fechada) return responderUsarBanco(cors, { motivo: fechada });
     const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
     if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {});
     const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
@@ -86,8 +93,69 @@ async function registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, regi
   registroMes.pedidos += 1; registroMes.tokens_entrada += tIn; registroMes.tokens_saida += tOut;
   registroMes.custo_usd = Number((registroMes.custo_usd + custo).toFixed(6));
   await env.MEMORIA.put(chaveMes, JSON.stringify(registroMes));
+  const chaveGastoDia = `gasto_dia:${diaBrasil(agora)}`, gd = await gastoDoDia(env, agora);
+  gd.pedidos += 1; gd.custo_usd = Number((gd.custo_usd + custo).toFixed(6));
+  await env.MEMORIA.put(chaveGastoDia, JSON.stringify(gd), { expirationTtl: 3 * 86400 });
   console.log(JSON.stringify({ data: agora.toISOString(), etapa, tokens_entrada: tIn, tokens_saida: tOut, custo_usd: Number(custo.toFixed(6)) }));
 }
+/* ---------- 10/12 · limite de gasto do dia + botão de desligar ---------- */
+function diaBrasil(agora) { return new Date(agora.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10); }
+function limiteDiario(env) { const n = Number(env.LIMITE_DIARIO_USD); return n > 0 ? n : LIMITE_DIARIO_PADRAO_USD; }
+async function gastoDoDia(env, agora) {
+  try { const g = JSON.parse((await env.MEMORIA.get(`gasto_dia:${diaBrasil(agora)}`)) || "null"); if (g && typeof g.custo_usd === "number") return g; } catch {}
+  return { pedidos: 0, custo_usd: 0 };
+}
+async function iaDesligada(env) {
+  if (String(env.IA_LIGADA || "").toLowerCase() === "nao") return true;
+  try { return !!(await env.MEMORIA.get("ia_desligada")); } catch { return false; }
+}
+async function iaFechada(env, agora) {
+  if (await iaDesligada(env)) return "ia desligada";
+  if ((await gastoDoDia(env, agora)).custo_usd >= limiteDiario(env)) return "limite de gasto do dia";
+  return null;
+}
+function mesmoTexto(a, b) { a = String(a || ""); b = String(b || ""); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
+function dolar(n) { return "US$ " + Number(n || 0).toFixed(2).replace(".", ","); }
+async function painel(request, env, url) {
+  const h = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" };
+  let codigo = url.searchParams.get("c") || "", acao = "";
+  if (request.method === "POST") { try { const f = await request.formData(); codigo = String(f.get("c") || ""); acao = String(f.get("acao") || ""); } catch {} }
+  if (!env.PAINEL_CODIGO || !codigo || !mesmoTexto(codigo, env.PAINEL_CODIGO)) return new Response(paginaPainel("<p>Este link não abre o painel.</p>"), { status: 403, headers: h });
+  if (request.method === "POST") {
+    if (acao === "desligar") await env.MEMORIA.put("ia_desligada", new Date().toISOString());
+    if (acao === "ligar") await env.MEMORIA.delete("ia_desligada");
+    console.log(JSON.stringify({ painel: acao, data: new Date().toISOString() }));
+    return new Response(null, { status: 303, headers: { Location: "/painel?c=" + encodeURIComponent(codigo) + "&feito=" + (acao === "ligar" ? "ligada" : "desligada"), "Cache-Control": "no-store" } });
+  }
+  if (request.method !== "GET") return new Response("", { status: 405, headers: h });
+  const agora = new Date(), desligada = await iaDesligada(env), porVariavel = String(env.IA_LIGADA || "").toLowerCase() === "nao";
+  const gd = await gastoDoDia(env, agora), lim = limiteDiario(env), noLimite = gd.custo_usd >= lim;
+  let mes = { custo_usd: 0 }; try { mes = JSON.parse((await env.MEMORIA.get(`gasto:${agora.toISOString().slice(0, 7)}`)) || '{"custo_usd":0}'); } catch {}
+  const limMes = Number(env.LIMITE_MENSAL_USD || "15"), feito = url.searchParams.get("feito");
+  const estado = desligada ? '<p class="estado off">Desligada. O app usa as cartas prontas.</p>'
+    : noLimite ? '<p class="estado off">Limite do dia atingido. Até a meia-noite, o app usa as cartas prontas.</p>'
+    : '<p class="estado on">Ligada. A IA escreve as cartas das Fases 6 e 7.</p>';
+  const aviso = feito === "desligada" ? '<p class="aviso">Pronto: IA desligada. Em até 1 minuto vale para todo mundo.</p>'
+    : feito === "ligada" ? '<p class="aviso">Pronto: IA ligada de novo. Em até 1 minuto vale para todo mundo.</p>' : "";
+  const botao = porVariavel ? '<p>Ela foi desligada pela variável IA_LIGADA no Cloudflare. Para ligar, apague essa variável lá.</p>'
+    : `<form method="post" action="/painel"><input type="hidden" name="c" value="${codigo.replace(/[^A-Za-z0-9_-]/g, "")}">` +
+      (desligada ? '<button name="acao" value="ligar" class="ligar">Ligar a IA de novo</button>'
+                 : '<button name="acao" value="desligar" class="desligar">Desligar a IA agora</button>') + "</form>";
+  return new Response(paginaPainel(aviso + estado + botao +
+    `<div class="conta"><p>Gasto de hoje: <b>${dolar(gd.custo_usd)}</b> de ${dolar(lim)}</p><p>Gasto do mês: <b>${dolar(mes.custo_usd)}</b> de ${dolar(limMes)}</p></div>` +
+    '<p class="nota">Desligada ou no limite, ninguém vê erro: o app segue com as cartas prontas.</p>'), { status: 200, headers: h });
+}
+function paginaPainel(corpo) {
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Painel da IA · 7entidos</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A1128;color:#F4ECDC;font:18px/1.5 Manrope,system-ui,sans-serif}main{max-width:480px;margin:0 auto;padding:32px 20px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;color:#F5C542;font-size:28px;line-height:1.2;margin:0 0 24px}
+.estado{background:#111B3D;border-radius:16px;padding:16px 18px;font-weight:700}.estado.on{border-left:6px solid #5CCF8A}.estado.off{border-left:6px solid #F5C542}
+button{display:block;width:100%;min-height:56px;border:0;border-radius:16px;font:700 18px Manrope,system-ui,sans-serif;cursor:pointer;margin:20px 0}
+.desligar{background:#F5C542;color:#0A1128}.ligar{background:#5CCF8A;color:#0A1128}.conta{background:#111B3D;border-radius:16px;padding:4px 18px}
+.aviso{color:#5CCF8A;font-weight:700}.nota{opacity:.85}</style></head><body><main><h1>Painel da IA</h1>${corpo}</main></body></html>`;
+}
+
 function extrairJsonObjeto(t) {
   try { const s = String(t || "").replace(/```json|```/gi, "").trim(), a = s.indexOf("{"), b = s.lastIndexOf("}"); if (a < 0 || b <= a) return null; return JSON.parse(s.slice(a, b + 1)); } catch { return null; }
 }
@@ -246,6 +314,7 @@ async function f7(request, env, cors, origin) {
   const agora = new Date(), dataHoje = agora.toISOString().slice(0, 10), mesAtual = agora.toISOString().slice(0, 7);
   const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
   const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
+  const fechada = await iaFechada(env, agora); if (fechada) return responderUsarBanco(cors, { motivo: fechada });
   const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
   if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, { motivo: "limite do dia" });
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
@@ -339,6 +408,7 @@ async function f6(request, env, cors, origin) {
   const agora = new Date(), dataHoje = agora.toISOString().slice(0, 10), mesAtual = agora.toISOString().slice(0, 7);
   const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
   const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
+  const fechada = await iaFechada(env, agora); if (fechada) return responderUsarBanco(cors, { motivo: fechada });
   const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
   if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, { motivo: "limite do dia" });
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
