@@ -169,6 +169,11 @@ function sinais(s){ var M = {}, F = fios(), naos = {}, T = window.TESOURO_NOMES 
   /* Fase 7: o que ela fez e deu nota alta reforça a coisa de onde a surpresa veio */
   (s.historico || []).forEach(function(x){ if(!(x.nota >= 8)) return; var de = chaveS(x.de || "");
     Object.keys(M).forEach(function(k){ if(x.sinal === k || (de && de.indexOf(k) >= 0)) poe(M[k].o_que, "Fase 7 · fez e deu nota " + x.nota + " (" + x.quando + ")", x.nota >= 10 ? 2 : 1); }); });
+  /* 10/12 · trava dos novos (o que ela ESCREVE não chegava nas cartas): as frases dela (FICHA.frases, só no celular, nunca vão para a IA)
+     contam como prova da coisa de que falam, e a carta de certeza pode repetir as palavras dela (Elias E1.1) */
+  try{ (FICHA.frases.lista() || []).slice(0, 80).forEach(function(fr){ if(!fr || !fr.texto) return; var rf = raizes(fr.texto); if(!rf.length) return;
+    Object.keys(M).forEach(function(k){ var m = M[k]; if(!raizes(m.o_que).some(function(x){ return rf.indexOf(x) >= 0; })) return;
+      poe(m.o_que, "Fase " + (fr.fase || "?") + " · você escreveu", 2); if(!m.frase && fr.texto.length <= 90) m.frase = fr.texto; }); }); }catch(x){}
   return Object.keys(M).map(function(k){ var m = M[k]; m.vezes = m.provas.length; return m; })
     .sort(function(a, b){ return (b.vezes - a.vezes) || (b.peso - a.peso); }); }
 /* a certeza de hoje: a mais forte; se ontem já foi ela e há outra também repetida, a próxima (para não virar sempre a mesma) */
@@ -184,7 +189,8 @@ function garanteCerteza(r, s, N){ var L = maisAma(s), m = L[0]; r.sugestoes = r.
   var i = -1; r.sugestoes.forEach(function(g, k){ if(i < 0 && g.tipo === "certeza") i = k; });
   if(i < 0) r.sugestoes.forEach(function(g, k){ if(i < 0 && fala(g)) i = k; });
   var c; if(i >= 0){ c = r.sugestoes.splice(i, 1)[0]; }
-  else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:textoCerteza(m.o_que, humor(dia(s))), fonte:"app" };
+  else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:textoCerteza(m.o_que, humor(dia(s)), m.frase), fonte:"app" };
+  if(i >= 0){ var hm0 = humor(dia(s)); if(hm0 !== "neutra" || m.frase) c = Object.assign({}, c, { texto:textoCerteza(m.o_que, hm0, m.frase) }); }   /* 10/12 · trava dos novos: "cansada" mudava só a ordem; agora muda a carta da IA também */
   c = Object.assign({}, c, { tipo:"certeza", certeza:true, sinal:m.chave, origem:origemCerteza(m).concat((c.origem || []).filter(function(o){ return o.texto && o.texto.indexOf("Certeza") !== 0; })) });
   r.sugestoes = [c].concat(r.sugestoes).slice(0, N); r.certeza = { chave:m.chave, o_que:m.o_que, vezes:m.vezes, provas:m.provas }; return r; }
 function escolhidos(){ var L = []; try{ var f = FICHA.carrega(); Object.keys(f.gavetas || {}).forEach(function(k){ (f.gavetas[k] || []).forEach(function(p){ if(p.rotulo) L.push(p.rotulo); if(p.item) L.push(p.item); }); }); }catch(x){} return L; }
@@ -193,9 +199,10 @@ function contexto(s){ var d = hoje(s), P = pontes(), sens = [];
   return { pontes:P.filter(function(p){ return p.passou; }), pontesFracas:P.filter(function(p){ return !p.passou && !p.caiu; }),
     rotina:js("7e_rotina") || null, historico:s.historico, sensacoes:sens, manha:(s.dias[d] || {}).manha || null, nasc:js("7e_nasc") || null,
     hoje:{ data:d, diaSemana:new Date(d + "T12:00:00").getDay() }, escolhidos:escolhidos(), cidade:"santos", fios:fios(), quantas:quantas() }; }
-/* 08/12 · Daniel: grátis 1 surpresa por dia · Pro 3 · Premium 6 */
-var POR_PLANO = { gratis:1, pro:3, premium:6 };
-function quantas(){ var t = "gratis"; try{ t = (LIB.plano() || {}).tipo || "gratis"; }catch(x){} var n = POR_PLANO[t] || 1;
+/* 10/12 · Daniel (12h50): não existe mais Pro e Premium. Um nível só, a Recarga: 3 surpresas por dia (1 de manhã + 2 a partir do meio-dia,
+   recomendação do North enquanto o Daniel não responde aprovar-surpresas-pro-premium-1012). Sem Recarga: 1. */
+var COM_RECARGA = 3;
+function quantas(){ var t = "gratis"; try{ t = (LIB.plano() || {}).tipo || "gratis"; }catch(x){} var n = t === "gratis" ? 1 : COM_RECARGA;
   try{ if(dia(ler()).volta) n = Math.max(n, 2); }catch(x){} return n; }   /* 10/12 · Íris 6: voltou depois de faltar → no máximo "guardei duas" */
 var carregando = null;
 function rei(){ if(window.REI) return Promise.resolve(window.REI);
@@ -384,7 +391,7 @@ function perguntaSente(quando){
   var ref = quando === "noite" ? (d.manha ? "De manhã você estava " + minus(d.manha.palavra || "") + (d.manha.nota != null ? ", nota " + d.manha.nota : "") + "." : "")
     : (ant.noite ? "Ontem à noite você estava " + minus(ant.noite.palavra || "") + (ant.noite.nota != null ? ", nota " + ant.noite.nota : "") + "." : "");
   mostra('<div class="rot">Fase 7 · ' + (quando === "noite" ? "Noite" : "Manhã") + '</div>' +
-    companhia((quando === "noite" ? "Boa noite!" : "Bom dia!") + " Como você se sente agora?") +
+    companhia((quando === "noite" ? "Boa noite!" : saudacao()) + " Como você se sente agora?") +
     (ref ? '<p class="f7e-nota">' + e(ref) + '</p>' : '') +
     '<div class="f7e-pal" id="f7epal">' + PALAVRAS.map(function(p){ return '<button type="button" data-p="' + p + '">' + p + '</button>'; }).join("") + '</div>' +
     '<p class="sub">E de 0 a 10?</p><div class="f7e-notas" id="f7enotas">' + [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div>' +
@@ -486,7 +493,7 @@ window.f7eQuero = function(i){ tq(); var s = ler(), d = dia(s), g = d.rei.sugest
   volta(); };
 window.f7eHojeNaoManha = function(i){ tq(); fx("hoje-nao"); registra(i, { quero:false, hojeNaoManha:true }); volta(); };
 /* NOITE: confere uma a uma as escolhidas que ainda não tiveram resposta */
-function confereNoite(){ var s = ler(), d = dia(s), L = escolhidas(d).filter(function(x){ return !x.rr.feito && !x.rr.hoje; });
+function confereNoite(){ var s = ler(), d = dia(s), L = escolhidas(d).filter(function(x){ return !x.rr.feito && !x.rr.hoje && !DEITAR.test(x.g.texto || ""); });
   if(!L.length) return fechaNoite(s, d);
   var x = L[0], tot = escolhidas(d).length, n = tot - L.length + 1;
   if(x.rr.vivi) return mostra('<div class="rot">Fase 7 · Noite · ' + n + ' de ' + tot + '</div>' + cartaFoto(x.g, x.i) +
@@ -523,12 +530,15 @@ function fechaNoite(s, d){
   var a = d.manha && d.manha.nota, b = d.noite && d.noite.nota, fala;
   if(a != null && b != null) fala = b > a ? "De manhã " + a + ", agora " + b + ". Que bom." : b < a ? "De manhã " + a + ", agora " + b + ". Obrigada por me contar." : "De manhã e agora, " + b + ".";
   else fala = "Obrigada por me contar do seu dia.";
+  if(escolhidas(d).some(function(x){ return !x.rr.feito && DEITAR.test(x.g.texto || ""); })) fala += " A de antes de dormir fica com você.";   /* 10/12 · trava dos novos */
   mostra('<div class="rot">Fase 7 · Noite</div>' + companhia(e(fala)) +
     '<p class="sub">3 coisas boas de hoje (se quiser)</p><input class="f7e-in" maxlength="80" aria-label="Coisa boa 1"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 2"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 3">' +
     '<button class="btn" type="button" onclick="f7eBoaNoite()">Boa noite</button>');
 }
 window.f7eBoaNoite = function(){ tq(); fx("boa-noite"); var s = ler(), d = dia(s);
-  d.boas = [].slice.call(document.querySelectorAll(".f7e-in")).map(function(i){ return i.value.trim(); }).filter(Boolean).length; grava(s);
+  var boas = [].slice.call(document.querySelectorAll(".f7e-in")).map(function(i){ return i.value.trim(); }).filter(Boolean);
+  d.boas = boas.length; grava(s);
+  try{ boas.forEach(function(t){ FICHA.frases.guarda(t, { onde:"f7-coisa-boa", fase:7 }); }); }catch(x){}   /* 10/12 · fica só no celular; vira prova nas próximas cartas */
   var pr = promete(s, d);
   mostra('<div class="rot">Fase 7 · Noite</div>' + companhia("Amanhã cedo tem uma coisa que eu venho guardando pra você.") +
     (pr ? '<div class="f7e-pista">Pista: <b>' + e(pr.pista) + '</b></div>' : '') +
@@ -549,10 +559,11 @@ function humor(d){ var m = (d && d.manha) || {};
   if(PESADA[m.palavra] || (m.nota != null && m.nota <= 4)) return "cansada";
   if(m.palavra === "Animada") return "animada";
   return "neutra"; }
-function textoCerteza(oque, h){ var x = String(oque || "").charAt(0).toLowerCase() + String(oque || "").slice(1);
-  if(h === "cansada") return "Você me contou que ama " + x + ". Hoje, dois minutinhos disso já bastam.";
-  if(h === "animada") return "Você me contou que ama " + x + ". Hoje, que tal viver isso com alguém?";
-  return "Você me contou que ama " + x + ". Hoje tem um momento pra isso."; }
+function textoCerteza(oque, h, frase){ var x = String(oque || "").charAt(0).toLowerCase() + String(oque || "").slice(1);
+  var ini = frase ? "Você me contou: “" + String(frase).replace(/[.!…\s]+$/, "") + "”." : "Você me contou que ama " + x + ".";
+  if(h === "cansada") return ini + " Hoje, dois minutinhos disso já bastam.";
+  if(h === "animada") return ini + " Hoje, que tal viver isso com alguém?";
+  return ini + " Hoje tem um momento pra isso."; }
 var R_GENTE = /(algu[eé]m|amig[ao]|junt[ao]s?\b|com gente|fam[ií]lia|filh[ao]|net[ao]s?\b|vizinh|marido|irm[aã]|\bm[aã]e\b|\bpai\b|lig(ue|ar) para|cham(e|ar)\b|convid|conversa|abra[cç]o)/i;
 var R_CURTA = /([1-5] minut|dois minut|tr[eê]s minut|minutinho|um instante|respir)/i;
 var R_FORA = /(\brua\b|praia|orla|parque|pra[cç]a|caminh|passeio|feira|\bmar\b|areia|trilha|sair de casa)/i;
@@ -588,6 +599,8 @@ function arruma(L, s){ L = (L || []).slice(); if(L.length < 2) return L;
 var INVESTE = { gente:"Hoje eu guardei outra coisa com gente junto.", fora:"Hoje eu guardei outra coisa ao ar livre.", casa:"Hoje eu guardei outra coisa pra fazer em casa." };
 /* --- Íris 5 (7.3 do Vicente): uma de manhã + uma guardada; acabou o dia, acabou --- */
 var GUARDADA = "Guardei mais uma pra tarde.";
+var DEITAR = /(antes de dormir|antes de deitar|hora de deitar|ao deitar|na cama|antes de pegar no sono)/i;
+function saudacao(){ var h = horaAgora(); return h >= 5 && h < 12 ? "Bom dia!" : h >= 12 && h < 18 ? "Boa tarde!" : "Boa noite!"; }
 function horaAgora(){ var t = Date.now(); try{ t = LIB.agora(); }catch(x){} return new Date(t).getHours(); }
 function livres(d){ var n = 1 + (d.volta ? 1 : 0), h = horaAgora(); return (h >= 12 || h < 5) ? 99 : n; }
 /* --- Íris 6: sem culpa quando falta (teto: "guardei duas", mesmo depois de 10 dias) --- */
