@@ -1579,6 +1579,9 @@ function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0
   const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); if(!tot||!ks.length||!MOT_CURTO[ks[0]]) return "";
   if(ks.length>1 && c[ks[1]]===c[ks[0]]) return "";   /* empate: não inventa um nº 1 */
   return "Em "+c[ks[0]]+" de "+tot+", você escolheu "+MOT_CURTO[ks[0]]+"."; }catch(e){ return ""; } }
+/* 10/12 · Vicente 5.2 (Bloco C): a Fase 5 lê o motivo nº 1 da Fase 4 para cruzar com o resultado do teste (só leitura) */
+window.rgF4Contagem = function(){ try{ if(!temF3()) return null; const F=rgF3(), c={}; let tot=0;
+  F.seq.forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; tot++; c[v.a]=(c[v.a]||0)+1; }); return tot?{c,tot}:null; }catch(e){ return null; } };
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n=motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
