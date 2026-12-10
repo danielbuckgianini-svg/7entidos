@@ -18,6 +18,9 @@
 
 function ic7(g){ var m = { "✦":"brilho", "♥":"coracoes" }; return window.IC7 && m[g] ? IC7(g, m[g]) : g; }   /* 10/12 prévia: ícone de traço fino */
 if(typeof PREVIA === "undefined" || !PREVIA) return;
+/* 10/12 · hackathon (regra do app): a Recarga NUNCA aparece no meio de uma fase. O botão fixo do topo ("Abrir as fases" / "Ver a Recarga")
+   sai das telas das fases; a Recarga fica só na tela própria, entre a Fase 2 e a Fase 3. */
+if(window.HK_SEM_BOTAO_RECARGA !== false) return;
 var KN = "7e_premium_nome", KC = "7e_premium_conta";
 /* 10/12 · aviso-geral-sem-pro-premium-1012: não existe mais Pro nem Premium, só a Recarga (abre as Fases 3 a 7). */
 var NOMES = { momento:"Abrir as fases", cantinho:"Ver a Recarga" };

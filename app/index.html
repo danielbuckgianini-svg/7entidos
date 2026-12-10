@@ -1098,6 +1098,10 @@ const F1_VISIVEIS={
  equilibrio:["Dançar","Caminhar na praia","Andar de bicicleta","Nadar no mar","Balançar na rede","Alongar","Subir uma trilha","Parque de diversões"],
  corpo:["Espreguiçar ao acordar","Respirar fundo","Banho quente relaxando","Cansaço bom depois de exercício","Deitar na grama","Alongamento","Pés para cima no fim do dia","Deitar na rede"]
 };
+/* 10/12 · hackathon F1 (prévia): nenhum item repetido entre sentidos (rede, alongar, banho, grama, churrasco apareciam em 2 sentidos) */
+if(PREVIA){ const tr=(id,de,para)=>{ const L=F1_VISIVEIS[id]; if(!L) return; const i=L.indexOf(de); if(i<0) return; if(para) L[i]=para; else L.splice(i,1); };
+  tr("corpo","Banho quente relaxando","Ombros soltando"); tr("corpo","Alongamento","Cochilo da tarde"); tr("corpo","Deitar na rede","Coração acelerado de alegria");
+  tr("tato","Grama nos pés","Toalha quentinha"); tr("olfato","Churrasco",null); }
 const F1_FOTO_PENDENTE=new Set(PREVIA?[]:["equilibrio|Parque de diversões"]);
 F1_FOTO_PENDENTE.forEach(k=>{ try{ const [sid,n]=k.split("|"), im=new Image(); im.onload=()=>F1_FOTO_PENDENTE.delete(k); im.src=CANVA_F+arqCanva(sid,n); }catch(e){} });
 /* as posições (na lista completa) das opções que aparecem, na ordem certa */
@@ -1822,7 +1826,7 @@ const cabSabor=dica=>`<h2 class="jtit">Momento do sabor</h2><p class="dica curta
 const cab=(s,dica)=>`<h2 class="jtit">${s.jogo}</h2><p class="dica curta">${dica}</p>`;
 /* luzinhas de retorno (uma por rodada): 1 = acertou (acesa), 0 = errou (apagada), null = ainda não jogou */
 /* 01/12 (Paola): quando ela não consegue acertar ou terminar um jogo, nunca "errou": uma frase carinhosa, sem cara de derrota */
-const TREINOU="Você treinou hoje, e isso já te deixa melhor. Parabéns, você está cada dia melhor.";
+const TREINOU="Você jogou do seu jeito. Fica anotado.";   /* 10/12 · hackathon F2: só afirma o que mediu (sai "está cada dia melhor") */
 /* 01/12 (Paola): cada nível com uma cor própria (jogo do som e bolinha no ritmo) */
 const COR_NIVEL=["#4aa8ff","#3fd68a","#f5c542","#ff8a3d","#e86fd8","#a78bfa","#ff6b7d","#7fe0ff"];
 function fraseNivel(o,n,max){ const f=n>=Math.ceil(max*.7)?`Seu ${o} pega detalhes que pouca gente percebe.`:n>=Math.ceil(max*.4)?`Seu ${o} é atento aos detalhes.`:`Seu ${o} gosta mais do todo do que dos detalhes.`;
@@ -1996,12 +2000,12 @@ const JOGOS={
         pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)) limao(); },1800); } });
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
       /* 04/12 noite (Bloco 1, item 4, pedido do Daniel): sempre os dois momentos, primeiro o limão e depois o doce (milkshake); escolheu um, já passa */
+      const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"}; let NOME_SB="Milkshake";
       function limao(){ const volta=true; resp.paladar_viagem="completa";
         const pergunta=c3=>{ if(!aindaNoJogo(s)) return; try{ localStorage.setItem("7e_paladar_viagem","1"); }catch(_){} fundo(s);
           const Q=volta?["Qual dos dois te deu mais vontade?",["Limão","Milkshake","Os dois","Nenhum"],"paladar_mais_vontade"]:["Você conseguiu sentir o gosto?",["Sim","Um pouco","Não"],"paladar_sentiu"];
-          const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"};
           c3.innerHTML=`${cabSabor("De volta.")}<h2 class="mudou">${Q[0]}</h2>`+(volta
-            ?`<div class="viagens duas">${["Limão","Milkshake"].map(o=>`<button class="opt viag" data-o="${o}"><img src="${FOTOV[o]}" alt=""><span>${o}</span></button>`).join("")}</div><div class="opts" style="margin-top:12px">${["Os dois","Nenhum"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`
+            ?`<div class="viagens duas">${["Limão",NOME_SB].map(o=>`<button class="opt viag" data-o="${o}"><img src="${FOTOV[o]}" alt=""><span>${o}</span></button>`).join("")}</div><div class="opts" style="margin-top:12px">${["Os dois","Nenhum"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`
             :`<div class="opts">${Q[1].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`);
           c3.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp[Q[2]]=q.dataset.o; q.classList.add("sel"); c3.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); };
         /* cada momento numa tela própria: o limão; e, para quem volta ao app, o milkshake depois, em outra tela */
@@ -2010,13 +2014,17 @@ const JOGOS={
         const intro=(dica,depois)=>mostra(`${cabSabor(dica)}<p class="gesto">Feche os olhos e imagine comigo.</p><div class="auto-segue" aria-hidden="true"><i></i></div>`, c4=>{ let foi=false;
           if(PREVIA&&c4) c4.addEventListener("pointerdown",()=>{ if(foi||!aindaNoJogo(s)) return; foi=true; depois(); },{once:true});   /* 10/12 · item 3: o toque já começa o momento (antes esperava 3 s sem responder) */
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
+        const sb=PREVIA?resp.gosto_paladar:null;   /* 10/12 · hackathon F2 (prévia): o 2º momento é com o sabor que ELA escolheu na Fase 1 (antes, sempre o milkshake) */
+        if(sb){ ROTEIRO.saborDela=`Agora troque. ${sb}, do jeito que você gosta. [2] Sinta o cheiro antes. [3] A primeira mordida… devagar… [4] Repare no que muda na sua boca… [3] Abra os olhos.`; FOTOV[sb]=foto(s.id,s.o.indexOf(sb)); NOME_SB=sb; }
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
-          viagem(null,"milk",s,pergunta,"Momento do sabor: o milkshake"); },"Momento do sabor: o limão"));   /* 10/12 · Vicente 2.3 (só na prévia): o mesmo nome do começo ao fim ("o milkshake", como na pergunta seguinte) */ }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
+          sb ? viagem(null,"saborDela",s,pergunta,"Momento do sabor: "+sb.toLowerCase()) : viagem(null,"milk",s,pergunta,"Momento do sabor: o milkshake"); },"Momento do sabor: o limão"));   /* 10/12 · Vicente 2.3 (só na prévia): o mesmo nome do começo ao fim ("o milkshake", como na pergunta seguinte) */ }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
     }); },
   /* Momento do cheiro (antes "Viagem do cheiro"): momento guiado pela imaginação, de olhos fechados, na voz da Brisa (Praia ou Livro na estante) */
-  olfato(s,fim){ mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens"><button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
-      c.querySelectorAll(".opt.viag").forEach(b=>b.onclick=()=>{ somJogo(); const v=b.dataset.v; resp.olfato_viagem=v==="praia"?"Praia":"Livro na estante";
+  olfato(s,fim){ const ch=PREVIA?resp.gosto_olfato:null, chJ=ch?s.o.indexOf(ch):-1;   /* 10/12 · hackathon F2 (prévia): o momento usa o cheiro que ELA escolheu na Fase 1 */
+    if(ch){ ROTEIRO.dela=`Feche os olhos. [2] Puxe o ar pelo nariz… devagar… e solte pela boca. [4] Agora imagine: ${ch.toLowerCase()}, bem perto de você. [3] Respire esse cheiro. [4] Repare no que ele traz: um lugar, uma pessoa, uma hora do dia. [4] Fique um pouco com ele. [4] Quando quiser, abra os olhos devagar.`; }
+    mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens${ch?" tres":""}">${ch?`<button class="opt viag" data-v="dela"><img src="${foto(s.id,chJ)}" alt=""><span>O seu: ${esc(ch.toLowerCase())}</span></button>`:""}<button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
+      c.querySelectorAll(".opt.viag").forEach(b=>b.onclick=()=>{ somJogo(); const v=b.dataset.v; resp.olfato_viagem=v==="praia"?"Praia":v==="dela"?"O cheiro dela: "+ch:"Livro na estante";
         viagem(null,v,s,c=>{ if(!aindaNoJogo(s)) return; fundo(s); c.innerHTML=`${cab(s,"De volta.")}<h2 class="mudou">Você conseguiu sentir o cheiro?</h2><div class="opts">${["Sim","Um pouco","Não"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`;
           c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); },"Momento do cheiro"); }); }); },
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
@@ -2214,10 +2222,10 @@ function chute(){
 /* Entenda o Flow: link discreto na tela do tempo; abre por cima e fecha (não é mais uma tela do caminho) */
 function abreFlow(){ if(document.getElementById("flowov")) return; click(); resp.abriu_flow=(resp.abriu_flow||0)+1;
   const d=document.createElement("div"); d.id="flowov"; d.className="flowov";
-  d.innerHTML=`<div class="flowcx" role="dialog" aria-modal="true" aria-label="Entenda o Flow"><button class="fx" type="button" aria-label="Fechar">✕ Fechar</button><div class="rot">Entenda o Flow</div><h2>Por que o tempo some?</h2>
-    <p class="sub">O psicólogo Mihaly Csikszentmihalyi descobriu: quando o <b>desafio</b> e a sua <b>habilidade</b> ficam em equilíbrio, você se envolve tanto que perde a noção do tempo. Ele chamou isso de <b style="color:var(--ouro)">Flow</b>.</p>
+  d.innerHTML=`<div class="flowcx" role="dialog" aria-modal="true" aria-label="Por que o tempo voa?"><button class="fx" type="button" aria-label="Fechar">✕ Fechar</button><div class="rot">Quando o tempo voa</div><h2>Por que o tempo some?</h2>
+    <p class="sub">O psicólogo Mihaly Csikszentmihalyi descobriu: quando o <b>desafio</b> e a sua <b>habilidade</b> ficam em equilíbrio, você se envolve tanto que perde a noção do tempo. É o momento em que <b style="color:var(--ouro)">o tempo voa</b>.</p>
     <div class="flowx"><div><i style="--h:26px;--c:#a9b3d1"></i><i style="--h:72px;--c:#4aa8ff"></i><b>Fácil demais</b><span>dá tédio</span></div>
-      <div class="na"><i style="--h:56px;--c:#f5c542"></i><i style="--h:56px;--c:#f5c542"></i><b>Na medida</b><span>você entra no Flow</span></div>
+      <div class="na"><i style="--h:56px;--c:#f5c542"></i><i style="--h:56px;--c:#f5c542"></i><b>Na medida</b><span>o tempo voa</span></div>
       <div><i style="--h:76px;--c:#ff8a3d"></i><i style="--h:26px;--c:#4aa8ff"></i><b>Difícil demais</b><span>dá aflição</span></div></div>
     <p class="miud">Barra da esquerda: o desafio. Barra da direita: a sua habilidade.</p>
     <button class="btn sec" type="button" id="flowok">Fechar</button></div>`;
@@ -2239,7 +2247,7 @@ function revela(){
   const fr=ch==null?"":`<p class="revela2">Você achou <b>${ch} ${ch===1?"minuto":"minutos"}</b>. ${Math.round(seg/60)<=1?"Foi":"Foram"} <b>${txtMin(seg)}</b>.</p>`;
   mostra(`<div class="rot">Na verdade, ${alvo===1?"se passou":"se passaram"}</div><div class="grande" id="num">0</div><div class="unid">${unid}</div>
     ${fr}<p class="pisca">${frase}</p><button class="btn" onclick="click();avanca()">Ver meu gráfico</button>
-    <div><button class="linkflow" type="button" onclick="abreFlow()">Entenda o Flow</button></div>`, c=>{
+    <div><button class="linkflow" type="button" onclick="abreFlow()">Por que o tempo voa?</button></div>`, c=>{
     const n=c.querySelector("#num"), dur=1800, t0=performance.now();
     const passo=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); n.textContent=Math.round(alvo*e); if(k<1) requestAnimationFrame(passo); else { n.textContent=alvo; vibra(12); } };
     requestAnimationFrame(passo); });

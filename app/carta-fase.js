@@ -30,8 +30,17 @@ function escolhas(n){ var L = [];
   if(n === 6) try{ var P = window.F6_PONTES ? F6_PONTES() : null, C = P && P.pontes ? P.pontes.filter(function(p){ return p.passou && p.leitura; }).map(function(p){ return { t:p.leitura, img:"" }; }) : [];
     if(C.length) L = C; }catch(x){}
   if(!L.length) try{ var dz = window.F7_SUCO ? F7_SUCO().seu_10 : null; if(dz && dz.o_que) L.push({ t:"O seu 10: " + dz.o_que, img:"" }); }catch(x){}
+  /* 10/12 · hackathon F3: a carta do fim da Fase 3 abre com o 10 dela, nas palavras dela (antes mostrava 9, 7 e 5 e esquecia o 10) */
+  if(n === 3) try{ var d10 = window.F7_SUCO ? F7_SUCO().seu_10 : null;
+    if(d10 && d10.o_que && !L.some(function(y){ return y.t.indexOf(d10.o_que) >= 0; })){ L.unshift({ t:"O seu 10: " + d10.o_que, img:"" }); } }catch(x){}
   if(L.length < 3) try{ (FICHA.destaques(1) || []).forEach(function(x){ if(L.length < 3 && x && x.t && !L.some(function(y){ return y.t === x.t; })) L.push({ t:x.t, img:x.img || "" }); }); }catch(x){}
-  return L.filter(function(x){ return x && x.t; }).slice(0, 3); }
+  L = L.filter(function(x){ return x && x.t; }).slice(0, 3);
+  /* 10/12 · hackathon F2: cartão sem foto ganha a foto de uma escolha dela da Fase 1 (nunca cartão branco) */
+  try{ var F1 = (FICHA.destaques(1) || []).filter(function(x){ return x && x.img; }).map(function(x){ return x.img; }), k = 0;
+    L.forEach(function(x){ if(!x.img){ while(k < F1.length && L.some(function(y){ return y.img === F1[k]; })) k++; if(k < F1.length) x.img = F1[k++]; } }); }catch(x){}
+  /* 10/12 · hackathon: a carta nunca sai vazia */
+  if(!L.length) L = [{ t:"Você chegou até aqui, no seu ritmo.", img:"" }];
+  return L; }
 
 var css = document.createElement("style");
 css.textContent =
@@ -105,7 +114,10 @@ window.mostraCartaoFase = function(n){
     window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener"); };
   /* 10/12 · correções do time, item 2: 1 toque fecha a carta E abre a próxima fase (antes só fechava, e precisava de um 2º toque) */
   d.querySelector(".cf-segue").onclick = function(){ try{ click(); }catch(x){} d.remove();
-    if(n < 7 && typeof window.jfSegueDaCarta === "function"){ try{ window.jfSegueDaCarta(n); }catch(x){ console.warn(x); } } };
+    var segue = function(){ if(n < 7 && typeof window.jfSegueDaCarta === "function"){ try{ window.jfSegueDaCarta(n); }catch(x){ console.warn(x); } } };
+    /* 10/12 · hackathon F1: o Tira-Teima (se houver um esperando) vem depois do Parabéns da carta, antes da fase seguinte */
+    if(window.GC && typeof GC.ttPendente === "function") return GC.ttPendente().then(segue, segue);
+    segue(); };
 };
 window.CARTA_FASE = { imagem:imagemCarta, escolhas:escolhas, LINK:LINK };
 /* sem o cartão do Bento (cartao-fase.js), a carta abre sozinha quando a fase termina */

@@ -259,7 +259,7 @@ function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
 function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; }); }
 /* 10/12 · correções do time, item 15: a IA chegava a deixar a tela parada ~20 s (até 45 s). Agora ela tem no máximo IA_ESPERA;
    se não chegar, as surpresas vêm da lista do app na hora (a resposta que chegar depois fica guardada, mas não muda nada na tela). */
-var IA_ESPERA = 6000;
+var IA_ESPERA = (typeof PREVIA !== "undefined" && PREVIA) ? 4000 : 6000;   /* 10/12 · hackathon F7: espera menor em "Sua companhia" (antes ~10 s) */
 function iaComPrazo(s){ var p = pedeIA(s); return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok({ r:{ status:"usar_banco", motivo:"a IA demorou mais de " + (IA_ESPERA / 1000) + " s" } }); }, IA_ESPERA); })]); }
 /* enquanto espera, a tela muda (nunca parece travada) */
 function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","Quase pronta."], k = 0;
@@ -395,7 +395,7 @@ window.f7eGira = function(){ tq(); try{ window.SFX && SFX("chave"); }catch(x){} 
 /* o baú abre (uma vez na vida): luz, som suave, e a cartinha sobe de dentro dele */
 window.f7eAbreBau = function(){ tq(); try{ window.BAU_ABRE && window.BAU_ABRE(); }catch(x){} if(window.SFX){ SFX("bau-abre"); try{ vibra([10,40,10,40,20]); }catch(x){} } else somAbre(true);   /* 08/12 · Bloco 2 dos sons: Magic Portal Open */
   mostra('<div class="rot">Fase 7</div><div class="f7e-brilho">' + window.BAU_IMG(7, "f7e-abre") + '</div>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…"));
-  setTimeout(function(){ f7eCartinha(true); }, CALMO ? 300 : 1600); };
+  setTimeout(function(){ f7eCartinha(true); }, CALMO ? 300 : 900); };   /* 10/12 · hackathon F7: espera menor (antes 1,6 s) */
 /* =================== A CARTINHA (as leituras confirmadas) =================== */
 /* 08/12 · Sala 33 Bloco 3: a cartinha CRUZA respostas de fases diferentes (o Rei monta: servidor-rei/rei-fios.js) */
 function deOnde(o){ if(!o || !o.length) return '<p class="f7e-onde">De onde veio (só na prévia): lista fixa do app</p>';
@@ -418,7 +418,10 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
     if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
       (c.ideia ? '<p style="margin:8px 0 0;font-weight:800;font-size:19px">Que tal? ' + e(c.ideia) + '</p>' : '') + deOnde(c.origem) + '</div>'; }).join("");
     else { var L = pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean).slice(0, 3);
-      html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : ''; }
+      html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : '';
+      /* 10/12 · hackathon: a cartinha nunca sai vazia: sem leitura confirmada, ela traz o que ELA escolheu na Fase 1 */
+      if(!html) try{ var D1 = (window.FICHA && FICHA.destaques ? FICHA.destaques(1) : []).filter(function(x){ return x && x.t; }).slice(0, 3);
+        html = '<div class="f7e-carta"><small>Cartinha</small>' + (D1.length ? '<b>Você me contou que gosta de:</b>' + D1.map(function(x){ return '<b>' + e(x.t) + '</b>'; }).join("") : '<b>Você chegou até aqui, no seu ritmo. Agora eu começo a te fazer surpresas.</b>') + '</div>'; }catch(x){} }
     mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + brisa("Olha o que eu já sei de você") + '<div class="f7e-sobe">' + html + '</div>' +
       '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(){ fx("cartinha", 200); }); }); };   /* Envelope Opening */
 
@@ -486,11 +489,22 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   /* 1) acabou de abrir um presente: ele aparece sozinho, grande, com a revelação */
   if(d.vendo != null && d.vendo < ab){ var gv = r.sugestoes[d.vendo];
     var primeira = d.som !== d.vendo;
+    /* 10/12 · hackathon F7 (prévia): menos botões por carta; "Tem mais uma esperando" logo abaixo da carta; o "Acertei?" fica fora da carta
+       (a carta nunca cobre ele); o compartilhar sai da carta e vira um texto no fim, na versão "para a amiga" (a carta dela fica no celular dela) */
+    var maisHK = (ab < N && ab >= livres(d)) ? companhia(GUARDADA) : (ab < N) ? '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>' : '';
+    if(PREVIA){
+      html += cartaFoto(gv, d.vendo) + (ab < N && ab < livres(d) ? maisHK : '') +
+        '<div class="f7c-acoes hk-f7acoes">' + acerteiHtml(gv, resp[gv.id] || {}, d.vendo) + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>' +
+        (window.BRISA_SEM_ROBO ? '' : '<button class="f7e-prev" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir a carta</button>');
+      if(ab < N && ab >= livres(d)) html += maisHK;
+      else if(ab >= N) html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '') +
+        '<button class="f7e-prev" type="button" onclick="f7eMandaAmiga(' + d.vendo + ')">Mandar para uma amiga</button>';
+    } else {
     html += cartaFoto(gv, d.vendo) + (window.BRISA_SEM_ROBO ? '' : '<button class="f7c-ouvir" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir</button>') +
       '<button class="f7c-ouvir" type="button" onclick="f7eManda(' + d.vendo + ')">Mandar no WhatsApp</button>' + '<div class="f7c-acoes">' + acerteiHtml(gv, resp[gv.id] || {}, d.vendo) + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>';
     if(ab < N && ab >= livres(d)) html += companhia(GUARDADA);   /* 10/12 · Íris 5: uma de manhã + uma guardada (acabou o dia, acabou) */
     else if(ab < N) html += '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>';
-    else html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '');
+    else html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : ''); }
     mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
   /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
   if(ab < N && ab >= livres(d)){   /* 10/12 · Íris 5: a guardada abre a partir do meio-dia */
@@ -713,6 +727,11 @@ window.f7eManda = function(i){ tq(); var g = (dia(ler()).rei || {}).sugestoes[i]
   try{ registra(i, { mandou:(((dia(ler()).resp || {})[g.id] || {}).mandou || 0) + 1 }); }catch(x){}
   window.cartaoMostra({ titulo:"A sua carta", gerar:function(){ return cartaImagem(g); }, nome:"carta-7entidos.png", tipo:"image/png",
     texto:"Olha a carta que o 7entidos guardou pra mim. https://7entidos.com.br/baixar?utm_source=whatsapp&utm_medium=mensagem&utm_campaign=fase7_carta" }); };
+/* 10/12 · hackathon F7, conflito 2: a versão "para a amiga" (sem a frase pessoal dela); a carta de verdade fica no celular dela */
+window.f7eMandaAmiga = function(i){ tq(); var g = (dia(ler()).rei || {}).sugestoes[i]; if(!g || !window.cartaoMostra) return;
+  try{ registra(i, { mandouAmiga:(((dia(ler()).resp || {})[g.id] || {}).mandouAmiga || 0) + 1 }); }catch(x){}
+  window.cartaoMostra({ titulo:"Para a amiga (a sua carta fica no seu celular)", gerar:function(){ return cartaImagem(Object.assign({}, g, { texto:"Hoje eu tirei um tempo só meu." })); }, nome:"7entidos-para-a-amiga.png", tipo:"image/png",
+    texto:"Achei um app que me faz parar um pouco e sentir o dia. Baixe também: https://7entidos.com.br/baixar?utm_source=whatsapp&utm_medium=mensagem&utm_campaign=fase7_amiga" }); };
 /* --- Íris 8 (Vicente muda): a carta do mês no 30º dia DELA; só o que ela fez; número baixo → o melhor momento --- */
 function diaDela(s){ if(!s.chave) return 0; var c = new Date(s.chave), ini = c.getFullYear() + "-" + String(c.getMonth() + 1).padStart(2, "0") + "-" + String(c.getDate()).padStart(2, "0");
   return Math.round((new Date(hoje(s) + "T12:00:00") - new Date(ini + "T12:00:00")) / 864e5) + 1; }

@@ -36,6 +36,8 @@ document.head.appendChild(css);
 (function(){
   var segue = window.jfSegueDaCarta;
   if(typeof segue === "function") window.jfSegueDaCarta = function(n){ if(n === 6) window.HK_F7_DIRETO = Date.now(); return segue.apply(this, arguments); };
+  var f6c = window.f6kChave;
+  if(typeof f6c === "function") window.f6kChave = function(){ window.HK_F7_DIRETO = Date.now(); return f6c.apply(this, arguments); };
   var chave = window.f7Chave;
   if(typeof chave === "function") window.f7Chave = function(){
     if(window.HK_F7_DIRETO && Date.now() - window.HK_F7_DIRETO < 8000 && typeof window.f7eGira === "function"){ window.HK_F7_DIRETO = 0; return window.f7eGira(); }
@@ -59,4 +61,62 @@ function liga10(){
     PLANOS.abre._hk = 1; }
 }
 liga10(); setTimeout(liga10, 1500);
+
+/* ===================== PARTE 2 · PLANOS CONSOLIDADOS ===================== */
+var css2 = document.createElement("style");
+css2.textContent = [
+".hk-aviso{max-width:440px;margin:0 auto;text-align:center}.hk-aviso .vd-aviso{text-align:left}",
+".hk-aviso .vd-bts{grid-template-columns:1fr}.hk-aviso .vd-bts .btn.sec{all:unset;cursor:pointer;min-height:48px;font:700 18px Manrope,system-ui,sans-serif;color:#f4ecdc;text-decoration:underline;text-underline-offset:4px;text-align:center}",
+".hk-um{max-width:440px;margin:18px auto 0}"
+].join("\n");
+document.head.appendChild(css2);
+
+/* Conflito 4 · aviso diário (Fase 1): tela própria entre o retrato e a Fase 2, com um botão só;
+   depois, "Começar a Fase 2", também sozinho. */
+(function(){
+  var c2 = window.comecar2; if(typeof c2 !== "function" || !window.VD || !VD.avisoHTML) return;
+  var feito = false;
+  window.comecar2 = function(){
+    var h = feito ? "" : VD.avisoHTML(1);
+    if(!h) return c2.apply(this, arguments);
+    feito = true; tq();
+    mostra('<div class="hk-aviso"><div class="rot">Fase 1 completa</div><h2>Um aviso por dia?</h2>' + h + '</div>', function(c){
+      VD.ligaAviso(c, 1);
+      var cx = c.querySelector("[data-vd-aviso]");
+      new MutationObserver(function(_, mo){ if(!c.querySelector(".vd-ok")) return; mo.disconnect();
+        c.insertAdjacentHTML("beforeend", '<div class="hk-um"><button class="btn" type="button" onclick="comecar2()">Começar a Fase 2 →</button></div>'); }).observe(cx, { childList:true, subtree:true });
+    });
+  };
+})();
+
+/* F2 · o momento do cheiro com 3 opções (a 1ª é o cheiro dela, larga) */
+css2.textContent += "\n.viagens.tres{display:grid;grid-template-columns:1fr 1fr;gap:10px}.viagens.tres>.opt:first-child{grid-column:1/-1}.viagens.tres>.opt:first-child img{aspect-ratio:16/9;object-fit:cover}" +
+  "\n.hk-som{max-width:440px;margin:12px auto 0;padding:10px 14px;border-radius:16px;border:1.5px solid rgba(245,197,66,.45);background:rgba(245,197,66,.08)}.hk-som p{margin:0 0 8px;font:700 19px/1.35 Manrope,system-ui,sans-serif}" +
+  ".hk-som .hk-sb{display:flex;gap:10px;justify-content:center}.hk-som button{all:unset;cursor:pointer;min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid rgba(244,236,220,.6);font:800 18px Manrope,system-ui,sans-serif}";
+
+/* F2 · checar o som antes dos jogos: na abertura da Fase 2, "Está ouvindo a Brisa?" (Não → dica do volume e legenda ligada) */
+(function(){
+  var p = document.getElementById("palco"); if(!p) return;
+  new MutationObserver(function(){
+    var c = p.querySelector(".cena:not(.sai)"); if(!c || c.dataset.hkSom) return;
+    var r = (typeof R !== "undefined" && typeof pos !== "undefined") ? R[pos] : null; if(!r || r.t !== "abre2") return;
+    c.dataset.hkSom = "1"; var alvo = c.querySelector(".prontos"); if(!alvo) return;
+    alvo.insertAdjacentHTML("beforebegin", '<div class="hk-som" role="group" aria-label="Teste do som"><p>Está ouvindo a Brisa?</p><div class="hk-sb"><button type="button" data-s="sim">Sim</button><button type="button" data-s="nao">Não</button></div></div>');
+    var bx = c.querySelector(".hk-som");
+    bx.addEventListener("click", function(ev){ var b = ev.target.closest("[data-s]"); if(!b) return; tq();
+      try{ resp.som_ok = b.dataset.s; }catch(x){}
+      if(b.dataset.s === "sim"){ bx.innerHTML = "<p>Ótimo. Os jogos têm som.</p>"; return; }
+      bx.innerHTML = "<p>Aumente o volume e confira se o celular não está no silencioso. Enquanto isso, a legenda fica ligada.</p>";
+      try{ var lb = c.querySelector(".vlegb,[id*=leg]"); if(lb && lb.getAttribute("aria-pressed") !== "true") lb.click(); }catch(x){} });
+  }).observe(p, { childList:true });
+})();
+
+/* F3 · a legenda dos números antes das cenas e o nome da faixa embaixo do número */
+css2.textContent += "\n.rg-legenda{display:grid;gap:6px;max-width:380px;margin:14px auto 6px;text-align:left}.rg-legenda div{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.05)}" +
+  ".rg-legenda b{flex:none;min-width:58px;text-align:center;padding:4px 0;border-radius:10px;background:var(--k);color:#15110a;font:800 19px Manrope,system-ui,sans-serif}.rg-legenda span{font:700 19px Manrope,system-ui,sans-serif}" +
+  "\n.rg-esc.rg-esc-nome button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.rg-esc.rg-esc-nome button small{display:block;font-size:13px;font-weight:700;margin-top:3px;opacity:.9}";
+
+css2.textContent += "\n.ti-liga{list-style:none;padding:0;margin:10px auto 4px;max-width:420px;text-align:left}.ti-liga li{font:600 19px/1.4 Manrope,system-ui,sans-serif;padding:6px 0 6px 26px;position:relative}.ti-liga li:before{content:'';position:absolute;left:6px;top:15px;width:10px;height:10px;border-radius:50%;background:#f5c542}" +
+  "\n.f6k-guardo{max-width:440px;margin:10px auto;text-align:left}.f6k-guardo ul{margin:6px 0 0;padding:0;list-style:none}.f6k-guardo li{font:600 20px/1.4 Fraunces,Georgia,serif;padding:10px 14px;margin:8px 0;border-radius:14px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.4)}" +
+  "\n.hk-pisca{animation:hkpisca .5s ease 2}@keyframes hkpisca{50%{color:#f5c542;transform:scale(1.04)}}";
 })();

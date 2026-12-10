@@ -50,10 +50,13 @@ function topo(){
   /* 10/12 · Regra de ouro 3 (Sala 33, varredura): o topo antigo da Fase 2 dizia quantos jogos ela já fez ("3 de 7"); o topo novo tinha apagado.
      O contador volta embaixo do nome da fase, ("3 de 7 jogos"). Nas outras fases a própria tela já conta. */
   var cm = n === 2 && /(\d+)\s*de\s*(\d+)/.exec(txt.replace(/Fase\s*\d/i, "")), conta = cm ? cm[1] + " de " + cm[2] + " jogos" : "";
+  /* 10/12 · hackathon (regra do app): "Fase X de 7 · uns N min" no topo, sempre */
+  var MIN = {1:7, 2:10, 3:10, 4:5, 5:8, 6:9, 7:3};
+  conta = "uns " + MIN[n] + " min" + (conta ? " · " + conta : "");
   var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && x.querySelector(".l2-fase")) return;
   x.dataset.l2 = chave;
-  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase">Fase ' + n + ' · ' + NOMES[n] + (conta ? '<small class="l2-conta">' + conta + '</small>' : '') + '</span>';
+  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase" aria-label="Fase ' + n + ' de 7, ' + NOMES[n] + '">Fase ' + n + ' de 7' + (conta ? '<small class="l2-conta">' + conta + '</small>' : '') + '</span>';
   var c = document.getElementById("const"), pl = c && c.querySelector(".l2-pl");
   if(c && !pl && typeof window.plantaMiniHTML === "function"){
     try{
