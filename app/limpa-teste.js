@@ -5,7 +5,7 @@
    Com o link ?previa&limpo eles já começam recolhidos. A escolha vale enquanto a aba estiver aberta.
    ===================================================================== */
 (function(){
-if(typeof PREVIA==="undefined" || !PREVIA) return;
+if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return;   /* 10/12 noite: ferramenta de teste, só no link da prévia (a versão nova está no ar para todas) */
 var CH = "7e_teste_oculto";
 var css = document.createElement("style");
 css.textContent =

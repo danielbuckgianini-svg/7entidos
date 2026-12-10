@@ -2,7 +2,7 @@
    No app oficial (7entidos.com.br sem ?previa) ela não aparece.
    Link direto para uma fase: termine o endereço com #fase1 … #fase7 (ex.: #fase5). */
 (function(){
-if(typeof PREVIA==="undefined" || !PREVIA) return;
+if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return;   /* 10/12 noite: ferramenta de teste, só no link da prévia (a versão nova está no ar para todas) */
 const ok = f => typeof f==="function";
 const vai = fn => { try{ document.querySelectorAll("#rgmodal,.cresceov,#flowov").forEach(e=>e.remove()); }catch(e){} try{ sessionStorage.setItem("7e_previa_fase1","1"); }catch(e){} window.F3_TESTE=0; window.LIB_PULA=1; /* 01/12: a barra da prévia pula a espera da liberação */ try{ fn(); }catch(e){ console.error(e); } window.LIB_PULA=0; };
 const idx = (t,id) => R.findIndex(x=>x.t===t&&(id==null||x.id===id));

@@ -28,7 +28,7 @@ if(typeof PREVIA==="undefined") return;
 const LIGADA = true;                     /* 28/11 (Daniel): a plantinha entra no app oficial desde o começo da Fase 1, e ela precisa da ficha. A ficha fica só no celular (localStorage); a cópia no servidor continua desligada. */
 if(!LIGADA) return;
 
-const TESTE = !!(PREVIA && (/[?&#]teste/i.test(location.search+location.hash) || window.F3_TESTE));
+const TESTE = !!((typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA) && (/[?&#]teste/i.test(location.search+location.hash) || window.F3_TESTE));
 const CHAVE = TESTE ? "7e_ficha_teste" : "7e_ficha";
 const VERSAO = 1;                         /* sobe quando a ficha ganhar coisas novas; "atualiza" leva a antiga para a nova sem perder nada */
 const GAVETAS = ["gostos","jogo","regua","fase4","fase5","naos","correcoes"];

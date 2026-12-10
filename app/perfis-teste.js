@@ -8,7 +8,7 @@
    Os perfis ficam em "sete_perfis_teste" (sem o "7e_" no começo, para o "zero" da jornada não apagar).
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA) return;
+if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return;   /* 10/12 noite: ferramenta de teste, só no link da prévia (a versão nova está no ar para todas) */
 var K = "sete_perfis_teste", IR = "sete_perfil_ir_f6";
 var DA_FASE6_EM_DIANTE = ["7e_fase6", "7e_fase6_ak", "7e_pontes", "7e_f7e"];
 function ler(){ try{ return JSON.parse(localStorage.getItem(K) || "[]") || []; }catch(x){ return []; } }

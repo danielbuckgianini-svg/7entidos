@@ -51,7 +51,7 @@ function itens(){ return [
 ]; }
 
 /* ---------- o canal ---------- */
-function ehPrevia(){ return (typeof PREVIA !== "undefined" && PREVIA) || (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE); }
+function ehPrevia(){ return (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE); }   /* 10/12 noite: ferramentas de teste dos planos só no link da prévia */
 function ehAndroidApp(){
   try{
     if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("7e_twa", "1");

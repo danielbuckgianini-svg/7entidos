@@ -127,7 +127,7 @@ function tiIntro(){ window.rgTopo("teste de imagens");
     <div class="ti-par" aria-hidden="true">${fotoDe("praia cheia num domingo de sol","")}${fotoDe("praia vazia de manhã cedo","")}</div>
     ${PREVIA&&(TI.dia>0||TI.emCurso)?`<div class="ti-pontos" aria-label="${TI.dia} de 4 partes feitas">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>`:""}
     <div class="ti-com"><button class="btn" type="button" onclick="click();tiComeca()">${PREVIA&&tiFeito()?"Começar de novo":PREVIA&&(TI.dia>0||(TI.emCurso&&TI.emCurso.i>0))?"Continuar":"Começar"}</button>
-    ${PREVIA?`<button class="btn sec" type="button" onclick="click();tiVerFim()">Ver o fim da Fase 5 (só na prévia)</button>`:""}</div>`); }
+    ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<button class="btn sec" type="button" onclick="click();tiVerFim()">Ver o fim da Fase 5 (só na prévia)</button>`:""}</div>`); }
 window.tiComeca = function(){ if(PREVIA&&tiFeito()){ TI=tiNovo(); }   /* prévia: já tinha terminado → recomeça do início */
   TI.intro=true; tiSalva(); tiPasso(); };
 /* só na prévia: ver o resultado sem fazer o teste (se ainda não fez, mostra o tipo que sairia com as respostas até agora) */

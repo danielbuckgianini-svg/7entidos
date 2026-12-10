@@ -36,7 +36,7 @@ function plano(){ try{ return window.LIB ? LIB.plano().tipo : "gratis"; }catch(e
 function ev(nome, extra){
   var c = {}; try{ c = JSON.parse(lsGet(KC) || "{}") || {}; }catch(e){}
   c[qual] = c[qual] || {}; c[qual][nome] = (c[qual][nome] || 0) + 1; lsSet(KC, JSON.stringify(c));
-  var real = !(typeof PREVIA !== "undefined" && PREVIA);
+  var real = !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA);
   if(real) try{ if(window.gtag && !window["ga-disable-G-0GPWW3EZZF"]) gtag("event", nome, Object.assign({ nome_botao:qual, plano:plano() }, extra || {})); }catch(e){}
 }
 var visto = false;

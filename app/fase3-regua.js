@@ -17,7 +17,7 @@ if(typeof F3_ABERTA==="undefined") return;
 /* =================== BLOCO A · MODO TESTE =================== */
 /* Liga com o link da prévia terminado em ?teste (ou #teste), ou com window.F3_TESTE = 1 antes do app.
    Nunca liga no app de verdade (precisa estar na prévia). */
-const TESTE = !!(PREVIA && (/[?&#]teste/i.test(location.search+location.hash) || window.F3_TESTE));
+const TESTE = !!((typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA) && (/[?&#]teste/i.test(location.search+location.hash) || window.F3_TESTE));
 const CHAVE = TESTE ? "7e_regua_teste" : "7e_regua";
 /* 27/11 · CHAVE ÚNICA DAS TRAVAS POR DIA. Enquanto construímos fica false (tudo liberado, para testar seguido).
    No lançamento, mude para true: liga de uma vez o limite de 5 rodadas por dia, a régua em blocos (um dia de cada vez)
@@ -542,7 +542,7 @@ function rgBarra(){ const p=(2+rgFeitos().length)/13*100; return `<div class="rg
 function rgEstrela(cresce){ const t=34+rgFeitos().length*7;
   return `<svg class="rg-estrela${cresce?" cresce":""}" width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.8l7.1-.6z" fill="#f5c542"/></svg>`; }
 /* na prévia sem modo teste continuam os atalhos do Bloco 1; no modo teste, a barra de baixo substitui */
-function rgPreviaBotoes(){ if(!PREVIA||TESTE) return "";
+function rgPreviaBotoes(){ if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)||TESTE) return "";
   return `<div class="rg-previa"><small class="sub" style="margin:0;font-size:18px">Só na prévia</small>
     <button class="linkflow" type="button" onclick="rgPulaEspera()">Pular a espera (novo dia)</button>
     <button class="linkflow" type="button" onclick="rgRefazColoque()">Ver o "Coloque na régua" de novo</button>
@@ -597,7 +597,7 @@ window.trava3 = function(p){
   const brisaTopo = VIDEO3_NOVO ? videoBrisa(VID3_REGUA,LEG3_NOVA)
     : `<div class="rg-brisa"><img src="${NO_SITE?"/app/":""}brisa-fase3.jpg" alt="Brisa"><p><b>Brisa</b>${esc(FALA3)}</p></div>`;
   mostra(`<div class="rot">Fase 3 · A sua régua</div>${brisaTopo}
-    ${PREVIA&&!VIDEO3_NOVO?`<span class="rg-tag">vídeo novo da Brisa em gravação · por enquanto, o texto</span>`:""}
+    ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)&&!VIDEO3_NOVO?`<span class="rg-tag">vídeo novo da Brisa em gravação · por enquanto, o texto</span>`:""}
     <div><button class="btn" type="button" onclick="click();rgComeca()">Vamos começar</button></div>
     <!-- 04/12 noite (Daniel, item 8): a imagem do "Meu momento" (feita com as escolhas da Fase 1) saiu daqui -->
     ${TESTE?"":`<button class="btn sec" style="margin-top:14px" onclick="recomecar()">Fazer de novo</button>`}`,
@@ -1560,15 +1560,15 @@ window.f3Mapa3 = function(){ { const vb=document.getElementById("rgvoltaf3"); if
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 3 · hoje</div>
     <h2>O mapa da Fase 3</h2>
     <p class="sub">${LIVRE?"Escolha por onde seguir.":"Uma atividade por dia. A de hoje está marcada."}</p>
-    ${LIVRE&&PREVIA?`<p class="rg-nota">Só na prévia: travas desligadas, tudo liberado para teste.</p>`:""}
+    ${LIVRE&&(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<p class="rg-nota">Só na prévia: travas desligadas, tudo liberado para teste.</p>`:""}
     ${CURINGA_LIGADA?`<div class="f3m-cur"><small>Pergunta curinga do dia</small><b>${esc(cur.q)}</b></div>`:""}
     <div class="f3m">
       ${item("regua","1","A sua régua", rOk&&(mOk||MOTIVOS_SEPARADOS)?"Pronta, do 10 ao 0":rOk?"Falta pouco":(Object.keys(RG.col).length?"Em andamento":"Começa pelo “Coloque na régua”"),"click();rgTela()",rOk&&(mOk||MOTIVOS_SEPARADOS))}
       ${FASES_SEPARADAS?"":item("teste","2","Teste de imagens", t.pronto?"Pronto · seu tipo saiu":"Dia "+Math.min(4,t.diasFeitos+1)+" de 4 · 5 duplas","click();tiAbre()",t.pronto)}
       ${FASES_SEPARADAS?"":`<div class="f3m-it fecha"><span class="f3m-n">3</span><span class="f3m-t"><b>Validação</b><small>Em breve</small></span><em>🔒 Em breve</em></div>`}
     </div>
-    ${fimOk||LIVRE&&PREVIA?`<div style="margin-top:16px"><button class="btn${fimOk?"":" sec"}" type="button" onclick="click();rgFimFase3()">${fimOk?"Ver o fim da Fase 3":"Ver o fim da Fase 3 (só na prévia)"}</button></div>`:""}
-    ${PREVIA||rgPremium()?`<div class="rg-previa">${PREVIA?`<small class="sub" style="margin:0;font-size:18px">Só na prévia: resumos das fases anteriores</small>`:""}
+    ${fimOk||LIVRE&&(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<div style="margin-top:16px"><button class="btn${fimOk?"":" sec"}" type="button" onclick="click();rgFimFase3()">${fimOk?"Ver o fim da Fase 3":"Ver o fim da Fase 3 (só na prévia)"}</button></div>`:""}
+    ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)||rgPremium()?`<div class="rg-previa">${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<small class="sub" style="margin:0;font-size:18px">Só na prévia: resumos das fases anteriores</small>`:""}
       <button class="linkflow" type="button" onclick="rgVerResumo(1)">Ver o resumo da Fase 1</button>
       <button class="linkflow" type="button" onclick="rgVerResumo(2)">Ver o resumo da Fase 2</button>
       ${TESTE?`<button class="linkflow" type="button" onclick="tiCompletaTeste();f3Mapa3()">Preencher o teste de imagens inteiro</button>`:""}</div>`:""}

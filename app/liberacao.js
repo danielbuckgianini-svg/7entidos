@@ -22,7 +22,7 @@
 (function(){
 var HORA = 3600e3, DIA = 864e5, VIRADA = 5;                 /* o dia vira às 5h */
 /* Bloco 2: este arquivo carrega no começo da página, antes de PREVIA existir; por isso a prévia é conferida na hora de usar */
-function ehPrevia(){ return (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE) || (typeof PREVIA !== "undefined" && PREVIA); }
+function ehPrevia(){ return (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE); }   /* 10/12 noite: relógio e painel de teste só no link da prévia */
 var K = "7e_liberacao", K_PREVIA = "7e_liberacao_previa", K_GRUPO = "7e_liberacao_grupo_f7";
 
 function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }

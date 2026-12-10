@@ -96,7 +96,7 @@ window.F6_RESUMO = resumo;
 window.F6_NOMES = {MOT_NOME, TIPO_NOME, TEMA_NOME, SENT_NOME};
 
 /* =================== painel só da prévia =================== */
-if(!PREVIA) return;
+if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return;
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const css=document.createElement("style");
 css.textContent=`#f6sabe{position:fixed;inset:0;z-index:9992;background:rgba(5,9,26,.97);overflow-y:auto;padding:calc(var(--navh,54px) + 16px) 16px 90px;color:#f4ecdc;font:400 18px/1.45 Manrope,system-ui,sans-serif}

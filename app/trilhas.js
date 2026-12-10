@@ -107,7 +107,7 @@
   css.textContent = ".musicabtn{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:25;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(17,27,61,.92);border:1.5px solid rgba(245,197,66,.6);color:#f4ecdc;font:800 15px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}" +
     ".musicabtn span{font-size:18px;color:#f5c542}.musicabtn:focus-visible{outline:3px solid #f5c542;outline-offset:2px}" +
     "#fundobtn{display:none!important}" +   /* o botão antigo "Som de fundo" dos jogos dá lugar ao "Música" */
-    (typeof PREVIA !== "undefined" && PREVIA ? ".musicabtn{top:calc(130px + env(safe-area-inset-top))}" : "");
+    ((typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA) ? ".musicabtn{top:calc(130px + env(safe-area-inset-top))}" : "");
   document.head.appendChild(css);
   var poe = function () { if (!document.getElementById("musicabtn")) document.body.appendChild(b); };
   if (document.body) poe(); else document.addEventListener("DOMContentLoaded", poe);
