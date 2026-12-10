@@ -83,6 +83,7 @@ css.textContent = `
 .hip-ops .btn.sel{outline:4px solid #fff;outline-offset:2px}
 .hip-ok{font-size:20px;font-weight:800;color:#7ee0a1;margin:16px 0 4px;text-align:center}
 .hip-segue[hidden]{display:none!important}
+.hip[hidden],.cena>[hidden]{display:none!important}.rt-segue1{display:flex;justify-content:center;margin:18px 0 8px}.rt-segue1 .btn{min-width:220px;min-height:56px}
 .rt-tesouro{margin:4px 0 10px}.rt-ts-tit{text-align:center;font-size:22px;font-weight:700;margin:0 0 10px;color:var(--ouro,#f5c542)}
 `;
 document.head.appendChild(css);
@@ -102,6 +103,12 @@ function montaHipoteses(c){
       <p class="hip-ok" id="hipok" ${ja?"":"hidden"}>${PREVIA?"":"Anotado! Gostei de saber."}</p>
     </div>
     <div class="hip-segue" id="hipsegue" ${ja?"":"hidden"}>${segue}</div>`;
+  /* 10/12 · Vicente 1.2: a tela final vira DUAS. 1ª: o retrato (Tesouro + fotos) e "Seguir". 2ª: só a pergunta e, depois dela, "Começar a Fase 2". */
+  const hip = fim.querySelector(".hip"); hip.hidden = true;
+  fim.insertAdjacentHTML("afterbegin", `<div class="rt-segue1"><button class="btn" type="button" id="rtseg1">Seguir</button></div>`);
+  fim.querySelector("#rtseg1").onclick = () => { try{ click(); }catch(e){}
+    [...c.children].forEach(x=>{ if(x!==fim) x.hidden = true; }); fim.querySelector(".rt-segue1").remove(); hip.hidden = false;
+    try{ (document.scrollingElement||document.documentElement).scrollTo({top:0}); c.scrollTop = 0; }catch(e){} };
   fim.querySelectorAll(".hip-ops button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(10); }catch(e){}
     fim.querySelectorAll(".hip-ops button").forEach(x=>x.classList.toggle("sel",x===b));
     grava(b.dataset.t, H);

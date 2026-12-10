@@ -256,6 +256,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-sit{font-size:clamp(24px,6.4vw,30px);font-weight:800;line-height:1.25;margin:10px 0 18px}
 .rg-q{font-size:clamp(22px,5.6vw,27px);font-weight:800;line-height:1.3;margin:12px 0 14px}
 .rg-q b{color:var(--ouro)}.rg-q b.menos{color:#7fd3ff}
+html.luz-manha .rg-q b.menos,html.luz-tarde .rg-q b.menos{color:#1d5f8a}html.luz-manha .rg-criterio b,html.luz-tarde .rg-criterio b{color:#8a4a0f}html.luz-manha .rg-dica,html.luz-tarde .rg-dica{color:#4a3a2c!important;opacity:1}
 .rg-esc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 14px}
 .rg-esc button{all:unset;cursor:pointer;display:grid;place-items:center;width:calc((100% - 52px)/6);aspect-ratio:1;border-radius:16px;font:800 22px Inter,system-ui,sans-serif;background:rgba(32,48,100,.55);border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent);box-shadow:0 5px 0 rgba(0,0,0,.35)}
 .rg-esc button.seis{width:calc((100% - 16px)/3);aspect-ratio:auto;min-height:64px;background:color-mix(in srgb,var(--k) 30%,rgba(32,48,100,.55))}
@@ -302,6 +303,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-folga{all:unset;cursor:pointer;font-size:14px;color:#ffb27a;text-decoration:underline;text-underline-offset:3px}
 .rg-bau{all:unset;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:14px auto 6px;padding:14px 22px;border-radius:22px;border:1.5px dashed rgba(245,197,66,.7);background:rgba(245,197,66,.08);font-weight:800;font-size:18px;color:var(--ouro)}
 .rg-bau span{font-size:26px;line-height:1}
+.rg-desc{display:flex;gap:14px;align-items:center;padding:16px}.rg-desc .rg-dic{flex:none;display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:rgba(245,197,66,.16)}.rg-desc .rg-ctx p{font-size:22px;font-weight:700;line-height:1.3}
 .rg-bau.abre span{animation:rgBau .8s ease-out}
 @keyframes rgBau{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-8deg)}70%{transform:scale(.95) rotate(5deg)}100%{transform:none}}
 .rg-curio{max-width:440px;margin:10px auto 6px;padding:16px 18px;border-radius:20px;background:rgba(17,27,61,.85);border:1px solid rgba(245,197,66,.5);font-size:18px;line-height:1.5}
@@ -835,7 +837,10 @@ function rgMontaRodada(A){ const n=A.num;
 /* 04/12 noite (Daniel, itens 14 a 16): a segunda parte é sempre o OPOSTO; o duelo pergunta o que pesa mais;
    o último degrau completa a escolha dela ("Um banho demorado depois do trabalho é um 8 para você quando é…") */
 const OPOSTO = n => n>=6 ? "nota mais baixa" : n<=4 ? "nota mais alta" : "mais longe do 5";
+/* 10/12 · Vicente 3.3 + trava 7 dos testadores (só na prévia): "nota mais baixa" dentro da tela do 10 confundia → "não chega a 10" */
+const NAO_CHEGA = n => (typeof PREVIA!=="undefined" && PREVIA && n>=6);
 const PERGUNTA = (A,op,parte) => { const n=A.num;
+  if(op.tipo==="mm" && parte==="menos" && NAO_CHEGA(n)) return `E qual destas <b class="menos">não chega a ${LAB(n)}</b>?`;
   if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
   if(op.tipo==="ultimo" && A.foco) return `<b>${esc(rgDela(A,cap(A.foco.t)))}</b> é um ${LAB(n)} para você quando é…`;
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
@@ -844,7 +849,7 @@ const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${LAB(n)}</b>?`;
   return `Qual destas você <b>daria nota ${LAB(n)}</b>?`; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
-const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
+const DICA = (A,op,parte) => op.tipo==="mm" && parte==="menos" && NAO_CHEGA(A.num) ? "Toque só em uma." : op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
   : op.tipo==="deslizar" ? (A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
@@ -921,7 +926,7 @@ function rgRodada(){
   const parte = op.tipo==="mm"&&sel.mais!=null ? "menos" : "mais";
   const cima = op.tipo!=="mm" && op.tipo!=="leve" && op.tipo!=="deslizar" && A.foco;
   const card=(x,i)=>{ const c=sel.mais===i?" mais":sel.menos===i?" menos":sel.um===i?" sel":"";
-    const selo=sel.mais===i?`<span class="selo">Nota ${LAB(n)}</span>`:sel.menos===i?`<span class="selo">${A.num===5?"MAIS LONGE":A.num>=6?"MAIS BAIXA":"MAIS ALTA"}</span>`:"";
+    const selo=sel.mais===i?`<span class="selo">Nota ${LAB(n)}</span>`:sel.menos===i?`<span class="selo">${NAO_CHEGA(A.num)?"Não chega a "+LAB(n):A.num===5?"MAIS LONGE":A.num>=6?"MAIS BAIXA":"MAIS ALTA"}</span>`:"";
     const f=rgArqFoto(x), ft=f?rgFotoHTML(f.src,f.arq):`<span class="rg-ft rg-eu"><span>Você contou</span></span>`;
     if(op.fmt==="lista") return `<button class="rg-op rg-opl${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-lt">${esc(cap(x.t))}</span></button>`;
     return `<button class="rg-op rg-opf${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-cap">${esc(cap(x.t))}</span></button>`; };
@@ -1195,9 +1200,22 @@ window.rgCompartilhaRegua = function(){ click&&click(); const txt="Estou montand
 /* =================== BLOCO D · BAÚ SURPRESA =================== */
 /* sorteio de verdade: 1 em cada 5 vem vazio */
 function rgSorteio(){ try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }catch(e){ return Math.random(); } }
+/* 10/12 · Vicente 3.4 (só na prévia): o baú traz uma DESCOBERTA DELA, feita com as respostas dos números já fechados
+   (o motivo que mais pesou no 6 a 10). Ex.: "O seu 10 e o seu 8 sempre têm gente junto." Cada descoberta aparece uma vez;
+   sem descoberta nova, volta a curiosidade de antes. Nunca vem vazio quando há uma descoberta. */
+const DESC_COISA = {soc:["tem gente junto","têm gente junto"], pau:["tem uma pausa pra você","têm uma pausa pra você"], sen:["começa por uma sensação","começam por uma sensação"],
+  con:["tem um agrado no fim","têm um agrado no fim"], jei:["é do seu jeito","são do seu jeito"], des:["tem um desafio que você vence","têm um desafio que você vence"]};
+function rgDescoberta(){ if(typeof PREVIA==="undefined"||!PREVIA) return null;
+  const por={}; [10,9,8,7,6].forEach(n=>{ const r=RG.reg[n]; if(r&&!r.pulou&&r.motivo&&DESC_COISA[r.motivo]) (por[r.motivo]=por[r.motivo]||[]).push(n); });
+  const m=Object.keys(por).sort((x,y)=>por[y].length-por[x].length||Math.max(...por[y])-Math.max(...por[x]))[0]; if(!m) return null;
+  const ns=por[m].slice(0,3), chave=m+":"+ns.join(","); if((RG.bauDesc||[]).includes(chave)) return null;
+  const quem=ns.length===1?"O seu "+ns[0]:ns.slice(0,-1).map(n=>"o seu "+n).join(", ").replace(/^o/,"O")+" e o seu "+ns[ns.length-1];
+  return {chave,m,txt:quem+(ns.length>1?" sempre ":" ")+DESC_COISA[m][ns.length>1?1:0]+"."}; }
+function rgDescHTML(d){ return `<div class="rg-curio2 rg-desc"><span class="rg-dic">${window.ICONE7?ICONE7(d.m,"g"):""}</span><div class="rg-ctx"><b>Uma descoberta sua</b><p>${esc(d.txt)}</p></div></div>`; }
 window.rgAbreBau = function(b){ if(b.dataset.aberto) return; b.dataset.aberto="1"; click(); vibra([10,30,10]); b.classList.add("abre");
-  const vazio = rgSorteio() < 0.2; RG.bau=(RG.bau||0)+1;
-  let html; if(vazio){ html=`<div class="rg-curio">${BAU_VAZIO}</div>`; }
+  const desc=rgDescoberta(); const vazio = !desc && rgSorteio() < 0.2; RG.bau=(RG.bau||0)+1;
+  let html; if(desc){ html=rgDescHTML(desc); (RG.bauDesc=RG.bauDesc||[]).push(desc.chave); }
+  else if(vazio){ html=`<div class="rg-curio">${BAU_VAZIO}</div>`; }
   else { html=rgCurio(RG.curIdx,"Curiosidade"); RG.curIdx++; }
   (RG.bauHist=RG.bauHist||[]).push(vazio?"vazio":"cheio"); rgSalva();
   setTimeout(()=>{ const ar=document.getElementById("rgbauarea"); if(ar) ar.innerHTML=html; },650); };
