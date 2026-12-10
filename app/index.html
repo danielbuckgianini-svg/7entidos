@@ -936,6 +936,9 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 #voltar{font-size:19px!important;font-weight:800;padding:12px 20px!important;border:2px solid rgba(255,255,255,.35)!important;color:#f4ecdc!important;min-height:52px;box-sizing:border-box} /* 30/11 · Sala 30 */
 .jeito-fr2{font-size:19px;line-height:1.5;margin:10px 0;text-align:left} /* 30/11 · Sala 30 */
+.nasc-anos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:236px;overflow-y:auto;margin:12px 0 4px;padding:4px;border-radius:16px;border:1.5px solid rgba(169,179,209,.35);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nasc-ano{font:inherit;font-size:20px;font-weight:700;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.35);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+.nasc-ano.on{background:#f5c542;color:#15110a;border-color:#f5c542}
 </style>
 <style>
 /* ===== 10/12 · VISUAL DO BENTO · só vale com html.bento (prévia) ===== */
@@ -1253,9 +1256,9 @@ function mostra(html, depois){
   const velho=palco.querySelector(".cena");
   if(GV && velho && velho.contains(GV)){ try{ GV.pause(); }catch(e){} }
   const poe=()=>{ palco.innerHTML=`<div class="cena entra">${html}</div>`; window.scrollTo(0,0); if(depois) depois(palco.querySelector(".cena")); ocupado=false; };
-  if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); setTimeout(poe,430); } else poe();
+  if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); velho.setAttribute("inert",""); setTimeout(poe,PREVIA?180:430); } else poe();   /* 10/12 · hackathon, trava 3 (prévia): a tela que sai não segura o toque e a nova entra em 0,18 s */
 }
-function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} salvaLocal(); if(pos<R.length-1){ pos++; desenha(); } }
+function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} if(pos<R.length-1){ pos++; salvaLocal(); desenha(); } else salvaLocal(); }   /* 10/12 · hackathon, trava 5: guarda a tela para onde ela VAI (antes guardava a que acabou de fazer, e ao reabrir ela refazia o jogo) */
 function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
 const PULAVEIS=["brisa","nome","abre2","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* 01/12: ao tocar em "pular", vai direto para o próximo (sem perguntar o motivo). Continua guardando que aquele item foi pulado. */
@@ -1333,7 +1336,8 @@ function desenha(){
   document.body.classList.remove("emf3");
   document.querySelectorAll("body > .saborear").forEach(e=>e.remove());
   foco(null); botaoFundo(null);
-  const p=R[pos]; document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
+  const p=R[pos]; if(p&&p.f===2&&!inicio2){ inicio2=Date.now(); resp.inicio_fase2=resp.inicio_fase2||new Date().toISOString(); }   /* 10/12 · hackathon, trava 6: a Fase 2 começa a contar na 1ª tela dela, por qualquer caminho (antes, sem o "Começar a Fase 2", o relógio dizia "0 segundos") */
+  document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   document.getElementById("pularbtn").textContent = p.t==="jogo" ? "Pular este jogo →" : "Pular →";   /* 10/12 · Vicente 2.5 (só na prévia): diz que pula só o jogo da tela, não o sentido inteiro */
@@ -1475,31 +1479,30 @@ function signoDe(d,m){ for(const [n,mm,dd] of SIGNOS){ if(m<mm||(m===mm&&d<=dd))
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function nascFeito(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(e){ return true; } }
 function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}"); }catch(e){}
-  const anoMax=new Date().getFullYear()-18, opt=(a,b,sel,f)=>{ let h=""; for(let i=a;i<=b;i++) h+=`<option value="${i}" ${+sel===i?"selected":""}>${f?f(i):i}</option>`; return h; };
-  let anos=""; for(let a=anoMax;a>=anoMax-82;a--) anos+=`<option value="${a}" ${+v.a===a?"selected":""}>${a}</option>`;
+  /* 10/12 · hackathon, trava 8: só o ANO de nascimento (antes dia, mês e ano). A lista abre perto de 1975, em botões grandes. */
+  const anoMax=new Date().getFullYear()-18, anoMin=anoMax-82;
+  let anos=""; for(let a=anoMin;a<=anoMax;a++) anos+=`<button type="button" class="nasc-ano${+v.a===a?" on":""}" data-a="${a}" aria-pressed="${+v.a===a}">${a}</button>`;
   /* 01/12 · plantinha, Bloco 1: o que ela é, em frase curta, com "Ouvir" */
   const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
     <div class="pl-apresenta"><div class="pl-apcol"><span class="pl-apft"><img src="${(NO_SITE?"/app/":"")}fotos-canva/${PREVIA?"plantinha-traco-1.webp":"plantinha-1-broto.jpg"}" alt="Sua plantinha" data-semfoto="1" onerror="this.remove()"></span>
       <button class="btn sec pl-ouvir" type="button" id="plouvir" onclick="brisaFala(this.dataset.t,this,'brisa-015.mp3')" data-t="${PL_TXT}">▶ Ouvir</button></div><p>${PL_TXT}</p></div>
-    <p class="sub">Para isso, me conta: qual é a sua data de nascimento? <span class="nasc-so">Fica só no seu celular.</span></p>
-    <div class="nasc">
-      <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
-      <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
-      <label>Ano<select id="na"><option value="">--</option>${anos}</select></label>
-    </div>
-    ${PREVIA?"":`<button class="slink nasc-hlink" type="button" id="nhlink" ${v.h?"hidden":""} onclick="this.hidden=true;document.getElementById('nhcx').hidden=false">Sei a hora em que nasci</button>
-      <label class="nasch" id="nhcx" ${v.h?"":"hidden"}>A hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
-    <p class="averr" id="nerr"></p>
+    <p class="sub">Para isso, me conta: em que ano você nasceu? <span class="nasc-so">Fica só no seu celular.</span></p>
+    <div class="nasc-anos" id="nanos" role="group" aria-label="Ano em que você nasceu">${anos}</div>
+    <p class="averr" id="nerr" role="status"></p>
     <button class="btn" type="button" onclick="seguirNasc()">Ganhar a minha plantinha</button>
-    <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNasc()">Prefiro não dizer</button></div></div>`); }
-function seguirNasc(){ const g=id=>{ const e=document.getElementById(id); return e?e.value:""; }, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
-  if(!d||!m||!a){ document.getElementById("nerr").textContent="Escolha o dia, o mês e o ano."; return; }
-  const dt=new Date(a,m-1,d); if(dt.getMonth()!==m-1){ document.getElementById("nerr").textContent="Essa data não existe. Confira o dia."; return; }
-  click(); const sg=signoDe(d,m);
-  try{ localStorage.setItem("7e_nasc",JSON.stringify({d,m,a,h:h||""})); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
-  resp.local_nasc={d,m,a,h:h||""}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
-  try{ if(window.FICHA) FICHA.escreve(1,{id:"f1:signo",tipo:"signo",item:sg,rotulo:sg,forca:"fraca",extra:{hipotese:true,validar:"fase6",com_hora:!!h}}); }catch(e){}
+    <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNasc()">Prefiro não dizer</button></div></div>`, c=>{
+    const box=c.querySelector("#nanos"); if(!box) return;
+    const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');
+    if(alvo) requestAnimationFrame(()=>{ box.scrollTop=alvo.offsetTop-box.offsetTop-box.clientHeight/2+alvo.offsetHeight/2; });
+    box.onclick=e=>{ const b=e.target.closest(".nasc-ano"); if(!b) return; click(); box.querySelectorAll(".nasc-ano").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); box.dataset.a=b.dataset.a; const er=document.getElementById("nerr"); if(er) er.textContent=""; };
+    if(v.a) box.dataset.a=v.a; }); }
+function seguirNasc(){ const box=document.getElementById("nanos"), a=+(box&&box.dataset.a||0);
+  if(!a){ document.getElementById("nerr").textContent="Toque no ano em que você nasceu."; return; }
+  click();
+  let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}")||{}; }catch(e){}
+  try{ localStorage.setItem("7e_nasc",JSON.stringify(Object.assign(v,{a}))); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
+  resp.local_nasc={a}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
   ganhouPlanta(); }
 /* 30/11 · Sala 30: a plantinha aparece logo depois da data de nascimento */
 function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
@@ -1866,6 +1869,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
     const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
     const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
     const bi=bx.querySelector("i"), fa=bx.querySelector(".vfalta");
+    { const ol=area.querySelector(".olhos"); if(ol){ const mn=Math.max(1,Math.round(total/60)); ol.insertAdjacentHTML("beforebegin",`<p class="vleva">Isso leva ${total<90?"1 minuto":"uns "+mn+" minutos"}.</p>`); } }   /* 10/12 · hackathon, trava 4: ela sabe quanto dura antes de fechar os olhos */
     const pinta=()=>{ if(acabou||!document.body.contains(bx)) return clearInterval(vt); const pass=(au&&tocou)?Math.max(0,au.currentTime-ini0):(Date.now()-t0)/1000, f=Math.min(1,pass/total);
       bi.style.width=(f*100).toFixed(1)+"%"; const falta=Math.max(0,Math.ceil(total-pass)); fa.textContent=falta>0?"Faltam "+falta+" s":"Quase lá"; };
     const vt=setInterval(pinta,500); pinta(); }
@@ -1873,7 +1877,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   const ritmo=()=>{ if(acabou) return; if(vibraOk){ vibra(35); rt.push(setTimeout(()=>{ if(!acabou) vibra([12,80,12]); },INSPIRA_MS)); } };
   ritmo(); const rIt=setInterval(ritmo,RESPIRA_MS);
   /* tocar na tela quando sentir: guarda o segundo e responde com um brilho */
-  area.addEventListener("pointerdown",e=>{ if(acabou||e.target.closest("button")) return; const seg=Math.round((Date.now()-t0)/100)/10;
+  c2.addEventListener("pointerdown",e=>{ if(acabou||e.target.closest("button")) return;   /* 10/12 · hackathon, trava 3: a tela INTEIRA aceita o "toque quando sentir", desde o 1º segundo (antes, só o quadro do meio) */ const seg=Math.round((Date.now()-t0)/100)/10;
     (resp["sentiu_"+id]=resp["sentiu_"+id]||[]).push(seg); if(vibraOk) vibra(18);
     const r=area.getBoundingClientRect(), o=document.createElement("span"); o.className="sentiu"; o.style.left=(e.clientX-r.left)+"px"; o.style.top=(e.clientY-r.top)+"px"; area.appendChild(o); setTimeout(()=>o.remove(),1100);
     const tq=c2.querySelector("#tqs"); if(tq){ tq.textContent="Sentiu ✓"; tq.classList.add("ok"); clearTimeout(tq._t); tq._t=setTimeout(()=>{ tq.textContent="Toque na tela quando sentir."; tq.classList.remove("ok"); },1400); } });
@@ -2229,7 +2233,8 @@ function fraseFlow(){
 }
 const txtMin=seg=>{ const m=Math.round(seg/60); return seg<60?"menos de 1 minuto":m===1?"1 minuto":m+" minutos"; };
 function revela(){
-  const seg=resp.tempo_real_seg||Math.round((Date.now()-(inicio2||inicio||Date.now()))/1000), frase=fraseFlow(); resp.flow=frase;
+  if(!resp.tempo_real_seg&&(inicio2||inicio)) resp.tempo_real_seg=Math.round((Date.now()-(inicio2||inicio))/1000);   /* 10/12 · hackathon, trava 6: tempo real mesmo quando ela pulou o chute */
+  const seg=Math.max(1,resp.tempo_real_seg||0), frase=fraseFlow(); resp.flow=frase;
   const ch=resp.chute_min, usaMin=seg>=60, alvo=usaMin?Math.round(seg/60):seg, unid=usaMin?(alvo===1?"minuto":"minutos"):(seg===1?"segundo":"segundos");
   const fr=ch==null?"":`<p class="revela2">Você achou <b>${ch} ${ch===1?"minuto":"minutos"}</b>. ${Math.round(seg/60)<=1?"Foi":"Foram"} <b>${txtMin(seg)}</b>.</p>`;
   mostra(`<div class="rot">Na verdade, ${alvo===1?"se passou":"se passaram"}</div><div class="grande" id="num">0</div><div class="unid">${unid}</div>
@@ -2972,7 +2977,7 @@ function salvaVal(){ try{ localStorage.setItem("7e_app_novo_val_b4",JSON.stringi
 
 /* ============ INÍCIO ============ */
 /* 04/12 noite: quem estava no meio da Fase 2 quando o jogo do Tato saiu continua no mesmo lugar (o caminho ficou 1 tela menor) */
-try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length+JOGOS_FORA.length&&s.pos>0){ const t=R.findIndex(x=>x.t==="jogo")+2; if(s.pos>t) s.pos--; s.r=R.length; localStorage.setItem("7e_app_novo",JSON.stringify(s)); } }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(JOGOS_FORA.length&&s&&s.resp&&s.r===R.length+JOGOS_FORA.length&&s.pos>0){   /* 10/12 · hackathon, trava 5: sem jogo fora (prévia), isto voltava 1 tela a CADA vez que ela abria o app */ const t=R.findIndex(x=>x.t==="jogo")+2; if(s.pos>t) s.pos--; s.r=R.length; localStorage.setItem("7e_app_novo",JSON.stringify(s)); } }catch(e){}
 try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length&&s.pos>0&&s.pos<R.length-2){ resp=s.resp; pos=s.pos; inicio=s.inicio||Date.now(); inicio2=s.inicio2||null; } }catch(e){}
 try{ val=JSON.parse(localStorage.getItem("7e_app_novo_val_b4")||"{}")||{}; }catch(e){}
 if(PREVIA){ const b=document.createElement("button"); b.className="vbtn"; b.type="button"; b.textContent="Validar a prévia"; b.onclick=()=>{ click(); painel(); }; document.body.appendChild(b); }
@@ -3115,6 +3120,8 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=1"><\/script>')</script>
+<!-- 10/12 · Sala 33 · correções do hackathon (pendência sala33-hackathon-1012), branch hackathon-1012 -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=1"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;

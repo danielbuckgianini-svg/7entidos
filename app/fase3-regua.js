@@ -844,18 +844,19 @@ const NAO_CHEGA = n => (typeof PREVIA!=="undefined" && PREVIA && n>=6);
 const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="mm" && parte==="menos" && NAO_CHEGA(n)) return `E qual destas <b class="menos">não chega a ${LAB(n)}</b>?`;
   if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
-  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(rgDela(A,cap(A.foco.t)))}</b> é um ${LAB(n)} para você quando é…`;
+  if(op.tipo==="ultimo" && A.foco) return `O que deixa <b>${esc(rgDela(A,minus1(A.foco.t)))}</b> com nota ${LAB(n)} para você?`;   /* 10/12 · hackathon, trava 11: frase inteira (antes "… é um 10 para você quando é…", cortada) */
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
   if(op.tipo==="deslizar") return n===10 ? `É 10 mesmo?` : `Onde isso fica na sua régua?`;   /* 10/12 · Vicente 3.1 */
   if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${LAB(n)}</b>?`;
   return `Qual destas você <b>daria nota ${LAB(n)}</b>?`; };
+const minus1 = t => { t=String(t||""); return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]/.test(t) ? t.charAt(0).toLowerCase()+t.slice(1) : t; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
 const DICA = (A,op,parte) => op.tipo==="mm" && parte==="menos" && NAO_CHEGA(A.num) ? "Toque só em uma." : op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
   : op.tipo==="deslizar" ? (A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
-  : "Última pergunta deste número.";
+  : "Toque no que mais combina. É a última deste número.";
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
 const CANVA = (NO_SITE?"/app/":"")+"fotos-canva/";
@@ -1451,7 +1452,7 @@ const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<
 let rgMSel={a:null,b:null};
 function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
-  rgMSel={a:null,b:null}; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
+  rgMSel={a:null,b:null}; window.rgMotQuase=null; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
   const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
   const pl4 = PREVIA && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
@@ -1465,10 +1466,14 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
 function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m=b.dataset.m; b.classList.toggle("sel",m===rgMSel.a); b.classList.toggle("sel2",m===rgMSel.b);
     b.querySelector(".rg-mtag").textContent=m===rgMSel.a?"1ª":m===rgMSel.b?"2ª":""; });
   const d=document.getElementById("rgmdica"), sg=document.getElementById("rgmseguir");
-  if(d) d.textContent=!rgMSel.a?"Escolha duas: a 1ª e a 2ª.":!rgMSel.b?"Agora toque na 2ª.":"Pronto. Para trocar, toque de novo.";
+  if(d) d.textContent=!rgMSel.a?"Escolha duas: a 1ª e a 2ª.":!rgMSel.b?"Agora toque na 2ª.":"Pronto. Para trocar, toque de novo na marcada.";
   if(sg) sg.disabled=!(rgMSel.a&&rgMSel.b); }
 window.rgMotToca = function(b){ click(); vibra(10); const m=b.dataset.m;
-  if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else { rgMSel.b=m; }
+  /* 10/12 · hackathon, trava 9: tocar numa opção já marcada não tira a marca de surpresa: 1º toque avisa "toque de novo para desmarcar", 2º toque tira */
+  if((rgMSel.a===m||rgMSel.b===m) && window.rgMotQuase!==m){ window.rgMotQuase=m; clearTimeout(window.rgMotAuto); clearTimeout(window.rgMotQuaseTm); window.rgMotQuaseTm=setTimeout(()=>{ window.rgMotQuase=null; rgMotPinta(); },3500);
+    rgMotPinta(); const d=document.getElementById("rgmdica"); if(d) d.textContent="Toque de novo para desmarcar."; const t=b.querySelector(".rg-mtag"); if(t) t.textContent="desmarcar?"; return; }
+  window.rgMotQuase=null; clearTimeout(window.rgMotQuaseTm);
+  if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else if(!rgMSel.b){ rgMSel.b=m; } else return;   /* com as 2 marcadas, um 3º toque não troca nada sozinho */
   rgMotPinta();
   /* 10/12 · Vicente 4.2 (só na prévia): na 2ª escolha, passa sozinho (sem "Seguir"); se ela tocar de novo antes, cancela */
   { clearTimeout(window.rgMotAuto); if(rgMSel.a&&rgMSel.b){ const d=document.getElementById("rgmdica"); if(d) d.textContent="Pronto.";

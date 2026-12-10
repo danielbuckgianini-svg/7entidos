@@ -262,7 +262,7 @@ function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; })
 var IA_ESPERA = 6000;
 function iaComPrazo(s){ var p = pedeIA(s); return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok({ r:{ status:"usar_banco", motivo:"a IA demorou mais de " + (IA_ESPERA / 1000) + " s" } }); }, IA_ESPERA); })]); }
 /* enquanto espera, a tela muda (nunca parece travada) */
-function esperaViva(id){ var L = ["Separando o que mais combina com você…","Quase pronto."], k = 0;
+function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","Quase pronta."], k = 0;
   var t = setInterval(function(){ var el = document.getElementById(id); if(!el || k >= L.length) return clearInterval(t); el.textContent = L[k++]; }, 2200); }
 function pedeAoRei(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
@@ -459,7 +459,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!d.manha) return perguntaSente("manha");
   if(cartaMesPendente(s)) return f7eCartaMes();   /* 10/12 · Íris 8: a carta do mês no 30º dia DELA */
   if(!d.rei && d.volta == null){ d.volta = faltou(s) >= 1; grava(s); }   /* 10/12 · Íris 6 */
-  if(!d.rei){ mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia("Separando as suas surpresas de hoje…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
+  if(!d.rei){ mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia("Preparando a sua carta…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
     return pedeAoRei(s).then(function(r){ var s2 = ler(), d2 = dia(s2); d2.rei = r || { sugestoes:[] }; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
       /* o que apareceu hoje entra no histórico (não repete em 14 dias) */
       d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });

@@ -50,9 +50,9 @@ css.textContent =
  "#cfx .cf-planta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.4s ease}" +
  "#cfx .cf-planta .nova{opacity:0}#cfx .cf-planta.cresceu .nova{opacity:1}" +
  "#cfx .cf-cresce{font:600 18px 'Atkinson Hyperlegible',Manrope,sans-serif;color:#5a4a20;margin:8px 0 0}" +
- "#cfx .cf-bts{max-width:440px;margin:16px auto 0;display:flex;flex-direction:column;gap:10px;align-items:center}" +
- "#cfx .cf-manda{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:56px;border-radius:999px;background:var(--luz-acao,#f2b84b);color:var(--luz-acao-texto,#15110a);font:800 19px 'Atkinson Hyperlegible',Manrope,sans-serif;display:flex;align-items:center;justify-content:center}" +
- "#cfx .cf-segue{all:unset;cursor:pointer;min-height:56px;padding:0 16px;font:700 19px 'Atkinson Hyperlegible',Manrope,sans-serif;color:var(--luz-texto,#f4ead8);text-decoration:underline;text-underline-offset:4px;display:flex;align-items:center}" +
+ "#cfx .cf-bts{max-width:440px;margin:16px auto 0;display:flex;flex-direction:column;gap:6px;align-items:center;position:sticky;bottom:0;padding:12px 0 calc(6px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--luz-fundo2,#0b1131) 30%)}" +
+ "#cfx .cf-segue{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:58px;border-radius:999px;background:var(--luz-acao,#f2b84b);color:var(--luz-acao-texto,#15110a);font:800 20px 'Atkinson Hyperlegible',Manrope,sans-serif;display:flex;align-items:center;justify-content:center}" +
+ "#cfx .cf-manda{all:unset;cursor:pointer;min-height:48px;padding:0 16px;font:700 18px 'Atkinson Hyperlegible',Manrope,sans-serif;color:var(--luz-texto,#f4ead8);text-decoration:underline;text-underline-offset:4px;display:flex;align-items:center}" +
  "#cfx .cf-msg{font-size:18px;color:var(--luz-texto,#f4ead8);margin:0;min-height:1em}" +
  "@media (prefers-reduced-motion:reduce){#cfx .cf-planta img{transition:none}}";
 document.head.appendChild(css);
@@ -87,13 +87,15 @@ window.mostraCartaoFase = function(n){
     (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
     '<div class="cf-planta"><img src="' + PASTA + "fotos-canva/" + antes + '" alt=""><img class="nova" src="' + PASTA + "fotos-canva/" + depois + '" alt="Sua plantinha"></div>' +
     '<p class="cf-cresce">Sua plantinha cresceu.</p></div>' +
-    '<div class="cf-bts"><button type="button" class="cf-manda">Mandar para uma amiga</button><p class="cf-msg" role="status" aria-live="polite"></p>' +
-    '<button type="button" class="cf-segue">' + (n < 7 ? "Seguir para a Fase " + (n + 1) : "Fechar") + '</button></div>';
+    /* 10/12 · hackathon (trava 2 e conflito 2): "Seguir" é SEMPRE o botão principal, preso no pé e visível sem rolar;
+       "Mandar para uma amiga" fica como texto, embaixo, e só nos fechos da Fase 5 e da Fase 7 */
+    '<div class="cf-bts"><button type="button" class="cf-segue">' + (n < 7 ? "Seguir para a Fase " + (n + 1) + " →" : "Continuar →") + '</button>' +
+    (n === 5 || n === 7 ? '<button type="button" class="cf-manda">Mandar para uma amiga</button>' : '') + '<p class="cf-msg" role="status" aria-live="polite"></p></div>';
   document.body.appendChild(d);
   setTimeout(function(){ var p = d.querySelector(".cf-planta"); if(p) p.classList.add("cresceu"); }, 900);
   var arquivo = null;
   imagemCarta(n, L).then(function(b){ if(b) arquivo = new File([b], "7entidos-carta-fase-" + n + ".png", { type:"image/png" }); }).catch(function(){});
-  d.querySelector(".cf-manda").onclick = function(){ try{ click(); }catch(x){}
+  if(d.querySelector(".cf-manda")) d.querySelector(".cf-manda").onclick = function(){ try{ click(); }catch(x){}
     var txt = "Olha o que eu descobri no 7entidos. Baixe também: " + LINK;
     /* 10/12 · item 14: antes de mandar, ela vê a imagem e o texto (uma janela só), e escolhe WhatsApp, outros ou Facebook */
     if(window.cartaoMostra) return window.cartaoMostra({ titulo:"Mandar para uma amiga", nome:"7entidos-carta-fase-" + n + ".png", texto:txt,
