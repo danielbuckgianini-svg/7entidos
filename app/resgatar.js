@@ -214,8 +214,8 @@
 
 
   /* 10/12 · URGENTE (1ª compra real): /app/?resgatar=CÓDIGO SEMPRE mostra primeiro uma tela dizendo se o código valeu.
-     Nunca cai direto numa fase sem dizer. (Por enquanto só na prévia, até o "Vicente ok".) */
-  function previa(){ try{ return typeof PREVIA !== "undefined" && !!PREVIA; }catch(e){ return false; } }
+     Nunca cai direto numa fase sem dizer. (10/12 ~08h15: Vicente ok + Bento ok + Samuel ok → vale para todos, no oficial.) */
+  function previa(){ return true; }
   function planoAqui(){ try{ var p = JSON.parse(localStorage.getItem("7e_plano") || "null"); var d = p && p.ate ? new Date(p.ate) : null; return d && d.getTime() > Date.now() ? d : null; }catch(e){ return null; } }
   function faseAgora(){ try{ return window.LIB && LIB.atual ? LIB.atual() : 3; }catch(e){ return 3; } }
   var MEDALHAO = /7entidos\.com\.br$/i.test(location.hostname) ? "/app/mandala-7.webp" : "mandala-7.webp";
@@ -258,7 +258,9 @@
   }
   /* 02/12 · Bloco D: /app/?resgatar=XXXX-XXXX (botão "Usar o app neste aparelho" da página /planos) abre o "Resgatar código" já preenchido */
   (function(){ var m = /[?&]resgatar=([^&#]+)/.exec(location.search); if(!m) return; var c = arruma(decodeURIComponent(m[1]));
-    if(!FORMATO.test(c)) return;
+    if(!FORMATO.test(c)){   /* 10/12 · ajuste do Vicente: código em formato errado também mostra a tela "O código não abriu as fases" */
+      var errado = function(){ window.__rsgLink = true; cfErro(MSG.codigo_invalido, c); };
+      if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", errado); else errado(); return; }
     var novo = false;   /* na prévia, com link de código, a conferência da compra do site espera (não usa o mesmo código duas vezes) */
     function decide(){ if(previa()){ novo = true; resgateComTela(c); } }
     if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", decide); else decide();
