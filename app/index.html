@@ -39,7 +39,7 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'resgatar.js?v=5"><\/script>')</script>
 <!-- 02/12 · Cobrança do Google Play: só funciona no app baixado da Google Play (no navegador fica desligada). -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'cobranca-play.js?v=10"><\/script>')</script>
 <!-- 01/12 · Presente de Natal: boas-vindas na 1ª semana para quem recebeu (sem preço, sem compra, sem pedir avaliação). -->
@@ -79,13 +79,17 @@ button{font-family:inherit}
 .const .mdl{margin-right:6px}
 /* entrada: mandala grande + nome + duração */
 .entramdl{display:flex;justify-content:center}
+/* 10/12 · Bento: o medalhão gira 1 vez (1 s) na abertura. Nada piscando. */
+.entrar .entramdl .mdl{animation:mdlGira1 1s ease-out 1}
+@keyframes mdlGira1{from{transform:rotate(-360deg) scale(.9)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.entrar .entramdl .mdl{animation:none}}
 .marcatxt{text-align:center;margin-top:-10px}
 .marcatxt b{display:block;font:600 clamp(40px,12vw,56px)/1 Fraunces,serif;color:var(--creme)}
 .marcatxt b em{font-style:normal;color:var(--ouro)}
 .marcatxt span{display:block;margin-top:8px;color:var(--azul);font-size:17px}
-.duracao{font:700 17px "Space Mono",monospace;color:var(--ouro);letter-spacing:.06em;margin:-14px 0 0}
+.duracao{font:700 18px "Atkinson Hyperlegible",Manrope,sans-serif;color:var(--ouro);letter-spacing:.02em;margin:-14px 0 0}
 /* Bloco A: frase da marca pisca devagar; "2 fases" + frase-gatilho */
-.marcatxt span.piscadev{animation:piscadev 3.6s ease-in-out infinite}
+.marcatxt span.piscadev{animation:none}
 @keyframes piscadev{0%,100%{opacity:1}50%{opacity:.3}}
 .gatilho{margin:-26px 0 0;font:600 20px/1.3 Fraunces,serif;color:var(--creme);text-align:center;max-width:320px}
 /* tela 3: nome + número numa tela só */
@@ -1338,7 +1342,7 @@ function fraseAbertura(){ let i=0; if(PREVIA){ try{ const k=+localStorage.getIte
 function brisa(){
   if(!entrou){
     document.getElementById("pularbtn").hidden=true;
-    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">PRIMEIRA VISITA · UNS 7 MINUTOS</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
+    mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">A vida é feita de boas sensações.</span></div><p class="duracao">Primeira visita · uns 7 minutos</p><p class="gatilho">${fraseAbertura()}</p><button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
     return;
   }
   mostra(`${videoBrisa(VID1,LEG1)}
