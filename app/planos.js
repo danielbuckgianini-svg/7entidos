@@ -27,8 +27,8 @@ var SKU = { pro:{ mensal:"pro_mensal", anual:"pro_anual", passe:"passe_pro_30" }
    (já marcado); "Mensal" e "Anual" (que renovam sozinhos) continuam como segunda opção. */
 /* 09/12 · PREÇO OPÇÃO A (decisão do Daniel, 09/12): uma oferta só, a Recarga 7entidos R$ 19,90 por 30 dias, sem renovação.
    Abre as Fases 3 a 7 (é o Pro de 30 dias: no Google, "passe_pro_30"; no Pix do site, o Pro de 1 mês, R$ 19,90).
-   Por enquanto só na PRÉVIA; no ar continua o jeito antigo até o ok escrito do Daniel. */
-function soRecarga(){ return ehPrevia(); }
+   09/12 20h58 · ok escrito do Daniel ("Pode colocar no ar"): vale para todo mundo. */
+function soRecarga(){ return true; }
 var RECARGA_PIX = "R$ 19,90";
 function temPasse(cn){ return cn === "play" && window.PLANOS_PLAY && PLANOS_PLAY.vendePasse && PLANOS_PLAY.vendePasse(); }
 var NOME = { gratis:"Grátis", pro:"Pro", premium:"Premium" };
@@ -160,7 +160,7 @@ function subtitulo(origem, extra){
     return "A Recarga abre as Fases 3 a 7. Tudo o que você já fez continua guardado.";
   }
   if(origem === "botao_premium" && extra && extra.soPremium) return "Tudo o que você já tem no Pro continua. A Fase 7 abre mais cedo e chegam mais sensações por dia.";
-  if(origem === "hall") return "Com o Pro ou o Premium, o Hall abre cheio, com tudo o que você guardou.";
+  if(origem === "hall") return "Com a Recarga, o Hall abre cheio, com tudo o que você guardou.";
   if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com um plano, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
   if(origem === "porta") return "As Fases 3 a 7 abrem com o Pro ou o Premium. Tudo o que você já fez continua guardado.";
   return "As Fases 3 a 7 abrem com o Pro ou o Premium.";

@@ -38,7 +38,7 @@ function confere(){
 function avisoPasse(p, g){
   var nome = p.tipo === "premium" ? "Premium" : "Pro";
   var d = document.createElement("div"); d.id = "aviso-fim-plano"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aviso da sua Recarga");
-  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga ' + nome + ' acaba ' + quandoAcaba(p.ate) + '.</b>' +
+  d.innerHTML = '<div class="afp-cx"><b class="afp-t">Sua Recarga ' + (p.tipo === "premium" ? "Premium " : "") + 'acaba ' + quandoAcaba(p.ate) + '.</b>' +
     '<p>Sem mensalidade. Sem cobrança escondida. Acabou? Recarrega se quiser.</p>' +
     '<p>Se não recarregar, tudo o que você já fez continua com você, e as fases que já abriram continuam abertas.</p>' +
     '<p class="afp-msg" aria-live="polite"></p>' +

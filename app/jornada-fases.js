@@ -85,7 +85,7 @@ function portaTrancada(n){
   mostra(planta() + '<div data-jf-trava="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     (fimF2 ? brisa("Você terminou mais uma fase. Olha uma sensação que já é sua.", "brisa-049.mp3") : "") +
     '<h2>A Fase ' + n + ' está esperando por você.</h2>' + am +
-    '<p class="jf-quando">' + (typeof PREVIA !== "undefined" && PREVIA ? "As Fases 3 a 7 abrem com a Recarga de 30 dias." : "As Fases 3 a 7 abrem com o Pro ou o Premium.") + ' Tudo o que você já fez continua guardado.</p>' + bloco +
+    '<p class="jf-quando">' + "As Fases 3 a 7 abrem com a Recarga de 30 dias." + ' Tudo o que você já fez continua guardado.</p>' + bloco +
     /* 04/12 noite (URGENTE, pedido do Daniel): "Continuar" embaixo de "Ver planos": confere o plano na hora.
        Pago (Pro/Premium, inclusive Pix que acabou de cair) → entra direto na fase; não pago → mostra os planos de novo. */
     '<div class="jf-continuar"><button class="btn sec" type="button" onclick="jfConfere(this)">Continuar</button><p class="jf-msg" role="status" aria-live="polite"></p></div>');
