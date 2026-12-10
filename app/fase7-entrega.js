@@ -34,6 +34,7 @@ css.textContent =
  ".f7e-in{width:100%;box-sizing:border-box;min-height:56px;margin:6px 0;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 18px Manrope,system-ui,sans-serif;padding:12px}" +
  ".f7e-barra{height:14px;border-radius:999px;background:rgba(169,179,209,.25);overflow:hidden;margin:4px 0 14px}.f7e-barra i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#7ddb8b)}" +
  ".f7e-chave{font-size:76px;text-align:center;margin:6px 0;filter:drop-shadow(0 0 22px #f5c542)}" +
+"  .f7e-bau1 .bau-grande{max-height:26vh;width:auto;max-width:100%;display:block;margin:0 auto}.f7e-abrebau{margin:6px auto 10px}" +
  ".f7e-prev{all:unset;cursor:pointer;display:block;text-align:center;min-height:56px;line-height:56px;margin-top:8px;color:#a9b3d1;font-size:18px;text-decoration:underline}" +
  ".f7e-nota{font-size:18px;color:#c9d1ea;margin:6px 0}" +
  ".f7e-onde{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(21,17,10,.08);border:1px dashed rgba(21,17,10,.35);font-size:18px;line-height:1.35;font-weight:600}";
@@ -334,10 +335,16 @@ window.f7Chave = function(){
 };
 window.f7eGira = function(){ tq(); try{ window.SFX && SFX("chave"); }catch(x){}   /* 08/12 · Turning key in the door lock (prévia) */
   var s = ler(); s.chave = s.chave || Date.now(); grava(s);
+  if(window.BAU_IMG){   /* 10/12 · Vicente 7.1: baú e botão "Abrir o baú" logo no começo, visíveis sem rolar; a fala da Brisa vem depois */
+    mostra('<div class="rot">Fase 7 aberta</div><h2>Você chegou.</h2><div class="f7e-bau1">' + window.BAU_IMG(6) + '</div>' +
+      '<button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">Abrir o baú</button>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…") +
+      brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem."),
+      function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
+    return; }
   mostra('<div class="rot">Fase 7 aberta</div><div class="f7e-chave" aria-hidden="true">🔑</div>' +
     '<h2>Você chegou.</h2>' +
     brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.") +
-    (window.BAU_IMG ? window.BAU_IMG(6) + companhia("Desde a Fase 1 eu venho guardando isso pra você…") + '<button class="btn" type="button" onclick="f7eAbreBau()">Abrir o baú</button>'
+    (window.BAU_IMG ? '<div class="f7e-bau1">' + window.BAU_IMG(6) + '</div><button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">Abrir o baú</button>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…")   /* 10/12 · Vicente 7.1: o botão logo abaixo do baú, visível sem rolar */
       : '<button class="btn" type="button" onclick="f7eCartinha()">Abrir</button>'),
     function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });   /* 08/12 · 'Você chegou.': Clean Logo Reveal, depois do clique da chave */
 };
