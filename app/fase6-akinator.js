@@ -20,7 +20,7 @@
    Textos das leituras e das telas novas: PROVISÓRIOS (pendência "decidir" na Central).
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA || typeof mostra !== "function") return;
+if((typeof PREVIA === "undefined" || !(PREVIA || (typeof F67_NOVAS !== "undefined" && F67_NOVAS))) || typeof mostra !== "function") return;
 var K = "7e_fase6_ak", KP = "7e_pontes";
 var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9000, TRAVA = 40, N_PONTES = 3, MAX_PONTES = 5, TENTATIVAS = 4;
 var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
@@ -73,6 +73,8 @@ function pedeIA6(){ if(pedido6) return pedido6; var s0 = ler(); if(s0 && s0.ia) 
   sc = { fortes:sc.fortes, jeito:sc.jeito, seu_10:sc.seu_10, ama_e_quase_nunca_faz:sc.ama_e_quase_nunca_faz, o_que_atrapalha:sc.o_que_atrapalha, ama_e_faz:sc.ama_e_faz, rotina:sc.rotina, naos:sc.naos, cidade:sc.cidade };
   var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, 45000);
   pedido6em = Date.now();
+  if(typeof window.iaPode === "function" && !window.iaPode()){ clearTimeout(tm);   /* 10/12: IA desligada ou passou do limite do dia → cartas prontas */
+    return (pedido6 = Promise.resolve({ em:Date.now(), ms:0, suco:sc, cands:C, r:{ status:"usar_banco", motivo:"ia desligada ou limite do dia" } })); }
   pedido6 = fetch(IA6_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ suco:sc, candidatas:C.map(function(x){ return x.c; }) }), signal:ctrl ? ctrl.signal : undefined })
     .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
     .then(function(j){ clearTimeout(tm); var ia = { em:Date.now(), ms:Date.now() - pedido6em, suco:sc, cands:C, r:j }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); } return ia; });

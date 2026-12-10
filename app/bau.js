@@ -8,7 +8,7 @@
    Guardado só no celular: "7e_bau" { visto: última fase mostrada, aberto: quando abriu }.
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA) return;
+if(typeof PREVIA === "undefined" || !(PREVIA || (typeof F67_NOVAS !== "undefined" && F67_NOVAS))) return;   /* 10/12: no oficial, só o baú da Fase 7 (o baú nas Fases 1 a 6 fica só na prévia) */
 var K = "7e_bau";
 function img(a){ return ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + a; }
 function ler(){ try{ return JSON.parse(localStorage.getItem(K) || "null") || { visto:0, aberto:null }; }catch(x){ return { visto:0, aberto:null }; } }
@@ -43,6 +43,7 @@ window.BAU_FECHA_TESTE = function(){ var b = ler(); b.aberto = null; grava(b); }
 /* depois de terminar uma fase: "guardei mais uma coisa sua" (uma vez por fase) */
 function guardou(){ var b = ler(), k = feitas(); if(b.aberto || k < 1 || k >= 7) return null; var novo = k > (b.visto || 0); if(novo){ b.visto = k; grava(b); } return { k:k, novo:novo }; }
 window.BAU_CARTAO = function(){ var g = guardou(); if(!g) return ""; if(g.novo) try{ window.SFX && SFX.depois("bau-luz", 500); }catch(x){}   /* 08/12 · som do baú ganhando luz (prévia): Shine 11 */ return cartao(g.k, g.novo); };
+if(!PREVIA) return;
 /* fim das Fases 3 a 6: junto com a festa da plantinha */
 var festa0 = window.plantaFestaHTML;
 if(typeof festa0 === "function") window.plantaFestaHTML = function(f){ var h = festa0.apply(this, arguments); var c = ""; try{ c = window.BAU_CARTAO(); }catch(x){} return h + c; };

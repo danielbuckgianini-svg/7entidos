@@ -19,7 +19,7 @@
    Guardado só no celular: localStorage "7e_guarda_chuva".
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA) return;
+if(typeof PREVIA === "undefined" || !(PREVIA || (typeof F67_NOVAS !== "undefined" && F67_NOVAS))) return;   /* 10/12: no oficial, só a inteligência que as Fases 6 e 7 leem; a Carta Coringa das Fases 1 a 5 fica só na prévia */
 
 /* ====== números fáceis de trocar ====== */
 var META = 0.90;               /* certeza para liberar a Fase 7 (provisório, pendência estudo-certeza-fase6-0812) */
@@ -362,6 +362,7 @@ function entrega(){ GC.atualiza(); var s = ler(), cs = s.coringas || {}, apostas
     calibragem:{ apostas:apostas.length, acertos:apostas.filter(function(p){ return p.acertou; }).length, faixas:faixas } }; }
 GC.coringa = coringa; GC.FASE_DIMS = FASE_DIMS; GC.entrega = entrega; GC.cena = cena; GC.montaPergunta = montaPergunta; GC.SENT_CENA = SENT_CENA; GC.TIPO_CENA = TIPO_CENA;
 document.addEventListener("7e-fase-terminou", function(ev){
+  if(!PREVIA) return;
   var n = ev.detail && ev.detail.fase; if(!FASE_DIMS[n]) return;
   var s = ler(); if(s.coringa[n]) return; s.coringa[n] = Date.now();
   /* 10/12 · Vicente 3.2: o Tira-Teima só aparece NO FIM de uma fase, na tela do fim, com 1 pergunta, no máximo 1 por dia.

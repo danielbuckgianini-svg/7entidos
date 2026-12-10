@@ -11,7 +11,7 @@
    Fora da prévia continua a Fase 7 antiga (fase7.js). Guardado só no celular: "7e_f7e" (v:2).
    ===================================================================== */
 (function(){
-if(typeof PREVIA === "undefined" || !PREVIA || typeof mostra !== "function") return;
+if((typeof PREVIA === "undefined" || !(PREVIA || (typeof F67_NOVAS !== "undefined" && F67_NOVAS))) || typeof mostra !== "function") return;
 var BONECA = false;
 var K = "7e_f7e";
 var IA_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f7";   /* 08/12 · ordem "IA de verdade": a IA escreve a cartinha e as surpresas (só na prévia) */
@@ -236,7 +236,9 @@ window.F7_SUCO = function(){ return suco(ler()); };
 function idDe(t){ var h = 0; for(var k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) | 0; return "ia:" + (h >>> 0).toString(36); }
 /* uma chamada por dia (guarda a resposta no celular; fechar e abrir o app não chama de novo) */
 function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
-  var sc = suco(s), ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, 45000);
+  var sc = suco(s);
+  if(typeof window.iaPode === "function" && !window.iaPode()) return Promise.resolve({ suco:sc, r:{ status:"usar_banco", motivo:"ia desligada ou limite do dia" }, em:Date.now() });   /* 10/12: não guarda no dia: se religar, tenta de novo */
+  var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, 45000);
   return fetch(IA_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(sc), signal:ctrl ? ctrl.signal : undefined })
     .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
     .then(function(j){ clearTimeout(tm); var s2 = ler(), d2 = dia(s2); d2.ia = { suco:sc, r:j, em:Date.now() }; grava(s2); return d2.ia; }); }
