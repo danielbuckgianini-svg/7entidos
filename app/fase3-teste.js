@@ -225,7 +225,7 @@ window.tiResultadoHTML = () => { tiCarrega(); return TI.tipo ? tiResultadoHTML()
    O que ela mostrou antes (motivo nº 1 da Fase 4 e as escolhas da Fase 1) aponta um jeito; se o teste disser outro,
    bem diferente, a Brisa pergunta "Isso é você?" e ela escolhe entre as duas frases. Nunca impõe o resultado do teste. */
 const MOT_TRACO = {pau:"cal", soc:"gen", des:"abe", jei:"org", sen:"abe", con:"gen"};
-const F1_CALMA = ["Balançar na rede","Silêncio da madrugada","Chuva no telhado","Banho morno","Lençol limpo","Céu estrelado","Montanha com neblina","Vento nas folhas","Alongar","Café passando"];
+const F1_CALMA = ["Balançar na rede","Silêncio da madrugada","Chuva no telhado","Banho morno","Lençol limpo","Céu estrelado","Montanha com neblina","Vento nas folhas","Alongar","Café passando","Pôr do sol na praia","Mar azul","Cachoeira","Barulho do mar","Passarinhos de manhã","Gato ronronando","Violão","Areia nos pés","Massagem nos ombros","Brisa no rosto","Grama nos pés","Terra molhada","Roupa limpa","Maresia","Bolo no forno","Caminhar na praia","Nadar no mar"];   /* 10/12 · trava 4 dos novos: lista maior, quem escolhe só coisas calmas chega à pergunta */
 const F1_GENTE = ["Roda de samba","Risada de criança","Torcida no gol","Dançar","Abraço apertado","Mãos dadas","Mão dada","Fogos de Ano Novo","Parque de diversões"];
 function tiDasFases(){ const pts={}; TRACOS.forEach(t=>pts[t]=0);
   try{ const m=window.rgF4Contagem&&window.rgF4Contagem(); if(m) Object.keys(m.c).forEach(k=>{ if(MOT_TRACO[k]) pts[MOT_TRACO[k]]+=m.c[k]*2; }); }catch(e){}

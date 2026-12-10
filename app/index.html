@@ -1856,6 +1856,8 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   if(AUDIO_VIAGEM[id]&&LG){
     /* com a voz da Brisa: o som do lugar já vem no áudio; a legenda começa desligada e liga no botão */
     el.hidden=true; lb.hidden=false; let cur=-1; const ini=AUDIO_INICIO[id]||0;
+    /* 10/12 · trava 3 dos novos (só na prévia): com "Som: desligado" a voz toca muda; a legenda aparece sozinha para a tela não parecer parada */
+    if(PREVIA&&window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()){ el.hidden=false; lb.classList.add("on"); lb.setAttribute("aria-pressed","true"); resp["viagem_"+id+"_legenda"]=true; }
     lb.onclick=()=>{ click(); const on=el.hidden; el.hidden=!on; lb.classList.toggle("on",on); lb.setAttribute("aria-pressed",on); resp["viagem_"+id+"_legenda"]=on; };
     try{ au=(typeof plVozEl!=="undefined"&&plVozEl&&!(typeof plAudio!=="undefined"&&plAudio===plVozEl))?plVozEl:new Audio(); try{ au.pause(); }catch(_){} au.src=AUDIO_VIAGEM[id]; }catch(_){ return semAudio(); }  /* 04/12 noite (item 38): mesmo tocador da Brisa, já destravado no 1º toque */
     if(ini){ try{ au.currentTime=ini; }catch(_){} au.addEventListener("loadedmetadata",()=>{ try{ if(au.currentTime<ini) au.currentTime=ini; }catch(_){} },{once:true});
@@ -1914,7 +1916,7 @@ const JOGOS={
             setTimeout(()=>{ if(aindaNoJogo(s)) rod(mudou); },1500); return; } }
         const nivel=okk?PARES.length:melhor; resp.audicao_nivel=nivel; resp.audicao_acertos=nivel; resp.audicao_niveis=PARES.length;
         const nb=c.querySelector(".aud-nv"); if(nb) nb.remove();
-        res.innerHTML=(okk?'<span class="bom">Acertou até o último!</span>':`<span class="bom">${TREINOU}</span>`)+fraseNivel("ouvido",nivel,PARES.length);
+        res.innerHTML=(okk?(PREVIA&&erros>0?'<span class="bom">Chegou até o último.</span>':'<span class="bom">Acertou até o último!</span>'):`<span class="bom">${TREINOU}</span>`)+fraseNivel("ouvido",PREVIA&&erros>1?Math.min(nivel,Math.ceil(PARES.length*.4)):nivel,PARES.length);   /* 10/12 · trava 4 dos novos (só na prévia): com erros no caminho, não diz "acertou até o último" nem "pega detalhes que pouca gente percebe" */
         setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); }); }); };
     rod(); },
   /* (Sala 21) as 4 texturas usam as fotos fixas tato-1..4 (não dependem mais da ordem da lista da Fase 1) */
@@ -2242,7 +2244,7 @@ function jeitoDados(){ const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="complet
            corpo?{ic:"✦",t:"No corpo",v:corpo==="Igual"?"Ficou igual":corpo}:null ].filter(Boolean); }
 /* 30/11 · Sala 30: "Seu jeito de sentir" em 3 frases com o que ela fez e o que isso diz */
 function jeitoFrases(){ const seg=s=>Math.round(+resp["jogo_"+s.id+"_seg"]||0);
-  const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&seg(s)>0).sort((a,b)=>seg(a)-seg(b));
+  const feitos=SENT.filter(s=>resp["jogo_"+s.id]==="completou"&&seg(s)>0&&!(PREVIA&&(resp[s.id+"_nivel"]===0||seg(s)<5))).sort((a,b)=>seg(a)-seg(b));   /* 10/12 · trava 4 dos novos (só na prévia): jogo de nível 0 ou de menos de 5 s não vira "responde rápido" */
   const cu=null, F=[];   /* 01/12: o "quanto curtiu" saiu */
   const rap=feitos[0], dev=feitos.length>1?feitos[feitos.length-1]:null;
   if(rap) F.push(`No jogo "${rap.jogo}" (${rap.s}), você foi direto ao ponto: ${seg(rap)} segundos. Esse sentido responde rápido em você.`);
@@ -2968,7 +2970,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=53"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=13"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=31"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=2"><\/script>')</script>
