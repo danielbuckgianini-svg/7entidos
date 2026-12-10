@@ -26,6 +26,9 @@ const DUPLAS = {
  gen:[["ajudar a vizinha com as sacolas","defender sua opinião numa reunião"],["cuidar das plantas","ganhar um jogo de tabuleiro"],["cozinhar para os outros","ser servida num restaurante"],["abraço de reconciliação","dizer \"não\" com firmeza"]],
  cal:[["tranquila olhando a chuva forte","chorando de emoção num filme"],["lendo calma no avião","segurando a mão de alguém no avião"],["fila longa, sem pressa","olhando o relógio na fila"],["meditando numa pedra à beira-mar","gritando na montanha-russa"]]
 };
+/* 10/12 · avaliação do time, item 19 (só na prévia): fotos do dia a dia de gente 45+. Sai a montanha-russa,
+   entra a torcida gritando no gol, no bar (foto real que já está no app). A resposta guardada é por posição: nada muda nela. */
+if(typeof PREVIA!=="undefined" && PREVIA) DUPLAS.cal[3][1]="gritando no gol do time";
 const TIPOS = {
  ext:{e:"☀️",n:"Sol de verão",f:"Você ilumina qualquer lugar e se enche de energia com gente por perto.",cor:"#ffcf3f"},
  abe:{e:"🌊",n:"Mar aberto",f:"Curiosa, você adora provar, ver e sentir o que ainda não conhece.",cor:"#5ec8ff"},
@@ -58,7 +61,7 @@ function tiNovo(){ return {v:1,dia:0,resp:{},pontos:{ext:0,abe:0,gen:0,org:0,cal
 function tiCarrega(){ if(TI) return TI; try{ TI=JSON.parse(localStorage.getItem(CHAVE_TI)||"null"); }catch(e){} if(!TI||TI.v!==1) TI=tiNovo(); return TI; }
 function tiSalva(){ try{ localStorage.setItem(CHAVE_TI,JSON.stringify(TI));
   /* pista para a régua e as próximas fases (nunca aparece para ela) */
-  localStorage.setItem("7e_pistas_tracos",JSON.stringify({pontos:TI.pontos,respondidas:Object.keys(TI.resp).length,tipo:TI.tipo})); }catch(e){} }
+  localStorage.setItem("7e_pistas_tracos",JSON.stringify({pontos:TI.pontos,respondidas:Object.keys(TI.resp).length,tipo:TI.negou?null:TI.tipo})); }catch(e){} }   /* o "não" dela manda: sem tipo para as outras fases */
 function hoje(){ if(typeof window.rgHojeStr==="function") return window.rgHojeStr(); const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 window.tiEstado = () => { tiCarrega(); return {diasFeitos:TI.dia, pronto:TI.dia>=4, hojeFeito:TI.datas.includes(hoje()), tipo:TI.tipo}; };
 window.tiPontos = () => { tiCarrega(); return Object.assign({},TI.pontos); };
@@ -82,6 +85,7 @@ const css=document.createElement("style"); css.textContent=`
 .ti-uma .rg-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(180deg,transparent,rgba(5,9,26,.92) 55%)}
 .ti-sn{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:380px;margin:0 auto}
 .ti-sn .btn{min-height:56px;font-size:18px}
+.ti-deonde{font-size:18px;line-height:1.4;margin:10px 0 0;opacity:.95}.ti-conf{margin:14px 0 6px}.ti-conf h3{font:600 22px Fraunces,Georgia,serif;margin:0 0 8px}.ti-confbt{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:0 auto}
 .ti-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
 .ti-gal button{all:unset;cursor:pointer;position:relative;border-radius:14px;overflow:hidden;border:2px solid transparent}
 .ti-gal .rg-ft{aspect-ratio:1}
@@ -228,7 +232,27 @@ function tiVolteAmanha(){ window.rgTopo("teste de imagens");
 /* ---------- 3 · o resultado (só o tipo e uma frase) ---------- */
 /* 08/12 · Daniel: o nome do tipo ("Lago calmo" etc.) nunca aparece para a pessoa; só a frase. Só na prévia por enquanto. */
 const SEM_NOME = typeof PREVIA!=="undefined" && PREVIA;
-function tiResultadoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
+/* 10/12 · item 19 (só na prévia): o tipo diz de onde veio (até 2 escolhas dela no teste que levaram a ele) e pergunta "Isso é você?".
+   "Não muito" mostra os 2 outros jeitos mais perto das respostas dela e "Nenhuma dessas" (aí o app não fica com tipo nenhum). */
+function tiDeOnde(t){ const L=[]; for(let d=1; d<=4 && L.length<2; d++) duplasDoDia(d).forEach(x=>{ if(L.length<2 && x.t===t && TI.resp[x.t+"-"+x.i]==="a") L.push(x.a); }); return L; }
+function tiDeOndeHTML(t){ if(!PREVIA) return ""; const L=tiDeOnde(t);
+  if(TI.cruzou && TI.cruzou.escolheu===t && TI.cruzou.teste!==t) return `<p class="ti-deonde">Você escolheu esta frase quando eu perguntei.</p>`;
+  if(!L.length) return "";
+  return `<p class="ti-deonde">Porque no teste você escolheu ${L.map(x=>"“"+esc(x)+"”").join(" e ")}.</p>`; }
+function tiConfirmaHTML(){ if(!PREVIA || TI.confirmou) return "";
+  return `<div class="ti-conf" id="ticonf"><h3>Isso é você?</h3><div class="ti-confbt"><button class="btn" type="button" onclick="tiConfirma(1)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(0)">Não muito</button></div></div>`; }
+window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
+  if(sim){ TI.confirmou="sim"; TI.negou=false; tiSalva(); const c=document.getElementById("ticonf"); if(c) c.outerHTML=`<p class="ti-deonde">Anotado.</p>`; return; }
+  const t=TI.tipo||tiTipo(), outros=TRACOS.filter(k=>k!==t).sort((a,b)=>(TI.pontos[b]||0)-(TI.pontos[a]||0)).slice(0,2);
+  const c=document.getElementById("ticonf"); if(!c) return;
+  c.innerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${TIPOS[k].e} ${esc(TIPOS[k].f)}</span></button>`).join("")}
+    <button class="rg-op rg-opl" type="button" onclick="tiTroca2('')"><span class="rg-lt">Nenhuma dessas</span></button></div>`; };
+window.tiTroca2 = function(k){ try{ click(); }catch(e){} tiCarrega(); const t=TI.tipo||tiTipo();
+  if(k){ TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; TI.confirmou="trocou"; TI.negou=false; }
+  else { TI.confirmou="nenhuma"; TI.negou=true; }
+  tiSalva(); tiResultado(false, true); };
+function tiResultadoHTML(){ if(PREVIA && TI.negou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. O teste fica só como uma pista.</p></div>`;
+  const T=TIPOS[TI.tipo||tiTipo()];
   return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div>${SEM_NOME?"":`<h2>${T.n}</h2>`}<p>${esc(T.f)}</p>
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div>
     ${AVISO?`<p class="ti-aviso">${AVISO}</p>`:""}`; }
@@ -245,7 +269,7 @@ function tiDasFases(){ const pts={}; TRACOS.forEach(t=>pts[t]=0);
   let best=null; TRACOS.forEach(t=>{ if(pts[t]>0 && (!best || pts[t]>pts[best])) best=t; }); return best && pts[best]>=3 ? best : null; }
 const OPOSTOS = {ext:["cal","org"], cal:["ext","abe"], abe:["org","cal"], org:["abe","ext"], gen:[]};
 function tiDiscorda(){ const t=TI.tipo||tiTipo(), f=tiDasFases(); return f && f!==t && (OPOSTOS[t]||[]).includes(f) ? f : null; }
-window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTipo(); TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; tiSalva(); tiResultado(true, true); };
+window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTipo(); TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; TI.confirmou="cruzou"; tiSalva(); tiResultado(true, true); };   /* já respondeu "Isso é você?" */
 function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
   if(PREVIA && novo && !jaCruzou && !TI.cruzou){ const alt=tiDiscorda();
     if(alt){ const t=TI.tipo||tiTipo(), A=TIPOS[t], B=TIPOS[alt];
@@ -261,7 +285,7 @@ function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
     ${PREVIA?tiFechoHTML():tiResultadoHTML()}
     ${novo&&window.plantaFestaHTML?plantaFestaHTML(5):""}
     ${PREVIA?`<div class="ti-com">${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6 →</button>`:voltaMapa()}
-      ${TI.confirmou?`<button class="slink" type="button" onclick="tiCompartilha()">Mandar para uma amiga</button>`:""}</div>`
+      ${TI.confirmou&&!TI.negou?`<button class="slink" type="button" onclick="tiCompartilha()">Mandar para uma amiga</button>`:""}</div>`
     :`<div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar</button>
     ${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6</button>`:voltaMapa()}</div>`}`); }
 /* duas escolhas dela, das Fases 1 e 4, que ligam ao tipo (só o que ela escolheu) */
@@ -277,12 +301,16 @@ function tiPergunta(novo){ const T=TIPOS[TI.tipo||tiTipo()], D=tiDuasDela();
     <div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><p>${esc(T.f)}</p></div>
     ${D.length?`<ul class="ti-liga">${D.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
     <h2>Isso é você?</h2>
-    <div class="ti-com"><button class="btn" type="button" onclick="tiConfirma(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(false)">Não muito</button></div>`); }
-window.tiConfirma = function(sim){ try{ click(); }catch(e){} TI.confirmou=!!sim; tiSalva();
+    <div class="ti-com" id="ticonf"><button class="btn" type="button" onclick="tiConfirma(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(false)">Não muito</button></div>`); }
+/* "Sim" → o nome e o compartilhar; "Não muito" → os 2 outros jeitos mais perto das respostas dela e "Nenhuma dessas" (tiTroca2) */
+window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
   try{ if(window.FICHA) FICHA.escreve(5,{id:"f5:confirma",tipo:"prova",item:TI.tipo,rotulo:sim?"confirmou o tipo":"disse que não é o tipo",forca:sim?"forte":"fraca"}); }catch(e){}
-  tiResultado(false, true); };
+  if(sim){ TI.confirmou="sim"; TI.negou=false; tiSalva(); return tiResultado(false, true); }
+  const t=TI.tipo||tiTipo(), outros=TRACOS.filter(k=>k!==t).sort((a,b)=>(TI.pontos[b]||0)-(TI.pontos[a]||0)).slice(0,2), c=document.getElementById("ticonf"); if(!c) return;
+  c.outerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${TIPOS[k].e} ${esc(TIPOS[k].f)}</span></button>`).join("")}
+    <button class="rg-op rg-opl" type="button" onclick="tiTroca2('')"><span class="rg-lt">Nenhuma dessas</span></button></div>`; };
 function tiFechoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
-  if(!TI.confirmou) return `<div class="ti-res" style="--k:${T.cor}"><p>Tudo bem. O que vale é o que você sente. Eu continuo prestando atenção.</p></div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`;
+  if(TI.negou || !TI.confirmou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. Eu continuo prestando atenção.</p></div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`;
   return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><h2>${esc(T.n)}</h2><p>${esc(T.f)}</p>
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`; }
 

@@ -221,7 +221,7 @@ function quantas(){ var t = "gratis"; try{ t = (LIB.plano() || {}).tipo || "grat
 var carregando = null;
 function rei(){ if(window.REI) return Promise.resolve(window.REI);
   function um(nome){ return new Promise(function(ok){ var sc = document.createElement("script");
-    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=6";
+    sc.src = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + "servidor-rei/" + nome + "?v=7";
     sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
   if(!carregando) carregando = um("rei-logica.js").then(function(){ return um("rei-banco-extra.js"); }).then(function(){ return um("rei-fios.js"); }).then(function(){ return window.REI || null; });
   return carregando; }
