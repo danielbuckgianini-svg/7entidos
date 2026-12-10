@@ -1360,8 +1360,11 @@ function rgFotoF1Sit(id){ const nome=SIT_FOTO_F1[id]; if(!nome) return null; for
 function rgTemFotoSit(id){ return !SIT_SEM_FOTO.has(id) || !!rgFotoF1Sit(id); }
 function rgFotoSitHTML(id){ if(!SIT_SEM_FOTO.has(id)) return rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg"); const f=rgFotoF1Sit(id); return f ? rgFotoHTML(f) : rgFotoHTML(CANVA+"sit-"+id+".jpg","sit-"+id+".jpg"); }
 /* candidatas, em ordem: a do número → as das fotos que ela escolheu na Fase 1 → as gerais (começando pelo sentido daquele número) */
+/* 10/12 · Vicente 4.3 (Bloco E, SÓ NA PRÉVIA): uma cena por tema. Praia, som do mar e orla eram a mesma cena 3 vezes */
+const SIT_TEMA = {praia:"mar", orla:"mar", mar:"mar", prancha:"mar", cafe:"cafe", padaria:"cafe", cozinhar:"comida", comidavo:"comida"};
 function rgMotCandidatas(n){ const F=rgF3(), ja=new Set(F.seq.concat(Object.keys(F.cob),RG.motFila||[])), lista=[];
-  const poe=id=>{ if(id&&SIT[id]&&!ja.has(id)&&!lista.includes(id)&&rgTemFotoSit(id)) lista.push(id); };   /* 01/12: sem foto, não entra */
+  const temas=new Set(PREVIA?[...ja].map(id=>SIT_TEMA[id]).filter(Boolean):[]);
+  const poe=id=>{ if(id&&SIT[id]&&!ja.has(id)&&!lista.includes(id)&&rgTemFotoSit(id)){ const t=PREVIA&&SIT_TEMA[id]; if(t&&temas.has(t)) return; if(t) temas.add(t); lista.push(id); } };   /* 01/12: sem foto, não entra */
   if(n!=null) poe(rgSitDe(n));
   rgGostos().forEach(g=>poe(g&&SIT_FASE1[g]));
   const sent=n!=null&&RG.reg[n]?RG.reg[n].sentido:null;
@@ -1590,8 +1593,8 @@ if(PREVIA){ const f4Orig=window.f4Motivos;
 const F4_MIN = 5;
 const rgF4Feitas = () => (RG.f4Rodada||[]).length;
 /* sem situação nova, repete uma já respondida em outra vez (nunca uma desta rodada) */
-function rgF4Repete(){ const ja=new Set((RG.f4Rodada||[]).concat(RG.motFila||[]));
-  const s=SITUACOES.find(x=>x.dia>0&&SIT[x.id]&&!ja.has(x.id)&&rgTemFotoSit(x.id)); if(!s) return false;
+function rgF4Repete(){ const ja=new Set((RG.f4Rodada||[]).concat(RG.motFila||[])), temas=new Set(PREVIA?[...ja].map(id=>SIT_TEMA[id]).filter(Boolean):[]);
+  const s=SITUACOES.find(x=>x.dia>0&&SIT[x.id]&&!ja.has(x.id)&&rgTemFotoSit(x.id)&&!(PREVIA&&SIT_TEMA[x.id]&&temas.has(SIT_TEMA[x.id]))); if(!s) return false;
   RG.motFila=(RG.motFila||[]).concat(s.id); rgSalva(); return true; }
 function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o "Modo teste · opções" aparece também na Fase 4 */
   if(!temF3()) return rgF4Fim();
@@ -1613,7 +1616,7 @@ window.rgF4Contagem = function(){ try{ if(!temF3()) return null; const F=rgF3(),
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n=motFeitas();
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
-    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais.</p></div>${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
+    <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${PREVIA?"Agora eu sei por que as coisas te fazem bem.":"Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."}</p></div>${/* 10/12 · Vicente (Bloco E, SÓ NA PRÉVIA): a fala de 27 palavras vira 9; a gravação inteira continua no botão */""}${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
     <h2>${rgF4Top()||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
     ${window.plantaFestaHTML?plantaFestaHTML(4):""}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>
