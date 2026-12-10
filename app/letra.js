@@ -35,7 +35,8 @@ var css = [
 "html.letra2 #const .l2-pl{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:48px;height:48px;border-radius:12px;overflow:hidden;display:grid;place-items:center}",
 "html.letra2 #const .l2-pl img{width:48px;height:48px;object-fit:cover}",
 "html.letra2 #const .l2-pl svg{display:none}",
-"html.letra2 #const #plmini{display:none!important}"
+"html.letra2 #const #plmini{display:none!important}",
+"html.letra2 #const .l2-conta{display:block;font:700 18px/1.1 Manrope,system-ui,sans-serif;color:var(--luz-acao,#f5c542);margin-top:2px}"
 ].join("\n");
 var st = document.createElement("style"); st.id = "letra2css"; st.textContent = css; document.head.appendChild(st);
 
@@ -46,10 +47,13 @@ function topo(){
   var txt = x.textContent || "", m = /Fase\s*(\d)/i.exec(txt);
   if(!m){ if(x.dataset.l2) { delete x.dataset.l2; } return; }
   var n = +m[1]; if(n < 1 || n > 7) return;
-  var chave = "f" + n;
+  /* 10/12 · Regra de ouro 3 (Sala 33, varredura): o topo antigo da Fase 2 dizia quantos jogos ela já fez ("3 de 7"); o topo novo tinha apagado.
+     O contador volta embaixo do nome da fase, ("3 de 7 jogos"). Nas outras fases a própria tela já conta. */
+  var cm = n === 2 && /(\d+)\s*de\s*(\d+)/.exec(txt.replace(/Fase\s*\d/i, "")), conta = cm ? cm[1] + " de " + cm[2] + " jogos" : "";
+  var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && x.querySelector(".l2-fase")) return;
   x.dataset.l2 = chave;
-  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase">Fase ' + n + ' · ' + NOMES[n] + '</span>';
+  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase">Fase ' + n + ' · ' + NOMES[n] + (conta ? '<small class="l2-conta">' + conta + '</small>' : '') + '</span>';
   var c = document.getElementById("const"), pl = c && c.querySelector(".l2-pl");
   if(c && !pl && typeof window.plantaMiniHTML === "function"){
     try{

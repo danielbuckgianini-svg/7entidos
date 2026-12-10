@@ -93,6 +93,10 @@ function topo(s,k,dica){ const L=SEQ[s.id], nome=L[k][1];
     <h2 class="jtit">${esc(nome)}</h2><p class="dica curta">${esc(dica)}</p>
     ${window.BRISA_SEM_ROBO?"":`<div class="f2j-ouvir"><button class="btn sec" type="button" data-t="${esc(dica)}" onclick="brisaFala(this.dataset.t,this)">▶ Ouvir a Brisa</button></div>`}`; }
 
+/* 10/12 · regra de ouro 3 (Sala 33): o fim de um sentido diz qual vem depois ("A seguir: Olfato."), não só "o próximo sentido" */
+function proximo(s){ try{ const i=SENT.indexOf(s), o=ORDEM_JOGOS, k=o.indexOf(i);
+  if(k>=0 && k<o.length-1) return "A seguir: "+SENT[o[k+1]].s+"."; if(k===o.length-1) return "Esse foi o último jogo da Fase 2."; }catch(e){}
+  return "Vamos para o próximo sentido."; }
 /* roda os 3 jogos de um sentido, um por tela */
 function sequencia(s,fim,JS){
   let k=0;
@@ -104,7 +108,7 @@ function sequencia(s,fim,JS){
     window.VOLTA_SUB = meu>0 ? ()=>{ k=meu-1; vai(); } : null;
     JS[meu](s,meu,()=>{ if(k!==meu) return; window.PULA_SUB=null; k=meu+1; setTimeout(vai,900); }); };
   const fecha=()=>{ window.PULA_SUB=null; window.VOLTA_SUB=null;
-    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: ${s.id==="tato"?"os jogos do tato":"o jogo do olhar"}.</h2><p class="dica curta">Vamos para o próximo sentido.</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
+    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: ${s.id==="tato"?"os jogos do tato":"o jogo do olhar"}.</h2><p class="dica curta">${esc(proximo(s))}</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
   vai(); }
 
 /* ======================= TATO ======================= */

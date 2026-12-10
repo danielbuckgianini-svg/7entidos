@@ -115,12 +115,12 @@ function rodada1(k){
     <div class="ts-ops">${R1.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR1(${k},'${v}')">${t}</button>`).join("")}</div>
     <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
 }
-/* rodada 2: só os que ela ama */
+/* rodada 2: só os que ela ama (10/12 · regra de ouro 3: o 1º cartão também mostra "1 de N") */
 function rodada2(n){
   const L = amados(), k = L[n];
   window.VOLTA_SUB = () => n>0 ? rodada2(n-1) : rodada1(CARTOES.length-1);
   const atual = r2()[IDS[k]];
-  mostra(`<div class="rot ts-rot">${n===0?"Agora, só o que você ama":"O que você ama · "+(n+1)+" de "+L.length}</div>
+  mostra(`<div class="rot ts-rot">${n===0?"Agora, só o que você ama · 1 de "+L.length:"O que você ama · "+(n+1)+" de "+L.length}</div>
     ${foto(k,true)}<h2 class="ts-nome">${esc(CARTOES[k])}</h2>
     <p class="ts-q">Quanto você faz isso?</p>
     <div class="ts-ops">${R2.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR2(${n},'${v}')">${t}</button>`).join("")}</div>
