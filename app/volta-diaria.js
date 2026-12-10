@@ -231,7 +231,7 @@ if(typeof window.desenha === "function"){ var dsAntes = window.desenha;
 
 /* ---------------- BLOCO 3 · EVENTOS da Fase 1 (só o nome; vão pela ponte do app Android) ----------------
    fase1_tela_1, fase1_tela_2, … uma por tela da Fase 1 (na ordem em que aparecem), até o retrato (fim1). */
-window.VD = { ler:ler, diaN:diaN, mostraCarta:mostraCarta, cartaDoDia:cartaDoDia };
+window.VD = { ler:ler, diaN:diaN, mostraCarta:mostraCarta, cartaDoDia:cartaDoDia, avisoHTML:avisoHTML, ligaAviso:ligaAviso };   /* 10/12 · hackathon: o aviso ganha tela própria no fim da Fase 1 */
 })();
 /* ENTREGA DO AVISO (05/12): o "sim" e o horário ficam guardados no celular, e o celular já mostra um aviso de verdade
    (o service worker). Para o aviso chegar TODO DIA, no horário, com o app fechado, falta uma destas duas peças

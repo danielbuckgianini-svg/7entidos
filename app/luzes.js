@@ -16,6 +16,9 @@ var LUZES = {
            acao:"#d9861c", acaoTexto:"#1f1606", destaque:"#8c4a0c", claro:true },
   tarde: { fundo1:"#f6dcb6", fundo2:"#ecc193", brilho:"rgba(255,236,200,.45)", texto:"#3a2418", suave:"#5e3b26", cartao:"#fff6ea", borda:"#e9c79c",
            acao:"#b4541e", acaoTexto:"#ffffff", destaque:"#7f3410", claro:true },
+  /* 10/12 noite · identidade A "Cafuné" (aprovada; pendência sala33-hackathon-1012): fixa, não muda com o relógio */
+  cafune: { fundo1:"#FBF4EA", fundo2:"#FBF4EA", brilho:"rgba(232,163,61,.10)", texto:"#2B1D16", suave:"#5a463a", cartao:"#F1D9C9", borda:"#e6cdb9",
+           acao:"#B4532A", acaoTexto:"#ffffff", destaque:"#B4532A", claro:true },
   noite: { fundo1:"#141c48", fundo2:"#0b1131", brilho:"rgba(242,184,75,.16)", texto:"#f4ead8", suave:"#c9cfe6", cartao:"#1b2457", borda:"#2e3a78",
            acao:"#f2b84b", acaoTexto:"#1a1206", destaque:"#f2b84b", claro:false }
 };
@@ -24,7 +27,7 @@ function escolhida(){
   var m = /[?&]luz=(manha|tarde|noite|auto)/.exec(location.search);
   try{ if(m){ if(m[1] === "auto") localStorage.removeItem("7e_luz_teste"); else localStorage.setItem("7e_luz_teste", m[1]); } }catch(e){}
   var t = null; try{ t = localStorage.getItem("7e_luz_teste"); }catch(e){}
-  return LUZES[t] ? t : pelaHora();
+  return LUZES[t] ? t : "cafune";   /* 10/12 · identidade A: a prévia fica sempre em Cafuné (?luz=manha|tarde|noite ainda mostra as luzes antigas) */
 }
 var atual = null, L = null;
 
@@ -59,7 +62,7 @@ function aplicaTema(nome){
 }
 
 /* ---------- 2) o acerto de cor (só manhã e tarde; a noite já é azul) ---------- */
-var PULA = "img,video,canvas,svg,picture,source,iframe,#previa-nav,#previa-nav *,#libpainel,#libpainel *,.pvbar,.pvbar *";
+var PULA = "img,video,canvas,svg,picture,source,iframe,#idA-barra,#idA-barra *,#previa-nav,#previa-nav *,#libpainel,#libpainel *,.pvbar,.pvbar *";
 function sobreFoto(el){ var p = el.parentElement; if(!p) return false; var pos = getComputedStyle(el).position;
   if((pos === "absolute" || pos === "fixed") && p.querySelector(":scope > img, :scope > picture, :scope > video, :scope > .ts-foto img")) return true;
   return !!el.closest(".ts-foto,.pc,.ph,.sabcol .ph,.f7c-palco,.ct-ver .ct-img"); }

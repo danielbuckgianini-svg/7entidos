@@ -53,6 +53,9 @@ css.textContent = `
 .ts-ops{display:grid;gap:10px;width:min(420px,100%);margin:0 auto}
 .ts-ops .btn{width:100%;box-sizing:border-box;min-height:60px;font-size:22px}   /* 06/12: 4 respostas (com "Não gosto") cabem na tela */
 .ts-ops .btn.sel{outline:4px solid #fff;outline-offset:2px}
+.ts-iguais .btn,.ts-iguais .btn.sec{background:rgba(255,255,255,.06)!important;color:#f4ecdc!important;border:2px solid rgba(245,197,66,.6)!important}   /* 10/12 · hackathon F1: as 4 respostas iguais (nenhuma em destaque) */
+.ts-iguais .btn.sel{background:rgba(245,197,66,.22)!important}
+.ts-acolhe{font:600 21px/1.4 Fraunces,Georgia,serif;color:#f5e6b8;text-align:center;margin:14px auto 0;max-width:420px}
 .ts-ops.atr .btn{min-height:64px;font-size:20px}
 .ts-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
 .ts-trio span{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:18px;font-weight:700;line-height:1.25}
@@ -112,7 +115,7 @@ function rodada1(k){
   const atual = r1()[IDS[k]];
   mostra(`<div class="rot ts-rot">Tesouro escondido · ${k+1} de ${CARTOES.length}</div>
     ${foto(k,true)}<h2 class="ts-nome">${esc(CARTOES[k])}</h2>
-    <div class="ts-ops">${R1.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR1(${k},'${v}')">${t}</button>`).join("")}</div>
+    <div class="ts-ops ts-iguais" id="tsops">${R1.map(([v,t])=>`<button class="btn sec ${atual===v?"sel":""}" type="button" onclick="tsR1(${k},'${v}')">${t}</button>`).join("")}</div>
     <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
 }
 /* rodada 2: só os que ela ama (10/12 · regra de ouro 3: o 1º cartão também mostra "1 de N") */
@@ -123,7 +126,7 @@ function rodada2(n){
   mostra(`<div class="rot ts-rot">${n===0?"Agora, só o que você ama · 1 de "+L.length:"O que você ama · "+(n+1)+" de "+L.length}</div>
     ${foto(k,true)}<h2 class="ts-nome">${esc(CARTOES[k])}</h2>
     <p class="ts-q">Quanto você faz isso?</p>
-    <div class="ts-ops">${R2.map(([v,t])=>`<button class="btn ${atual===v?"sel":""}" type="button" onclick="tsR2(${n},'${v}')">${t}</button>`).join("")}</div>
+    <div class="ts-ops ts-iguais">${R2.map(([v,t])=>`<button class="btn sec ${atual===v?"sel":""}" type="button" onclick="tsR2(${n},'${v}')">${t}</button>`).join("")}</div>
     <button class="ts-pula" type="button" onclick="pular()">Pular →</button>`);
 }
 /* fim: ama e quase nunca faz → "O que atrapalha?" */
@@ -148,14 +151,25 @@ window.tsVai = (f,n) => { click(); f==="r1" ? rodada1(n) : rodada2(n); };
 window.tsR1 = (k,v) => { if(ocupado) return; click(); vibra(8);
   r1()[IDS[k]] = v; if(v!=="amo") delete r2()[IDS[k]];
   salvaLocal();
+  /* 10/12 · hackathon F1: no máximo 10 perguntas no Tesouro (antes, até 20: a 2ª rodada repetia os cartões do "Amo").
+     Quando ela toca "Amo", a pergunta "Quanto você faz isso?" aparece na mesma tela, no lugar das 4 respostas. */
+  if(v==="amo"){ const ops=document.getElementById("tsops"); if(ops){ const q=document.createElement("p"); q.className="ts-q"; q.textContent="E quanto você faz isso?";
+      ops.before(q); ops.innerHTML=R2.map(([v2,t])=>`<button class="btn sec" type="button" onclick="tsR1b(${k},'${v2}')">${t}</button>`).join(""); return; } }
   if(k < CARTOES.length-1) return rodada1(k+1);
-  amados().length ? rodada2(0) : fimTesouro(); };
+  { const L = amados(), n = L.findIndex(j=>!r2()[IDS[j]]); n>=0 ? rodada2(n) : fimTesouro(); } };
+window.tsR1b = (k,v) => { if(ocupado) return; click(); vibra(8); r2()[IDS[k]] = v; salvaLocal();
+  if(k < CARTOES.length-1) return rodada1(k+1);
+  const L = amados(), n = L.findIndex(j=>!r2()[IDS[j]]); n>=0 ? rodada2(n) : fimTesouro(); };
 window.tsR2 = (n,v) => { if(ocupado) return; click(); vibra(8);
   const L = amados(); r2()[IDS[L[n]]] = v; salvaLocal();
   if(n < L.length-1) return rodada2(n+1);
   fimTesouro(); };
 window.tsAtrapalha = b => { if(ocupado) return; click(); vibra(8);
   resp.tesouro_atrapalha = b.textContent; resp.tesouro_atrapalha_de = amaQuaseNunca().map(k=>IDS[k]);
+  /* 10/12 · hackathon F1: uma frase de acolhida quando ela conta o que atrapalha (antes, a tela só passava) */
+  const t = b.textContent.trim(), ops = b.closest(".ts-ops"); b.classList.add("sel");
+  const ACOLHE = {"Falta de tempo":"A falta de tempo pesa","Cansaço":"O cansaço pesa","Falta de dinheiro":"A falta de dinheiro pesa","Não tenho companhia":"Fazer sem companhia pesa","Esqueço de fazer":"Na correria, a gente esquece"};
+  if(ops && ACOLHE[t]){ ops.insertAdjacentHTML("afterend", `<p class="ts-acolhe" role="status">Obrigada por me contar. ${ACOLHE[t]}, e tudo bem. Eu guardo isso com carinho.</p>`); ops.querySelectorAll("button").forEach(x=>x.disabled=true); return setTimeout(sair, 2200); }
   sair(); };
 
 /* "Pular" no Tesouro pula só o cartão da tela (sem a pergunta "por quê?") */

@@ -562,11 +562,26 @@ function pico(s){
   var fim = nova ? (nova.ia && nova.ia.fecho ? nova.ia.fecho : nova.leitura) : "";
   var dez = ""; try{ var sc10 = window.F7_SUCO ? window.F7_SUCO().seu_10 : null; if(sc10 && sc10.o_que) dez = sc10.o_que; }catch(x){}
   var falaFim = conf.length ? "Agora eu sei o que te faz bem. Vamos começar?" : (dez ? "Ainda estou te conhecendo. Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ". Outro dia eu te pergunto de outro jeito." : "Ainda estou te conhecendo. Outro dia eu te pergunto de outro jeito.");
+  /* 10/12 · hackathon F6 (prévia): o fecho diz o que ela ganhou ("Confirmei N coisas sobre você") e mostra o que eu guardo, em frases curtas;
+     se ela tirou tudo, o "não" dela vence: "Ainda não acertei, vamos com calma amanhã". O botão diz para onde vai. */
+  if(PREVIA){ try{ window.FICHA && FICHA.marcaFase(6); }catch(x){} try{ LIB.terminou(6); }catch(x){}   /* a carta do fim da Fase 6 vem por cima deste fecho, com "Seguir para a Fase 7" */
+    var n = Math.min(3, conf.length), guardo = conf.slice(0, 3).map(function(p){ return curta(p.leitura); }).filter(Boolean);
+    falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";
+    if(!n && dez) falaFim += " Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ".";
+    return mostra('<div class="rot">Fase 6 completa</div><h2>' + e(falaFim) + '</h2>' +
+      (guardo.length ? '<div class="f6k-guardo"><p class="sub">O que eu guardo sobre você:</p><ul>' + guardo.map(function(t){ return '<li>' + e(t) + '</li>'; }).join("") + '</ul></div>' : '') +
+      (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
+      '<button class="btn" type="button" onclick="f6kChave()">Seguir para a Fase 7 →</button>' + painelIA6(s),
+      function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} }); }
   mostra('<div class="rot">Fase 6 completa</div>' + (fim ? '<p class="f6k-pico">' + e(fim) + '</p>' : '') +
     brisa(falaFim) + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
     '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>' + painelIA6(s),
     function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
 }
+/* 10/12 · hackathon F6: frase curta, sem cortar no meio (até o 1º ponto, no máximo ~14 palavras inteiras) */
+function curta(t){ t = String(t || "").trim(); if(!t) return ""; var a = t.split(/(?<=[.!?])\s+/)[0], w = a.split(/\s+/);
+  if(w.length > 16){ var c = a.split(/[,;:]\s+/)[0]; if(c.split(/\s+/).length >= 4 && c.split(/\s+/).length <= 16) a = c; }
+  return a.replace(/[,;:]$/, "").replace(/([^.!?])$/, "$1."); }
 window.f6kChave = function(){ tq();
   try{ window.FICHA && FICHA.marcaFase(6); }catch(x){} try{ LIB.terminou(6); }catch(x){}
   if(typeof window.f7Chave === "function") return window.f7Chave();

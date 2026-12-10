@@ -240,14 +240,14 @@ var MAIS_B = {
   equilibrio:[ ["fique na ponta dos pés por alguns segundos, devagar","balance o corpo de um lado para o outro com uma música calma"],
           ["mude um móvel de lugar e veja o espaço novo","ande descalça pela casa um pouco"],
           ["chame alguém para uma volta no quarteirão","ensine a alguém um passo de dança antigo"],
-          [{t:"ande de bicicleta ou de balanço numa praça",fora:true},{t:"caminhe pela beira da praia sem pressa",fora:true}] ],
+          [{t:"ande de bicicleta ou de balanço numa praça",fora:true},{t:"caminhe sem pressa num lugar aberto perto de você",fora:true}] ],
   corpo:[ ["alongue os braços para cima como quem acorda","massageie as mãos devagar por um minuto"],
           ["deite no chão da sala e sinta as costas apoiadas","prepare um escalda-pés com água morna"],
           ["caminhe um pouco ao lado de alguém querido","proponha a alguém um alongamento de 3 minutos"],
           [{t:"faça uma caminhada curta à sombra das árvores",fora:true},{t:"sente num banco ao sol da manhã por uns minutos",fora:true}] ]
 };
 var MAIS_BT = {
-  natureza:[ ["procure um passarinho da janela","toque a terra de um vaso com os dedos"],["regue as plantas com calma, uma por uma","plante uma semente num copinho"],["dê uma mudinha de planta para alguém","mostre a alguém uma flor bonita que você viu"],[{t:"vá até a praia ou um parque só para olhar",fora:true},{t:"procure uma árvore florida no bairro",fora:true}] ],
+  natureza:[ ["procure um passarinho da janela","toque a terra de um vaso com os dedos"],["regue as plantas com calma, uma por uma","plante uma semente num copinho"],["dê uma mudinha de planta para alguém","mostre a alguém uma flor bonita que você viu"],[{t:"vá até um lugar com verde perto de você, só para olhar",fora:true},{t:"procure uma árvore florida no bairro",fora:true}] ],
   pessoas:[ ["escreva o nome de 3 pessoas que te fazem bem","olhe uma foto de alguém querido"],["prepare algo gostoso pensando em alguém da casa","deixe um bilhete carinhoso para alguém de casa"],["mande uma mensagem de bom dia para alguém","convide alguém para um café"],[{t:"cumprimente pelo nome alguém do seu caminho",fora:true},{t:"visite alguém que mora perto",fora:true}] ],
   aconchego:[ ["enrole-se numa manta por uns minutos","tome algo quente devagar, olhando pela janela"],["arrume a cama com capricho","acenda uma luz amarela e baixa à noite"],["chame alguém para ver um filme juntinho","prepare um lanche quentinho para dividir"],[{t:"sente num lugar tranquilo do bairro com uma bebida quente",fora:true},{t:"passe numa livraria ou num lugar calmo sem pressa",fora:true}] ],
   calma:[ ["respire devagar contando até 4 na entrada e na saída","olhe para o céu por um minuto sem pensar em nada"],["arrume uma gaveta com calma, sem pressa","deixe o celular em outro cômodo por meia hora"],["sente com alguém em silêncio por uns minutos","faça uma tarefa devagar junto com alguém"],[{t:"sente num banco de praça e só olhe em volta",fora:true},{t:"vá até um lugar com água e fique quieta um pouco",fora:true}] ],

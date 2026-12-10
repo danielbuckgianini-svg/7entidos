@@ -936,6 +936,9 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .sx-pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:var(--ouro);line-height:1}
 #voltar{font-size:19px!important;font-weight:800;padding:12px 20px!important;border:2px solid rgba(255,255,255,.35)!important;color:#f4ecdc!important;min-height:52px;box-sizing:border-box} /* 30/11 · Sala 30 */
 .jeito-fr2{font-size:19px;line-height:1.5;margin:10px 0;text-align:left} /* 30/11 · Sala 30 */
+.nasc-anos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:236px;overflow-y:auto;margin:12px 0 4px;padding:4px;border-radius:16px;border:1.5px solid rgba(169,179,209,.35);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nasc-ano{font:inherit;font-size:20px;font-weight:700;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.35);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+.nasc-ano.on{background:#f5c542;color:#15110a;border-color:#f5c542}
 </style>
 <style>
 /* ===== 10/12 · VISUAL DO BENTO · só vale com html.bento (prévia) ===== */
@@ -1258,9 +1261,9 @@ function mostra(html, depois){
   const velho=palco.querySelector(".cena");
   if(GV && velho && velho.contains(GV)){ try{ GV.pause(); }catch(e){} }
   const poe=()=>{ palco.innerHTML=`<div class="cena entra">${html}</div>`; window.scrollTo(0,0); if(depois) depois(palco.querySelector(".cena")); ocupado=false; };
-  if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); setTimeout(poe,430); } else poe();
+  if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); velho.setAttribute("inert",""); setTimeout(poe,PREVIA?180:430); } else poe();   /* 10/12 · hackathon, trava 3 (prévia): a tela que sai não segura o toque e a nova entra em 0,18 s */
 }
-function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} salvaLocal(); if(pos<R.length-1){ pos++; desenha(); } }
+function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} if(pos<R.length-1){ pos++; salvaLocal(); desenha(); } else salvaLocal(); }   /* 10/12 · hackathon, trava 5: guarda a tela para onde ela VAI (antes guardava a que acabou de fazer, e ao reabrir ela refazia o jogo) */
 function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
 const PULAVEIS=["brisa","nome","abre2","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* 01/12: ao tocar em "pular", vai direto para o próximo (sem perguntar o motivo). Continua guardando que aquele item foi pulado. */
@@ -1338,7 +1341,8 @@ function desenha(){
   document.body.classList.remove("emf3");
   document.querySelectorAll("body > .saborear").forEach(e=>e.remove());
   foco(null); botaoFundo(null);
-  const p=R[pos]; document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
+  const p=R[pos]; if(p&&p.f===2&&!inicio2){ inicio2=Date.now(); resp.inicio_fase2=resp.inicio_fase2||new Date().toISOString(); }   /* 10/12 · hackathon, trava 6: a Fase 2 começa a contar na 1ª tela dela, por qualquer caminho (antes, sem o "Começar a Fase 2", o relógio dizia "0 segundos") */
+  document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   document.getElementById("pularbtn").textContent = p.t==="jogo" ? "Pular este jogo →" : "Pular →";   /* 10/12 · Vicente 2.5 (só na prévia): diz que pula só o jogo da tela, não o sentido inteiro */
@@ -1480,35 +1484,30 @@ function signoDe(d,m){ for(const [n,mm,dd] of SIGNOS){ if(m<mm||(m===mm&&d<=dd))
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function nascFeito(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(e){ return true; } }
 function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}"); }catch(e){}
-  const anoMax=new Date().getFullYear()-18, opt=(a,b,sel,f)=>{ let h=""; for(let i=a;i<=b;i++) h+=`<option value="${i}" ${+sel===i?"selected":""}>${f?f(i):i}</option>`; return h; };
-  let anos=""; for(let a=anoMax;a>=anoMax-82;a--) anos+=`<option value="${a}" ${+v.a===a?"selected":""}>${a}</option>`;
-  /* 10/12 · avaliação do time, item 21 (só na prévia): a lista do ano abre perto de 1975 (antes abria em 2008).
-     O "--" (nada escolhido) fica entre 1976 e 1975: o celular abre a lista ali. Nada vem marcado por ela. */
-  const ANO_MEIO=1975;
-  if(PREVIA && !v.a){ anos=""; for(let a=anoMax;a>=anoMax-82;a--){ if(a===ANO_MEIO) anos+=`<option value="" selected>--</option>`; anos+=`<option value="${a}">${a}</option>`; } }
+  /* 10/12 · hackathon, trava 8: só o ANO de nascimento (antes dia, mês e ano). A lista abre perto de 1975, em botões grandes. */
+  const anoMax=new Date().getFullYear()-18, anoMin=anoMax-82;
+  let anos=""; for(let a=anoMin;a<=anoMax;a++) anos+=`<button type="button" class="nasc-ano${+v.a===a?" on":""}" data-a="${a}" aria-pressed="${+v.a===a}">${a}</button>`;
   /* 01/12 · plantinha, Bloco 1: o que ela é, em frase curta, com "Ouvir" */
   const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
     <div class="pl-apresenta"><div class="pl-apcol"><span class="pl-apft"><img src="${(NO_SITE?"/app/":"")}fotos-canva/${PREVIA?"plantinha-traco-1.webp":"plantinha-1-broto.jpg"}" alt="Sua plantinha" data-semfoto="1" onerror="this.remove()"></span>
       <button class="btn sec pl-ouvir" type="button" id="plouvir" onclick="brisaFala(this.dataset.t,this,'brisa-015.mp3')" data-t="${PL_TXT}">▶ Ouvir</button></div><p>${PL_TXT}</p></div>
-    <p class="sub">Para isso, me conta: qual é a sua data de nascimento? <span class="nasc-so">Fica só no seu celular.</span></p>
-    <div class="nasc">
-      <label>Dia<select id="nd"><option value="">--</option>${opt(1,31,v.d)}</select></label>
-      <label>Mês<select id="nm2"><option value="">--</option>${opt(1,12,v.m,i=>MESES[i-1])}</select></label>
-      <label>Ano<select id="na">${PREVIA&&!v.a?"":`<option value="">--</option>`}${anos}</select></label>
-    </div>
-    ${PREVIA?"":`<button class="slink nasc-hlink" type="button" id="nhlink" ${v.h?"hidden":""} onclick="this.hidden=true;document.getElementById('nhcx').hidden=false">Sei a hora em que nasci</button>
-      <label class="nasch" id="nhcx" ${v.h?"":"hidden"}>A hora em que nasceu (pode deixar em branco)<input id="nh" type="time" value="${esc(v.h||"")}"></label>`}
-    <p class="averr" id="nerr"></p>
+    <p class="sub">Para isso, me conta: em que ano você nasceu? <span class="nasc-so">Fica só no seu celular.</span></p>
+    <div class="nasc-anos" id="nanos" role="group" aria-label="Ano em que você nasceu">${anos}</div>
+    <p class="averr" id="nerr" role="status"></p>
     <button class="btn" type="button" onclick="seguirNasc()">Ganhar a minha plantinha</button>
-    <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNasc()">Prefiro não dizer</button></div></div>`); }
-function seguirNasc(){ const g=id=>{ const e=document.getElementById(id); return e?e.value:""; }, d=+g("nd"), m=+g("nm2"), a=+g("na"), h=g("nh");
-  if(!d||!m||!a){ document.getElementById("nerr").textContent="Escolha o dia, o mês e o ano."; return; }
-  const dt=new Date(a,m-1,d); if(dt.getMonth()!==m-1){ document.getElementById("nerr").textContent="Essa data não existe. Confira o dia."; return; }
-  click(); const sg=signoDe(d,m);
-  try{ localStorage.setItem("7e_nasc",JSON.stringify({d,m,a,h:h||""})); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
-  resp.local_nasc={d,m,a,h:h||""}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
-  try{ if(window.FICHA) FICHA.escreve(1,{id:"f1:signo",tipo:"signo",item:sg,rotulo:sg,forca:"fraca",extra:{hipotese:true,validar:"fase6",com_hora:!!h}}); }catch(e){}
+    <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNasc()">Prefiro não dizer</button></div></div>`, c=>{
+    const box=c.querySelector("#nanos"); if(!box) return;
+    const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');
+    if(alvo) requestAnimationFrame(()=>{ box.scrollTop=alvo.offsetTop-box.offsetTop-box.clientHeight/2+alvo.offsetHeight/2; });
+    box.onclick=e=>{ const b=e.target.closest(".nasc-ano"); if(!b) return; click(); box.querySelectorAll(".nasc-ano").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); box.dataset.a=b.dataset.a; const er=document.getElementById("nerr"); if(er) er.textContent=""; };
+    if(v.a) box.dataset.a=v.a; }); }
+function seguirNasc(){ const box=document.getElementById("nanos"), a=+(box&&box.dataset.a||0);
+  if(!a){ document.getElementById("nerr").textContent="Toque no ano em que você nasceu."; return; }
+  click();
+  let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}")||{}; }catch(e){}
+  try{ localStorage.setItem("7e_nasc",JSON.stringify(Object.assign(v,{a}))); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
+  resp.local_nasc={a}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
   ganhouPlanta(); }
 /* 30/11 · Sala 30: a plantinha aparece logo depois da data de nascimento */
 function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
@@ -1833,7 +1832,7 @@ const cabSabor=dica=>`<h2 class="jtit">Momento do sabor</h2><p class="dica curta
 const cab=(s,dica)=>`<h2 class="jtit">${s.jogo}</h2><p class="dica curta">${dica}</p>`;
 /* luzinhas de retorno (uma por rodada): 1 = acertou (acesa), 0 = errou (apagada), null = ainda não jogou */
 /* 01/12 (Paola): quando ela não consegue acertar ou terminar um jogo, nunca "errou": uma frase carinhosa, sem cara de derrota */
-const TREINOU="Você treinou hoje, e isso já te deixa melhor. Parabéns, você está cada dia melhor.";
+const TREINOU="Você jogou do seu jeito. Fica anotado.";   /* 10/12 · hackathon F2: só afirma o que mediu (sai "está cada dia melhor") */
 /* 01/12 (Paola): cada nível com uma cor própria (jogo do som e bolinha no ritmo) */
 const COR_NIVEL=["#4aa8ff","#3fd68a","#f5c542","#ff8a3d","#e86fd8","#a78bfa","#ff6b7d","#7fe0ff"];
 function fraseNivel(o,n,max){ const f=n>=Math.ceil(max*.7)?`Seu ${o} pega detalhes que pouca gente percebe.`:n>=Math.ceil(max*.4)?`Seu ${o} é atento aos detalhes.`:`Seu ${o} gosta mais do todo do que dos detalhes.`;
@@ -1880,6 +1879,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
     const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
     const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
     const bi=bx.querySelector("i"), fa=bx.querySelector(".vfalta");
+    { const ol=area.querySelector(".olhos"); if(ol){ const mn=Math.max(1,Math.round(total/60)); ol.insertAdjacentHTML("beforebegin",`<p class="vleva">Isso leva ${total<90?"1 minuto":"uns "+mn+" minutos"}.</p>`); } }   /* 10/12 · hackathon, trava 4: ela sabe quanto dura antes de fechar os olhos */
     const pinta=()=>{ if(acabou||!document.body.contains(bx)) return clearInterval(vt); const pass=(au&&tocou)?Math.max(0,au.currentTime-ini0):(Date.now()-t0)/1000, f=Math.min(1,pass/total);
       bi.style.width=(f*100).toFixed(1)+"%"; const falta=Math.max(0,Math.ceil(total-pass)); fa.textContent=falta>0?"Faltam "+falta+" s":"Quase lá"; };
     const vt=setInterval(pinta,500); pinta(); }
@@ -1887,7 +1887,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   const ritmo=()=>{ if(acabou) return; if(vibraOk){ vibra(35); rt.push(setTimeout(()=>{ if(!acabou) vibra([12,80,12]); },INSPIRA_MS)); } };
   ritmo(); const rIt=setInterval(ritmo,RESPIRA_MS);
   /* tocar na tela quando sentir: guarda o segundo e responde com um brilho */
-  area.addEventListener("pointerdown",e=>{ if(acabou||e.target.closest("button")) return; const seg=Math.round((Date.now()-t0)/100)/10;
+  c2.addEventListener("pointerdown",e=>{ if(acabou||e.target.closest("button")) return;   /* 10/12 · hackathon, trava 3: a tela INTEIRA aceita o "toque quando sentir", desde o 1º segundo (antes, só o quadro do meio) */ const seg=Math.round((Date.now()-t0)/100)/10;
     (resp["sentiu_"+id]=resp["sentiu_"+id]||[]).push(seg); if(vibraOk) vibra(18);
     const r=area.getBoundingClientRect(), o=document.createElement("span"); o.className="sentiu"; o.style.left=(e.clientX-r.left)+"px"; o.style.top=(e.clientY-r.top)+"px"; area.appendChild(o); setTimeout(()=>o.remove(),1100);
     const tq=c2.querySelector("#tqs"); if(tq){ tq.textContent="Sentiu ✓"; tq.classList.add("ok"); clearTimeout(tq._t); tq._t=setTimeout(()=>{ tq.textContent="Toque na tela quando sentir."; tq.classList.remove("ok"); },1400); } });
@@ -2006,12 +2006,12 @@ const JOGOS={
         pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)) limao(); },1800); } });
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
       /* 04/12 noite (Bloco 1, item 4, pedido do Daniel): sempre os dois momentos, primeiro o limão e depois o doce (milkshake); escolheu um, já passa */
+      const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"}; let NOME_SB="Milkshake";
       function limao(){ const volta=true; resp.paladar_viagem="completa";
         const pergunta=c3=>{ if(!aindaNoJogo(s)) return; try{ localStorage.setItem("7e_paladar_viagem","1"); }catch(_){} fundo(s);
           const Q=volta?["Qual dos dois te deu mais vontade?",["Limão","Milkshake","Os dois","Nenhum"],"paladar_mais_vontade"]:["Você conseguiu sentir o gosto?",["Sim","Um pouco","Não"],"paladar_sentiu"];
-          const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"};
           c3.innerHTML=`${cabSabor("De volta.")}<h2 class="mudou">${Q[0]}</h2>`+(volta
-            ?`<div class="viagens duas">${["Limão","Milkshake"].map(o=>`<button class="opt viag" data-o="${o}"><img src="${FOTOV[o]}" alt=""><span>${o}</span></button>`).join("")}</div><div class="opts" style="margin-top:12px">${["Os dois","Nenhum"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`
+            ?`<div class="viagens duas">${["Limão",NOME_SB].map(o=>`<button class="opt viag" data-o="${o}"><img src="${FOTOV[o]}" alt=""><span>${o}</span></button>`).join("")}</div><div class="opts" style="margin-top:12px">${["Os dois","Nenhum"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`
             :`<div class="opts">${Q[1].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`);
           c3.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp[Q[2]]=q.dataset.o; q.classList.add("sel"); c3.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); };
         /* cada momento numa tela própria: o limão; e, para quem volta ao app, o milkshake depois, em outra tela */
@@ -2020,13 +2020,17 @@ const JOGOS={
         const intro=(dica,depois)=>mostra(`${cabSabor(dica)}<p class="gesto">Feche os olhos e imagine comigo.</p><div class="auto-segue" aria-hidden="true"><i></i></div>`, c4=>{ let foi=false;
           if(PREVIA&&c4) c4.addEventListener("pointerdown",()=>{ if(foi||!aindaNoJogo(s)) return; foi=true; depois(); },{once:true});   /* 10/12 · item 3: o toque já começa o momento (antes esperava 3 s sem responder) */
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
+        const sb=PREVIA?resp.gosto_paladar:null;   /* 10/12 · hackathon F2 (prévia): o 2º momento é com o sabor que ELA escolheu na Fase 1 (antes, sempre o milkshake) */
+        if(sb){ ROTEIRO.saborDela=`Agora troque. ${sb}, do jeito que você gosta. [2] Sinta o cheiro antes. [3] A primeira mordida… devagar… [4] Repare no que muda na sua boca… [3] Abra os olhos.`; FOTOV[sb]=foto(s.id,s.o.indexOf(sb)); NOME_SB=sb; }
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
-          viagem(null,"milk",s,pergunta,"Momento do sabor: o milkshake"); },"Momento do sabor: o limão"));   /* 10/12 · Vicente 2.3 (só na prévia): o mesmo nome do começo ao fim ("o milkshake", como na pergunta seguinte) */ }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
+          sb ? viagem(null,"saborDela",s,pergunta,"Momento do sabor: "+sb.toLowerCase()) : viagem(null,"milk",s,pergunta,"Momento do sabor: o milkshake"); },"Momento do sabor: o limão"));   /* 10/12 · Vicente 2.3 (só na prévia): o mesmo nome do começo ao fim ("o milkshake", como na pergunta seguinte) */ }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
     }); },
   /* Momento do cheiro (antes "Viagem do cheiro"): momento guiado pela imaginação, de olhos fechados, na voz da Brisa (Praia ou Livro na estante) */
-  olfato(s,fim){ mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens"><button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
-      c.querySelectorAll(".opt.viag").forEach(b=>b.onclick=()=>{ somJogo(); const v=b.dataset.v; resp.olfato_viagem=v==="praia"?"Praia":"Livro na estante";
+  olfato(s,fim){ const ch=PREVIA?resp.gosto_olfato:null, chJ=ch?s.o.indexOf(ch):-1;   /* 10/12 · hackathon F2 (prévia): o momento usa o cheiro que ELA escolheu na Fase 1 */
+    if(ch){ ROTEIRO.dela=`Feche os olhos. [2] Puxe o ar pelo nariz… devagar… e solte pela boca. [4] Agora imagine: ${ch.toLowerCase()}, bem perto de você. [3] Respire esse cheiro. [4] Repare no que ele traz: um lugar, uma pessoa, uma hora do dia. [4] Fique um pouco com ele. [4] Quando quiser, abra os olhos devagar.`; }
+    mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens${ch?" tres":""}">${ch?`<button class="opt viag" data-v="dela"><img src="${foto(s.id,chJ)}" alt=""><span>O seu: ${esc(ch.toLowerCase())}</span></button>`:""}<button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
+      c.querySelectorAll(".opt.viag").forEach(b=>b.onclick=()=>{ somJogo(); const v=b.dataset.v; resp.olfato_viagem=v==="praia"?"Praia":v==="dela"?"O cheiro dela: "+ch:"Livro na estante";
         viagem(null,v,s,c=>{ if(!aindaNoJogo(s)) return; fundo(s); c.innerHTML=`${cab(s,"De volta.")}<h2 class="mudou">Você conseguiu sentir o cheiro?</h2><div class="opts">${["Sim","Um pouco","Não"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`;
           c.querySelectorAll(".opt").forEach(q=>q.onclick=()=>{ somJogo(); resp.olfato_sentiu=q.dataset.o; q.classList.add("sel"); c.querySelectorAll(".opt").forEach(y=>y.disabled=true); vibra([10,40,10]); fim(true); }); },"Momento do cheiro"); }); }); },
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
@@ -2224,10 +2228,10 @@ function chute(){
 /* Entenda o Flow: link discreto na tela do tempo; abre por cima e fecha (não é mais uma tela do caminho) */
 function abreFlow(){ if(document.getElementById("flowov")) return; click(); resp.abriu_flow=(resp.abriu_flow||0)+1;
   const d=document.createElement("div"); d.id="flowov"; d.className="flowov";
-  d.innerHTML=`<div class="flowcx" role="dialog" aria-modal="true" aria-label="Entenda o Flow"><button class="fx" type="button" aria-label="Fechar">✕ Fechar</button><div class="rot">Entenda o Flow</div><h2>Por que o tempo some?</h2>
-    <p class="sub">O psicólogo Mihaly Csikszentmihalyi descobriu: quando o <b>desafio</b> e a sua <b>habilidade</b> ficam em equilíbrio, você se envolve tanto que perde a noção do tempo. Ele chamou isso de <b style="color:var(--ouro)">Flow</b>.</p>
+  d.innerHTML=`<div class="flowcx" role="dialog" aria-modal="true" aria-label="Por que o tempo voa?"><button class="fx" type="button" aria-label="Fechar">✕ Fechar</button><div class="rot">Quando o tempo voa</div><h2>Por que o tempo some?</h2>
+    <p class="sub">O psicólogo Mihaly Csikszentmihalyi descobriu: quando o <b>desafio</b> e a sua <b>habilidade</b> ficam em equilíbrio, você se envolve tanto que perde a noção do tempo. É o momento em que <b style="color:var(--ouro)">o tempo voa</b>.</p>
     <div class="flowx"><div><i style="--h:26px;--c:#a9b3d1"></i><i style="--h:72px;--c:#4aa8ff"></i><b>Fácil demais</b><span>dá tédio</span></div>
-      <div class="na"><i style="--h:56px;--c:#f5c542"></i><i style="--h:56px;--c:#f5c542"></i><b>Na medida</b><span>você entra no Flow</span></div>
+      <div class="na"><i style="--h:56px;--c:#f5c542"></i><i style="--h:56px;--c:#f5c542"></i><b>Na medida</b><span>o tempo voa</span></div>
       <div><i style="--h:76px;--c:#ff8a3d"></i><i style="--h:26px;--c:#4aa8ff"></i><b>Difícil demais</b><span>dá aflição</span></div></div>
     <p class="miud">Barra da esquerda: o desafio. Barra da direita: a sua habilidade.</p>
     <button class="btn sec" type="button" id="flowok">Fechar</button></div>`;
@@ -2243,12 +2247,13 @@ function fraseFlow(){
 }
 const txtMin=seg=>{ const m=Math.round(seg/60); return seg<60?"menos de 1 minuto":m===1?"1 minuto":m+" minutos"; };
 function revela(){
-  const seg=resp.tempo_real_seg||Math.round((Date.now()-(inicio2||inicio||Date.now()))/1000), frase=fraseFlow(); resp.flow=frase;
+  if(!resp.tempo_real_seg&&(inicio2||inicio)) resp.tempo_real_seg=Math.round((Date.now()-(inicio2||inicio))/1000);   /* 10/12 · hackathon, trava 6: tempo real mesmo quando ela pulou o chute */
+  const seg=Math.max(1,resp.tempo_real_seg||0), frase=fraseFlow(); resp.flow=frase;
   const ch=resp.chute_min, usaMin=seg>=60, alvo=usaMin?Math.round(seg/60):seg, unid=usaMin?(alvo===1?"minuto":"minutos"):(seg===1?"segundo":"segundos");
   const fr=ch==null?"":`<p class="revela2">Você achou <b>${ch} ${ch===1?"minuto":"minutos"}</b>. ${Math.round(seg/60)<=1?"Foi":"Foram"} <b>${txtMin(seg)}</b>.</p>`;
   mostra(`<div class="rot">Na verdade, ${alvo===1?"se passou":"se passaram"}</div><div class="grande" id="num">0</div><div class="unid">${unid}</div>
     ${fr}<p class="pisca">${frase}</p><button class="btn" onclick="click();avanca()">Ver meu gráfico</button>
-    <div><button class="linkflow" type="button" onclick="abreFlow()">Entenda o Flow</button></div>`, c=>{
+    <div><button class="linkflow" type="button" onclick="abreFlow()">Por que o tempo voa?</button></div>`, c=>{
     const n=c.querySelector("#num"), dur=1800, t0=performance.now();
     const passo=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); n.textContent=Math.round(alvo*e); if(k<1) requestAnimationFrame(passo); else { n.textContent=alvo; vibra(12); } };
     requestAnimationFrame(passo); });
@@ -2986,7 +2991,7 @@ function salvaVal(){ try{ localStorage.setItem("7e_app_novo_val_b4",JSON.stringi
 
 /* ============ INÍCIO ============ */
 /* 04/12 noite: quem estava no meio da Fase 2 quando o jogo do Tato saiu continua no mesmo lugar (o caminho ficou 1 tela menor) */
-try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length+JOGOS_FORA.length&&s.pos>0){ const t=R.findIndex(x=>x.t==="jogo")+2; if(s.pos>t) s.pos--; s.r=R.length; localStorage.setItem("7e_app_novo",JSON.stringify(s)); } }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(JOGOS_FORA.length&&s&&s.resp&&s.r===R.length+JOGOS_FORA.length&&s.pos>0){   /* 10/12 · hackathon, trava 5: sem jogo fora (prévia), isto voltava 1 tela a CADA vez que ela abria o app */ const t=R.findIndex(x=>x.t==="jogo")+2; if(s.pos>t) s.pos--; s.r=R.length; localStorage.setItem("7e_app_novo",JSON.stringify(s)); } }catch(e){}
 try{ const s=JSON.parse(localStorage.getItem("7e_app_novo")||"null"); if(s&&s.resp&&s.r===R.length&&s.pos>0&&s.pos<R.length-2){ resp=s.resp; pos=s.pos; inicio=s.inicio||Date.now(); inicio2=s.inicio2||null; } }catch(e){}
 try{ val=JSON.parse(localStorage.getItem("7e_app_novo_val_b4")||"{}")||{}; }catch(e){}
 if(PREVIA){ const b=document.createElement("button"); b.className="vbtn"; b.type="button"; b.textContent="Validar a prévia"; b.onclick=()=>{ click(); painel(); }; document.body.appendChild(b); }
@@ -3028,7 +3033,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=62"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=63"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=18"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -3077,15 +3082,15 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=8"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=13"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=13"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=10"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=7"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=23"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=24"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
@@ -3095,19 +3100,19 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 08/12 · Fases 6 e 7, Bloco 1: o que as Fases 1 a 5 aprenderam, num pacote só para a Fase 6 (só lê a ficha; o painel aparece só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-resumo.js?v=6"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=15"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=16"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=14"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=15"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=24"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=25"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=10"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=7"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=19"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=6"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=6"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
@@ -3123,12 +3128,16 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=6"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=3"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=1"><\/script>')</script>
+<!-- 10/12 · Sala 33 · correções do hackathon (pendência sala33-hackathon-1012), branch hackathon-1012 -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=1"><\/script>')</script>
+<!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=1"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;

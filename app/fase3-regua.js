@@ -528,7 +528,7 @@ function rgBalao(n,o){ o=o||{}; const ok=RG.feitos[n]!=null, obra=EM_CONSTRUCAO.
   return `<div class="rg-bal" style="--k:${COR_NUM[n]}"><b><span>${LAB(n).replace(" e ","-")}</span> ${NOM(n)}</b><p>${FRASE_NUM[n]}</p>
     ${sua&&!REGUA6?`<p class="rg-sua">Sua escolha: <b>${esc(cap(sua))}</b></p>`:""}
     ${obra?`<p class="rg-obra">🔒 Em construção</p>`:""}
-    ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${anda?"Continuar o meu "+LAB(n):"Fazer o meu "+LAB(n)}</button>`:""}
+    ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${"Fazer o meu "+LAB(n)}</button>`:""}
     ${o.acao&&!pode&&!ok&&!obra?`<p class="rg-obra">🔒 Abre depois dos números de cima.</p>`:""}</div>`; }
 window.rgInfo = function(n){ click&&click(); rgAberto=n; const acao=window.RG_TELA==="escolhe";
   document.querySelectorAll(".rg-b11 .rg-b").forEach(b=>b.classList.toggle("ab",+b.dataset.n===n));
@@ -646,14 +646,18 @@ function rgColoque(){
     <div class="rg-pontos" style="--k:${k}">${de.map(x=>`<i class="${RG.col[x.sid]!=null||x===c?"on":""}"></i>`).join("")}</div>
     <div class="rg-colfoto">${rgFotoHTML(CANVA+"regua-coloque-"+c.sid+".png","regua-coloque-"+c.sid+".png")}</div>
     <h2 class="rg-sit">${esc(c.txt)}</h2>
-    <p class="rg-dica">Onde isso fica na sua régua, de 0 a 10?</p>
-    <div class="rg-esc" style="--k:${k}">${(REGUA6?SEIS:[0,1,2,3,4,5,6,7,8,9,10]).map(n=>`<button type="button" class="${REGUA6?"seis":""}" style="${REGUA6?`--k:${COR_NUM[n]};`:""}" onclick="rgColNota(this,'${c.sid}',${n})" aria-label="${LAB(n)}">${LAB(n).replace(" e ","-")}</button>`).join("")}</div>
+    <p class="rg-dica">${REGUA6?"Toque na faixa que combina com você.":"Onde isso fica na sua régua, de 0 a 10?"}</p>
+    <div class="rg-esc${REGUA6?" rg-esc-nome":""}" style="--k:${k}">${(REGUA6?SEIS:[0,1,2,3,4,5,6,7,8,9,10]).map(n=>`<button type="button" class="${REGUA6?"seis":""}" style="${REGUA6?`--k:${COR_NUM[n]};`:""}" onclick="rgColNota(this,'${c.sid}',${n})" aria-label="${LAB(n)}, ${esc(NOM(n))}">${LAB(n).replace(" e ","-")}${REGUA6?`<small>${esc(NOMES[n])}</small>`:""}</button>`).join("")}</div>
     ${rgPreviaBotoes()}`);
 }
 window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(window.rgAntes) rgAntes(); window.SALVO=true; click(); vibra(8+n);
+  rgFalaFaixa(n);
   b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
   RG.col[sid]=n; if(rgColFeito()) RG.colFeito=rgHoje(); rgSalva();
   setTimeout(()=>{ ocupado=false; if(!rgColHoje().length){ fundoCor(null); brilho(null); if(RG.atual&&RG.atual.rodadas) return rgTela(); rgEscolhe(false,!RG.feitos[10]); } else rgColoque(); },420); };
+/* 10/12 · hackathon F3: o nome da faixa em voz alta no toque (voz do celular, só com o som ligado) */
+function rgFalaFaixa(n){ try{ if(!REGUA6||!window.speechSynthesis) return; if(window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()) return;
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(LAB(n)+": "+NOM(n)); u.lang="pt-BR"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
 window.rgColVolta = function(){ click(); const i=COLOQUE.findIndex(c=>RG.col[c.sid]==null); if(i>0){ delete RG.col[COLOQUE[i-1].sid]; rgSalva(); } rgColoque(); };
 
 /* =================== BLOCO D · FOGUINHO =================== */
@@ -843,19 +847,20 @@ const OPOSTO = n => n>=6 ? "nota mais baixa" : n<=4 ? "nota mais alta" : "mais l
 const NAO_CHEGA = n => (typeof PREVIA!=="undefined" && PREVIA && n>=6);
 const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="mm" && parte==="menos" && NAO_CHEGA(n)) return `E qual destas <b class="menos">não chega a ${LAB(n)}</b>?`;
-  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
-  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(rgDela(A,cap(A.foco.t)))}</b> é um ${LAB(n)} para você quando é…`;
+  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas <b class="menos">não é tanto faz</b> para você?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
+  if(op.tipo==="ultimo" && A.foco) return `O que deixa <b>${esc(rgDela(A,minus1(A.foco.t)))}</b> com nota ${LAB(n)} para você?`;   /* 10/12 · hackathon, trava 11: frase inteira (antes "… é um 10 para você quando é…", cortada) */
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
   if(op.tipo==="deslizar") return n===10 ? `É 10 mesmo?` : `Onde isso fica na sua régua?`;   /* 10/12 · Vicente 3.1 */
   if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${LAB(n)}</b>?`;
   return `Qual destas você <b>daria nota ${LAB(n)}</b>?`; };
+const minus1 = t => { t=String(t||""); return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]/.test(t) ? t.charAt(0).toLowerCase()+t.slice(1) : t; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
-const DICA = (A,op,parte) => op.tipo==="mm" && parte==="menos" && NAO_CHEGA(A.num) ? "Toque só em uma." : op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
+const DICA = (A,op,parte) => op.tipo==="mm" && parte==="menos" && NAO_CHEGA(A.num) ? "Toque só em uma." : op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Toque na que mexe mais com você.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
   : op.tipo==="deslizar" ? (A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
-  : "Última pergunta deste número.";
+  : "Toque no que mais combina. É a última deste número.";
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
 const CANVA = (NO_SITE?"/app/":"")+"fotos-canva/";
@@ -904,12 +909,20 @@ const INTRO = {
 function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false; window.RG_TELA="intro";
   /* 05/12 · Bloco 2, item 5: o topo já diz a fase certa na tela de explicação (antes ficava "Fase 2" e a música da Fase 2 continuava) */
   try{ rgTopo(); }catch(e){}
-  const I=INTRO[k]; mostra(`<div class="rot">${esc(I.t)}</div>${I.p.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
+  const I=INTRO[k], P=REGUA6?I.p.map(x=>x.replace("toque no número que ela vale para você, de 0 a 10","toque na faixa que ela vale para você, de 0 a 10")):I.p; mostra(`<div class="rot">${esc(I.t)}</div>${P.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
+    ${k!=="mot"?rgLegenda():""}${k==="col"||k==="regua"?rgQuantosDias():""}
     ${k!=="mot"&&window.botaoBrisa?botaoBrisa(k==="col"?"brisa-023.mp3":"brisa-024.mp3",I.p.join(" ")):""}   <!-- 02/12: falas gravadas 023 e 024 -->
     ${k==="mot"&&window.botaoBrisa?botaoBrisa("brisa-011.mp3","Agora eu quero entender por que as coisas te fazem bem. Para cada coisa que você escolheu, me conte o que mais te agrada nela. Você escolhe duas: a primeira e a segunda."):""}   <!-- 01/12: abertura da Fase 4 -->
     <div style="margin-top:22px"><button class="btn" type="button" onclick="rgIntroOk('${k}')">Entendi, vamos lá</button></div>`);
   rgIntroDepois=depois; return true; }
 let rgIntroDepois=null;
+/* 10/12 · hackathon F3: o que cada número quer dizer, ANTES das cenas (antes ela pontuava sem a legenda) */
+function rgLegenda(){ const L=(REGUA6?SEIS.slice().reverse():[10,8,5,2,0]);
+  return `<div class="rg-legenda" aria-label="O que cada número quer dizer">${L.map(n=>`<div style="--k:${COR_NUM[n]}"><b>${LAB(n).replace(" e ","-")}</b><span>${esc(NOM(n))}</span></div>`).join("")}</div>`; }
+/* 10/12 · hackathon F3: um número por dia, com calma, e quantos dias a régua leva */
+function rgQuantosDias(){ const dias=REGUA6?SEIS.length:BLOCOS.length;
+  return LIVRE ? `<p class="rg-dica" style="font-size:19px">São ${JOGAVEIS.length} números ao todo. Faça no seu ritmo: dá para parar e continuar depois.</p>`
+               : `<p class="rg-dica" style="font-size:19px">Um número por dia, para você sentir com calma. A régua toda leva uns ${dias} dias.</p>`; }
 window.rgIntroOk = function(k){ click(); RG.explica=RG.explica||{}; RG.explica[k]=1; rgSalva(); const f=rgIntroDepois; rgIntroDepois=null; if(f) f(); else rgTela(); };
 /* 10/12 · item 9 da avaliação do time (só na prévia): em toda tela de um número, quantas perguntas faltam nele (contando a atual) */
 function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tipo; let k=0;
@@ -1173,9 +1186,10 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
     <h2 style="margin-top:10px">${rgReguaPronta()?"Você completou a sua régua, do 10 ao 0.":A.pulou?"Tudo bem pular o 0.":"Seu "+LAB(n)+" está na régua."}</h2>
     ${(rgAberto=null,rgBarra11({nova:n}))}
     ${window.plantaFolhaHTML&&!A.pulou?plantaFolhaHTML("f3:"+n):""}
-    <div id="rgbauarea"><button class="rg-bau" type="button" onclick="rgAbreBau(this)"><span>${window.IC7?IC7("🎁","presente"):"🎁"}</span>Abrir o baú surpresa</button></div>
-    <div style="margin-top:12px"><button class="btn" type="button" onclick="click();rgTela()">Seguir</button></div>
-    <div style="margin-top:12px"><button class="btn sec" type="button" onclick="rgCompartilhaRegua()">📲 Mandar no WhatsApp</button></div>`); }
+    ${rgFaltamNums()}
+    <div style="margin-top:12px"><button class="btn" type="button" onclick="click();rgTela()">Seguir</button></div>`); }   /* 10/12 · hackathon (regra do app): sai o "Abrir o baú surpresa" (abria a cobrança no meio da régua) e o compartilhar do meio da fase; entra "faltam N números" */
+function rgFaltamNums(){ try{ const f=typeof window.rgFaltaRegua==="function"?window.rgFaltaRegua():0; if(!f) return ""; const prox=JOGAVEIS.find(n=>RG.feitos[n]==null);
+  return `<p class="rg-faltam">${f===1?"Falta 1 número":"Faltam "+f+" números"} na sua régua.${prox!=null?(LIVRE?` Próximo: o seu ${LAB(prox)}.`:` Amanhã tem o seu ${LAB(prox)}.`):""}</p>`; }catch(e){ return ""; } }
 
 /* Bloco 3: a Brisa dá uma frase curta de reforço sobre o que ela fez, ao fechar cada número */
 const REFORCO = {
@@ -1446,12 +1460,12 @@ const OPCOES_MOT = {   /* 01/12: 6ª frase de cada situação = Desafio (aprovad
 };
 /* 08/12 · pendência icones-fluent-fase4-0712 (SÓ NA PRÉVIA): cada opção ganha um ícone Microsoft Fluent grande à esquerda
    e a palavra com artigo em cima da frase (ex.: "A pausa" / "Ninguém me pedir nada por umas horas"). */
-const F4_PAL = {soc:["people","As pessoas"], pau:["pause_circle","A pausa"], sen:["sparkle","A sensação"], con:["gift","A recompensa"], jei:["compass_northwest","Do meu jeito"], des:["trophy","O desafio"]};
+const F4_PAL = {soc:["people","Gente querida"], pau:["pause_circle","Um respiro"], sen:["sparkle","O gostinho"], con:["gift","Um agrado"], jei:["compass_northwest","Do meu jeito"], des:["trophy","Superar um pouco"]};   /* 10/12 · hackathon F4: rótulos calorosos (antes "A recompensa", "O desafio") */
 const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<span class="rg-mic">${FLUENT(x[0])}</span><b class="rg-mpal">${x[1]}</b>` : ""; }) : null;
 let rgMSel={a:null,b:null};
 function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
-  rgMSel={a:null,b:null}; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
+  rgMSel={a:null,b:null}; window.rgMotQuase=null; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
   const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
   const pl4 = PREVIA && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
@@ -1465,10 +1479,14 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
 function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m=b.dataset.m; b.classList.toggle("sel",m===rgMSel.a); b.classList.toggle("sel2",m===rgMSel.b);
     b.querySelector(".rg-mtag").textContent=m===rgMSel.a?"1ª":m===rgMSel.b?"2ª":""; });
   const d=document.getElementById("rgmdica"), sg=document.getElementById("rgmseguir");
-  if(d) d.textContent=!rgMSel.a?"Escolha duas: a 1ª e a 2ª.":!rgMSel.b?"Agora toque na 2ª.":"Pronto. Para trocar, toque de novo.";
+  if(d) d.textContent=!rgMSel.a?"Escolha duas: a 1ª e a 2ª.":!rgMSel.b?"Agora toque na 2ª.":"Pronto. Para trocar, toque de novo na marcada.";
   if(sg) sg.disabled=!(rgMSel.a&&rgMSel.b); }
 window.rgMotToca = function(b){ click(); vibra(10); const m=b.dataset.m;
-  if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else { rgMSel.b=m; }
+  /* 10/12 · hackathon, trava 9: tocar numa opção já marcada não tira a marca de surpresa: 1º toque avisa "toque de novo para desmarcar", 2º toque tira */
+  if((rgMSel.a===m||rgMSel.b===m) && window.rgMotQuase!==m){ window.rgMotQuase=m; clearTimeout(window.rgMotAuto); clearTimeout(window.rgMotQuaseTm); window.rgMotQuaseTm=setTimeout(()=>{ window.rgMotQuase=null; rgMotPinta(); },3500);
+    rgMotPinta(); const d=document.getElementById("rgmdica"); if(d) d.textContent="Toque de novo para desmarcar."; const t=b.querySelector(".rg-mtag"); if(t) t.textContent="desmarcar?"; return; }
+  window.rgMotQuase=null; clearTimeout(window.rgMotQuaseTm);
+  if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else if(!rgMSel.b){ rgMSel.b=m; } else return;   /* com as 2 marcadas, um 3º toque não troca nada sozinho */
   rgMotPinta();
   /* 10/12 · Vicente 4.2 (só na prévia): na 2ª escolha, passa sozinho (sem "Seguir"); se ela tocar de novo antes, cancela */
   { clearTimeout(window.rgMotAuto); if(rgMSel.a&&rgMSel.b){ const d=document.getElementById("rgmdica"); if(d) d.textContent="Pronto.";
@@ -1658,8 +1676,30 @@ function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0
 /* 10/12 · Vicente 5.2 (Bloco C): a Fase 5 lê o motivo nº 1 da Fase 4 para cruzar com o resultado do teste (só leitura) */
 window.rgF4Contagem = function(){ try{ if(!temF3()) return null; const F=rgF3(), c={}; let tot=0;
   F.seq.forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; tot++; c[v.a]=(c[v.a]||0)+1; }); return tot?{c,tot}:null; }catch(e){ return null; } };
+/* 10/12 · hackathon F4, conflito 1 (prévia): o fecho junta o motivo 1 e o 2; primeiro "hoje você escolheu…" e "Isso é você?";
+   o rótulo ("Você busca a pausa e quem você ama") só DEPOIS que ela confirmar, com o que muda nas surpresas da Fase 7. */
+const MOT_BUSCA = {soc:"pessoas",pau:"pausa",sen:"sensações gostosas",con:"um agrado no fim",jei:"fazer do seu jeito",des:"um desafio"};
+const MOT_F7 = {soc:"mais momentos com gente querida",pau:"mais momentos de pausa",sen:"mais cheiros, sabores e toques",con:"mais agrados pequenos",jei:"mais coisas no seu ritmo",des:"mais desafios gostosos"};
+function rgF4Dois(){ try{ if(!temF3()) return []; const F=rgF3(), c={}; const rod=RG.f4Plano?(RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)):F.seq;
+  rod.forEach(id=>{ const v=F.r[id]; if(!v||v.n) return; if(v.a) c[v.a]=(c[v.a]||0)+2; if(v.b) c[v.b]=(c[v.b]||0)+1; });
+  return Object.keys(c).filter(k=>MOT_CURTO[k]).sort((a,b)=>c[b]-c[a]).slice(0,2); }catch(e){ return []; } }
+window.rgF4Isso = function(sim){ click(); RG.f4Confirmou=sim?"sim":"nao"; rgSalva();
+  try{ if(window.FICHA) FICHA.escreve(4,{id:"f4:confirma",tipo:"prova",item:rgF4Dois().join("+"),rotulo:sim?"confirmou os motivos":"disse que não são os motivos",forca:sim?"forte":"fraca"}); }catch(e){}
+  rgF4Fim(); };
+function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou;
+  const nomes=D.map(k=>MOT_CURTO[k]), junta=a=>a.length>1?a[0]+" e "+a[1]:a[0]||"";
+  let meio="";
+  if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;
+  else if(!ok) meio=`<p class="sub" style="font-size:20px">Hoje você escolheu mais ${esc(junta(nomes))}.</p><h2>Isso é você?</h2>
+    <div class="ti-com"><button class="btn" type="button" onclick="rgF4Isso(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="rgF4Isso(false)">Não muito</button></div>`;
+  else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>MOT_F7[k])))}.</p>`;
+  else meio=`<h2>Tudo bem. O que vale é o que você sente.</h2><p class="sub" style="font-size:20px">Eu continuo prestando atenção nas próximas fases.</p>`;
+  const segue = !D.length || ok ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
+  mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>${meio}${ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):""}${segue}
+    <div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`, c=>{ vibra([10,40,10]); }); }
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n = PREVIA && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)).length : motFeitas();
+  if(PREVIA) return rgF4FimHK(n);
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${PREVIA?(n?"Agora eu sei por que as coisas te fazem bem.":"Tudo bem pular. As situações ficam guardadas para outro dia.")+" A seguir, a Fase 5: testes rápidos com fotos.":"Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."}</p></div>${/* 10/12 · Vicente (Bloco E, SÓ NA PRÉVIA): a fala de 27 palavras vira 9; a gravação inteira continua no botão */""}${window.botaoBrisa?botaoBrisa("brisa-041.mp3","Parabéns! Agora eu entendo melhor por que as coisas te fazem bem. Na Fase 5, uns testes rápidos para eu te conhecer ainda mais."):""}
     <h2>${rgF4Top()||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
@@ -1672,7 +1712,7 @@ window.rgRecomecaF4 = function(){ try{ click(); }catch(e){} if(typeof rgFechaMod
   try{ document.querySelectorAll("#libpainel").forEach(e=>e.remove()); }catch(e){}
   rgCarrega(); try{ if(window.FICHA&&FICHA.recomeca) FICHA.recomeca(4); }catch(e){}
   const F=rgF3(); F.seq=[]; F.r={}; F.descoberta=null; F.atual=null; f3Salva();
-  RG.motFila=[]; RG.f4Rodada=[]; RG.f4Plano=null; RG.fase4Fim=null; RG.explica=RG.explica||{}; delete RG.explica.mot;
+  RG.motFila=[]; RG.f4Rodada=[]; RG.f4Plano=null; RG.fase4Fim=null; RG.f4Confirmou=null; RG.explica=RG.explica||{}; delete RG.explica.mot;
   RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){}
   try{ history.replaceState(null,"",location.pathname+location.search+"#fase4"); }catch(e){} window.scrollTo(0,0); rgF4Tela(); };
 /* voltar para a Fase 3 tira o modo da Fase 4 */

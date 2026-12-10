@@ -384,13 +384,14 @@ document.addEventListener("7e-fase-terminou", function(ev){
   grava(s);
   var p = document.getElementById("palco"), fimTela = p && p.querySelector(".cena:not(.sai)"), voltas = 0;
   var tenta = function(){
+    if(document.getElementById("cfx")) return;   /* 10/12 · hackathon F1: com a carta do fim da fase (o Parabéns) na tela, o Tira-Teima vem DEPOIS dela, no "Seguir" da carta (GC.ttPendente) */
     var agora = p && p.querySelector(".cena:not(.sai)");
     if(fimTela && agora && agora !== fimTela) return;   /* ela já saiu da tela do fim: fica para o fim da próxima fase */
     if(telaDeEscolha(true)){ if(++voltas < 80) setTimeout(tenta, 1500); return; }
     var st = ler(); if(st.ttDia === dia) return; var f = (st.ttPend || []).pop(); if(f == null) return;
     st.ttPend = []; st.ttDia = dia; grava(st);   /* 1 por dia: as outras fases pendentes saem (sem fila de perguntas) */
     coringa(f, FASE_DIMS[f], { max:1 }); };
-  setTimeout(tenta, 1400);
+  setTimeout(tenta, PREVIA ? 3500 : 1400);   /* 10/12 · hackathon: a carta do fim (1,5 s) aparece antes */
 });
 function telaDeEscolha(fim){
   if(document.querySelector(".ct-ver")) return true;   /* 10/12: cartão dourado do fim da fase aberto */
@@ -406,4 +407,11 @@ function telaDeEscolha(fim){
   return bts.length >= 3;   /* 3 ou mais botões na tela = ela está escolhendo */
 }
 GC.telaDeEscolha = telaDeEscolha;
+/* 10/12 · hackathon F1: "Parabéns antes do Tira-Teima". A carta do fim da fase chama isto no "Seguir": se há um Tira-Teima esperando
+   (e hoje ainda não teve), ele aparece agora, depois do Parabéns; quando ela responde ou toca "Agora não", a fase seguinte abre. */
+GC.ttPendente = function(){ if(!PREVIA) return Promise.resolve();
+  var st = ler(), dia = new Date().toDateString(); if(st.ttDia === dia) return Promise.resolve();
+  var f = (st.ttPend || []).pop(); if(f == null || !FASE_DIMS[f]) return Promise.resolve();
+  st.ttPend = []; st.ttDia = dia; grava(st);
+  return coringa(f, FASE_DIMS[f], { max:1 }).catch(function(){}); };
 })();
