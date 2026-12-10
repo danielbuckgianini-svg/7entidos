@@ -403,6 +403,7 @@ const css=document.createElement("style"); css.textContent=`
 @keyframes rgLuz{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .rg-dots{display:flex;gap:6px;margin-top:4px}.rg-dots i{width:14px;height:14px;border-radius:50%;background:rgba(220,226,245,.22);border:1.5px solid rgba(220,226,245,.5)}.rg-dots i.on{background:var(--ouro);border-color:var(--ouro);box-shadow:0 0 10px var(--ouro)}
 .rg-confcard{font-size:21px;font-weight:800;line-height:1.35;margin:6px auto 14px;max-width:440px;padding:14px 16px;border-radius:18px;background:rgba(17,27,61,.85);border:1.5px solid rgba(245,197,66,.5)}
+.rg-dez{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:0 auto}.rg-dez .btn{min-height:64px;font-size:22px;width:100%}
 .rg-desl{max-width:460px;margin:0 auto}
 .rg-desl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:60px;background:transparent;margin:0 0 10px}
 .rg-desl input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:99px;background:linear-gradient(90deg,#5b6aa8,var(--k))}
@@ -838,14 +839,14 @@ const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="ultimo" && A.foco) return `<b>${esc(cap(A.foco.t))}</b> é um ${LAB(n)} para você quando é…`;
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
-  if(op.tipo==="deslizar") return `Onde isso fica na sua régua?`;
+  if(op.tipo==="deslizar") return (typeof PREVIA!=="undefined"&&PREVIA)&&n===10 ? `É 10 mesmo?` : `Onde isso fica na sua régua?`;   /* 10/12 · Vicente 3.1 */
   if(op.tipo==="porque") return `O que mais pesa para isso ser <b>nota ${LAB(n)}</b>?`;
   return `Qual destas você <b>daria nota ${LAB(n)}</b>?`; };
 /* uma frase curta (até 12 palavras) dizendo o que fazer agora */
 const DICA = (A,op,parte) => op.tipo==="leve" ? "Toque na que é o seu 0." : op.tipo==="mm" ? (parte==="menos" ? (A.num===5?"Agora toque na que fica mais longe do 5.":"Agora toque na que teria a "+OPOSTO(A.num)+".") : "Toque na que você daria nota "+LAB(A.num)+".")
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
-  : op.tipo==="deslizar" ? "Toque no número (ou arraste a bolinha)."
+  : op.tipo==="deslizar" ? ((typeof PREVIA!=="undefined"&&PREVIA)&&A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
   : "Última pergunta deste número.";
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
@@ -1237,8 +1238,11 @@ window.rgRodadaExtra = function(A){ const n=A.num;
   if(A.confirmou || n<5 || !A.foco || A.rodadas>=MAX_RODADAS(n)) return null;
   if(n>=6 && !A.ultimoFeito) return null;
   if(RG.ultFmt==="deslizar") return null;
+  if((typeof PREVIA!=="undefined"&&PREVIA)&&n!==10) return null;   /* 10/12 · Vicente 3.1: não pergunta de novo onde fica o que ela acabou de dizer; só o 10 confere: "É 10 mesmo?" */
   return {tipo:"deslizar", itens:[{t:A.final||cap(A.foco.t)+(A.porque?" · "+minus(A.porque.t):""),s:A.foco.s,o:"conf"}]}; };
 window.rgDeslizarHTML = function(A,op){ const v=A.sel&&A.sel.v!=null?A.sel.v:null, k=COR_NUM[A.num];
+  if((typeof PREVIA!=="undefined"&&PREVIA)&&A.num===10) return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
+  <div class="rg-dez"><button type="button" class="btn" onclick="rgDesliza(10)">Sim</button><button type="button" class="btn sec" onclick="rgDesliza(9)">Quase</button></div>`;
   return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
   <div class="rg-desl" style="--k:${k}">
     <input type="range" min="0" max="10" step="1" value="${v==null?5:v}" class="${v==null?"vazio":""}" id="rgrange" aria-label="Arraste de 0 a 10" oninput="rgDesliza(+this.value,1)" onchange="rgDeslPronto()">
