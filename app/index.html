@@ -1350,7 +1350,7 @@ function pegaVideo(){ if(!GV){ GV=document.createElement("video"); GV.id="vid"; 
 function destravaVideo(src){ const v=pegaVideo(); try{ v.muted=false; if(!v.src.endsWith(src.split("/").pop())){ v.src=src; v.poster=src.replace(/\.mp4(\?.*)?$/,".jpg"); } const p=v.play(); v.pause(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
 function videoBrisa(src,leg,legcls){ return `<div class="vbrisa" id="vb"><div class="vslot" id="vslot"></div>${VIDEO_TESTE&&PREVIA?'<span class="teste">vídeo de teste</span>':""}</div>
   <div class="legfora ${legcls||""}" id="leg" ${legOn?"":"hidden"}></div>
-  <div class="vbotoes"><button class="ouvirb ${legOn?"on":""}" id="legbtn" type="button" aria-pressed="${legOn}">💬 Legenda</button><button class="denovo" id="denovo" type="button" hidden>▶ Ver de novo</button></div>`; }
+  <div class="vbotoes"><button class="ouvirb ${legOn?"on":""}" id="legbtn" type="button" aria-pressed="${legOn}">${window.IC7?IC7("💬","balao"):"💬"} Legenda</button><button class="denovo" id="denovo" type="button" hidden>▶ Ver de novo</button></div>`; }
 function ligaVideo(c,leg,falha,src){ const lg=c.querySelector("#leg"), lb=c.querySelector("#legbtn"), dn=c.querySelector("#denovo"), slot=c.querySelector("#vslot"); if(!slot) return;
   if(!leg.length){ lb.style.display="none"; lg.hidden=true; }
   const v=pegaVideo(); slot.appendChild(v);
@@ -2990,7 +2990,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>if(window.BENTO) document.write('<script src="'+(NO_SITE?"/app/":"")+'cartao-fase.js?v=1"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=56"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
@@ -3043,7 +3043,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=11"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=9"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=8"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->

@@ -265,7 +265,7 @@ function descobertas2(){ const d=dados(), L=[];
   const vs=d.vaso&&d.vaso.r;
   if(vs) L.push({ic:"👁",rot:"O olhar vê primeiro",v:vs==="vaso"?"o vaso":"os rostos",svg:vasoSVG()});
   if(resp.flow && resp.chute_min!=null) L.push({ic:"⏳",rot:"O tempo",v:String(resp.flow).replace(/^O tempo /,"").replace(/\.$/,""),num:resp.chute_min+" → "+Math.max(1,Math.round((resp.tempo_real_seg||0)/60))+" min"});
-  if(resp.corpo_agora) L.push({ic:"✦",rot:"No corpo",v:resp.corpo_agora==="Igual"?"ficou igual":String(resp.corpo_agora).toLowerCase()});
+  if(resp.corpo_agora) L.push({ic:window.IC7?IC7("✦","brilho"):"✦",rot:"No corpo",v:resp.corpo_agora==="Igual"?"ficou igual":String(resp.corpo_agora).toLowerCase()});
   return L.slice(0,4); }
 function cartaoDesc(x){ return `<div class="f2f-c">${x.img?`<img src="${x.img}" alt="">`:x.svg?`<div class="f2f-svg">${x.svg}</div>`:`<div class="f2f-ic" aria-hidden="true">${x.num?`<b>${esc(x.num)}</b>`:x.ic}</div>`}<span><em>${esc(x.rot)}</em>${esc(x.v)}</span></div>`; }
 window.F2J_DESC = descobertas2;   /* a carta do fim da Fase 2 (carta-fase.js) mostra estas descobertas */

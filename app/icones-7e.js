@@ -29,8 +29,13 @@ var NOMES = { soc:"pessoas", pau:"olho", sen:"toque", con:"presente", des:"monta
   viagem:"mala", casa:"casinha", alguem:"coracoes", recente:"calendario", crianca:"catavento" };
 window.ICONE7 = function(k, cls){ var d = D[NOMES[k] || k]; if(!d) return "";
   return '<svg class="ic7 ' + (cls || "") + '" viewBox="0 0 80 80" aria-hidden="true" focusable="false">' + d + '</svg>'; };
+/* 10/12 · Sala 33 (só na PRÉVIA): IC7(emoji, desenho) troca o emoji pelo ícone de traço fino na cor do texto em volta.
+   Fora da prévia devolve o próprio emoji (oficial sem mudança). Emoji sem desenho no conjunto fica como está. */
+window.IC7 = function(em, k){ var pv = false; try{ pv = typeof PREVIA !== "undefined" && PREVIA; }catch(x){}
+  return pv && D[NOMES[k] || k] ? window.ICONE7(k, "c") : em; };
 var css = document.createElement("style");
 css.textContent = ".ic7{width:34px;height:34px;flex:none;stroke:#f5c542;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}" +
-  ".ic7.g{width:64px;height:64px;stroke-width:2.2}.ic7.p{width:26px;height:26px;stroke-width:3}";
+  ".ic7.g{width:64px;height:64px;stroke-width:2.2}.ic7.p{width:26px;height:26px;stroke-width:3}" +
+  ".ic7.c{width:1.35em;height:1.35em;stroke:currentColor;stroke-width:4;vertical-align:-.3em}";
 document.head.appendChild(css);
 })();
