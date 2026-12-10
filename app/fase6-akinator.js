@@ -26,7 +26,7 @@ var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9
 var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
 /* 08/12 · ordem "IA de verdade", Bloco 2: a IA escolhe as 3 pontes que mais valem testar e escreve, para cada uma, a leitura nova,
    as cenas (e as rivais) e a frase de fecho. Vai só o suco (respostas de listas) e as pontes candidatas. Se a IA não responder, segue o banco. */
-var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 30000, pedido6 = null, pedido6em = 0;
+var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 10000, pedido6 = null, pedido6em = 0;
 /* 08/12 · revisão da Fase 6 (Daniel e Paola): sem a tela dos copos; progresso em bolinhas pintadas */
 /* 10/12 · S4 · Bloco G2 (Augusto + Vicente): a Parte 1 não repete a pergunta (as 3 telas de cena viram 1); saem "a melhor e a pior" e a frase;
    ficam o anti-horóscopo, o desempate (agora o tira-teima do portão, no máximo 2) e o retrato (só com pistas aprovadas). ~9 telas. */
@@ -213,7 +213,10 @@ function montaGaveta(s){
       var n = p.extra && p.extra.numero != null ? +p.extra.numero : null; if(n != null && n <= 3) return;   /* régua baixa não é prova a favor */
       var fase = +p.fase || NUM_FASE[gv], rot = String(p.rotulo || "").slice(0, 60);
       pecasDaPista(p).forEach(function(k){ var d = k.split(":")[0], pal = (fase <= 2 && (d === "tema" || d === "sentido") && rot && rot !== k.split(":")[1]) ? rot : null;
-        viu(k, fase, pal); if(p.confirmada) pega(k).confirmou = true; }); }); });
+        viu(k, fase, pal);
+        /* 10/12 · S4 · trava 1 (novos): o que ela ESCREVEU ou falou (Fase 3, "Escrever o meu" / momento contado) vale como confirmação
+           com as próprias palavras (+3 no portão). Só as peças entram; a frase continua só no celular (Bloco 8). */
+        if(p.confirmada || (p.extra && (p.extra.contou_do_jeito_dela === true || p.extra.de === "contou"))) pega(k).confirmou = true; }); }); });
     (F.gavetas.naos || []).forEach(function(p){ var x = p.extra || {}; if(x.dim && p.item) naos[x.dim + ":" + p.item] = 1; }); }
   /* o pacote das Fases 2, 4 e 5 (fase6-resumo.js): marca a fase, sem contar vez de novo */
   var R = null; try{ R = window.F6_RESUMO ? F6_RESUMO() : null; }catch(e){}
@@ -611,8 +614,12 @@ function respondeJogo(p, r){ var s = ler(); if(!s) return passo(); s.jogoPerg = 
 window.f6kComeca = function(semToque){ if(!semToque) tq(); var s = ler();
   if(s && !s.pontes && perguntaJogo(s)) return;
   if(!s || s.pontes || s.ia || !pedido6) return passo();
-  mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div>');
+  /* 10/12 · S4 · trava 5 (novos): antes eram até 30 s parados em "Só um instante…". Agora no máximo 10 s, com a tela mudando;
+     se a IA não chegar, segue com o banco do celular (a resposta da IA, se vier depois, não muda nada no meio). */
+  mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f6kesp" aria-live="polite"></p>');
   var resta = Math.max(1500, IA6_ESPERA - (Date.now() - pedido6em)), feito = false;
+  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Separando o que mais combina com você…"; }, 3000);
+  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Quase pronto."; }, 7000);
   function vai(){ if(feito) return; feito = true; passo(); }
   pedido6.then(vai); setTimeout(vai, resta); };
 })();
