@@ -311,6 +311,7 @@ const css=document.createElement("style"); css.textContent=`
 .rg-curio b{display:block;color:var(--ouro);font:700 13px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
 .rg-aviso{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;width:min(420px,92vw);padding:16px 18px;border-radius:20px;background:#111b3d;border:1.5px solid rgba(245,197,66,.7);font-size:19px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:guiaSobe .4s ease-out}
 .rg-aviso p{margin:0 0 12px}.rg-aviso .btn{min-width:140px}
+.rg-aviso.rg-aviso-in{position:static;transform:none;left:auto;bottom:auto;width:auto;margin:4px 0 10px;box-shadow:none;animation:none;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left}.rg-aviso-in p{margin:0;flex:1 1 100%;font-size:18px;text-align:center}.rg-aviso-in .rg-conta{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:100%;gap:8px;margin:0}.rg-aviso-in .btn{min-height:56px;min-width:0!important;padding:0 12px;font-size:18px;flex:1 1 0;width:auto!important}
 .rg-previa{margin-top:22px;padding-top:14px;border-top:1px dashed rgba(169,179,209,.35);display:flex;flex-direction:column;gap:6px;align-items:center}
 .rg-previa .linkflow::before{content:"⚙";margin-right:2px}
 /* 27/11 · Bloco 5: o mapa da Fase 3 */
@@ -836,7 +837,7 @@ function rgMontaRodada(A){ const n=A.num;
 const OPOSTO = n => n>=6 ? "nota mais baixa" : n<=4 ? "nota mais alta" : "mais longe do 5";
 const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas fica <b class="menos">mais longe do 5</b>?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
-  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(cap(A.foco.t))}</b> é um ${LAB(n)} para você quando é…`;
+  if(op.tipo==="ultimo" && A.foco) return `<b>${esc(rgDela(A,cap(A.foco.t)))}</b> é um ${LAB(n)} para você quando é…`;
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
   if(op.tipo==="deslizar") return n===10 ? `É 10 mesmo?` : `Onde isso fica na sua régua?`;   /* 10/12 · Vicente 3.1 */
@@ -872,8 +873,15 @@ window.rgArqFoto = rgArqFoto; window.RG_RUIM = BANCO_RUIM; window.rgOpcoesD1 = r
 window.rgSemFoto = function(img,arq){ const p=img.parentNode; if(p) p.innerHTML = `<span class="rg-ph" aria-hidden="true"></span>`; if(PREVIA&&arq) console.warn("Fase 3 · foto que não chegou:",arq); };   /* 01/12: só um fundo, também na prévia */
 window.rgFotoHTML = rgFotoHTML; window.rgSlug = slug; window.RG_CANVA = CANVA;
 /* o cartão de cima: a escolha dela (com foto) e o porquê, quando já tem */
+/* 10/12 · S6 · trava 1 dos testadores (Vera: "o texto não volta"), SÓ NA PRÉVIA: onde a tela dizia "o que você contou", mostra as palavras dela.
+   A frase NÃO entra na régua: fica só em FICHA.frases (no celular); aqui só se busca pelo número dela, na hora de desenhar a tela. Se ela apagou, volta o texto de antes. */
+function rgFraseDela(o){ if(!PREVIA||!o||!o.fr||!window.FICHA||!FICHA.frases) return null; const x=FICHA.frases.lista().find(f=>f.id===o.fr); return x?x.texto:null; }
+function rgDela(A,t){ if(!t||!A) return t; let r=String(t); const f=rgFraseDela(A.foco), q=rgFraseDela(A.porque);
+  if(f) r=r.replace(/o que você contou/i,"“"+f+"”"); if(q) r=r.replace(/o que você contou/i,"“"+q+"”");
+  if(f||q) r=r.replace(/ · do jeito que você contou$/i,""); return r; }
+window.rgDela = rgDela;
 function rgCartaoFoco(A){ const f=rgArqFoto(A.foco);
-  return `<div class="rg-foco">${f?rgFotoHTML(f.src,f.arq):`<span class="rg-ft rg-eu"><span>Você contou</span></span>`}<div><small>Você escolheu</small><b>${esc(cap(A.foco.t))}</b>${A.porque?`<span>${esc(cap(A.porque.t))}</span>`:""}</div></div>`; }
+  return `<div class="rg-foco">${f?rgFotoHTML(f.src,f.arq):`<span class="rg-ft rg-eu"><span>Você contou</span></span>`}<div><small>${rgFraseDela(A.foco)?"Nas suas palavras":"Você escolheu"}</small><b>${esc(rgDela(A,cap(A.foco.t)))}</b>${A.porque?`<span>${esc(rgDela(A,cap(A.porque.t)))}</span>`:""}</div></div>`; }
 
 /* formato de cada rodada (Bloco 7): nunca dois iguais seguidos */
 const FORMATOS = {mm:["fotos","lista"], porque:["lista","fotos"], duelo:["duelo"], ultimo:["fotos","lista"], leve:["lista","fotos"], deslizar:["deslizar"]};
@@ -1068,9 +1076,9 @@ window.rgSalvaTexto = function(onde){ const t=document.getElementById("rgtxt"); 
     rgContaRodada(); A.rodadas++; A.pistas.push(Object.assign({onde,rodada:A.op?A.op.tipo:null},p)); A.hist.push({tipo:"escrito",onde,m:p.m,s:p.s});
     const op=A.op;
     if(onde==="faltou"){ puxa(A.P,p.m,1.4); }
-    else if(!A.foco || (op&&op.tipo==="mm") || (op&&op.tipo==="leve")){ A.foco={t:"o que você contou",s:p.s,o:"eu",m:p.m}; puxa(A.P,p.m,1.6); }
-    else if(op&&op.tipo==="porque"){ if(p.m) escolheMot(A.P,p.m); A.porque={t:"o que você contou",m:p.m}; A.porqueFeito=true; }
-    else { puxa(A.P,p.m,1.8); if(op&&op.tipo==="ultimo"){ A.ultimoFeito=true; A.final=cap(A.foco.t)+" · do jeito que você contou"; } else A.duelos++; }
+    else if(!A.foco || (op&&op.tipo==="mm") || (op&&op.tipo==="leve")){ A.foco={t:"o que você contou",s:p.s,o:"eu",m:p.m}; if(PREVIA&&frId) A.foco.fr=frId; puxa(A.P,p.m,1.6); }
+    else if(op&&op.tipo==="porque"){ if(p.m) escolheMot(A.P,p.m); A.porque={t:"o que você contou",m:p.m}; if(PREVIA&&frId) A.porque.fr=frId; A.porqueFeito=true; }
+    else { puxa(A.P,p.m,1.8); if(op&&op.tipo==="ultimo"){ A.ultimoFeito=true; A.final=cap(A.foco.t)+" · do jeito que você contou"; } else A.duelos = PREVIA ? 9 : A.duelos+1; }   /* 10/12 · S6 (Vera: "a pergunta se repete"), só na prévia: se ela respondeu o duelo com as palavras dela, não vem outro duelo */
     A.op=null; A.sel={};
     if(A.num===0){ A.final="o que você contou"; A.fim=true; }
     else if(!A.fim && !rgMontaRodada(A)) rgEncerra(A);
@@ -1079,10 +1087,12 @@ window.rgSalvaTexto = function(onde){ const t=document.getElementById("rgtxt"); 
   usa(rgPistaLocal(v)); };
 /* V5 · Bloco 8: logo depois que ela escreve ou fala, o botão "Apagar" (a mensagem fica até ela tocar) */
 function rgAvisoFrase(id){ if(!id) return; document.querySelectorAll(".rg-aviso").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="rg-aviso"; d.setAttribute("role","status");
-  d.innerHTML=`<p>Guardei só no seu celular.</p><div class="rg-conta"><button class="btn" type="button">Ok</button><button class="btn sec" type="button">Apagar o que escrevi</button></div>`;
+  d.innerHTML=`<p>Guardei só no seu celular.</p><div class="rg-conta"><button class="btn" type="button">Ok</button><button class="btn sec" type="button">${PREVIA?"Apagar":"Apagar o que escrevi"}</button></div>`;
   const [ok,ap]=d.querySelectorAll("button"); ok.onclick=()=>{ click(); d.remove(); };
-  ap.onclick=()=>{ click(); if(window.FICHA) FICHA.frases.apaga(id); d.remove(); rgAviso("Pronto, apaguei."); };
-  document.body.appendChild(d); }
+  ap.onclick=()=>{ click(); if(window.FICHA) FICHA.frases.apaga(id); d.remove(); if(PREVIA&&RG.atual&&!RG.atual.fim){ try{ rgTela(); }catch(e){} } rgAviso("Pronto, apaguei."); };
+  /* 10/12 · S6 (Vera: "o aviso cobre os botões"), só na prévia: o aviso entra no alto da tela, logo abaixo do número, em vez de flutuar por cima das opções */
+  const pal=PREVIA&&document.getElementById("palco"), tit=pal&&pal.querySelector(".rg-tit");
+  if(tit){ d.classList.add("rg-aviso-in"); tit.after(d); } else document.body.appendChild(d); }
 window.rgAvisoFrase = rgAvisoFrase;
 window.rgPula0 = function(){ click(); const A=RG.atual; A.pulou=true; A.final=null; A.fim=true; A.palavraFeita=true; rgSalva(); rgFechaNumero(); };
 
@@ -1241,9 +1251,9 @@ window.rgRodadaExtra = function(A){ const n=A.num;
   if(n!==10) return null;   /* 10/12 · Vicente 3.1: não pergunta de novo onde fica o que ela acabou de dizer; só o 10 confere: "É 10 mesmo?" */
   return {tipo:"deslizar", itens:[{t:A.final||cap(A.foco.t)+(A.porque?" · "+minus(A.porque.t):""),s:A.foco.s,o:"conf"}]}; };
 window.rgDeslizarHTML = function(A,op){ const v=A.sel&&A.sel.v!=null?A.sel.v:null, k=COR_NUM[A.num];
-  if(A.num===10) return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
+  if(A.num===10) return `<div class="rg-confcard">“${esc(rgDela(A,op.itens[0].t)).replace(/^“|”$/g,"")}”</div>
   <div class="rg-dez"><button type="button" class="btn" onclick="rgDesliza(10)">Sim</button><button type="button" class="btn sec" onclick="rgDesliza(9)">Quase</button></div>`;
-  return `<div class="rg-confcard">“${esc(op.itens[0].t)}”</div>
+  return `<div class="rg-confcard">“${esc(rgDela(A,op.itens[0].t)).replace(/^“|”$/g,"")}”</div>
   <div class="rg-desl" style="--k:${k}">
     <input type="range" min="0" max="10" step="1" value="${v==null?5:v}" class="${v==null?"vazio":""}" id="rgrange" aria-label="Arraste de 0 a 10" oninput="rgDesliza(+this.value,1)" onchange="rgDeslPronto()">
     <div class="rg-desl-n">${[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button type="button" class="${v===x?"sel":""}" onclick="rgDesliza(${x})" aria-label="${x}">${x}</button>`).join("")}</div>
