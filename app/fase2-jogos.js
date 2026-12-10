@@ -13,15 +13,18 @@
 (function(){
 if(typeof PREVIA==="undefined" || !PREVIA) return;
 
+/* 10/12 · Vicente 2.2 (Bloco C): só jogos que aprendem algo dela, 1 por sentido + 1 calmo opcional.
+   Saem a mandala com pedaço faltando, os bichos escondidos e o dedo devagar (não ensinavam nada sobre ela).
+   Tato: Texturas (qual dá vontade de pegar) + Bolhinhas só se ela quiser. Visão: "O que você viu primeiro?". */
 const SEQ = {
-  tato:  [["texturas","Texturas"],["bolhinhas","Bolhinhas"],["dedo","Dedo devagar"]],
-  visao: [["mandala","Mandala com um pedaço faltando"],["bichos","Bichos escondidos"],["vaso","O que você viu primeiro?"]]
+  tato:  [["texturas","Texturas"],["bolhinhas","Bolhinhas"]],
+  visao: [["vaso","O que você viu primeiro?"]]
 };
 const NOME_SENT = {tato:"Tato", visao:"Visão"};
 /* nomes que aparecem no resumo da Fase 2 */
 try{ const t=SENT.find(x=>x.id==="tato"), v=SENT.find(x=>x.id==="visao");
-  t.jogo="Jogos do tato"; t.missao="3 jogos curtos: texturas, bolhinhas e dedo devagar.";
-  v.jogo="Jogos do olhar"; v.missao="3 jogos curtos: a mandala, os bichos escondidos e o que você viu primeiro."; }catch(e){}
+  t.jogo="Jogos do tato"; t.missao="Texturas e, se quiser, bolhinhas.";
+  v.jogo="Jogo do olhar"; v.missao="O que você viu primeiro?"; }catch(e){}
 
 const dados = () => resp.f2j || (resp.f2j = {});
 const guarda = (k,o) => { dados()[k] = Object.assign({quando:new Date().toISOString()}, o); try{ salvaLocal(); }catch(e){} };
@@ -63,6 +66,9 @@ css.textContent = `
 .f2j-pecas button svg{width:64px;height:64px}
 .f2j-pecas button.sel{border-color:#f5c542;box-shadow:0 0 0 3px #f5c542}
 .f2j-pecas button.nao{opacity:.45}
+/* 2.1 · o seu sabor / cheiro / som */
+.f2j-seu{width:min(300px,78vw);aspect-ratio:4/3;margin:8px auto 12px;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
+.f2j-seu img{width:100%;height:100%;object-fit:cover;display:block}
 /* bichos */
 .f2j-cena{width:100%;max-width:440px;display:block;margin:0 auto;border-radius:20px;touch-action:manipulation}
 .f2j-cena .bicho.achou .contorno{stroke:#f5c542;stroke-width:4}
@@ -97,7 +103,7 @@ function sequencia(s,fim,JS){
     window.VOLTA_SUB = meu>0 ? ()=>{ k=meu-1; vai(); } : null;
     JS[meu](s,meu,()=>{ if(k!==meu) return; window.PULA_SUB=null; k=meu+1; setTimeout(vai,900); }); };
   const fecha=()=>{ window.PULA_SUB=null; window.VOLTA_SUB=null;
-    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: os 3 jogos ${s.id==="tato"?"do tato":"do olhar"}.</h2><p class="dica curta">Vamos para o próximo sentido.</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
+    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: ${s.id==="tato"?"os jogos do tato":"o jogo do olhar"}.</h2><p class="dica curta">Vamos para o próximo sentido.</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
   vai(); }
 
 /* ======================= TATO ======================= */
@@ -221,8 +227,37 @@ function jVaso(s,k,pronto){ const t0=Date.now(); let toques=0;
           guarda("vaso",{r:v, viuOOutro:b2.dataset.o==="sim", ms, msTotal:Date.now()-t0, toques, fim:"terminou"});
           c2.querySelector("#res").textContent = b2.dataset.o==="sim" ? "Isso! A mesma figura, dois jeitos de ver." : "Tudo bem. Cada um vê de um jeito."; pronto(); }); }); }); }); }
 
+/* 2.2 · o calmo é opcional: ela escolhe se quer as bolhinhas */
+function jCalmo(jogo){ return function(s,k,pronto){
+  mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Um minuto calmo?</h2><p class="dica curta">Estourar bolhinhas, só se quiser.</p>
+    <div class="col"><button class="btn" type="button" id="f2jcalmo">Quero</button><button class="btn sec" type="button" id="f2jnao">Agora não</button></div>`, c=>{
+    c.querySelector("#f2jcalmo").onclick=()=>{ try{ click(); }catch(e){} jogo(s,k,pronto); };
+    c.querySelector("#f2jnao").onclick=()=>{ try{ click(); }catch(e){} guarda(SEQ[s.id][k][0],{fim:"nao_quis"}); pronto(); }; }); }; }
+
+/* ======================= 2.1 · OS JOGOS USAM A FASE 1 (10/12 · Vicente, Bloco C) =======================
+   Depois do jogo do Paladar, do Olfato e da Audição, um momento curto com o que ELA escolheu na Fase 1
+   (o sabor, o cheiro e o som dela), com a foto dela; na Audição, o som dela toca. Passa sozinho em 7 s. */
+function escolhaF1(sid){ const S=SENT.find(x=>x.id===sid); if(!S) return null; let r=resp["gosto_"+sid];
+  if(!r && window.FICHA){ try{ const g=(FICHA.le(3).gostos||[]).find(x=>x.id==="f1:gosto:"+sid); r=g&&g.rotulo; }catch(e){} }
+  const j=r?S.o.indexOf(r):-1; return j>=0?{t:S.o[j],j,S}:null; }
+const TIT_SEU={paladar:"O seu sabor",olfato:"O seu cheiro",audicao:"O seu som"};
+function seuMomento(s,depois){ const e=escolhaF1(s.id); if(!e||!aindaNoJogo(s)) return depois();
+  let foi=false, au=null; const sai=()=>{ if(foi) return; foi=true; try{ if(au) au.pause(); }catch(x){} guarda("seu_"+s.id,{r:e.t,fim:"viu"}); depois(); };
+  mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]||s.nome||""}</p><h2 class="jtit">${TIT_SEU[s.id]}</h2>
+    <div class="f2j-seu"><img src="${foto(s.id,e.j)}" alt="" onerror="this.remove()"></div>
+    <p class="dica curta">Feche os olhos: ${esc(e.t.toLowerCase())}.</p><div class="auto-segue" aria-hidden="true"><i></i></div>`, c=>{
+    try{ const k=sons1(s.id,e.t); if(k && typeof SONS_ARQ!=="undefined" && SONS_ARQ[k]){ au=new Audio((NO_SITE?"/app/":"")+"sons/"+SONS_ARQ[k]); au.volume=.8; au.play().catch(()=>{}); } }catch(x){}
+    setTimeout(()=>{ if(document.body.contains(c)) sai(); }, 7000); }); }
+/* o som de cada opção da Audição está na lista da Fase 1 (3ª posição); fica guardado aqui para achar pelo nome */
+const SOM_POR_NOME={"Barulho do mar":"mar","Chuva no telhado":"chuva","Passarinhos de manhã":"passaros","Risada de criança":"risada","Roda de samba":"samba","Violão":"violao","Fogos de Ano Novo":"fogos","Gato ronronando":"gato","Vento nas folhas":"vento","Torcida no gol":"torcida"};
+function sons1(sid,t){ return sid==="audicao" ? SOM_POR_NOME[t]||null : null; }
+function comSeu(id){ return (s,fim)=>{ const orig=JOGOS[id]; orig(s, function(){ const args=arguments; seuMomento(s, ()=>fim.apply(null,args)); }); }; }
+
 window.F2J = {
-  tato:  (s,fim)=>sequencia(s,fim,[jTexturas,jBolhinhas,jDedo]),
-  visao: (s,fim)=>sequencia(s,fim,[jMandala,jBichos,jVaso])
+  tato:  (s,fim)=>sequencia(s,fim,[jTexturas,jCalmo(jBolhinhas)]),
+  visao: (s,fim)=>sequencia(s,fim,[jVaso]),
+  paladar: comSeu("paladar"),
+  olfato:  comSeu("olfato"),
+  audicao: comSeu("audicao")
 };
 })();

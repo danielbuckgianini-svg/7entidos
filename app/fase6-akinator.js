@@ -269,6 +269,15 @@ window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = 
   if(a.extra) return volta(s, 350);
   segue(s, 350); };
 
+function rivalDela(s, p, k, lt){
+  try{ var g = G(), vis = vistas(s);
+    for(var a = 0; a < p.dims.length; a++){ var d = p.dims[a], L = (g.dist(d) || []);
+      for(var b = 0; b < L.length && b < 4; b++){ var id = L[b].id; if(id === p.ids[d] || !LEIT[d] || !LEIT[d][id]) continue;
+        var t = cap(LEIT[d][id]) + "."; if(t !== lt && !vis[t]) return t; } }
+    var outras = (s.pontes || []).filter(function(q, j){ return j !== k && q && !q.fora; });
+    for(var c = 0; c < outras.length; c++){ var t2 = leituraDuvida(outras[c]); if(t2 && t2 !== lt && !vis[t2]) return t2; }
+  }catch(e){}
+  return null; }
 /* Anti-horóscopo: a leitura da ponte (específica, pode estar errada) × uma frase que serve para todo mundo */
 function telaAnti(s, k, extra){
   var p = s.pontes[k];
@@ -279,7 +288,9 @@ function telaAnti(s, k, extra){
   var lt = leituraDuvida(p); if(vistas(s)[lt]) return extra ? volta(s) : segue(s);
   mec(s, "anti");   /* a mesma leitura não volta (nem o pedaço que o app já sabe) */
   marcaVistas(s, [lt]);
-  var gen = sorteia(GENERICAS, s.comecou + (extra ? "x" : ""))[k % GENERICAS.length];
+  /* 10/12 · Vicente 6.2 (Bloco C): sem frase de horóscopo. A outra opção também vem de uma pista dela:
+     a 2ª hipótese mais forte (do que ela já mostrou) no mesmo pedaço, ou a leitura de outra ponte dela. Sem pista, a tela não aparece. */
+  var gen = rivalDela(s, p, k, lt); if(!gen) return extra ? volta(s) : segue(s);
   s.atual = { tipo:"anti", k:k, extra:!!extra, ops:sorteia([{ t:lt, ponte:true }, { t:gen }], s.comecou + "a" + k) }; grava(s);
   mostra(cab(s, "Qual dessas é você?") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kAnti")); t0 = Date.now(); }
 window.f6kAnti = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);

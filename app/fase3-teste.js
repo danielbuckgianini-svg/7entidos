@@ -221,7 +221,26 @@ function tiResultadoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div>
     <p class="ti-aviso">${AVISO}</p>`; }
 window.tiResultadoHTML = () => { tiCarrega(); return TI.tipo ? tiResultadoHTML() : ""; };
-function tiResultado(novo){ window.rgTopo("seu tipo");
+/* 10/12 · Vicente 5.2 (Bloco C, só na prévia): o resultado cruza com as Fases 1 a 4.
+   O que ela mostrou antes (motivo nº 1 da Fase 4 e as escolhas da Fase 1) aponta um jeito; se o teste disser outro,
+   bem diferente, a Brisa pergunta "Isso é você?" e ela escolhe entre as duas frases. Nunca impõe o resultado do teste. */
+const MOT_TRACO = {pau:"cal", soc:"gen", des:"abe", jei:"org", sen:"abe", con:"gen"};
+const F1_CALMA = ["Balançar na rede","Silêncio da madrugada","Chuva no telhado","Banho morno","Lençol limpo","Céu estrelado","Montanha com neblina","Vento nas folhas","Alongar","Café passando"];
+const F1_GENTE = ["Roda de samba","Risada de criança","Torcida no gol","Dançar","Abraço apertado","Mãos dadas","Mão dada","Fogos de Ano Novo","Parque de diversões"];
+function tiDasFases(){ const pts={}; TRACOS.forEach(t=>pts[t]=0);
+  try{ const m=window.rgF4Contagem&&window.rgF4Contagem(); if(m) Object.keys(m.c).forEach(k=>{ if(MOT_TRACO[k]) pts[MOT_TRACO[k]]+=m.c[k]*2; }); }catch(e){}
+  try{ (typeof SENT!=="undefined"?SENT:[]).forEach(x=>{ const g=resp["gosto_"+x.id]; if(F1_CALMA.includes(g)) pts.cal+=1; if(F1_GENTE.includes(g)) pts.ext+=1; }); }catch(e){}
+  let best=null; TRACOS.forEach(t=>{ if(pts[t]>0 && (!best || pts[t]>pts[best])) best=t; }); return best && pts[best]>=3 ? best : null; }
+const OPOSTOS = {ext:["cal","org"], cal:["ext","abe"], abe:["org","cal"], org:["abe","ext"], gen:[]};
+function tiDiscorda(){ const t=TI.tipo||tiTipo(), f=tiDasFases(); return f && f!==t && (OPOSTOS[t]||[]).includes(f) ? f : null; }
+window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTipo(); TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; tiSalva(); tiResultado(true, true); };
+function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
+  if(PREVIA && novo && !jaCruzou && !TI.cruzou){ const alt=tiDiscorda();
+    if(alt){ const t=TI.tipo||tiTipo(), A=TIPOS[t], B=TIPOS[alt];
+      return mostra(`<div class="rot">Fase 5 · Testes · seu tipo</div><h2>Isso é você?</h2>
+        <p class="sub">O teste disse uma coisa; as outras fases, outra.</p>
+        <div class="rg-ops lista ti-cruza"><button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${t}')"><span class="rg-lt">${A.e} ${esc(A.f)}</span></button>
+        <button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${alt}')"><span class="rg-lt">${B.e} ${esc(B.f)}</span></button></div>`); } }
   mostra(`<div class="rot">Fase 5 · Testes · seu tipo</div>
     ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>${tiVoz(4)}`:""}
     ${tiResultadoHTML()}
