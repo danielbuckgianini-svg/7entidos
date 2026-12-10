@@ -40,18 +40,35 @@ var css = [
 ].join("\n");
 var st = document.createElement("style"); st.id = "letra2css"; st.textContent = css; document.head.appendChild(st);
 
+/* a fase que a tela que está aberta diz no rótulo de cima ("Fase 3 · A sua régua", "Fase 5 · Testes · parte 1 de 4") */
+function faseDaTela(){
+  var p = document.getElementById("palco"); if(!p) return 0;
+  var cs = p.querySelectorAll(".cena:not(.sai)"), c = cs.length ? cs[cs.length - 1] : p;   /* a tela que está entrando (a que sai ainda pode estar no palco) */
+  var r = c.querySelector(".rot"); if(!r) return 0;
+  var m = /^\s*Fase\s*(\d)\b/i.exec(r.textContent || "");
+  return m && +m[1] >= 1 && +m[1] <= 7 ? +m[1] : 0;
+}
 /* topo igual em todas as fases */
 var CORES = ["#f5c542","#dcb6ff","#ff86c0","#ff8a3d","#5ccf8a","#7fd3ff","#a78bfa"];
 function topo(){
   var x = document.getElementById("xde7"); if(!x) return;
-  var txt = x.textContent || "", m = /Fase\s*(\d)/i.exec(txt);
-  if(!m){ if(x.dataset.l2) { delete x.dataset.l2; } return; }
-  var n = +m[1]; if(n < 1 || n > 7) return;
+  var proprio = !!x.querySelector(".l2-fase"), txt, n;
+  if(proprio){ n = +x.dataset.fonte || 0; txt = x.dataset.fonteTxt || ""; }   /* já é o nosso topo: vale a fase que o app informou por último */
+  else {
+    txt = x.textContent || ""; var m = /Fase\s*(\d)/i.exec(txt);
+    if(!m){ if(x.dataset.l2) { delete x.dataset.l2; } return; }
+    n = +m[1]; x.dataset.fonte = n; x.dataset.fonteTxt = txt;
+  }
+  if(n < 1 || n > 7) return;
+  /* 10/12 · o topo segue a fase que a TELA diz: quando uma fase leva para outra (ex.: Fase 4 sem a régua volta para a abertura
+     da Fase 3, ou um pulo pela barra da prévia), o rótulo da tela ("Fase 3 · A sua régua") manda; antes o topo ficava na fase anterior */
+  var nt = faseDaTela();
+  if(nt && nt !== n){ n = nt; txt = ""; }
   /* 10/12 · Regra de ouro 3 (Sala 33, varredura): o topo antigo da Fase 2 dizia quantos jogos ela já fez ("3 de 7"); o topo novo tinha apagado.
      O contador volta embaixo do nome da fase, ("3 de 7 jogos"). Nas outras fases a própria tela já conta. */
   var cm = n === 2 && /(\d+)\s*de\s*(\d+)/.exec(txt.replace(/Fase\s*\d/i, "")), conta = cm ? cm[1] + " de " + cm[2] + " jogos" : "";
   var chave = "f" + n + "|" + conta;
-  if(x.dataset.l2 === chave && x.querySelector(".l2-fase")) return;
+  if(x.dataset.l2 === chave && proprio) return;
   x.dataset.l2 = chave;
   x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase">Fase ' + n + ' · ' + NOMES[n] + (conta ? '<small class="l2-conta">' + conta + '</small>' : '') + '</span>';
   var c = document.getElementById("const"), pl = c && c.querySelector(".l2-pl");
@@ -69,6 +86,8 @@ function pular(){ var b = document.getElementById("pularbtn"); document.body.cla
 function liga(){
   var c = document.getElementById("const");
   if(c) new MutationObserver(function(){ topo(); }).observe(c, { childList:true, subtree:true, characterData:true });
+  var pa = document.getElementById("palco"), pend = 0;   /* a tela trocou: confere se o topo ainda diz a fase certa */
+  if(pa) new MutationObserver(function(){ if(pend) return; pend = requestAnimationFrame(function(){ pend = 0; topo(); }); }).observe(pa, { childList:true, subtree:true });
   var b = document.getElementById("pularbtn");
   if(b) new MutationObserver(pular).observe(b, { attributes:true, attributeFilter:["hidden"] });
   topo(); pular();

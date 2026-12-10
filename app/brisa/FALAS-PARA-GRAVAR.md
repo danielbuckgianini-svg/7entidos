@@ -30,6 +30,7 @@ Salve cada áudio com o nome do número (ex.: `brisa-023.mp3`).
 
 ## Fase 5 · Teste de imagens
 - **042 · Parte 1 feita:** "Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!"
+- **042b · Parte 1 feita (prévia, 10/12):** "Primeiras 5 duplas feitas." — não é gravação nova: é a 042 cortada em 2,40 s, logo antes de "Você escolheu…" (regra de ouro 2: o app não mede sinceridade). O "Faltam 3 partes" aparece escrito no contador da tela.
 - **043 · Parte 2 feita:** "Mais 5! Estou começando a ver o seu jeito."
 - **044 · Parte 3 feita:** "Falta só uma parte. Você está indo muito bem."
 - **045 · Fim do teste:** "Pronto! Você terminou os testes."
