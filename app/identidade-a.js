@@ -94,7 +94,7 @@ css.textContent = [
 /* botão principal: terracota cheio, bem redondo, largura toda, com seta */
 "html.idA #palco .btn:not(.sec):not(.pl-ouvir):not(.idA-ouvir),html.idA #f7cov .btn:not(.sec):not(.idA-ouvir),html.idA .btn.cta,html.idA #rsg-cf .btn:not(.sec){display:flex!important;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;max-width:520px;margin-left:auto;margin-right:auto;min-height:60px!important;padding:12px 26px!important;border-radius:999px!important;" +
   "background:" + C.terra + "!important;color:#fff!important;border:0!important;font:800 21px/1.2 " + NU + "!important;letter-spacing:0!important;text-transform:none!important;box-shadow:0 6px 16px rgba(180,83,42,.28)!important;text-shadow:none!important}",
-"html.idA #palco .btn:not(.sec):not(.pl-ouvir):not(.idA-ouvir):not([disabled])::after,html.idA #f7cov .btn:not(.sec):not(.idA-ouvir)::after,html.idA .btn.cta::after{content:'→';font-weight:800;font-size:1.05em;line-height:1}",
+"html.idA #palco .btn:not(.sec):not(.pl-ouvir):not(.idA-ouvir):not(.idA-seta):not([disabled])::after,html.idA #f7cov .btn:not(.sec):not(.idA-ouvir):not(.idA-seta)::after,html.idA .btn.cta:not(.idA-seta)::after{content:'→';font-weight:800;font-size:1.05em;line-height:1}",
 "html.idA #palco .btn:not(.sec):active{transform:translateY(1px);box-shadow:0 3px 8px rgba(180,83,42,.3)!important}",
 "html.idA #palco .btn[disabled]{opacity:.55!important}",
 /* secundário: contorno terracota */
@@ -107,6 +107,12 @@ css.textContent = [
 "html.idA .idA-ouvir::before{content:'';width:22px;height:22px;flex:none;background:" + C.terra + ";-webkit-mask:" + ALTO + " center/contain no-repeat;mask:" + ALTO + " center/contain no-repeat}",
 "html.idA .idA-ouvir.on::before{background:" + C.cafe + "}",
 "html.idA .idA-ouvir::after{content:none!important}",
+/* cartão de apresentação da plantinha (Fase 1): texto 18 px para caber ao lado do desenho */
+"html.idA .pl-apresenta{background:" + C.argila + "!important;border:0!important;box-shadow:0 8px 22px -14px rgba(43,29,22,.35)}",
+"html.idA #palco .pl-apresenta p{font-size:18px!important;line-height:1.4!important;color:" + C.cafe + "!important}",
+"html.idA .pl-apresenta .pl-apft{width:84px!important;height:110px!important;background:transparent!important;border-radius:0!important}",
+"html.idA .pl-apresenta .pl-apft img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 50%!important;background:transparent!important}",
+"html.idA .pl-apresenta .idA-ouvir{font-size:17px!important;padding:6px 14px!important}",
 
 /* cartões em argila com sombra macia */
 "html.idA #palco [data-luz-ok][style*='background']{box-shadow:0 8px 22px -14px rgba(43,29,22,.35)}",
@@ -149,12 +155,16 @@ css.textContent = [
 "html.idA #cfx h2{color:" + C.cafe + "!important}",
 "html.idA #cfx .cf-esc div{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 6px 14px -10px rgba(43,29,22,.4)}",
 "html.idA #cfx .cf-esc span{color:" + C.cafe + "!important}",
-"html.idA #cfx .cf-planta{width:150px!important;height:190px!important}",
+"html.idA #cfx .cf-carta{display:flex;flex-direction:column;align-items:stretch}",
+"html.idA #cfx .idA-selo{order:0}html.idA #cfx .cf-fase{order:1}html.idA #cfx .cf-planta{order:2}html.idA #cfx .cf-cresce{order:3}html.idA #cfx h2{order:4}html.idA #cfx .cf-esc{order:5}",
+"html.idA #cfx .cf-esc img{aspect-ratio:4/3!important}",
+"html.idA #cfx .cf-planta{width:130px!important;height:150px!important;margin:0 auto!important}",
 "html.idA #cfx .cf-planta img{object-fit:contain!important}",
-"html.idA #cfx .cf-cresce{font:800 20px " + NU + "!important;color:" + C.folha + "!important}",
+"html.idA #cfx .cf-cresce{font:800 20px " + NU + "!important;color:" + C.folha + "!important;margin:4px 0 6px!important}",
 "html.idA #cfx .cf-bts{display:flex;flex-direction:column}",
+"html.idA #cfx .cf-bts[style*=sticky],html.idA #cfx .cf-bts{background:linear-gradient(rgba(241,217,201,0)," + C.argila + " 22px)!important;padding:22px 0 10px!important;margin-top:8px!important}",
 "html.idA #cfx .cf-segue{order:-1;box-sizing:border-box;width:100%;justify-content:center;min-height:60px!important;border-radius:999px;background:" + C.terra + "!important;color:#fff!important;text-decoration:none!important;font:800 21px " + NU + "!important;box-shadow:0 6px 16px rgba(180,83,42,.28)}",
-"html.idA #cfx .cf-segue::after{content:'→';margin-left:10px}",
+"html.idA #cfx .cf-segue:not(.idA-seta)::after{content:'→';margin-left:10px}",
 "html.idA #cfx .cf-manda{background:transparent!important;color:" + C.terra + "!important;border:2px solid " + C.terra + "!important;min-height:54px!important;font:800 19px " + NU + "!important}",
 "html.idA #cfx .cf-msg{color:" + C.cafe + "!important}",
 
@@ -207,10 +217,11 @@ function trocaOuvir(raiz){
     var t = b.textContent;
     if(RE_OUVIR.test(t)){ b.classList.add("idA-ouvir");
       /* dentro de uma opção (som para escolher) é só "Ouvir"; nas telas de leitura, "Ouvir em voz alta"; na carta da Fase 7, "Ouvir a carta" */
-      var opcao = b.closest(".id3g,.g22,.g6,.ts-foto,.sabcol") || (b.parentElement && b.parentElement.closest("button"));
+      var opcao = b.closest(".id3g,.g22,.g6,.ts-foto,.sabcol,.pl-apresenta") || (b.parentElement && b.parentElement.closest("button"));
       var novo = /de novo/.test(t) ? "Ouvir de novo" : opcao ? "Ouvir" : (b.closest(".f7e-carta,.f7c-palco") || document.body.classList.contains("idA-f7carta") ? "Ouvir a carta" : "Ouvir em voz alta");
       if(t !== novo) b.textContent = novo; b.setAttribute("aria-label", novo); }
     else if(/^\s*■\s*Parar/.test(t)) b.classList.add("idA-ouvir");
+    b.classList.toggle("idA-seta", /[→➜›]\s*$/.test(t));   /* o botão já traz a seta no texto: não põe outra */
   });
 }
 function entrada(){
