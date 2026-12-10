@@ -254,6 +254,58 @@ const SOM_POR_NOME={"Barulho do mar":"mar","Chuva no telhado":"chuva","Passarinh
 function sons1(sid,t){ return sid==="audicao" ? SOM_POR_NOME[t]||null : null; }
 function comSeu(id){ return (s,fim)=>{ const orig=JOGOS[id]; orig(s, function(){ const args=arguments; seuMomento(s, ()=>fim.apply(null,args)); }); }; }
 
+/* ======================= 2.4 · O FIM DA FASE 2 MOSTRA O QUE ELA DESCOBRIU (10/12 · Vicente, Bloco E) =======================
+   Antes: fala da Brisa de 50 palavras, "3 momentos" com caixas vazias e a frase repetindo o título, 3 frases longas no "Seu jeito de sentir",
+   e o aviso pedido de novo. Agora: 1 título + 1 frase curta da Brisa (a gravação continua no botão), e até 4 cartões grandes,
+   com foto, do que os JOGOS mostraram (nada da Fase 1 repetido). Salvar/WhatsApp e a mandala continuam. */
+const FIM2_FRASE = "Agora eu sei como você sente na prática.";
+function descobertas2(){ const d=dados(), L=[];
+  const tx=d.texturas&&d.texturas.r&&TEXTURAS.find(x=>x[0]===d.texturas.r);
+  if(tx) L.push({ic:"✋",rot:"Na pele",v:tx[1].toLowerCase(),img:tx[3]});
+  const vs=d.vaso&&d.vaso.r;
+  if(vs) L.push({ic:"👁",rot:"O olhar vê primeiro",v:vs==="vaso"?"o vaso":"os rostos",svg:vasoSVG()});
+  if(resp.flow && resp.chute_min!=null) L.push({ic:"⏳",rot:"O tempo",v:String(resp.flow).replace(/^O tempo /,"").replace(/\.$/,""),num:resp.chute_min+" → "+Math.max(1,Math.round((resp.tempo_real_seg||0)/60))+" min"});
+  if(resp.corpo_agora) L.push({ic:"✦",rot:"No corpo",v:resp.corpo_agora==="Igual"?"ficou igual":String(resp.corpo_agora).toLowerCase()});
+  return L.slice(0,4); }
+function cartaoDesc(x){ return `<div class="f2f-c">${x.img?`<img src="${x.img}" alt="">`:x.svg?`<div class="f2f-svg">${x.svg}</div>`:`<div class="f2f-ic" aria-hidden="true">${x.num?`<b>${esc(x.num)}</b>`:x.ic}</div>`}<span><em>${esc(x.rot)}</em>${esc(x.v)}</span></div>`; }
+window.F2J_FIM = function(){
+  const feito=s=>resp["jogo_"+s.id]==="completou", pul=s=>resp["jogo_"+s.id]==="pulado";
+  const v=SENT.map(s=>feito(s)||JOGOS_FORA.includes(s.id)?2:0);
+  const W=Math.min(370,window.innerWidth*.94), TM=Math.round(W*.52), RL=W*.415;
+  const rot=SENT.map((s,k)=>{ const ang=MC[k][2], x=50+Math.cos(ang)*RL/W*100, y=50+Math.sin(ang)*RL/W*100;
+    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":feito(s)||JOGOS_FORA.includes(s.id)?"<em>✓</em>":"<em>—</em>"}</div>`; }).join("");
+  const D=descobertas2();
+  mostra(`<div class="rot">Fase 2 completa</div>
+    <div class="f2f-brisa"><img src="${BRISA}" alt="Brisa"><p>${esc(FIM2_FRASE)}</p></div>
+    ${window.botaoBrisa&&RESUMO_ARQ[2]?botaoBrisa(RESUMO_ARQ[2],RESUMO_TXT[2]):""}
+    <h2 class="infotit">O que os jogos mostraram</h2>
+    ${D.length?`<div class="f2f-grade">${D.map(cartaoDesc).join("")}</div>`:`<p class="dica curta">Jogue para descobrir.</p>`}
+    <div class="jeito-bts f2f-bts"><button type="button" class="btn sec" id="jeitosalva">⬇ Salvar</button><button type="button" class="btn sec" id="jeitozap">📲 WhatsApp</button></div>
+    <h2 class="infotit">Seus 7 sentidos</h2>
+    <div class="infog">${mandala(TM,"minfo")}${rot}</div>
+    <button class="btn" onclick="click();destravaVideo(VID3);avanca()">Continuar</button>
+    <button class="btn sec" style="margin-top:16px" onclick="recomecar()">Fazer de novo</button>`, c=>{
+    try{ ligaCartaoJeito(c); }catch(e){} try{ somVitoria(); }catch(e){}
+    const el=c.querySelector("#minfo"); if(!el) return; const lit=TODOS.filter(k=>v[k]>0);
+    poeMandala(el,{pos:TODOS,luz:[],miolo:false});
+    lit.forEach((k,j)=>setTimeout(()=>{ if(document.body.contains(el)) poeMandala(el,{pos:TODOS,luz:lit.slice(0,j+1),miolo:false}); },350+j*260));
+    setTimeout(()=>{ if(!document.body.contains(el)) return; poeMandala(el,{pos:TODOS,luz:lit,miolo:true}); el.classList.add("pulsa"); },450+lit.length*260); });
+};
+const cssFim=document.createElement("style"); cssFim.textContent=`
+.f2f-brisa{display:flex;align-items:center;gap:14px;max-width:440px;margin:6px auto 4px;text-align:left}
+.f2f-brisa img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #f5c542}
+.f2f-brisa p{font-size:20px;line-height:1.35;margin:0;font-weight:600}
+.f2f-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:10px auto 14px}
+.f2f-c{border-radius:20px;overflow:hidden;background:rgba(17,27,61,.92);color:#f4ecdc;display:flex;flex-direction:column;box-shadow:0 10px 26px -14px rgba(0,0,0,.6)}
+.f2f-c img,.f2f-svg,.f2f-ic{width:100%;aspect-ratio:1/1;object-fit:cover;display:grid;place-items:center}
+.f2f-svg svg{width:100%;height:100%;display:block;background:#0a1128}
+.f2f-ic{font-size:64px;background:linear-gradient(160deg,#1d2b6b,#0a1128);color:#f5c542}
+.f2f-ic b{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:600}
+.f2f-c span{padding:10px 12px 14px;font-size:20px;font-weight:700;line-height:1.25;text-align:left}
+.f2f-c em{display:block;font-style:normal;font-size:18px;font-weight:600;color:#f5c542}
+.f2f-bts{max-width:440px;margin:0 auto 18px}`;
+document.head.appendChild(cssFim);
+
 window.F2J = {
   tato:  (s,fim)=>sequencia(s,fim,[jTexturas,jCalmo(jBolhinhas)]),
   visao: (s,fim)=>sequencia(s,fim,[jVaso]),

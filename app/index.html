@@ -2218,6 +2218,7 @@ function revela(){
   envia();
 }
 function grafico(){
+  if(PREVIA && window.F2J_FIM) return F2J_FIM();   /* 10/12 · Vicente 2.4 (Bloco E, SÓ NA PRÉVIA): fim da Fase 2 com o que os jogos mostraram (fase2-jogos.js) */
   /* 18/11 · uma página só: a mandala de 7 no meio (cada círculo acende pelo quanto a pessoa curtiu o jogo daquele sentido)
      e os 7 sentidos em volta, cada um com 1 a 3 luzes. Pouco texto. (Substitui os 3 cartões e o anel de bolinhas.) */
   /* 01/12: sem o "quanto curtiu": cada sentido mostra o nível do jogo (ou "feito"/"pulado"); todos os jogos feitos acendem na mandala */
@@ -3041,11 +3042,11 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=11"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=8"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=8"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=5"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=21"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->

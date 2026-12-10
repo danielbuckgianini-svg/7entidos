@@ -188,7 +188,8 @@ function avisoPossivel(){ return "Notification" in window && "serviceWorker" in 
 function avisoHTML(fase){
   var v = ler(); if(!avisoPossivel()) return "";
   if(v.aviso && v.aviso.estado === "aceito") return "";
-  if(v.aviso && v.aviso.estado === "recusado" && (v.aviso.fase >= fase || fase - v.aviso.fase > 1)) return "";   /* recusou: só oferece de novo no fim da fase seguinte */
+  if(v.aviso && v.aviso.estado === "recusado" && (v.aviso.fase >= fase || fase - v.aviso.fase > 1)) return "";
+  if(v.aviso && v.aviso.estado === "recusado" && typeof PREVIA !== "undefined" && PREVIA) return "";   /* 10/12 · Vicente 2.4 (SÓ NA PRÉVIA): recusou uma vez, não pergunta de novo */   /* recusou: só oferece de novo no fim da fase seguinte */
   return '<div class="vd-aviso" data-vd-aviso="' + fase + '"><div class="vd-l">' + SINO +
     '<p>Quer que eu te avise quando a sua carta do dia chegar? Um aviso por dia, no horário que você escolher.</p></div>' +
     '<div class="vd-bts"><button class="btn" type="button" data-a="sim">Sim, me avise</button><button class="btn sec" type="button" data-a="nao">Agora não</button></div></div>';
