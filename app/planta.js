@@ -30,7 +30,11 @@ const florTeste = () => { if(typeof PREVIA==="undefined"||!PREVIA) return null; 
   if(q.get("flor")) sessionStorage.setItem("7e_flor_teste",q.get("flor").toLowerCase()); if(q.get("fase")!=null) sessionStorage.setItem("7e_flor_fase",q.get("fase"));
   const v=sessionStorage.getItem("7e_flor_teste"); return v==="a"||v==="b" ? v : null; }catch(e){ return null; } };
 const faseTeste = () => { if(!florTeste()) return null; try{ const v=sessionStorage.getItem("7e_flor_fase"); return v==null||v==="" ? null : Math.max(0,Math.min(7,+v||0)); }catch(e){ return null; } };
-const arqPlanta = k => (florTeste()==="a" ? FOTOS_A : FOTOS_PLANTA)[Math.max(0,Math.min(6,k))];
+/* 10/12 · Identidade Bloco 5 (ordem-sala33-plantinha-bloco5-1012), SÓ NA PRÉVIA: as 7 etapas da plantinha em traço fino
+   aprovadas pelo Daniel (Canva/Cora, 10/12 15h01), vaso igual e no mesmo lugar em todas. No oficial, as fotos de antes. */
+const FOTOS_TRACO=["plantinha-traco-1.webp","plantinha-traco-2.webp","plantinha-traco-3.webp","plantinha-traco-4.webp","plantinha-traco-5.webp","plantinha-traco-6.webp","plantinha-traco-7.webp"];
+const traco = () => typeof PREVIA!=="undefined" && PREVIA && !florTeste();
+const arqPlanta = k => (traco() ? FOTOS_TRACO : florTeste()==="a" ? FOTOS_A : FOTOS_PLANTA)[Math.max(0,Math.min(6,k))];
 const ARQ_FOLHA = "planta-folhinha.png";   /* 01/12: não é mais usada (a folhinha é desenhada no app: FOLHA_SVG) */
 const FOLHA_SVG = (cls) => `<span class="pl-svgfolha ${cls||""}" aria-hidden="true"><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M8 33 C8 17 18 7 34 6 C34 22 24 32 8 33 Z" fill="#7fd38a"/><path d="M8 33 C15 25 22 18 30 11" stroke="#2f7a45" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 25 L14 18 M21 20 L20 13 M19 23 L26 22 M24 17 L30 16" stroke="#2f7a45" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
 const I = FICHA._interno;
@@ -463,6 +467,8 @@ body.brisa-falando .pl-viva .pl-topo{animation-duration:2.6s}
 .pl-grande{width:100%;aspect-ratio:4/5;filter:drop-shadow(0 16px 36px rgba(245,197,66,.22))}
 .pl-media{width:min(52vw,200px);aspect-ratio:4/5;margin:0 auto}
 .pl-pq{width:64px;height:64px;flex:none;border-radius:14px}
+img[src*="plantinha-traco"]{object-fit:contain!important;object-position:center bottom!important;border-radius:0!important;background:none!important;box-shadow:none!important}   /* 10/12 · Bloco 5: traço fino, fundo transparente, nada cortado */
+html.letra2 #const .l2-pl:has(img[src*="plantinha-traco"]){width:44px;height:64px;border-radius:0}html.letra2 #const .l2-pl img[src*="plantinha-traco"]{width:100%;height:100%}
 .pl-ft .rg-ph{width:100%;height:100%}
 .pl-pq .rg-ph{padding:3px;gap:0}.pl-pq .rg-ph b{display:none}.pl-pq .rg-ph code{font-size:11px;line-height:1.15}
 .bvolta .pl-bloco{margin-bottom:10px}

@@ -1475,7 +1475,7 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
   /* 01/12 · plantinha, Bloco 1: o que ela é, em frase curta, com "Ouvir" */
   const PL_TXT="Esta é a sua plantinha. Ela vai crescer junto com você durante toda a jornada no app. É a sua companheira: sempre que tiver uma dúvida, é só tocar nela.";
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div><h2>Agora você vai ganhar a sua plantinha do crescimento.</h2>
-    <div class="pl-apresenta"><div class="pl-apcol"><span class="pl-apft"><img src="${(NO_SITE?"/app/":"")}fotos-canva/plantinha-1-broto.jpg" alt="Sua plantinha" data-semfoto="1" onerror="this.remove()"></span>
+    <div class="pl-apresenta"><div class="pl-apcol"><span class="pl-apft"><img src="${(NO_SITE?"/app/":"")}fotos-canva/${PREVIA?"plantinha-traco-1.webp":"plantinha-1-broto.jpg"}" alt="Sua plantinha" data-semfoto="1" onerror="this.remove()"></span>
       <button class="btn sec pl-ouvir" type="button" id="plouvir" onclick="brisaFala(this.dataset.t,this,'brisa-015.mp3')" data-t="${PL_TXT}">▶ Ouvir</button></div><p>${PL_TXT}</p></div>
     <p class="sub">Para isso, me conta: qual é a sua data de nascimento? <span class="nasc-so">Fica só no seu celular.</span></p>
     <div class="nasc">
@@ -2996,7 +2996,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=14"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=32"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=35"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=3"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
@@ -3047,7 +3047,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=8"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=6"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=21"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
@@ -3087,7 +3087,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=2"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=3"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;

@@ -30,6 +30,7 @@ function ev(nome){ try{ if(window.ponteApp) ponteApp.manda(nome); }catch(x){} }
 var MENOS = false; try{ MENOS = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(x){}
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE ? "/app/" : "") + "fotos-canva/";
 var PLANTAS = ["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
+if(typeof PREVIA !== "undefined" && PREVIA) PLANTAS = ["plantinha-traco-1.webp","plantinha-traco-2.webp","plantinha-traco-3.webp","plantinha-traco-4.webp","plantinha-traco-5.webp","plantinha-traco-6.webp","plantinha-traco-7.webp"];   /* 10/12 · Bloco 5: plantinha em traço fino, só na prévia */
 function plantaArq(){ var k = 0; try{ k = window.FICHA && FICHA.fasesFeitas ? FICHA.fasesFeitas() : 0; }catch(x){} return PLANTAS[Math.max(0, Math.min(6, k))]; }
 var FOLHA = '<svg class="vd-folha" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33 C8 17 18 7 34 6 C34 22 24 32 8 33 Z" fill="#7fd38a"/><path d="M8 33 C15 25 22 18 30 11" stroke="#2f7a45" stroke-width="2" fill="none"/></svg>';
 var SINO = '<svg class="vd-sino" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-7 0-12 5-12 12v9l-4 6h32l-4-6v-9c0-7-5-12-12-12z" fill="none" stroke="#f5c542" stroke-width="3" stroke-linejoin="round"/><path d="M19 37a5 5 0 0 0 10 0" fill="none" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/></svg>';

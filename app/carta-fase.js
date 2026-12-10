@@ -15,7 +15,7 @@ if(typeof PREVIA === "undefined" || !PREVIA) return;
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
 var MEDALHAO = PASTA + "mandala-7.webp";
 var LINK = "https://7entidos.com.br/baixar?utm_source=whatsapp&utm_medium=mensagem&utm_campaign=carta-fase";
-var PLANTA = ["plantinha-1-broto.jpg","plantinha-2-muda.jpg","plantinha-3-folhas.jpg","plantinha-4-botao-fechado.jpg","plantinha-5-abrindo.jpg","plantinha-6-flor.jpg","plantinha-7-flor-cheia.jpg"];
+var PLANTA = ["plantinha-traco-1.webp","plantinha-traco-2.webp","plantinha-traco-3.webp","plantinha-traco-4.webp","plantinha-traco-5.webp","plantinha-traco-6.webp","plantinha-traco-7.webp"];   /* 10/12 · Bloco 5: as 7 etapas em traço fino */
 var NOME_FASE = ["", "Escolhas", "Jogos", "A sua régua", "Motivos", "Testes", "Validação", "Sensações do dia"];
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function nomeDela(){ try{ if(typeof NOME === "function" && NOME()) return NOME(); return (localStorage.getItem("7e_nome") || "").trim().split(" ")[0].slice(0, 20); }catch(x){ return ""; } }
@@ -41,7 +41,7 @@ css.textContent =
  "#cfx .cf-esc img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}" +
  "#cfx .cf-esc span{font:700 18px/1.2 'Atkinson Hyperlegible',Manrope,sans-serif;padding:8px 6px 10px;color:#2a2440}" +
  "#cfx .cf-esc .semfoto span{padding:16px 8px}" +
- "#cfx .cf-planta{position:relative;width:150px;height:150px;margin:16px auto 0;border-radius:50%;overflow:hidden;border:2px solid #c9a23a}" +
+ "#cfx .cf-planta{position:relative;width:128px;height:192px;margin:12px auto 0}" +
  "#cfx .cf-planta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.4s ease}" +
  "#cfx .cf-planta .nova{opacity:0}#cfx .cf-planta.cresceu .nova{opacity:1}" +
  "#cfx .cf-cresce{font:600 18px 'Atkinson Hyperlegible',Manrope,sans-serif;color:#5a4a20;margin:8px 0 0}" +
