@@ -263,6 +263,9 @@ function comSeu(id){ return (s,fim)=>{ const orig=JOGOS[id]; orig(s, function(){
    e o aviso pedido de novo. Agora: 1 título + 1 frase curta da Brisa (a gravação continua no botão), e até 4 cartões grandes,
    com foto, do que os JOGOS mostraram (nada da Fase 1 repetido). Salvar/WhatsApp e a mandala continuam. */
 const FIM2_FRASE = "Agora eu sei como você sente na prática.";
+/* 10/12 · regra de ouro 2 (Sala 33): sem nenhum jogo feito, a Brisa não diz que "sabe"; diz o que aconteceu (e a gravação não toca;
+   no lugar dela fica um marcador escondido, para o aviso "Quer que eu te avise…" continuar entrando logo abaixo da Brisa) */
+const FIM2_SEM = "Você pulou os jogos desta vez. Tudo bem: eles ficam guardados para outro dia.";
 function descobertas2(){ const d=dados(), L=[];
   const tx=d.texturas&&d.texturas.r&&TEXTURAS.find(x=>x[0]===d.texturas.r);
   if(tx) L.push({ic:"✋",rot:"Na pele",v:tx[1].toLowerCase(),img:tx[3]});
@@ -281,8 +284,8 @@ window.F2J_FIM = function(){
     return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":feito(s)||JOGOS_FORA.includes(s.id)?"<em>✓</em>":"<em>—</em>"}</div>`; }).join("");
   const D=descobertas2();
   mostra(`<div class="rot">Fase 2 completa</div>
-    <div class="f2f-brisa"><img src="${BRISA}" alt="Brisa"><p>${esc(FIM2_FRASE)}</p></div>
-    ${window.botaoBrisa&&RESUMO_ARQ[2]?botaoBrisa(RESUMO_ARQ[2],RESUMO_TXT[2]):""}
+    <div class="f2f-brisa"><img src="${BRISA}" alt="Brisa"><p>${esc(D.length?FIM2_FRASE:FIM2_SEM)}</p></div>
+    ${D.length&&window.botaoBrisa&&RESUMO_ARQ[2]?botaoBrisa(RESUMO_ARQ[2],RESUMO_TXT[2]):'<span class="btn" hidden></span>'}
     <h2 class="infotit">O que os jogos mostraram</h2>
     ${D.length?`<div class="f2f-grade">${D.map(cartaoDesc).join("")}</div>`:`<p class="dica curta">Jogue para descobrir.</p>`}
     <div class="jeito-bts f2f-bts"><button type="button" class="btn sec" id="jeitosalva">⬇ Salvar</button><button type="button" class="btn sec" id="jeitozap">📲 WhatsApp</button></div>
