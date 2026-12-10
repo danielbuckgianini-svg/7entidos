@@ -26,9 +26,11 @@ var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9
 var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
 /* 08/12 · ordem "IA de verdade", Bloco 2: a IA escolhe as 3 pontes que mais valem testar e escreve, para cada uma, a leitura nova,
    as cenas (e as rivais) e a frase de fecho. Vai só o suco (respostas de listas) e as pontes candidatas. Se a IA não responder, segue o banco. */
-var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 30000, pedido6 = null, pedido6em = 0;
+var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 10000, pedido6 = null, pedido6em = 0;
 /* 08/12 · revisão da Fase 6 (Daniel e Paola): sem a tela dos copos; progresso em bolinhas pintadas */
-var PASSOS = ["cena:0","anti:0","cena:1","anti:1","cena:2","melhor","pausa","anti:2","ontem","frase","retrato","desempate","ajusta","pico"];
+/* 10/12 · S4 · Bloco G2 (Augusto + Vicente): a Parte 1 não repete a pergunta (as 3 telas de cena viram 1); saem "a melhor e a pior" e a frase;
+   ficam o anti-horóscopo, o desempate (agora o tira-teima do portão, no máximo 2) e o retrato (só com pistas aprovadas). ~9 telas. */
+var PASSOS = ["cenas","anti:0","pausa","ontem","desempate","retrato","ajusta","pico"];
 var GENERICAS = ["Você gosta de momentos de paz, mas às vezes precisa de agito.","Você dá valor às pessoas próximas, mas também precisa do seu espaço.","Você é forte, mas às vezes se cobra demais."];
 /* leituras novas (PROVISÓRIAS): o que cada peça diz sobre ela, com palavras que ela nunca usou */
 var LEIT = {
@@ -49,7 +51,8 @@ function tagsPeca(d, id){ return ((TAGS[d] || {})[id]) || []; }
 function briga(a, b){ return a.some(function(t){ return b.indexOf(OPOSTO[t]) >= 0; }); }
 /* recebe [{t:texto, g:[tags]}] na ordem de força; devolve até 2 que não brigam */
 function duasPistas(L){ var ok = [], tg = []; L.forEach(function(x){ if(ok.length >= 2 || !x || !x.t || ok.indexOf(x.t) >= 0 || briga(x.g || [], tg)) return; ok.push(x.t); tg = tg.concat(x.g || []); }); return ok; }
-var ONTEM = ["Quando você acordou","O café da manhã","As tarefas do dia","O almoço","O fim da tarde","A noite"];
+/* 10/12 · S4 · G2.4: "Lembra de ontem?" com no máximo 6 botões (antes 6 momentos × 3 = 18): ela toca no melhor momento */
+var ONTEM = ["Quando você acordou","As tarefas do dia","O almoço","O fim da tarde","A noite"];
 var COMO = [["bem","Bem"],["meio","Mais ou menos"],["mal","Mal"]];
 function G(){ return window.GC; }
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t); }
@@ -59,7 +62,7 @@ function topo(){ try{ if(typeof window.rgSaiF4 === "function") window.rgSaiF4();
 function img(a){ return ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + a; }
 function brisa(t){ return '<div class="rg-reforco"><img src="' + img("brisa-nova.jpg") + '" alt="Brisa"><p><small>Brisa</small>' + t + '</p></div>'; }
 function ler(){ var s = null; try{ s = JSON.parse(localStorage.getItem(K) || "null"); }catch(x){} return s && s.v === 2 ? s : null; }
-function grava(s){ try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} try{ localStorage.setItem(KP, JSON.stringify(resumoPontes(s))); }catch(x){} }
+function grava(s){ try{ if(s && s.pontes) atualizaGaveta(s); }catch(x){} try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} try{ localStorage.setItem(KP, JSON.stringify(resumoPontes(s))); }catch(x){} }
 function novo(){ return { v:2, i:0, n:0, atual:null, pontes:null, usadas:{}, comecou:Date.now(), log:[] }; }
 function rotPeca(d, id){ var g = G(); return d + ": " + (((g.NOME || {})[d] || {})[id] || id); }
 function candidatas(){ var g = G(); g.atualiza(); return g.entrega().hipoteses.slice(0, 6).map(function(h){
@@ -79,11 +82,12 @@ function cap(t){ t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice
 /* 09/12 · melhorias Bloco 1 (Vicente): o que atrapalha ela pesa nas cenas. Sem tempo = nada que peça tempo livre. */
 function atrapalha(){ var L = []; try{ var v = window.F7_SUCO ? window.F7_SUCO().o_que_atrapalha : null; L = Array.isArray(v) ? v.slice() : v ? [v] : []; }catch(x){} try{ if(typeof resp !== "undefined" && resp && resp.tesouro_atrapalha && resp.tesouro_atrapalha !== "pulou") L = L.concat([resp.tesouro_atrapalha]); }catch(x){}
   var o = {}; L.forEach(function(t){ t = String(t).toLowerCase(); if(/tempo/.test(t)) o.tempo = 1; if(/cansa/.test(t)) o.cansaco = 1; if(/dinheiro/.test(t)) o.dinheiro = 1; if(/companhia/.test(t)) o.companhia = 1; }); return o; }
-var PEDE = { tempo:/o dia todo|a tarde toda|a manhã toda|demorad|viagem|viajar|fim de semana|horas|tarde livre|tarde inteira|dia inteiro|sem hora para/i,
+/* 10/12 · S4 · G2.3: quem disse "pouco tempo" só vê cena de 5 minutos ou menos (sai "dez minutos", "meia hora", almoço, passeio…) */
+var PEDE = { tempo:/o dia todo|a tarde toda|a manhã toda|demorad|viagem|viajar|fim de semana|horas?\b|tarde livre|tarde inteira|dia inteiro|sem hora para|dez minutos|meia hora|\b([6-9]|[1-9]\d)\s*min|almoço|jantar|passe(ar|io)|filme|série|piquenique|sem destino|sem compromisso|caminh|parque|bairro|festa|feira|praia|muita gente|bolo|cozinhar|receita/i,
   cansaco:/dançar|trilha|correr|academia|pedalar|bicicleta|subir|escalar|nadar/i, dinheiro:/viagem|viajar|restaurante|show|spa|comprar|loja|hotel|cinema/i };
 function cenaPode(t){ var a = atrapalha(); return !Object.keys(PEDE).some(function(k){ return a[k] && PEDE[k].test(String(t || "")); }); }
 /* cada cena com uma pergunta diferente; a que combina com o que atrapalha vem primeiro */
-var PERG_CENA = ["Domingo de manhã, o que você escolhe?","Depois de um dia cansado, o que te faz bem?","Quando sobra meia hora, o que você escolhe?","Numa noite de chuva, o que você escolhe?",
+var PERG_CENA = ["Domingo de manhã, o que você escolhe?","Depois de um dia cansado, o que te faz bem?","Quando sobram uns minutinhos, o que você escolhe?","Numa noite de chuva, o que você escolhe?",
   "Num sábado à tarde, o que você escolhe?","Num feriado em casa, o que você escolhe?","Quando você acorda descansada, o que escolhe?","Numa tarde de sol, o que você escolhe?"];
 function perguntaCena(s){ var a = atrapalha(), L = PERG_CENA.slice();
   if(a.tempo) L = [L[2]].concat(L.filter(function(q, i){ return i !== 2; })); else if(a.cansaco) L = [L[1]].concat(L.filter(function(q, i){ return i !== 1; }));
@@ -98,14 +102,17 @@ var JEITOS = [
     natureza:["Sentar num banco do parque","Caminhar num parque"], pessoas:["Conversar sentada com uma amiga","Passear com uma amiga"],
     aconchego:["Ficar no sofá com uma manta","Arrumar a casa ouvindo música boa"], calma:["Rede na sombra","Caminhar devagar, sem destino"],
     alegria:["Ouvir música alegre no sofá","Dançar música antiga na sala"], memoria:["Rever fotos antigas","Passear pelo bairro onde você cresceu"] } },
-  { id:"dur", leit:["e bastam 10 minutos para fazer efeito","e o ideal é ter o dia todo para isso"], leit2:["e bastam 10 minutos para fazer efeito","e meia hora já faz o seu dia"], cenas:{
+  { id:"dur", leit:["e bastam 10 minutos para fazer efeito","e o ideal é ter o dia todo para isso"], cenas:{
     natureza:["Dez minutos no verde perto de casa","Um dia inteiro num parque"], pessoas:["Um café rápido com uma amiga","Um dia inteiro com quem você ama"],
     aconchego:["Dez minutos de chá quentinho","Um dia inteiro de pijama em casa"], calma:["Dez minutos de silêncio","Um dia inteiro sem compromisso"],
     alegria:["Uma música alegre logo cedo","Um dia inteiro de festa"], memoria:["Dez minutos olhando uma foto antiga","Um dia inteiro revendo lembranças"] },
-    cenas2:{ natureza:["Dez minutos no verde perto de casa","Meia hora num parque"], pessoas:["Um café rápido com uma amiga","Meia hora de conversa com quem você ama"],
-    aconchego:["Dez minutos de chá quentinho","Meia hora de sofá com uma manta"], calma:["Dez minutos de silêncio","Meia hora sem compromisso"],
-    alegria:["Uma música alegre logo cedo","Meia hora dançando na sala"], memoria:["Dez minutos olhando uma foto antiga","Meia hora revendo lembranças"] } } ];
+    /* 10/12 · S4 · G2.3: para quem tem pouco tempo, os dois lados cabem em 5 minutos (antes era 10 min × meia hora) */
+    leit2:["e dois minutos já fazem efeito","e cinco minutos já fazem o seu dia"],
+    cenas2:{ natureza:["Dois minutos olhando uma planta","Cinco minutos no verde perto de casa"], pessoas:["Uma mensagem para uma amiga","Cinco minutos de ligação com quem você ama"],
+    aconchego:["Dois minutos de chá quentinho","Cinco minutos de sofá com uma manta"], calma:["Dois minutos de silêncio","Cinco minutos de olhos fechados"],
+    alegria:["Uma música alegre logo cedo","Cinco minutos dançando na sala"], memoria:["Dois minutos olhando uma foto antiga","Cinco minutos revendo lembranças"] } } ];
 function ponteJeito(tema, j){ var sem = atrapalha().tempo && j.cenas2, C = (sem ? j.cenas2 : j.cenas)[tema] || j.cenas.calma, leit = sem && j.leit2 ? j.leit2 : j.leit;
+  if(atrapalha().tempo && !C.every(cenaPode)) return null;   /* 10/12 · S4 · G2.3: com pouco tempo, nenhum lado passa de 5 minutos */
   var p = { id:"jeito:" + j.id + ":" + tema, dims:["tema"], ids:{ tema:tema }, placar:0, provas:{}, contra:0, hes:0, fora:false, ok:false, jeito:{ id:j.id, lados:C, leit:leit, lado:null } };
   p.leitura = cap(LEIT.tema[tema] || "isso te faz bem") + ", " + leit[0] + "."; return p; }
 function temaDe(p){ return p && p.ids ? p.ids.tema : null; }
@@ -164,14 +171,85 @@ function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {}
   if(temasFortes <= 1 && dt.length){ var p0 = s.pontes.filter(function(p){ return temaDe(p) === dt[0].id; })[0]; s.pontes = p0 ? [p0] : s.pontes.slice(0, 1); s.umTema = dt[0].id; }
   /* sobrou vaga: as outras pontes testam jeitos diferentes do tema dela */
   var tf = s.umTema || temaDe(s.pontes[0]) || (dt[0] && dt[0].id);
-  for(var jj = 0; tf && s.pontes.length < N_PONTES && jj < JEITOS.length; jj++) s.pontes.push(ponteJeito(tf, JEITOS[jj]));
+  for(var jj = 0; tf && s.pontes.length < N_PONTES && jj < JEITOS.length; jj++){ var pj = ponteJeito(tf, JEITOS[jj]); if(pj) s.pontes.push(pj); }
   s.coringas = { sobrou:E.sobrou, contradicoes:E.contradicoes, calibragem:E.calibragem }; }
 function invis(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k] && INVISIVEIS[k]; }).length; }
 function nProvas(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k]; }).length; }
-function passou(p){ if(p.ja) return !p.fora && p.contra < 2 && nProvas(p) >= 2 && invis(p) >= 1; return !p.fora && p.contra < 2 && nProvas(p) >= PROVAS_PARA_PASSAR && invis(p) >= INVISIVEIS_MIN && p.hes === 0; }
 function caiu(p){ return p.fora || p.contra >= 2; }
-function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; p.ok = passou(p); }
-function contra(s, k){ var p = s.pontes[k]; if(!p) return; var antes = caiu(p); p.contra++; p.ok = passou(p); if(!antes && caiu(p)) troca(s); }
+
+/* =====================================================================
+   10/12 · S4 · BLOCO G1 · O PORTÃO DO AUGUSTO (guardião da Fase 6), com os ajustes do Vicente
+   1) GAVETA ÚNICA de pistas (junta com a J2 do Vicente): cada peça (tema, sentido, motivo, tipo) com 4 campos:
+      as palavras dela (os rótulos que ela escolheu), as fases em que apareceu, quantas vezes, e se ela confirmou.
+   2) FORÇA = 2 por fase em que apareceu + 1 por vez (até 3) + 3 se ela confirmou − 5 se outra pista forte contradiz.
+   3) PASSA com 6 pontos ou mais E pelo menos 2 fases (ou ela confirmou direto). Só ponte com TODAS as peças aprovadas
+      chega à Fase 7 (a Fase 7 lê "passou" em 7e_pontes; nenhuma mudança na Fase 7).
+   4) TIRA-TEIMA para a pista em dúvida: 1 pergunta, 2 opções (com as palavras dela) + "Nenhuma das duas". No máximo 2 (Vicente).
+      Se ainda faltar prova, a Fase 7 começa só com o que está provado (melhor menos do que errado).
+   5) Nunca: peça que está nos "nãos" (fica travada) e nunca duas pistas opostas (a mais fraca perde 5).
+   As cenas e o anti-horóscopo da Fase 6 contam como mais uma vez (não como fase nova): sozinhos não abrem o portão.
+   ===================================================================== */
+var PORTAO_CORTE = 6, PORTAO_FASES = 2, TIRA_TEIMA_MAX = 2, GAV = null;
+var NUM_FASE = { gostos:1, jogo:2, regua:3, fase4:4, fase5:5 };
+function pecasDaPista(p){ var L = [], pc = p.pecas || {}, x = p.extra || {}, g = G(), ok = function(d, id){ return g && g.DIMS && g.DIMS[d] && g.DIMS[d].ids.indexOf(id) >= 0; };
+  (pc.sentidos || []).forEach(function(sid){ if(ok("sentido", sid)) L.push("sentido:" + sid); });
+  if(pc.motivo && ok("motivo", pc.motivo)) L.push("motivo:" + pc.motivo);
+  if(x.motivo_porque && ok("motivo", x.motivo_porque)) L.push("motivo:" + x.motivo_porque);
+  try{ (window.F1_TEMAS ? F1_TEMAS.temasDe(p.rotulo || p.item || "") : []).forEach(function(tm){ if(ok("tema", tm)) L.push("tema:" + tm); }); }catch(e){}
+  if(p.tipo === "hipotese" && ok("tema", p.item)) L.push("tema:" + p.item);
+  if(p.tipo === "teste-imagens" && ok("tipo", p.rotulo)) L.push("tipo:" + p.rotulo);
+  return L.filter(function(k, i){ return L.indexOf(k) === i; }); }
+function pecasDaPonte(p){ return p.jeito ? ["tema:" + p.ids.tema] : p.dims.map(function(d){ return d + ":" + p.ids[d]; }); }
+function tagsChave(k){ var a = k.split(":"); return tagsPeca(a[0], a[1]); }
+function montaGaveta(s){
+  var Gv = {}, naos = {};
+  function pega(k){ return Gv[k] = Gv[k] || { chave:k, palavras:[], fases:[], vezes:0, confirmou:false }; }
+  function viu(k, fase, palavra, conta){ var x = pega(k); if(fase && x.fases.indexOf(fase) < 0) x.fases.push(fase); if(conta !== false) x.vezes++;
+    if(palavra && x.palavras.indexOf(palavra) < 0 && x.palavras.length < 4) x.palavras.push(palavra); }
+  var F = null; try{ F = FICHA.carrega(); }catch(e){}
+  if(F && F.gavetas){
+    ["gostos","jogo","regua","fase4","fase5"].forEach(function(gv){ (F.gavetas[gv] || []).forEach(function(p){
+      if(!p || p.recomecou || p.forca === "fraca") return;
+      var n = p.extra && p.extra.numero != null ? +p.extra.numero : null; if(n != null && n <= 3) return;   /* régua baixa não é prova a favor */
+      var fase = +p.fase || NUM_FASE[gv], rot = String(p.rotulo || "").slice(0, 60);
+      pecasDaPista(p).forEach(function(k){ var d = k.split(":")[0], pal = (fase <= 2 && (d === "tema" || d === "sentido") && rot && rot !== k.split(":")[1]) ? rot : null;
+        viu(k, fase, pal);
+        /* 10/12 · S4 · trava 1 (novos): o que ela ESCREVEU ou falou (Fase 3, "Escrever o meu" / momento contado) vale como confirmação
+           com as próprias palavras (+3 no portão). Só as peças entram; a frase continua só no celular (Bloco 8). */
+        if(p.confirmada || (p.extra && (p.extra.contou_do_jeito_dela === true || p.extra.de === "contou"))) pega(k).confirmou = true; }); }); });
+    (F.gavetas.naos || []).forEach(function(p){ var x = p.extra || {}; if(x.dim && p.item) naos[x.dim + ":" + p.item] = 1; }); }
+  /* o pacote das Fases 2, 4 e 5 (fase6-resumo.js): marca a fase, sem contar vez de novo */
+  var R = null; try{ R = window.F6_RESUMO ? F6_RESUMO() : null; }catch(e){}
+  if(R){ Object.keys((R.fase2 || {}).niveis || {}).forEach(function(sid){ if(R.fase2.niveis[sid] >= 0.5) viu("sentido:" + sid, 2, null, false); });
+    ((R.fase4 || {}).motivos || []).forEach(function(m, i){ if(i < 2 && m && m.id) viu("motivo:" + m.id, 4, null, false); });
+    if(R.fase5 && R.fase5.tipo && R.fase5.tipo.id) viu("tipo:" + R.fase5.tipo.id, 5, null, false); }
+  /* o que ela já confirmou ou corrigiu no guarda-chuva (Cartas Coringa: "Sim"; correção dela) */
+  try{ var e = G().estado() || {};
+    Object.keys(e.corr || {}).forEach(function(d){ pega(d + ":" + e.corr[d]).confirmou = true; });
+    (e.ev || []).forEach(function(v){ var m = /^coringa-f(\d)/.exec(v.fonte || ""); if(m && v.f >= ((G().RESPOSTA || {}).sim || 4)){ viu(v.dim + ":" + v.h, +m[1], null, false); pega(v.dim + ":" + v.h).confirmou = true; } }); }catch(e2){}
+  /* a Fase 6: cena e anti-horóscopo = mais uma vez; tira-teima, retrato "Sou eu" e "É isso" = ela confirmou */
+  (s && s.pontes || []).forEach(function(p){ var ks = pecasDaPonte(p);
+    ks.forEach(function(k){ var x = pega(k); if(p.provas.cena) x.vezes++; if(p.provas.anti) x.vezes++; if(p.dela || p.provas.retrato) x.confirmou = true; }); });
+  Object.keys((s && s.conf) || {}).forEach(function(k){ pega(k).confirmou = true; });
+  Object.keys((s && s.negou) || {}).forEach(function(k){ naos[k] = 1; });
+  /* a força e o corte */
+  Object.keys(Gv).forEach(function(k){ var x = Gv[k]; x.nao = !!naos[k];
+    x.forca = 2 * x.fases.length + Math.min(3, x.vezes) + (x.confirmou ? 3 : 0); });
+  /* contradição: se uma pista FORTE (que passa no corte) e mais forte diz o oposto, esta perde 5 (conta sobre a força antes do desconto) */
+  Object.keys(Gv).forEach(function(k){ Gv[k].base = Gv[k].forca; });
+  Object.keys(Gv).forEach(function(k){ var x = Gv[k], tg = tagsChave(k); if(!tg.length) return;
+    x.contradiz = Object.keys(Gv).some(function(o){ var y = Gv[o]; return o !== k && !y.nao && y.base >= PORTAO_CORTE && y.base > x.base && briga(tg, tagsChave(o)); });
+    if(x.contradiz) x.forca -= 5; });
+  Object.keys(Gv).forEach(function(k){ var x = Gv[k]; x.passa = !x.nao && x.forca >= PORTAO_CORTE && (x.fases.length >= PORTAO_FASES || x.confirmou); });
+  return Gv; }
+function atualizaGaveta(s){ GAV = montaGaveta(s); return GAV; }
+function peca(k){ return (GAV || {})[k] || { chave:k, palavras:[], fases:[], vezes:0, confirmou:false, forca:0, passa:false }; }
+function travadaNao(p){ return pecasDaPonte(p).some(function(k){ return peca(k).nao; }); }
+/* a ponte passa no portão quando TODAS as peças passam (e, se for um "jeito", quando ela escolheu o lado) */
+function passou(p){ if(!p || caiu(p) || travadaNao(p)) return false; if(p.jeito && !(p.jeito.conf && p.jeito.lado != null)) return false;
+  return pecasDaPonte(p).every(function(k){ return peca(k).passa; }); }
+function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; atualizaGaveta(s); p.ok = passou(p); }
+function contra(s, k){ var p = s.pontes[k]; if(!p) return; var antes = caiu(p); p.contra++; atualizaGaveta(s); p.ok = passou(p); if(!antes && caiu(p)) troca(s); }
 /* se uma ponte cai, entra a próxima hipótese (até MAX_PONTES) */
 function troca(s){ if(s.pontes.length >= MAX_PONTES) return; G().atualiza(); var E = G().entrega(), tem = {};
   s.pontes.forEach(function(p){ tem[p.id] = 1; });
@@ -179,7 +257,10 @@ function troca(s){ if(s.pontes.length >= MAX_PONTES) return; G().atualiza(); var
   var h = E.hipoteses.find(function(h){ return !tem[novaPonte(h).id] && !(h.ids && temas[h.ids.tema]); }); if(h) s.pontes.push(novaPonte(h)); }
 function resumoPontes(s){ if(!s || !s.pontes) return null;
   return { v:1, em:Date.now(), pontes:s.pontes.map(function(p){ return { id:p.id, dims:p.dims, ids:p.ids, leitura:p.leitura, placar:p.placar, provas:p.provas, n:nProvas(p), invisiveis:invis(p),
-    contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela, ia:!!p.ia, de:p.ia ? p.ia.de : null, ja:!!p.ja, jeito:p.jeito ? { id:p.jeito.id, lado:p.jeito.lado } : null }; }), ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n }; }
+    contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela, ia:!!p.ia, de:p.ia ? p.ia.de : null, ja:!!p.ja, jeito:p.jeito ? { id:p.jeito.id, lado:p.jeito.lado } : null,
+    portao:pecasDaPonte(p).map(function(k){ var x = peca(k); return { chave:k, forca:x.forca, fases:x.fases, vezes:x.vezes, confirmou:x.confirmou, nao:!!x.nao, passa:!!x.passa }; }) }; }),
+    ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n, tiraTeimas:s.tt || 0,
+    gaveta:Object.keys(GAV || {}).map(function(k){ var x = GAV[k]; return { chave:k, palavras:x.palavras, fases:x.fases, vezes:x.vezes, confirmou:x.confirmou, forca:x.forca, contradiz:!!x.contradiz, nao:!!x.nao, passa:!!x.passa }; }) }; }
 function confirmadas(s){ return (s.pontes || []).filter(passou); }
 function vivas(s){ return (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p) && !(x.p.ja && passou(x.p)); }); }
 function vistas(s){ s.vistas = s.vistas || {}; return s.vistas; }
@@ -229,8 +310,9 @@ function passo(){
   var tp = PASSOS[s.i]; if(!tp) return pico(s);
   var nome = tp.split(":")[0], k = tp.indexOf(":") > 0 ? +tp.split(":")[1] : null;
   if(nome === "copos") return mostra(cab(s, "") + brisa("Seus 5 copos já têm um pouco do que você me mostrou. Vamos encher?") + '<button class="btn" type="button" onclick="f6kSegue()">Vamos</button>');
+  if(nome === "cenas") return telaCenas(s);
   if(nome === "cena") return telaCena(s, k, null, false);
-  if(nome === "anti") return telaAnti(s, k, false);
+  if(nome === "anti"){ if(!(s.atual && s.atual.tipo === "anti")){ var dv = vivas(s).filter(function(x){ return !passou(x.p) && !x.p.jeito; })[0]; if(dv) k = dv.k; } return telaAnti(s, k, false); }   /* 10/12 · S4: o anti testa a ponte em mais dúvida */
   if(nome === "melhor") return telaMelhor(s);
   if(nome === "pausa") return telaPausa(s);
   if(nome === "ontem") return telaOntem(s);
@@ -268,6 +350,24 @@ window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = 
   registra(s, { tela:"cena", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
   if(a.extra) return volta(s, 350);
   segue(s, 350); };
+
+/* 10/12 · S4 · G2.1: as 3 telas de cena viram 1. Uma cena de cada ponte (e uma rival, se faltar); ela escolhe uma. */
+function telaCenas(s){
+  if(s.atual && s.atual.tipo === "cenas"){ mostra(cab(s, s.atual.q) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kCenas")); t0 = Date.now(); return; }
+  var ops = [], usou = {};
+  (s.pontes || []).forEach(function(p, k){ if(caiu(p) || p.jeito || ops.length >= 3) return;
+    for(var tc = 0; tc < 6; tc++){ var c = cenaDe(p, false, s, usou); if(c && !jaVista(s, c.t) && !usou[nucleo(c.t)] && cenaPode(c.t)){ usou[nucleo(c.t)] = 1; ops.push({ t:c.t, k:k }); break; } } });
+  var g = G(); for(var tr = 0; ops.length < 3 && tr < 12; tr++){ var tmx = ["natureza","pessoas","aconchego","calma","alegria","memoria"][tr % 6], rr = g.cena({ tema:tmx });
+    if(!jaVista(s, rr) && !usou[nucleo(rr)] && cenaPode(rr)){ usou[nucleo(rr)] = 1; ops.push({ t:rr, k:-1 }); } }
+  if(ops.length < 2) return segue(s);
+  marcaVistas(s, ops.map(function(o){ return o.t; })); mec(s, "cena");
+  s.atual = { tipo:"cenas", q:perguntaCena(s), ops:sorteia(ops, s.comecou + "cs") }; grava(s);
+  mostra(cab(s, s.atual.q) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kCenas")); t0 = Date.now(); }
+window.f6kCenas = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], ms = Date.now() - t0; marca(btn);
+  a.ops.forEach(function(x, j){ var p = s.pontes[x.k]; if(!p) return; G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:j === i ? 3 : 0.6 }; }), "f6-cena"); });
+  var p = s.pontes[o.k];
+  if(p){ if(ms > HESITOU_MS) p.hes++; else { prova(s, o.k, "cena"); if(ms < RAPIDO_MS) prova(s, o.k, "veloc"); } }
+  registra(s, { tela:"cenas", ponte:p ? p.id : null, escolheu:o.t, ms:ms }); segue(s, 350); };
 
 function rivalDela(s, p, k, lt){
   try{ var g = G(), vis = vistas(s);
@@ -337,14 +437,11 @@ window.f6kSai = function(){ try{ if(typeof window.plantaTelaInicio === "function
 /* O ontem de novo: ela relembra uns momentos de ontem e diz como se sentiu (vai para o Coringa Rei) */
 function telaOntem(s){
   s.atual = { tipo:"ontem", r:{} }; mec(s, "ontem"); grava(s);
-  mostra(cab(s, "Lembra de ontem?") + '<p class="sub">Toque em como você se sentiu em cada momento. Pule o que não lembrar.</p><div class="f6k-ontem">' +
-    ONTEM.map(function(m, k){ return '<div><p>' + e(m) + '</p><div class="lin">' + COMO.map(function(c){ return '<button type="button" data-k="' + k + '" data-c="' + c[0] + '" onclick="f6kOntem(this)">' + c[1] + '</button>'; }).join("") + '</div></div>'; }).join("") +
-    '</div><button class="btn" type="button" onclick="f6kOntemOk()">Seguir</button>'); }
-window.f6kOntem = function(b){ tq(); var s = ler(); s.atual.r[ONTEM[+b.dataset.k]] = b.dataset.c; grava(s);
-  b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x === b); }); };
-window.f6kOntemOk = function(){ if(ocupado) return; tq(); var s = ler(), r = (s.atual && s.atual.r) || {}; s.ontem = { dia:new Date().toISOString().slice(0, 10), r:r };
+  mostra(cab(s, "Lembra de ontem?") + '<p class="sub">Qual foi o melhor momento do seu dia?</p>' +
+    botoes(ONTEM.concat(["Não lembro"]), "f6kOntem")); }
+window.f6kOntem = function(i, btn){ if(ocupado) return; tq(); marca(btn); var s = ler(), r = {}; if(ONTEM[i]) r[ONTEM[i]] = "bem"; s.ontem = { dia:new Date().toISOString().slice(0, 10), r:r };
   try{ FICHA.escreve(6, { id:"f6:ontem", tipo:"ontem", item:"ontem", rotulo:null, pecas:{}, forca:"media", extra:{ momentos:r, para:"coringa-rei" } }); }catch(x){}
-  registra(s, { tela:"ontem", r:r }); segue(s); };
+  registra(s, { tela:"ontem", r:r }); segue(s, 350); };
 
 /* A frase dela às cegas: "Eu me sinto bem quando…" (o app confere em silêncio se bate com as pontes) */
 function telaFrase(s){
@@ -361,23 +458,51 @@ window.f6kFrase = function(ok){ if(ocupado) return; tq(); var s = ler(), v = ok 
     try{ FICHA.escreve(6, { id:"f6:frase", tipo:"frase-dela", item:v.slice(0, 120), rotulo:null, pecas:pc, forca:"forte", extra:{ temas:temas } }); }catch(x){} }
   registra(s, { tela:"frase", escreveu:!!v }); segue(s); };
 
-/* Desempate: só enquanto houver ponte viva sem as 4 provas (ou que hesitou); testa a de placar mais alto */
+/* 10/12 · S4 · G1.4: o desempate agora é o TIRA-TEIMA do portão. Para a ponte travada (pista fraca), 1 pergunta só:
+   2 opções com as palavras dela + "Nenhuma das duas". No máximo 2 tira-teimas (Vicente). Nunca o que está nos "nãos". */
+function weakPeca(p){ return pecasDaPonte(p).filter(function(k){ return !peca(k).passa; }).sort(function(a, b){ return peca(a).forca - peca(b).forca; })[0]; }
+function textoDe(k){ var x = peca(k), a = k.split(":"); return x.palavras[0] || (LEIT[a[0]] && LEIT[a[0]][a[1]] ? cap(LEIT[a[0]][a[1]]) + "." : null); }
+function rivalDe(k){ var d = k.split(":")[0];
+  return Object.keys(GAV || {}).filter(function(o){ var y = GAV[o]; return o !== k && o.split(":")[0] === d && !y.nao && textoDe(o) && (y.palavras.length || !peca(k).palavras.length); })
+    .sort(function(a, b){ return GAV[b].forca - GAV[a].forca; })[0] || null; }
 function desempate(s){
-  /* só testa a ponte que ainda pode ganhar prova por aqui (cena, velocidade, anti) ou que hesitou */
-  var L = vivas(s).filter(function(x){ var p = x.p; return !passou(p) && (p.tent || 0) < TENTATIVAS && (p.hes > 0 || !p.provas.cena || !p.provas.veloc || !p.provas.anti); }).sort(function(a, b){ return b.p.placar - a.p.placar; });
-  if(!L.length || s.n >= TRAVA || confirmadas(s).length >= N_PONTES) return segue(s);
-  var x = L[0]; x.p.tent = (x.p.tent || 0) + 1; grava(s);
-  if(!x.p.provas.anti && !x.p.hes) return telaAnti(s, x.k, true);
-  return telaCena(s, x.k, "E agora, qual você escolhe?", true);
+  if(s.atual && s.atual.tipo === "tt"){ mostra(cab(s, s.atual.q) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kTT")); return; }
+  s.tt = s.tt || 0; atualizaGaveta(s);
+  if(s.tt >= TIRA_TEIMA_MAX) return segue(s);
+  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p) && !x.p.ttFeito && !passou(x.p) && !travadaNao(x.p); })
+    .sort(function(a, b){ return b.p.placar - a.p.placar; });
+  for(var n = 0; n < L.length; n++){ var x = L[n], p = x.p, A = null, B = null, kA = null, kB = null;
+    if(p.jeito){ A = p.jeito.lados[0]; B = p.jeito.lados[1]; }
+    else { kA = weakPeca(p); if(!kA) continue; var pa = peca(kA); kB = rivalDe(kA);
+      if(pa.forca + (pa.confirmou ? 0 : 3) < PORTAO_CORTE){ p.ttFeito = true; continue; }   /* nem com o "sim" dela passaria: não gasta pergunta */
+      A = textoDe(kA) || (cenaDe(p, false, s) || {}).t; B = kB ? textoDe(kB) : (cenaDe(p, true, s) || {}).t; }
+    if(!A || !B || A === B || (p.jeito && !(cenaPode(A) && cenaPode(B)))){ p.ttFeito = true; continue; }   /* as palavras dela valem como ela disse */
+    p.ttFeito = true; s.tt++;
+    var q = atrapalha().tempo ? "O que te faz bem num dia de pouco tempo?" : "O que te faz mais bem num dia comum?";
+    s.atual = { tipo:"tt", k:x.k, q:q, ops:sorteia([{ t:A, lado:0, ponte:true, chave:kA }, { t:B, lado:1, chave:kB }], s.comecou + "tt" + x.k).concat([{ t:"Nenhuma das duas", nenhuma:true }]) };
+    mec(s, "desempate"); grava(s);
+    return mostra(cab(s, q) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kTT")); }
+  grava(s); return segue(s);
 }
+window.f6kTT = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k]; marca(btn);
+  s.conf = s.conf || {}; s.negou = s.negou || {};
+  if(p && p.jeito){ if(!o.nenhuma){ p.jeito.lado = o.lado; p.jeito.conf = true; s.conf["tema:" + p.ids.tema] = 1;
+      p.leitura = cap(LEIT.tema[p.ids.tema] || "isso te faz bem") + (briga(tagsPeca("tema", p.ids.tema), (TAGS_JEITO[p.jeito.id] || [])[o.lado] || []) ? "" : ", " + p.jeito.leit[o.lado]) + ".";
+      try{ FICHA.escreve(6, { id:"f6:jeito:" + p.jeito.id, tipo:"jeito-do-tema", item:p.jeito.leit[o.lado], rotulo:p.jeito.leit[o.lado], pecas:{}, forca:"forte", extra:{ tema:p.ids.tema, jeito:p.jeito.id, tira_teima:true } }); }catch(x){} } }
+  else if(p){ if(o.ponte && o.chave) s.conf[o.chave] = 1;
+    else if(!o.nenhuma){ if(o.chave) s.conf[o.chave] = 1; contra(s, a.k); } }
+  if(p) G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:o.ponte || (p.jeito && !o.nenhuma) ? 3 : o.nenhuma ? 0.8 : 0.4 }; }), "f6-tira-teima");
+  registra(s, { tela:"tira-teima", ponte:p ? p.id : null, escolheu:o.t, nenhuma:!!o.nenhuma });
+  atualizaGaveta(s); return volta(s, 350); };
 
 /* Retrato cruzado: junta as duas pontes mais fortes numa leitura só (Sou eu · Quase · Não sou eu) */
 function retrato(s){
   if(s.atual && s.atual.tipo === "retrato" && s.atual.frase){ mostra(cab(s, "") + '<p class="f6k-frase">' + e(s.atual.frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); return; }
-  var vv = vivas(s).sort(function(a, b){ return nProvas(b.p) - nProvas(a.p) || b.p.placar - a.p.placar; }).slice(0, 2);
-  if(vv.length < 2) vv = vv.concat((s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !x.p.fora && !caiu(x.p) && vv.every(function(y){ return y.k !== x.k; }); })).slice(0, 2);
-  if(!vv.length) vv = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !x.p.fora; }).slice(0, 2);
-  if(!vv.length) return segue(s);
+  /* 10/12 · S4 · Vicente: o retrato fica como tela final, curto, SÓ com pistas aprovadas no portão */
+  atualizaGaveta(s);
+  var vv = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return passou(x.p); })
+    .sort(function(a, b){ return pecasDaPonte(b.p).reduce(function(n, k){ return n + peca(k).forca; }, 0) - pecasDaPonte(a.p).reduce(function(n, k){ return n + peca(k).forca; }, 0) || b.p.placar - a.p.placar; }).slice(0, 2);
+  if(!vv.length){ s.retratoResp = "sem"; return segue(s); }
   /* junta as peças das duas pontes sem repetir (ex.: tema igual nas duas) */
   var porPonte = [], vistos = {}; vv.forEach(function(x){ var L = []; x.p.dims.forEach(function(d){ var k = d + ":" + x.p.ids[d]; if(vistos[k]) return; vistos[k] = 1; L.push({ t:LEIT[d][x.p.ids[d]], g:tagsPeca(d, x.p.ids[d]) }); });
     if(x.p.jeito && x.p.jeito.lado != null) L.push({ t:x.p.jeito.leit[x.p.jeito.lado].replace(/^e /, ""), g:(TAGS_JEITO[x.p.jeito.id] || [])[x.p.jeito.lado] || [] }); porPonte.push(L); });
@@ -385,27 +510,31 @@ function retrato(s){
   var cand = [], n = Math.max.apply(null, porPonte.map(function(L){ return L.length; }).concat([0])); for(var i = 0; i < n; i++) porPonte.forEach(function(L){ if(L[i]) cand.push(L[i]); });
   var pecas = duasPistas(cand); if(!pecas.length && cand[0]) pecas = [cand[0].t];
   var frase = cap(pecas.length > 1 ? pecas.slice(0, -1).join(", ") + " e " + pecas[pecas.length - 1] : pecas[0]) + ".";
-  if(s.retratoIA && vv.length === 2 && vv.every(function(x){ return s.retratoIA.ids.indexOf(x.p.id) >= 0; })) frase = s.retratoIA.frase;
+  if(s.retratoIA && vv.length === 2 && vv.every(function(x){ return s.retratoIA.ids.indexOf(x.p.id) >= 0; }) && !briga(vv[0].p.dims.reduce(function(L, d){ return L.concat(tagsPeca(d, vv[0].p.ids[d])); }, []), vv[1].p.dims.reduce(function(L, d){ return L.concat(tagsPeca(d, vv[1].p.ids[d])); }, []))) frase = s.retratoIA.frase;
   marcaVistas(s, [frase]); mec(s, "retrato");   /* 09/12 · Bloco 1: o retrato sempre aparece */
   s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }), frase:frase }; grava(s);
   mostra(cab(s, "") + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
 window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
   a.ks.forEach(function(k){ var p = s.pontes[k]; if(i === 0) prova(s, k, "retrato"); if(i === 2) contra(s, k);
     G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:i === 0 ? 3 : i === 1 ? 1.3 : 0.4 }; }), "f6-retrato"); });
-  registra(s, { tela:"retrato", resposta:["sim","quase","nao"][i] }); segue(s, 350); };
+  s.retratoResp = ["sim","quase","nao"][i];
+  registra(s, { tela:"retrato", resposta:s.retratoResp });
+  if(i === 2){ corrigiu(); return segue(s, 1600); }   /* 10/12 · S4 · G2.5: depois de uma correção dela */
+  segue(s, 350); };
+/* 10/12 · S4 · G2.5 (Vicente): depois de uma correção dela, a Brisa diz isto (1,5 s) */
+function corrigiu(){ try{ var b = document.querySelector("#palco .f6k-ops") || document.querySelector("#palco"); if(!b) return; var p = document.createElement("p"); p.className = "f6k-frase"; p.setAttribute("aria-live", "polite"); p.textContent = "Anotado. Agora eu te conheço melhor."; b.parentNode.insertBefore(p, b.nextSibling); }catch(x){} }
 
 /* O retrato que ela ajusta: as pontes vivas como cartões; ela tira o que não for ela (a correção dela vence) */
 function ajusta(s){
-  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ var p = x.p;
-    if((p.ja && passou(p)) || p.provas.anti || p.provas.retrato) return false;   /* já confirmado (por ela ou pelo app): não mostra de novo */
-    return p.fora || p.dela || !caiu(p); });
-  if(!L.length && !(s.mec && s.mec.ajusta)) L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p); }).slice(0, 3);   /* 09/12 · Bloco 1: a mecânica aparece pelo menos 1 vez */
+  /* 10/12 · S4 · G2: só aparece se ela NÃO disse "Sou eu" no retrato; mostra só o que passou no portão, para ela tirar o que não for ela */
+  if(!s.ajustando && (s.retratoResp === "sim" || s.retratoResp === "sem" || !s.retratoResp)) return segue(s);
+  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return x.p.fora || x.p.dela || passou(x.p); });
   if(!L.length || (!s.ajustando && L.every(function(x){ return x.p.dela || x.p.fora; }))) return segue(s);
   if(!s.ajustando) mec(s, "ajusta");
   s.ajustando = true; grava(s);
   mostra(cab(s, "O seu retrato") + '<p class="sub">Tira o que não for você.</p>' +
     L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '"><p>' + e(p.leitura) + '</p>' +
-      (p.dela ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : p.fora ? '<p style="margin:0">Tirei.</p>' :
+      (p.dela ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : p.fora ? '<p style="margin:0">Anotado. Agora eu te conheço melhor.</p>' :
       '<div class="lin"><button class="s" type="button" onclick="f6kCard(' + x.k + ',\'ok\')">É isso</button><button type="button" onclick="f6kCard(' + x.k + ',\'tira\')">Tirar</button></div>') + '</div>'; }).join("") +
     '<button class="btn" type="button" onclick="f6kPronto()">Pronto</button>'); }
 window.f6kCard = function(k, acao){ tq(); var s = ler(), p = s.pontes[k];
@@ -470,7 +599,7 @@ function pistasJogo(){ var F = window.FICHA; if(!F) return [];
       var q = p.tipo === "jogo-da-paola" && JOGO_PERG[ch] ? JOGO_PERG[ch] : "Você gosta de " + r.charAt(0).toLowerCase() + r.slice(1) + "?";
       return { id:p.id, q:q, rotulo:r, pecas:p.pecas }; }).slice(0, 3); }
 function perguntaJogo(s){ s.jogoPerg = s.jogoPerg || {}; var fila = pistasJogo().filter(function(p){ return !s.jogoPerg[p.id]; });
-  if(!fila.length || Object.keys(s.jogoPerg).length >= 3) return false;
+  if(!fila.length || Object.keys(s.jogoPerg).length >= 1) return false;   /* 10/12 · S4 · G2: no máximo 1 (antes 3), para a fase caber em ~9 telas */
   var p = fila[0], n = Object.keys(s.jogoPerg).length + 1; topo();
   mostra('<div class="rot">Fase 6 · antes de começar</div>' + (n === 1 ? brisa("Enquanto eu junto tudo, me conta uma coisa rápida.") : '') +
     '<h2>' + e(p.q) + '</h2>' +
@@ -485,8 +614,12 @@ function respondeJogo(p, r){ var s = ler(); if(!s) return passo(); s.jogoPerg = 
 window.f6kComeca = function(semToque){ if(!semToque) tq(); var s = ler();
   if(s && !s.pontes && perguntaJogo(s)) return;
   if(!s || s.pontes || s.ia || !pedido6) return passo();
-  mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div>');
+  /* 10/12 · S4 · trava 5 (novos): antes eram até 30 s parados em "Só um instante…". Agora no máximo 10 s, com a tela mudando;
+     se a IA não chegar, segue com o banco do celular (a resposta da IA, se vier depois, não muda nada no meio). */
+  mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f6kesp" aria-live="polite"></p>');
   var resta = Math.max(1500, IA6_ESPERA - (Date.now() - pedido6em)), feito = false;
+  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Separando o que mais combina com você…"; }, 3000);
+  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Quase pronto."; }, 7000);
   function vai(){ if(feito) return; feito = true; passo(); }
   pedido6.then(vai); setTimeout(vai, resta); };
 })();
