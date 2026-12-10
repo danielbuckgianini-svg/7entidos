@@ -40,6 +40,7 @@ const amaQuaseNunca = () => amados().filter(k=>r2()[IDS[k]]==="quase_nunca").sli
 const css = document.createElement("style");
 css.textContent = `
 #palco .rot.ts-rot{display:block;text-align:center;font-size:18px!important;text-transform:none!important;letter-spacing:normal!important}
+.ts-presente{font-size:24px!important;line-height:1.4;font-weight:600}
 .ts-foto{display:block;width:min(300px,100%);aspect-ratio:3/2;max-height:22vh;margin:2px auto 10px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1.5px solid rgba(245,197,66,.35)}
 .ts-foto{position:relative;background:radial-gradient(circle at 30% 25%,rgba(245,197,66,.45),transparent 55%),radial-gradient(circle at 75% 80%,rgba(232,140,170,.40),transparent 60%),linear-gradient(135deg,#2b3a6b,#4a3570)}
 .ts-foto::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:rgba(255,236,190,.75)}
@@ -76,6 +77,24 @@ window.tesouroQuaseNunca = function(){ try{ return amaQuaseNunca().map(k=>CARTOE
 window.tesouroRetrato = function(){ try{ let T=amaQuaseNunca(), quase=true; if(!T.length){ T=amados().slice(0,3); quase=false; } if(!T.length) return "";
   return `<div class="rt-tesouro"><p class="rt-ts-tit">${quase?"Você ama e quase nunca faz:":"Você ama:"}</p>
     <div class="ts-trio" style="grid-template-columns:repeat(${T.length},1fr)">${T.map(k=>`<span>${foto(k,false)}${esc(CARTOES[k])}</span>`).join("")}</div></div>`; }catch(e){ return ""; } };
+
+/* ---------- 10/12 · Bloco F 3 do Vicente: presentinho no fim da 1ª parte (as 7 perguntas de gosto, uns 5 min) ----------
+   Um retrato curto feito SÓ com o que ela escolheu (até 3 coisas). Texto provisório até o Elias revisar. */
+function minus(t){ t=String(t||""); return t.charAt(0).toLowerCase()+t.slice(1); }
+function presentinho(){
+  let G = [];
+  try{ G = SENT.map(x=>resp["gosto_"+x.id]).filter(Boolean).slice(0,3).map(minus); }catch(e){}
+  if(G.length < 2) return false;
+  const lista = G.length===2 ? `de ${esc(G[0])} e de ${esc(G[1])}` : `de ${esc(G[0])}, de ${esc(G[1])} e de ${esc(G[2])}`;
+  window.VOLTA_SUB = null;
+  mostra(`<div class="rot ts-rot">Um presentinho</div>
+    <h2>Seu retrato até aqui</h2>
+    <p class="sub ts-presente">Então você é ${lista}.</p>
+    <p class="sub">Isso fica guardado com você. Agora, mais uns 5 minutos.</p>
+    <div class="ts-ops"><button class="btn" type="button" onclick="tsPresenteOk()">Seguir</button></div>`);
+  return true;
+}
+window.tsPresenteOk = function(){ try{ click(); }catch(e){} resp.f1_presente = 1; try{ salvaLocal(); }catch(e){} abertura(); };
 
 /* ---------- telas ---------- */
 /* abertura: uma frase só */
@@ -165,6 +184,7 @@ const desenhaOriginal = window.desenha;
 window.desenha = function(){ document.body.classList.toggle("ts-on", !!(R[pos] && R[pos].t==="tesouro")); document.body.classList.toggle("f12", !!(R[pos] && R[pos].f<=2 && R[pos].t!=="trava3")); return desenhaOriginal.apply(this, arguments); };
 window.tela_tesouro = function(){
   const a = r1(), feitos = IDS.filter(id=>a[id]).length;
+  if(!feitos && !resp.f1_presente){ const pr = presentinho(); if(pr) return pr; }
   if(!feitos) return abertura();
   if(feitos < IDS.length) return rodada1(IDS.findIndex(id=>!a[id]));
   const L = amados(), b = r2(), n = L.findIndex(k=>!b[IDS[k]]);
