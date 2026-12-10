@@ -4,7 +4,11 @@
    - Contagem de uso por dia fica no celular (localStorage "7e_uso") e vai junto como número.
    - Na prévia (PREVIA) não envia nada, para não misturar testes com usuários reais. */
 (function () {
-  if (typeof PREVIA !== "undefined" && PREVIA) return;
+  /* 10/12 · Bloco F do Vicente, item 1 (medir onde as pessoas param): na prévia nada vai para o Google;
+     os eventos ficam só no celular ("7e_medicao_previa", os últimos 80) para o teste. */
+  var NA_PREVIA = typeof PREVIA !== "undefined" && !!PREVIA;
+  /* Liga as medições novas (fases 3 a 7, porta e "saiu do app") no oficial: só com Vicente ok + Bento ok + Samuel ok. */
+  var MEDIR_FASES = NA_PREVIA || false;
 
   var plataforma = (document.referrer || "").indexOf("android-app://") === 0 ? "app_android"
     : (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone ? "atalho_tela_inicio"
@@ -22,6 +26,8 @@
   salva();
 
   function ev(nome, extra) {
+    if (NA_PREVIA) { try { var l = JSON.parse(localStorage.getItem("7e_medicao_previa") || "[]"); var q = { e: nome, t: Date.now() };
+      if (extra) for (var k2 in extra) q[k2] = extra[k2]; l.push(q); localStorage.setItem("7e_medicao_previa", JSON.stringify(l.slice(-80))); } catch (e) {} return; }
     try {
       if (!window.gtag || window["ga-disable-G-0GPWW3EZZF"]) return;
       var p = { plataforma: plataforma, abertura_no_dia: uso.aberturas_hoje, dias_de_uso: uso.dias };
@@ -78,4 +84,33 @@
   antes("f3Abre", function () { acao("fase3_aberta"); });
   antes("abreFlow", function () { ev("abriu_flow"); });
   antes("recomecar", function () { ev("recomecou_app"); });
+
+  /* 10/12 · Bloco F, item 1: onde as pessoas param. Só o nome da tela e o número da fase (nada da pessoa).
+     - "fase_aberta" (fase 3 a 7, e se já estava liberada ou bateu na porta)
+     - "porta_vista" (a tela da Recarga abriu, e de onde)
+     - "saiu_do_app" (uma vez por visita: a última tela vista antes de sair) */
+  if (MEDIR_FASES) {
+    var ultima = "abertura";
+    var antesDesenha = function () { var p = typeof R !== "undefined" ? R[pos] : null; if (p) ultima = "f12_" + p.t + "_" + pos; };
+    antes("desenha", antesDesenha);
+    function liga() {
+      var o = window.jfAbre;
+      if (typeof o === "function" && !o._med) { window.jfAbre = function (n) {
+        try { var lib = window.LIB && LIB.aberta ? !!LIB.aberta(n) : null; ultima = "fase" + n + (lib === false ? "_porta" : "");
+          ev("fase_aberta", { fase: n, liberada: lib }); } catch (e) {}
+        return o.apply(this, arguments); }; window.jfAbre._med = 1; }
+      var P = window.PLANOS;
+      if (P && typeof P.abre === "function" && !P.abre._med) { var pa = P.abre; P.abre = function (origem) {
+        try { ultima = "porta_" + origem; ev("porta_vista", { origem: String(origem) }); } catch (e) {}
+        return pa.apply(this, arguments); }; P.abre._med = 1; }
+    }
+    window.addEventListener("load", function () { setTimeout(liga, 0); });
+    var saiu = false;
+    function sai() { if (saiu) return; saiu = true;
+      var t = document.getElementById("xde7"); var topo = t && !t.hidden ? (t.innerText || "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      ev("saiu_do_app", { onde: ultima, topo: topo, transport_type: "beacon" }); }
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") sai(); else saiu = false; });
+    window.addEventListener("pagehide", sai);
+    window._medUltima = function () { return ultima; };
+  }
 })();
