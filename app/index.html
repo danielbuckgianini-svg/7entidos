@@ -857,6 +857,10 @@ body.emf3 #voltar,body.emf3 #pularbtn,body.emf3 #fundobtn{display:none!important
 .sentiu{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid var(--c);pointer-events:none;animation:sentiu 1.1s ease-out forwards}
 @keyframes sentiu{to{transform:scale(7);opacity:0}}
 .momento .olhos{font-size:17px!important}
+/* 10/12 · item 3 (só na prévia, os elementos só existem lá): foto suave do momento + barra de tempo */
+.momento.vcomfoto{isolation:isolate}.momento .vfoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;pointer-events:none;z-index:-1;filter:blur(1px)}
+.vtempo{width:min(320px,90%);display:grid;gap:6px;justify-items:center}.vbarra{width:100%;height:10px;border-radius:999px;background:rgba(244,236,220,.18);overflow:hidden}
+.vbarra i{display:block;height:100%;width:0;background:var(--c,#f5c542);border-radius:999px;transition:width .5s linear}.vfalta{margin:0;font-size:18px;font-weight:700;color:var(--creme)}
 /* 28/11 · Bloco 7: jogos do corpo (luz que pulsa no lugar da vibração, no iPhone) */
 .cj{position:relative;border-radius:28px;padding:12px 10px 16px;overflow:hidden;-webkit-user-select:none;user-select:none}
 .cj>*{position:relative;z-index:1}
@@ -1854,6 +1858,16 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
     <p class="toquesentir" id="tqs">Toque na tela quando sentir.</p>
     <button class="vlegb" id="vlegb" type="button" aria-pressed="false" hidden>Legenda</button><button class="btn sec" id="vpula">Pular este momento</button></div>`, c2=>{
   const el=c2.querySelector("#vleg"), lb=c2.querySelector("#vlegb"), area=c2.querySelector("#momento"), t0=Date.now();
+  /* 10/12 · correções do time, item 3 (SÓ NA PRÉVIA): o momento de olhos fechados não fica parado. Foto suave do lugar no fundo,
+     barra de tempo com "Faltam N s" e o toque responde desde o 1º segundo (antes: 20 a 50 s sem nada mudando na tela) */
+  if(PREVIA){ const FOTO_M={praia:"viagem-praia.webp",livro:"viagem-livros.webp",limao:"viagem-limao.webp",limaoMilk:"viagem-limao.webp",milk:"viagem-milkshake.webp"};
+    if(FOTO_M[id]){ area.classList.add("vcomfoto"); const fi=document.createElement("img"); fi.className="vfoto"; fi.src=FOTO_M[id]; fi.alt=""; area.insertBefore(fi,area.firstChild); }
+    const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
+    const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
+    const bi=bx.querySelector("i"), fa=bx.querySelector(".vfalta");
+    const pinta=()=>{ if(acabou||!document.body.contains(bx)) return clearInterval(vt); const pass=(au&&tocou)?Math.max(0,au.currentTime-ini0):(Date.now()-t0)/1000, f=Math.min(1,pass/total);
+      bi.style.width=(f*100).toFixed(1)+"%"; const falta=Math.max(0,Math.ceil(total-pass)); fa.textContent=falta>0?"Faltam "+falta+" s":"Quase lá"; };
+    const vt=setInterval(pinta,500); pinta(); }
   /* ritmo da respiração: vibração leve (Android) ou luz que pulsa (iPhone, pelo CSS) */
   const ritmo=()=>{ if(acabou) return; if(vibraOk){ vibra(35); rt.push(setTimeout(()=>{ if(!acabou) vibra([12,80,12]); },INSPIRA_MS)); } };
   ritmo(); const rIt=setInterval(ritmo,RESPIRA_MS);
@@ -1989,6 +2003,7 @@ const JOGOS={
         /* 04/12 · Bloco 2, item 4 (pedido do Daniel): depois das 4 comidas, tudo passa sozinho, sem botão.
            A tela do momento mostra a frase por 3 s e o momento começa sozinho (só se ela ainda estiver no jogo). */
         const intro=(dica,depois)=>mostra(`${cabSabor(dica)}<p class="gesto">Feche os olhos e imagine comigo.</p><div class="auto-segue" aria-hidden="true"><i></i></div>`, c4=>{ let foi=false;
+          if(PREVIA&&c4) c4.addEventListener("pointerdown",()=>{ if(foi||!aindaNoJogo(s)) return; foi=true; depois(); },{once:true});   /* 10/12 · item 3: o toque já começa o momento (antes esperava 3 s sem responder) */
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
@@ -3064,7 +3079,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=14"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=23"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=24"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=10"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
