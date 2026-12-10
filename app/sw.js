@@ -68,12 +68,6 @@ self.addEventListener('message', (e) => {
   if (d.tipo !== '7e-lembrete' || !/^\d{2}:\d{2}$/.test(d.hora || '')) return;
   e.waitUntil(gravaLemb({ hora: d.hora, ultimo: '' }).then(() => avisa('Combinado! Todo dia, às ' + d.hora.replace(':00', 'h') + ', eu te aviso da sua carta.')));
 });
-/* 10/12 · Fase 7 (Íris 2, só a prévia manda): a pista de amanhã para o aviso único, no horário que ela escolheu. Nunca mais de 1 por dia (v.ultimo). */
-self.addEventListener('message', (e) => {
-  const d = e.data || {};
-  if (d.tipo !== '7e-pista' || typeof d.texto !== 'string' || !/^\d{4}-\d{1,2}-\d{1,2}$/.test(d.dia || '')) return;
-  e.waitUntil(lerLemb().then((v) => { if (!v.hora) return; v.pista = { dia: d.dia, texto: d.texto.slice(0, 80) }; return gravaLemb(v); }));
-});
 self.addEventListener('periodicsync', (e) => {
   if (e.tag !== LEMB) return;
   e.waitUntil(lerLemb().then((v) => {
@@ -81,8 +75,7 @@ self.addEventListener('periodicsync', (e) => {
     const [h, m] = v.hora.split(':').map(Number), agora = new Date(), hoje = diaHoje();
     if (v.ultimo === hoje || agora.getHours() * 60 + agora.getMinutes() < h * 60 + m) return;
     v.ultimo = hoje; const n = (v.n || 0) + 1; v.n = n;
-    const txt = v.pista && v.pista.dia === hoje ? v.pista.texto : TEXTOS[n % TEXTOS.length];   /* 10/12 · Fase 7 (Íris 2): a pista da noite anterior, se houver */
-    return gravaLemb(v).then(() => avisa(txt));
+    return gravaLemb(v).then(() => avisa(TEXTOS[n % TEXTOS.length]));
   }));
 });
 self.addEventListener('notificationclick', (e) => {
