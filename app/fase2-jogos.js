@@ -67,10 +67,17 @@ css.textContent = `
 .f2j-cena{width:100%;max-width:440px;display:block;margin:0 auto;border-radius:20px;touch-action:manipulation}
 .f2j-cena .bicho.achou .contorno{stroke:#f5c542;stroke-width:4}
 .f2j-cena .bicho.achou{filter:drop-shadow(0 0 6px #f5c542)}
+/* 10/12 · Vicente 2.5: o título do jogo nunca fica embaixo da faixa escura de cima (ela é fixa e alta no celular) */
+#palco:has(.cena .jtit){padding-top:calc(var(--topo-h,258px) + 16px)!important}
 /* vaso */
 .f2j-vaso{width:min(280px,70vw);display:block;margin:0 auto;border-radius:16px}
 `;
 document.head.appendChild(css);
+
+/* 10/12 · Vicente 2.5: mede a altura da faixa escura de cima (muda com a letra e com a barra da prévia) */
+function medeTopo(){ try{ const t=document.querySelector(".topo"); if(!t) return; const h=Math.ceil(t.getBoundingClientRect().bottom); if(h>60) document.documentElement.style.setProperty("--topo-h",h+"px"); }catch(e){} }
+medeTopo(); addEventListener("resize",medeTopo); addEventListener("load",medeTopo);
+try{ const t=document.querySelector(".topo"); if(t && window.ResizeObserver) new ResizeObserver(medeTopo).observe(t); }catch(e){}
 
 /* ---------- moldura comum de cada tela ---------- */
 function topo(s,k,dica){ const L=SEQ[s.id], nome=L[k][1];

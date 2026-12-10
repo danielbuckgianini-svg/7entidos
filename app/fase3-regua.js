@@ -1400,7 +1400,7 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
     <p class="rg-dica" id="rgmdica">Escolha duas: a 1ª e a 2ª.</p>
     <div class="rg-ops lista">${f3Ordem(s).map(k=>`<button class="rg-op rg-opl rg-mot${F4_IC?" rg-motic":""}" type="button" data-m="${MOTIVOS[k].id}" onclick="rgMotToca(this)">${F4_IC?F4_IC(MOTIVOS[k].id):""}<span class="rg-lt">${esc((OPCOES_MOT[id]||s.o)[k]||(MOTIVOS[k].id==="des"?DES_GERAL:""))}</span><span class="rg-mtag"></span></button>`).join("")}</div>
     <div class="rg-tres"><button type="button" onclick="rgMotNenhuma()">Nenhuma dessas</button></div>
-    <div style="margin-top:10px"><button class="btn" id="rgmseguir" type="button" onclick="rgMotSeguir()" disabled>Seguir</button></div>`); }
+    <div style="margin-top:10px"${PREVIA?' hidden':''}><button class="btn" id="rgmseguir" type="button" onclick="rgMotSeguir()" disabled>Seguir</button></div>`); }   /* 10/12 · Vicente 4.2: na prévia o "Seguir" some (passa sozinho) */
 function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m=b.dataset.m; b.classList.toggle("sel",m===rgMSel.a); b.classList.toggle("sel2",m===rgMSel.b);
     b.querySelector(".rg-mtag").textContent=m===rgMSel.a?"1ª":m===rgMSel.b?"2ª":""; });
   const d=document.getElementById("rgmdica"), sg=document.getElementById("rgmseguir");
@@ -1408,7 +1408,10 @@ function rgMotPinta(){ document.querySelectorAll(".rg-mot").forEach(b=>{ const m
   if(sg) sg.disabled=!(rgMSel.a&&rgMSel.b); }
 window.rgMotToca = function(b){ click(); vibra(10); const m=b.dataset.m;
   if(rgMSel.a===m){ rgMSel.a=rgMSel.b; rgMSel.b=null; } else if(rgMSel.b===m){ rgMSel.b=null; } else if(!rgMSel.a){ rgMSel.a=m; } else { rgMSel.b=m; }
-  rgMotPinta(); };
+  rgMotPinta();
+  /* 10/12 · Vicente 4.2 (só na prévia): na 2ª escolha, passa sozinho (sem "Seguir"); se ela tocar de novo antes, cancela */
+  if(PREVIA){ clearTimeout(window.rgMotAuto); if(rgMSel.a&&rgMSel.b){ const d=document.getElementById("rgmdica"); if(d) d.textContent="Pronto.";
+    window.rgMotAuto=setTimeout(()=>{ if(rgMSel.a&&rgMSel.b&&document.getElementById("rgmseguir")) rgMotSeguir(); },900); } } };
 function rgMotGuarda(v){ if(window.rgAntes) rgAntes(); const F=rgF3(), id=RG.motFila.shift();
   if(RG.modo==="f4") RG.f4Rodada=(RG.f4Rodada||[]).filter(x=>x!==id).concat(id);   /* 04/12: situações respondidas nesta rodada da Fase 4 */
   F.r[id]=v; F.seq=F.seq.filter(x=>x!==id).concat(id); F.atual=null; f3Salva(); rgContaRodada();

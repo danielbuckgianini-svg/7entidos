@@ -19,8 +19,8 @@ var CAMPOS = [
   { sel:".f7e-in", perg:function(c){ var L = [].slice.call(document.querySelectorAll(".f7e-in")), i = L.indexOf(c) + 1; return "Uma coisa boa de hoje (" + i + " de 3), se quiser."; } },
   { sel:"#sout", perg:function(){ return "Qual é a sua palavra?"; }, depois:function(c){ return c.parentNode && c.parentNode.querySelector("button"); } },
   { sel:"#out", perg:function(){ return "Qual outro cheiro?"; }, depois:"#add" },
-  { sel:"#f5txt", perg:function(){ return "Pode escrever com as suas palavras."; }, depois:'[onclick="f5Ensinou(null)"]' },
-  { sel:"#nm", perg:function(){ return "Como posso te chamar?"; }, curto:true }
+  { sel:"#f5txt", perg:function(){ return "Pode escrever com as suas palavras."; }, depois:'[onclick="f5Ensinou(null)"]' }
+  /* 10/12 · Vicente 1.4: o nome da Fase 1 SAIU daqui: ela escreve direto na tela e passa ao enviar (antes: abria a conversa e ainda pedia "Seguir") */
 ];
 var SEL = CAMPOS.map(function(c){ return c.sel; }).join(",");
 function conf(el){ for(var i = 0; i < CAMPOS.length; i++) if(el.matches(CAMPOS[i].sel)) return CAMPOS[i]; return null; }

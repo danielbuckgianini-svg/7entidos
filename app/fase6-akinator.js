@@ -40,6 +40,15 @@ var LEIT = {
     con:"um agrado no fim te dá força para começar", jei:"você floresce quando ninguém te apressa", des:"vencer um desafio te enche de orgulho" },
   tipo:{ ext:"a sua energia cresce com gente e movimento", abe:"o novo te acende", gen:"cuidar é o seu jeito de estar bem", org:"o que é seu de sempre te dá chão", cal:"a calma é o seu combustível" }
 };
+/* 10/12 · Vicente 6.1: no máximo 2 pistas por frase, e nunca duas opostas (quieto × agito, sozinha × com gente) */
+var OPOSTO = { quieto:"agito", agito:"quieto", so:"junto", junto:"so" };
+var TAGS = { tema:{ calma:["quieto"], aconchego:["quieto"], alegria:["agito"], pessoas:["junto"] }, motivo:{ soc:["junto"], pau:["quieto"], des:["agito"] },
+  tipo:{ ext:["junto","agito"], cal:["quieto"], abe:["agito"] }, sentido:{ equilibrio:["quieto"] } };
+var TAGS_JEITO = { comp:[["so"],["junto"]], mov:[["quieto"],["agito"]] };
+function tagsPeca(d, id){ return ((TAGS[d] || {})[id]) || []; }
+function briga(a, b){ return a.some(function(t){ return b.indexOf(OPOSTO[t]) >= 0; }); }
+/* recebe [{t:texto, g:[tags]}] na ordem de força; devolve até 2 que não brigam */
+function duasPistas(L){ var ok = [], tg = []; L.forEach(function(x){ if(ok.length >= 2 || !x || !x.t || ok.indexOf(x.t) >= 0 || briga(x.g || [], tg)) return; ok.push(x.t); tg = tg.concat(x.g || []); }); return ok; }
 var ONTEM = ["Quando você acordou","O café da manhã","As tarefas do dia","O almoço","O fim da tarde","A noite"];
 var COMO = [["bem","Bem"],["meio","Mais ou menos"],["mal","Mal"]];
 function G(){ return window.GC; }
@@ -131,7 +140,8 @@ document.head.appendChild(css);
 /* só o pedaço em dúvida (o que o app já sabe não aparece de novo) */
 function leituraDuvida(p){ if(p.ia || p.jeito) return p.leitura; var g = G(), ds = p.dims.filter(function(d){ return g.certeza(d) < g.META; }); if(!ds.length || ds.length === p.dims.length) return p.leitura;
   return cap(ds.map(function(d){ return LEIT[d][p.ids[d]]; }).join(", e ")) + "."; }
-function leitura(p){ return cap(LEIT[p.dims[0]][p.ids[p.dims[0]]]) + ", e " + LEIT[p.dims[1]][p.ids[p.dims[1]]] + "."; }
+function leitura(p){ if(briga(tagsPeca(p.dims[0], p.ids[p.dims[0]]), tagsPeca(p.dims[1], p.ids[p.dims[1]]))) return cap(LEIT[p.dims[0]][p.ids[p.dims[0]]]) + ".";   /* 10/12 · 6.1: nunca opostas */
+  return cap(LEIT[p.dims[0]][p.ids[p.dims[0]]]) + ", e " + LEIT[p.dims[1]][p.ids[p.dims[1]]] + "."; }
 function novaPonte(h){ var p = { id:h.dims.join("+") + ":" + h.dims.map(function(d){ return h.ids[d]; }).join("+"), dims:h.dims, ids:h.ids, placar:h.placar,
   provas:{}, contra:0, hes:0, fora:false, ok:false }; p.leitura = leitura(p); return p; }
 function jaSabe(h){ if(h.jeito) return false; var g = G(); return h.dims.every(function(d){ return g.certeza(d) >= g.META; }); }
@@ -247,7 +257,7 @@ function telaCena(s, k, pergunta, extra){
 window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
   var L = []; a.ops.forEach(function(x, j){ Object.keys(x.h).forEach(function(d){ if(a.ops[1 - j].h[d] !== x.h[d]) L.push({ dim:d, h:x.h[d], f:j === i ? 3 : 0.6 }); }); });
   G().aplica(L, "f6-cena");
-  if(p.jeito && o.lado != null){ var antes = p.jeito.lado; p.jeito.lado = o.lado; p.leitura = cap(LEIT.tema[p.ids.tema] || "isso te faz bem") + ", " + p.jeito.leit[o.lado] + ".";
+  if(p.jeito && o.lado != null){ var antes = p.jeito.lado; p.jeito.lado = o.lado; p.leitura = cap(LEIT.tema[p.ids.tema] || "isso te faz bem") + (briga(tagsPeca("tema", p.ids.tema), (TAGS_JEITO[p.jeito.id] || [])[o.lado] || []) ? "" : ", " + p.jeito.leit[o.lado]) + ".";   /* 10/12 · 6.1: nunca opostas */
     if(antes != null && antes !== o.lado) p.hes++;   /* mudou de jeito: mais um teste */
     try{ FICHA.escreve(6, { id:"f6:jeito:" + p.jeito.id, tipo:"jeito-do-tema", item:p.jeito.leit[o.lado], rotulo:p.jeito.leit[o.lado], pecas:{}, forca:"media", extra:{ tema:p.ids.tema, jeito:p.jeito.id } }); }catch(x){} }
   if(o.ponte){
@@ -358,8 +368,11 @@ function retrato(s){
   if(!vv.length) vv = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !x.p.fora; }).slice(0, 2);
   if(!vv.length) return segue(s);
   /* junta as peças das duas pontes sem repetir (ex.: tema igual nas duas) */
-  var pecas = [], vistos = {}; vv.forEach(function(x){ x.p.dims.forEach(function(d){ var k = d + ":" + x.p.ids[d]; if(vistos[k]) return; vistos[k] = 1; pecas.push(LEIT[d][x.p.ids[d]]); });
-    if(x.p.jeito && x.p.jeito.lado != null) pecas.push(x.p.jeito.leit[x.p.jeito.lado].replace(/^e /, "")); });
+  var porPonte = [], vistos = {}; vv.forEach(function(x){ var L = []; x.p.dims.forEach(function(d){ var k = d + ":" + x.p.ids[d]; if(vistos[k]) return; vistos[k] = 1; L.push({ t:LEIT[d][x.p.ids[d]], g:tagsPeca(d, x.p.ids[d]) }); });
+    if(x.p.jeito && x.p.jeito.lado != null) L.push({ t:x.p.jeito.leit[x.p.jeito.lado].replace(/^e /, ""), g:(TAGS_JEITO[x.p.jeito.id] || [])[x.p.jeito.lado] || [] }); porPonte.push(L); });
+  /* 10/12 · Vicente 6.1: a 1ª pista de cada ponte primeiro (a mais forte antes); no máximo 2 pistas, nunca opostas */
+  var cand = [], n = Math.max.apply(null, porPonte.map(function(L){ return L.length; }).concat([0])); for(var i = 0; i < n; i++) porPonte.forEach(function(L){ if(L[i]) cand.push(L[i]); });
+  var pecas = duasPistas(cand); if(!pecas.length && cand[0]) pecas = [cand[0].t];
   var frase = cap(pecas.length > 1 ? pecas.slice(0, -1).join(", ") + " e " + pecas[pecas.length - 1] : pecas[0]) + ".";
   if(s.retratoIA && vv.length === 2 && vv.every(function(x){ return s.retratoIA.ids.indexOf(x.p.id) >= 0; })) frase = s.retratoIA.frase;
   marcaVistas(s, [frase]); mec(s, "retrato");   /* 09/12 · Bloco 1: o retrato sempre aparece */

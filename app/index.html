@@ -1317,6 +1317,7 @@ function desenha(){
   const p=R[pos]; document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
+  if(PREVIA) document.getElementById("pularbtn").textContent = p.t==="jogo" ? "Pular este jogo →" : "Pular →";   /* 10/12 · Vicente 2.5 (só na prévia): diz que pula só o jogo da tela, não o sentido inteiro */
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
   window.VOLTA_SUB=null; window.PULA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
 }
@@ -1438,7 +1439,7 @@ const corNum=n=>`hsl(${215-n*16.5},${55+n*3}%,${45+n*2}%)`;
 /* tela do nome (só ela) */
 function nome(){
   mostra(`<div class="escmdl">${mandala(170,"mesc")}<div class="nmshow" id="nmshow">${esc(NOME())}</div></div>
-    <div class="nome"><label for="nm">Como posso te chamar?</label><input id="nm" maxlength="30" autocomplete="given-name" placeholder="Seu nome ou apelido" value="${esc(NOME())}" oninput="guardaNome(this.value);nomeVivo()" onkeydown="if(event.key==='Enter'){event.preventDefault();seguirNome();}">
+    <div class="nome"><label for="nm">Como posso te chamar?</label><input id="nm" maxlength="30" autocomplete="given-name" placeholder="Seu nome ou apelido"${PREVIA?' enterkeyhint="send"':''} value="${esc(NOME())}" oninput="guardaNome(this.value);nomeVivo()" onkeydown="if(event.key==='Enter'){event.preventDefault();seguirNome();}">
     <p class="apoio">Seu nome fica só no seu celular.</p></div>
     <button class="btn" type="button" onclick="seguirNome()">Seguir</button>`, c=>{ const m=c.querySelector("#mesc");
       /* 30/11 · prévia: a mandala da tela do nome fica acesa, colorida e pulsando (antes ficava apagada/opaca) */
@@ -1974,7 +1975,7 @@ const JOGOS={
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
-          viagem(null,"milk",s,pergunta,"Momento do sabor: o doce"); },"Momento do sabor: o limão")); }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
+          viagem(null,"milk",s,pergunta,PREVIA?"Momento do sabor: o milkshake":"Momento do sabor: o doce"); },"Momento do sabor: o limão"));   /* 10/12 · Vicente 2.3 (só na prévia): o mesmo nome do começo ao fim ("o milkshake", como na pergunta seguinte) */ }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
     }); },
   /* Momento do cheiro (antes "Viagem do cheiro"): momento guiado pela imaginação, de olhos fechados, na voz da Brisa (Praia ou Livro na estante) */
   olfato(s,fim){ mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens"><button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
@@ -2965,7 +2966,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=49"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=50"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=11"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -3016,7 +3017,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=9"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=5"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=7"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
@@ -3034,7 +3035,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=12"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=9"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=17"><\/script>')</script>
@@ -3049,7 +3050,7 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=6"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=5"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=2"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
