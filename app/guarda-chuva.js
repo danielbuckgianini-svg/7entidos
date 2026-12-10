@@ -363,14 +363,30 @@ function entrega(){ GC.atualiza(); var s = ler(), cs = s.coringas || {}, apostas
 GC.coringa = coringa; GC.FASE_DIMS = FASE_DIMS; GC.entrega = entrega; GC.cena = cena; GC.montaPergunta = montaPergunta; GC.SENT_CENA = SENT_CENA; GC.TIPO_CENA = TIPO_CENA;
 document.addEventListener("7e-fase-terminou", function(ev){
   var n = ev.detail && ev.detail.fase; if(!FASE_DIMS[n]) return;
-  var s = ler(); if(s.coringa[n]) return; s.coringa[n] = Date.now(); grava(s);
-  /* 10/12 · Vicente 5.1 (URGENTE): o Tira-Teima nunca abre por cima de uma tela de escolha (ex.: a Galeria "Escolha as 3 fotos",
-     que travava em 0 de 3). Se ela estiver escolhendo, espera e abre na próxima tela calma (fim de fase, mapa, tela de espera). */
-  var tenta = function(){ if(telaDeEscolha()) return setTimeout(tenta, 1500); coringa(n, FASE_DIMS[n]); };
+  var s = ler(); if(s.coringa[n]) return; s.coringa[n] = Date.now();
+  /* 10/12 · Vicente 3.2: o Tira-Teima só aparece NO FIM de uma fase, na tela do fim, com 1 pergunta, no máximo 1 por dia.
+     Nunca antes da 1ª cena da fase seguinte nem por cima de uma escolha. Se não der hoje, fica guardado para o fim da próxima fase. */
+  s.ttPend = (s.ttPend || []).filter(function(x){ return x !== n; }).concat([n]);
+  var dia = new Date().toDateString();
+  if(s.ttDia === dia){ grava(s); return; }
+  grava(s);
+  var p = document.getElementById("palco"), fimTela = p && p.querySelector(".cena:not(.sai)"), voltas = 0;
+  var tenta = function(){
+    var agora = p && p.querySelector(".cena:not(.sai)");
+    if(fimTela && agora && agora !== fimTela) return;   /* ela já saiu da tela do fim: fica para o fim da próxima fase */
+    if(telaDeEscolha(true)){ if(++voltas < 80) setTimeout(tenta, 1500); return; }
+    var st = ler(); if(st.ttDia === dia) return; var f = (st.ttPend || []).pop(); if(f == null) return;
+    st.ttPend = []; st.ttDia = dia; grava(st);   /* 1 por dia: as outras fases pendentes saem (sem fila de perguntas) */
+    coringa(f, FASE_DIMS[f], { max:1 }); };
   setTimeout(tenta, 1400);
 });
-function telaDeEscolha(){
+function telaDeEscolha(fim){
   if(document.querySelector(".ct-ver")) return true;   /* 10/12: cartão dourado do fim da fase aberto */
+  if(fim){ /* 10/12 · Vicente 3.2: na tela do fim da fase, os botões de seguir não contam; só escolha ainda não respondida segura */
+    if(["gccor","pl-tela","rgmodal","f7cov","rsg-cf"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0 && getComputedStyle(m).display !== "none"; })) return true;
+    var q = document.getElementById("palco"); if(!q) return false;
+    var hip = q.querySelector(".hip-ops"); if(hip && hip.offsetParent !== null && !hip.querySelector(".sel")) return true;
+    return !!q.querySelector(".ti-gal,.rg-ops,.opts,.g22,.escala,.rg-esc,.rg-desl-n,.rg-palavras,.scol,.chips,.curtiu,.rg-sugs,input:not([type=hidden]),textarea,canvas"); }
   if(["gccor","pl-tela","rgmodal","f7cov"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0 && getComputedStyle(m).display !== "none"; })) return true;
   var p = document.getElementById("palco"); if(!p) return false;
   if(p.querySelector(".ti-gal,.rg-ops,.opts,.g22,.escala,.rg-esc,.rg-desl-n,.rg-palavras,.scol,.chips,.curtiu,.rg-sugs,input:not([type=hidden]),textarea,canvas")) return true;
