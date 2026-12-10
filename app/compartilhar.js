@@ -28,7 +28,7 @@ css.textContent =
 document.head.appendChild(css);
 
 /* abre o cartão na tela; o = { titulo, gerar: () => Promise<Blob>, nome, texto } */
-var PREV = typeof PREVIA !== "undefined" && !!PREVIA;
+var PREV = typeof CORR !== "undefined" ? !!CORR : (typeof PREVIA !== "undefined" && !!PREVIA);   /* 10/12 19h36: vale no oficial (CORR) */
 /* 10/12 · avaliação do time, item 14 (só na prévia): UMA janela só (um toque a mais não empilha outra),
    ela vê a imagem E o texto que vão ser enviados, e tem também o botão do Facebook. */
 var FACE_LINK = "https://7entidos.com.br/baixar?utm_source=facebook&utm_medium=compartilhar&utm_campaign=cartao";

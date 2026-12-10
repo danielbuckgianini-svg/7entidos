@@ -834,7 +834,7 @@ function rgMontaRodada(A){ const n=A.num;
   if(!A.porqueFeito) return {tipo:"porque",itens:rgOpcoesPorque(A)};
   const [a]=ordemP(A.P), resta=MAX_RODADAS(n)-A.rodadas;
   if(!A.ultimoFeito){
-    if(!PREVIA && A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};   /* 10/12 · item 9 da avaliação (prévia): sem o duelo, menos telas por número */
+    if(!CORR && A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};   /* 10/12 · item 9 da avaliação (prévia): sem o duelo, menos telas por número */
     /* o último degrau só existe do 6 ao 10 (as listas aprovadas são de coisas boas); o 5 termina no porquê */
     if(n>=6 && (B.ultimo[a]||[]).length) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
     A.ultimoFeito=true; }   /* 01/12: motivo sem lista de último degrau (o Desafio, até as frases chegarem): pula essa pergunta */
@@ -944,7 +944,7 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
   if(n===10 && !A.momentoFeito) k++;
   if(!A.palavraFeita) k++;
   return k; }
-function rgFaltamHTML(A){ if(!PREVIA) return ""; const k=rgFaltamNum(A); if(!k) return "";
+function rgFaltamHTML(A){ if(!CORR) return ""; const k=rgFaltamNum(A); if(!k) return "";
   return `<p class="rg-faltam">${k===1?"Última pergunta deste número":"Faltam "+k+" perguntas neste número"}</p>`; }
 window.rgFaltamNum = rgFaltamNum; window.rgNumAtual = function(){ try{ rgCarrega(); return RG.atual ? RG.atual.num : null; }catch(e){ return null; } };
 function rgRodada(){
@@ -975,7 +975,7 @@ function rgRodada(){
     ${FRASE_NUM[n]?`<p class="rg-criterio"><b>${LAB(n)} é:</b> ${esc(FRASE_NUM[n].charAt(0).toLowerCase()+FRASE_NUM[n].slice(1))}</p>`:""}
     ${rgFaltamHTML(A)}
     <h2 class="rg-q">${PERGUNTA(A,op,parte)}</h2>
-    <p class="rg-dica">${PREVIA&&DICA(A,op,parte)==="Última pergunta deste número."?"Toque em uma.":DICA(A,op,parte)}</p>
+    <p class="rg-dica">${CORR&&DICA(A,op,parte)==="Última pergunta deste número."?"Toque em uma.":DICA(A,op,parte)}</p>
     ${corpo}
     ${op.fmt==="deslizar"?"":`<div class="rg-tres">
       <button type="button" onclick="rgNenhuma()">Nenhuma dessas</button>
@@ -1144,7 +1144,7 @@ window.rgPula0 = function(){ click(); const A=RG.atual; A.pulou=true; A.final=nu
 /* 6 a 10: "Um momento real" (opcional) → palavra do sentimento → fecha o número (estrelinha, mandala, baú) */
 const MOMENTO_SUG = ["Foi numa viagem","Foi em casa, num dia comum","Foi com alguém especial","Foi faz pouco tempo","Foi quando eu era criança"];
 function rgFimEtapa(){ const A=RG.atual, n=A.num;
-  if(n>=6 && !A.momentoFeito && (!PREVIA || n===10)) return rgMomento();   /* 10/12 · item 9 (prévia): o "momento real" só no 10 */
+  if(n>=6 && !A.momentoFeito && (!CORR || n===10)) return rgMomento();   /* 10/12 · item 9 (prévia): o "momento real" só no 10 */
   if(!A.palavraFeita) return rgPalavra();
   rgFechaNumero(); }
 /* Bloco 4 (V4): o principal é CONTAR (escrever ou falar); as sugestões são só uma ajuda. "Agora não" grande e visível. */
@@ -1468,7 +1468,7 @@ function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemF
   rgMSel={a:null,b:null}; window.rgMotQuase=null; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
   const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
-  const pl4 = PREVIA && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
+  const pl4 = CORR && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
   const cont4 = pl4 ? `<p class="rg-faltam">Situação ${pl4.filter(x=>(RG.f4Rodada||[]).includes(x)).length+1} de ${pl4.length}</p>` : "";
   mostra(`<div class="rg-colfoto${pl4?" rg-f4curta":""}">${ft}</div>${cont4}
     <h2 class="rg-q${pl4?" rg-f4q":""}">O que mais te faz bem quando você ${esc(VOCE[id]||s.txt)}?</h2>
@@ -1656,7 +1656,7 @@ function rgF4Dela(){ const L=[], temas=new Set();
 function rgF4Plano(){ if(!RG.f4Plano||!RG.f4Plano.length){ let L=rgF4Dela(); if(!L.length) L=rgMotCandidatas(null); RG.f4Plano=L.slice(0,F4_MAX_PREVIA); rgSalva(); } return RG.f4Plano; }
 function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o "Modo teste · opções" aparece também na Fase 4 */
   if(!temF3()) return rgF4Fim();
-  if(PREVIA){ const pl=rgF4Plano(), feitas=RG.f4Rodada||[], falta=pl.filter(id=>!feitas.includes(id));
+  if(CORR){ const pl=rgF4Plano(), feitas=RG.f4Rodada||[], falta=pl.filter(id=>!feitas.includes(id));
     if(!falta.length) return rgF4Fim();
     RG.motFila=[falta[0]]; rgSalva(); return rgMotivo(); }
   const fila = () => !!(RG.motFila&&RG.motFila.length);
@@ -1667,7 +1667,7 @@ function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o 
 /* 10/12 · Vicente 4.1 (oficial desde 10/12, com os 3 oks): o fim da Fase 4 diz o motivo nº 1 ("Em 6 de 6, você escolheu a pausa.") */
 const MOT_CURTO = {soc:"quem você ama", pau:"a pausa", sen:"a sensação", con:"o agrado no fim", jei:"o seu jeito", des:"o desafio"};
 function rgF4Top(){ try{ if(!temF3()) return ""; const F=rgF3(), c={}; let tot=0;
-  const rod = PREVIA && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)) : null;
+  const rod = CORR && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)) : null;
   if(rod) tot=rod.length;   /* prévia: o total é o número de situações que ela viu nesta rodada (o "Nenhuma dessas" também conta) */
   (rod || F.seq).forEach(id=>{ const v=F.r[id]; if(!v||v.n||!v.a) return; if(!rod) tot++; c[v.a]=(c[v.a]||0)+1; });
   const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); if(!tot||!ks.length||!MOT_CURTO[ks[0]]) return "";
