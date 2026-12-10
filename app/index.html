@@ -1608,6 +1608,7 @@ function gosto(p,pg){
     return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="escolheFoto(this,'${k}',${p.i},${j})"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
       ${s.id==="audicao"?(som&&SONS_OK.includes(som)?`<button type="button" class="ouvir3" onclick="event.stopPropagation();tocarAmbiente('${som}',this)" aria-label="Ouvir: ${esc(o)}"><span class="ico">▶</span><span class="txt">Ouvir</span><svg class="onda3" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8 Q5 1 10 8 T20 8 T30 8 T40 8"/></svg></button>`:`<span class="ouvir3 semsom" aria-hidden="true">som em breve</span>`):""}
 </div>`; };   /* 02/12: sem "Ver de perto": segurar o dedo na foto amplia (seguraParaAmpliar) */
+  if(PREVIA && window.ID3) return mostra(ID3.topoEscolha(s,p.i)+`<div class="g22 g6 id3g">${js.map(card).join("")}</div>`, c=>seguraParaAmpliar(c,p.i));   /* 10/12 · identidade nova, Bloco 3 (SÓ NA PRÉVIA): identidade3.js */
   mostra(`${p.i===4?'<div style="text-align:center"><span class="faltam">Faltam só 3</span></div>':""}${mosaico(false,p.i)}<p class="brisafrase" style="--c:${s.cor}">${esc(fraseGosto(s,p.i))}</p><div class="rot" style="color:${claro(s.cor)}">${s.s}</div><h2>${s.q}</h2>
     ${cresce?`<p class="sub dica-toque">Segure o dedo na foto para ver maior.</p>`:""}
     <div class="g22 g6">${js.map(card).join("")}</div>`, c=>seguraParaAmpliar(c,p.i));
@@ -3081,6 +3082,8 @@ if(PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) r
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=2"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=1"><\/script>')</script>
+<!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;
