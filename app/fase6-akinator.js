@@ -301,7 +301,13 @@ function vigia(espera){ var s0 = ler(), i0 = s0 && s0.i;
     var c = document.querySelectorAll("#palco .cena"); if(c.length && [].every.call(c, function(x){ return x.classList.contains("sai"); }) && PASSOS[s.i]) passo(); }, (espera || 0) + 1600); }
 function volta(s, espera){ s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; desempate(ler()); }, espera || 0); }
 function marca(btn){ try{ btn.parentNode.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); btn.classList.add("sel"); vibra(10); }catch(x){} }
-function botoes(L, acao){ var F = window.NOITE_FOTOS ? NOITE_FOTOS(L) : null;   /* 11/12 · Noite que acende (tela 7): com foto para todas as opções, a pergunta vira fotos */
+var FORA_FOTO = /^(nenhuma|n[aã]o lembro)/i;   /* 11/12 · "Nenhuma das duas" e "Não lembro" ficam como botão de texto, embaixo das fotos */
+function botoes(L, acao){
+  if(window.NOITE_FOTOS && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE){ var idx = L.map(function(t, k){ return k; }).filter(function(k){ return !FORA_FOTO.test(L[k]); }), Ff = NOITE_FOTOS(idx.map(function(k){ return L[k]; }));
+    if(Ff) return '<div class="rg-ops fotos f6k-ops f6k-fotos' + (idx.length % 2 ? ' impar' : '') + '">' + idx.map(function(k, j){ var t = L[k], longa = t.split(/\s+/).length > 4;
+        return '<button class="rg-op rg-opf' + (longa ? ' f6k-longa' : '') + '" type="button" onclick="' + acao + '(' + k + ',this)"><span class="rg-ft"><img src="' + NOITE_FOTO_SRC(Ff[j]) + '" alt=""></span><span class="rg-cap" data-t="' + e(longa ? NOITE_PILULA(t) : t) + '">' + e(longa ? NOITE_PILULA(t) : t) + '</span>' + (longa ? '<span class="f6k-txt">' + e(t) + '</span>' : '') + '</button>'; }).join("") +
+      L.map(function(t, k){ return FORA_FOTO.test(t) ? '<button class="btn sec f6k-nenhuma" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>' : ''; }).join("") + '</div>'; }
+  var F = window.NOITE_FOTOS ? NOITE_FOTOS(L) : null;   /* 11/12 · Noite que acende (tela 7): com foto para todas as opções, a pergunta vira fotos */
   if(F) return '<div class="rg-ops fotos f6k-ops f6k-fotos' + (L.length % 2 ? ' impar' : '') + '">' + L.map(function(t, k){ return '<button class="rg-op rg-opf" type="button" onclick="' + acao + '(' + k + ',this)"><span class="rg-ft"><img src="' + NOITE_FOTO_SRC(F[k]) + '" alt=""></span><span class="rg-cap">' + e(t) + '</span></button>'; }).join("") + '</div>';
   return '<div class="f6k-ops">' + L.map(function(t, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>'; }).join("") + '</div>'; }
 function registra(s, o){ o.em = Date.now(); s.log.push(o); s.n++; }
@@ -512,7 +518,7 @@ window.f6kTT = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.
 
 /* Retrato cruzado: junta as duas pontes mais fortes numa leitura só (Sou eu · Quase · Não sou eu) */
 function retrato(s){
-  if(s.atual && s.atual.tipo === "retrato" && s.atual.frase){ mostra(cab(s, "") + '<p class="f6k-frase">' + e(s.atual.frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); return; }
+  if(s.atual && s.atual.tipo === "retrato" && s.atual.frase){ mostra(cab(s, "") + fotoQ(s.atual.frase) + '<p class="f6k-frase">' + e(s.atual.frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); return; }
   /* 10/12 · S4 · Vicente: o retrato fica como tela final, curto, SÓ com pistas aprovadas no portão */
   atualizaGaveta(s);
   var vv = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return passou(x.p); })
@@ -528,7 +534,9 @@ function retrato(s){
   if(s.retratoIA && vv.length === 2 && vv.every(function(x){ return s.retratoIA.ids.indexOf(x.p.id) >= 0; }) && !briga(vv[0].p.dims.reduce(function(L, d){ return L.concat(tagsPeca(d, vv[0].p.ids[d])); }, []), vv[1].p.dims.reduce(function(L, d){ return L.concat(tagsPeca(d, vv[1].p.ids[d])); }, []))) frase = s.retratoIA.frase;
   marcaVistas(s, [frase]); mec(s, "retrato");   /* 09/12 · Bloco 1: o retrato sempre aparece */
   s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }), frase:frase }; grava(s);
-  mostra(cab(s, "") + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
+  mostra(cab(s, "") + fotoQ(frase) + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
+/* 11/12 · Augusto 2: toda pergunta com foto (o retrato e o "Sou eu" ganham a foto do tema da frase) */
+function fotoQ(t){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA)) return ""; var f = NOITE_FOTO_TEMA(t); return f ? '<div class="f6k-fotoq"><img src="' + NOITE_FOTO_SRC(f) + '" alt=""></div>' : ""; }
 window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
   a.ks.forEach(function(k){ var p = s.pontes[k]; if(i === 0) prova(s, k, "retrato"); if(i === 2) contra(s, k);
     G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:i === 0 ? 3 : i === 1 ? 1.3 : 0.4 }; }), "f6-retrato"); });
@@ -589,7 +597,8 @@ function pico(s){
     falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";
     if(!n && dez) falaFim += " Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ".";
     return mostra('<div class="rot">Fase 6 completa</div><h2>' + e(falaFim) + '</h2>' +
-      (guardo.length ? '<div class="f6k-guardo"><p class="sub">O que eu guardo sobre você:</p><ul>' + guardo.map(function(t){ return '<li>' + e(t) + '</li>'; }).join("") + '</ul></div>' : '') +
+      (guardo.length && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA ? leque(guardo) :
+      guardo.length ? '<div class="f6k-guardo"><p class="sub">O que eu guardo sobre você:</p><ul>' + guardo.map(function(t){ return '<li>' + e(t) + '</li>'; }).join("") + '</ul></div>' : '') +
       (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
       '<button class="btn" type="button" onclick="f6kChave()">Seguir para a Fase 7 →</button>' + painelIA6(s),
       function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} }); }
@@ -598,6 +607,16 @@ function pico(s){
     '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>' + painelIA6(s),
     function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
 }
+/* 11/12 · Augusto 4 (Samuel: no máximo 3 fotos e 1 frase): "Confirmei 3 coisas sobre você" com as fotos dela em leque, a frase dela entre aspas e "Isso vai para o seu baú." */
+var LEQUE_EXTRA = { "Só seu":"tesouro-um-momento-de-silencio-so-meu.png", "Gente querida":"regua-companhia-com-alguem-que-voce-ama.png", "Família":"regua-almoco-de-domingo-com-a-familia-toda.png", "Descanso":"corpo-cochilo-da-tarde.png", "Movimento":"regua-dancar-sozinha-na-sala.png", "Som":"ouvir-passarinhos-de-manha.png", "Novidade":"teste-trilha-num-lugar-desconhecido.jpg", "Casa":"tesouro-novela-ou-serie-no-sofa.png" };
+function fotoLivre(t, usadas){ var resto = String(t || "").replace(/^E também /i, ""), f = null, p = null;   /* a foto da 1ª ideia da frase; se já foi usada, a da ideia seguinte */
+  for(var g = 0; g < 4 && resto; g++){ f = NOITE_FOTO_TEMA(resto); p = NOITE_PILULA(resto); if(!f || usadas[f]) f = LEQUE_EXTRA[p] || null; if(f && !usadas[f]) return { f:f, p:p };
+    var i = resto.search(/,\s|\se\s/); resto = i > 0 ? resto.slice(i + 2).replace(/^e\s+/, "") : ""; }
+  return null; }
+function leque(guardo){ var usadas = {}, F = guardo.map(function(t){ var x = fotoLivre(t, usadas); if(!x) return null; usadas[x.f] = 1; return x; }).filter(Boolean).slice(0, 3);
+  var fr = String(guardo[0] || "").replace(/^E também /, "");
+  return (F.length ? '<div class="f6k-leque n' + F.length + '">' + F.map(function(x){ return '<figure><img src="' + NOITE_FOTO_SRC(x.f) + '" alt=""><span>' + e(x.p) + '</span></figure>'; }).join("") + '</div>' : '') +
+    '<p class="f6k-aspas">“' + e(fr.replace(/[.!…\s]+$/, "")) + '”</p><p class="f6k-bau">Isso vai para o seu baú.</p>'; }
 /* 10/12 · hackathon F6: frase curta, sem cortar no meio (até o 1º ponto, no máximo ~14 palavras inteiras) */
 function curta(t){ t = String(t || "").trim(); if(!t) return ""; var a = t.split(/(?<=[.!?])\s+/)[0], w = a.split(/\s+/);
   if(w.length > 16){ var c = a.split(/[,;:]\s+/)[0]; if(c.split(/\s+/).length >= 4 && c.split(/\s+/).length <= 16) a = c; }

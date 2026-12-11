@@ -60,6 +60,26 @@ css.textContent =
 /* ---------- bloco 2: cartão creme onde ela lê + pergunta grande (telas 6, 7 e 8) ---------- */
 "html.noiteA .rg-opf.pior{opacity:.55;box-shadow:none!important}" +
 "html.noiteA .f6k-fotos .rg-ft{aspect-ratio:4/5}" +
+/* 11/12 · Augusto 2/4: frases longas = foto larga com pílula curta + a frase embaixo; "Nenhuma das duas" como botão de texto; fecho com 3 fotos em leque */
+"html.noiteA .f6k-fotos:has(.f6k-longa){grid-template-columns:1fr!important}" +
+"html.noiteA .f6k-longa .rg-ft{aspect-ratio:5/2!important}" +
+"html.noiteA .f6k-longa{display:flex;flex-direction:column;height:auto!important}" +
+"html.noiteA .f6k-longa .rg-cap{position:absolute;bottom:auto;top:0;background:none;padding:10px}" +
+"html.noiteA .f6k-txt{display:block;padding:12px 14px 14px;font:600 19px/1.35 'Nunito Sans',system-ui,sans-serif;color:#f4ecdc;text-align:left;background:#111b3d}" +
+"html.noiteA .f6k-nenhuma{grid-column:1/-1;width:100%;margin-top:4px}" +
+"html.noiteA .f6k-fotoq{max-width:460px;margin:8px auto 14px;aspect-ratio:5/2;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}" +
+"html.noiteA .f6k-fotoq img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA .f6k-leque{position:relative;height:230px;max-width:420px;margin:18px auto 8px}" +
+"html.noiteA .f6k-leque figure{position:absolute;top:10px;left:50%;width:46%;margin:0;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid #f4ecdc;box-shadow:0 16px 34px rgba(0,0,0,.5);transform-origin:50% 120%}" +
+"html.noiteA .f6k-leque figure img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA .f6k-leque figure span{position:absolute;left:8px;bottom:8px;background:rgba(10,17,40,.82);color:#f4ecdc;font:700 18px 'Nunito Sans',system-ui,sans-serif;padding:4px 10px;border-radius:999px}" +
+"html.noiteA .f6k-leque figure:nth-child(1){transform:translateX(-50%) rotate(-12deg) translateX(-38%)}" +
+"html.noiteA .f6k-leque figure:nth-child(2){transform:translateX(-50%);z-index:2}" +
+"html.noiteA .f6k-leque figure:nth-child(3){transform:translateX(-50%) rotate(12deg) translateX(38%)}" +
+"html.noiteA .f6k-leque.n1 figure:nth-child(1){transform:translateX(-50%)}" +
+"html.noiteA .f6k-leque.n2 figure:nth-child(1){transform:translateX(-50%) rotate(-7deg) translateX(-30%)}html.noiteA .f6k-leque.n2 figure:nth-child(2){transform:translateX(-50%) rotate(7deg) translateX(30%)}" +
+"html.noiteA .f6k-aspas{font:500 22px/1.35 Fraunces,Georgia,serif;color:#f4ecdc;max-width:440px;margin:10px auto 6px;text-align:center}" +
+"html.noiteA .f6k-bau{color:#f5c542;font-weight:700;font-size:19px;text-align:center;margin:0 0 14px}" +
 "html.noiteA .na-pg{font:600 32px/1.12 Fraunces,Georgia,serif;text-align:center;color:#fff;margin:18px 4px 0}" +
 "html.noiteA .na-pg em{color:#f5c542}" +
 "html.noiteA .na-cr{background:#f4ecdc;color:#1d1b19;border-radius:20px;padding:16px 18px;margin:14px 0 8px;text-align:center;box-shadow:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8)}" +
@@ -305,7 +325,17 @@ window.NOITE_FOTO = function(t){ t = String(t || ""); for(var i = 0; i < FOTO_CE
 window.NOITE_FOTO_TEMA = function(t){ t = String(t || "").replace(/^Você me (disse|contou)[^:]*?(que o seu 10 é|que ama|:)\s*/i, ""); var best = null, pos = 1e9;
   FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } }); return best; };
 /* fotos para uma lista de opções: devolve a lista de arquivos, ou null (fica em texto) */
-window.NOITE_FOTOS = function(L){ if(!L || L.length < 2 || L.length > 4) return null; var F = L.map(window.NOITE_FOTO);
+/* 11/12 · Augusto 2 (F6): pílula curta (até 3 palavras, Samuel) para as frases longas; o assunto que vem primeiro na frase */
+var PILULA = [[/sil[eê]ncio/i,"Silêncio"],[/lembran|fotos? antiga/i,"Lembranças"],[/verde e (a )?[aá]gua/i,"Verde e água"],[/verde|natureza|parque|ar livre|trilha/i,"Ar livre"],[/[aá]gua|\bmar\b|praia/i,"Mar"],
+  [/m[uú]sica/i,"Música"],[/dan[cç]/i,"Dança"],[/fam[ií]lia/i,"Família"],[/amiga|amigos/i,"Amigas"],[/quem voc[eê] ama|algu[eé]m querido|gente/i,"Gente querida"],
+  [/caf[eé]/i,"Café"],[/cozinh|bolo|receita/i,"Cozinhar"],[/planta|regar/i,"Plantas"],[/casa|aconchego|sof[aá]|manta/i,"Casa"],[/descans|cochil|dormir/i,"Descanso"],
+  [/\bsom\b|ouvir/i,"Som"],[/cheiro/i,"Cheiro"],[/novidade|desconhecid|diferente/i,"Novidade"],[/movimento|agito|festa/i,"Movimento"],[/sozinha|s[oó] seu|s[oó] meu/i,"Só seu"]];
+window.NOITE_PILULA = function(t){ t = String(t || ""); var best = null, pos = 1e9; PILULA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } });
+  return best || t.replace(/[.!?]+$/, "").split(/\s+/).slice(0, 3).join(" "); };
+/* "Lembra de ontem?": uma foto para cada parte do dia */
+var FOTO_HORA = { "Quando você acordou":"regua-hora-de-manha-cedo.png", "As tarefas do dia":"regua-arrumar-a-casa-do-meu-jeito.png", "O almoço":"regua-almoco-de-domingo-com-a-familia-toda.png",
+  "O fim da tarde":"regua-ver-o-por-do-sol-de-frente-para-o-mar.png", "A noite":"corpo-pes-para-cima-no-fim-do-dia.png" };
+window.NOITE_FOTOS = function(L){ if(!L || L.length < 2 || L.length > 6) return null; var F = L.map(function(t){ return FOTO_HORA[t] || window.NOITE_FOTO_TEMA(t) || window.NOITE_FOTO(t); });
   if(F.some(function(f){ return !f; })) return null; if(new Set(F).size !== F.length) return null; return F; };
 window.NOITE_FOTO_SRC = function(f){ return PASTA + "fotos-canva/" + f; };
 
