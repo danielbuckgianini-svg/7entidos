@@ -58,7 +58,24 @@ var PUB = (function(){ var q = location.search, k = "7e_publico", v = "";
   try{ if(v) localStorage.setItem(k, v); else if(/[?&]video=yara\b/i.test(q)) localStorage.removeItem(k); }catch(x){}
   return v; })();
 var LUZ = PUB === "luzia";
-var VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : "video-abertura-v10.mp4"), CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : "video-abertura-capa.jpg"), CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg");
+var VID, CAPA, CARTA;
+function usaPub(p){ LUZ = p === "luzia";
+  VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : "video-abertura-v10.mp4"); CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : "video-abertura-capa.jpg"); CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg"); }
+usaPub(PUB);
+/* 11/12 14h30 · Daniel (URGENTE_1423): o vídeo vem PELA IDADE. Ela toca no ano em que nasceu e logo depois vê o vídeo do grupo dela.
+   Tabela fácil de trocar: cada faixa de idade → vídeo. Fora da tabela (ou "Prefiro não dizer"): Yara.
+   A etiqueta "luzia" no link continua valendo como atalho (ganha da idade).
+   Por enquanto só no link da prévia. Para ligar no app oficial (só com o ok do Daniel): VIDEO_IDADE_NO_AR = true. */
+var VIDEO_IDADE_NO_AR = false;
+var VIDEO_IDADE = VIDEO_IDADE_NO_AR || (typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA);
+var FAIXAS_VIDEO = [ { de:18, ate:29, video:"luzia" } ];
+var ETIQUETA = PUB;   /* "luzia" se veio pela etiqueta (ou já guardado no aparelho) */
+function videoDaIdade(ano){ if(ETIQUETA) return ETIQUETA; if(!ano) return "";
+  var id = new Date().getFullYear() - ano;
+  for(var i = 0; i < FAIXAS_VIDEO.length; i++){ var f = FAIXAS_VIDEO[i]; if(id >= f.de && id <= f.ate) return f.video; }
+  return ""; }
+function anoGuardado(){ try{ return +(JSON.parse(localStorage.getItem("7e_nasc") || "{}").a || 0); }catch(x){ return 0; } }
+function escolheVideo(ano){ var p = videoDaIdade(ano); usaPub(p); try{ if(p) localStorage.setItem("7e_publico", p); }catch(x){} }
 var K = "7e_video_abertura";
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function nome(){ try{ return typeof NOME === "function" ? NOME() : ""; }catch(x){ return ""; } }
@@ -85,13 +102,13 @@ css.textContent =
 document.head.appendChild(css);
 
 /* ---------- 1 e 2 · o vídeo ao abrir ---------- */
-function abreVideo(){
+function abreVideo(depois){
   if(document.getElementById("vx")) return;
   var d = document.createElement("div"); d.id = "vx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Vídeo de boas-vindas");
   d.innerHTML = '<video src="' + VID + '" poster="' + CAPA + '" playsinline preload="auto"></video><button type="button" class="vx-pula">Pular</button>';
   document.body.appendChild(d);
   var v = d.querySelector("video");
-  function fecha(como){ marca(como); try{ v.pause(); }catch(x){} d.remove(); }
+  function fecha(como){ marca(como); try{ v.pause(); }catch(x){} d.remove(); if(typeof depois === "function") depois(); }
   v.addEventListener("ended", function(){ fecha("viu"); });
   v.play().catch(function(){   /* o celular não deixou tocar com som sozinho: toca sem som e oferece o som */
     v.muted = true; v.play().catch(function(){});
@@ -106,11 +123,24 @@ function abreVideo(){
     r.querySelector(".vx-ver").onclick = function(){ r.remove(); v.play().catch(function(){}); };
     r.querySelector(".vx-mesmo").onclick = function(){ fecha("pulou"); }; };
 }
+function comeco(){ try{ return !resp.fase1_completa; }catch(x){ return false; } }   /* 1ª vez que abre o app, antes de terminar a Fase 1 */
+function nascOk(){ try{ return !!localStorage.getItem("7e_nasc_ok"); }catch(x){ return true; } }
 function talvezVideo(){
   var forca = /[?&]video\b/.test(location.search);
   if(!forca && viu()) return;
-  var comeco = false; try{ comeco = !resp.fase1_completa; }catch(x){}   /* 1ª vez que abre o app, antes de terminar a Fase 1 */
-  if(forca || comeco) abreVideo();
+  if(VIDEO_IDADE && !forca && !nascOk()) return;   /* espera o ano de nascimento (ver abaixo) */
+  if(VIDEO_IDADE) escolheVideo(anoGuardado());
+  if(forca || comeco()) abreVideo();
+}
+/* o vídeo entra logo depois do ano de nascimento (ou do "Prefiro não dizer") e, quando acaba, o app segue para a plantinha */
+if(VIDEO_IDADE){
+  var antesAno = window.seguirNasc, antesPula = window.pularNasc;
+  var precisa = function(){ return !viu() && comeco() && !document.getElementById("vx"); };
+  if(typeof antesAno === "function") window.seguirNasc = function(){ var box = document.getElementById("nanos"), a = +(box && box.dataset.a || 0);
+    if(!a || !precisa()) return antesAno.apply(this, arguments);
+    escolheVideo(a); abreVideo(function(){ antesAno(); }); };
+  if(typeof antesPula === "function") window.pularNasc = function(){ if(!precisa()) return antesPula.apply(this, arguments);
+    escolheVideo(0); abreVideo(function(){ antesPula(); }); };
 }
 if(document.readyState === "complete") setTimeout(talvezVideo, 300); else addEventListener("load", function(){ setTimeout(talvezVideo, 300); });
 window.VX = { abre:abreVideo };
