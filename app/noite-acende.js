@@ -19,7 +19,7 @@ var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
 var CALMO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- 2 e 3) perspectiva C + rótulos ---------- */
-var FOTOS = ".rg-opf,.ti-uma,.ti-gal>button,.f6-op,.cf-esc,.sx-ft,.cj-foto,.f2j-tex,.f2j-seu,.f7c-foto,.viag,.rsm-v,.tex,.pc";
+var FOTOS = ".foto,.rg-opf,.ti-uma,.ti-gal>button,.f6-op,.cf-esc,.sx-ft,.cj-foto,.f2j-tex,.f2j-seu,.f7c-foto,.viag,.rsm-v,.tex,.pc";
 var css = document.createElement("style"); css.id = "noite-acende-css";
 css.textContent =
 /* fotos: sombra longa (saem do azul) + fio de luz na borda de cima */
@@ -34,7 +34,7 @@ css.textContent =
 "html.noiteA #palco .btn:not(.sec),html.noiteA .btn.cta{background:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%)!important;color:#17120a!important;border-color:#dca52a!important;" +
   "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75)!important;text-shadow:none!important}" +
 "html.noiteA #palco .btn:not(.sec):active{transform:translateY(3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #a9791a,0 8px 14px -8px rgba(0,0,0,.75)!important}" +
-"html.noiteA #palco .btn.seta::after{content:\" →\"}" +
+"html.noiteA #palco .btn.seta:not(.sec)::after{content:\" →\"}" +
 /* botão secundário: vidro com luz em cima */
 "html.noiteA #palco .btn.sec,html.noiteA #palco button.sec{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.7)!important}" +
 /* duelo da Fase 5: as duas fotos se abrem como um livro em volta do "ou" */
@@ -69,6 +69,7 @@ css.textContent =
 "html.noiteA #palco input[type=text]:focus,html.noiteA #palco input:not([type]):focus{border-color:#f5c542!important;box-shadow:0 0 0 3px rgba(245,197,66,.35),0 10px 20px -10px #000!important;outline:none}" +
 /* ---------- bloco 4: Fases 2, 3 e 4 (telas 3, 4 e 5) ---------- */
 /* instrução: nunca texto solto e pequeno sobre o azul → cartão creme curto */
+"html.noiteA #palco p.dica.curta{display:table;margin:10px auto 12px;background:#f4ecdc;color:#1d1b19!important;border-radius:16px;padding:10px 16px;font-size:20px!important;font-weight:800;line-height:1.3;opacity:1!important;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
 "html.noiteA #palco .rg-dica{display:table;margin:10px auto 12px;background:#f4ecdc;color:#1d1b19!important;border-radius:16px;padding:10px 16px;font-size:20px;font-weight:800;line-height:1.3;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
 /* régua da Fase 3: faixas de 60 px com relevo; a escolhida ganha aro dourado e sobe 4 px */
 "html.noiteA .rg-esc.rg-esc-nome{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:6px auto 12px}" +
@@ -99,6 +100,10 @@ css.textContent =
 "html.noiteA #f7epal.na-sente .na-mft img{width:100%;height:100%;object-fit:cover;display:block}" +
 "html.noiteA #f7epal.na-sente .na-pal{position:absolute;left:8px;bottom:8px;background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;padding:5px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
 "html.noiteA #f7epal.na-sente button.on{outline:none;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55)}" +
+/* Fase 1 (tela 2): o nome da foto em pílula escura firme dentro da foto */
+"html.noiteA #palco .foto .nm{position:absolute!important;left:8px;right:auto;bottom:8px;top:auto;max-width:calc(100% - 16px);padding:6px 12px;border-radius:12px;background:rgba(5,8,26,.88)!important;font-size:18px;font-weight:900;line-height:1.2;text-shadow:none;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
+"html.noiteA #palco .foto.sel{border-color:#f5c542!important;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)!important}" +
+"html.noiteA #palco .foto.sel::after{content:'✓';position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#f5c542;color:#17120a;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.5)}" +
 /* ---------- 5) caminho ---------- */
 "#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
 "#nacam .nc{position:relative;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;font:20px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
@@ -139,6 +144,7 @@ function rotulos(raiz){ (raiz || document).querySelectorAll(".rg-opf .rg-cap:not
 /* seta no botão principal quando ele é só texto (Continuar, Começar, Seguir...) */
 function setas(raiz){ (raiz || document).querySelectorAll("#palco .btn:not(.sec):not(.seta):not(.nseta)").forEach(function(b){
   var t = (b.textContent || "").trim(); if(!t || b.children.length || /[→▶✓✕←↻⟳]/.test(t) || t.length > 34 || /[\u{1F300}-\u{1FAFF}☀-➿]/u.test(t)) { b.classList.add("nseta"); return; }
+  if(!/^(Continuar|Começar|Seguir|Entrar|Vamos|Abrir|Próxim|Girar|Terminar|Avançar|Ir para|Ver o meu|Fazer o meu)/i.test(t)){ b.classList.add("nseta"); return; }   /* seta só em quem leva adiante, nunca numa resposta */
   b.classList.add("seta"); }); }
 
 /* ---------- 4) baú recortado ---------- */
