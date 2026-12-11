@@ -12,6 +12,12 @@
 var q = location.search;
 var previa = (!/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(q)) && !/[?&]publico/.test(q);
 window.JORNADA_TESTE = false;
+/* 11/12 · CÓDIGO DE TESTE DA RECARGA (ok do Daniel 08h47, só para o time): /app/?previa&recarga-teste
+   O app fica igual ao oficial (sem barra nem botões de teste), com a Recarga de teste neste celular e sem espera entre as fases.
+   Não passa pelo servidor de pagamento, não é venda, não é o VOLTEI e não envia nada para a medição. */
+var recargaTeste = /[?&]recarga-teste\b/.test(q) && (/[?&]previa/.test(q) || !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname));
+if(recargaTeste){ try{ localStorage.setItem("7entidos-estatisticas-v2", "recusado");   /* celular de teste: as visitas não entram nas estatísticas */
+  localStorage.setItem("7e_jornada_teste", "1"); window.JORNADA_TESTE = true; sessionStorage.setItem("7e_previa_fase1", "1"); }catch(e){} return; }
 if(!previa) return;
 var K = "7e_jornada_teste";
 try{

@@ -6,7 +6,7 @@
 (function () {
   /* 10/12 · Bloco F do Vicente, item 1 (medir onde as pessoas param): na prévia nada vai para o Google;
      os eventos ficam só no celular ("7e_medicao_previa", os últimos 80) para o teste. */
-  var NA_PREVIA = (typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA);   /* 10/12 noite: só o link da prévia deixa de enviar */
+  var NA_PREVIA = (typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA) || (typeof RECARGA_TESTE!=="undefined"&&RECARGA_TESTE);   /* 11/12: o código de teste da Recarga também não envia */   /* 10/12 noite: só o link da prévia deixa de enviar */
   /* Liga as medições novas (fases 3 a 7, porta e "saiu do app") no oficial: só com Vicente ok + Bento ok + Samuel ok. */
   var MEDIR_FASES = NA_PREVIA || false;
 
