@@ -30,7 +30,7 @@ function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 
 /* ---------- relógio (na prévia dá para adiantar) ---------- */
 /* 08/12 · teste da jornada inteira (jornada-teste.js): só na prévia, tudo liberado */
-function jornada(){ return ehPrevia() && !!window.JORNADA_TESTE; }
+function jornada(){ return (ehPrevia() || !!window.VIP) && !!window.JORNADA_TESTE; }   /* 11/12 · link VIP da pesquisa: app inteiro liberado (vip.js) */
 function previa(){ return ehPrevia() ? (ler(K_PREVIA) || {}) : {}; }
 function agora(){ return Date.now() + (previa().desloc || 0); }
 
@@ -73,7 +73,7 @@ function planosGuardados(){
 }
 function plano(){
   var t = agora(), pv = previa();
-  if(jornada() && !pv.plano) return { tipo:"premium", ate:t + 3650*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
+  if(jornada() && !pv.plano) return { tipo:"premium", ate:t + (window.VIP ? 30 : 3650)*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
   var L = pv.plano ? [ { tipo:pv.plano, ate: pv.planoAte || (t + 3650*DIA) } ].filter(function(x){ return x.tipo !== "gratis"; }) : planosGuardados();
   var ativo = null, anterior = null;
   L.forEach(function(x){
@@ -183,6 +183,9 @@ function terminou(n){
   /* 11/12 · Sala 33 (erro 1 dos blocos 2 a 5): se ela já terminou uma fase MAIS ADIANTE, esta só fica anotada, sem carta e sem Tira-Teima
      (antes, a carta da Fase 2 aparecia atrasada em cima do baú da Fase 7) */
   for(var m = n + 1; m <= 7; m++){ if(s.fim[m] != null) return true; }
+  /* 11/12 18h · Sala 33 (rejogo, item 1): a carta da Fase 3 ("Seguir para a Fase 4") abria no MEIO da Fase 6, porque a F6 relê a régua
+     e isso anotava o fim da F3 atrasado. Se ela já começou uma fase 2 ou mais adiante, a fase antiga só fica anotada, sem carta. */
+  for(var k = n + 2; k <= 7; k++){ if(comecouFase(k)) return true; }
   try{ document.dispatchEvent(new CustomEvent("7e-fase-terminou", { detail:{ fase:n } })); }catch(e){}
   return true;
 }
