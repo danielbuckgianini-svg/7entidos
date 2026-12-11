@@ -136,7 +136,13 @@ function montaHipoteses(c){
   fim.querySelectorAll(".hip-ops button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(10); }catch(e){}
     fim.querySelectorAll(".hip-ops button").forEach(x=>x.classList.toggle("sel",x===b));
     grava(b.dataset.t, H);
-    fim.querySelector("#hipok").hidden=false; const sg=fim.querySelector("#hipsegue"); sg.hidden=false;
+    fim.querySelector("#hipok").hidden=false; const sg=fim.querySelector("#hipsegue");
+    /* 11/12 19h30 · Ester bug 4: a carta do fim da Fase 1 abre logo depois da resposta (antes vinha atrasada, por cima da pergunta ou já dentro da Fase 2).
+       O "Seguir para a Fase 2" da carta é o caminho; o "Começar a Fase 2" daqui só aparece se a carta não abrir. */
+    if(NA_RT && window.mostraCartaoFase && !document.getElementById("cfx")){
+      setTimeout(()=>{ try{ window.FICHA && FICHA.marcaFase(1); }catch(e){} try{ if(!document.getElementById("cfx")) mostraCartaoFase(1); }catch(e){} }, 300);
+      setTimeout(()=>{ if(!document.getElementById("cfx")) sg.hidden=false; }, 2500);
+    } else sg.hidden=false;
     setTimeout(()=>{ try{ sg.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },120); });
 }
 

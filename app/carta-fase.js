@@ -87,8 +87,9 @@ function imagemCarta(n, L){
     return new Promise(function(ok){ cv.toBlob(ok, "image/png"); }); }); }
 function quebra(g, t, x, y, max, alt){ var p = String(t).split(" "), l = "", ls = []; p.forEach(function(w){ var tt = l ? l + " " + w : w; if(g.measureText(tt).width > max && l){ ls.push(l); l = w; } else l = tt; }); if(l) ls.push(l); ls.forEach(function(s, i){ g.fillText(s, x, y + i * alt); }); }
 
+var CF_VISTA = {};   /* 11/12 · Ester bug 4: a mesma carta não abre 2 vezes na mesma visita */
 window.mostraCartaoFase = function(n){
-  if(!(n >= 1 && n <= 7) || document.getElementById("cfx") || cartaRepete(n)) return;
+  if(!(n >= 1 && n <= 7) || document.getElementById("cfx") || cartaRepete(n) || CF_VISTA[n]) return; CF_VISTA[n] = 1;
   var L = escolhas(n), antes = PLANTA[Math.max(0, Math.min(6, n - 1))], depois = PLANTA[Math.max(0, Math.min(6, n))];
   var d = document.createElement("div"); d.id = "cfx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
   d.innerHTML = '<div class="cf-carta"><img class="cf-med" src="' + MEDALHAO + '" alt="7entidos">' +
