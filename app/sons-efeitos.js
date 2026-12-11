@@ -13,6 +13,9 @@
   /* volume de cada um (0 a 1); os arquivos já vêm com o mesmo volume entre si */
   var VOL = { toque:.22, escolha:.3, "hoje-nao":.3, "nao-quero":.3, plim:.35, acerto:.35 };
   var GERAL = .55;
+  /* 11/12 · Faixa 11 (só na prévia): em fx18 todos os efeitos estão em -18 LUFS, então os VOL acima continuam valendo entre si.
+     O toque (curto demais para medir em LUFS, só um clique) não sobe como os outros sem distorcer: sobe aqui no volume para manter a mesma diferença de antes. */
+  if(typeof PREVIA_SITE !== "undefined" && PREVIA_SITE) VOL.toque = .34;
   var buf = {}, pedindo = {}, ultimo = {};
   function ligado(){ try{ return localStorage.getItem("7e_musica") !== "0"; }catch(e){ return true; } }
   function ctx(){ return (typeof somPronto === "function") ? somPronto() : Promise.reject(); }
