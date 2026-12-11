@@ -57,6 +57,38 @@ css.textContent =
 "html.noiteA .na-pg em{color:#f5c542}" +
 "html.noiteA .na-cr{background:#f4ecdc;color:#1d1b19;border-radius:20px;padding:16px 18px;margin:14px 0 8px;text-align:center;box-shadow:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8)}" +
 "html.noiteA .na-cr b{font:800 21px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
+/* ---------- bloco 3: chegada (telas 1, 11 e 12) ---------- */
+/* janela "Olha, não pula": no azul-noite, com o recado num cartão creme e o "Ver o vídeo" dourado com relevo */
+"html.noiteA .vx-recado{background:radial-gradient(120% 55% at 50% 0%,rgba(28,43,99,.97),rgba(10,17,40,.97) 70%)}" +
+"html.noiteA .vx-recado img{box-shadow:0 0 0 6px rgba(245,197,66,.18),0 14px 24px -10px #000}" +
+"html.noiteA .vx-recado p{background:#f4ecdc;color:#1d1b19;border-radius:20px;padding:16px 18px;font-size:22px;box-shadow:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8)}" +
+"html.noiteA .vx-recado .vx-ver,html.noiteA .vx-som{background:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%)!important;color:#17120a!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75)}" +
+"html.noiteA .vx-recado .vx-mesmo,html.noiteA .vx-pula{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.7)}" +
+/* campo do nome: letra de 22 px e borda dourada quando ativo; o botão sobe junto com o teclado (o campo rola para o meio) */
+"html.noiteA #palco input[type=text],html.noiteA #palco input:not([type]){font-size:22px!important;min-height:60px;border-radius:16px}" +
+"html.noiteA #palco input[type=text]:focus,html.noiteA #palco input:not([type]):focus{border-color:#f5c542!important;box-shadow:0 0 0 3px rgba(245,197,66,.35),0 10px 20px -10px #000!important;outline:none}" +
+/* ---------- bloco 4: Fases 2, 3 e 4 (telas 3, 4 e 5) ---------- */
+/* instrução: nunca texto solto e pequeno sobre o azul → cartão creme curto */
+"html.noiteA #palco .rg-dica{display:table;margin:10px auto 12px;background:#f4ecdc;color:#1d1b19!important;border-radius:16px;padding:10px 16px;font-size:20px;font-weight:800;line-height:1.3;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
+/* régua da Fase 3: faixas de 60 px com relevo; a escolhida ganha aro dourado e sobe 4 px */
+"html.noiteA .rg-esc.rg-esc-nome{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:6px auto 12px}" +
+"html.noiteA .rg-esc.rg-esc-nome button.seis{width:auto!important;min-height:64px!important;font-size:24px!important;border-radius:16px!important;" +
+  "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 10px 18px -8px rgba(0,0,0,.8)!important;transition:transform .15s}" +
+"html.noiteA .rg-esc.rg-esc-nome button.seis small{font-size:16px!important;font-weight:800}" +
+"html.noiteA .rg-esc.rg-esc-nome button.seis.sel{transform:translateY(-4px);box-shadow:0 0 0 4px #f5c542,0 0 22px rgba(245,197,66,.5),0 14px 22px -8px rgba(0,0,0,.85)!important}" +
+"html.noiteA .rg-colfoto{box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+/* Fase 4: os motivos viram fotos (grade de 2 colunas), a palavra em destaque e a frase dela embaixo */
+"html.noiteA .rg-ops.na-motfotos{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}" +
+"html.noiteA .na-motfotos .rg-mot{display:flex!important;flex-direction:column;align-items:stretch;padding:0!important;min-height:0!important;overflow:hidden;border-radius:20px;border-width:2px;text-align:left;" +
+  "box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+"html.noiteA .na-motfotos .na-mft{display:block;aspect-ratio:4/3;width:100%}" +
+"html.noiteA .na-motfotos .na-mft img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA .na-motfotos .rg-mic{display:none}" +
+"html.noiteA .na-motfotos .rg-mpal{padding:10px 12px 0;font-size:20px}" +
+"html.noiteA .na-motfotos .rg-lt{padding:2px 12px 12px;font-size:18px}" +
+"html.noiteA .na-motfotos .rg-mtag{position:absolute;top:8px;right:8px}" +
+"html.noiteA .na-motfotos .rg-mot.sel{box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)}" +
+"html.noiteA .na-motfotos .rg-mot.sel2{box-shadow:0 0 0 3px rgba(245,197,66,.75),0 22px 34px -12px rgba(0,0,0,.85)}" +
 /* ---------- 5) caminho ---------- */
 "#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
 "#nacam .nc{position:relative;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;font:20px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
@@ -212,8 +244,17 @@ window.NOITE_FOTOS = function(L){ if(!L || L.length < 2 || L.length > 4) return 
   if(F.some(function(f){ return !f; })) return null; if(new Set(F).size !== F.length) return null; return F; };
 window.NOITE_FOTO_SRC = function(f){ return PASTA + "fotos-canva/" + f; };
 
+/* tela do nome: com o teclado aberto, o botão "Seguir" continua à vista */
+document.addEventListener("focusin", function(e){ var t = e.target; if(!t || !t.matches || !t.matches("#palco input")) return;
+  setTimeout(function(){ try{ var b = t.closest(".cena, #palco").querySelector(".btn:not(.sec)"); (b || t).scrollIntoView({ block:"center", behavior:CALMO ? "auto" : "smooth" }); }catch(x){} }, 350); });
+/* Fase 4: põe a foto de cada motivo (acervo: fotos-canva/regua-motivo-*.png) */
+var MOT_OK = { con:1, des:1, jei:1, pau:1, sen:1, soc:1 };
+function motFotos(raiz){ (raiz || document).querySelectorAll("#palco .rg-ops.lista:not(.na-motfotos)").forEach(function(L){
+  var bs = L.querySelectorAll(".rg-mot[data-m]"); if(!bs.length || [].some.call(bs, function(b){ return !MOT_OK[b.dataset.m]; })) return;
+  L.classList.add("na-motfotos");
+  bs.forEach(function(b){ var f = document.createElement("span"); f.className = "na-mft"; f.innerHTML = '<img src="' + PASTA + 'fotos-canva/regua-motivo-' + b.dataset.m + '.png" alt="">'; b.insertBefore(f, b.firstChild); }); }); }
 /* ---------- passa em cada tela nova ---------- */
-function passa(raiz){ try{ rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
+function passa(raiz){ try{ motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
 var agendado = false;
 new MutationObserver(function(){ if(agendado) return; agendado = true; requestAnimationFrame(function(){ agendado = false; passa(document); }); })
   .observe(document.documentElement, { childList:true, subtree:true });
