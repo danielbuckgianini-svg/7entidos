@@ -154,6 +154,9 @@ window.jfSegue = segue;
    e voltava ao começo da fase, ou à Fase 3, sem explicar. Agora: 1 toque abre a próxima fase; se falta algo, a tela diz o quê. */
 var EH_PREVIA = typeof PREVIA !== "undefined" && !!PREVIA;
 var EH_CORR = EH_PREVIA || (typeof CORR !== "undefined" && !!CORR);   /* 10/12 19h36 · Daniel: as correções valem no oficial */
+/* 11/12 · só o LINK DA PRÉVIA (TESTE_PREVIA) pode passar de fase sem a Recarga. Com a versão nova no ar (PREVIA = true para todas),
+   o oficial NUNCA abre uma fase sem a Recarga nem antes do dia. */
+var EH_TESTE = typeof TESTE_PREVIA !== "undefined" ? !!TESTE_PREVIA : EH_PREVIA;
 function terminouMesmo(n){ if(n < 1) return true; if(LIB.info(n).terminou) return true;
   try{ var m = window.FICHA && FICHA.carrega && FICHA.carrega().marcos; if(m && m["f" + n]) return true; }catch(x){}
   try{ if(window.RG && ((n === 3 && RG.fase3Fim) || (n === 4 && RG.fase4Fim))) return true; }catch(x){}
@@ -167,7 +170,8 @@ function faltaAntes(n){ noFim(); var a = n - 1, f = n === 4 && typeof window.rgF
   mostra('<div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     '<h2>' + txt + '</h2><p class="jf-quando">Tudo o que você já fez continua guardado.</p>' +
     '<button class="btn" type="button" onclick="jfVoltaAnterior(' + a + ')">' + (f ? "Terminar a minha régua" : "Continuar a Fase " + a) + '</button>'); }
-window.jfVoltaAnterior = function(a){ tq(); var f = VOLTA[a]; if(f){ window.LIB_PULA = 1; try{ f(); } finally { window.LIB_PULA = 0; } } };
+window.jfVoltaAnterior = function(a){ tq(); var f = VOLTA[a]; if(f && !EH_TESTE && !livre() && !LIB.aberta(a)) return espera(a);   /* 11/12: no oficial, a anterior também precisa estar aberta */
+  if(f){ window.LIB_PULA = 1; try{ f(); } finally { window.LIB_PULA = 0; } } };
 /* a carta do fim da Fase n chama isto no "Seguir para a Fase n+1" */
 window.jfSegueDaCarta = function(n){ var m = n + 1; if(!(m >= 2 && m <= 7)) return;
   if(m === 2){ try{ if(typeof comecar2 === "function" && R[pos] && R[pos].f === 1) return comecar2(); entrou = true; var i = R.findIndex(function(x){ return x.t === "abre2"; }); if(i >= 0) return ir(i); }catch(x){} return; }
@@ -185,8 +189,8 @@ function porta(n, nome, antes){
     if(n === 3 && typeof F3_ABERTA !== "undefined" && !F3_ABERTA) return nome === "trava3" ? orig.apply(window, arguments) : window.trava3();   /* 02/12: Fase 3 trancada → vai direto para a porta com a lista de espera (sem a tela de espera) */
     if(n >= 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
     if(EH_CORR && n >= 4 && !livre() && !LIB.aberta(n)){                  /* 10/12 · correções do time, item 2 (prévia e oficial) */
-      if(!terminouMesmo(n - 1) && (EH_PREVIA || LIB.aberta(n - 1))) return faltaAntes(n);   /* falta terminar a anterior: diz o que falta. No oficial, só se a anterior já está aberta para ela (nunca pula a Recarga) */
-      if(EH_PREVIA) LIB.abreJa(n);                              /* SÓ NA PRÉVIA: a próxima abre na hora. No oficial seguem valendo o dia e a Recarga */
+      if(!terminouMesmo(n - 1) && (EH_TESTE || LIB.aberta(n - 1))) return faltaAntes(n);   /* falta terminar a anterior: diz o que falta. No oficial, só se a anterior já está aberta para ela (nunca pula a Recarga) */
+      if(EH_TESTE) LIB.abreJa(n);                              /* SÓ NA PRÉVIA: a próxima abre na hora. No oficial seguem valendo o dia e a Recarga */
     }
     if(!livre() && !LIB.aberta(n)) return espera(n);
     if(!livre() && !noAr(n)) return quasePronta(n);
