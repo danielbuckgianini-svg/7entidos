@@ -78,7 +78,7 @@ html.na .folha .fo-n{position:absolute!important;z-index:2;left:14px!important;t
   display:grid!important;place-items:center;border-radius:50%!important;background:var(--na-ouro-grad)!important;color:#17120a!important;
   font:900 20px/1 var(--na-sans)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 6px 12px -4px rgba(0,0,0,.8)!important;border:2px solid var(--na-creme)!important}
 html.na .folha .fo-ganho{color:var(--na-tinta)!important;font:600 23px/1.25 var(--na-serif)!important}
-html.na .folha .fo-nome{color:var(--na-apoio)!important;font:800 17px/1.3 var(--na-sans)!important;letter-spacing:0!important;text-transform:none!important;margin-top:4px}
+html.na .folha .fo-nome{color:var(--na-apoio)!important;font:800 18px/1.3 var(--na-sans)!important;letter-spacing:0!important;text-transform:none!important;margin-top:4px}
 html.na .folha .fo-cien{color:#3b3631!important;font-size:18px!important;border-color:rgba(29,27,25,.14)!important}
 html.na .folha .fo-cien a{color:#7a5a00!important}
 html.na .folha .fo-ass{color:var(--na-apoio)!important}

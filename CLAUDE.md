@@ -24,8 +24,11 @@ Antes de mexer, conferir o que outras conversas já mudaram no `main` e trazer p
 - Nada de "melhorar" ou "se cuidar". Linguagem neutra.
 - Fotos só realistas.
 
-## Visual (identidade única, Sala 34)
-- Um guia só de cores e letras para o site e o app: dourado `#F5C542`, noite azul `#0A1128` / `#111B3D`, creme `#F4ECDC`, verde `#5CCF8A`; letras Fraunces e Manrope.
+## Visual (linha "Noite que acende", escolhida pelo Daniel em 11/12; a Cafuné saiu)
+- Um guia só de cores e letras para o site e o app: dourado `#F5C542`, noite azul `#0A1128` / `#111B3D`, creme `#F4ECDC`, verde `#5CCF8A`; letras Fraunces (títulos) e Nunito Sans (texto), servidas de `/app/fontes/`.
+- Fundo azul-noite e foto real grande em primeiro lugar; cartão creme com letra escura só onde se lê; dourado só no que encanta (botão principal com relevo).
+- Perspectiva C: fotos como cartões que flutuam (sombra longa + fio de luz em cima); texto nunca inclinado. No site, tudo isso mora em `css/noite.css` (carregado por último nas páginas).
+- Logo: a MANDALA colorida, sempre. O "7" sem cor só onde a mandala não dá leitura (favicon, ícone mini).
 - Letra mínima de 18 px; botões com no mínimo 56 px de altura.
 - Rótulos com letra normal e só a primeira maiúscula (nada em CAIXA ALTA).
 - A Brisa nova (`app/brisa-nova.jpg`) em todo lugar; a mandala só como marca.
