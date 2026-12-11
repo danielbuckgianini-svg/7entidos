@@ -42,6 +42,9 @@ var LEIT = {
     con:"um agrado no fim te dá força para começar", jei:"você floresce quando ninguém te apressa", des:"vencer um desafio te enche de orgulho" },
   tipo:{ ext:"a sua energia cresce com gente e movimento", abe:"o novo te acende", gen:"cuidar é o seu jeito de estar bem", org:"o que é seu de sempre te dá chão", cal:"a calma é o seu combustível" }
 };
+/* 11/12 · Noite (Nizan): "recarrega" confunde com a Recarga paga; troca o verbo */
+if(typeof NOITE_ACENDE!=="undefined" && NOITE_ACENDE){ LEIT.tema.natureza="o verde e a água são onde você descansa de verdade"; LEIT.tema.calma="o silêncio é onde você descansa de verdade"; }
+
 /* 10/12 · Vicente 6.1: no máximo 2 pistas por frase, e nunca duas opostas (quieto × agito, sozinha × com gente) */
 var OPOSTO = { quieto:"agito", agito:"quieto", so:"junto", junto:"so" };
 var TAGS = { tema:{ calma:["quieto"], aconchego:["quieto"], alegria:["agito"], pessoas:["junto"] }, motivo:{ soc:["junto"], pau:["quieto"], des:["agito"] },

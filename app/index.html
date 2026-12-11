@@ -1845,7 +1845,7 @@ function saborear(p){
 function sigaSabor(){ clearTimeout(saborTm); pararSom(); avanca(); }
 const fraseJogo=s=>s.jogo===s.s?`Agora, o jogo do ${s.s}.`:/^Momento/.test(s.jogo)?`Agora, o ${s.jogo}.`:`Agora, o jogo ${["tato","paladar","olfato","equilibrio"].includes(s.id)?"do":"da"} ${s.s}: ${s.jogo}${/\?$/.test(s.jogo)?"":"."}`;
 const fraseGosto=(s,i)=>i===0&&NOME()?"Boa, "+NOME()+"! "+s.brisa:i===6&&NOME()?NOME()+", "+s.brisa.charAt(0).toLowerCase()+s.brisa.slice(1):s.brisa;
-const cabLongo=(s,dica)=>`<p class="brisafrase" style="--c:${s.cor}">${esc(fraseJogo(s))}</p><h2>${s.jogo}</h2><p class="missao" style="--c:${s.cor};--cc:${claro(s.cor)}"><b>Missão:</b> ${s.missao}</p><p class="dica">${dica}</p>`;
+const cabLongo=(s,dica)=>`<p class="brisafrase" style="--c:${s.cor}">${esc(fraseJogo(s))}</p><h2>${s.jogo}</h2>${NOITE_ACENDE?(s.jogo==="Aperta e solta"?`<p class="missao na-nz" style="--c:${s.cor}">Aperta forte, solta devagar. Três vezes. Repara no que muda.</p>`:""):`<p class="missao" style="--c:${s.cor};--cc:${claro(s.cor)}"><b>Missão:</b> ${s.missao}</p>`}<p class="dica">${dica}</p>`;   /* 11/12 · Noite (Nizan): sem a "Missão: ... revela" com tom de escola */
 /* jogos com pouco texto: só o título e uma linha curta */
 /* 26/11: depois do prato, o momento do limão tem título próprio (o prato já foi montado). 28/11: "viagem" virou "Momento de sentir". */
 const cabSabor=dica=>`<h2 class="jtit">Momento do sabor</h2><p class="dica curta">${dica}</p>`;
@@ -2056,11 +2056,11 @@ const JOGOS={
   /* Bolinha no ritmo: a bolinha anda de um lado para o outro; a pessoa pega e segura 1 segundo; a cada acerto ela fica mais rápida; errou a bolinha, termina com o nível */
   equilibrio(s,fim){ /* 10/12 · avaliação do time, item 6 (só na prévia): 3 níveis, "Terminei" sempre na tela, no "só tocar" a dica diz "toque", e o fim só diz o que mediu */
     const P6=!!CORR, VEL=P6?[1700,1250,900]:[1700,1450,1250,1080,940,820,720,640]; resp.equilibrio_niveis=VEL.length; let lv=0, t0=0, raf=0, acabou=false, preso=false, x=0, hold=0, htm=null, pausa=0;
-    mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1${P6?" de "+VEL.length:""}</div>
-      <div class="trilha" id="tr" style="--nv:${COR_NIVEL[0]}" aria-label="Trilha da bolinha: toque na bolinha e segure"><span class="bola2" id="b2"><i class="anelb" id="ab"></i></span></div><div class="res" id="res"></div>
+    mostra(`<p class="ciencia1">O seu equilíbrio vem de dentro do ouvido. <a href="/ciencia/" target="_blank" rel="noopener">Saiba mais</a></p>${cab(s,NOITE_ACENDE?"Quando a bolinha passar, encoste o dedo nela e segure.":"Pegue a bolinha e segure.")}<div class="nivel" id="nv" style="--nv:${COR_NIVEL[0]}">Nível 1${P6?" de "+VEL.length:""}</div>
+      <div class="trilha${NOITE_ACENDE?" na-mao":""}" id="tr" style="--nv:${COR_NIVEL[0]}" aria-label="Trilha da bolinha: toque na bolinha e segure"><span class="bola2" id="b2"><i class="anelb" id="ab"></i></span></div><div class="res" id="res"></div>
       <button class="btn sec" id="sotoque" type="button" style="margin-top:12px">Prefiro só tocar</button>${P6?'<button class="btn" id="eqfim" type="button" style="margin-top:12px">Terminei</button>':""}`, c=>{
       let soToque=false; const st=c.querySelector("#sotoque"); if(st) st.onclick=()=>{ click(); soToque=!soToque; resp.equilibrio_so_toque=soToque; st.textContent=soToque?"Voltar a segurar":"Prefiro só tocar";
-        if(P6){ const dc=c.querySelector(".dica"); if(dc) dc.textContent=soToque?"Toque na bolinha.":"Pegue a bolinha e segure."; c.querySelector("#tr").setAttribute("aria-label",soToque?"Trilha da bolinha: toque na bolinha":"Trilha da bolinha: toque na bolinha e segure"); } };
+        if(P6){ const dc=c.querySelector(".dica"); if(dc) dc.textContent=soToque?"Toque na bolinha.":NOITE_ACENDE?"Quando a bolinha passar, encoste o dedo nela e segure.":"Pegue a bolinha e segure."; c.querySelector("#tr").setAttribute("aria-label",soToque?"Trilha da bolinha: toque na bolinha":"Trilha da bolinha: toque na bolinha e segure"); } };
       const ef=c.querySelector("#eqfim"); if(ef) ef.onclick=()=>{ if(acabou) return; click(); resp.equilibrio_parou=true; termina(false,true); };
       const tr=c.querySelector("#tr"), b2=c.querySelector("#b2"), ab=c.querySelector("#ab"), res=c.querySelector("#res"), nv=c.querySelector("#nv");
       const anda=t=>{ if(acabou||!aindaNoJogo(s)){ cancelAnimationFrame(raf); return; } if(!t0) t0=t; if(preso){ pausa=t; raf=requestAnimationFrame(anda); return; } if(pausa){ t0+=t-pausa; pausa=0; }
@@ -2072,7 +2072,7 @@ const JOGOS={
           res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':"")+`<div class="fimnivel"><p>${fr6}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); return; }
         const fr=nivel>=Math.ceil(VEL.length*.7)?"Você acompanha até o ritmo mais rápido.":nivel>=Math.ceil(VEL.length*.4)?"Você segue o ritmo com firmeza.":"Você gosta de um ritmo mais calmo.";
         res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':`<span class="bom">${TREINOU}</span>`)+`<div class="fimnivel"><b>Nível ${Math.max(1,nivel)}</b><p>${fr}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); };
-      tr.addEventListener("pointerdown",e=>{ e.preventDefault(); if(acabou||preso) return; somPronto().catch(()=>{}); const r=tr.getBoundingClientRect(), bx=r.left+r.width*(6+x*88)/100;
+      tr.addEventListener("pointerdown",e=>{ e.preventDefault(); tr.classList.remove("na-mao"); if(acabou||preso) return; somPronto().catch(()=>{}); const r=tr.getBoundingClientRect(), bx=r.left+r.width*(6+x*88)/100;
         if(Math.abs(e.clientX-bx)>Math.max(30,r.width*.07)){ somJogo(); return termina(false); }
         if(soToque){ somJogo(); vibra(14); if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1}${P6?" de "+VEL.length:""} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; return; }
         try{ tr.setPointerCapture(e.pointerId); }catch(_){} preso=true; hold=0; b2.classList.add("presa"); res.textContent="Segure…"; vibra(8);
@@ -2270,7 +2270,7 @@ function revela(){
   if(!resp.tempo_real_seg&&(inicio2||inicio)) resp.tempo_real_seg=Math.round((Date.now()-(inicio2||inicio))/1000);   /* 10/12 · hackathon, trava 6: tempo real mesmo quando ela pulou o chute */
   const seg=Math.max(1,resp.tempo_real_seg||0), frase=fraseFlow(); resp.flow=frase;
   const ch=resp.chute_min, usaMin=seg>=60, alvo=usaMin?Math.round(seg/60):seg, unid=usaMin?(alvo===1?"minuto":"minutos"):(seg===1?"segundo":"segundos");
-  const fr=ch==null?"":`<p class="revela2">Você achou <b>${ch} ${ch===1?"minuto":"minutos"}</b>. ${Math.round(seg/60)<=1?"Foi":"Foram"} <b>${txtMin(seg)}</b>.</p>`;
+  const fr=ch==null?"":`<p class="revela2">Você achou <b>${ch} ${ch===1?"minuto":"minutos"}</b>. ${Math.round(seg/60)<=1?"Foi":"Foram"} <b>${txtMin(seg)}</b>.${NOITE_ACENDE&&ch*60>seg?" Pareceu mais? É que você estava inteira aqui.":""}</p>`;   /* 11/12 · Noite (Nizan): o resultado do tempo com graça */
   mostra(`<div class="rot">Na verdade, ${alvo===1?"se passou":"se passaram"}</div><div class="grande" id="num">0</div><div class="unid">${unid}</div>
     ${fr}<p class="pisca">${frase}</p><button class="btn" onclick="click();avanca()">Ver meu gráfico</button>
     <div><button class="linkflow" type="button" onclick="abreFlow()">Por que o tempo voa?</button></div>`, c=>{
@@ -3132,7 +3132,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=13"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=10"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=11"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=7"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
@@ -3148,7 +3148,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=16"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=17"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=18"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=26"><\/script>')</script>

@@ -89,12 +89,20 @@ css.textContent = `
 document.head.appendChild(css);
 
 /* 10/12 · regra de ouro 2 (Sala 33): cada frase mostra de onde veio ("Você escolheu: barulho do mar e dançar") */
+/* 11/12 · Noite (Nizan, Bloco 1): frases curtas, de amiga; e a mesma escolha não aparece em dois cartões */
+const FRASE_NA = { natureza:"O ar livre te faz bem. A natureza é sua.", pessoas:"Gente querida por perto: é isso que mais te faz bem.",
+  aconchego:"Casa, cheirinho e conforto. Esse é o seu lugar.", calma:"Devagar é o seu ritmo bom.", alegria:"Música e movimento te põem para cima.",
+  memoria:"O que tem gosto de lembrança mexe com você." };
+const NA_RT = typeof NOITE_ACENDE!=="undefined" && NOITE_ACENDE;
+const fraseTema = t => NA_RT && FRASE_NA[t] ? FRASE_NA[t] : TEMAS[t].frase;
+let provaUsou = null;
 function prova(tema){ const L=[];
   SENT.forEach(s=>{ const o=resp["gosto_"+s.id]; if(o && temasDe(o).includes(tema)) L.push(o); });
   const amo = resp.tesouro_r1 || {};
   Object.keys(TAG).forEach(nome=>{ if(amo[slugT(nome)]==="amo" && temasDe(nome).includes(tema) && !L.includes(nome)) L.push(nome); });
+  if(provaUsou){ const L2=L.filter(x=>!provaUsou.has(x)); if(L2.length){ L.length=0; L.push(...L2); } else return ""; }
   if(!L.length) return "";
-  const n = L.slice(0,2).map(x=>x.toLowerCase());
+  const n = L.slice(0,2).map(x=>x.toLowerCase()); if(provaUsou) L.slice(0,2).forEach(x=>provaUsou.add(x));
   return `<small class="hip-prova">Você escolheu: ${esc(n.join(" e "))}</small>`; }
 const cssProva = document.createElement("style");
 cssProva.textContent = ".hip-ops .btn:has(.hip-prova){flex-direction:column}.hip-prova{display:block;margin-top:6px;font-size:18px;font-weight:600;opacity:.85}";
@@ -109,7 +117,7 @@ function montaHipoteses(c){
   fim.innerHTML = `<div class="hip">
       <h3>O que eu aprendi sobre você</h3>
       <p class="sub">Qual dessas tem mais a ver com você?</p>
-      <div class="hip-ops">${H.map(h=>`<button class="btn sec ${ja&&ja.escolha===h.tema?"sel":""}" type="button" data-t="${h.tema}">${esc(TEMAS[h.tema].frase)}${prova(h.tema)}</button>`).join("")}
+      <div class="hip-ops">${(provaUsou=NA_RT?new Set():null, "")}${H.map(h=>`<button class="btn sec ${ja&&ja.escolha===h.tema?"sel":""}" type="button" data-t="${h.tema}">${esc(fraseTema(h.tema))}${prova(h.tema)}</button>`).join("")}${(provaUsou=null, "")}
         <button class="btn sec ${ja&&ja.escolha==="nenhuma"?"sel":""}" type="button" data-t="nenhuma">Nenhuma tem a ver comigo</button></div>
       <p class="hip-ok" id="hipok" ${ja?"":"hidden"}>${PREVIA?"":"Anotado! Gostei de saber."}</p>
     </div>
