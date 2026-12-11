@@ -537,8 +537,13 @@ function ajusta(s){
   if(!L.length || (!s.ajustando && L.every(function(x){ return x.p.dela || x.p.fora; }))) return segue(s);
   if(!s.ajustando) mec(s, "ajusta");
   s.ajustando = true; grava(s);
+  /* 11/12 · Daniel ("repetido"): dois cartões começavam com a mesma frase ("As lembranças são o seu lugar seguro, …").
+     A parte igual aparece só no 1º; os seguintes mostram só o que muda ("E também …"). */
+  var ja = {};
+  function semRepetir(t){ t = String(t || ""); var i = t.indexOf(", "); if(i < 0) return t; var ini = t.slice(0, i), resto = t.slice(i + 2);
+    if(!ja[ini]){ ja[ini] = 1; return t; } return "E também " + resto.replace(/^e\s+/i, ""); }
   mostra(cab(s, "O seu retrato") + '<p class="sub">Tira o que não for você.</p>' +
-    L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '"><p>' + e(p.leitura) + '</p>' +
+    L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '"><p>' + e(semRepetir(p.leitura)) + '</p>' +
       (p.dela ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : p.fora ? '<p style="margin:0">Anotado. Agora eu te conheço melhor.</p>' :
       '<div class="lin"><button class="s" type="button" onclick="f6kCard(' + x.k + ',\'ok\')">É isso</button><button type="button" onclick="f6kCard(' + x.k + ',\'tira\')">Tirar</button></div>') + '</div>'; }).join("") +
     '<button class="btn" type="button" onclick="f6kPronto()">Pronto</button>'); }

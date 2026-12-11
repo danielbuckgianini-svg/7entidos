@@ -819,6 +819,15 @@ function rgOpcoesDuelo(A){ const n=A.num, [a,b]=ordemP(A.P), d2=B.degrau2[n]||{}
   const fr=m=> A.duelos ? cap((B.ultimo[m]||[])[A.duelos%6]||d2[m]) : d2[m];
   return rgEmbaralha([{t:fr(a),m:a,o:"duelo"},{t:fr(b),m:b,o:"duelo"}],"du|"+n+"|"+A.duelos); }
 /* último degrau: 4 da lista aprovada do motivo da frente (a inteligência do app, quando ligada, reordena esta lista) */
+/* 11/12 · Daniel ("aqui não tem conexão"): "O que deixa rir muito com as amigas…" oferecia "Com as amigas" e "Com a família reunida".
+   Se a coisa que ela escolheu já diz a resposta (a companhia, o sentido, a hora…), essa pergunta não aparece. */
+const UC_RAIZ = w => w.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().slice(0,5);
+const UC_PALAVRAS = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z]+/).filter(w=>w.length>=4 && !/^(quem|para|algo|algum|alguem|depois|sem|meu|minha|tudo|pouco|além|alem|vendo|fazendo|levando|ganhando|decidindo|indo)$/.test(w)).map(UC_RAIZ);
+const UC_COMPANHIA = /amig|famil|turma|neto|filh|marid|espos|vizinh|moca|gente|alguem|junto|pessoal|irma|namor|casal|parceir|crianc|bichinh|cachorr|gato/;
+function rgUltimoSemConexao(A,m){ const t=String(A&&A.foco&&A.foco.t||""), tn=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  if(!t) return false;
+  if(m==="soc" && UC_COMPANHIA.test(tn)) return true;   /* a companhia já está na frase dela */
+  const pi=new Set(UC_PALAVRAS(t)); return (B.ultimo[m]||[]).some(o=>UC_PALAVRAS(o).some(w=>pi.has(w))); }
 function rgOpcoesUltimo(A,m){ const l=(B.ultimo[m]||[]).filter(t=>!A.shown.includes(cap(t)));
   return (l.length>=4?l:(B.ultimo[m]||[])).slice(0,4).map(t=>({t:cap(t),m,o:"ultimo"})); }
 
@@ -837,7 +846,7 @@ function rgMontaRodada(A){ const n=A.num;
   if(!A.ultimoFeito){
     if(!CORR && A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};   /* 10/12 · item 9 da avaliação (prévia): sem o duelo, menos telas por número */
     /* o último degrau só existe do 6 ao 10 (as listas aprovadas são de coisas boas); o 5 termina no porquê */
-    if(n>=6 && (B.ultimo[a]||[]).length) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
+    if(n>=6 && (B.ultimo[a]||[]).length && !rgUltimoSemConexao(A,a)) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
     A.ultimoFeito=true; }   /* 01/12: motivo sem lista de último degrau (o Desafio, até as frases chegarem): pula essa pergunta */
   return (window.rgRodadaExtra && window.rgRodadaExtra(A)) || null; }   /* Bloco 7: confirmação "deslizar" */
 /* perguntas claras (V4): nunca mostrar textos de construção */
