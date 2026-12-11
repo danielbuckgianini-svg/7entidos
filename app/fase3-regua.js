@@ -1490,7 +1490,7 @@ const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<
       Senão, vai a foto da situação (fotos-canva/sit-<id>), feita para a pergunta.
    2) Pílula "O gostinho": sai a mulher de olhos fechados com manta (parecia "Um respiro"), entra o chocolate derretendo na boca.
       Pílula "Do meu jeito": sai a mão escolhendo manga na feira, entra ela arrumando a casa do jeito dela. */
-const F4_PREV = typeof PREVIA_SITE!=="undefined" && PREVIA_SITE;
+const F4_PREV = typeof NOITE_ACENDE!=="undefined" && NOITE_ACENDE;   /* 11/12 · vai junto com a Noite */
 const F4_F1_CASA = {praia:["Pôr do sol na praia","Areia nos pés","Nadar no mar","Pular ondas"], ceu:["Céu estrelado"], arte:["Um mural colorido de grafite"],
   fotos:["Fotos antigas de família","Foto antiga da família"], mar:["Som do mar","Barulho do mar"], samba:["Música ao vivo","Roda de samba","Violão"],
   chuva:["Chuva no telhado"], silencio:["Silêncio total","Silêncio da madrugada"], cobertor:["Cobertor macio","Cobertor no frio"], agua:["Água gelada"],

@@ -1018,7 +1018,7 @@ const CORR = PREVIA || CORR1012;
 const F67_NOVAS = true;
 /* 11/12 · Etapa C "Noite que acende" (ordem-sala33-mescla-azul-acolhedor-1112; ok do Daniel 09h41/09h42): azul-noite no lugar da Cafuné + perspectiva C + baú recortado + caminho.
    NOITE_NO_AR = false: só na prévia (?previa ou fora do site). true = vale para todo mundo no oficial. */
-const NOITE_NO_AR = false;
+const NOITE_NO_AR = true;   /* 11/12 · ok do Daniel: Noite que acende no oficial, com tudo da prévia (F6/F7 rodada 2 incluída). Para voltar: false. */
 const NOITE_ACENDE = NOITE_NO_AR || PREVIA_SITE;
 /* 10/12 · Daniel: interruptor da IA + limite por pessoa por dia (arquivo app/ia.json, lido a cada abertura, sem cache).
    Sem o arquivo, com erro ou com "ligada": false → nada de IA: as Fases 6 e 7 usam as cartas prontas do app. */
@@ -1259,7 +1259,7 @@ function tocaTrilha(arq,vol,loop){ if(loop && somAtual && somAtual.arq===arq && 
     let v=0; const alvo=Math.min(1,vol), sobe=setInterval(()=>{ v=Math.min(alvo,v+alvo/15); au.volume=v; if(v>=alvo) clearInterval(sobe); },100);
     somAtual={arq,parar(){ this.parou=true; clearInterval(sobe); let vv=au.volume; const desce=setInterval(()=>{ vv=Math.max(0,vv-.08); au.volume=vv; if(vv<=0){ clearInterval(desce); au.pause(); } },40); }};
   }catch(e){} }
-function somSuave(cor,vol=.09){ tocaTrilha(PREVIA_SITE?"trilha-calma-18.mp3":"trilha-calma.mp3", vol>=.09?.55:.3, true); }
+function somSuave(cor,vol=.09){ tocaTrilha(NOITE_ACENDE?"trilha-calma-18.mp3":"trilha-calma.mp3", vol>=.09?.55:.3, true); }
 /* trilha de vitória ("ganhei algo"): toca uma vez, na tela "Meu momento" */
 function somVitoria(){ tocaTrilha("trilha-vitoria.mp3",.8,false); }
 /* som suave de cada textura do Carinho */
@@ -1964,7 +1964,7 @@ const JOGOS={
     const rod=(mudou)=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
     mostra(`${cab(s,"Diga qual som é mais fino.")}${barra()}
       <div class="sons"><button class="som um" id="s1"><span class="nsom">1</span><svg class="onda" viewBox="0 0 72 36"><path d="M0 18 Q9 2 18 18 T36 18 T54 18 T72 18" fill="none" stroke="#4aa8ff" stroke-width="3"/></svg>Ouvir o primeiro</button>
-      <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="${PREVIA_SITE?"M0 18 Q9 2 18 18 T36 18 T54 18 T72 18":"M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18"}" fill="none" stroke="#f5c542" stroke-width="3"/></svg>Ouvir o segundo</button></div>
+      <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="${NOITE_ACENDE?"M0 18 Q9 2 18 18 T36 18 T54 18 T72 18":"M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18"}" fill="none" stroke="#f5c542" stroke-width="3"/></svg>Ouvir o segundo</button></div>
       <div class="opts"><button class="opt" data-k="1">O primeiro é mais fino</button><button class="opt" data-k="2">O segundo é mais fino</button></div><div class="res" id="res"></div>`, c=>{
       if(mudou==="sobe") aviso(`Nível ${lv+1} · Agora os sons estão mais parecidos`,"sobe");
       if(mudou==="desce") aviso("Vamos com calma: sons um pouco mais diferentes","desce");
@@ -3064,11 +3064,11 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=74"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=75"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=28"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=29"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=39"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=40"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
@@ -3125,7 +3125,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
-<script src="acessivel.js?v=7"></script>
+<script src="acessivel.js?v=8"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=9"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
@@ -3161,9 +3161,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=22"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=8"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=9"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=8"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
@@ -3193,7 +3193,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 noite · NO AR PARA TODOS: tira do oficial os botões e notas "só na prévia" / "só no teste" (no link da prévia nada muda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sem-teste.js?v=1"><\/script>')</script>
 <!-- 11/12 · Faixa 6 (só na prévia): foto real em cima das telas só de texto das Fases 1 e 2 (Tesouro, Aperta e solta, tempo) -->
-<script>if(PREVIA_SITE) document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-f12.js?v=1"><\/script>')</script>
+<script>if(NOITE_ACENDE) document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-f12.js?v=2"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;

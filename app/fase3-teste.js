@@ -53,7 +53,7 @@ const slug = window.rgSlug, CANVA = window.RG_CANVA;
 const arqDe = t => "teste-"+slug(t)+".jpg";
 const NA_NOITE = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;   /* 11/12 · Noite que acende (tela 6 do Bento, frases do Nizan aprovadas 09h14) */
 /* 11/12 · Sala 33 (faixas 2 a 4): ajustes da Fase 5 SÓ NA PRÉVIA (?previa ou fora do 7entidos.com.br). No oficial nada muda. */
-const SO_PREVIA = typeof PREVIA_SITE !== "undefined" && !!PREVIA_SITE;
+const SO_PREVIA = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;   /* 11/12 · vai junto com a Noite */
 const TI_TOPO = SO_PREVIA ? " ti-topo" : "";   /* faixa 4: marca as telas de pergunta da F5 (o palco as prende no alto, ver o CSS) */
 const fotoDe = (t,cls) => window.rgFotoHTML(CANVA+arqDe(t), arqDe(t), cls);
 const TODAS = TRACOS.flatMap(k=>DUPLAS[k].flat());

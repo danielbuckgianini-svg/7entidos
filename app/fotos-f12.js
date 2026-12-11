@@ -6,7 +6,7 @@
    Fotos que já existem em fotos-canva/ (a versão leve entra sozinha pelo fotos-leves.js).
    ===================================================================== */
 (function(){
-if(typeof PREVIA_SITE==="undefined" || !PREVIA_SITE) return;
+if(typeof NOITE_ACENDE==="undefined" || !NOITE_ACENDE) return;
 if(typeof NOITE_ACENDE==="undefined" || !NOITE_ACENDE) return;
 var palco = document.getElementById("palco"); if(!palco) return;
 var PASTA = ((typeof NO_SITE!=="undefined" && NO_SITE) ? "/app/" : "") + "fotos-canva/";

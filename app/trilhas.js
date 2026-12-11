@@ -17,7 +17,7 @@
   var faltam = {};                             /* arquivos que não existem (cai na trilha de hoje) */
   var outros = new Set();                      /* outros sons do app tocando agora */
 
-  var CALMA = (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE) ? "trilha-calma-18.mp3" : "trilha-calma.mp3";   /* 11/12 · Faixa 11 (só na prévia): trilha calma em -18 LUFS */
+  var CALMA = (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) ? "trilha-calma-18.mp3" : "trilha-calma.mp3";   /* 11/12 · Faixa 11 (só na prévia): trilha calma em -18 LUFS */
   function arqDaFase(n) { var a = "trilha-fase-" + n + ".mp3"; return faltam[a] ? CALMA : a; }
 
   /* ---- em que fase a pessoa está, pela tela: o topo do app mostra "FASE N" ---- */

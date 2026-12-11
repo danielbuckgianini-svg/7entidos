@@ -80,7 +80,7 @@ function maosVistas(){ try{ return JSON.parse(localStorage.getItem("7e_maos")||"
 function tiraMao(){ document.querySelectorAll(".maozinha").forEach(m=>m.remove()); }
 function poeMao(c){ tiraMao(); if(!c) return; const v=maosVistas();
   for(const [tipo,sel] of MAOS){ const alvo=c.querySelector(sel); if(!alvo||v[tipo]) continue;
-    if(tipo==="lista"&&c.querySelector(".sons")&&typeof PREVIA_SITE!=="undefined"&&PREVIA_SITE) continue;   /* 11/12 · Faixa 7 (só na prévia): no "Qual som é mais fino?" a mãozinha apontava "O primeiro é mais fino" e parecia dica */
+    if(tipo==="lista"&&c.querySelector(".sons")&&typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE) continue;   /* 11/12 · Faixa 7 (só na prévia): no "Qual som é mais fino?" a mãozinha apontava "O primeiro é mais fino" e parecia dica */
     v[tipo]=1; try{ localStorage.setItem("7e_maos",JSON.stringify(v)); }catch(e){}
     const r=alvo.getBoundingClientRect(), m=document.createElement("div"); m.className="maozinha"; m.innerHTML=MAO_SVG;
     m.style.left=(r.left+window.scrollX+r.width*.55)+"px"; m.style.top=(r.top+window.scrollY+r.height*.45)+"px"; document.body.appendChild(m);
