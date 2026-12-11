@@ -88,7 +88,7 @@ function imagemCarta(n, L){
 function quebra(g, t, x, y, max, alt){ var p = String(t).split(" "), l = "", ls = []; p.forEach(function(w){ var tt = l ? l + " " + w : w; if(g.measureText(tt).width > max && l){ ls.push(l); l = w; } else l = tt; }); if(l) ls.push(l); ls.forEach(function(s, i){ g.fillText(s, x, y + i * alt); }); }
 
 window.mostraCartaoFase = function(n){
-  if(!(n >= 1 && n <= 7) || document.getElementById("cfx")) return;
+  if(!(n >= 1 && n <= 7) || document.getElementById("cfx") || cartaRepete(n)) return;
   var L = escolhas(n), antes = PLANTA[Math.max(0, Math.min(6, n - 1))], depois = PLANTA[Math.max(0, Math.min(6, n))];
   var d = document.createElement("div"); d.id = "cfx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
   d.innerHTML = '<div class="cf-carta"><img class="cf-med" src="' + MEDALHAO + '" alt="7entidos">' +
@@ -121,7 +121,12 @@ window.mostraCartaoFase = function(n){
 };
 window.CARTA_FASE = { imagem:imagemCarta, escolhas:escolhas, LINK:LINK };
 /* sem o cartão do Bento (cartao-fase.js), a carta abre sozinha quando a fase termina */
-if(!window.BENTO) document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(!(n >= 1 && n <= 7)) return;
+/* 11/12 15h · Sala 33, faixa 1 (erro dos testadores): no fim da F5 e da F6 a carta "Olha o que você me contou" abria POR CIMA da tela de fim
+   da própria fase e repetia o que já tinha aparecido (o 10 da F3 e as fotos da F1; na F6, as mesmas frases da tela de baixo).
+   Na Noite que acende, a F5 (seu tipo + compartilhar + Seguir para a Fase 6) e a F6 (Confirmei N coisas + leque + Seguir para a Fase 7)
+   já fecham sozinhas: a carta não abre nessas duas. */
+function cartaRepete(n){ return (n === 5 || n === 6) && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE; }
+if(!window.BENTO) document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(!(n >= 1 && n <= 7)) return; if(cartaRepete(n)) return;
   var vezes = 0, tenta = function(){ vezes++; var ocupada = !!document.querySelector(".ct-ver") || ["gccor","pl-tela","rgmodal","f7cov","vx"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0; });
     if(ocupada && vezes < 40) return setTimeout(tenta, 1500); window.mostraCartaoFase(n); }; setTimeout(tenta, 1500); });
 })();

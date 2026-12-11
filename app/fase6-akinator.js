@@ -289,7 +289,10 @@ function nivelCopos(s){ var g = G(); g.atualiza(); var m = g.META, ps = (s && s.
   return base.concat([pt]).map(function(v){ return Math.max(0.12, Math.min(1, v)); }); }
 function copos(s){ var L = nivelCopos(s), cheio = L.every(function(v){ return v >= 1; });
   return '<div class="f6k-copos' + (cheio ? ' cheio' : '') + '" aria-label="Os 5 copos">' + L.map(function(v, k){ return '<div class="f6k-copo"><i style="height:' + Math.round(v * 100) + '%"></i><b>' + (k + 1) + '</b></div>'; }).join("") + '</div><div style="height:18px"></div>'; }
-function bolinhas(s){ var n = 5, f = s ? Math.min(n, Math.round(n * (s.i || 0) / PASSOS.length)) : 0, h = '';
+/* 11/12 15h · Sala 33, faixa 1 (testadores): eram 5 bolinhas e, em "Primeira parte pronta", só 1 acesa. Na Noite que acende,
+   2 bolinhas = as 2 partes: a 1ª acende quando a parte 1 termina, a 2ª no fim. */
+function bolinhas(s){ var noite = typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE, n = noite ? 2 : 5, i = s ? (s.i || 0) : 0, h = '',
+    f = !s ? 0 : noite ? (i >= PASSOS.length ? 2 : i >= PASSOS.indexOf("pausa") ? 1 : 0) : Math.min(n, Math.round(n * i / PASSOS.length));
   for(var k = 0; k < n; k++) h += '<i' + (k < f ? ' class="on"' : '') + '></i>'; return '<div class="f6k-bol" aria-hidden="true">' + h + '</div>'; }
 function cab(s, t){ return '<div class="rot">Fase 6' + (s && s.parte ? ' · parte ' + s.parte + ' de 2' : '') + '</div>' + bolinhas(s) + (t ? '<h2 class="rg-q">' + t + '</h2>' : ''); }
 var ocupado = false, t0 = 0;
