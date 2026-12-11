@@ -287,7 +287,8 @@ function plSemAudio(t){ t=String(t||"").trim(); if(t && window.BRISA_SEM_AUDIO.i
 function plVozCelular(t){ plSemAudio(t); plParou(); plSegue(); }
 /* 11/12 · Rita (11h45): estes arquivos da Brisa são MUDOS (silêncio, ainda não gravados). Até a gravação chegar, contam como "sem áudio":
    o botão some e fica só o texto (nunca tocar silêncio). Quando a gravação chegar, é só tirar o número daqui. */
-const BRISA_MUDOS = new Set(["002","003","004","005","006","007","008","009","010","013","014","015","016","017","018","019","020","021"].map(n=>"brisa-"+n+".mp3"));
+/* 11/12 tarde · Brisa versão 5 (HeyGen) chegou: 004 a 010 e 013 a 021 gravadas e cortadas; só 002 e 003 seguem mudas. */
+const BRISA_MUDOS = new Set(["002","003"].map(n=>"brisa-"+n+".mp3"));
 window.BRISA_MUDOS = BRISA_MUDOS;
 window.brisaFala = function(t,bt,arq){ if(arq && BRISA_MUDOS.has(String(arq).split("/").pop())) arq = null; const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
@@ -298,7 +299,7 @@ window.brisaFala = function(t,bt,arq){ if(arq && BRISA_MUDOS.has(String(arq).spl
   document.body.classList.add("brisa-falando");
   if(!arq) return plVozCelular(t);
   let caiu=false; const cai=()=>{ if(caiu) return; caiu=true; plAudio=null; if(plBt===bt) plVozCelular(t); };
-  try{ const au=plVozEl||new Audio(); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); plSegue(); }; au.onerror=cai; au.src=PASTA_BRISA+arq;
+  try{ const au=plVozEl||new Audio(); plAudio=au; au.onended=()=>{ plAudio=null; plParou(); plSegue(); }; au.onerror=cai; au.src=PASTA_BRISA+arq+"?v=5"; /* v=5: Brisa versão 5 (11/12), o celular baixa de novo e não toca o silêncio antigo */
     const pr=au.play(); if(pr&&pr.catch) pr.catch(cai); }catch(e){ cai(); } };
 /* 04/12 noite · Bloco 1, item 1 (pedido do Daniel: na tela "Agora você vai ganhar a sua plantinha" a Brisa já entra falando).
    No iPhone (e em alguns Android), o som que começa sozinho, um pouco depois do toque, é bloqueado.

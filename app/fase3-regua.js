@@ -662,7 +662,10 @@ window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(windo
   setTimeout(()=>{ ocupado=false; if(!rgColHoje().length){ fundoCor(null); brilho(null); if(RG.atual&&RG.atual.rodadas) return rgTela(); rgEscolhe(false,!RG.feitos[10]); } else rgColoque(); },420); };
 /* 10/12 · hackathon F3: o nome da faixa em voz alta no toque (voz do celular, só com o som ligado) */
 /* 11/12 · Daniel: sem voz de robô no app. A faixa não é mais lida pela voz do celular (só a Brisa gravada fala). */
-function rgFalaFaixa(n){ /* 11/12 · pente fino: a voz do celular saiu do código; quando a Brisa gravar as faixas, o áudio entra aqui */ }
+/* 11/12 tarde · a Brisa gravou as 6 faixas (versão 5): o toque na nota toca a voz dela, nunca a voz do celular */
+const RG_FAIXA_FALA=["Zero e um: péssimo ou insuportável.","Dois e três: chato ou ruim.","Quatro e cinco: tanto faz ou sem graça.","Seis e sete: bom ou legal.","Oito e nove: excelente ou muito bom.","Dez: êxtase!"];
+function rgFalaFaixa(n){ const k=n>=10?6:Math.floor(n/2)+1; if(!window.brisaFala) return;
+  const ck=window.click; try{ window.click=function(){}; window.brisaFala(RG_FAIXA_FALA[k-1],null,"brisa-regua-"+k+".mp3"); }catch(e){} finally{ window.click=ck; } }
 window.rgColVolta = function(){ click(); const i=COLOQUE.findIndex(c=>RG.col[c.sid]==null); if(i>0){ delete RG.col[COLOQUE[i-1].sid]; rgSalva(); } rgColoque(); };
 
 /* =================== BLOCO D · FOGUINHO =================== */
