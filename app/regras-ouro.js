@@ -61,6 +61,7 @@ document.addEventListener("click", function(ev){
   if(!b || b.disabled || !AVANCA.test((b.innerText || "").trim()) || b.closest("#prevnav")) return;
   var r0 = retrato();
   setTimeout(function(){
+    if(b.dataset.roRespondeu){ delete b.dataset.roRespondeu; return; }   /* 11/12: o botão já respondeu do jeito dele (ex.: "Escolha mais 1" na Galeria) */
     if(!b.isConnected || !visivel(b) || !igual(r0, retrato())) return;   /* a tela já respondeu */
     var antes = b.innerHTML;
     b.classList.add("ro-prep"); b.setAttribute("aria-busy", "true"); b.textContent = "Preparando…";
