@@ -349,7 +349,7 @@ function fotosDoDia(L){ var usadas = {}; (L || []).forEach(function(g){ if(g.fot
 window.F7_FOTO_TESTE = function(textos){ return textos.map(function(t, i){ var r = escolheFoto({ id:"t" + i, texto:t }, {}) || {}; return { texto:t, foto:r.f, como:r.como }; }); };
 function fotoDe(g){ return img("fotos-canva/" + (g.foto || "olhar-flores-coloridas.png")); }   /* item 11: sem foto, uma calma (antes o mar: nem todo mundo mora na praia) */
 /* BLOCO 2 · o momento da revelação: uma tela inteira, por cima de tudo (o topo do app não tampa a carta), com o baú aberto embaixo */
-function revela(g, i){ var bau = img("bau/bau-4.webp"), ov = document.createElement("div"); ov.id = "f7cov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", g.dourada ? "Surpresa dourada" : "Surpresa");
+function revela(g, i){ var bau = img("bau/bau-4" + (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE ? "-r" : "") + ".webp"), ov = document.createElement("div"); ov.id = "f7cov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", g.dourada ? "Surpresa dourada" : "Surpresa");
   ov.innerHTML = '<div class="f7c-cena sai"><div class="f7c-luz" aria-hidden="true"></div>' + cartaFoto(g, i) + '<img class="f7c-bau" src="' + bau + '" alt="O baú aberto, com luz saindo de dentro"></div>' +
     '<div class="f7c-bts"><button class="f7c-ouvir" type="button" id="f7couvir">▶ Ouvir de novo</button><button class="btn" type="button" id="f7cseg">Continuar</button></div>';
   document.body.appendChild(ov); setTimeout(function(){ mexe(ov.querySelector(".f7c-palco")); }, CALMO ? 0 : 1750);
@@ -523,12 +523,14 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
   /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
   if(ab < N && ab >= livres(d)){   /* 10/12 · Íris 5: a guardada abre a partir do meio-dia */
-    html += bauTopo + companhia(GUARDADA) + '<div class="f7e-emb" role="img" aria-label="Um presente fechado, guardado para a tarde"><img src="' + mandala() + '" alt=""></div>' +
+    html += (NA7 ? companhia(GUARDADA) + bauDia(false, null) : bauTopo + companhia(GUARDADA) + '<div class="f7e-emb" role="img" aria-label="Um presente fechado, guardado para a tarde"><img src="' + mandala() + '" alt=""></div>') +
       '<p class="f7e-nota" style="text-align:center">Abre ao meio-dia.</p>' + '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver a de hoje</button>';
     mostra(html + rodape()); return; }
   if(ab < N){ var g = r.sugestoes[ab];
     /* BLOCO 4 · a foto da próxima carta já vai carregando enquanto o presente está fechado (a carta nunca sobe sem foto) */
     try{ (window.__f7pre = window.__f7pre || []).push(Object.assign(new Image(), { src:img("fotos-canva/leve/" + String(g.foto || "").replace(/\.(png|jpe?g)$/i, ".webp")) })); }catch(x){}
+    if(NA7){ html += companhia(fraseAbre(s, d, g, ab)) + bauDia(true, g) +
+      (ab > 0 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as que você já abriu</button>' : ''); mostra(html + rodape()); return; }
     html += bauTopo + companhia(fraseAbre(s, d, g, ab)) +
       '<div class="f7e-emb mexe' + (g.dourada ? ' dourada' : '') + '" role="img" aria-label="' + (g.dourada ? "Um presente dourado, fechado" : "Um presente fechado") + '"><img src="' + mandala() + '" alt=""></div>' +
       '<button class="btn" type="button" onclick="f7eAbrePresente()">' + (g.dourada ? "Abrir o presente dourado" : "Abrir") + '</button>' +
@@ -541,6 +543,36 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(r.serie) html += '<p class="f7e-nota">' + e(r.serie.nome) + ': capítulo ' + r.serie.capitulo + '.</p>';
   r.sugestoes.forEach(function(g, i){ html += cartaHtml(g, i, false); });
   mostra(html + rodape()); };
+/* 11/12 · Elias 3 (só na prévia/Noite): todo dia o baú GRANDE, como na abertura da Fase 7: ela toca, ele abre e a carta sai de dentro
+   (antes: um baú pequeno em cima de um embrulho com a mandala) */
+var NA7 = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;
+function bauDia(pode, g){ if(!window.BAU_IMG) return "";
+  return '<button class="f7e-baudia' + (pode ? ' mexe' : '') + (g && g.dourada ? ' dourada' : '') + '" type="button" ' + (pode ? 'onclick="f7eAbrePresente()" aria-label="Abrir o baú"' : 'disabled aria-label="O baú fechado, guardado para a tarde"') + '>' + window.BAU_IMG(6) + '</button>' +
+    (pode ? '<button class="btn" type="button" onclick="f7eAbrePresente()">' + (g && g.dourada ? "Abrir o baú: tem um presente dourado" : "Abrir o baú") + '</button>' : ''); }
+(function(){ var c = document.createElement("style"); c.textContent = ".f7e-baudia{all:unset;cursor:pointer;display:block;width:min(300px,78vw);margin:6px auto 10px;-webkit-tap-highlight-color:transparent}" +
+  ".f7e-baudia img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(245,197,66,.35))}" +
+  ".f7e-baudia.mexe img{animation:f7ebau 2.6s ease-in-out infinite;transform-origin:50% 90%}.f7e-baudia.dourada img{filter:drop-shadow(0 0 30px rgba(245,197,66,.85))}" +
+  "@keyframes f7ebau{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-3deg)}90%{transform:rotate(3deg)}94%{transform:rotate(-2deg)}}" +
+  "@media (prefers-reduced-motion:reduce){.f7e-baudia.mexe img{animation:none}}"; document.head.appendChild(c); })();
+/* 11/12 · Elias 4: "Pista de amanhã" com um pedaço da foto do tema, desfocado (antes: a palavra solta numa tela vazia) */
+function pistaHTML(pr){ var f = NA7 && window.NOITE_FOTO_TEMA && pr.o_que ? NOITE_FOTO_TEMA(pr.o_que) : null;
+  if(!f) return '<div class="f7e-pista">Pista: <b>' + e(pr.pista) + '</b></div>';
+  return '<div class="f7e-pistaft"><img src="' + img("fotos-canva/" + f) + '" alt=""><span>Pista: <b>' + e(pr.pista) + '</b></span></div><p class="f7e-nota" style="text-align:center">Amanhã você descobre o resto.</p>'; }
+/* 11/12 · Elias 5: a noite tem 3 fotos-atalho (gente, lugar, sabor) além de escrever; tocar põe a coisa boa na lista */
+var ATALHO = [["gente","Gente querida","Estar com gente querida","regua-companhia-com-alguem-que-voce-ama.png"],["lugar","Um lugar bom","Um lugar bom","tesouro-caminhar-ao-ar-livre.png"],["sabor","Um sabor","Um sabor gostoso","tesouro-cafe-passado-na-hora.png"]];
+function atalhosBoas(){ if(!NA7) return "";
+  return '<div class="f7e-atalhos">' + ATALHO.map(function(a){ return '<button type="button" class="f7e-at" data-t="' + e(a[2]) + '" onclick="f7eAtalho(this)"><img src="' + img("fotos-canva/" + a[3]) + '" alt=""><span>' + e(a[1]) + '</span></button>'; }).join("") + '</div>'; }
+window.f7eAtalho = function(b){ tq(); var t = b.dataset.t, L = [].slice.call(document.querySelectorAll(".f7e-in"));
+  if(b.classList.contains("sel")){ b.classList.remove("sel"); L.forEach(function(i){ if(i.value === t) i.value = ""; }); return; }
+  var vz = L.filter(function(i){ return !i.value.trim(); })[0]; if(!vz) return; vz.value = t; b.classList.add("sel"); try{ vibra(8); }catch(x){} };
+(function(){ var c = document.createElement("style"); c.textContent = ".f7e-pistaft{position:relative;max-width:420px;margin:14px auto 6px;aspect-ratio:5/3;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}" +
+  ".f7e-pistaft img{width:100%;height:100%;object-fit:cover;filter:blur(9px) saturate(1.1);transform:scale(1.15)}" +
+  ".f7e-pistaft span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,17,40,.82);color:#f4ecdc;font:600 20px 'Nunito Sans',system-ui,sans-serif;padding:10px 18px;border-radius:999px;white-space:nowrap}" +
+  ".f7e-pistaft b{color:#f5c542}" +
+  ".f7e-atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:440px;margin:4px auto 12px}" +
+  ".f7e-at{all:unset;cursor:pointer;position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid transparent;box-shadow:0 10px 24px rgba(0,0,0,.4)}" +
+  ".f7e-at img{width:100%;height:100%;object-fit:cover;display:block}.f7e-at.sel{border-color:#f5c542}" +
+  ".f7e-at span{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(10,17,40,.85);color:#f4ecdc;font:700 18px/1.15 'Nunito Sans',system-ui,sans-serif;padding:5px 6px;border-radius:12px;text-align:center}"; document.head.appendChild(c); })();
 window.f7eAbrePresente = function(){ tq(); var s = ler(), d = dia(s), N = ((d.rei || {}).sugestoes || []).length; d.abertas = Math.min(N, (d.abertas || 0) + 1); d.vendo = d.abertas - 1; grava(s);
   f7eManha(); };
 window.f7eProximo = function(){ tq(); var s = ler(), d = dia(s); d.vendo = null; d.verTodas = false; grava(s); f7eManha(); };
@@ -607,7 +639,7 @@ function fechaNoite(s, d){
   else fala = "Obrigada por me contar do seu dia.";
   if(escolhidas(d).some(function(x){ return !x.rr.feito && DEITAR.test(x.g.texto || ""); })) fala += " A de antes de dormir fica com você.";   /* 10/12 · trava dos novos */
   mostra('<div class="rot">Fase 7 · Noite</div>' + companhia(e(fala)) +
-    '<p class="sub">3 coisas boas de hoje (se quiser)</p><input class="f7e-in" maxlength="80" aria-label="Coisa boa 1"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 2"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 3">' +
+    '<p class="sub">3 coisas boas de hoje (se quiser)</p>' + atalhosBoas() + '<input class="f7e-in" maxlength="80" aria-label="Coisa boa 1"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 2"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 3">' +
     '<button class="btn" type="button" onclick="f7eBoaNoite()">Boa noite</button>');
 }
 window.f7eBoaNoite = function(){ tq(); fx("boa-noite"); var s = ler(), d = dia(s);
@@ -616,7 +648,7 @@ window.f7eBoaNoite = function(){ tq(); fx("boa-noite"); var s = ler(), d = dia(s
   try{ boas.forEach(function(t){ FICHA.frases.guarda(t, { onde:"f7-coisa-boa", fase:7 }); }); }catch(x){}   /* 10/12 · fica só no celular; vira prova nas próximas cartas */
   var pr = promete(s, d);
   mostra('<div class="rot">Fase 7 · Noite</div>' + companhia("Amanhã cedo tem uma coisa que eu venho guardando pra você.") +
-    (pr ? '<div class="f7e-pista">Pista: <b>' + e(pr.pista) + '</b></div>' : '') +
+    (pr ? pistaHTML(pr) : '') +
     '<button class="f7e-prev" type="button" onclick="f7eAmanha()">Passar para amanhã (só no teste)</button>' +
     '<button class="f7e-prev" type="button" onclick="f7eManha()">Voltar para a manhã (só no teste)</button>'); };
 window.f7eAmanha = function(){ tq(); var s = ler(); s.pulo = (s.pulo || 0) + 1; grava(s); f7eManha(); };
@@ -719,7 +751,7 @@ function promete(s, d){ var L = []; try{ L = sinais(s); }catch(x){} if(!L.length
   /* 10/12 · item 16: a pista sai da carta de AMANHÃ: nada do tema de hoje (a certeza de hoje e as cartas que ela abriu hoje); amanhã a certeza honra a chave guardada */
   var V = ((d.rei || {}).sugestoes || []).slice(0, d.abertas || 0), m = semRepetir(L, d.certeza, V)[0];
   var p = PISTA[sentidoDe(m.o_que)] || ["manhã","Seu embrulho de hoje está esperando você."];
-  var am = soma(hoje(s), 1); s.promessa = { dia:am, pista:p[0], chave:m.chave }; grava(s);
+  var am = soma(hoje(s), 1); s.promessa = { dia:am, pista:p[0], chave:m.chave, o_que:m.o_que }; grava(s);
   /* Íris 2 (Vicente muda): o aviso único só para quem ligou o aviso; nunca mais de 1 por dia (o service worker conta) */
   try{ var v = js("7e_volta"); if(v && v.aviso && v.aviso.estado === "aceito" && navigator.serviceWorker && !s.pulo){ var dt = new Date(am + "T12:00:00");
     navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({ tipo:"7e-pista", dia:dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate(), texto:p[1] }); }).catch(function(){}); } }catch(x){}
