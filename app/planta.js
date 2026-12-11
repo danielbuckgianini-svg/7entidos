@@ -290,7 +290,11 @@ function plVozCelular(t){ plSemAudio(t); plParou(); plSegue(); }
 /* 11/12 tarde · Brisa versão 5 (HeyGen) chegou: 004 a 010 e 013 a 021 gravadas e cortadas; só 002 e 003 seguem mudas. */
 const BRISA_MUDOS = new Set(["002","003"].map(n=>"brisa-"+n+".mp3"));
 window.BRISA_MUDOS = BRISA_MUDOS;
-window.brisaFala = function(t,bt,arq){ if(arq && BRISA_MUDOS.has(String(arq).split("/").pop())) arq = null; const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
+/* 11/12 · Faixa 12 (SÓ NA PRÉVIA): 8 falas com pico alto ganharam versão com limitador (pico verdadeiro ≤ -1,5 dBTP, mesmo volume percebido).
+   Os arquivos do oficial ficam intactos; na prévia toca brisa-NNN-p.mp3. */
+const BRISA_PICO = {"023":1,"033":1,"035":1,"037":1,"040":1,"041":1,"044":1,"047":1};
+const brisaArqPrevia = a => { try{ if(typeof PREVIA_SITE!=="undefined" && PREVIA_SITE){ const m=/^brisa-(\d{3})\.mp3$/.exec(a); if(m && BRISA_PICO[m[1]]) return "brisa-"+m[1]+"-p.mp3"; } }catch(e){} return a; };
+window.brisaFala = function(t,bt,arq){ if(arq && BRISA_MUDOS.has(String(arq).split("/").pop())) arq = null; if(arq) arq = brisaArqPrevia(String(arq)); const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
   if(auto && plFalando()){ plFila={t,bt,arq}; if(bt&&bt.dataset.espera) bt.hidden=true; return; }
   window.brisaPara(); if(!t && !arq) return;
