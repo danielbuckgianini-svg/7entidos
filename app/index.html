@@ -37,7 +37,7 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=3"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=16"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=17"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -559,7 +559,7 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 .mesa .ing .emo{font-size:46px}
 @media (prefers-reduced-motion:reduce){.vlua{animation:none}}
 /* saborear */
-.saborear{position:fixed;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:24px;overflow-y:auto}
+.saborear{position:fixed;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:24px;overflow-y:auto;overflow-x:hidden}   /* 11/12 18h · Sala 33 (rejogo, item 8): o zoom lento da foto de fundo vazava para o lado e criava barra de rolagem lateral no "Meu momento" */
 .saborear .fundo{position:absolute;inset:0;background-size:cover;background-position:center;animation:zoomlento 22s linear both}
 .saborear .fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(10,17,40,.25),rgba(10,17,40,.85) 80%)}
 @keyframes zoomlento{from{transform:scale(1)}to{transform:scale(1.08)}}
@@ -1517,7 +1517,13 @@ function nasc(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{
     const box=c.querySelector("#nanos"); if(!box) return;
     const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');
     if(alvo) requestAnimationFrame(()=>{ box.scrollTop=alvo.offsetTop-box.offsetTop-box.clientHeight/2+alvo.offsetHeight/2; });
-    box.onclick=e=>{ const b=e.target.closest(".nasc-ano"); if(!b) return; click(); box.querySelectorAll(".nasc-ano").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); box.dataset.a=b.dataset.a; const er=document.getElementById("nerr"); if(er) er.textContent=""; };
+    const marca=b=>{ if(!b) return; if(box.dataset.a!==b.dataset.a) click(); box.querySelectorAll(".nasc-ano").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); box.dataset.a=b.dataset.a; const er=document.getElementById("nerr"); if(er) er.textContent=""; };
+    box.onclick=e=>marca(e.target.closest(".nasc-ano"));
+    /* 11/12 18h · Sala 33 (rejogo, item 9): o 1º toque no ano não marcava. A lista ainda estava deslizando e o celular usa esse toque
+       só para parar a rolagem (não vira "clique"). Agora um toque parado (sem arrastar) já marca o ano. */
+    let t0=null; box.addEventListener("touchstart",e=>{ const t=e.touches[0]; t0=t?{x:t.clientX,y:t.clientY,h:Date.now()}:null; },{passive:true});
+    box.addEventListener("touchend",e=>{ const t=e.changedTouches[0]; if(!t0||!t) return; const parado=Math.abs(t.clientX-t0.x)<10&&Math.abs(t.clientY-t0.y)<10&&Date.now()-t0.h<600; t0=null;
+      if(parado) marca(document.elementFromPoint(t.clientX,t.clientY)?.closest?.(".nasc-ano")); },{passive:true});
     if(v.a) box.dataset.a=v.a; }); }
 function seguirNasc(){ const box=document.getElementById("nanos"), a=+(box&&box.dataset.a||0);
   if(!a){ document.getElementById("nerr").textContent="Toque no ano em que você nasceu."; return; }
@@ -3133,7 +3139,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=14"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=13"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=14"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=7"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
@@ -3149,10 +3155,10 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: o guarda-chuva com o Akinator (chances de tema, sentido, motivo e tipo; Carta Coringa no fim das Fases 1 a 5) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'guarda-chuva.js?v=16"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=28"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=30"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=31"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=33"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=12"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
@@ -3185,7 +3191,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=2"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=13"><\/script>')</script>
 <!-- 11/12 · Faixa 8 (só na prévia): no "Seu caminho", a pílula "7 · Sua surpresa · ... Fase 7" encostava/cortava na borda a 360 px. Agora fica com respiro dos lados e quebra a linha se precisar -->
 <script>if(typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE){var f8=document.createElement("style");f8.textContent="#nacam .nccap{box-sizing:border-box;max-width:calc(100% - 24px);margin-left:12px;margin-right:12px;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.3}";document.head.appendChild(f8);}</script>
 <!-- 11/12 · Faixa 5 (só na prévia, Noite que acende): tela 13 (volta) com o cartão, a frase e o "Continuar" da mesma fase -->

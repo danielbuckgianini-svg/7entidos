@@ -100,6 +100,9 @@ function prova(tema){ const L=[];
   SENT.forEach(s=>{ const o=resp["gosto_"+s.id]; if(o && temasDe(o).includes(tema)) L.push(o); });
   const amo = resp.tesouro_r1 || {};
   Object.keys(TAG).forEach(nome=>{ if(amo[slugT(nome)]==="amo" && temasDe(nome).includes(tema) && !L.includes(nome)) L.push(nome); });
+  /* 11/12 18h55 · Sala 33 (rejogo2, item 15): "Música e movimento" mostrava "Você escolheu: açaí e dançar". Na frase de música e movimento
+     só entra o que é música ou movimento. */
+  if(NA_RT && tema==="alegria"){ const M=/m[uú]sic|dan[cç]|samba|forr[oó]|cant|bicicleta|pular|onda|trilha|caminh|corr|festa|risada/i; const L3=L.filter(x=>M.test(x)); L.length=0; L.push(...L3); }
   if(provaUsou){ const L2=L.filter(x=>!provaUsou.has(x)); if(L2.length){ L.length=0; L.push(...L2); } else return ""; }
   if(!L.length) return "";
   const n = L.slice(0,2).map(x=>x.toLowerCase()); if(provaUsou) L.slice(0,2).forEach(x=>provaUsou.add(x));

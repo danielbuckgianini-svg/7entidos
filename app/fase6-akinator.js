@@ -37,7 +37,7 @@ var LEIT = {
   tema:{ natureza:"o verde e a água são onde você recarrega", pessoas:"a sua energia volta quando tem gente querida por perto", aconchego:"o seu sossego mora dentro de casa",
     calma:"o silêncio é onde você recarrega", alegria:"o movimento te devolve a leveza", memoria:"as lembranças são o seu lugar seguro" },
   sentido:{ visao:"os seus olhos chegam antes de tudo", audicao:"um som muda o seu dia antes de você perceber", tato:"o toque é o seu jeito de saber que está tudo bem",
-    olfato:"um cheiro te leva longe em um segundo", paladar:"um sabor bom é o seu jeito de se dar carinho", equilibrio:"o seu corpo pede um ritmo mais lento", corpo:"o seu corpo avisa antes da cabeça" },
+    olfato:"um cheiro te leva longe em um segundo", paladar:"você repara no sabor das coisas e aproveita cada pedaço", equilibrio:"o seu corpo pede um ritmo mais lento", corpo:"o seu corpo avisa antes da cabeça" },
   motivo:{ soc:"o que te faz bem vem dividido: sozinha, vale menos", pau:"você precisa desligar para voltar inteira", sen:"você vive o momento pelos sentidos, não pela cabeça",
     con:"um agrado no fim te dá força para começar", jei:"você floresce quando ninguém te apressa", des:"vencer um desafio te enche de orgulho" },
   tipo:{ ext:"a sua energia cresce com gente e movimento", abe:"o novo te acende", gen:"cuidar é o seu jeito de estar bem", org:"o que é seu de sempre te dá chão", cal:"a calma é o seu combustível" }
@@ -65,7 +65,11 @@ function topo(){ try{ if(typeof window.rgSaiF4 === "function") window.rgSaiF4();
 function img(a){ return ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + a; }
 function brisa(t){ return '<div class="rg-reforco"><img src="' + img("brisa-nova.jpg") + '" alt="Brisa"><p><small>Brisa</small>' + t + '</p></div>'; }
 function ler(){ var s = null; try{ s = JSON.parse(localStorage.getItem(K) || "null"); }catch(x){} return s && s.v === 2 ? s : null; }
-function grava(s){ try{ if(s && s.pontes) atualizaGaveta(s); }catch(x){} try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} try{ localStorage.setItem(KP, JSON.stringify(resumoPontes(s))); }catch(x){} }
+function grava(s){
+  /* 11/12 18h40 · Sala 33 (conectarIA_1832, item 10 do rejogo2): a resposta da IA chega enquanto ela já joga; depois a F6 gravava por cima
+     com uma cópia antiga, sem a IA, e o fim mostrava "IA: não foi pedida". Agora a resposta da IA já guardada nunca se perde. */
+  try{ if(s && !s.ia){ var v0 = JSON.parse(localStorage.getItem(K) || "null"); if(v0 && v0.v === 2 && v0.ia && v0.comecou === s.comecou) s.ia = v0.ia; } }catch(x){}
+  try{ if(s && s.pontes) atualizaGaveta(s); }catch(x){} try{ localStorage.setItem(K, JSON.stringify(s)); }catch(x){} try{ localStorage.setItem(KP, JSON.stringify(resumoPontes(s))); }catch(x){} }
 function novo(){ return { v:2, i:0, n:0, atual:null, pontes:null, usadas:{}, comecou:Date.now(), log:[] }; }
 function rotPeca(d, id){ var g = G(); return d + ": " + (((g.NOME || {})[d] || {})[id] || id); }
 function candidatas(){ var g = G(); g.atualiza(); return g.entrega().hipoteses.slice(0, 6).map(function(h){
@@ -212,6 +216,12 @@ function caiu(p){ return p.fora || p.contra >= 2; }
    As cenas e o anti-horóscopo da Fase 6 contam como mais uma vez (não como fase nova): sozinhos não abrem o portão.
    ===================================================================== */
 var PORTAO_CORTE = 6, PORTAO_FASES = 2, TIRA_TEIMA_MAX = 2, GAV = null;
+function NOITE6(){ return typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE; }
+var R_QUERIDO = /querid|famíl|famil|amig|quem (você|eu) ama|quem (você|eu) gosta|filh|net[oa]s?\b|marido|mãe|\bpai\b/i;
+/* rejogo 11/12 · item 2: o que cada coisa do Tesouro (Fase 1) diz, quando ela responde "Amo" */
+var TESOURO_PECAS = [ [/querid|quem-eu-gosto|quem-eu-amo|abraco|familia|amig|netos|filhos/, ["tema:pessoas","motivo:soc"]], [/silencio|sossego|so-meu/, ["tema:calma","motivo:pau"]],
+  [/ar-livre|planta|jardim|natureza|praia|\bmar\b|verde/, ["tema:natureza"]], [/musica|danc|cantar/, ["tema:alegria"]], [/novela|serie|sofa|cobertor|casa/, ["tema:aconchego"]], [/foto|lembranc|antig/, ["tema:memoria"]] ];
+function TESOURO_NOME(slug){ var t = String(slug).replace(/-/g, " "); t = t.replace(/\balguem\b/, "alguém").replace(/\bsilencio\b/, "silêncio").replace(/\bso meu\b/, "só meu").replace(/\babraco\b/, "abraço").replace(/\bmusica\b/, "música").replace(/\bfaco\b/, "faço"); return t.charAt(0).toUpperCase() + t.slice(1); }
 var NUM_FASE = { gostos:1, jogo:2, regua:3, fase4:4, fase5:5 };
 function pecasDaPista(p){ var L = [], pc = p.pecas || {}, x = p.extra || {}, g = G(), ok = function(d, id){ return g && g.DIMS && g.DIMS[d] && g.DIMS[d].ids.indexOf(id) >= 0; };
   (pc.sentidos || []).forEach(function(sid){ if(ok("sentido", sid)) L.push("sentido:" + sid); });
@@ -219,6 +229,8 @@ function pecasDaPista(p){ var L = [], pc = p.pecas || {}, x = p.extra || {}, g =
   if(x.motivo_porque && ok("motivo", x.motivo_porque)) L.push("motivo:" + x.motivo_porque);
   try{ (window.F1_TEMAS ? F1_TEMAS.temasDe(p.rotulo || p.item || "") : []).forEach(function(tm){ if(ok("tema", tm)) L.push("tema:" + tm); }); }catch(e){}
   if(p.tipo === "hipotese" && ok("tema", p.item)) L.push("tema:" + p.item);
+  /* rejogo 11/12 · item 2: cena com alguém querido ("um abraço apertado de quem você ama", "foto antiga da família") também é pista de gente querida */
+  if(NOITE6() && pc.quem && R_QUERIDO.test(String(pc.quem)) && ok("tema", "pessoas")) L.push("tema:pessoas");
   if(p.tipo === "teste-imagens" && ok("tipo", p.rotulo)) L.push("tipo:" + p.rotulo);
   return L.filter(function(k, i){ return L.indexOf(k) === i; }); }
 function pecasDaPonte(p){ return p.jeito ? ["tema:" + p.ids.tema] : p.dims.map(function(d){ return d + ":" + p.ids[d]; }); }
@@ -234,12 +246,18 @@ function montaGaveta(s){
       if(!p || p.recomecou || p.forca === "fraca") return;
       var n = p.extra && p.extra.numero != null ? +p.extra.numero : null; if(n != null && n <= 3) return;   /* régua baixa não é prova a favor */
       var fase = +p.fase || NUM_FASE[gv], rot = String(p.rotulo || "").slice(0, 60);
+      if(NOITE6() && p.tipo === "motivo" && /^f3:motivo:/.test(p.id || "")) fase = 4;   /* rejogo 11/12 · item 2: as situações da Fase 4 ficam guardadas com o número 3; contam como Fase 4 */
       pecasDaPista(p).forEach(function(k){ var d = k.split(":")[0], pal = (fase <= 2 && (d === "tema" || d === "sentido") && rot && rot !== k.split(":")[1]) ? rot : null;
         viu(k, fase, pal);
         /* 10/12 · S4 · trava 1 (novos): o que ela ESCREVEU ou falou (Fase 3, "Escrever o meu" / momento contado) vale como confirmação
            com as próprias palavras (+3 no portão). Só as peças entram; a frase continua só no celular (Bloco 8). */
         if(p.confirmada || (p.extra && (p.extra.contou_do_jeito_dela === true || p.extra.de === "contou"))) pega(k).confirmou = true; }); }); });
     (F.gavetas.naos || []).forEach(function(p){ var x = p.extra || {}; if(x.dim && p.item) naos[x.dim + ":" + p.item] = 1; }); }
+  /* rejogo 11/12 · item 2: o TESOURO da Fase 1 ("Amo" papo, abraço, cozinhar para quem gosta...) fica em 7e_tesouro e não chegava aqui */
+  if(NOITE6()){ var TS = null; try{ TS = JSON.parse(localStorage.getItem("7e_tesouro") || "null"); }catch(e){}
+    if(TS){ var rr = {}; [TS.r1 || {}, TS.r2 || {}].forEach(function(o){ Object.keys(o).forEach(function(k){ rr[k] = o[k]; }); });
+      Object.keys(rr).forEach(function(slug){ if(rr[slug] !== "amo") return; var nome = TESOURO_NOME(slug);
+        TESOURO_PECAS.forEach(function(t){ if(t[0].test(slug)) t[1].forEach(function(k){ var d = k.split(":")[0]; viu(k, 1, d === "tema" ? nome : null); }); }); }); } }
   /* o pacote das Fases 2, 4 e 5 (fase6-resumo.js): marca a fase, sem contar vez de novo */
   var R = null; try{ R = window.F6_RESUMO ? F6_RESUMO() : null; }catch(e){}
   if(R){ Object.keys((R.fase2 || {}).niveis || {}).forEach(function(sid){ if(R.fase2.niveis[sid] >= 0.5) viu("sentido:" + sid, 2, null, false); });
@@ -254,9 +272,16 @@ function montaGaveta(s){
     ks.forEach(function(k){ var x = pega(k); if(p.provas.cena) x.vezes++; if(p.provas.anti) x.vezes++; if(p.dela || p.provas.retrato) x.confirmou = true; }); });
   Object.keys((s && s.conf) || {}).forEach(function(k){ pega(k).confirmou = true; });
   Object.keys((s && s.negou) || {}).forEach(function(k){ naos[k] = 1; });
+  /* 11/12 19h05 · Sala 33 (teste de verdade da Cida): "o que te faz bem vem dividido" (motivo:soc) É gente querida. As fases de um contam
+     para o outro; e os sentidos (sabor, cheiro…) aparecem em toda fase só por existirem, então valem metade das fases (antes o "sabor bom"
+     passava na frente de gente querida, que ela escolheu no Tesouro, nas situações da F4 e na F6). */
+  if(NOITE6() && Gv["motivo:soc"] && !naos["motivo:soc"]){ var gq = pega("tema:pessoas"), so = Gv["motivo:soc"];
+    so.fases.forEach(function(f){ if(gq.fases.indexOf(f) < 0) gq.fases.push(f); }); gq.fases.forEach(function(f){ if(so.fases.indexOf(f) < 0) so.fases.push(f); });
+    gq.vezes += so.vezes; if(so.confirmou) gq.confirmou = true; }
   /* a força e o corte */
   Object.keys(Gv).forEach(function(k){ var x = Gv[k]; x.nao = !!naos[k];
-    x.forca = 2 * x.fases.length + Math.min(3, x.vezes) + (x.confirmou ? 3 : 0); });
+    var nf = NOITE6() && k.indexOf("sentido:") === 0 ? Math.ceil(x.fases.length / 2) : x.fases.length;
+    x.forca = 2 * nf + Math.min(3, x.vezes) + (x.confirmou ? 3 : 0); });
   /* contradição: se uma pista FORTE (que passa no corte) e mais forte diz o oposto, esta perde 5 (conta sobre a força antes do desconto) */
   Object.keys(Gv).forEach(function(k){ Gv[k].base = Gv[k].forca; });
   Object.keys(Gv).forEach(function(k){ var x = Gv[k], tg = tagsChave(k); if(!tg.length) return;
@@ -619,7 +644,9 @@ function pico(s){
   /* 10/12 · hackathon F6 (prévia): o fecho diz o que ela ganhou ("Confirmei N coisas sobre você") e mostra o que eu guardo, em frases curtas;
      se ela tirou tudo, o "não" dela vence: "Ainda não acertei, vamos com calma amanhã". O botão diz para onde vai. */
   if(PREVIA){ try{ window.FICHA && FICHA.marcaFase(6); }catch(x){} try{ LIB.terminou(6); }catch(x){}   /* a carta do fim da Fase 6 vem por cima deste fecho, com "Seguir para a Fase 7" */
-    var guardo = conf.slice(0, 3).map(function(p){ return curta(p.leitura); }).filter(Boolean);
+    /* 11/12 18h45 · Sala 33 (rejogo2, item 12): frase de DUAS partes ("…, e fica ainda melhor com alguém querido do lado") era cortada na vírgula
+       e a parte da gente querida sumia. Agora as duas partes ficam (a 2ª vira "E também…"). */
+    var guardo = []; conf.slice(0, 3).forEach(function(p){ partes(p.leitura).forEach(function(t){ if(t && guardo.indexOf(t) < 0) guardo.push(t); }); });
     var jaIni = {}; guardo = guardo.map(function(t){ var i = t.indexOf(", "); if(i < 0) return t; var ini = t.slice(0, i);   /* a parte igual aparece só uma vez */
       if(!jaIni[ini]){ jaIni[ini] = 1; return t; } var r = t.slice(i + 2).replace(/^e\s+/i, ""); return "E também " + r; });
     /* 11/12 · rodada 2: o que ELA escolheu no tira-teima (ex.: "Gente querida") vale, mesmo se o retrato juntou demais e ela disse "Quase" */
@@ -647,11 +674,20 @@ function fotoLivre(t, usadas){ var resto = String(t || "").replace(/^E também /
   for(var g = 0; g < 4 && resto; g++){ f = NOITE_FOTO_TEMA(resto); p = NOITE_PILULA(resto); if(!f || usadas[f]) f = LEQUE_EXTRA[p] || null; if(f && !usadas[f]) return { f:f, p:p };
     var i = resto.search(/,\s|\se\s/); resto = i > 0 ? resto.slice(i + 2).replace(/^e\s+/, "") : ""; }
   return null; }
-function leque(guardo){ var usadas = {}, F = guardo.map(function(t){ var x = fotoLivre(t, usadas); if(!x) return null; usadas[x.f] = 1; return x; }).filter(Boolean).slice(0, 3);
+function leque(guardo){ var usadas = {}, F = guardo.slice(0, 3).map(function(t){ var x = fotoLivre(t, usadas);
+    /* 11/12 · rejogo item 4: "Confirmei 2 coisas" e mostrava 1 (a 2ª não achava foto). Agora cada coisa confirmada aparece: sem foto do tema, usa uma das fotos da Brisa ainda não usada, com o nome da coisa */
+    if(!x){ var pl = (window.NOITE_PILULA && NOITE_PILULA(t)) || cap(String(t).replace(/^E também /i, "").split(/[,.]/)[0].split(/\s+/).slice(0, 3).join(" ")), f2 = LEQUE_EXTRA[pl] || Object.keys(LEQUE_EXTRA).map(function(k){ return LEQUE_EXTRA[k]; }).filter(function(f){ return !usadas[f]; })[0];
+      x = f2 ? { f:f2, p:pl } : null; }
+    if(!x) return null; usadas[x.f] = 1; return x; }).filter(Boolean);
   var fr = String(guardo[0] || "").replace(/^E também /, "");
   return (F.length ? '<div class="f6k-leque n' + F.length + '">' + F.map(function(x){ return '<figure><img src="' + NOITE_FOTO_SRC(x.f) + '" alt=""><span>' + e(x.p) + '</span></figure>'; }).join("") + '</div>' : '') +
     '<p class="f6k-aspas">“' + e(fr.replace(/[.!…\s]+$/, "")) + '”</p><p class="f6k-bau">Isso vai para o seu baú.</p>'; }
 /* 10/12 · hackathon F6: frase curta, sem cortar no meio (até o 1º ponto, no máximo ~14 palavras inteiras) */
+function partes(t){ t = String(t || "").trim(); if(!t) return []; var a = t.split(/(?<=[.!?])\s+/)[0];
+  if(a.split(/\s+/).length <= 16) return [curta(a)]; var i = a.indexOf(", "); if(i < 0) return [curta(a)];
+  var c1 = a.slice(0, i), c2 = a.slice(i + 2).replace(/^e\s+/i, "").replace(/[.!?]*$/, "");
+  if(c1.split(/\s+/).length < 4 || c2.split(/\s+/).length < 3) return [curta(a)];
+  return [cap(c1) + ".", "E também " + c2 + "."]; }
 function curta(t){ t = String(t || "").trim(); if(!t) return ""; var a = t.split(/(?<=[.!?])\s+/)[0], w = a.split(/\s+/);
   if(w.length > 16){ var c = a.split(/[,;:]\s+/)[0]; if(c.split(/\s+/).length >= 4 && c.split(/\s+/).length <= 16) a = c; }
   return a.replace(/[,;:]$/, "").replace(/([^.!?])$/, "$1."); }

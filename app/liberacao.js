@@ -183,6 +183,9 @@ function terminou(n){
   /* 11/12 · Sala 33 (erro 1 dos blocos 2 a 5): se ela já terminou uma fase MAIS ADIANTE, esta só fica anotada, sem carta e sem Tira-Teima
      (antes, a carta da Fase 2 aparecia atrasada em cima do baú da Fase 7) */
   for(var m = n + 1; m <= 7; m++){ if(s.fim[m] != null) return true; }
+  /* 11/12 18h · Sala 33 (rejogo, item 1): a carta da Fase 3 ("Seguir para a Fase 4") abria no MEIO da Fase 6, porque a F6 relê a régua
+     e isso anotava o fim da F3 atrasado. Se ela já começou uma fase 2 ou mais adiante, a fase antiga só fica anotada, sem carta. */
+  for(var k = n + 2; k <= 7; k++){ if(comecouFase(k)) return true; }
   try{ document.dispatchEvent(new CustomEvent("7e-fase-terminou", { detail:{ fase:n } })); }catch(e){}
   return true;
 }

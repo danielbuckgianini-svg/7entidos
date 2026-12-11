@@ -670,15 +670,30 @@ function humor(d){ var m = (d && d.manha) || {};
    Só na Noite que acende (prévia). Sem ponte confirmada na F6, fica como antes. */
 var F6_DISSE = { pessoas:"a sua energia volta quando tem gente querida por perto", natureza:"o verde e a água são onde você descansa de verdade", calma:"o silêncio é onde você descansa de verdade",
   aconchego:"o seu sossego mora dentro de casa", alegria:"o movimento te devolve a leveza", memoria:"as lembranças são o seu lugar seguro" };
-var F6_CONVITE = { pessoas:"Hoje, chama alguém que você ama para viver um pedacinho disso junto, nem que seja por uma mensagem.",
-  natureza:"Hoje, dá dez minutos para o verde ou para o céu: uma janela aberta já vale.", calma:"Hoje, separa dez minutos de silêncio só seus, com o celular longe.",
-  aconchego:"Hoje, deixa um canto da casa gostoso e fica ali dez minutos, sem pressa.", alegria:"Hoje, coloca uma música que você gosta e deixa o corpo mexer um pouco.",
-  memoria:"Hoje, pega uma foto antiga e conta a história dela para alguém." };
+var F6_CONVITE = { pessoas:"Chama quem você ama para viver isso junto, nem que seja por uma mensagem.",
+  natureza:"Dá dez minutos para o verde ou para o céu, nem que seja da janela.", calma:"Separa dez minutos de silêncio só seus, com o celular longe.",
+  aconchego:"Deixa um canto da casa gostoso e fica ali dez minutos, sem pressa.", alegria:"Coloca uma música que você gosta e deixa o corpo mexer.",
+  memoria:"Pega uma foto antiga e conta a história dela para alguém." };
 function tema6(){ var R = null; try{ R = F6_PONTES(); }catch(x){} if(!R) return null;
   var P = (R.pontes || []).filter(function(p){ return p.passou && p.ids && p.ids.tema; }).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0); });
-  var t = P[0] ? P[0].ids.tema : (R.confTemas || [])[0]; return F6_DISSE[t] ? { tema:t, cuida:(R.gaveta || []).some(function(x){ return x.chave === "tipo:gen" && x.passa && !x.nao; }) } : null; }
-function convite6(){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE)) return ""; var t = tema6(); if(!t) return "";
-  return " E aqui você me confirmou que " + F6_DISSE[t.tema] + ". " + F6_CONVITE[t.tema] + (t.cuida ? (t.tema === "pessoas" ? " Você cuida de todo mundo; esse momento é de vocês." : " Você cuida de todo mundo; esse momento é seu.") : ""); }
+  var t = P[0] ? P[0].ids.tema : (R.confTemas || [])[0];
+  /* 11/12 19h05 · Sala 33: ela confirmou "o que te faz bem vem dividido" (motivo, sem tema) → é gente querida; senão, o sinal mais forte da F6 */
+  if(!t && (R.pontes || []).some(function(p){ return p.passou && p.ids && p.ids.motivo === "soc"; })) t = "pessoas";
+  if(!t && R.sinal && R.sinal.tema) t = R.sinal.tema;
+  var MOT_T = { pau:"calma", jei:"aconchego", sen:"natureza" };
+  if(!t){ var pm = (R.pontes || []).filter(function(p){ return p.passou && p.ids && MOT_T[p.ids.motivo]; })[0]; if(pm) t = MOT_T[pm.ids.motivo]; }
+  return F6_CONVITE[t] ? { tema:t } : null; }
+/* rejogo 11/12 · item 5 (Samuel, Nizan): a carta em 2 frases: "Hoje é dia de <o 10 dela>." + o convite do que a F6 confirmou. */
+function convite6(dx, h){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE)) return ""; var t = tema6(); if(!t) return "";
+  var d = String(dx || "").replace(/,?\s*(com|ao lado de|junto d[eao]s?)\s+(quem|alguém|algu[eé]m que)\s+voc[eê]\s+ama[^,.]*/i, "").replace(/[,\s]+$/, "");
+  if(d.split(/\s+/).length < 3) d = String(dx || "").replace(/[,\s]+$/, "");
+  if(!d) return F6_CONVITE[t.tema].replace(/ isso /, " um momento ");
+  /* 11/12 18h50 · Sala 33 (rejogo2, item 13): se ela disse COM QUEM ("com as amigas"), a carta usa as palavras dela (antes: "alguém");
+     e o humor do dia entra ("animada"). */
+  var cv = F6_CONVITE[t.tema], m = /,?\s*\bcom\s+((?:as|os|a|o|minhas?|meus?)\s+[a-zà-úç]+(?:\s+[a-zà-úç]+)?)\s*$/i.exec(d);
+  if(m && R_GENTE.test(m[1])){ d = d.slice(0, m.index).replace(/[,\s]+$/, ""); var quem = m[1].replace(/^minhas\s/i, "as suas ").replace(/^minha\s/i, "a sua ").replace(/^meus\s/i, "os seus ").replace(/^meu\s/i, "o seu ").replace(/\bminha\b/i, "sua").replace(/\bmeu\b/i, "seu");
+    cv = "Chama " + quem + " e marca esse momento, nem que seja por uma mensagem."; }
+  return (h === "animada" ? "Você está animada: hoje é dia de " : "Hoje é dia de ") + d + ". " + cv; }
 function textoCerteza(oque, h, frase, dez){
   if(!oque || String(oque).trim().length < 3 || ROTULO_TECNICO.test(String(oque).trim())){   /* 11/12 · erro F7: nunca molde pela metade */
     var F0 = null; try{ F0 = fios().dez; }catch(x){}
@@ -690,8 +705,8 @@ function textoCerteza(oque, h, frase, dez){
     var dx = naVoce((x + q).replace(/\s*·\s*/g, ", ")).replace(/[.!…\s]+$/, "");
     var ini0 = "Você me disse que o seu 10 é " + dx + ".";
     if(h === "cansada") return ini0 + " Hoje, dois minutinhos disso, nem que seja lembrando, já bastam.";
-    var cv = convite6();   /* 11/12 · rodada 2 (Elias 1-2, Nizan): junta o 10 com o que a F6 confirmou e dá um convite concreto */
-    if(cv) return ini0 + cv;
+    var cv = convite6(dx, h);   /* 11/12 · rodada 2 (Elias 1-2, Nizan): junta o 10 com o que a F6 confirmou e dá um convite concreto */
+    if(cv) return cv;   /* rejogo item 5: no máximo 2 frases curtas */
     if(h === "animada") return ini0 + " Hoje, que tal viver isso com alguém?";
     return ini0 + " Hoje tem um momento pra isso."; }
   var ini = frase ? "Você me contou: “" + String(frase).replace(/[.!…\s]+$/, "") + "”." : "Você me contou que ama " + x + ".";
