@@ -66,7 +66,7 @@ usaPub(PUB);
    Tabela fácil de trocar: cada faixa de idade → vídeo. Fora da tabela (ou "Prefiro não dizer"): Yara.
    A etiqueta "luzia" no link continua valendo como atalho (ganha da idade).
    Por enquanto só no link da prévia. Para ligar no app oficial (só com o ok do Daniel): VIDEO_IDADE_NO_AR = true. */
-var VIDEO_IDADE_NO_AR = false;
+var VIDEO_IDADE_NO_AR = true;   /* 11/12 14h41 · ok do Daniel (okOficial_1441): só o vídeo pela idade vai ao oficial */
 var VIDEO_IDADE = VIDEO_IDADE_NO_AR || (typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA);
 var FAIXAS_VIDEO = [ { de:18, ate:29, video:"luzia" } ];
 var ETIQUETA = PUB;   /* "luzia" se veio pela etiqueta (ou já guardado no aparelho) */
