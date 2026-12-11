@@ -1484,12 +1484,32 @@ const OPCOES_MOT = {   /* 01/12: 6ª frase de cada situação = Desafio (aprovad
    e a palavra com artigo em cima da frase (ex.: "A pausa" / "Ninguém me pedir nada por umas horas"). */
 const F4_PAL = {soc:["people","Gente querida"], pau:["pause_circle","Um respiro"], sen:["sparkle","O gostinho"], con:["gift","Um agrado"], jei:["compass_northwest","Do meu jeito"], des:["trophy","Superar um pouco"]};   /* 10/12 · hackathon F4: rótulos calorosos (antes "A recompensa", "O desafio") */
 const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<span class="rg-mic">${FLUENT(x[0])}</span><b class="rg-mpal">${x[1]}</b>` : ""; }) : null;
+/* 11/12 · Sala 33, faixa 9 (SÓ NA PRÉVIA, PREVIA_SITE): cada foto da Fase 4 mostra o que a pergunta e a pílula dizem.
+   1) A foto de cima só repete a foto da Fase 1 quando ela mostra a própria situação da pergunta
+      (ex.: "Cidade iluminada à noite" levava a "passeia numa loja ou no shopping"; "Banho morno" a "água bem fresquinha").
+      Senão, vai a foto da situação (fotos-canva/sit-<id>), feita para a pergunta.
+   2) Pílula "O gostinho": sai a mulher de olhos fechados com manta (parecia "Um respiro"), entra o chocolate derretendo na boca.
+      Pílula "Do meu jeito": sai a mão escolhendo manga na feira, entra ela arrumando a casa do jeito dela. */
+const F4_PREV = typeof PREVIA_SITE!=="undefined" && PREVIA_SITE;
+const F4_F1_CASA = {praia:["Pôr do sol na praia","Areia nos pés","Nadar no mar","Pular ondas"], ceu:["Céu estrelado"], arte:["Um mural colorido de grafite"],
+  fotos:["Fotos antigas de família","Foto antiga da família"], mar:["Som do mar","Barulho do mar"], samba:["Música ao vivo","Roda de samba","Violão"],
+  chuva:["Chuva no telhado"], silencio:["Silêncio total","Silêncio da madrugada"], cobertor:["Cobertor macio","Cobertor no frio"], agua:["Água gelada"],
+  abraco:["Abraço apertado"], comidavo:["Comida de vó","Arroz com feijão","Feijoada"], padaria:["Doce de padaria","Pão saindo do forno","Pão de queijo","Sonho de padaria","Pão quentinho"],
+  feira:["Fruta fresca","Feira de frutas colorida"], cafe:["Café passado na hora","Cheiro de café","Café passando"], plantas:["Terra molhada","Flores coloridas"],
+  perfume:["Perfume de alguém querido","Perfume de quem você ama"], danca:["Dançar","Dançar forró"], rede:["Balançar numa rede","Balançar na rede","Deitar na rede"],
+  bike:["Andar de bicicleta"], prancha:["Ficar de pé numa prancha"], alongar:["Alongar","Alongamento"], correr:["Correr"], hidro:["Nadar","Hidroginástica"],
+  respirar:["Deitar e respirar fundo","Respirar fundo","Deitar na grama"], orla:["Caminhar na praia"], cozinhar:["Bolo no forno"]};
+const f4F1Casa = (id,nome) => !F4_PREV || (F4_F1_CASA[id]||[]).includes(nome);
+if(F4_PREV){ const F4_FOTO_MOT = {sen:["regua-chocolate-derretendo-devagar-na-boca.png","50% 45%"], jei:["regua-arrumar-a-casa-do-meu-jeito.png","50% 12%"]};   /* [foto, ponto do recorte: o rosto e as mãos à vista] */
+  const trocaMot = () => document.querySelectorAll("#palco .na-motfotos .rg-mot[data-m] .na-mft img:not([data-f4])").forEach(im=>{
+    const f=F4_FOTO_MOT[im.closest(".rg-mot").dataset.m]; im.dataset.f4="1"; if(f){ im.style.objectPosition=f[1]; im.setAttribute("src",CANVA+f[0]); } });
+  new MutationObserver(trocaMot).observe(document.documentElement,{childList:true,subtree:true}); }
 let rgMSel={a:null,b:null};
 function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
   rgMSel={a:null,b:null}; window.rgMotQuase=null; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
-  const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
+  const ft = j>=0 && f4F1Casa(id,g[j]) ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
   const pl4 = CORR && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
   const cont4 = pl4 ? `<p class="rg-faltam">Situação ${pl4.filter(x=>(RG.f4Rodada||[]).includes(x)).length+1} de ${pl4.length}</p>` : "";
   mostra(`<div class="rg-colfoto${pl4?" rg-f4curta":""}">${ft}</div>${cont4}
@@ -1708,13 +1728,17 @@ function rgF4Dois(){ try{ if(!temF3()) return []; const F=rgF3(), c={}; const ro
 window.rgF4Isso = function(sim){ click(); RG.f4Confirmou=sim?"sim":"nao"; rgSalva();
   try{ if(window.FICHA) FICHA.escreve(4,{id:"f4:confirma",tipo:"prova",item:rgF4Dois().join("+"),rotulo:sim?"confirmou os motivos":"disse que não são os motivos",forca:sim?"forte":"fraca"}); }catch(e){}
   rgF4Fim(); };
-function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou;
+/* 11/12 · Sala 33, faixa 10 (SÓ NA PRÉVIA, PREVIA_SITE): a frase do fim fica inteira e com as MESMAS palavras das pílulas
+   (antes: "Você busca pausa e pessoas.", parecia cortada, e "pausa"/"pessoas"/"desafio" não eram as pílulas "Um respiro"/"Gente querida"/"Superar um pouco"). */
+const MOT_BUSCA_P = {soc:"estar com gente querida",pau:"ter um respiro",sen:"sentir o gostinho das coisas",con:"ganhar um agrado",jei:"fazer do seu jeito",des:"superar um pouco"};
+const MOT_F7_P = {soc:"mais momentos com gente querida",pau:"mais respiros no seu dia",sen:"mais cheiros, sabores e toques",con:"mais agrados pequenos",jei:"mais coisas do seu jeito",des:"mais desafios gostosos"};
+function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou; const BUSCA=F4_PREV?MOT_BUSCA_P:MOT_BUSCA, F7=F4_PREV?MOT_F7_P:MOT_F7;
   const nomes=D.map(k=>MOT_CURTO[k]), junta=a=>a.length>1?a[0]+" e "+a[1]:a[0]||"";
   let meio="";
   if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;
-  else if(!ok) meio=`<p class="sub" style="font-size:20px">${typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?`Pelo que você escolheu, você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.`:`Hoje você escolheu mais ${esc(junta(nomes))}.`}</p><h2>Isso é você?</h2>
+  else if(!ok) meio=`<p class="sub" style="font-size:20px">${typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?`Pelo que você escolheu, você busca ${esc(junta(D.map(k=>BUSCA[k])))}.`:`Hoje você escolheu mais ${esc(junta(nomes))}.`}</p><h2>Isso é você?</h2>
     <div class="ti-com"><button class="btn" type="button" onclick="rgF4Isso(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="rgF4Isso(false)">Não muito</button></div>`;
-  else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>MOT_F7[k])))}.</p>`;
+  else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>F7[k])))}.</p>`;
   else meio=`<h2>Tudo bem. O que vale é o que você sente.</h2><p class="sub" style="font-size:20px">Eu continuo prestando atenção nas próximas fases.</p>`;
   const segue = !D.length || ok ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
   const festa=ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):"";   /* 11/12 · correção (Noite): uma planta só na tela (sem a do topo quando a da festa aparece) */
