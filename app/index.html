@@ -1883,7 +1883,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   const el=c2.querySelector("#vleg"), lb=c2.querySelector("#vlegb"), area=c2.querySelector("#momento"), t0=Date.now();
   /* 10/12 · correções do time, item 3 (SÓ NA PRÉVIA): o momento de olhos fechados não fica parado. Foto suave do lugar no fundo,
      barra de tempo com "Faltam N s" e o toque responde desde o 1º segundo (antes: 20 a 50 s sem nada mudando na tela) */
-  if(CORR){ const FOTO_M={praia:"viagem-praia.webp",livro:"viagem-livros.webp",limao:"viagem-limao.webp",limaoMilk:"viagem-limao.webp",milk:"viagem-milkshake.webp"};
+  if(CORR){ const FOTO_M=Object.assign({praia:"viagem-praia.webp",livro:"viagem-livros.webp",limao:"viagem-limao.webp",limaoMilk:"viagem-limao.webp",milk:"viagem-milkshake.webp"}, window.FOTO_DELA||{});   /* 11/12 · Daniel: o momento com o cheiro/sabor DELA também tem a foto dela no fundo */
     if(FOTO_M[id]){ area.classList.add("vcomfoto"); const fi=document.createElement("img"); fi.className="vfoto"; fi.src=FOTO_M[id]; fi.alt=""; area.insertBefore(fi,area.firstChild); }
     const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
     const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
@@ -2030,14 +2030,14 @@ const JOGOS={
           if(CORR&&c4) c4.addEventListener("pointerdown",()=>{ if(foi||!aindaNoJogo(s)) return; foi=true; depois(); },{once:true});   /* 10/12 · item 3: o toque já começa o momento (antes esperava 3 s sem responder) */
           setTimeout(()=>{ if(foi||!aindaNoJogo(s)||!document.body.contains(c4)) return; foi=true; depois(); },3000); });
         const sb=PREVIA?resp.gosto_paladar:null;   /* 10/12 · hackathon F2 (prévia): o 2º momento é com o sabor que ELA escolheu na Fase 1 (antes, sempre o milkshake) */
-        if(sb){ ROTEIRO.saborDela=`Agora troque. ${sb}, do jeito que você gosta. [2] Sinta o cheiro antes. [3] A primeira mordida… devagar… [4] Repare no que muda na sua boca… [3] Abra os olhos.`; FOTOV[sb]=foto(s.id,s.o.indexOf(sb)); NOME_SB=sb; }
+        if(sb){ ROTEIRO.saborDela=`Agora troque. ${sb}, do jeito que você gosta. [2] Sinta o cheiro antes. [3] A primeira mordida… devagar… [4] Repare no que muda na sua boca… [3] Abra os olhos.`; FOTOV[sb]=foto(s.id,s.o.indexOf(sb)); NOME_SB=sb; (window.FOTO_DELA=window.FOTO_DELA||{}).saborDela=FOTOV[sb]; }
         intro("Agora, um momento de sentir.",()=>viagem(null,"limao",s,c3=>{ if(!aindaNoJogo(s)) return;
           if(!volta) return pergunta(c3);
           sb ? viagem(null,"saborDela",s,pergunta,"Momento do sabor: "+sb.toLowerCase()) : viagem(null,"milk",s,pergunta,"Momento do sabor: o milkshake"); },"Momento do sabor: o limão"));   /* 10/12 · Vicente 2.3 (só na prévia): o mesmo nome do começo ao fim ("o milkshake", como na pergunta seguinte) */ }  /* 04/12 noite (item 38): limão primeiro; depois UMA tela só do milkshake */
     }); },
   /* Momento do cheiro (antes "Viagem do cheiro"): momento guiado pela imaginação, de olhos fechados, na voz da Brisa (Praia ou Livro na estante) */
   olfato(s,fim){ const ch=PREVIA?resp.gosto_olfato:null, chJ=ch?s.o.indexOf(ch):-1;   /* 10/12 · hackathon F2 (prévia): o momento usa o cheiro que ELA escolheu na Fase 1 */
-    if(ch){ ROTEIRO.dela=`Feche os olhos. [2] Puxe o ar pelo nariz… devagar… e solte pela boca. [4] Agora imagine: ${ch.toLowerCase()}, bem perto de você. [3] Respire esse cheiro. [4] Repare no que ele traz: um lugar, uma pessoa, uma hora do dia. [4] Fique um pouco com ele. [4] Quando quiser, abra os olhos devagar.`; }
+    if(ch){ ROTEIRO.dela=`Feche os olhos. [2] Puxe o ar pelo nariz… devagar… e solte pela boca. [4] Agora imagine: ${ch.toLowerCase()}, bem perto de você. [3] Respire esse cheiro. [4] Repare no que ele traz: um lugar, uma pessoa, uma hora do dia. [4] Fique um pouco com ele. [4] Quando quiser, abra os olhos devagar.`; (window.FOTO_DELA=window.FOTO_DELA||{}).dela=foto(s.id,chJ); }
     mostra(`${cab(s,"Escolha um momento e sinta o cheiro.")}<div class="viagens${ch?" tres":""}">${ch?`<button class="opt viag" data-v="dela"><img src="${foto(s.id,chJ)}" alt=""><span>O seu: ${esc(ch.toLowerCase())}</span></button>`:""}<button class="opt viag" data-v="praia"><img src="viagem-praia.webp" alt=""><span>Uma praia no fim da tarde</span></button><button class="opt viag" data-v="livro"><img src="viagem-livros.webp" alt=""><span>Uma estante de livros antigos</span></button></div>`, c=>{
       c.querySelectorAll(".opt.viag").forEach(b=>b.onclick=()=>{ somJogo(); const v=b.dataset.v; resp.olfato_viagem=v==="praia"?"Praia":v==="dela"?"O cheiro dela: "+ch:"Livro na estante";
         viagem(null,v,s,c=>{ if(!aindaNoJogo(s)) return; fundo(s); c.innerHTML=`${cab(s,"De volta.")}<h2 class="mudou">Você conseguiu sentir o cheiro?</h2><div class="opts">${["Sim","Um pouco","Não"].map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`;
@@ -3042,7 +3042,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=65"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=67"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=20"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -3129,7 +3129,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=5"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->

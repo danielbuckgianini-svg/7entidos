@@ -398,6 +398,17 @@ html.luz-manha .rg-q b.menos,html.luz-tarde .rg-q b.menos{color:#1d5f8a}html.luz
 .rg-motic .rg-lt{grid-area:lt;font-size:18px;line-height:1.35}
 .rg-motic .rg-mtag{grid-area:tag}
 .rg-mot.sel{border-color:var(--ouro);background:rgba(245,197,66,.2)}
+/* 11/12 · Daniel: no fundo claro (Cafuné) o texto das opções da Fase 4 ficava branco e sumia. Cores próprias, com contraste,
+   e ícones e letras maiores. (O acerto de cor do luzes.js não mexe mais nessas opções.) */
+html.idA .rg-mot{background:#fff;border:2px solid #e6cdb9;color:#2B1D16;box-shadow:0 4px 14px -10px rgba(60,40,20,.45)}
+html.idA .rg-mot.rg-motic{grid-template-columns:68px 1fr auto;min-height:92px;padding:12px 16px;column-gap:16px}
+html.idA .rg-motic .rg-mic{width:68px;height:68px;border-radius:18px;background:#F1D9C9;color:#B4532A}
+html.idA .rg-motic .rg-mic svg{width:46px;height:46px}
+html.idA .rg-motic .rg-mpal{font-size:24px;color:#B4532A}
+html.idA .rg-motic .rg-lt{font-size:20px;color:#2B1D16}
+html.idA .rg-mot .rg-mtag{color:#2B1D16}
+html.idA .rg-mot.sel{background:#FBE7D6;border-color:#B4532A;border-style:solid}
+html.idA .rg-mot.sel2{background:#FFF7EE;border-color:#B4532A;border-style:dashed}
 .rg-mot.sel2{border-color:rgba(245,197,66,.75);border-style:dashed;background:rgba(245,197,66,.07)}
 .rg-mtag{flex:none;min-width:44px;font:800 18px "Space Mono",monospace;color:var(--ouro);text-align:right}
 /* V4 · Bloco 4: momento real */
@@ -656,7 +667,8 @@ window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(windo
   RG.col[sid]=n; if(rgColFeito()) RG.colFeito=rgHoje(); rgSalva();
   setTimeout(()=>{ ocupado=false; if(!rgColHoje().length){ fundoCor(null); brilho(null); if(RG.atual&&RG.atual.rodadas) return rgTela(); rgEscolhe(false,!RG.feitos[10]); } else rgColoque(); },420); };
 /* 10/12 · hackathon F3: o nome da faixa em voz alta no toque (voz do celular, só com o som ligado) */
-function rgFalaFaixa(n){ try{ if(!REGUA6||!window.speechSynthesis) return; if(window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()) return;
+/* 11/12 · Daniel: sem voz de robô no app. A faixa não é mais lida pela voz do celular (só a Brisa gravada fala). */
+function rgFalaFaixa(n){ try{ if(window.BRISA_SEM_ROBO!==false) return; if(!REGUA6||!window.speechSynthesis) return; if(window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()) return;
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(LAB(n)+": "+NOM(n)); u.lang="pt-BR"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
 window.rgColVolta = function(){ click(); const i=COLOQUE.findIndex(c=>RG.col[c.sid]==null); if(i>0){ delete RG.col[COLOQUE[i-1].sid]; rgSalva(); } rgColoque(); };
 
