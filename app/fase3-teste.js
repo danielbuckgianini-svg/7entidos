@@ -113,6 +113,8 @@ const css=document.createElement("style"); css.textContent=`
 /* 11/12 · Sala 33, faixa 2 (só na prévia, html.noiteA): no Quiz o nome da foto aparecia 2 vezes (a pílula da Noite + o texto,
    que o acessivel.css forçava a 18 px). Fica só a pílula. */
 html.noiteA .ti-quiz .rg-opf .rg-cap{font-size:0!important}
+html.noiteA .ti-quiz .rg-opf .rg-cap{padding:40px 4px 6px!important}
+html.noiteA .ti-quiz .rg-opf .rg-cap::before{width:100%;box-sizing:border-box;padding:6px 6px!important;hyphens:none}
 /* 11/12 · Sala 33, faixa 4 (só na prévia): o palco centralizava na altura, então a pergunta subia ou descia conforme o tamanho da tela.
    Nas telas de pergunta da F5 (rótulo com .ti-topo, que só existe na prévia) o conteúdo fica preso no alto: a pergunta fica sempre no mesmo lugar. */
 #palco:has(.ti-topo){align-items:start}
