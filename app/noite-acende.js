@@ -23,6 +23,9 @@ var CALMO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").
 var FOTOS = ".foto,.rg-opf,.ti-uma,.ti-gal>button,.f6-op,.cf-esc,.sx-ft,.cj-foto,.f2j-tex,.f2j-seu,.f7c-foto,.viag,.rsm-v,.tex,.pc";
 var css = document.createElement("style"); css.id = "noite-acende-css";
 css.textContent =
+/* 11/12 · a Fraunces e a Nunito Sans vêm do próprio app (não dependem do Google nem da internet) */
+"@font-face{font-family:Fraunces;font-weight:300 900;font-display:swap;src:url(" + PASTA + "fontes/fraunces-wght.woff2) format('woff2')}" +
+"@font-face{font-family:'Nunito Sans';font-weight:300 900;font-display:swap;src:url(" + PASTA + "fontes/nunito-sans-wght.woff2) format('woff2')}" +
 /* fotos: sombra longa (saem do azul) + fio de luz na borda de cima */
 "html.noiteA " + FOTOS.split(",").join(",html.noiteA ") + "{box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85)!important;outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
 "html.noiteA .rg-opf{border-top-color:rgba(255,255,255,.45)!important}" +
@@ -108,12 +111,18 @@ css.textContent =
 /* ---------- telas 13 e 14 (textos do Nizan, 10h35) ---------- */
 "html.noiteA .na-dica7{display:table;margin:4px auto 14px;background:#f4ecdc;color:#1d1b19;border-radius:999px;padding:8px 18px;font-size:20px;font-weight:800;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
 "html.noiteA .f7e-bau1[role=button]:focus-visible{outline:3px solid #f5c542;border-radius:24px}" +
-"html.noiteA .na-volta{position:relative;display:block;width:100%;max-width:420px;aspect-ratio:16/7;margin:14px auto 6px;border-radius:20px;overflow:hidden;background:#0a1128;" +
+"html.noiteA .na-volta{position:relative;display:block;width:100%;max-width:420px;aspect-ratio:5/2;margin:14px auto 14px;border-radius:20px;overflow:hidden;background:#0a1128;" +
   "box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
 "html.noiteA .na-volta img{width:100%;height:100%;object-fit:cover;display:block}" +
-"html.noiteA .na-volta .tag{position:absolute;left:12px;top:12px;background:rgba(5,8,26,.88);color:#fff;border-radius:999px;padding:5px 12px;font-size:17px;font-weight:900}" +
-"html.noiteA .na-volta .lbp{position:absolute;left:0;right:0;bottom:0;padding:40px 10px 10px;background:linear-gradient(transparent,rgba(5,8,26,.92) 70%);display:flex}" +
-"html.noiteA .na-volta .lbp span{background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;padding:6px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}" +
+"html.noiteA .na-volta .lbp{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;background:linear-gradient(transparent,rgba(5,8,26,.88) 72%);display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}" +
+"html.noiteA .na-volta .lbp span{background:rgba(5,8,26,.9);color:#fff;font-weight:900;font-size:18px;line-height:1.2;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}" +
+"html.noiteA .na-volta .lbp .tag{font-weight:800;font-size:17px;color:#f5c542}" +
+"html.noiteA .bvolta .bvfalta{margin:0 0 18px}" +
+"html.noiteA .bvolta:has(.na-volta) .pl-planta{zoom:.62}html.noiteA .bvolta:has(.na-volta) .pl-placa,html.noiteA .bvolta:has(.na-volta) .pl-frase{display:none}html.noiteA .bvolta:has(.na-volta){padding-top:2vh}" +
+"#natrope{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px 16px;text-align:center;background:radial-gradient(120% 60% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2}" +
+"#natrope .nt{max-width:420px;width:100%}#natrope img{display:block;margin:0 auto 24px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}" +
+"#natrope h2{font:700 30px/1.15 Fraunces,Georgia,serif;margin:0 0 18px}" +
+"#natrope p{background:#f4ecdc;color:#1d1b19;font:700 21px/1.4 'Nunito Sans',Manrope,system-ui,sans-serif;border-radius:20px;padding:18px 20px;margin:0 0 24px;box-shadow:inset 0 1.5px 0 #fff,0 18px 30px -14px rgba(0,0,0,.85)}" +
 "html.noiteA .bvolta .bvonde.na-esc{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
 /* ---------- 5) caminho ---------- */
 "#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
@@ -288,10 +297,21 @@ function senteFotos(raiz){ var L = (raiz || document).querySelector("#f7epal:not
   bs.forEach(function(b){ var p = b.dataset.p; b.innerHTML = '<span class="na-mft"><img src="' + PASTA + 'fotos-canva/sentir-' + p.toLowerCase() + '.png" alt=""></span><span class="na-pal">' + esc(p) + '</span>'; }); }
 /* tela 13 · volta: a foto da fase em que ela parou, com "Guardei o seu lugar." */
 function voltaFoto(raiz){ var v = (raiz || document).querySelector(".bvolta"); if(!v || v.querySelector(".na-volta")) return;
-  var a = atual(); if(a < 1 || a > 6) return; var f = FASES[a - 1], onde = v.querySelector(".bvonde");
+  var onde = v.querySelector(".bvonde"), m = onde && /Fase\s*(\d)/.exec(onde.textContent || "");
+  var a = m ? +m[1] : atual(); if(a < 1 || a > 6) return; var f = FASES[a - 1];   /* 11/12 · a fase da foto é a mesma do "Você parou em" e do "Termine a Fase N" */
   var d = document.createElement("div"); d.className = "na-volta";
-  d.innerHTML = '<img src="' + PASTA + 'noite/f' + a + '.webp" alt=""><span class="tag">Fase ' + a + ' · ' + esc(f.nome) + '</span><span class="lbp"><span>Guardei o seu lugar.</span></span>';
+  d.innerHTML = '<img src="' + PASTA + 'noite/v' + a + '.webp" alt=""><span class="lbp"><span class="tag">Fase ' + a + ' · ' + esc(f.nome) + '</span><span>Guardei o seu lugar.</span></span>';
   var cont = v.querySelector(".btn:not(.sec)"); if(onde){ onde.classList.add("na-esc"); onde.parentNode.insertBefore(d, onde); } else if(cont) cont.parentNode.insertBefore(d, cont); }
+/* ---------- 11/12 · "Opa, essa tela tropeçou." (texto do Nizan, tela 19, variação de erro): se um erro do app deixa a tela vazia, ela vê isto, nunca uma mensagem técnica ---------- */
+function tropecou(){ var pc = document.getElementById("palco"); if(!pc || document.getElementById("natrope")) return;
+  if((pc.innerText || "").trim() || pc.querySelector("img,video,canvas,button")) return;   /* a tela tem conteúdo: o erro não travou nada */
+  var d = document.createElement("div"); d.id = "natrope"; d.setAttribute("role", "alert");
+  d.innerHTML = '<div class="nt"><img src="' + PASTA + 'mandala-7.webp" alt="" width="132" height="132"><h2>Opa, essa tela tropeçou.</h2>' +
+    '<p>Fica tranquila: o que você fez está guardado aqui.</p><button type="button" class="btn">Tentar de novo</button></div>';
+  d.querySelector("button").onclick = function(){ location.reload(); }; document.body.appendChild(d); }
+window.addEventListener("error", function(e){ if(e && e.target && e.target !== window) return; setTimeout(tropecou, 1500); });
+window.addEventListener("unhandledrejection", function(){ setTimeout(tropecou, 1500); });
+window.NOITE_TROPECOU_TESTE = function(){ var pc = document.getElementById("palco"); if(pc) pc.innerHTML = ""; tropecou(); };
 /* ---------- passa em cada tela nova ---------- */
 function passa(raiz){ try{ voltaFoto(raiz); senteFotos(raiz); motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
 var agendado = false;

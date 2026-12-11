@@ -135,17 +135,19 @@ function cartao(p, cn){
    3 linhas do que ela ganha (ícone + palavra), botão ouro "Abrir as fases", pagamento em palavras simples, "Agora não" escrito. */
 function cartaoRecarga(cn){
   var g = precosPlay && precosPlay[SKU.pro.passe], preco = cn === "play" ? (g ? g.texto : (precosPlay ? "O preço ainda não chegou da loja" : "…")) : RECARGA_PIX;
-  var lista = '<ul class="pl-itens pl-ganha">' + [
-      ["✦", "As 5 fases que faltam (Fases 3 a 7)"] ].concat(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE
-        ? [["☀", "O baú e uma surpresa sua, todo dia"], ["♥", "Não renova sozinha. Sem susto."]]   /* 11/12 · tela 15, texto do Nizan (preço e pagamento iguais) */
+  var NA = typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE;
+  /* 11/12 · tela 15 na Noite que acende (correção do Bloco 6): 2 linhas com um ponto dourado no lugar do emoji; o "Não renova sozinha" fica logo acima do botão, sem a frase repetida (preço e pagamento iguais) */
+  var lista = '<ul class="pl-itens pl-ganha' + (NA ? ' pl-na' : '') + '">' + [
+      ["✦", "As 5 fases que faltam (Fases 3 a 7)"] ].concat(NA
+        ? [["☀", "O baú e uma surpresa sua, todo dia"]]
         : [["☀", "A companhia do dia, na Fase 7"], ["♥", "Tudo o que você fez fica com você"]]).map(function(x){
-    return '<li class="on"><i aria-hidden="true">' + ic7(x[0]) + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
+    return '<li class="on"><i aria-hidden="true">' + (NA ? '<span class="pl-pt"></span>' : ic7(x[0])) + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
   if(cn === "procura") return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' + lista +
     '<button type="button" class="pl-bt" data-acao="procura">Quero a Recarga</button></article>';
   var como = cn === "play" ? "Pagamento pelo Google Play, em 1 toque. As fases abrem na hora." : "Pagamento por Pix. Assim que o Pix cair, as fases abrem.";
   return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
     '<div class="pl-valor"><div class="pl-preco pl-preco-r' + (cn === "play" && !g ? " pl-carrega" : "") + '"><b>' + preco + '</b></div><p class="pl-por">por 30 dias</p></div>' +
-    lista + '<p class="pl-conf">Paga uma vez, vale 30 dias. Sem renovação automática.</p>' +
+    lista + (NA ? '<p class="pl-conf pl-na-conf">↺ Não renova sozinha. Sem susto.</p>' : '<p class="pl-conf">Paga uma vez, vale 30 dias. Sem renovação automática.</p>') +
     '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !g ? " disabled" : "") + '>Abrir as fases</button>' +
     '<p class="pl-como">' + como + '</p>' +
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
@@ -400,6 +402,8 @@ css.textContent =
  ".pl-erro{margin:10px 0 0;font-size:18px;color:#ffb4a8;text-align:center;min-height:0}.pl-erro:empty{display:none}" +
  ".pl-conf{margin:16px 0 2px;font-size:19px;font-weight:800;color:#f6efe2}" +
  ".pl-conf::before{content:'🔔 ';}" +
+ ".pl-conf.pl-na-conf::before{content:none}.pl-conf.pl-na-conf{text-align:center;margin:18px 0 10px;color:#f5c542}" +
+ ".pl-na .pl-pt{display:inline-block;width:14px;height:14px;border-radius:50%;background:#f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.22)}" +
  ".pl-regra{margin:2px 0 0;font-size:18px;line-height:1.35;color:#c3cae6}" +
  ".pl-outros{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:56px;margin-top:12px;padding:0 24px;border-radius:999px;border:1.5px solid rgba(245,197,66,.7);color:#f5c542;font-weight:800;font-size:18px}" +
  ".pl-preco-r b{font-size:52px!important}.pl-por{margin:0 0 10px;font-size:22px;font-weight:700;color:#f6ecd8}.pl-ganha b{font-size:21px}.pl-como{margin:10px 0 0;font-size:19px;text-align:center;color:#d6dcf2}" +
