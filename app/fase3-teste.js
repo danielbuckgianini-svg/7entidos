@@ -210,9 +210,10 @@ window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vi
 /* 02/12: falas gravadas (parte 1 → brisa-042 … fim → brisa-045) */
 /* 10/12 · prévia: a frase 1 ficou "Primeiras 5 duplas feitas." e toca a gravação verdadeira da Brisa cortada nesse ponto (brisa-042b.mp3,
    recortada da brisa-042.mp3 logo antes de "Você escolheu…"); o quanto falta vai no contador da tela (tiFaltam) */
-const tiVoz = d => window.botaoBrisa&&FRASE_DIA[d] ? botaoBrisa(PREVIA&&d===1?"brisa-042b.mp3":"brisa-0"+(41+d)+".mp3",FRASE_DIA[d]) : "";
+const tiVoz = d => window.botaoBrisa&&FRASE_DIA[d] ? botaoBrisa(PREVIA&&d===1?"brisa-042c.mp3":"brisa-0"+(41+d)+".mp3",FRASE_DIA[d]) : "";
 const tiFaltam = d => PREVIA&&d>=1&&d<=2 ? `<p class="ti-faltam">Faltam ${4-d} partes.</p>` : "";
-const FRASE_DIA = {1:PREVIA?"Primeiras 5 duplas feitas.":"Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!",   /* 10/12 · regra de ouro 2 (prévia): sem afirmar o que não mediu; o "Faltam 3 partes" (regra 3) fica no contador da tela */2:"Mais 5! Estou começando a ver o seu jeito.",3:"Falta só uma parte. Você está indo muito bem.",4:"Pronto! Você terminou os testes."};
+/* 11/12 · ok do Daniel 05h59: a Brisa agora FALA o que falta (HeyGen, projeto "Vamos juntas?" v4). brisa-042c.mp3 = 042b + "Faltam três partes." */
+const FRASE_DIA = {1:PREVIA?"Primeiras 5 duplas feitas. Faltam três partes.":"Primeiras 5 duplas feitas. Você escolheu rápido e com sinceridade!",   /* 10/12 · regra de ouro 2 (prévia): sem afirmar o que não mediu; o "Faltam 3 partes" (regra 3) fica no contador da tela */2:"Mais 5! Estou começando a ver o seu jeito.",3:"Falta só uma parte. Você está indo muito bem.",4:"Pronto! Você terminou os testes."};
 const PARTE = window.RG_LIVRE ? "parte" : "dia";
 function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); delete TI.emCurso; if(TI.dia>=4) TI.tipo=tiTipo(); tiSalva();
   if(TI.dia>=4){ try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(5); }catch(e){} }   /* 01/12 · liberação: fim da Fase 5 */
