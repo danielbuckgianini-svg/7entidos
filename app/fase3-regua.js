@@ -640,7 +640,7 @@ function rgTela(nova){
 /* =================== BLOCO C · COLOQUE NA RÉGUA =================== */
 function rgColoque(){
   if(rgIntro("col",rgColoque)) return;
-  const lista=rgColHoje(), c=lista[0], i=COLOQUE.indexOf(c), k=corSent(c.sid), s=SENT.find(x=>x.id===c.sid), de=COLOQUE.slice(0,rgDia()<=1?COL_DIA1:COLOQUE.length);
+  const lista=rgColHoje(), c=lista[0], i=COLOQUE.indexOf(c), k=corSent(c.sid), s=SENT.find(x=>x.id===c.sid), de=COLOQUE.slice(0,(!LIVRE&&rgDia()<=1)?COL_DIA1:COLOQUE.length);   /* 11/12 · Sala 33: as bolinhas contam as mesmas cenas que aparecem (antes, 4 bolinhas para 7 cenas na prévia) */
   rgTopo("coloque na régua"); window.RG_TELA="coloque"; fundoCor(k); brilho(k);
   mostra(`<div class="rot">Coloque na régua · ${esc(s.s)}</div>
     <div class="rg-pontos" style="--k:${k}">${de.map(x=>`<i class="${RG.col[x.sid]!=null||x===c?"on":""}"></i>`).join("")}</div>
@@ -657,8 +657,7 @@ window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(windo
   setTimeout(()=>{ ocupado=false; if(!rgColHoje().length){ fundoCor(null); brilho(null); if(RG.atual&&RG.atual.rodadas) return rgTela(); rgEscolhe(false,!RG.feitos[10]); } else rgColoque(); },420); };
 /* 10/12 · hackathon F3: o nome da faixa em voz alta no toque (voz do celular, só com o som ligado) */
 /* 11/12 · Daniel: sem voz de robô no app. A faixa não é mais lida pela voz do celular (só a Brisa gravada fala). */
-function rgFalaFaixa(n){ try{ if(window.BRISA_SEM_ROBO!==false) return; if(!REGUA6||!window.speechSynthesis) return; if(window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()) return;
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(LAB(n)+": "+NOM(n)); u.lang="pt-BR"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
+function rgFalaFaixa(n){ /* 11/12 · pente fino: a voz do celular saiu do código; quando a Brisa gravar as faixas, o áudio entra aqui */ }
 window.rgColVolta = function(){ click(); const i=COLOQUE.findIndex(c=>RG.col[c.sid]==null); if(i>0){ delete RG.col[COLOQUE[i-1].sid]; rgSalva(); } rgColoque(); };
 
 /* =================== BLOCO D · FOGUINHO =================== */
@@ -870,7 +869,7 @@ const DICA = (A,op,parte) => op.tipo==="mm" && parte==="menos" && NAO_CHEGA(A.nu
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
   : op.tipo==="deslizar" ? (A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
-  : "Toque no que mais combina. É a última deste número.";
+  : "Toque no que mais combina.";   /* 11/12 · Sala 33: sem "É a última deste número" (às vezes não era; quem conta é o "Faltam N perguntas") */
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
 const CANVA = (NO_SITE?"/app/":"")+"fotos-canva/";
@@ -940,6 +939,7 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
   else {
     const semFoco=!A.foco;
     if(semFoco || cur==="mm") k++;
+    if(cur==="mm" && !(A.sel&&A.sel.mais!=null)) k++;   /* 11/12 · Sala 33: "o mais" e "o menos" são 2 respostas, então o contador desce já no 1º toque */
     if(n>4){
       if(!A.porqueFeito && cur!=="porque"){ let tem;
         if(!semFoco) tem=rgTemPorque(A);

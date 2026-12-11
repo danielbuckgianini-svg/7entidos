@@ -17,6 +17,8 @@ if (etiquetasApp.includes(etiquetaAppURL)) {
 <meta name="theme-color" content="#0A1030">
 <link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/app/icones/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
 
+<script>/* 11/12 · pente fino da voz (Daniel 10h47): NENHUMA voz robótica. A voz do celular fica desligada no app inteiro; só a Brisa gravada fala. */
+try{ if(window.SpeechSynthesis&&SpeechSynthesis.prototype) SpeechSynthesis.prototype.speak=function(){}; if(window.speechSynthesis) window.speechSynthesis.speak=function(){}; }catch(e){}</script>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){})})}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +37,7 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=3"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=15"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=16"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -3058,11 +3060,11 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=67"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=68"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=22"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=23"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=35"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=36"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
@@ -3103,7 +3105,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
-<script src="acessivel.js?v=5"></script>
+<script src="acessivel.js?v=6"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=9"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->

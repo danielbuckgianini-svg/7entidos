@@ -180,6 +180,9 @@ function atual(){ var s = estado(); for(var n=1; n<=7; n++){ if(s.fim[n] == null
 function terminou(n){
   var s = estado(); if(s.fim[n] != null) return false;
   s.fim[n] = agora(); salva(s);
+  /* 11/12 · Sala 33 (erro 1 dos blocos 2 a 5): se ela já terminou uma fase MAIS ADIANTE, esta só fica anotada, sem carta e sem Tira-Teima
+     (antes, a carta da Fase 2 aparecia atrasada em cima do baú da Fase 7) */
+  for(var m = n + 1; m <= 7; m++){ if(s.fim[m] != null) return true; }
   try{ document.dispatchEvent(new CustomEvent("7e-fase-terminou", { detail:{ fase:n } })); }catch(e){}
   return true;
 }
