@@ -17,7 +17,8 @@
   var faltam = {};                             /* arquivos que não existem (cai na trilha de hoje) */
   var outros = new Set();                      /* outros sons do app tocando agora */
 
-  function arqDaFase(n) { var a = "trilha-fase-" + n + ".mp3"; return faltam[a] ? "trilha-calma.mp3" : a; }
+  var CALMA = (typeof PREVIA_SITE !== "undefined" && PREVIA_SITE) ? "trilha-calma-18.mp3" : "trilha-calma.mp3";   /* 11/12 · Faixa 11 (só na prévia): trilha calma em -18 LUFS */
+  function arqDaFase(n) { var a = "trilha-fase-" + n + ".mp3"; return faltam[a] ? CALMA : a; }
 
   /* ---- em que fase a pessoa está, pela tela: o topo do app mostra "FASE N" ---- */
   function faseDaTela() {
@@ -47,7 +48,7 @@
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       ctx = new AC(); au = new Audio(); au.loop = true; au.preload = "auto"; au.crossOrigin = "anonymous"; au.__trilha = true;
       var src = ctx.createMediaElementSource(au); ganho = ctx.createGain(); ganho.gain.value = 0; src.connect(ganho).connect(ctx.destination);
-      au.addEventListener("error", function () { if (arqTocando && arqTocando !== "trilha-calma.mp3") { faltam[arqTocando] = true; arqTocando = ""; toca(faseTocando, true); } });
+      au.addEventListener("error", function () { if (arqTocando && arqTocando !== CALMA) { faltam[arqTocando] = true; arqTocando = ""; toca(faseTocando, true); } });
       return true;
     } catch (e) { return false; }
   }

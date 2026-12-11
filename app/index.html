@@ -1259,7 +1259,7 @@ function tocaTrilha(arq,vol,loop){ if(loop && somAtual && somAtual.arq===arq && 
     let v=0; const alvo=Math.min(1,vol), sobe=setInterval(()=>{ v=Math.min(alvo,v+alvo/15); au.volume=v; if(v>=alvo) clearInterval(sobe); },100);
     somAtual={arq,parar(){ this.parou=true; clearInterval(sobe); let vv=au.volume; const desce=setInterval(()=>{ vv=Math.max(0,vv-.08); au.volume=vv; if(vv<=0){ clearInterval(desce); au.pause(); } },40); }};
   }catch(e){} }
-function somSuave(cor,vol=.09){ tocaTrilha("trilha-calma.mp3", vol>=.09?.55:.3, true); }
+function somSuave(cor,vol=.09){ tocaTrilha(PREVIA_SITE?"trilha-calma-18.mp3":"trilha-calma.mp3", vol>=.09?.55:.3, true); }
 /* trilha de vitória ("ganhei algo"): toca uma vez, na tela "Meu momento" */
 function somVitoria(){ tocaTrilha("trilha-vitoria.mp3",.8,false); }
 /* som suave de cada textura do Carinho */
@@ -3161,9 +3161,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=22"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=8"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=8"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=7"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
