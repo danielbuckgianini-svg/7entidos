@@ -234,7 +234,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
   }
   if(MOSTRA_CUPOM){ $("cupom-bt").onclick = usaCupom; $("cupom-in").addEventListener("keydown", function(e){ if(e.key === "Enter") usaCupom(); }); if(CUPOM_URL) usaCupom(); }
   document.addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b || !b.hasAttribute("data-compra")) return; pedeEmail("pro", "mensal");
+    var b = e.target.closest("button"); if(!b || !b.hasAttribute("data-compra")) return; criar("pro", "mensal", b, null);   /* 11/12 19h · Daniel 18h37 (PRIORIDADE_pix_1838): Pix SEM e-mail. Tocou em "Pagar com Pix", o código aparece. O servidor já gera o Pix sem o e-mail dela (usa o da empresa). */
   });
 
   /* ---------- criar o Pix ---------- */
@@ -277,6 +277,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
         mostraPix();
       })
       .catch(function(e){ var q2 = e && e.message;
+        if(q2 === "cupom_precisa_email") return erro("O código " + cupom + " está em ajuste e não vale agora. Toque em Voltar e pague sem o código.");
         if(q2 === "cupom_ja_usado") return erro("O código " + cupom + " já foi usado com este e-mail. Ele vale uma vez por pessoa.");
         if(q2 === "cupom_vencido") return erro("O código venceu em 20/12. Volte e pague " + R.txt + ".");
         erro(e && e.message === "email_invalido" ? "Confira o e-mail: ele parece estar incompleto." : "Não conseguimos gerar o Pix agora. Confira a internet e tente de novo."); })
