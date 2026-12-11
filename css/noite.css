@@ -1,0 +1,164 @@
+/* =====================================================================
+   7entidos · SITE na linha "Noite que acende" COM PERSPECTIVA (opção C do Bento)
+   Aprovada pelo Daniel em 11/12 às 09h42 (pendência cobrar-tiago-bruno-site-loja-1112,
+   campo okSiteDaniel1112_0942). Referência: as telas do Bento "Noite que acende · tela a tela".
+   SÓ VISUAL: não muda preço, link de pagamento, fluxo de compra nem a lógica das páginas.
+   · Fundo azul-noite (#0A1128 / #111B3D), a foto é a luz da tela.
+   · Cartão creme (#F4ECDC, letra escura) só onde ela lê.
+   · Dourado (#F5C542) só no que encanta: botão principal, destaques, ✓.
+   · Letras: Fraunces nos títulos, Nunito Sans no texto (as mesmas do app), nada abaixo de 16 px.
+   · Perspectiva C: fotos como cartões que flutuam (sombra longa + fio de luz em cima),
+     botão dourado com relevo de metal. Texto nunca inclinado.
+   Carregado por último em: index.html, baixar/, planos/, presente/, fundadores.html.
+   ===================================================================== */
+@font-face{font-family:Fraunces;font-weight:100 900;font-style:normal;font-display:swap;src:url(/app/fontes/fraunces-wght.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:200 1000;font-style:normal;font-display:swap;src:url(/app/fontes/nunito-sans-wght.woff2) format("woff2")}
+
+:root{
+  --na-noite:#0a1128;--na-noite2:#111b3d;--na-ouro:#f5c542;--na-creme:#f4ecdc;--na-tinta:#1d1b19;--na-apoio:#5d5750;
+  --na-serif:Fraunces,Georgia,serif;--na-sans:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* foto flutuando sobre o azul */
+  --na-foto:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);
+  --na-luz:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.10);
+  /* botão dourado com relevo */
+  --na-ouro-grad:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%);
+  --na-ouro-sombra:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75);
+  --na-cartao:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8);
+  /* as letras das páginas passam a ser as do app */
+  --serif:var(--na-serif);--sans:var(--na-sans);--mono:var(--na-sans);
+  --display:var(--na-serif);--corpo:var(--na-sans);
+}
+html.na body{font-family:var(--na-sans)!important;-webkit-font-smoothing:antialiased}
+html.na h1,html.na h2,html.na h3{font-family:var(--na-serif)!important;font-weight:600!important;letter-spacing:-.005em}
+html.na button,html.na input,html.na textarea,html.na select{font-family:inherit}
+/* rótulos em letra normal, só a primeira maiúscula (regra do site) */
+html.na .etq,html.na .fd-selo,html.na .fd-card .rot,html.na .natal-etq,html.na .sobre nav a,html.na .prova{text-transform:none!important;letter-spacing:.01em!important;font-family:var(--na-sans)!important}
+
+/* ---------- botões ---------- */
+html.na .btn,html.na .natal-bt,html.na .b-ios,html.na body.v2 main a.p,html.na main a.p,html.na .bt:not(.sec):not(.reto),html.na .fd-botao:not([aria-disabled=true]),html.na .selo{
+  background:var(--na-ouro-grad)!important;color:#17120a!important;border:0!important;box-shadow:var(--na-ouro-sombra)!important;font-family:var(--na-sans)!important;font-weight:900!important;text-shadow:none}
+html.na .btn:active,html.na .bt:not(.sec):active,html.na main a.p:active,html.na .fd-botao:active{transform:translateY(3px)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 1px 0 #a9791a,0 8px 14px -8px rgba(0,0,0,.7)!important}
+html.na .bt.sec,html.na .outros,html.na .car-bt,html.na body.v2 main a.w,html.na .cupom button{
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.7)!important}
+html.na .bt[disabled]{opacity:.55}
+
+/* ======================= página inicial ======================= */
+html.na body:has(.hero){background:radial-gradient(120% 40% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%) var(--na-noite)}
+html.na .topo .marca img{box-shadow:0 0 0 2px rgba(245,197,66,.7),0 8px 16px -4px rgba(0,0,0,.8);border-radius:50%}
+html.na .marca span{font-family:var(--na-serif);font-weight:600}
+html.na .hero h1{font-weight:600!important}
+html.na .hero .sub{color:#e4e8f5;font-weight:600}
+html.na .hero .promessa{margin:8px 0 0;font:700 21px/1.35 var(--na-sans);color:#fff;max-width:30ch;text-shadow:0 2px 10px rgba(5,8,26,.7)}
+html.na .ritmo li{background:rgba(5,8,26,.72)!important;box-shadow:0 8px 16px -8px rgba(0,0,0,.8)}
+/* faixa de Natal com relevo */
+html.na .natal{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.25),0 16px 26px -14px rgba(0,0,0,.9)}
+/* depoimentos: cartão creme (ela lê) */
+html.na .pu-c{background:var(--na-creme)!important;color:var(--na-tinta)!important;border:0!important;box-shadow:var(--na-cartao)}
+html.na .pu-c cite{color:var(--na-apoio)!important}
+html.na .pu-c .est{color:#b8861b!important}
+/* celular com as telas do app: flutua sobre o azul */
+html.na .b-aparelho{box-shadow:0 0 0 1px #2a3566,0 4px 6px rgba(0,0,0,.5),0 40px 60px -24px rgba(0,0,0,.95)!important}
+html.na .b-mandala img{filter:drop-shadow(0 18px 18px rgba(0,0,0,.6))}
+html.na .b-loja.b-play{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 14px 24px -10px rgba(0,0,0,.9)}
+html.na .rd{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 18px -10px #000}
+/* as 7 fases: cada folha vira um cartão creme com a foto da fase em cima, grande */
+html.na .fa-flor img{box-shadow:var(--na-foto)!important}
+html.na .folha{background:var(--na-creme)!important;color:var(--na-tinta)!important;border:0!important;border-radius:22px!important;
+  padding:196px 20px 18px 20px!important;overflow:hidden;box-shadow:var(--na-cartao)}
+html.na .folha::after{content:"";position:absolute;left:0;right:0;top:0;height:178px;background:#0a1128 center/cover no-repeat;
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+html.na .folha:nth-child(1)::after{background-image:url(/assets/home/opcoes/visao-1.jpg)}
+html.na .folha:nth-child(2)::after{background-image:url(/app/fotos-canva/teste-prato-favorito-de-sempre.jpg)}
+html.na .folha:nth-child(3)::after{background-image:url(/app/fotos-canva/sit-chuva.jpg)}
+html.na .folha:nth-child(4)::after{background-image:url(/app/fotos-canva/sit-praia.jpg)}
+html.na .folha:nth-child(5)::after{background-image:url(/app/fotos-canva/teste-festa-com-amigos-dancando.jpg)}
+html.na .folha:nth-child(6)::after{background-image:url(/app/fotos-canva/teste-cafe-sozinha-na-varanda.jpg)}
+html.na .folha:nth-child(7)::after{background-image:url(/app/fotos-canva/sit-abraco.jpg)}
+html.na .folha .fo-n{position:absolute!important;z-index:2;left:14px!important;top:140px!important;width:44px!important;height:44px!important;
+  display:grid!important;place-items:center;border-radius:50%!important;background:var(--na-ouro-grad)!important;color:#17120a!important;
+  font:900 20px/1 var(--na-sans)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 6px 12px -4px rgba(0,0,0,.8)!important;border:2px solid var(--na-creme)!important}
+html.na .folha .fo-ganho{color:var(--na-tinta)!important;font:600 23px/1.25 var(--na-serif)!important}
+html.na .folha .fo-nome{color:var(--na-apoio)!important;font:800 17px/1.3 var(--na-sans)!important;letter-spacing:0!important;text-transform:none!important;margin-top:4px}
+html.na .folha .fo-cien{color:#3b3631!important;font-size:18px!important;border-color:rgba(29,27,25,.14)!important}
+html.na .folha .fo-cien a{color:#7a5a00!important}
+html.na .folha .fo-ass{color:var(--na-apoio)!important}
+html.na .folhas::before{background:linear-gradient(#f5c542,#b8861b)!important;box-shadow:0 0 8px rgba(245,197,66,.6)}
+/* planos da inicial: cartões com relevo */
+html.na .pl-cards>*{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 22px 34px -14px rgba(0,0,0,.9)!important}
+/* os 7 sentidos */
+html.na .mandala-box img{filter:drop-shadow(0 26px 24px rgba(0,0,0,.65))}
+html.na .cartao{border-radius:20px;overflow:hidden;box-shadow:var(--na-foto)}
+html.na .cartao .rot b,html.na .cartao .rot small{font-family:var(--na-sans)!important}
+/* ciência e diário: o que se lê vai para o cartão creme */
+html.na .painel{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 34px -16px rgba(0,0,0,.9)}
+html.na .estudo,html.na .di-lista>li{background:var(--na-creme)!important;color:var(--na-tinta)!important;border:0!important;box-shadow:var(--na-cartao)}
+html.na .estudo *,html.na .di-lista>li *{color:inherit!important}
+html.na .estudo .etq{color:#7a5a00!important}
+html.na .estudo a,html.na .di-lista a{color:#7a5a00!important}
+html.na .di-lista>li h3,html.na .di-lista>li b{font-family:var(--na-serif)}
+html.na .vf-play img,html.na .video-flow iframe{border-radius:20px;box-shadow:var(--na-foto)}
+html.na .ip-passos img{border-radius:18px;box-shadow:var(--na-foto)}
+
+/* ======================= /baixar ======================= */
+html.na body.baixar{background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%) #0a1128;font-family:var(--na-sans)!important;padding-top:16px}
+html.na body.baixar .na-foto{display:block;width:min(358px,100%);height:210px;margin:0 auto -44px;border-radius:22px;overflow:hidden;position:relative;box-shadow:var(--na-foto)}
+html.na body.baixar .na-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;border-radius:0;box-shadow:none}
+html.na body.baixar .na-foto::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 28%,transparent 60%,rgba(10,17,40,.55));box-shadow:var(--na-luz)}
+html.na body.baixar main>img{position:relative;z-index:2;width:88px;height:88px;box-shadow:0 0 0 3px rgba(245,197,66,.75),0 0 34px rgba(245,197,66,.45),0 14px 20px -6px #000}
+html.na body.baixar h1{font:600 32px/1.15 var(--na-serif)!important}
+html.na body.baixar main a.p,html.na body.v2 main a.p{border-radius:999px!important;font-size:22px!important}
+html.na body.baixar main a.i{font-weight:800}
+
+/* ======================= /planos ======================= */
+html.na body.planos{font-family:var(--na-sans)!important}
+html.na body.planos #escolher::before{content:"";display:block;height:200px;margin:0 0 18px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 28%,transparent 62%,rgba(10,17,40,.5)),url(/app/fotos-canva/teste-praia-vazia-de-manha-cedo.jpg) 50% 40%/cover #0a1128;
+  box-shadow:var(--na-luz),var(--na-foto)}
+html.na body.planos .topo img{box-shadow:0 0 0 2px rgba(245,197,66,.7),0 0 22px rgba(245,197,66,.45),0 8px 14px -4px #000}
+html.na body.planos .c{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 22px 34px -14px rgba(0,0,0,.9)!important}
+html.na body.planos .c.premium{box-shadow:0 0 0 4px rgba(245,197,66,.16),0 0 26px rgba(245,197,66,.25),inset 0 1.5px 0 rgba(255,255,255,.2),0 24px 38px -14px rgba(0,0,0,.95)!important}
+html.na body.planos .preco b{font-family:var(--na-sans)!important;font-weight:900}
+html.na body.planos .itens i{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 4px 6px -2px rgba(0,0,0,.6)}
+html.na body.planos .entrada,html.na body.planos .cupom input{font-family:var(--na-sans)!important}
+html.na body.planos .natal{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 26px -14px rgba(0,0,0,.9)}
+
+/* ======================= /presente (o cenário de Natal continua) ======================= */
+html.na body.presente{font-family:var(--na-sans)!important}
+html.na body.presente .na-marca{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+html.na body.presente .na-marca span{display:flex;align-items:center;gap:10px;font:600 34px/1 var(--na-serif);color:#3b2414}
+html.na body.presente .na-marca span img{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 2px rgba(201,150,46,.8),0 10px 16px -6px rgba(59,36,20,.6)}
+html.na body.presente .na-marca b{font:italic 600 21px/1.3 var(--na-serif);color:#7e5a14}
+html.na body.presente .continuar,html.na body.presente .opcao,html.na body.presente button{font-family:var(--na-sans)!important}
+html.na body.presente .continuar{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 0 #6e1219,0 16px 24px -10px rgba(59,36,20,.7)!important}
+html.na body.presente .opcao{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.25),0 12px 18px -10px rgba(59,36,20,.7)!important}
+html.na body.presente .celular{box-shadow:0 4px 6px rgba(0,0,0,.4),0 30px 50px -20px rgba(59,36,20,.8)!important}
+
+/* ======================= /fundadores ======================= */
+html.na .fd{background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%)!important}
+html.na .fd h1,html.na .fd h2{font-weight:600!important}
+html.na .fd-foto{margin:0 0 22px;height:240px;border-radius:22px;overflow:hidden;position:relative;box-shadow:var(--na-foto)}
+html.na .fd-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+html.na .fd-foto::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 28%);box-shadow:var(--na-luz)}
+html.na .fd-lead{color:#e4e8f5!important;font-weight:600}
+html.na .fd-assin{color:var(--na-ouro)!important;font-weight:600}
+html.na .fd-selo{border-color:rgba(245,197,66,.55)!important;background:rgba(5,8,26,.5)}
+html.na .fd-card,html.na .fd-passos li,html.na .fd-info details{background:var(--na-creme)!important;border:0!important;color:var(--na-tinta)!important;box-shadow:var(--na-cartao)}
+html.na .fd-card .rot{color:var(--na-apoio)!important}
+html.na .fd-lista li,html.na .fd-passos p,html.na .fd-info p{color:#3b3631!important}
+html.na .fd-passos h3,html.na .fd-info summary{color:var(--na-tinta)!important}
+html.na .fd-passos h3{font-family:var(--na-serif)!important;font-weight:600!important;font-size:21px!important}
+html.na .fd-passos b{background:var(--na-ouro-grad)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 6px 10px -4px rgba(0,0,0,.5)}
+html.na .fd-pag{color:var(--na-apoio)!important}
+html.na .fd-card a.fd-botao{color:#17120a!important}
+html.na .fd-info a{color:#7a5a00!important}
+html.na .fd-sec{border-top-color:rgba(169,179,209,.18)!important}
+
+@media (prefers-reduced-motion:reduce){html.na .btn:active,html.na .bt:active{transform:none!important}}
+/* ajustes da conferência (regras do Bento: rótulo sobre foto em pílula escura firme; frase sem quebrar) */
+html.na .hero .etq{display:inline-block;background:rgba(5,8,26,.82);color:var(--na-ouro)!important;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:5px 12px;font-weight:800!important;box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}
+html.na body.presente .na-marca b{white-space:nowrap;font-size:20px}
+/* regra do logo (Daniel 11/12 09h56): o logo é a MANDALA colorida; o 7 sem cor só onde a mandala não dá leitura */
+html.na footer .na-rod{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+html.na footer .na-rod img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px rgba(245,197,66,.7),0 8px 14px -4px #000}
+html.na footer .na-rod b{font:600 24px/1 var(--na-serif);color:var(--na-creme)}
+html.na footer .na-rod i{font:italic 600 18px var(--na-serif);color:var(--na-ouro)}

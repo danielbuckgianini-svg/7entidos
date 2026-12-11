@@ -32,11 +32,11 @@ css.textContent =
 document.head.appendChild(css);
 /* o cartão do baú (nunca mostra o que tem dentro) */
 function cartao(k, novo){ var e = estado(k);
-  return '<div class="bau' + (novo ? ' novo' : '') + '"><img src="' + img("bau/bau-" + e[0] + ".webp") + '" alt="O seu baú de guardados, fechado"' + (e[1] ? ' class="b1"' : '') + '>' +
+  return '<div class="bau' + (novo ? ' novo' : '') + '"><img src="' + img("bau/bau-" + e[0] + (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE ? "-r" : "") + ".webp") + '" alt="O seu baú de guardados, fechado"' + (e[1] ? ' class="b1"' : '') + '>' +
     '<p>' + (novo ? "Guardei mais uma coisa sua aqui dentro." : k >= 1 ? "O seu baú de guardados." : "Este é o seu baú de guardados.") +
     '<small>' + (k >= 6 ? "Está quase não cabendo. Ele abre na Fase 7." : "Ele só abre na Fase 7.") + '</small></p></div>'; }
 /* imagem grande (para a Fase 7) */
-window.BAU_IMG = function(k, cls){ var e = estado(k); return '<img class="bau-grande' + (e[1] ? ' b1' : '') + (cls ? ' ' + cls : '') + '" src="' + img("bau/bau-" + e[0] + ".webp") + '" alt="' + (k >= 7 ? "O baú aberto, com luz saindo de dentro" : "O baú de guardados, brilhando") + '">'; };
+window.BAU_IMG = function(k, cls){ var e = estado(k); return '<img class="bau-grande' + (e[1] ? ' b1' : '') + (cls ? ' ' + cls : '') + '" src="' + img("bau/bau-" + e[0] + (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE ? "-r" : "") + ".webp") + '" alt="' + (k >= 7 ? "O baú aberto, com luz saindo de dentro" : "O baú de guardados, brilhando") + '">'; };
 window.BAU_ABERTO = function(){ return !!ler().aberto; };
 window.BAU_ABRE = function(){ var b = ler(); b.aberto = b.aberto || Date.now(); b.visto = 7; grava(b); };
 window.BAU_FECHA_TESTE = function(){ var b = ler(); b.aberto = null; grava(b); };   /* só para o botão de demonstração da prévia */

@@ -1,0 +1,284 @@
+/* =====================================================================
+   7entidos · NOITE QUE ACENDE · ETAPA C · BLOCO 1 (11/12, Sala 33)
+   Pendência ordem-sala33-mescla-azul-acolhedor-1112 · ok do Daniel 09h41 (telas e perspectiva C) e 09h42 (subir no oficial).
+   Desenho do Bento: https://claude.ai/artifact/QPhpVyB1y2RpHGcMeu18NQ (telas 6, 9, 10 e 13; regras .p3).
+   SÓ VISUAL. Não muda regra, ordem, texto das fases, preço nem pagamento.
+   1) Fundo azul-noite no lugar da Cafuné (o luzes.js passa a abrir na luz "noite"; a Cafuné sai sozinha).
+   2) Perspectiva C: luz e camadas nas fotos, botões e cartões; inclinação só no duelo (Fase 5) e no caminho.
+      Texto nunca inclina.
+   3) Rótulos dentro das fotos em pílula escura firme, 18 px negrito (pedido do Daniel 09h13).
+   4) Baú recortado (bau/bau-N-r.webp, sem o quadrado de fundo e sem a máscara redonda).
+   5) Tela do CAMINHO (tela 10): sobe da Fase 1 até o baú. Abre pelo botão "Ver o meu caminho" na volta (Início)
+      e ao tocar no topo das fases. Nomes das fases e frases: só os que já existem no app e no desenho aprovado.
+   Liga com NOITE_ACENDE (index.html): prévia agora; oficial quando NOITE_NO_AR = true.
+   ===================================================================== */
+(function(){
+if(typeof NOITE_ACENDE === "undefined" || !NOITE_ACENDE) return;
+var H = document.documentElement; H.classList.add("noiteA");
+var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
+var CALMO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 2 e 3) perspectiva C + rótulos ---------- */
+var FOTOS = ".foto,.rg-opf,.ti-uma,.ti-gal>button,.f6-op,.cf-esc,.sx-ft,.cj-foto,.f2j-tex,.f2j-seu,.f7c-foto,.viag,.rsm-v,.tex,.pc";
+var css = document.createElement("style"); css.id = "noite-acende-css";
+css.textContent =
+/* fotos: sombra longa (saem do azul) + fio de luz na borda de cima */
+"html.noiteA " + FOTOS.split(",").join(",html.noiteA ") + "{box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85)!important;outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+"html.noiteA .rg-opf{border-top-color:rgba(255,255,255,.45)!important}" +
+"html.noiteA .rg-opf.sel,html.noiteA .rg-opf.mais,html.noiteA .ti-gal>button.sel{box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)!important}" +
+/* rótulo dentro da foto: pílula escura firme + degradê forte */
+"html.noiteA .rg-opf .rg-cap{background:linear-gradient(180deg,transparent,rgba(5,8,26,.92) 70%);text-shadow:none;padding:40px 10px 10px;display:flex}" +
+"html.noiteA .rg-opf .rg-cap{font-size:0}" +
+"html.noiteA .rg-opf .rg-cap::before{content:attr(data-t);display:inline-block;background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;line-height:1.2;padding:6px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
+/* botão principal: dourado com relevo de metal */
+"html.noiteA #palco .btn:not(.sec),html.noiteA .btn.cta{background:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%)!important;color:#17120a!important;border-color:#dca52a!important;" +
+  "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75)!important;text-shadow:none!important}" +
+"html.noiteA #palco .btn:not(.sec):active{transform:translateY(3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #a9791a,0 8px 14px -8px rgba(0,0,0,.75)!important}" +
+"html.noiteA #palco .btn.seta:not(.sec)::after{content:\" →\"}" +
+/* botão secundário: vidro com luz em cima */
+"html.noiteA #palco .btn.sec,html.noiteA #palco button.sec{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.7)!important}" +
+/* duelo da Fase 5: as duas fotos se abrem como um livro em volta do "ou" */
+"html.noiteA .ti-par{position:relative;perspective:900px}" +
+"html.noiteA .ti-par>*:first-child{transform:rotateY(9deg);transform-origin:100% 50%}" +
+"html.noiteA .ti-par>*:nth-child(2){transform:rotateY(-9deg);transform-origin:0 50%}" +
+"html.noiteA .ti-par>.rg-opf:active{transform:none}" +
+"html.noiteA .ti-par .rg-opf .rg-ft{aspect-ratio:1/2}" +
+"html.noiteA .ti-par::after{content:\"ou\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:56px;height:56px;border-radius:50%;background:#0a1128;border:2.5px solid #f5c542;display:grid;place-items:center;font:italic 600 22px Fraunces,Georgia,serif;color:#f5c542;pointer-events:none;" +
+  "box-shadow:0 0 0 5px rgba(10,17,40,.6),0 0 22px rgba(245,197,66,.55),0 10px 16px -4px #000}" +
+/* baú recortado: sem quadrado, sem máscara redonda, com luz saindo dele */
+"html.noiteA .bau img{width:104px;height:auto;object-fit:contain;border-radius:0;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}" +
+"html.noiteA .bau img.b1{filter:drop-shadow(0 0 10px rgba(245,197,66,.6)) drop-shadow(0 6px 6px rgba(0,0,0,.6)) brightness(1.06)}" +
+"html.noiteA .bau{background:rgba(16,26,58,.75);border-color:rgba(245,197,66,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 24px -12px #000}" +
+"html.noiteA .bau-grande{-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 0 28px rgba(245,197,66,.45)) drop-shadow(0 18px 16px rgba(0,0,0,.65))}" +
+/* ---------- bloco 2: cartão creme onde ela lê + pergunta grande (telas 6, 7 e 8) ---------- */
+"html.noiteA .rg-opf.pior{opacity:.55;box-shadow:none!important}" +
+"html.noiteA .f6k-fotos .rg-ft{aspect-ratio:4/5}" +
+"html.noiteA .na-pg{font:600 32px/1.12 Fraunces,Georgia,serif;text-align:center;color:#fff;margin:18px 4px 0}" +
+"html.noiteA .na-pg em{color:#f5c542}" +
+"html.noiteA .na-cr{background:#f4ecdc;color:#1d1b19;border-radius:20px;padding:16px 18px;margin:14px 0 8px;text-align:center;box-shadow:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8)}" +
+"html.noiteA .na-cr b{font:800 21px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
+/* ---------- bloco 3: chegada (telas 1, 11 e 12) ---------- */
+/* janela "Olha, não pula": no azul-noite, com o recado num cartão creme e o "Ver o vídeo" dourado com relevo */
+"html.noiteA .vx-recado{background:radial-gradient(120% 55% at 50% 0%,rgba(28,43,99,.97),rgba(10,17,40,.97) 70%)}" +
+"html.noiteA .vx-recado img{box-shadow:0 0 0 6px rgba(245,197,66,.18),0 14px 24px -10px #000}" +
+"html.noiteA .vx-recado p{background:#f4ecdc;color:#1d1b19;border-radius:20px;padding:16px 18px;font-size:22px;box-shadow:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8)}" +
+"html.noiteA .vx-recado .vx-ver,html.noiteA .vx-som{background:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%)!important;color:#17120a!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75)}" +
+"html.noiteA .vx-recado .vx-mesmo,html.noiteA .vx-pula{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.7)}" +
+/* campo do nome: letra de 22 px e borda dourada quando ativo; o botão sobe junto com o teclado (o campo rola para o meio) */
+"html.noiteA #palco input[type=text],html.noiteA #palco input:not([type]){font-size:22px!important;min-height:60px;border-radius:16px}" +
+"html.noiteA #palco input[type=text]:focus,html.noiteA #palco input:not([type]):focus{border-color:#f5c542!important;box-shadow:0 0 0 3px rgba(245,197,66,.35),0 10px 20px -10px #000!important;outline:none}" +
+/* ---------- bloco 4: Fases 2, 3 e 4 (telas 3, 4 e 5) ---------- */
+/* instrução: nunca texto solto e pequeno sobre o azul → cartão creme curto */
+"html.noiteA #palco p.dica.curta{display:table;margin:10px auto 12px;background:#f4ecdc;color:#1d1b19!important;border-radius:16px;padding:10px 16px;font-size:20px!important;font-weight:800;line-height:1.3;opacity:1!important;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
+"html.noiteA #palco .rg-dica{display:table;margin:10px auto 12px;background:#f4ecdc;color:#1d1b19!important;border-radius:16px;padding:10px 16px;font-size:20px;font-weight:800;line-height:1.3;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
+/* régua da Fase 3: faixas de 60 px com relevo; a escolhida ganha aro dourado e sobe 4 px */
+"html.noiteA .rg-esc.rg-esc-nome{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:6px auto 12px}" +
+"html.noiteA .rg-esc.rg-esc-nome button.seis{width:auto!important;min-height:64px!important;font-size:24px!important;border-radius:16px!important;" +
+  "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 10px 18px -8px rgba(0,0,0,.8)!important;transition:transform .15s}" +
+"html.noiteA .rg-esc.rg-esc-nome button.seis small{font-size:16px!important;font-weight:800}" +
+"html.noiteA .rg-esc.rg-esc-nome button.seis.sel{transform:translateY(-4px);box-shadow:0 0 0 4px #f5c542,0 0 22px rgba(245,197,66,.5),0 14px 22px -8px rgba(0,0,0,.85)!important}" +
+"html.noiteA .rg-colfoto{box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+/* Fase 4: os motivos viram fotos (grade de 2 colunas), a palavra em destaque e a frase dela embaixo */
+"html.noiteA .rg-ops.na-motfotos{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}" +
+"html.noiteA .na-motfotos .rg-mot{display:flex!important;flex-direction:column;align-items:stretch;padding:0!important;min-height:0!important;overflow:hidden;border-radius:20px;border-width:2px;text-align:left;" +
+  "box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+"html.noiteA .na-motfotos .na-mft{display:block;aspect-ratio:4/3;width:100%}" +
+"html.noiteA .na-motfotos .na-mft img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA .na-motfotos .rg-mic{display:none}" +
+"html.noiteA .na-motfotos .rg-mpal{padding:10px 12px 0;font-size:20px}" +
+"html.noiteA .na-motfotos .rg-lt{padding:2px 12px 12px;font-size:18px}" +
+"html.noiteA .na-motfotos .rg-mtag{position:absolute;top:8px;right:8px}" +
+"html.noiteA .na-motfotos .rg-mot.sel{box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)}" +
+"html.noiteA .na-motfotos .rg-mot.sel2{box-shadow:0 0 0 3px rgba(245,197,66,.75),0 22px 34px -12px rgba(0,0,0,.85)}" +
+/* ---------- bloco 5: Fase 7 (telas 9 e 14) ---------- */
+"html.noiteA .bau-grande{width:300px;max-width:84%}" +
+/* "Como você está?": cada palavra com a foto do acervo (sentir-*.png), a palavra em pílula escura */
+"html.noiteA #f7epal.na-sente{gap:12px}" +
+"html.noiteA #f7epal.na-sente button{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:18px;position:relative;" +
+  "box-shadow:0 2px 3px rgba(0,0,0,.45),0 18px 28px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+"html.noiteA #f7epal.na-sente .na-mft{display:block;aspect-ratio:4/3;width:100%}" +
+"html.noiteA #f7epal.na-sente .na-mft img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA #f7epal.na-sente .na-pal{position:absolute;left:8px;bottom:8px;background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;padding:5px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
+"html.noiteA #f7epal.na-sente button.on{outline:none;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55)}" +
+/* Fase 1 (tela 2): o nome da foto em pílula escura firme dentro da foto */
+"html.noiteA #palco .foto .nm{position:absolute!important;left:8px;right:auto;bottom:8px;top:auto;max-width:calc(100% - 16px);padding:6px 12px;border-radius:12px;background:rgba(5,8,26,.88)!important;font-size:18px;font-weight:900;line-height:1.2;text-shadow:none;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
+"html.noiteA #palco .foto.sel{border-color:#f5c542!important;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)!important}" +
+"html.noiteA #palco .foto.sel::after{content:'✓';position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#f5c542;color:#17120a;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.5)}" +
+/* ---------- 5) caminho ---------- */
+"#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
+"#nacam .nc{position:relative;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;font:20px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
+"#nacam .ncbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px 6px;font-size:18px;color:#dfe4f3}" +
+"#nacam .ncbar b{color:#fff;font:600 24px Fraunces,Georgia,serif}" +
+"#nacam .ncx{all:unset;cursor:pointer;min-width:56px;min-height:56px;display:grid;place-items:center;border-radius:50%;font-size:26px;font-weight:900;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.7)}" +
+"#nacam .ncx:focus-visible{outline:3px solid #f5c542}" +
+"#nacam .ncbau{position:relative;height:150px;display:grid;place-items:center}" +
+"#nacam .ncbau::before{content:'';position:absolute;left:50%;top:55%;width:260px;height:150px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(245,197,66,.42),transparent);filter:blur(6px)}" +
+"#nacam .ncbau img{position:relative;width:170px;height:auto;filter:drop-shadow(0 18px 16px rgba(0,0,0,.65))}" +
+"#nacam .nccap{align-self:center;margin-top:-2px;background:rgba(5,8,26,.85);border:1.5px solid rgba(245,197,66,.6);color:#fff;border-radius:999px;padding:6px 14px;font-size:18px;font-weight:800;text-align:center}" +
+"#nacam .nctri{position:relative;flex:1;min-height:470px;margin:6px 0 0}" +
+"#nacam svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}" +
+"#nacam .feito-linha{filter:drop-shadow(0 0 6px rgba(245,197,66,.9))}" +
+"#nacam .st{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;padding:4px;background:radial-gradient(circle at 35% 25%,#fff8 0 8%,transparent 30%),var(--c);" +
+  "box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 4px rgba(0,0,0,.35),0 4px 4px rgba(0,0,0,.4),0 16px 22px -6px rgba(0,0,0,.85)}" +
+"#nacam .st img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}" +
+"#nacam .st.feita::after{content:'✓';position:absolute;right:-4px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#f5c542;color:#17120a;font-weight:900;font-size:17px;display:grid;place-items:center;border:2px solid #0a1128}" +
+"#nacam .st.agora{width:96px;height:96px;margin:-48px 0 0 -48px;padding:5px;background:linear-gradient(160deg,#ffe58f,#f5c542 45%,#b8861b);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),0 0 0 7px rgba(245,197,66,.22),0 0 34px rgba(245,197,66,.6),0 18px 24px -6px rgba(0,0,0,.85)}" +
+"#nacam .st.depois{background:rgba(255,255,255,.25);box-shadow:0 10px 16px -6px rgba(0,0,0,.8)}" +
+"#nacam .st.depois img{filter:grayscale(.7) brightness(.55)}" +
+"#nacam .nm{position:absolute;transform:translateY(-50%);line-height:1.15}" +
+"#nacam .nm small{display:block;font-size:16px;font-weight:800;color:#cfd6ec}" +
+"#nacam .nm b{font:600 21px Fraunces,Georgia,serif;color:#fff}" +
+"#nacam .nm.agora{background:#f4ecdc;color:#1d1b19;border-radius:16px;padding:8px 14px;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -10px rgba(0,0,0,.85)}" +
+"#nacam .nm.agora small{color:#5d5750}#nacam .nm.agora b{color:#1d1b19}" +
+"#nacam .nm.depois b{color:#cfd6ec}" +
+"#nacam .ncbt{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:10px 16px 22px;min-height:60px;border-radius:999px;font-weight:900;font-size:21px;text-align:center;padding:17px 12px;color:#17120a;" +
+  "background:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75)}" +
+"#nacam .ncbt:focus-visible{outline:3px solid #fff;outline-offset:3px}" +
+"html.noiteA .nc-abre{display:block;width:100%;margin-top:12px}" +
+"html.noiteA #xde7{cursor:pointer}" +
+"@media (prefers-reduced-motion:reduce){html.noiteA .ti-par>*{transform:none!important}}";
+document.head.appendChild(css);
+
+/* rótulos: o texto vai para data-t (a pílula é desenhada pelo ::before, sem mudar a palavra) */
+function rotulos(raiz){ (raiz || document).querySelectorAll(".rg-opf .rg-cap:not([data-t])").forEach(function(c){ c.setAttribute("data-t", c.textContent.trim()); }); }
+/* seta no botão principal quando ele é só texto (Continuar, Começar, Seguir...) */
+function setas(raiz){ (raiz || document).querySelectorAll("#palco .btn:not(.sec):not(.seta):not(.nseta)").forEach(function(b){
+  var t = (b.textContent || "").trim(); if(!t || b.children.length || /[→▶✓✕←↻⟳]/.test(t) || t.length > 34 || /[\u{1F300}-\u{1FAFF}☀-➿]/u.test(t)) { b.classList.add("nseta"); return; }
+  if(!/^(Continuar|Começar|Seguir|Entrar|Vamos|Abrir|Próxim|Girar|Terminar|Avançar|Ir para|Ver o meu|Fazer o meu)/i.test(t)){ b.classList.add("nseta"); return; }   /* seta só em quem leva adiante, nunca numa resposta */
+  b.classList.add("seta"); }); }
+
+/* ---------- 4) baú recortado ---------- */
+function bauRecorte(raiz){ (raiz || document).querySelectorAll("img[src*='bau/bau-']:not([data-r])").forEach(function(im){
+  im.setAttribute("data-r", "1"); var s = im.getAttribute("src"); if(/bau-\d\.webp/.test(s)) im.setAttribute("src", s.replace(/bau-(\d)\.webp/, "bau-$1-r.webp")); }); }
+
+/* ---------- 5) o caminho ---------- */
+var FASES = [
+  { n:1, nome:"O que te faz bem", c:"#f5c542" },
+  { n:2, nome:"Seus sentidos",    c:"#4aa8ff" },
+  { n:3, nome:"Sua nota",         c:"#ff8a3d" },
+  { n:4, nome:"Seus porquês",     c:"#ff5a6e" },
+  { n:5, nome:"Sua prova",        c:"#5ccf8a" },
+  { n:6, nome:"Seu retrato",      c:"#b48cff" }
+];
+/* posições do desenho do Bento (390 × 470): a Fase 1 embaixo, a 6 no alto, perto do baú */
+var POS = { 1:[70,87.23], 2:[290,71.91], 3:[90,56.38], 4:[270,41.49], 5:[120,22.98], 6:[250,7.45] };
+function feitas(){ try{ return FICHA.fasesFeitas(); }catch(x){ return 0; } }
+function atual(){ var k = feitas(); try{ if(window.LIB && LIB.atual) k = Math.max(k, (LIB.atual() || 1) - 1); }catch(x){} return Math.min(7, k + 1); }
+function bauDe(k){ var e = k >= 7 ? 4 : [0,0,1,2,2,3,3][Math.max(0, Math.min(6, k))]; return PASTA + "bau/bau-" + e + "-r.webp"; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+function ponto(x, y){ return [x, y * 4.7]; }   /* % da altura do desenho → unidades do SVG (470) */
+function caminhoHTML(){
+  var k = feitas(), a = atual();
+  var pts = [1,2,3,4,5,6].map(function(n){ return ponto(POS[n][0], POS[n][1]); });
+  /* curva entre duas paradas: desce reto, cruza e sobe (como no desenho) */
+  function seg(p, q){ var my = (p[1] + q[1]) / 2; return "C " + p[0] + " " + my + ", " + q[0] + " " + my + ", " + q[0] + " " + q[1]; }
+  var aceso = "", apagado = "";
+  for(var i = 0; i < 5; i++){ var d = "M" + pts[i][0] + " " + pts[i][1] + " " + seg(pts[i], pts[i + 1]); if(i + 2 <= a) aceso += d + " "; else apagado += d + " "; }
+  var topo = "M" + pts[5][0] + " " + pts[5][1] + " C " + pts[5][0] + " -5, 195 15, 195 -10";
+  var svg = '<svg viewBox="0 0 390 470" preserveAspectRatio="none" aria-hidden="true">' +
+    (apagado ? '<path d="' + apagado + '" fill="none" stroke="rgba(245,197,66,.45)" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>' : "") +
+    '<path d="' + topo + '" fill="none" stroke="' + (a >= 7 ? "#f5c542" : "rgba(245,197,66,.45)") + '" stroke-width="' + (a >= 7 ? 6 : 5) + '"' + (a >= 7 ? "" : ' stroke-dasharray="2 12"') + ' stroke-linecap="round"/>' +
+    (aceso ? '<path class="feito-linha" d="' + aceso + '" fill="none" stroke="#f5c542" stroke-width="6" stroke-linecap="round"/>' : "") + "</svg>";
+  var st = FASES.map(function(f){ var p = POS[f.n], cls = f.n <= k ? "feita" : f.n === a ? "agora" : "depois";
+    var esq = p[0] < 195, nmx = esq ? (p[0] + (cls === "agora" ? 62 : 52)) : 0;
+    var nm = esq ? 'left:' + nmx + 'px' : 'left:16px;width:' + (p[0] - 56 - 16) + 'px;text-align:right';
+    var sub = cls === "agora" ? "Fase " + f.n + " · você está aqui" : cls === "depois" ? "Fase " + f.n + " · depois" : "Fase " + f.n;
+    return '<div class="st ' + cls + '" style="left:' + (p[0] / 3.9) + '%;top:' + p[1] + '%;--c:' + f.c + '"><img src="' + PASTA + 'noite/f' + f.n + '.webp" alt=""></div>' +
+      '<div class="nm ' + cls + '" style="' + nm.replace(/left:(\d+)px/, function(m, v){ return "left:" + (v / 3.9) + "%"; }).replace(/width:(\d+)px/, function(m, v){ return "width:" + (v / 3.9) + "%"; }) + ';top:' + p[1] + '%"><small>' + sub + '</small><b>' + esc(f.nome) + '</b></div>'; }).join("");
+  var feitasTxt = a >= 7 ? "Fase 7 · Sua surpresa" : "Fase " + a + " de 7";
+  return '<div class="nc" role="dialog" aria-modal="true" aria-label="Seu caminho">' +
+    '<div class="ncbar"><b>Seu caminho</b><span>' + feitasTxt + '</span><button class="ncx" type="button" aria-label="Fechar" onclick="NOITE_CAMINHO_FECHA()">✕</button></div>' +
+    '<div class="ncbau"><img src="' + bauDe(k) + '" alt="' + (k >= 7 ? "O baú aberto" : "O baú de guardados") + '"></div>' +
+    '<div class="nccap">7 · Sua surpresa · ' + (k >= 7 ? "o baú já abriu" : "ele só abre na Fase 7") + '</div>' +
+    '<div class="nctri">' + svg + st + '</div>' +
+    '<button class="ncbt" type="button" onclick="NOITE_CAMINHO_FECHA(1)">' + (a >= 7 ? "Continuar" : "Continuar a Fase " + a) + ' →</button></div>';
+}
+var antesFoco = null;
+window.NOITE_CAMINHO = function(){ try{ window.click && click(); }catch(x){}
+  var w = document.getElementById("nacam"); if(w) w.remove(); antesFoco = document.activeElement;
+  w = document.createElement("div"); w.id = "nacam"; w.innerHTML = caminhoHTML(); document.body.appendChild(w);
+  var x = w.querySelector(".ncx"); if(x) x.focus();
+  try{ window.registraPassoApp && registraPassoApp("caminho_abriu", { fase:atual() }); }catch(e){} };
+/* fechar volta para onde ela estava; "Continuar a Fase N" faz o mesmo que o Continuar da tela de trás */
+window.NOITE_CAMINHO_FECHA = function(seguir){ var w = document.getElementById("nacam"); if(w) w.remove();
+  if(seguir && document.querySelector("#palco .bvolta")){ var b = document.querySelector("#palco .cena:not(.sai) .btn:not(.sec):not(.nc-abre)") || document.querySelector("#palco .btn:not(.sec):not(.nc-abre)"); if(b){ b.click(); return; } }
+  try{ antesFoco && antesFoco.focus && antesFoco.focus(); }catch(x){} };
+addEventListener("keydown", function(e){ if(e.key === "Escape" && document.getElementById("nacam")) NOITE_CAMINHO_FECHA(); });
+/* botão "Ver o meu caminho" na volta (Início): logo abaixo do Continuar */
+function botaoCaminho(raiz){ var v = (raiz || document).querySelector(".bvolta"); if(!v || v.querySelector(".nc-abre")) return;
+  var cont = v.querySelector(".btn:not(.sec)"); if(!cont) return;
+  var b = document.createElement("button"); b.type = "button"; b.className = "btn sec nc-abre"; b.textContent = "Ver o meu caminho"; b.onclick = window.NOITE_CAMINHO;
+  cont.insertAdjacentElement("afterend", b); }
+/* tocar no topo das fases (mandala e "Fase N") também abre o caminho */
+document.addEventListener("click", function(e){ var t = e.target && e.target.closest && e.target.closest("#xde7"); if(t && !document.getElementById("nacam")) window.NOITE_CAMINHO(); });
+
+/* ---------- bloco 2: Fase 6 · a pergunta vira fotos (tela 7) ----------
+   Cada cena ganha uma foto do acervo do app pelo assunto (a 1ª regra que casa vale). Se alguma opção da pergunta
+   não tiver foto, ou duas caírem na mesma foto, a pergunta continua em texto (nunca foto errada nem repetida). */
+var FOTO_CENA = [
+  [/fotos? antiga|lembran|onde você cresceu/i, "tesouro-ver-fotos-antigas.png"],
+  [/sil[eê]ncio|olhos fechados/i, "tesouro-um-momento-de-silencio-so-meu.png"],
+  [/\brede\b/i, "regua-balancar-na-rede.png"],
+  [/novela|s[eé]rie|filme/i, "tesouro-novela-ou-serie-no-sofa.png"],
+  [/manta|cobertor|pijama/i, "sit-cobertor.jpg"],
+  [/sof[aá]/i, "tesouro-novela-ou-serie-no-sofa.png"],
+  [/\bch[aá]\b/i, "regua-cha-de-canela.png"],
+  [/caf[eé].*(amiga|vizinha|dois)|(amiga|vizinha).*caf[eé]/i, "regua-tomar-um-cafe-com-a-vizinha.png"],
+  [/caf[eé].*varanda|varanda/i, "teste-cafe-sozinha-na-varanda.jpg"],
+  [/caf[eé]/i, "tesouro-cafe-passado-na-hora.png"],
+  [/dan[cç]ar.*(com|alguém|amig)/i, "movimento-dancar-forro.png"],
+  [/dan[cç]/i, "regua-dancar-sozinha-na-sala.png"],
+  [/festa/i, "teste-festa-com-amigos-dancando.jpg"],
+  [/m[uú]sica/i, "tesouro-musica-tocando-enquanto-faco-as-coisas.png"],
+  [/almo[cç]o|fam[ií]lia/i, "regua-almoco-de-domingo-com-a-familia-toda.png"],
+  [/mensagem/i, "regua-receber-uma-mensagem-carinhosa.png"],
+  [/liga[cç][aã]o|quem você ama|alguém querido|a dois/i, "regua-companhia-com-alguem-que-voce-ama.png"],
+  [/amiga|conversar/i, "regua-conversar-com-uma-amiga-no-portao.png"],
+  [/trilha/i, "teste-trilha-num-lugar-desconhecido.jpg"],
+  [/banco|sentar/i, "regua-sentar-na-praca-e-olhar-o-movimento.png"],
+  [/bairro|pra[cç]a/i, "teste-passeio-na-praca-do-bairro.jpg"],
+  [/praia|\bmar\b/i, "movimento-caminhar-na-praia.png"],
+  [/parque|verde|caminh|ar livre/i, "tesouro-caminhar-ao-ar-livre.png"],
+  [/planta/i, "tesouro-cuidar-de-plantas.png"],
+  [/arrumar|faxina/i, "regua-arrumar-a-casa-do-meu-jeito.png"],
+  [/respir/i, "corpo-respirar-fundo.png"],
+  [/chuva/i, "tesouro-barulho-de-chuva-no-telhado.png"],
+  [/banho/i, "tesouro-banho-quente-e-demorado.png"],
+  [/cozinh|bolo|receita/i, "tesouro-cozinhar-para-quem-eu-gosto.png"],
+  [/livro|\bler\b|leitura/i, "regua-cheiro-de-livro-novo.png"],
+  [/p[oô]r do sol/i, "regua-ver-o-por-do-sol-de-frente-para-o-mar.png"],
+  [/\bsol\b/i, "regua-sentir-o-sol-da-manha-na-pele.png"],
+  [/cochil|descans|dormir/i, "corpo-cochilo-da-tarde.png"],
+  [/feira/i, "tesouro-passear-na-feira.png"],
+  [/padaria|p[aã]o/i, "tesouro-pao-quentinho-da-padaria.png"],
+  [/bicicleta|pedalar/i, "regua-andar-de-bicicleta.png"],
+  [/sem compromisso|dia inteiro|dia livre/i, "regua-um-dia-inteiro-sem-compromisso-nenhum.png"]
+];
+window.NOITE_FOTO = function(t){ t = String(t || ""); for(var i = 0; i < FOTO_CENA.length; i++){ if(FOTO_CENA[i][0].test(t)) return FOTO_CENA[i][1]; } return null; };
+/* fotos para uma lista de opções: devolve a lista de arquivos, ou null (fica em texto) */
+window.NOITE_FOTOS = function(L){ if(!L || L.length < 2 || L.length > 4) return null; var F = L.map(window.NOITE_FOTO);
+  if(F.some(function(f){ return !f; })) return null; if(new Set(F).size !== F.length) return null; return F; };
+window.NOITE_FOTO_SRC = function(f){ return PASTA + "fotos-canva/" + f; };
+
+/* tela do nome: com o teclado aberto, o botão "Seguir" continua à vista */
+document.addEventListener("focusin", function(e){ var t = e.target; if(!t || !t.matches || !t.matches("#palco input")) return;
+  setTimeout(function(){ try{ var b = t.closest(".cena, #palco").querySelector(".btn:not(.sec)"); (b || t).scrollIntoView({ block:"center", behavior:CALMO ? "auto" : "smooth" }); }catch(x){} }, 350); });
+/* Fase 4: põe a foto de cada motivo (acervo: fotos-canva/regua-motivo-*.png) */
+var MOT_OK = { con:1, des:1, jei:1, pau:1, sen:1, soc:1 };
+function motFotos(raiz){ (raiz || document).querySelectorAll("#palco .rg-ops.lista:not(.na-motfotos)").forEach(function(L){
+  var bs = L.querySelectorAll(".rg-mot[data-m]"); if(!bs.length || [].some.call(bs, function(b){ return !MOT_OK[b.dataset.m]; })) return;
+  L.classList.add("na-motfotos");
+  bs.forEach(function(b){ var f = document.createElement("span"); f.className = "na-mft"; f.innerHTML = '<img src="' + PASTA + 'fotos-canva/regua-motivo-' + b.dataset.m + '.png" alt="">'; b.insertBefore(f, b.firstChild); }); }); }
+/* Fase 7: "Como você está?" em fotos */
+var SENTE = { Animada:1, Tranquila:1, Bem:1, Cansada:1, Preocupada:1, Triste:1 };
+function senteFotos(raiz){ var L = (raiz || document).querySelector("#f7epal:not(.na-sente)"); if(!L) return;
+  var bs = L.querySelectorAll("button[data-p]"); if(!bs.length || [].some.call(bs, function(b){ return !SENTE[b.dataset.p]; })) return;
+  L.classList.add("na-sente");
+  bs.forEach(function(b){ var p = b.dataset.p; b.innerHTML = '<span class="na-mft"><img src="' + PASTA + 'fotos-canva/sentir-' + p.toLowerCase() + '.png" alt=""></span><span class="na-pal">' + esc(p) + '</span>'; }); }
+/* ---------- passa em cada tela nova ---------- */
+function passa(raiz){ try{ senteFotos(raiz); motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
+var agendado = false;
+new MutationObserver(function(){ if(agendado) return; agendado = true; requestAnimationFrame(function(){ agendado = false; passa(document); }); })
+  .observe(document.documentElement, { childList:true, subtree:true });
+passa(document);
+})();
