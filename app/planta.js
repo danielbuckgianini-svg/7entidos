@@ -285,7 +285,11 @@ window.BRISA_SEM_AUDIO = window.BRISA_SEM_AUDIO || [];
 function plSemAudio(t){ t=String(t||"").trim(); if(t && window.BRISA_SEM_AUDIO.indexOf(t)<0) window.BRISA_SEM_AUDIO.push(t); }
 /* 11/12 · pente fino (Daniel 10h47): a voz do celular saiu do código. Sem gravação, fica só o texto. */
 function plVozCelular(t){ plSemAudio(t); plParou(); plSegue(); }
-window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
+/* 11/12 · Rita (11h45): estes arquivos da Brisa são MUDOS (silêncio, ainda não gravados). Até a gravação chegar, contam como "sem áudio":
+   o botão some e fica só o texto (nunca tocar silêncio). Quando a gravação chegar, é só tirar o número daqui. */
+const BRISA_MUDOS = new Set(["002","003","004","005","006","007","008","009","010","013","014","015","016","017","018","019","020","021"].map(n=>"brisa-"+n+".mp3"));
+window.BRISA_MUDOS = BRISA_MUDOS;
+window.brisaFala = function(t,bt,arq){ if(arq && BRISA_MUDOS.has(String(arq).split("/").pop())) arq = null; const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
   if(auto && plFalando()){ plFila={t,bt,arq}; if(bt&&bt.dataset.espera) bt.hidden=true; return; }
   window.brisaPara(); if(!t && !arq) return;
@@ -314,7 +318,7 @@ window.botaoBrisa = function(arq,texto){ return `<div class="pl-ouvir-lin"><span
 { const fm0=window.rgFechaModal; if(typeof fm0==="function"){ window.rgFechaModal=function(){ try{ window.brisaPara(); }catch(e){} return fm0.apply(this,arguments); }; } }
 /* a gravação já chegou? (para decidir se o texto aparece aberto ou atrás do "Ler o que ela disse") */
 const plTem={};
-window.brisaTemAudio = function(arq){ if(plTem[arq]) return plTem[arq];
+window.brisaTemAudio = function(arq){ if(BRISA_MUDOS.has(arq)) return Promise.resolve(false); if(plTem[arq]) return plTem[arq];
   return plTem[arq]=fetch(PASTA_BRISA+arq,{method:"HEAD",cache:"no-store"}).then(r=>r.ok&&!/text\/html/i.test(r.headers.get("content-type")||"")).catch(()=>false); };
 
 /* a fala da tela "Esta é a sua plantinha!" (brisa-001.mp3, número 1 da lista das falas) */
