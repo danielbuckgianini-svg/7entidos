@@ -1484,12 +1484,32 @@ const OPCOES_MOT = {   /* 01/12: 6ª frase de cada situação = Desafio (aprovad
    e a palavra com artigo em cima da frase (ex.: "A pausa" / "Ninguém me pedir nada por umas horas"). */
 const F4_PAL = {soc:["people","Gente querida"], pau:["pause_circle","Um respiro"], sen:["sparkle","O gostinho"], con:["gift","Um agrado"], jei:["compass_northwest","Do meu jeito"], des:["trophy","Superar um pouco"]};   /* 10/12 · hackathon F4: rótulos calorosos (antes "A recompensa", "O desafio") */
 const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<span class="rg-mic">${FLUENT(x[0])}</span><b class="rg-mpal">${x[1]}</b>` : ""; }) : null;
+/* 11/12 · Sala 33, faixa 9 (SÓ NA PRÉVIA, PREVIA_SITE): cada foto da Fase 4 mostra o que a pergunta e a pílula dizem.
+   1) A foto de cima só repete a foto da Fase 1 quando ela mostra a própria situação da pergunta
+      (ex.: "Cidade iluminada à noite" levava a "passeia numa loja ou no shopping"; "Banho morno" a "água bem fresquinha").
+      Senão, vai a foto da situação (fotos-canva/sit-<id>), feita para a pergunta.
+   2) Pílula "O gostinho": sai a mulher de olhos fechados com manta (parecia "Um respiro"), entra o chocolate derretendo na boca.
+      Pílula "Do meu jeito": sai a mão escolhendo manga na feira, entra ela arrumando a casa do jeito dela. */
+const F4_PREV = typeof PREVIA_SITE!=="undefined" && PREVIA_SITE;
+const F4_F1_CASA = {praia:["Pôr do sol na praia","Areia nos pés","Nadar no mar","Pular ondas"], ceu:["Céu estrelado"], arte:["Um mural colorido de grafite"],
+  fotos:["Fotos antigas de família","Foto antiga da família"], mar:["Som do mar","Barulho do mar"], samba:["Música ao vivo","Roda de samba","Violão"],
+  chuva:["Chuva no telhado"], silencio:["Silêncio total","Silêncio da madrugada"], cobertor:["Cobertor macio","Cobertor no frio"], agua:["Água gelada"],
+  abraco:["Abraço apertado"], comidavo:["Comida de vó","Arroz com feijão","Feijoada"], padaria:["Doce de padaria","Pão saindo do forno","Pão de queijo","Sonho de padaria","Pão quentinho"],
+  feira:["Fruta fresca","Feira de frutas colorida"], cafe:["Café passado na hora","Cheiro de café","Café passando"], plantas:["Terra molhada","Flores coloridas"],
+  perfume:["Perfume de alguém querido","Perfume de quem você ama"], danca:["Dançar","Dançar forró"], rede:["Balançar numa rede","Balançar na rede","Deitar na rede"],
+  bike:["Andar de bicicleta"], prancha:["Ficar de pé numa prancha"], alongar:["Alongar","Alongamento"], correr:["Correr"], hidro:["Nadar","Hidroginástica"],
+  respirar:["Deitar e respirar fundo","Respirar fundo","Deitar na grama"], orla:["Caminhar na praia"], cozinhar:["Bolo no forno"]};
+const f4F1Casa = (id,nome) => !F4_PREV || (F4_F1_CASA[id]||[]).includes(nome);
+if(F4_PREV){ const F4_FOTO_MOT = {sen:["regua-chocolate-derretendo-devagar-na-boca.png","50% 45%"], jei:["regua-arrumar-a-casa-do-meu-jeito.png","50% 12%"]};   /* [foto, ponto do recorte: o rosto e as mãos à vista] */
+  const trocaMot = () => document.querySelectorAll("#palco .na-motfotos .rg-mot[data-m] .na-mft img:not([data-f4])").forEach(im=>{
+    const f=F4_FOTO_MOT[im.closest(".rg-mot").dataset.m]; im.dataset.f4="1"; if(f){ im.style.objectPosition=f[1]; im.setAttribute("src",CANVA+f[0]); } });
+  new MutationObserver(trocaMot).observe(document.documentElement,{childList:true,subtree:true}); }
 let rgMSel={a:null,b:null};
 function rgMotivo(){ const F=rgF3(), id=RG.motFila[0], s=SIT[id]; if(!s||!rgTemFotoSit(id)){ RG.motFila.shift(); rgSalva(); return rgTela(); }
   if(rgIntro("mot",rgMotivo)) return;
   rgMSel={a:null,b:null}; window.rgMotQuase=null; RG.ultFmt="lista"; rgTopo("motivos"); window.RG_TELA="motivo";
   const g=rgGostos(), j=SENT.findIndex((x,i)=>g[i]&&SIT_FASE1[g[i]]===id);
-  const ft = j>=0 ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
+  const ft = j>=0 && f4F1Casa(id,g[j]) ? rgFotoHTML(foto(SENT[j].id,SENT[j].o.indexOf(g[j]))) : rgFotoSitHTML(id);
   const pl4 = CORR && RG.modo==="f4" && RG.f4Plano && RG.f4Plano.includes(id) ? RG.f4Plano : null;
   const cont4 = pl4 ? `<p class="rg-faltam">Situação ${pl4.filter(x=>(RG.f4Rodada||[]).includes(x)).length+1} de ${pl4.length}</p>` : "";
   mostra(`<div class="rg-colfoto${pl4?" rg-f4curta":""}">${ft}</div>${cont4}
