@@ -26,7 +26,9 @@ var PROVAS_PARA_PASSAR = 4, INVISIVEIS_MIN = 2, RAPIDO_MS = 5000, HESITOU_MS = 9
 var INVISIVEIS = { cena:1, melhor:1, veloc:1, frase:1 };
 /* 08/12 · ordem "IA de verdade", Bloco 2: a IA escolhe as 3 pontes que mais valem testar e escreve, para cada uma, a leitura nova,
    as cenas (e as rivais) e a frase de fecho. Vai só o suco (respostas de listas) e as pontes candidatas. Se a IA não responder, segue o banco. */
-var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 10000, pedido6 = null, pedido6em = 0;
+/* 11/12 19h15 · Sala 33 (conectarIA_1832): a IA responde em ~13-14 s e a F6 só esperava 10 s, então caía sempre nas frases prontas
+   (a mesma frase para a Cida e para a Neide). Agora espera até 25 s, com a tela mudando. */
+var IA6_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6_ESPERA = 25000, pedido6 = null, pedido6em = 0;
 /* 08/12 · revisão da Fase 6 (Daniel e Paola): sem a tela dos copos; progresso em bolinhas pintadas */
 /* 10/12 · S4 · Bloco G2 (Augusto + Vicente): a Parte 1 não repete a pergunta (as 3 telas de cena viram 1); saem "a melhor e a pior" e a frase;
    ficam o anti-horóscopo, o desempate (agora o tira-teima do portão, no máximo 2) e o retrato (só com pistas aprovadas). ~9 telas. */
@@ -589,7 +591,15 @@ function retrato(s){
   s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }), frase:frase }; grava(s);
   mostra(cab(s, "") + fotoQ(frase) + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
 /* 11/12 · Augusto 2: toda pergunta com foto (o retrato e o "Sou eu" ganham a foto do tema da frase) */
-function fotoQ(t){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA)) return ""; var f = NOITE_FOTO_TEMA(t) || (/gente querida|quem você ama|alguém querido/i.test(t) ? "regua-companhia-com-alguem-que-voce-ama.png" : /movimento/i.test(t) ? "regua-dancar-sozinha-na-sala.png" : null); return f ? '<div class="f6k-fotoq"><img src="' + NOITE_FOTO_SRC(f) + '" alt=""></div>' : ""; }
+/* 11/12 19h15 · Sala 33 (rejogo, item 3): a parte 2 da F6 sempre com foto (retrato e "Tira o que não for você"). Cada leitura tem a sua foto;
+   sem tema reconhecido, uma foto calma (nunca tela só de texto). */
+var FOTO_LEIT = [[/gente querida|quem você ama|alguém querido|vem dividid/i,"regua-companhia-com-alguem-que-voce-ama.png"],[/cuidar|cuida de/i,"tesouro-cozinhar-para-quem-eu-gosto.png"],
+  [/sabor/i,"regua-comer-uma-fruta-docinha.png"],[/cheiro/i,"cheiro-roupa-limpa.png"],[/\bsom\b/i,"ouvir-passarinhos-de-manha.png"],[/toque/i,"pele-maos-dadas.png"],[/olhos/i,"olhar-flores-coloridas.png"],
+  [/sentidos/i,"olhar-flores-coloridas.png"],[/movimento|agito/i,"regua-dancar-sozinha-na-sala.png"],[/desligar|ritmo mais lento|calma/i,"regua-balancar-na-rede.png"],[/novo te acende|desafio/i,"movimento-subir-uma-trilha.png"],
+  [/agrado/i,"regua-pao-quentinho-com-manteiga.png"],[/apressa|seu jeito|de sempre/i,"regua-arrumar-a-casa-do-meu-jeito.png"]];
+function fotoArq(t){ t = String(t || ""); var f = window.NOITE_FOTO_TEMA ? NOITE_FOTO_TEMA(t) : null; if(f) return f;
+  for(var i = 0; i < FOTO_LEIT.length; i++){ if(FOTO_LEIT[i][0].test(t)) return FOTO_LEIT[i][1]; } return "corpo-respirar-fundo.png"; }
+function fotoQ(t){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_SRC)) return ""; return '<div class="f6k-fotoq"><img src="' + NOITE_FOTO_SRC(fotoArq(t)) + '" alt=""></div>'; }
 window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
   a.ks.forEach(function(k){ var p = s.pontes[k]; if(i === 0) prova(s, k, "retrato"); if(i === 2) contra(s, k);
     G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:i === 0 ? 3 : i === 1 ? 1.3 : 0.4 }; }), "f6-retrato"); });
@@ -615,7 +625,7 @@ function ajusta(s){
   function semRepetir(t){ t = String(t || ""); var i = t.indexOf(", "); if(i < 0) return t; var ini = t.slice(0, i), resto = t.slice(i + 2);
     if(!ja[ini]){ ja[ini] = 1; return t; } return "E também " + resto.replace(/^e\s+/i, ""); }
   mostra(cab(s, "O seu retrato") + '<p class="sub">Tira o que não for você.</p>' +
-    L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '"><p>' + e(semRepetir(p.leitura)) + '</p>' +
+    L.map(function(x){ var p = x.p; return '<div class="f6k-card' + (p.dela ? ' ok' : '') + (p.fora ? ' fora' : '') + '">' + fotoQ(p.leitura) + '<p>' + e(semRepetir(p.leitura)) + '</p>' +
       (p.dela ? '<p style="color:#7ddb8b;margin:0">Combinado.</p>' : p.fora ? '<p style="margin:0">Anotado. Agora eu te conheço melhor.</p>' :
       '<div class="lin"><button class="s" type="button" onclick="f6kCard(' + x.k + ',\'ok\')">É isso</button><button type="button" onclick="f6kCard(' + x.k + ',\'tira\')">Tirar</button></div>') + '</div>'; }).join("") +
     '<button class="btn" type="button" onclick="f6kPronto()">Pronto</button>'); }
@@ -654,6 +664,11 @@ function pico(s){
       if(guardo.some(function(t){ return t.toLowerCase().indexOf(String(LEIT.tema[a[1]]).split(" ").slice(1, 3).join(" ")) >= 0; })) return;
       var c = curta(cap(LEIT.tema[a[1]]) + "."); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.unshift(c); });
     (s.rival || []).forEach(function(t){ var c = curta(t); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.push(c); });   /* o lado que ELA escolheu no "Qual dessas é você?" */
+    /* 11/12 19h10 · Sala 33 (teste de verdade da Cida): o fecho dizia "Confirmei 6 coisas", repetia "Gente querida" e punha o sabor na frente.
+       Agora: uma ideia aparece uma vez só (a mesma pílula conta uma vez), o sinal mais repetido dela (gente querida) vem primeiro, no máximo 3. */
+    if(NOITE6()){ var pil = function(t){ return window.NOITE_PILULA ? NOITE_PILULA(String(t).replace(/^E também /, "")) : t; }, visto = {}, gq = [], resto = [];
+      guardo.forEach(function(t){ var k = pil(t); if(visto[k]) return; visto[k] = 1; (R_QUERIDO.test(t) || /gente querida|vem dividid/i.test(t) ? gq : resto).push(t.replace(/^E também (.)/, function(_, c){ return c.toUpperCase(); })); });
+      guardo = gq.concat(resto).slice(0, 3); }
     var n = guardo.length;
     falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";
     if(!n && dez) falaFim += " Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ".";
@@ -685,6 +700,7 @@ function leque(guardo){ var usadas = {}, F = guardo.slice(0, 3).map(function(t){
 /* 10/12 · hackathon F6: frase curta, sem cortar no meio (até o 1º ponto, no máximo ~14 palavras inteiras) */
 function partes(t){ t = String(t || "").trim(); if(!t) return []; var a = t.split(/(?<=[.!?])\s+/)[0];
   if(a.split(/\s+/).length <= 16) return [curta(a)]; var i = a.indexOf(", "); if(i < 0) return [curta(a)];
+  if(!/^e\s/i.test(a.slice(i + 2))) return [curta(a)];   /* só separa as frases de 2 partes do banco (", e …"); frase da IA com "mas" fica inteira */
   var c1 = a.slice(0, i), c2 = a.slice(i + 2).replace(/^e\s+/i, "").replace(/[.!?]*$/, "");
   if(c1.split(/\s+/).length < 4 || c2.split(/\s+/).length < 3) return [curta(a)];
   return [cap(c1) + ".", "E também " + c2 + "."]; }
@@ -753,7 +769,8 @@ window.f6kComeca = function(semToque){ if(!semToque) tq(); var s = ler();
   mostra((PREVIA ? '<p class="sub" style="margin-top:28vh">Só um instante…</p>' : '<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…")) + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f6kesp" aria-live="polite"></p>');
   var resta = Math.max(1500, IA6_ESPERA - (Date.now() - pedido6em)), feito = false;
   setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Separando o que mais combina com você…"; }, 3000);
-  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Quase pronto."; }, 7000);
+  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Lendo o que você escolheu em cada fase…"; }, 7000);
+  setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Quase pronto."; }, 13000);
   function vai(){ if(feito) return; feito = true; passo(); }
   pedido6.then(vai); setTimeout(vai, resta); };
 })();

@@ -677,6 +677,8 @@ var F6_CONVITE = { pessoas:"Chama quem você ama para viver isso junto, nem que 
 function tema6(){ var R = null; try{ R = F6_PONTES(); }catch(x){} if(!R) return null;
   var P = (R.pontes || []).filter(function(p){ return p.passou && p.ids && p.ids.tema; }).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0); });
   var t = P[0] ? P[0].ids.tema : (R.confTemas || [])[0];
+  /* 11/12 19h20 · Sala 33: se o que ela confirmou fala de gente querida (mesmo junto com outro tema, como "a natureza fica mais bonita com alguém querido"), o convite é com gente */
+  if((R.pontes || []).some(function(p){ return p.passou && ((p.ids && (p.ids.tema === "pessoas" || p.ids.motivo === "soc")) || /querid|quem (você|voce) ama|fam[ií]lia|amig/i.test(p.leitura || "")); })) t = "pessoas";
   /* 11/12 19h05 · Sala 33: ela confirmou "o que te faz bem vem dividido" (motivo, sem tema) → é gente querida; senão, o sinal mais forte da F6 */
   if(!t && (R.pontes || []).some(function(p){ return p.passou && p.ids && p.ids.motivo === "soc"; })) t = "pessoas";
   if(!t && R.sinal && R.sinal.tema) t = R.sinal.tema;

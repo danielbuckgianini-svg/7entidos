@@ -30,7 +30,7 @@ function grava(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 
 /* ---------- relógio (na prévia dá para adiantar) ---------- */
 /* 08/12 · teste da jornada inteira (jornada-teste.js): só na prévia, tudo liberado */
-function jornada(){ return ehPrevia() && !!window.JORNADA_TESTE; }
+function jornada(){ return (ehPrevia() || !!window.VIP) && !!window.JORNADA_TESTE; }   /* 11/12 · link VIP da pesquisa: app inteiro liberado (vip.js) */
 function previa(){ return ehPrevia() ? (ler(K_PREVIA) || {}) : {}; }
 function agora(){ return Date.now() + (previa().desloc || 0); }
 
@@ -73,7 +73,7 @@ function planosGuardados(){
 }
 function plano(){
   var t = agora(), pv = previa();
-  if(jornada() && !pv.plano) return { tipo:"premium", ate:t + 3650*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
+  if(jornada() && !pv.plano) return { tipo:"premium", ate:t + (window.VIP ? 30 : 3650)*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
   var L = pv.plano ? [ { tipo:pv.plano, ate: pv.planoAte || (t + 3650*DIA) } ].filter(function(x){ return x.tipo !== "gratis"; }) : planosGuardados();
   var ativo = null, anterior = null;
   L.forEach(function(x){

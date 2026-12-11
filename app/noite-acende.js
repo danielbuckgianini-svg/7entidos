@@ -326,7 +326,7 @@ window.NOITE_FOTO_TEMA = function(t){ t = String(t || "").replace(/^Você me (di
   FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } }); return best; };
 /* fotos para uma lista de opções: devolve a lista de arquivos, ou null (fica em texto) */
 /* 11/12 · Augusto 2 (F6): pílula curta (até 3 palavras, Samuel) para as frases longas; o assunto que vem primeiro na frase */
-var PILULA = [[/vem dividid|dividid/i,"Gente querida"],[/\bcuidar\b|\bcuida\b/i,"Cuidar"],[/sil[eê]ncio/i,"Silêncio"],   /* 11/12 19h · Sala 33: "vem dividido: sozinha, vale menos" virava "Só seu" */
+var PILULA = [[/vem dividid|dividid/i,"Gente querida"],[/sabor/i,"Sabor"],[/alegria/i,"Alegria"],[/\bcuidar\b|\bcuida\b/i,"Cuidar"],[/sil[eê]ncio/i,"Silêncio"],   /* 11/12 19h · Sala 33: "vem dividido: sozinha, vale menos" virava "Só seu" */
   [/lembran|fotos? antiga/i,"Lembranças"],[/verde e (a )?[aá]gua/i,"Verde e água"],[/verde|natureza|parque|ar livre|trilha/i,"Ar livre"],[/[aá]gua|\bmar\b|praia/i,"Mar"],
   [/m[uú]sica/i,"Música"],[/dan[cç]/i,"Dança"],[/fam[ií]lia/i,"Família"],[/amiga|amigos/i,"Amigas"],[/quem voc[eê] ama|algu[eé]m querido|gente/i,"Gente querida"],
   [/caf[eé]/i,"Café"],[/cozinh|bolo|receita/i,"Cozinhar"],[/planta|regar/i,"Plantas"],[/casa|aconchego|sof[aá]|manta/i,"Casa"],[/descans|cochil|dormir/i,"Descanso"],

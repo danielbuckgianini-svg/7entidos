@@ -18,6 +18,21 @@ window.JORNADA_TESTE = false;
 var recargaTeste = /[?&]recarga-teste\b/.test(q) && (/[?&]previa/.test(q) || !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname));
 if(recargaTeste){ try{ localStorage.setItem("7entidos-estatisticas-v2", "recusado");   /* celular de teste: as visitas não entram nas estatísticas */
   localStorage.setItem("7e_jornada_teste", "1"); window.JORNADA_TESTE = true; sessionStorage.setItem("7e_previa_fase1", "1"); }catch(e){} return; }
+/* 11/12 19h · LINK VIP DA PESQUISA (Daniel 17h12-18h17, pendencias/sala33-link-pesquisa-1112): /app/?vip=1
+   Vale no site oficial. Na 1ª vez neste celular: começa do zero (fica só o que ela pagou, o consentimento e o som), e o app inteiro
+   (F1 a F7 + baú) fica liberado, sem esperar o dia e sem trava de Recarga, até ela responder a pesquisa do fim (vip.js).
+   Depois de responder: ganha a Recarga de Natal (30 dias) e o app volta ao normal. */
+try{
+  var VIP_FICA = /^7e_(plano|planos_compra|play|play_passes|premium|pix_usados|passe_ligado|twa|pessoa|app_campanha|uso$|ia_uso|fila_envio|publico|musica|fundo|guia_ios|video_abertura|vip_recarga)/;
+  if(/[?&]vip\b/.test(q) && !localStorage.getItem("7e_vip")){
+    var tv = []; for(var iv = 0; iv < localStorage.length; iv++){ var kv = localStorage.key(iv); if(kv && kv.indexOf("7e_") === 0 && !VIP_FICA.test(kv)) tv.push(kv); }
+    tv.forEach(function(k){ localStorage.removeItem(k); });
+    localStorage.setItem("7e_vip", "1"); localStorage.setItem("7e_vip_desde", String(Date.now()));
+    var utm = {}; q.replace(/[?&](utm_[a-z]+)=([^&]*)/g, function(_, a, b){ utm[a] = decodeURIComponent(b); return _; }); localStorage.setItem("7e_vip_origem", JSON.stringify(utm));
+  }
+  if(localStorage.getItem("7e_vip") === "1" && !localStorage.getItem("7e_vip_fim")){
+    window.VIP = true; window.JORNADA_TESTE = true; localStorage.setItem("7e_jornada_teste", "1"); sessionStorage.setItem("7e_previa_fase1", "1"); return; }
+}catch(e){}
 if(!previa) return;
 var K = "7e_jornada_teste";
 try{
