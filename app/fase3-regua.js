@@ -1690,12 +1690,13 @@ function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou;
   const nomes=D.map(k=>MOT_CURTO[k]), junta=a=>a.length>1?a[0]+" e "+a[1]:a[0]||"";
   let meio="";
   if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;
-  else if(!ok) meio=`<p class="sub" style="font-size:20px">Hoje você escolheu mais ${esc(junta(nomes))}.</p><h2>Isso é você?</h2>
+  else if(!ok) meio=`<p class="sub" style="font-size:20px">${typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?`Pelo que você escolheu, você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.`:`Hoje você escolheu mais ${esc(junta(nomes))}.`}</p><h2>Isso é você?</h2>
     <div class="ti-com"><button class="btn" type="button" onclick="rgF4Isso(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="rgF4Isso(false)">Não muito</button></div>`;
   else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>MOT_F7[k])))}.</p>`;
   else meio=`<h2>Tudo bem. O que vale é o que você sente.</h2><p class="sub" style="font-size:20px">Eu continuo prestando atenção nas próximas fases.</p>`;
   const segue = !D.length || ok ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
-  mostra(`${rgPlantaHTML()}<div class="rot">Fase 4 completa</div>${meio}${ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):""}${segue}
+  const festa=ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):"";   /* 11/12 · correção (Noite): uma planta só na tela (sem a do topo quando a da festa aparece) */
+  mostra(`${festa&&typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?"":rgPlantaHTML()}<div class="rot">Fase 4 completa</div>${meio}${festa}${segue}
     <div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`, c=>{ vibra([10,40,10]); }); }
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n = PREVIA && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)).length : motFeitas();

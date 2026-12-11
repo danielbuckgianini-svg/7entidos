@@ -111,6 +111,8 @@ css.textContent =
 "html.noiteA #f7epal.na-sente button.on{outline:none;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55)}" +
 /* Fase 1 (tela 2): o nome da foto em pílula escura firme dentro da foto */
 /* 11/12 · correção: sem letra de máquina; a marca do "Meu momento" com a mandala */
+"html.noiteA .ti-res .ti-em:empty{display:none}" +
+"html.noiteA,html.noiteA body{overflow-x:clip}html.noiteA #palco{max-width:100vw}html.noiteA .sabcol{max-width:100%}html.noiteA .ti-par{max-width:100%}" +   /* 11/12 · sem barra de rolagem de lado ("Meu momento" e duelo da F5) */
 "html.noiteA .xde7 b.pal{display:inline-flex!important;align-items:center}html.noiteA .xde7 b.pal::before{content:'';width:34px;height:34px;flex:none;margin-right:8px;background:url(" + PASTA + "mandala-7.webp) center/contain no-repeat}" +   /* regra do logo: sempre a mandala colorida */
 "html.noiteA #vx .vx-som{top:max(14px,env(safe-area-inset-top));left:14px;bottom:auto;transform:none}" +   /* 11/12 · abertura: o "Ligar o som" sobe para o topo e não tampa a legenda do vídeo */
 "html.noiteA .sabcol .marca{display:flex;align-items:center;gap:8px;font:600 18px Fraunces,Georgia,serif!important;letter-spacing:0!important;color:#f6efe2!important;padding:10px 12px}" +
@@ -169,6 +171,10 @@ css.textContent =
 "#nacam .nm.agora{background:#f4ecdc;color:#1d1b19;border-radius:16px;padding:8px 14px;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -10px rgba(0,0,0,.85)}" +
 "#nacam .nm.agora small{color:#5d5750}#nacam .nm.agora b{color:#1d1b19}" +
 "#nacam .nm.depois b{color:#cfd6ec}" +
+/* 11/12 · correção do caminho: respiro entre o título e o baú; o fio de luz passa POR BAIXO da pílula do 7 e dos nomes das fases */
+"#nacam .ncbau{margin-top:16px;height:156px}#nacam .nccap{position:relative;z-index:3;margin-bottom:10px;background:#0b1233}" +
+"#nacam svg{z-index:0}#nacam .st{z-index:2}#nacam .nm{z-index:2}#nacam .nmi{display:inline-block;background:rgba(10,17,48,.9);border-radius:14px;padding:6px 12px;box-shadow:0 8px 16px -8px rgba(0,0,0,.8)}" +
+"#nacam .nm.agora .nmi{background:none;box-shadow:none;padding:0}" +
 "#nacam .ncbt{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:10px 16px 22px;min-height:60px;border-radius:999px;font-weight:900;font-size:21px;text-align:center;padding:17px 12px;color:#17120a;" +
   "background:linear-gradient(180deg,#ffe082 0%,#f5c542 46%,#dca52a 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(130,84,0,.3),0 4px 0 #a9791a,0 16px 24px -8px rgba(0,0,0,.75)}" +
 "#nacam .ncbt:focus-visible{outline:3px solid #fff;outline-offset:3px}" +
@@ -222,7 +228,7 @@ function caminhoHTML(){
     var nm = esq ? 'left:' + nmx + 'px' : 'left:16px;width:' + (p[0] - 56 - 16) + 'px;text-align:right';
     var sub = cls === "agora" ? "Fase " + f.n + " · você está aqui" : cls === "depois" ? "Fase " + f.n + " · depois" : "Fase " + f.n;
     return '<div class="st ' + cls + '" style="left:' + (p[0] / 3.9) + '%;top:' + p[1] + '%;--c:' + f.c + '"><img src="' + PASTA + 'noite/f' + f.n + '.webp" alt=""></div>' +
-      '<div class="nm ' + cls + '" style="' + nm.replace(/left:(\d+)px/, function(m, v){ return "left:" + (v / 3.9) + "%"; }).replace(/width:(\d+)px/, function(m, v){ return "width:" + (v / 3.9) + "%"; }) + ';top:' + p[1] + '%"><small>' + sub + '</small><b>' + esc(f.nome) + '</b></div>'; }).join("");
+      '<div class="nm ' + cls + '" style="' + nm.replace(/left:(\d+)px/, function(m, v){ return "left:" + (v / 3.9) + "%"; }).replace(/width:(\d+)px/, function(m, v){ return "width:" + (v / 3.9) + "%"; }) + ';top:' + p[1] + '%"><span class="nmi"><small>' + sub + '</small><b>' + esc(f.nome) + '</b></span></div>'; }).join("");
   var feitasTxt = a >= 7 ? "Fase 7 · Sua surpresa" : "Fase " + a + " de 7";
   return '<div class="nc" role="dialog" aria-modal="true" aria-label="Seu caminho">' +
     '<div class="ncbar"><b>Seu caminho</b><span>' + feitasTxt + '</span><button class="ncx" type="button" aria-label="Fechar" onclick="NOITE_CAMINHO_FECHA()">✕</button></div>' +

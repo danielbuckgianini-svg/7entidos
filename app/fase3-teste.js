@@ -36,6 +36,8 @@ const TIPOS = {
  org:{e:"🌳",n:"Raiz",f:"Organizada e firme, você gosta de saber onde está pisando.",cor:"#6fe0a0"},
  cal:{e:"🏞️",n:"Lago calmo",f:"Você tem uma calma rara: sente tudo, mas sem perder a paz.",cor:"#a6c8ff"}
 };
+const tiEm = T => (typeof NA_NOITE!=="undefined"&&NA_NOITE) ? "" : T.e;   /* 11/12 · correção: na Noite, sem o emoji (a foto do resultado já está logo abaixo) */
+const tiEmT = T => (typeof NA_NOITE!=="undefined"&&NA_NOITE) ? "" : T.e+" ";
 const AVISO = "";   /* 10/12 · hackathon, conflito 1: sai "inspirado em estudos de personalidade" */
 /* QUIZ (variação do dia 4, não pesa) · PROVISÓRIO, para o Daniel validar: perguntas usando as fotos das duplas */
 const QUIZ = [
@@ -253,7 +255,7 @@ window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
   if(sim){ TI.confirmou="sim"; TI.negou=false; tiSalva(); const c=document.getElementById("ticonf"); if(c) c.outerHTML=`<p class="ti-deonde">Anotado.</p>`; return; }
   const t=TI.tipo||tiTipo(), outros=TRACOS.filter(k=>k!==t).sort((a,b)=>(TI.pontos[b]||0)-(TI.pontos[a]||0)).slice(0,2);
   const c=document.getElementById("ticonf"); if(!c) return;
-  c.innerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${TIPOS[k].e} ${esc(TIPOS[k].f)}</span></button>`).join("")}
+  c.innerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${tiEmT(TIPOS[k])}${esc(TIPOS[k].f)}</span></button>`).join("")}
     <button class="rg-op rg-opl" type="button" onclick="tiTroca2('')"><span class="rg-lt">Nenhuma dessas</span></button></div>`; };
 window.tiTroca2 = function(k){ try{ click(); }catch(e){} tiCarrega(); const t=TI.tipo||tiTipo();
   if(k){ TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; TI.confirmou="trocou"; TI.negou=false; }
@@ -261,7 +263,7 @@ window.tiTroca2 = function(k){ try{ click(); }catch(e){} tiCarrega(); const t=TI
   tiSalva(); tiResultado(false, true); };
 function tiResultadoHTML(){ if(CORR && TI.negou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. O teste fica só como uma pista.</p></div>`;
   const T=TIPOS[TI.tipo||tiTipo()];
-  return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div>${SEM_NOME?"":`<h2>${T.n}</h2>`}<p>${esc(T.f)}</p>
+  return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${tiEm(T)}</div>${SEM_NOME?"":`<h2>${T.n}</h2>`}<p>${esc(T.f)}</p>
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div>
     ${AVISO?`<p class="ti-aviso">${AVISO}</p>`:""}`; }
 window.tiResultadoHTML = () => { tiCarrega(); return TI.tipo ? tiResultadoHTML() : ""; };
@@ -283,8 +285,8 @@ function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
     if(alt){ const t=TI.tipo||tiTipo(), A=TIPOS[t], B=TIPOS[alt];
       return mostra(`<div class="rot">Fase 5 · Testes · seu tipo</div><h2>Isso é você?</h2>
         <p class="sub">O teste disse uma coisa; as outras fases, outra.</p>
-        <div class="rg-ops lista ti-cruza"><button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${t}')"><span class="rg-lt">${A.e} ${esc(A.f)}</span></button>
-        <button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${alt}')"><span class="rg-lt">${B.e} ${esc(B.f)}</span></button></div>`); } }
+        <div class="rg-ops lista ti-cruza"><button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${t}')"><span class="rg-lt">${tiEmT(A)}${esc(A.f)}</span></button>
+        <button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${alt}')"><span class="rg-lt">${tiEmT(B)}${esc(B.f)}</span></button></div>`); } }
   /* 10/12 · hackathon, conflito 1 (prévia): primeiro "Isso é você?", com "hoje você escolheu…" e 2 escolhas dela;
      o nome do tipo e o compartilhar só DEPOIS que ela confirmar. Se ela disser que não, o "não" dela vence. */
   if(PREVIA && TI.confirmou==null) return tiPergunta(novo);
@@ -308,7 +310,7 @@ function tiPergunta(novo){ const T=TIPOS[TI.tipo||tiTipo()], D=tiDuasDela(), DT=
   mostra(`<div class="rot">Fase 5 · Testes</div>
     ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:""}
     <p class="sub" style="font-size:20px">Hoje você escolheu fotos e cenas que dizem assim:</p>
-    <div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><p>${esc(T.f)}</p></div>
+    <div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${tiEm(T)}</div><p>${esc(T.f)}</p></div>
     ${D.length?`<ul class="ti-liga">${D.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
     <h2>Isso é você?</h2>
     <div class="ti-com" id="ticonf"><button class="btn" type="button" onclick="tiConfirma(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(false)">Não muito</button></div>`); }
@@ -317,11 +319,11 @@ window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
   try{ if(window.FICHA) FICHA.escreve(5,{id:"f5:confirma",tipo:"prova",item:TI.tipo,rotulo:sim?"confirmou o tipo":"disse que não é o tipo",forca:sim?"forte":"fraca"}); }catch(e){}
   if(sim){ TI.confirmou="sim"; TI.negou=false; tiSalva(); return tiResultado(false, true); }
   const t=TI.tipo||tiTipo(), outros=TRACOS.filter(k=>k!==t).sort((a,b)=>(TI.pontos[b]||0)-(TI.pontos[a]||0)).slice(0,2), c=document.getElementById("ticonf"); if(!c) return;
-  c.outerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${TIPOS[k].e} ${esc(TIPOS[k].f)}</span></button>`).join("")}
+  c.outerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${tiEmT(TIPOS[k])}${esc(TIPOS[k].f)}</span></button>`).join("")}
     <button class="rg-op rg-opl" type="button" onclick="tiTroca2('')"><span class="rg-lt">Nenhuma dessas</span></button></div>`; };
 function tiFechoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
   if(TI.negou || !TI.confirmou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. Eu continuo prestando atenção.</p></div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`;
-  return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><h2>${esc(T.n)}</h2><p>${esc(T.f)}</p>
+  return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${tiEm(T)}</div><h2>${esc(T.n)}</h2><p>${esc(T.f)}</p>
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`; }
 
 /* ---------- 4 · compartilhar: cartão bonito só com o tipo + link do YouTube ---------- */
