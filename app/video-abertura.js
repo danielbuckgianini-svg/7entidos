@@ -47,7 +47,18 @@ window.vxSegueSozinho = function(c, btn, fn){
 }
 if(typeof PREVIA === "undefined" || !PREVIA) return;
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
-var VID = PASTA + "video-abertura-v10.mp4", CAPA = PASTA + "video-abertura-capa.jpg", CARTA = PASTA + "eco-fase7-carta.jpg";
+/* 11/12 05h30 · Daniel (voz): "pode subir agora" o vídeo da Luzia (18 a 29). Quem chega pelo anúncio da Luzia
+   (etiqueta com "luzia" em utm_campaign ou campanha) vê o vídeo da Luzia e a carta dela no eco da Fase 3; todo o resto segue com a Yara (v10).
+   Para ver: /app/?video=luzia . A escolha fica guardada no aparelho (7e_publico). */
+var PUB = (function(){ var q = location.search, k = "7e_publico", v = "";
+  try{ v = localStorage.getItem(k) || ""; }catch(x){}
+  var m = /[?&](?:utm_campaign|campanha)=([^&]*)/i.exec(q), c = m ? decodeURIComponent(m[1]).toLowerCase() : "";
+  if(/[?&]video=luzia\b/i.test(q) || c.indexOf("luzia") >= 0) v = "luzia";
+  else if(/[?&]video=yara\b/i.test(q)) v = "";
+  try{ if(v) localStorage.setItem(k, v); else if(/[?&]video=yara\b/i.test(q)) localStorage.removeItem(k); }catch(x){}
+  return v; })();
+var LUZ = PUB === "luzia";
+var VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : "video-abertura-v10.mp4"), CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : "video-abertura-capa.jpg"), CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg");
 var K = "7e_video_abertura";
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function nome(){ try{ return typeof NOME === "function" ? NOME() : ""; }catch(x){ return ""; } }
