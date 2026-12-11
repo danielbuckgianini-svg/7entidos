@@ -1728,13 +1728,17 @@ function rgF4Dois(){ try{ if(!temF3()) return []; const F=rgF3(), c={}; const ro
 window.rgF4Isso = function(sim){ click(); RG.f4Confirmou=sim?"sim":"nao"; rgSalva();
   try{ if(window.FICHA) FICHA.escreve(4,{id:"f4:confirma",tipo:"prova",item:rgF4Dois().join("+"),rotulo:sim?"confirmou os motivos":"disse que não são os motivos",forca:sim?"forte":"fraca"}); }catch(e){}
   rgF4Fim(); };
-function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou;
+/* 11/12 · Sala 33, faixa 10 (SÓ NA PRÉVIA, PREVIA_SITE): a frase do fim fica inteira e com as MESMAS palavras das pílulas
+   (antes: "Você busca pausa e pessoas.", parecia cortada, e "pausa"/"pessoas"/"desafio" não eram as pílulas "Um respiro"/"Gente querida"/"Superar um pouco"). */
+const MOT_BUSCA_P = {soc:"estar com gente querida",pau:"ter um respiro",sen:"sentir o gostinho das coisas",con:"ganhar um agrado",jei:"fazer do seu jeito",des:"superar um pouco"};
+const MOT_F7_P = {soc:"mais momentos com gente querida",pau:"mais respiros no seu dia",sen:"mais cheiros, sabores e toques",con:"mais agrados pequenos",jei:"mais coisas do seu jeito",des:"mais desafios gostosos"};
+function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou; const BUSCA=F4_PREV?MOT_BUSCA_P:MOT_BUSCA, F7=F4_PREV?MOT_F7_P:MOT_F7;
   const nomes=D.map(k=>MOT_CURTO[k]), junta=a=>a.length>1?a[0]+" e "+a[1]:a[0]||"";
   let meio="";
   if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;
-  else if(!ok) meio=`<p class="sub" style="font-size:20px">${typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?`Pelo que você escolheu, você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.`:`Hoje você escolheu mais ${esc(junta(nomes))}.`}</p><h2>Isso é você?</h2>
+  else if(!ok) meio=`<p class="sub" style="font-size:20px">${typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?`Pelo que você escolheu, você busca ${esc(junta(D.map(k=>BUSCA[k])))}.`:`Hoje você escolheu mais ${esc(junta(nomes))}.`}</p><h2>Isso é você?</h2>
     <div class="ti-com"><button class="btn" type="button" onclick="rgF4Isso(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="rgF4Isso(false)">Não muito</button></div>`;
-  else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>MOT_BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>MOT_F7[k])))}.</p>`;
+  else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>F7[k])))}.</p>`;
   else meio=`<h2>Tudo bem. O que vale é o que você sente.</h2><p class="sub" style="font-size:20px">Eu continuo prestando atenção nas próximas fases.</p>`;
   const segue = !D.length || ok ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
   const festa=ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):"";   /* 11/12 · correção (Noite): uma planta só na tela (sem a do topo quando a da festa aparece) */
