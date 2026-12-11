@@ -49,6 +49,7 @@ const VARIACAO = {2:"desliza",3:"galeria",4:"quiz"};   /* dia do teste → varia
 
 const slug = window.rgSlug, CANVA = window.RG_CANVA;
 const arqDe = t => "teste-"+slug(t)+".jpg";
+const NA_NOITE = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;   /* 11/12 · Noite que acende (tela 6 do Bento, frases do Nizan aprovadas 09h14) */
 const fotoDe = (t,cls) => window.rgFotoHTML(CANVA+arqDe(t), arqDe(t), cls);
 const TODAS = TRACOS.flatMap(k=>DUPLAS[k].flat());
 /* lista para o relatório de fotos (Bloco 3): arquivo e onde aparece */
@@ -144,9 +145,11 @@ function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
   mostra(`<div class="rot">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
     <div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>
-    <h2 class="rg-q">Qual tem mais a ver com você?</h2>
+    ${NA_NOITE?`<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>
+    <h2 class="rg-q na-pg">Qual tem mais <em>a sua cara?</em></h2>
+    <div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`:`<h2 class="rg-q">Qual tem mais a ver com você?</h2>
     <p class="rg-dica">Toque em uma das duas fotos.</p>
-    <div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>`); }
+    <div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>`}`); }
 window.tiEscolhe = function(btn,lado){ if(ocupado) return; ocupado=true; click(); vibra(10);
   btn.classList.add("sel"); const c=TI.emCurso, d=duplasDoDia(c.dia)[c.i], id=d.t+"-"+d.i;
   TI.resp[id]=lado;

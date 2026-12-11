@@ -42,7 +42,7 @@ css.textContent =
 "html.noiteA .ti-par>*:first-child{transform:rotateY(9deg);transform-origin:100% 50%}" +
 "html.noiteA .ti-par>*:nth-child(2){transform:rotateY(-9deg);transform-origin:0 50%}" +
 "html.noiteA .ti-par>.rg-opf:active{transform:none}" +
-"html.noiteA .ti-par .rg-opf .rg-ft{aspect-ratio:3/5}" +
+"html.noiteA .ti-par .rg-opf .rg-ft{aspect-ratio:1/2}" +
 "html.noiteA .ti-par::after{content:\"ou\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:56px;height:56px;border-radius:50%;background:#0a1128;border:2.5px solid #f5c542;display:grid;place-items:center;font:italic 600 22px Fraunces,Georgia,serif;color:#f5c542;pointer-events:none;" +
   "box-shadow:0 0 0 5px rgba(10,17,40,.6),0 0 22px rgba(245,197,66,.55),0 10px 16px -4px #000}" +
 /* baú recortado: sem quadrado, sem máscara redonda, com luz saindo dele */
@@ -50,6 +50,13 @@ css.textContent =
 "html.noiteA .bau img.b1{filter:drop-shadow(0 0 10px rgba(245,197,66,.6)) drop-shadow(0 6px 6px rgba(0,0,0,.6)) brightness(1.06)}" +
 "html.noiteA .bau{background:rgba(16,26,58,.75);border-color:rgba(245,197,66,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 24px -12px #000}" +
 "html.noiteA .bau-grande{-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 0 28px rgba(245,197,66,.45)) drop-shadow(0 18px 16px rgba(0,0,0,.65))}" +
+/* ---------- bloco 2: cartão creme onde ela lê + pergunta grande (telas 6, 7 e 8) ---------- */
+"html.noiteA .rg-opf.pior{opacity:.55;box-shadow:none!important}" +
+"html.noiteA .f6k-fotos .rg-ft{aspect-ratio:4/5}" +
+"html.noiteA .na-pg{font:600 32px/1.12 Fraunces,Georgia,serif;text-align:center;color:#fff;margin:18px 4px 0}" +
+"html.noiteA .na-pg em{color:#f5c542}" +
+"html.noiteA .na-cr{background:#f4ecdc;color:#1d1b19;border-radius:20px;padding:16px 18px;margin:14px 0 8px;text-align:center;box-shadow:inset 0 1.5px 0 #fff,0 14px 26px -12px rgba(0,0,0,.8)}" +
+"html.noiteA .na-cr b{font:800 21px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
 /* ---------- 5) caminho ---------- */
 "#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
 "#nacam .nc{position:relative;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;font:20px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
@@ -156,6 +163,54 @@ function botaoCaminho(raiz){ var v = (raiz || document).querySelector(".bvolta")
   cont.insertAdjacentElement("afterend", b); }
 /* tocar no topo das fases (mandala e "Fase N") também abre o caminho */
 document.addEventListener("click", function(e){ var t = e.target && e.target.closest && e.target.closest("#xde7"); if(t && !document.getElementById("nacam")) window.NOITE_CAMINHO(); });
+
+/* ---------- bloco 2: Fase 6 · a pergunta vira fotos (tela 7) ----------
+   Cada cena ganha uma foto do acervo do app pelo assunto (a 1ª regra que casa vale). Se alguma opção da pergunta
+   não tiver foto, ou duas caírem na mesma foto, a pergunta continua em texto (nunca foto errada nem repetida). */
+var FOTO_CENA = [
+  [/fotos? antiga|lembran|onde você cresceu/i, "tesouro-ver-fotos-antigas.png"],
+  [/sil[eê]ncio|olhos fechados/i, "tesouro-um-momento-de-silencio-so-meu.png"],
+  [/\brede\b/i, "regua-balancar-na-rede.png"],
+  [/novela|s[eé]rie|filme/i, "tesouro-novela-ou-serie-no-sofa.png"],
+  [/manta|cobertor|pijama/i, "sit-cobertor.jpg"],
+  [/sof[aá]/i, "tesouro-novela-ou-serie-no-sofa.png"],
+  [/\bch[aá]\b/i, "regua-cha-de-canela.png"],
+  [/caf[eé].*(amiga|vizinha|dois)|(amiga|vizinha).*caf[eé]/i, "regua-tomar-um-cafe-com-a-vizinha.png"],
+  [/caf[eé].*varanda|varanda/i, "teste-cafe-sozinha-na-varanda.jpg"],
+  [/caf[eé]/i, "tesouro-cafe-passado-na-hora.png"],
+  [/dan[cç]ar.*(com|alguém|amig)/i, "movimento-dancar-forro.png"],
+  [/dan[cç]/i, "regua-dancar-sozinha-na-sala.png"],
+  [/festa/i, "teste-festa-com-amigos-dancando.jpg"],
+  [/m[uú]sica/i, "tesouro-musica-tocando-enquanto-faco-as-coisas.png"],
+  [/almo[cç]o|fam[ií]lia/i, "regua-almoco-de-domingo-com-a-familia-toda.png"],
+  [/mensagem/i, "regua-receber-uma-mensagem-carinhosa.png"],
+  [/liga[cç][aã]o|quem você ama|alguém querido|a dois/i, "regua-companhia-com-alguem-que-voce-ama.png"],
+  [/amiga|conversar/i, "regua-conversar-com-uma-amiga-no-portao.png"],
+  [/trilha/i, "teste-trilha-num-lugar-desconhecido.jpg"],
+  [/banco|sentar/i, "regua-sentar-na-praca-e-olhar-o-movimento.png"],
+  [/bairro|pra[cç]a/i, "teste-passeio-na-praca-do-bairro.jpg"],
+  [/praia|\bmar\b/i, "movimento-caminhar-na-praia.png"],
+  [/parque|verde|caminh|ar livre/i, "tesouro-caminhar-ao-ar-livre.png"],
+  [/planta/i, "tesouro-cuidar-de-plantas.png"],
+  [/arrumar|faxina/i, "regua-arrumar-a-casa-do-meu-jeito.png"],
+  [/respir/i, "corpo-respirar-fundo.png"],
+  [/chuva/i, "tesouro-barulho-de-chuva-no-telhado.png"],
+  [/banho/i, "tesouro-banho-quente-e-demorado.png"],
+  [/cozinh|bolo|receita/i, "tesouro-cozinhar-para-quem-eu-gosto.png"],
+  [/livro|\bler\b|leitura/i, "regua-cheiro-de-livro-novo.png"],
+  [/p[oô]r do sol/i, "regua-ver-o-por-do-sol-de-frente-para-o-mar.png"],
+  [/\bsol\b/i, "regua-sentir-o-sol-da-manha-na-pele.png"],
+  [/cochil|descans|dormir/i, "corpo-cochilo-da-tarde.png"],
+  [/feira/i, "tesouro-passear-na-feira.png"],
+  [/padaria|p[aã]o/i, "tesouro-pao-quentinho-da-padaria.png"],
+  [/bicicleta|pedalar/i, "regua-andar-de-bicicleta.png"],
+  [/sem compromisso|dia inteiro|dia livre/i, "regua-um-dia-inteiro-sem-compromisso-nenhum.png"]
+];
+window.NOITE_FOTO = function(t){ t = String(t || ""); for(var i = 0; i < FOTO_CENA.length; i++){ if(FOTO_CENA[i][0].test(t)) return FOTO_CENA[i][1]; } return null; };
+/* fotos para uma lista de opções: devolve a lista de arquivos, ou null (fica em texto) */
+window.NOITE_FOTOS = function(L){ if(!L || L.length < 2 || L.length > 4) return null; var F = L.map(window.NOITE_FOTO);
+  if(F.some(function(f){ return !f; })) return null; if(new Set(F).size !== F.length) return null; return F; };
+window.NOITE_FOTO_SRC = function(f){ return PASTA + "fotos-canva/" + f; };
 
 /* ---------- passa em cada tela nova ---------- */
 function passa(raiz){ try{ rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }

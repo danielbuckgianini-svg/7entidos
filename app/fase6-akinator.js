@@ -297,7 +297,9 @@ function vigia(espera){ var s0 = ler(), i0 = s0 && s0.i;
     var c = document.querySelectorAll("#palco .cena"); if(c.length && [].every.call(c, function(x){ return x.classList.contains("sai"); }) && PASSOS[s.i]) passo(); }, (espera || 0) + 1600); }
 function volta(s, espera){ s.atual = null; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; desempate(ler()); }, espera || 0); }
 function marca(btn){ try{ btn.parentNode.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); btn.classList.add("sel"); vibra(10); }catch(x){} }
-function botoes(L, acao){ return '<div class="f6k-ops">' + L.map(function(t, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>'; }).join("") + '</div>'; }
+function botoes(L, acao){ var F = window.NOITE_FOTOS ? NOITE_FOTOS(L) : null;   /* 11/12 · Noite que acende (tela 7): com foto para todas as opções, a pergunta vira fotos */
+  if(F) return '<div class="rg-ops fotos f6k-ops f6k-fotos' + (L.length % 2 ? ' impar' : '') + '">' + L.map(function(t, k){ return '<button class="rg-op rg-opf" type="button" onclick="' + acao + '(' + k + ',this)"><span class="rg-ft"><img src="' + NOITE_FOTO_SRC(F[k]) + '" alt=""></span><span class="rg-cap">' + e(t) + '</span></button>'; }).join("") + '</div>';
+  return '<div class="f6k-ops">' + L.map(function(t, k){ return '<button class="f6k-op" type="button" onclick="' + acao + '(' + k + ',this)">' + e(t) + '</button>'; }).join("") + '</div>'; }
 function registra(s, o){ o.em = Date.now(); s.log.push(o); s.n++; }
 /* 09/12 · Bloco 1: sempre pelo menos 1 tela de cada mecânica */
 function mec(s, n){ s.mec = s.mec || {}; s.mec[n] = (s.mec[n] || 0) + 1; }
