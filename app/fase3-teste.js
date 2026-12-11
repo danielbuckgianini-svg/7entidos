@@ -171,7 +171,17 @@ function tiVariacao(){ const c=TI.emCurso, v=VARIACAO[c.dia];
   if(v==="desliza") return tiDesliza(); if(v==="galeria") return tiGaleria(); return tiQuiz(); }
 /* fotos da variação: as do dia anterior (ela já conhece) misturadas com outras */
 function tiFotosVar(qtd,semente){ const P=TODAS.filter(t=>!tiRecusou(t)), out=[]; let k=semente*7, n=0; while(out.length<qtd&&n++<500){ const t=P[k%P.length]; if(!out.includes(t)) out.push(t); k+=11; } return out; }
-function tiDesliza(){ const c=TI.emCurso, L=tiFotosVar(5,c.dia), t=L[c.vi||0];
+/* 11/12 · Sala 33, faixa 3 (só na prévia): em "Essa é você?" aparecia foto com HOMEM em destaque ("fila longa, sem pressa";
+   com outras recusas podia vir "meditando numa pedra", que é um homem). Na prévia, o Desliza só usa fotos que já estão no app
+   em que aparece só ela, mulher 45+ (conferidas uma a uma). O oficial continua igual. */
+const SO_ELA = new Set(["praia cheia num domingo de sol","praia vazia de manhã cedo","roda de samba ao vivo","música baixinha no fone, em casa","almoço de família com mesa grande","café sozinha na varanda",
+ "prato que nunca provou","prato favorito de sempre","trilha num lugar desconhecido","caminhada no caminho de sempre","museu de arte moderna","passeio na praça do bairro","aprender a pintar com tinta","ver a novela preferida",
+ "cuidar das plantas","dizer \"não\" com firmeza","agenda colorida e organizada","dia livre, sem planos","armário arrumado por cores","roupas para dobrar depois","tranquila olhando a chuva forte","lendo calma no avião"]);
+function tiFotosDesliza(qtd,semente){ if(!SO_PREVIA) return tiFotosVar(qtd,semente);
+  const P=TODAS.filter(t=>SO_ELA.has(t)&&!tiRecusou(t)), out=[]; if(!P.length) return tiFotosVar(qtd,semente);
+  const mdc=(a,b)=>b?mdc(b,a%b):a; let passo=11; while(mdc(passo,P.length)>1) passo++;
+  let k=semente*7, n=0; while(out.length<qtd&&n++<500){ const t=P[k%P.length]; if(!out.includes(t)) out.push(t); k+=passo; } return out; }
+function tiDesliza(){ const c=TI.emCurso, L=tiFotosDesliza(5,c.dia), t=L[c.vi||0];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   mostra(`<div class="rot">Desliza · bônus do dia</div>
     <div class="ti-pontos">${L.map((_,k)=>`<i class="${k<(c.vi||0)?"on":""}"></i>`).join("")}</div>
@@ -183,7 +193,7 @@ function tiDesliza(){ const c=TI.emCurso, L=tiFotosVar(5,c.dia), t=L[c.vi||0];
       el.addEventListener("pointermove",e=>{ if(x0==null) return; el.style.transform=`translateX(${e.clientX-x0}px) rotate(${(e.clientX-x0)/20}deg)`; });
       const solta=e=>{ if(x0==null) return; const dx=e.clientX-x0; x0=null; el.style.transform=""; if(Math.abs(dx)>80) tiSouEu(dx>0?1:0); };
       el.addEventListener("pointerup",solta); el.addEventListener("pointercancel",()=>{ x0=null; el.style.transform=""; }); }); }
-window.tiSouEu = function(sim){ if(ocupado) return; click(); vibra(10); const c=TI.emCurso, L=tiFotosVar(5,c.dia);
+window.tiSouEu = function(sim){ if(ocupado) return; click(); vibra(10); const c=TI.emCurso, L=tiFotosDesliza(5,c.dia);
   (TI.var.desliza=TI.var.desliza||[]).push({foto:L[c.vi||0],souEu:!!sim}); c.vi=(c.vi||0)+1;
   if(c.vi>=L.length) c.fase="fim"; tiSalva(); tiPasso(); };
 function tiGaleria(){ const c=TI.emCurso, L=tiFotosVar(9,c.dia+3); c.gsel=c.gsel||[];
