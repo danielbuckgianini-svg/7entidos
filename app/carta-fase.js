@@ -128,5 +128,8 @@ window.CARTA_FASE = { imagem:imagemCarta, escolhas:escolhas, LINK:LINK };
 function cartaRepete(n){ return (n === 5 || n === 6) && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE; }
 if(!window.BENTO) document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(!(n >= 1 && n <= 7)) return; if(cartaRepete(n)) return;
   var vezes = 0, tenta = function(){ vezes++; var ocupada = !!document.querySelector(".ct-ver") || ["gccor","pl-tela","rgmodal","f7cov","vx"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0; });
-    if(ocupada && vezes < 40) return setTimeout(tenta, 1500); window.mostraCartaoFase(n); }; setTimeout(tenta, 1500); });
+    /* 11/12 19h15 · Ester bug 4: a carta da F1 cobria a pergunta "Qual dessas tem mais a ver com você?". Enquanto a pergunta não for respondida, a carta espera. */
+    var pergunta = (function(){ var h = document.querySelector(".cena:not(.sai) .hip"), s = document.querySelector(".cena:not(.sai) #hipsegue"); return !!(h && !h.hidden && s && s.hidden && h.getClientRects().length); })();
+    if(pergunta && vezes < 2000){ esperouPerg = vezes; return setTimeout(tenta, 300); }   /* responde → a carta abre logo, antes do "Começar a Fase 2" */
+    if(ocupada && vezes - esperouPerg < 40) return setTimeout(tenta, 1500); window.mostraCartaoFase(n); }; var esperouPerg = 0; setTimeout(tenta, 1500); });
 })();

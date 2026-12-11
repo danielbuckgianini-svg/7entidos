@@ -121,6 +121,8 @@ button{font-family:inherit}
 .voltar:hover{color:var(--creme)}
 /* PULAR: discreto, no canto de baixo à direita, em todas as telas que pedem resposta ou jogo */
 .pularbtn{all:unset;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;cursor:pointer;color:var(--azul);font-size:16px;padding:10px 14px;border-radius:999px;opacity:.8}
+/* 11/12 · Ester bug 7: nas telas de fotos da Fase 1, o "Pular" no pé cobria o nome do 5º cartão. Ali ele sobe para a linha do "Tato · 3 de 7 sentidos" */
+body:has(.cena:not(.sai) .id3g) #pularbtn{top:calc(84px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:12px!important;min-height:40px!important;padding:6px 14px!important;box-sizing:border-box}
 .pularbtn:hover,.pularbtn:focus-visible{color:var(--creme);opacity:1;outline:2px solid rgba(245,197,66,.4)}
 .pularbtn[hidden]{display:none}
 
@@ -483,6 +485,8 @@ body:has(.curtiu-in) #pularbtn{display:none!important}
 /* Vídeo da Brisa (vertical) */
 .vbrisa{position:relative;height:min(70vh,740px);max-width:94vw;aspect-ratio:9/16;margin:0 auto 14px;border-radius:24px;overflow:hidden;border:2px solid rgba(245,197,66,.55);box-shadow:0 0 40px rgba(245,197,66,.25),0 30px 50px -20px rgba(0,0,0,.9);background:#05081a}
 .vbrisa video{width:100%;height:100%;object-fit:cover;display:block}
+/* 11/12 · Ester bug 8: o "Começar" preso no pé cobria a "Legenda". O vídeo encolhe para caber vídeo + legenda + botões na tela */
+.cena:has(.ro-pe) .vbrisa{height:min(70vh,calc(100vh - 330px),calc(100svh - 330px),740px);min-height:300px}
 .vbrisa .vslot,.vbrisa .vslot video{width:100%;height:100%}
 .vbrisa video{cursor:pointer}
 .legfora{max-width:min(94vw,440px);margin:0 auto 12px;min-height:2.7em;font-size:22px;font-weight:700;line-height:1.3;text-align:center;color:var(--creme)}
@@ -3070,7 +3074,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=75"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=76"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=29"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
@@ -3158,7 +3162,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=34"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=34"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=35"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=12"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
@@ -3181,7 +3185,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=9"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=9"><\/script>')</script>
 <script>if(window.VIP) document.write('<script src="'+(NO_SITE?"/app/":"")+'vip.js?v=3"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=5"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->

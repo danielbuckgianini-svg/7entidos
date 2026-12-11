@@ -606,7 +606,9 @@ window.trava3 = function(p){
     <div><button class="btn" type="button" onclick="click();rgComeca()">Vamos começar</button></div>
     <!-- 04/12 noite (Daniel, item 8): a imagem do "Meu momento" (feita com as escolhas da Fase 1) saiu daqui -->
     ${TESTE?"":`<button class="btn sec" style="margin-top:14px" onclick="recomecar()">Fazer de novo</button>`}`,
-    c=>{ if(VIDEO3_NOVO) ligaVideo(c,LEG3_NOVA,()=>{},VID3_REGUA); });
+    c=>{ if(VIDEO3_NOVO){ ligaVideo(c,LEG3_NOVA,()=>{},VID3_REGUA);
+      /* 11/12 · Ester bug 6: no fim do vídeo, "Vamos começar" sobe para dentro da tela */
+      const v=c.querySelector("video"); if(v) v.addEventListener("ended",()=>{ if(!c.isConnected) return; const b=[...c.querySelectorAll(".btn")].find(x=>/Vamos começar/.test(x.textContent)); if(b) try{ b.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },{once:true}); } });
 };
 window.rgComeca = function(){ rgCarrega(); RG.intro=true; if(!RG.primeiroDia) RG.primeiroDia=rgHoje(); rgSalva(); f3Abre(); };
 

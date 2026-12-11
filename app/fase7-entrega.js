@@ -429,10 +429,14 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   else { var cp = document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")) cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); }
   esperaViva("f7eesp");
   pedeAoRei(s).then(function(r){
-    var C = (r && r.cartinha) || [], html;
+    /* 11/12 19h35 · Ester bug 5 + Daniel: duas frases seguidas começavam igual ("O silêncio é onde você descansa de verdade, e…" / "…, de preferência…").
+       Agora a cartinha tem no máximo 2 frases e nunca duas com o mesmo começo. */
+    var cmc = function(t){ return String(t || "").toLowerCase().replace(/[^a-zà-ú ]/g, "").split(/\s+/).slice(0, 4).join(" "); };
+    var semRep = function(A, f){ var vis = {}; return A.filter(function(x){ var k = cmc(f(x)); if(!k || vis[k]) return false; vis[k] = 1; return true; }).slice(0, 2); };
+    var C = semRep((r && r.cartinha) || [], function(c){ return c.texto; }), html;
     if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
       (c.ideia ? '<p style="margin:8px 0 0;font-weight:800;font-size:19px">Que tal? ' + e(c.ideia) + '</p>' : '') + deOnde(c.origem) + '</div>'; }).join("");
-    else { var L = pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean).slice(0, 3);
+    else { var L = semRep(pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean), function(t){ return t; });
       html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : '';
       /* 10/12 · hackathon: a cartinha nunca sai vazia: sem leitura confirmada, ela traz o que ELA escolheu na Fase 1 */
       if(!html) try{ var D1 = (window.FICHA && FICHA.destaques ? FICHA.destaques(1) : []).filter(function(x){ return x && x.t; }).slice(0, 3);
