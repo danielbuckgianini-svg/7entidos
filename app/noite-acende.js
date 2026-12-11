@@ -89,6 +89,16 @@ css.textContent =
 "html.noiteA .na-motfotos .rg-mtag{position:absolute;top:8px;right:8px}" +
 "html.noiteA .na-motfotos .rg-mot.sel{box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)}" +
 "html.noiteA .na-motfotos .rg-mot.sel2{box-shadow:0 0 0 3px rgba(245,197,66,.75),0 22px 34px -12px rgba(0,0,0,.85)}" +
+/* ---------- bloco 5: Fase 7 (telas 9 e 14) ---------- */
+"html.noiteA .bau-grande{width:300px;max-width:84%}" +
+/* "Como você está?": cada palavra com a foto do acervo (sentir-*.png), a palavra em pílula escura */
+"html.noiteA #f7epal.na-sente{gap:12px}" +
+"html.noiteA #f7epal.na-sente button{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:18px;position:relative;" +
+  "box-shadow:0 2px 3px rgba(0,0,0,.45),0 18px 28px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+"html.noiteA #f7epal.na-sente .na-mft{display:block;aspect-ratio:4/3;width:100%}" +
+"html.noiteA #f7epal.na-sente .na-mft img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA #f7epal.na-sente .na-pal{position:absolute;left:8px;bottom:8px;background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;padding:5px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
+"html.noiteA #f7epal.na-sente button.on{outline:none;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55)}" +
 /* ---------- 5) caminho ---------- */
 "#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
 "#nacam .nc{position:relative;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;font:20px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
@@ -253,8 +263,14 @@ function motFotos(raiz){ (raiz || document).querySelectorAll("#palco .rg-ops.lis
   var bs = L.querySelectorAll(".rg-mot[data-m]"); if(!bs.length || [].some.call(bs, function(b){ return !MOT_OK[b.dataset.m]; })) return;
   L.classList.add("na-motfotos");
   bs.forEach(function(b){ var f = document.createElement("span"); f.className = "na-mft"; f.innerHTML = '<img src="' + PASTA + 'fotos-canva/regua-motivo-' + b.dataset.m + '.png" alt="">'; b.insertBefore(f, b.firstChild); }); }); }
+/* Fase 7: "Como você está?" em fotos */
+var SENTE = { Animada:1, Tranquila:1, Bem:1, Cansada:1, Preocupada:1, Triste:1 };
+function senteFotos(raiz){ var L = (raiz || document).querySelector("#f7epal:not(.na-sente)"); if(!L) return;
+  var bs = L.querySelectorAll("button[data-p]"); if(!bs.length || [].some.call(bs, function(b){ return !SENTE[b.dataset.p]; })) return;
+  L.classList.add("na-sente");
+  bs.forEach(function(b){ var p = b.dataset.p; b.innerHTML = '<span class="na-mft"><img src="' + PASTA + 'fotos-canva/sentir-' + p.toLowerCase() + '.png" alt=""></span><span class="na-pal">' + esc(p) + '</span>'; }); }
 /* ---------- passa em cada tela nova ---------- */
-function passa(raiz){ try{ motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
+function passa(raiz){ try{ senteFotos(raiz); motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
 var agendado = false;
 new MutationObserver(function(){ if(agendado) return; agendado = true; requestAnimationFrame(function(){ agendado = false; passa(document); }); })
   .observe(document.documentElement, { childList:true, subtree:true });
