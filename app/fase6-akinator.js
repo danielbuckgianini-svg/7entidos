@@ -157,6 +157,18 @@ function leitura(p){ if(briga(tagsPeca(p.dims[0], p.ids[p.dims[0]]), tagsPeca(p.
 function novaPonte(h){ var p = { id:h.dims.join("+") + ":" + h.dims.map(function(d){ return h.ids[d]; }).join("+"), dims:h.dims, ids:h.ids, placar:h.placar,
   provas:{}, contra:0, hes:0, fora:false, ok:false }; p.leitura = leitura(p); return p; }
 function jaSabe(h){ if(h.jeito) return false; var g = G(); return h.dims.every(function(d){ return g.certeza(d) >= g.META; }); }
+/* 11/12 · rodada 2: o tema que ela mais repetiu (força na gaveta + o motivo que anda junto: pessoas ↔ "quem eu amo", calma ↔ "desligar").
+   Só troca o tema da conta geral quando o da gaveta é claramente mais forte (2 pontos a mais). Só na Noite (prévia). */
+var TEMA_MOTIVO = { pessoas:"soc", calma:"pau" };
+function sinalForte(s, H){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE)) return null;
+  var Gv = null; try{ Gv = montaGaveta(s); }catch(x){ return null; } if(!Gv) return null;
+  var pt = function(id){ var x = Gv["tema:" + id], m = TEMA_MOTIVO[id] ? Gv["motivo:" + TEMA_MOTIVO[id]] : null; if(!x && !m) return 0; if((x && x.nao) || (m && m.nao)) return -99;
+    var f = (x ? x.forca : 0) + (m ? m.forca : 0), fs = [].concat(x ? x.fases : [], m ? m.fases : []).filter(function(v, i, a){ return a.indexOf(v) === i; }); return fs.length >= 2 ? f : 0; };
+  var ids = []; try{ ids = G().DIMS.tema.ids; }catch(x){ ids = Object.keys(LEIT.tema); }
+  var melhor = ids.map(function(id){ return { id:id, f:pt(id) }; }).sort(function(a, b){ return b.f - a.f; })[0];
+  var atual = ((H || []).filter(function(h){ return h.ids && h.ids.tema != null; })[0] || { ids:{} }).ids.tema;
+  if(!melhor || melhor.f < PORTAO_CORTE || melhor.id === atual || melhor.f < pt(atual) + 2) return null;
+  s.sinal = { tema:melhor.id, forca:melhor.f, antes:atual || null }; return melhor.id; }
 function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {};
   s.pontes = [];
   var ia = s.ia && s.ia.r && s.ia.r.status === "ok" ? s.ia : null;
@@ -168,14 +180,19 @@ function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {}
     if(ia.r.retrato && s.pontes.length >= 2) s.retratoIA = { frase:ia.r.retrato, ids:[s.pontes[0].id, s.pontes[1].id] }; }
   /* 08/12 · Daniel: se o app já sabe, não pergunta de novo. Primeiro as pontes em dúvida; as já confirmadas entram prontas, sem tela */
   var H = E.hipoteses.filter(function(h){ return !jaSabe(h); }).concat(E.hipoteses.filter(jaSabe));
+  /* 11/12 · rodada 2 (Augusto 1): o tema é o SINAL MAIS REPETIDO dela nas fases (gaveta), não só o mais alto da conta geral.
+     Ex.: "gente querida" no Tesouro, 5 de 5 na F4 e o 10 com quem ela ama vence "o verde e a água". */
+  var tf0 = sinalForte(s, H);
+  if(tf0){ H = H.map(function(h){ if(!h.ids || h.ids.tema == null || h.ids.tema === tf0) return h; var ids = {}; Object.keys(h.ids).forEach(function(d){ ids[d] = h.ids[d]; }); ids.tema = tf0; return { dims:h.dims, ids:ids, placar:h.placar, sinal:true }; });
+    H = H.filter(function(h){ return h.ids && h.ids.tema === tf0; }).concat(H.filter(function(h){ return !(h.ids && h.ids.tema === tf0); })); }
   H.forEach(function(h){ if(s.pontes.length >= N_PONTES) return; var k = h.dims.join("+"); if(usados[k]) return; var tm = h.ids && h.ids.tema; if(tm && usados["tema:" + tm]) return;
-    usados[k] = 1; if(tm) usados["tema:" + tm] = 1; var p = novaPonte(h); if(jaSabe(h)) p.ja = true; s.pontes.push(p); });
+    usados[k] = 1; if(tm) usados["tema:" + tm] = 1; var p = novaPonte(h); if(jaSabe(h) && !h.sinal) p.ja = true; s.pontes.push(p); });
   /* ela só tem UM tema forte: fica 1 ponte do tema e as outras testam jeitos diferentes dele (sozinha/com alguém, parada/em movimento, 10 min/o dia todo) */
   var dt = []; try{ dt = G().dist("tema"); }catch(x){}
   var temasFortes = dt.filter(function(x){ return x.p >= 0.2; }).length;
-  if(temasFortes <= 1 && dt.length){ var p0 = s.pontes.filter(function(p){ return temaDe(p) === dt[0].id; })[0]; s.pontes = p0 ? [p0] : s.pontes.slice(0, 1); s.umTema = dt[0].id; }
+  if(temasFortes <= 1 && dt.length){ var t1 = tf0 || dt[0].id, p0 = s.pontes.filter(function(p){ return temaDe(p) === t1; })[0]; s.pontes = p0 ? [p0] : s.pontes.slice(0, 1); s.umTema = t1; }
   /* sobrou vaga: as outras pontes testam jeitos diferentes do tema dela */
-  var tf = s.umTema || temaDe(s.pontes[0]) || (dt[0] && dt[0].id);
+  var tf = s.umTema || temaDe(s.pontes[0]) || tf0 || (dt[0] && dt[0].id);
   for(var jj = 0; tf && s.pontes.length < N_PONTES && jj < JEITOS.length; jj++){ var pj = ponteJeito(tf, JEITOS[jj]); if(pj) s.pontes.push(pj); }
   s.coringas = { sobrou:E.sobrou, contradicoes:E.contradicoes, calibragem:E.calibragem }; }
 function invis(p){ return Object.keys(p.provas).filter(function(k){ return p.provas[k] && INVISIVEIS[k]; }).length; }
@@ -252,6 +269,7 @@ function peca(k){ return (GAV || {})[k] || { chave:k, palavras:[], fases:[], vez
 function travadaNao(p){ return pecasDaPonte(p).some(function(k){ return peca(k).nao; }); }
 /* a ponte passa no portão quando TODAS as peças passam (e, se for um "jeito", quando ela escolheu o lado) */
 function passou(p){ if(!p || caiu(p) || travadaNao(p) || (p.negada && !p.dela)) return false;
+  if(p.quase && !p.dela) return false;   /* 11/12 · rodada 2 (Augusto 2): "Quase" no retrato não vira confirmado; só o "É isso" dela no ajuste confirma */
   if(p.rejeitou && !p.dela && !(p.provas && p.provas.retrato) && !(p.jeito && p.jeito.conf)) return false;   /* 11/12 · erro F6 (Augusto/Vicente): ela escolheu o outro lado → não confirma este; vai para o tira-teima */   /* 10/12 · item 1: o "Não sou eu" dela vence */ if(p.jeito && !(p.jeito.conf && p.jeito.lado != null)) return false;
   return pecasDaPonte(p).every(function(k){ return peca(k).passa; }); }
 function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; atualizaGaveta(s); p.ok = passou(p); }
@@ -265,6 +283,7 @@ function resumoPontes(s){ if(!s || !s.pontes) return null;
   return { v:1, em:Date.now(), pontes:s.pontes.map(function(p){ return { id:p.id, dims:p.dims, ids:p.ids, leitura:p.leitura, placar:p.placar, provas:p.provas, n:nProvas(p), invisiveis:invis(p),
     contra:p.contra, hesitou:p.hes, passou:passou(p), caiu:caiu(p), dela:!!p.dela, ia:!!p.ia, de:p.ia ? p.ia.de : null, ja:!!p.ja, jeito:p.jeito ? { id:p.jeito.id, lado:p.jeito.lado } : null,
     portao:pecasDaPonte(p).map(function(k){ var x = peca(k); return { chave:k, forca:x.forca, fases:x.fases, vezes:x.vezes, confirmou:x.confirmou, nao:!!x.nao, passa:!!x.passa }; }) }; }),
+    confTemas:Object.keys(s.conf || {}).filter(function(k){ return k.indexOf("tema:") === 0 && !peca(k).nao; }).map(function(k){ return k.slice(5); }), sinal:s.sinal || null,   /* 11/12 · rodada 2: o que ela escolheu no tira-teima, para a carta da F7 */
     ontem:s.ontem || null, frase:!!s.frase, coringas:s.coringas || null, perguntas:s.n, tiraTeimas:s.tt || 0,
     gaveta:Object.keys(GAV || {}).map(function(k){ var x = GAV[k]; return { chave:k, palavras:x.palavras, fases:x.fases, vezes:x.vezes, confirmou:x.confirmou, forca:x.forca, contradiz:!!x.contradiz, nao:!!x.nao, passa:!!x.passa }; }) }; }
 function confirmadas(s){ return (s.pontes || []).filter(passou); }
@@ -486,7 +505,7 @@ function rivalDe(k){ var d = k.split(":")[0];
   return Object.keys(GAV || {}).filter(function(o){ var y = GAV[o]; return o !== k && o.split(":")[0] === d && !y.nao && textoDe(o) && (y.palavras.length || !peca(k).palavras.length); })
     .sort(function(a, b){ return GAV[b].forca - GAV[a].forca; })[0] || null; }
 function desempate(s){
-  if(s.atual && s.atual.tipo === "tt"){ mostra(cab(s, s.atual.q) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kTT")); return; }
+  if(s.atual && s.atual.tipo === "tt"){ mostra(cab(s, s.atual.q) + (s.atual.foto ? fotoQ(s.atual.foto) : "") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kTT")); return; }
   s.tt = s.tt || 0; atualizaGaveta(s);
   if(s.tt >= TIRA_TEIMA_MAX) return segue(s);
   var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return !caiu(x.p) && !x.p.ttFeito && !passou(x.p) && !travadaNao(x.p); })
@@ -504,8 +523,9 @@ function desempate(s){
     p.ttFeito = true; s.tt++;
     var q = atrapalha().tempo ? "O que te faz bem num dia de pouco tempo?" : "O que te faz mais bem num dia comum?";
     s.atual = { tipo:"tt", k:x.k, q:q, ops:sorteia([{ t:A, lado:0, ponte:true, chave:kA }, { t:B, lado:1, chave:kB }], s.comecou + "tt" + x.k).concat([{ t:"Nenhuma das duas", nenhuma:true }]) };
+    if(p.jeito && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && LEIT.tema[p.ids.tema]) s.atual.foto = cap(LEIT.tema[p.ids.tema]);   /* 11/12 · rodada 2 (Augusto 3): a parte 2 com foto também no "jeito" (só texto antes) */
     mec(s, "desempate"); grava(s);
-    return mostra(cab(s, q) + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kTT")); }
+    return mostra(cab(s, q) + (s.atual.foto ? fotoQ(s.atual.foto) : "") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kTT")); }
   grava(s); return segue(s);
 }
 window.f6kTT = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k]; marca(btn);
@@ -514,8 +534,13 @@ window.f6kTT = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.
       p.leitura = cap(LEIT.tema[p.ids.tema] || "isso te faz bem") + (briga(tagsPeca("tema", p.ids.tema), (TAGS_JEITO[p.jeito.id] || [])[o.lado] || []) ? "" : ", " + p.jeito.leit[o.lado]) + ".";
       try{ FICHA.escreve(6, { id:"f6:jeito:" + p.jeito.id, tipo:"jeito-do-tema", item:p.jeito.leit[o.lado], rotulo:p.jeito.leit[o.lado], pecas:{}, forca:"forte", extra:{ tema:p.ids.tema, jeito:p.jeito.id, tira_teima:true } }); }catch(x){} } }
   else if(p){ if(o.ponte && o.chave) s.conf[o.chave] = 1;
-    else if(!o.nenhuma){ if(o.chave) s.conf[o.chave] = 1; contra(s, a.k); } }
-  if(p) G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:o.ponte || (p.jeito && !o.nenhuma) ? 3 : o.nenhuma ? 0.8 : 0.4 }; }), "f6-tira-teima");
+    else if(!o.nenhuma){ if(o.chave) s.conf[o.chave] = 1;
+      /* 11/12 · rodada 2 (Augusto 1): ela escolheu o OUTRO lado (ex.: "Gente querida" no lugar de "Silêncio"): o lado dela entra na ponte
+         e pode ser confirmado no fim; antes a escolha dela sumia. Só na Noite (prévia). */
+      var ab = o.chave ? o.chave.split(":") : [], troca = typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && p.ids && p.ids[ab[0]] != null && LEIT[ab[0]] && LEIT[ab[0]][ab[1]];
+      if(troca){ p.ids[ab[0]] = ab[1]; p.id = p.dims.join("+") + ":" + p.dims.map(function(d){ return p.ids[d]; }).join("+"); p.leitura = leitura(p); p.contra = 0; p.rejeitou = 0; p.negada = false; p.ia = null; p.trocou = true; p.provas = { tt:1 }; atualizaGaveta(s); p.ok = passou(p); }
+      else contra(s, a.k); } }
+  if(p) G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:o.ponte || (p.jeito && !o.nenhuma) || (o.chave && p.ids[d] === o.chave.split(":")[1] && d === o.chave.split(":")[0]) ? 3 : o.nenhuma ? 0.8 : 0.4 }; }), "f6-tira-teima");
   registra(s, { tela:"tira-teima", ponte:p ? p.id : null, escolheu:o.t, nenhuma:!!o.nenhuma });
   atualizaGaveta(s); return volta(s, 350); };
 
@@ -539,11 +564,12 @@ function retrato(s){
   s.atual = { tipo:"retrato", ks:vv.map(function(x){ return x.k; }), frase:frase }; grava(s);
   mostra(cab(s, "") + fotoQ(frase) + '<p class="f6k-frase">' + e(frase) + '</p>' + botoes(["Sou eu","Quase","Não sou eu"], "f6kRetrato")); }
 /* 11/12 · Augusto 2: toda pergunta com foto (o retrato e o "Sou eu" ganham a foto do tema da frase) */
-function fotoQ(t){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA)) return ""; var f = NOITE_FOTO_TEMA(t); return f ? '<div class="f6k-fotoq"><img src="' + NOITE_FOTO_SRC(f) + '" alt=""></div>' : ""; }
+function fotoQ(t){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA)) return ""; var f = NOITE_FOTO_TEMA(t) || (/gente querida|quem você ama|alguém querido/i.test(t) ? "regua-companhia-com-alguem-que-voce-ama.png" : /movimento/i.test(t) ? "regua-dancar-sozinha-na-sala.png" : null); return f ? '<div class="f6k-fotoq"><img src="' + NOITE_FOTO_SRC(f) + '" alt=""></div>' : ""; }
 window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
   a.ks.forEach(function(k){ var p = s.pontes[k]; if(i === 0) prova(s, k, "retrato"); if(i === 2) contra(s, k);
     G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:i === 0 ? 3 : i === 1 ? 1.3 : 0.4 }; }), "f6-retrato"); });
   s.retratoResp = ["sim","quase","nao"][i];
+  if(i === 1 && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) a.ks.forEach(function(k){ var p = s.pontes[k]; if(p && !p.dela){ p.quase = true; p.ok = false; } });
   registra(s, { tela:"retrato", resposta:s.retratoResp });
   if(i === 2){ s.reperguntar = true; a.ks.forEach(function(k){ var p = s.pontes[k]; if(p && !p.dela){ p.negada = true; p.ok = false; } }); grava(s); corrigiu(); return segue(s, 1600); }   /* 10/12 · item 1: "Não sou eu" vale: essas pontes não fecham a fase */   /* 10/12 · S4 · G2.5: depois de uma correção dela */
   segue(s, 350); };
@@ -554,7 +580,7 @@ function corrigiu(){ try{ var b = document.querySelector("#palco .f6k-ops") || d
 function ajusta(s){
   /* 10/12 · S4 · G2: só aparece se ela NÃO disse "Sou eu" no retrato; mostra só o que passou no portão, para ela tirar o que não for ela */
   if(!s.ajustando && (s.retratoResp === "sim" || s.retratoResp === "sem" || !s.retratoResp)) return segue(s);
-  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return x.p.fora || x.p.dela || passou(x.p); });
+  var L = (s.pontes || []).map(function(p, k){ return { p:p, k:k }; }).filter(function(x){ return x.p.fora || x.p.dela || x.p.quase || passou(x.p); });
   if(!L.length || (!s.ajustando && L.every(function(x){ return x.p.dela || x.p.fora; }))) return segue(s);
   if(!s.ajustando) mec(s, "ajusta");
   s.ajustando = true; grava(s);
@@ -576,11 +602,12 @@ window.f6kCard = function(k, acao){ tq(); var s = ler(), p = s.pontes[k];
 window.f6kPronto = function(){ tq(); segue(ler()); };
 
 /* Final de pico: fecha com a ponte mais forte; depois, a Chave ("Você chegou.") */
+function forcaPonte(p){ return typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE ? pecasDaPonte(p).reduce(function(n, k){ return n + (peca(k).forca || 0); }, 0) : 0; }
 function pico(s){
   /* 10/12 · correções do time, item 1: só fecha com o que passou e ela não negou; se nada ficou forte, a Brisa diz a verdade
      ("Ainda estou te conhecendo") e a pergunta volta outro dia. Nunca "Agora eu sei o que te faz bem" com nada na mão. */
   var tocou = function(p){ return p.dela || (p.provas && (p.provas.cena || p.provas.anti || p.provas.retrato)) || (p.jeito && p.jeito.conf) || pecasDaPonte(p).some(function(k){ return (s.conf || {})[k]; }); };
-  var conf = confirmadas(s).filter(function(p){ return (!p.negada || p.dela) && (!PREVIA || tocou(p)); })   /* 11/12 · erro F6: o fecho usa só o que ela tocou */.sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || nProvas(b) - nProvas(a) || b.placar - a.placar; });
+  var conf = confirmadas(s).filter(function(p){ return (!p.negada || p.dela) && (!PREVIA || tocou(p)); })   /* 11/12 · erro F6: o fecho usa só o que ela tocou */.sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || forcaPonte(b) - forcaPonte(a) || nProvas(b) - nProvas(a) || b.placar - a.placar; });   /* 11/12 · rodada 2: o sinal mais repetido dela vem primeiro */
   var forte = conf[0] || null;
   if(!conf.length){ s.reperguntar = true; try{ localStorage.setItem("7e_f6_reperguntar", JSON.stringify({ em:Date.now() })); }catch(x){} }
   try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:4, fim:Date.now(), ak:true, pontes:conf.length })); }catch(x){}
@@ -595,6 +622,10 @@ function pico(s){
     var guardo = conf.slice(0, 3).map(function(p){ return curta(p.leitura); }).filter(Boolean);
     var jaIni = {}; guardo = guardo.map(function(t){ var i = t.indexOf(", "); if(i < 0) return t; var ini = t.slice(0, i);   /* a parte igual aparece só uma vez */
       if(!jaIni[ini]){ jaIni[ini] = 1; return t; } var r = t.slice(i + 2).replace(/^e\s+/i, ""); return "E também " + r; });
+    /* 11/12 · rodada 2: o que ELA escolheu no tira-teima (ex.: "Gente querida") vale, mesmo se o retrato juntou demais e ela disse "Quase" */
+    if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) Object.keys(s.conf || {}).forEach(function(k){ var a = k.split(":"); if(a[0] !== "tema" || peca(k).nao || !(LEIT.tema[a[1]])) return;
+      if(guardo.some(function(t){ return t.toLowerCase().indexOf(String(LEIT.tema[a[1]]).split(" ").slice(1, 3).join(" ")) >= 0; })) return;
+      var c = curta(cap(LEIT.tema[a[1]]) + "."); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.unshift(c); });
     (s.rival || []).forEach(function(t){ var c = curta(t); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.push(c); });   /* o lado que ELA escolheu no "Qual dessas é você?" */
     var n = guardo.length;
     falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";

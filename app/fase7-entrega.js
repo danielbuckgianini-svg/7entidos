@@ -666,6 +666,19 @@ function humor(d){ var m = (d && d.manha) || {};
   if(PESADA[m.palavra] || (m.nota != null && m.nota <= 4)) return "cansada";
   if(m.palavra === "Animada") return "animada";
   return "neutra"; }
+/* 11/12 · rodada 2 (Vicente → Sala 33, item 3): a carta usa o que a Fase 6 confirmou (o tema dela) e termina num convite que dá para fazer hoje.
+   Só na Noite que acende (prévia). Sem ponte confirmada na F6, fica como antes. */
+var F6_DISSE = { pessoas:"a sua energia volta quando tem gente querida por perto", natureza:"o verde e a água são onde você descansa de verdade", calma:"o silêncio é onde você descansa de verdade",
+  aconchego:"o seu sossego mora dentro de casa", alegria:"o movimento te devolve a leveza", memoria:"as lembranças são o seu lugar seguro" };
+var F6_CONVITE = { pessoas:"Hoje, chama alguém que você ama para viver um pedacinho disso junto, nem que seja por uma mensagem.",
+  natureza:"Hoje, dá dez minutos para o verde ou para o céu: uma janela aberta já vale.", calma:"Hoje, separa dez minutos de silêncio só seus, com o celular longe.",
+  aconchego:"Hoje, deixa um canto da casa gostoso e fica ali dez minutos, sem pressa.", alegria:"Hoje, coloca uma música que você gosta e deixa o corpo mexer um pouco.",
+  memoria:"Hoje, pega uma foto antiga e conta a história dela para alguém." };
+function tema6(){ var R = null; try{ R = F6_PONTES(); }catch(x){} if(!R) return null;
+  var P = (R.pontes || []).filter(function(p){ return p.passou && p.ids && p.ids.tema; }).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0); });
+  var t = P[0] ? P[0].ids.tema : (R.confTemas || [])[0]; return F6_DISSE[t] ? { tema:t, cuida:(R.gaveta || []).some(function(x){ return x.chave === "tipo:gen" && x.passa && !x.nao; }) } : null; }
+function convite6(){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE)) return ""; var t = tema6(); if(!t) return "";
+  return " E aqui você me confirmou que " + F6_DISSE[t.tema] + ". " + F6_CONVITE[t.tema] + (t.cuida ? (t.tema === "pessoas" ? " Você cuida de todo mundo; esse momento é de vocês." : " Você cuida de todo mundo; esse momento é seu.") : ""); }
 function textoCerteza(oque, h, frase, dez){
   if(!oque || String(oque).trim().length < 3 || ROTULO_TECNICO.test(String(oque).trim())){   /* 11/12 · erro F7: nunca molde pela metade */
     var F0 = null; try{ F0 = fios().dez; }catch(x){}
@@ -677,6 +690,8 @@ function textoCerteza(oque, h, frase, dez){
     var dx = naVoce((x + q).replace(/\s*·\s*/g, ", ")).replace(/[.!…\s]+$/, "");
     var ini0 = "Você me disse que o seu 10 é " + dx + ".";
     if(h === "cansada") return ini0 + " Hoje, dois minutinhos disso, nem que seja lembrando, já bastam.";
+    var cv = convite6();   /* 11/12 · rodada 2 (Elias 1-2, Nizan): junta o 10 com o que a F6 confirmou e dá um convite concreto */
+    if(cv) return ini0 + cv;
     if(h === "animada") return ini0 + " Hoje, que tal viver isso com alguém?";
     return ini0 + " Hoje tem um momento pra isso."; }
   var ini = frase ? "Você me contou: “" + String(frase).replace(/[.!…\s]+$/, "") + "”." : "Você me contou que ama " + x + ".";
