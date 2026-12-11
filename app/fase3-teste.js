@@ -180,7 +180,10 @@ function tiGaleria(){ const c=TI.emCurso, L=tiFotosVar(9,c.dia+3); c.gsel=c.gsel
     <h2 class="rg-q">Escolha as 3 fotos de que você mais gosta</h2>
     <p class="rg-dica" id="tigdica" style="min-height:2.6em">${tiGalDica(c.gsel.length)}</p>
     <div class="ti-gal">${L.map((t,k)=>`<button type="button" class="${c.gsel.includes(t)?"sel":""}" onclick="tiGal(this,${k})">${fotoDe(t)}<small>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</small></button>`).join("")}</div>
-    <button class="btn" id="tigok" type="button" onclick="tiGalOk()">Pronto</button>`); }
+    <button class="btn" id="tigok" type="button" onclick="tiGalOk()">${tiGalBotao(c.gsel.length)}</button>`); }
+/* 11/12 · item 22 (time) junto com o hackathon: o botão diz quantas faltam ("Escolha mais 2") e só vira "Pronto" com as 3.
+   Assim ele nunca mostra "Preparando…" quando ainda falta foto (a regra de ouro 1 só vale para botões de seguir). */
+function tiGalBotao(n){ return n>=3 ? "Pronto" : "Escolha mais "+(3-n); }
 /* 10/12 · hackathon F5: a dica diz quanto falta; o Pronto sempre responde ("escolha mais 2" em vez de ficar apagado sem dizer nada) */
 function tiGalDica(n){ return n>=3?"Pronto! Para trocar, toque de novo numa escolhida.":n===2?"Escolha mais 1.":"Escolha mais "+(3-n)+"."; }
 window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVar(9,c.dia+3)[k], i=c.gsel.indexOf(t);
@@ -189,7 +192,7 @@ window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVa
   if(i>=0 && !b.classList.contains("quase")){ document.querySelectorAll(".ti-gal .quase").forEach(x=>x.classList.remove("quase")); b.classList.add("quase"); if(d) d.textContent="Toque de novo para desmarcar."; return; }
   b.classList.remove("quase");
   if(i>=0) c.gsel.splice(i,1); else { if(c.gsel.length>=3){ if(d) d.textContent="Já são 3. Toque numa escolhida para trocar."; return; } c.gsel.push(t); }
-  b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); tiSalva(); };
+  b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); const ok=document.getElementById("tigok"); if(ok) ok.textContent=tiGalBotao(c.gsel.length); tiSalva(); };
 window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ click(); const d=document.getElementById("tigdica"); if(d){ d.textContent=tiGalDica(c.gsel.length); d.classList.remove("hk-pisca"); void d.offsetWidth; d.classList.add("hk-pisca"); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
 const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
 function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.qi%QUIZ.length], volta=0;
@@ -303,6 +306,7 @@ function tiPergunta(novo){ const T=TIPOS[TI.tipo||tiTipo()], D=tiDuasDela();
     ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:""}
     <p class="sub" style="font-size:20px">Hoje você escolheu fotos e cenas que dizem assim:</p>
     <div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><p>${esc(T.f)}</p></div>
+    ${tiDeOndeHTML(TI.tipo||tiTipo())}
     ${D.length?`<ul class="ti-liga">${D.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
     <h2>Isso é você?</h2>
     <div class="ti-com" id="ticonf"><button class="btn" type="button" onclick="tiConfirma(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(false)">Não muito</button></div>`); }
@@ -316,7 +320,7 @@ window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
 function tiFechoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
   if(TI.negou || !TI.confirmou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. Eu continuo prestando atenção.</p></div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`;
   return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${T.e}</div><h2>${esc(T.n)}</h2><p>${esc(T.f)}</p>
-    ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`; }
+    ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div>${tiDeOndeHTML(TI.tipo||tiTipo())}<p class="sub">Faltam 2 fases: a 6 e a 7.</p>`; }   /* 11/12 · item 19 (time) junto com o hackathon: o tipo diz de onde veio */
 
 /* ---------- 4 · compartilhar: cartão bonito só com o tipo + link do YouTube ---------- */
 function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g;
