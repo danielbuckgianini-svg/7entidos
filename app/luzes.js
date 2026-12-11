@@ -27,7 +27,7 @@ function escolhida(){
   var m = /[?&]luz=(manha|tarde|noite|auto)/.exec(location.search);
   try{ if(m){ if(m[1] === "auto") localStorage.removeItem("7e_luz_teste"); else localStorage.setItem("7e_luz_teste", m[1]); } }catch(e){}
   var t = null; try{ t = localStorage.getItem("7e_luz_teste"); }catch(e){}
-  return LUZES[t] ? t : "cafune";   /* 10/12 · identidade A: a prévia fica sempre em Cafuné (?luz=manha|tarde|noite ainda mostra as luzes antigas) */
+  return LUZES[t] ? t : (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE ? "noite" : "cafune");   /* 11/12 · Noite que acende: o padrão volta a ser o azul-noite */ //   /* 10/12 · identidade A: a prévia fica sempre em Cafuné (?luz=manha|tarde|noite ainda mostra as luzes antigas) */
 }
 var atual = null, L = null;
 

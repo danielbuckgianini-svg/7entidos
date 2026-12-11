@@ -1014,6 +1014,10 @@ const CORR1012 = true;
 const CORR = PREVIA || CORR1012;
 /* 10/12 · Daniel (opção B, 16h58 UTC): as Fases 6 e 7 novas (com a IA) valem no OFICIAL. false = volta para as antigas (fase6.js/fase7.js). */
 const F67_NOVAS = true;
+/* 11/12 · Etapa C "Noite que acende" (ordem-sala33-mescla-azul-acolhedor-1112; ok do Daniel 09h41/09h42): azul-noite no lugar da Cafuné + perspectiva C + baú recortado + caminho.
+   NOITE_NO_AR = false: só na prévia (?previa ou fora do site). true = vale para todo mundo no oficial. */
+const NOITE_NO_AR = false;
+const NOITE_ACENDE = NOITE_NO_AR || PREVIA_SITE;
 /* 10/12 · Daniel: interruptor da IA + limite por pessoa por dia (arquivo app/ia.json, lido a cada abertura, sem cache).
    Sem o arquivo, com erro ou com "ligada": false → nada de IA: as Fases 6 e 7 usam as cartas prontas do app. */
 window.IA_CFG = null;
@@ -3049,7 +3053,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=21"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=35"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
 .guia-ios{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;padding:18px 18px 16px;border-radius:20px;background:#111b3d;border:1px solid rgba(245,197,66,.55);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#f6efe2;font:400 15px/1.45 Inter,system-ui,sans-serif;animation:guiaSobe .5s ease-out}
@@ -3131,7 +3135,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=4"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
@@ -3149,6 +3153,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=1"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=1"><\/script>')</script>
 <!-- 10/12 noite · NO AR PARA TODOS: tira do oficial os botões e notas "só na prévia" / "só no teste" (no link da prévia nada muda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sem-teste.js?v=1"><\/script>')</script>
 <script>
