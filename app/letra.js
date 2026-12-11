@@ -69,6 +69,7 @@ function topo(){
   var cm = n === 2 && /(\d+)\s*de\s*(\d+)/.exec(txt.replace(/Fase\s*\d/i, "")), conta = cm ? cm[1] + " de " + cm[2] + " jogos" : "";
   /* 10/12 · hackathon (regra do app): "Fase X de 7 · uns N min" no topo, sempre */
   var MIN = {1:7, 2:10, 3:10, 4:5, 5:8, 6:9, 7:3};
+  if (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) { MIN[2] = 8; MIN[3] = 7; }   /* 11/12 · encurtar: F2 sem 2 momentos de 1 min; F3 ~6-7 min (análise do Vicente) */
   conta = "uns " + MIN[n] + " min" + (conta ? " · " + conta : "");
   var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && proprio) return;

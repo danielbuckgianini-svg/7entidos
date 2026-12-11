@@ -80,6 +80,11 @@ const NOMES = {10:"Êxtase",9:"Excelente",8:"Muito bom",7:"Bom",6:"Legal",5:"Tan
 /* 08/12 · Nova inteligência, Bloco 1 (só na prévia): a régua vira 6 blocos grandes e coloridos: 0-1, 2-3, 4-5, 6-7, 8-9 e o 10 sozinho
    (aprovado pela Paola). Por dentro, cada bloco usa o número de cima do par (1, 3, 5, 7, 9) e o 10; é esse número que vai para a ficha. */
 const REGUA6 = !!PREVIA;
+/* 11/12 · encurtar F3 (análise do Vicente aprovada pelo Daniel; ok Vicente+Nizan 12h10; só na prévia/Noite): ~25 toques.
+   As 7 cenas ficam; sai a 2ª explicação da régua, "não chega a N" e "É N mesmo?"; o 10 e o 0-1 ficam com fotos + porquê + sentimento
+   (momento real só no 10); os números do meio ficam só com a tela de fotos; "Cresceu mais uma folha" aparece 3 vezes (10, 4-5, 0-1). */
+const NA3 = typeof NOITE_ACENDE!=="undefined" && !!NOITE_ACENDE;
+const NA3_PONTA = n => n===10 || n===1;
 const PAR6 = {10:null, 9:8, 7:6, 5:4, 3:2, 1:0};
 const SEIS = [1,3,5,7,9,10];
 const LAB = n => REGUA6 && PAR6[n]!=null ? PAR6[n]+" e "+n : String(n);
@@ -834,6 +839,7 @@ function rgMontaRodada(A){ const n=A.num;
   if(A.rodadas>=MAX_RODADAS(n)) return null;
   if(n===0) return {tipo:"leve", itens:rgOpcoesD1(A)};
   if(!A.foco){ const it=rgOpcoesD1(A); return it.length?{tipo:"mm",itens:it}:null; }
+  if(NA3 && !NA3_PONTA(n)) return null;   /* encurtar F3: números do meio só com a tela de fotos */
   /* 27/11 · do 4 ao 1: uma rodada só ("o mais e o menos"); as outras perguntas foram feitas para coisas boas */
   if(n<=4) return null;
   /* 01/12: "O que mais pesa para isso ser nota N?" só aparece para situações com lista própria em OPCOES_MOT.
@@ -939,7 +945,8 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
   else {
     const semFoco=!A.foco;
     if(semFoco || cur==="mm") k++;
-    if(cur==="mm" && !(A.sel&&A.sel.mais!=null)) k++;   /* 11/12 · Sala 33: "o mais" e "o menos" são 2 respostas, então o contador desce já no 1º toque */
+    if(NA3 && !NA3_PONTA(n)) return k;   /* encurtar F3: o número do meio é só a tela de fotos */
+    if(cur==="mm" && !(A.sel&&A.sel.mais!=null) && !NA3) k++;   /* 11/12 · Sala 33: "o mais" e "o menos" são 2 respostas, então o contador desce já no 1º toque */
     if(n>4){
       if(!A.porqueFeito && cur!=="porque"){ let tem;
         if(!semFoco) tem=rgTemPorque(A);
@@ -948,18 +955,18 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
         if(tem) k++; }
       if(cur==="porque") k++;
       if(n>=6 && !A.ultimoFeito) k++;
-      if(n===10 && !A.confirmou) k++;
+      if(n===10 && !A.confirmou && !NA3) k++;
     }
   }
   if(n===10 && !A.momentoFeito) k++;
-  if(!A.palavraFeita) k++;
+  if(!A.palavraFeita && !(NA3 && !NA3_PONTA(n))) k++;
   return k; }
 function rgFaltamHTML(A){ if(!CORR) return ""; const k=rgFaltamNum(A); if(!k) return "";
   return `<p class="rg-faltam">${k===1?"Última pergunta deste número":"Faltam "+k+" perguntas neste número"}</p>`; }
 window.rgFaltamNum = rgFaltamNum; window.rgNumAtual = function(){ try{ rgCarrega(); return RG.atual ? RG.atual.num : null; }catch(e){ return null; } };
 function rgRodada(){
   const A=RG.atual, n=A.num;
-  if(!A.rodadas && rgIntro("regua",rgRodada)) return;
+  if(!A.rodadas && !NA3 && rgIntro("regua",rgRodada)) return;
   if(!A.op){ A.op=rgMontaRodada(A); if(!A.op){ rgEncerra(A); rgSalva(); return rgTela(); }
     A.op.fmt=rgFormato(A.op.tipo); A.op.itens.forEach(x=>{ if(!A.shown.includes(x.t)) A.shown.push(x.t); }); A.sel={}; rgSalva();
     /* último degrau: a inteligência do app (se ligada) escolhe as 4 melhores dentro da lista aprovada */
@@ -1012,6 +1019,7 @@ window.rgToca = function(i){ if(ocupado) return; const A=RG.atual, op=A&&A.op; i
   if(op.tipo==="mm"){
     if(sel.mais===i){ delete sel.mais; delete sel.menos; rgSalva(); return rgRodada(); }
     if(sel.menos===i){ delete sel.menos; rgSalva(); return rgRodada(); }
+    if(sel.mais==null && NA3){ sel.mais=i; rgSalva(); palco.querySelectorAll(".rg-op").forEach((b,k)=>b.classList.toggle("mais",k===i)); ocupado=true; if(window.rgReage) rgReage(op.itens[i]); return setTimeout(()=>{ ocupado=false; rgResponde(); },450); }   /* NA3: sem "não chega a N" */
     if(sel.mais==null){ sel.mais=i; rgSalva(); return rgRodada(); }
     sel.menos=i; rgSalva(); ocupado=true; if(window.rgReage) rgReage(op.itens[sel.mais]); return setTimeout(()=>{ ocupado=false; rgResponde(); },450);
   }
@@ -1024,10 +1032,10 @@ function rgResponde(){
   const A=RG.atual, op=A&&A.op, sel=A&&A.sel, n=A&&A.num; if(!op) return rgTela();   /* V5 · Bloco 2: toque perdido, não quebra */
   rgContaRodada(); A.rodadas++;
   if(op.tipo==="mm"){ const m=op.itens[sel.mais], me=op.itens[sel.menos];
-    A.hist.push({tipo:"mm",mais:m.t,menos:me.t}); A.menos=me.t; A.foco={t:m.t,s:m.s,o:m.o,m:m.m||null,sit:m.sit||null};
+    A.hist.push({tipo:"mm",mais:m.t,menos:me?me.t:null}); A.menos=me?me.t:null; A.foco={t:m.t,s:m.s,o:m.o,m:m.m||null,sit:m.sit||null};
     /* V5 · Bloco 7: a novidade que ela marcou como "NÃO é" vai para Os "nãos" (e nunca volta como sugestão) */
-    if(me.o==="nov" && window.FICHA) FICHA.nao(3,{tipo:"novidade-recusada", itens:[me.t], rotulos:[cap(me.t)], pecas:{sentidos:[me.s]}, extra:{numero:n}});
-    puxa(A.P,m.m,1.6); puxa(A.P,me.m,.6);
+    if(me && me.o==="nov" && window.FICHA) FICHA.nao(3,{tipo:"novidade-recusada", itens:[me.t], rotulos:[cap(me.t)], pecas:{sentidos:[me.s]}, extra:{numero:n}});
+    puxa(A.P,m.m,1.6); if(me) puxa(A.P,me.m,.6);
   } else { const x=op.itens[sel.um]; A.hist.push({tipo:op.tipo,escolha:x.t,m:x.m||null});
     if(op.tipo==="leve"){ A.foco={t:x.t,s:x.s,o:x.o,m:x.m||null}; A.final=x.t; A.fim=true; }
     else if(op.tipo==="porque"){ escolheMot(A.P,x.m); A.porque={t:x.t,m:x.m}; A.porqueFeito=true; }
@@ -1155,6 +1163,7 @@ window.rgPula0 = function(){ click(); const A=RG.atual; A.pulou=true; A.final=nu
 const MOMENTO_SUG = ["Foi numa viagem","Foi em casa, num dia comum","Foi com alguém especial","Foi faz pouco tempo","Foi quando eu era criança"];
 function rgFimEtapa(){ const A=RG.atual, n=A.num;
   if(n>=6 && !A.momentoFeito && (!CORR || n===10)) return rgMomento();   /* 10/12 · item 9 (prévia): o "momento real" só no 10 */
+  if(!A.palavraFeita && NA3 && !NA3_PONTA(n)) A.palavraFeita=true;   /* encurtar F3: o sentimento só no 10 e no 0-1 */
   if(!A.palavraFeita) return rgPalavra();
   rgFechaNumero(); }
 /* Bloco 4 (V4): o principal é CONTAR (escrever ou falar); as sugestões são só uma ajuda. "Agora não" grande e visível. */
@@ -1195,7 +1204,7 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
     ${rgEstrela(true)}${rgBarra()}
     <h2 style="margin-top:10px">${rgReguaPronta()?"Você completou a sua régua, do 10 ao 0.":A.pulou?"Tudo bem pular o 0.":"Seu "+LAB(n)+" está na régua."}</h2>
     ${(rgAberto=null,rgBarra11({nova:n}))}
-    ${window.plantaFolhaHTML&&!A.pulou?plantaFolhaHTML("f3:"+n):""}
+    ${window.plantaFolhaHTML&&!A.pulou?(NA3&&![10,5,1].includes(n)?(()=>{ try{ FICHA.folha("f3:"+n); }catch(e){} return ""; })():plantaFolhaHTML("f3:"+n)):""}
     ${rgFaltamNums()}
     <div style="margin-top:12px"><button class="btn" type="button" onclick="click();rgTela()">Seguir</button></div>`); }   /* 10/12 · hackathon (regra do app): sai o "Abrir o baú surpresa" (abria a cobrança no meio da régua) e o compartilhar do meio da fase; entra "faltam N números" */
 function rgFaltamNums(){ try{ const f=typeof window.rgFaltaRegua==="function"?window.rgFaltaRegua():0; if(!f) return ""; const prox=JOGAVEIS.find(n=>RG.feitos[n]==null);
@@ -1318,7 +1327,7 @@ window.rgRodadaExtra = function(A){ const n=A.num;
   if(A.confirmou || n<5 || !A.foco || A.rodadas>=MAX_RODADAS(n)) return null;
   if(n>=6 && !A.ultimoFeito) return null;
   if(RG.ultFmt==="deslizar") return null;
-  if(n!==10) return null;   /* 10/12 · Vicente 3.1: não pergunta de novo onde fica o que ela acabou de dizer; só o 10 confere: "É 10 mesmo?" */
+  if(n!==10 || NA3) return null;   /* encurtar F3: sai "É 10 mesmo?" · 10/12 · Vicente 3.1: não pergunta de novo onde fica o que ela acabou de dizer; só o 10 confere: "É 10 mesmo?" */
   return {tipo:"deslizar", itens:[{t:A.final||cap(A.foco.t)+(A.porque?" · "+minus(A.porque.t):""),s:A.foco.s,o:"conf"}]}; };
 window.rgDeslizarHTML = function(A,op){ const v=A.sel&&A.sel.v!=null?A.sel.v:null, k=COR_NUM[A.num];
   if(A.num===10) return `<div class="rg-confcard">“${esc(rgDela(A,op.itens[0].t)).replace(/^“|”$/g,"")}”</div>
