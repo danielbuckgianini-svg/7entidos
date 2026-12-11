@@ -5,7 +5,7 @@
    Uso: SFX("nome"). Nomes = arquivos de sons/fx sem o .mp3. */
 (function(){
   if(typeof PREVIA === "undefined" || !PREVIA) return;
-  var BASE = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + "sons/fx/";
+  var BASE = ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + ((typeof PREVIA_SITE !== "undefined" && PREVIA_SITE) ? "sons/fx18/" : "sons/fx/");   /* 11/12 · Faixa 11 (só na prévia): pasta fx18 = 10 efeitos em -18 LUFS (pico -1,5 dBTP), os outros iguais */
   var NOMES = ["girar-mandala","girar","folhinha","fim-fase","fim-curto","surpresa-dourada",
                "chave","voce-chegou","bau-luz","bau-abre","embrulho",
                "fiz","hoje-nao","nao-quero","nota10","bom-dia","boa-noite","cartinha",
