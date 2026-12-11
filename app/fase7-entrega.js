@@ -378,8 +378,10 @@ window.f7Chave = function(){
 window.f7eGira = function(){ tq(); try{ window.SFX && SFX("chave"); }catch(x){}   /* 08/12 · Turning key in the door lock (prévia) */
   var s = ler(); s.chave = s.chave || Date.now(); grava(s);
   if(window.BAU_IMG){   /* 10/12 · Vicente 7.1: baú e botão "Abrir o baú" logo no começo, visíveis sem rolar; a fala da Brisa vem depois */
-    mostra('<div class="rot">Fase 7 aberta</div><h2>Você chegou.</h2><div class="f7e-bau1">' + window.BAU_IMG(6) + '</div>' +
-      '<button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">Abrir o baú</button>' +
+    var NA7 = typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE;   /* 11/12 · tela 14 (texto do Nizan): o baú também abre com um toque nele */
+    mostra('<div class="rot">Fase 7 aberta</div><h2>Você chegou.</h2><div class="f7e-bau1"' + (NA7 ? ' role="button" tabindex="0" aria-label="Abrir o meu baú" onclick="f7eAbreBau()" style="cursor:pointer"' : '') + '>' + window.BAU_IMG(6) + '</div>' +
+      (NA7 ? '<p class="na-dica7">Pode tocar. Ele é seu.</p>' : '') +
+      '<button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">' + (NA7 ? "Abrir o meu baú" : "Abrir o baú") + '</button>' +
       (PV7 ? "" : companhia("Desde a Fase 1 eu venho guardando isso pra você…") +   /* 10/12 · Vicente (Bloco E, SÓ NA PRÉVIA): saem os 2 balões da entrada */
       brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.")),
       function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });

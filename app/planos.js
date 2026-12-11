@@ -136,7 +136,9 @@ function cartao(p, cn){
 function cartaoRecarga(cn){
   var g = precosPlay && precosPlay[SKU.pro.passe], preco = cn === "play" ? (g ? g.texto : (precosPlay ? "O preço ainda não chegou da loja" : "…")) : RECARGA_PIX;
   var lista = '<ul class="pl-itens pl-ganha">' + [
-      ["✦", "As 5 fases que faltam (Fases 3 a 7)"], ["☀", "A companhia do dia, na Fase 7"], ["♥", "Tudo o que você fez fica com você"] ].map(function(x){
+      ["✦", "As 5 fases que faltam (Fases 3 a 7)"] ].concat(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE
+        ? [["☀", "O baú e uma surpresa sua, todo dia"], ["♥", "Não renova sozinha. Sem susto."]]   /* 11/12 · tela 15, texto do Nizan (preço e pagamento iguais) */
+        : [["☀", "A companhia do dia, na Fase 7"], ["♥", "Tudo o que você fez fica com você"]]).map(function(x){
     return '<li class="on"><i aria-hidden="true">' + ic7(x[0]) + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
   if(cn === "procura") return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' + lista +
     '<button type="button" class="pl-bt" data-acao="procura">Quero a Recarga</button></article>';
