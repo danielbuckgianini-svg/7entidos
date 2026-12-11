@@ -1960,10 +1960,11 @@ const JOGOS={
     const aviso=(txt,tipo)=>{ const a=document.createElement("div"); a.className="aud-aviso "+tipo; a.style.setProperty("--nv",COR_NIVEL[lv]); a.setAttribute("role","alert"); a.innerHTML=`<div>${txt}</div>`; document.body.appendChild(a);
       if(tipo==="sobe"){ try{ if(window.SFX) SFX("plim"); else [523,659,784].forEach((f,k)=>setTimeout(()=>tocaTom(f,.16),k*120)); }catch(e){} vibra([12,40,20]); }   /* 08/12 · prévia: Gentle Reminder Chime ao subir de nível */
       setTimeout(()=>a.classList.add("sai"),1700); setTimeout(()=>a.remove(),2100); };
+    /* 11/12 · Faixa 7 (só na prévia): as duas ondinhas ficam iguais; antes a do 2º era mais apertada e "entregava" qual é o fino. Agora é só ouvindo. */
     const rod=(mudou)=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
     mostra(`${cab(s,"Diga qual som é mais fino.")}${barra()}
       <div class="sons"><button class="som um" id="s1"><span class="nsom">1</span><svg class="onda" viewBox="0 0 72 36"><path d="M0 18 Q9 2 18 18 T36 18 T54 18 T72 18" fill="none" stroke="#4aa8ff" stroke-width="3"/></svg>Ouvir o primeiro</button>
-      <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18" fill="none" stroke="#f5c542" stroke-width="3"/></svg>Ouvir o segundo</button></div>
+      <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="${PREVIA_SITE?"M0 18 Q9 2 18 18 T36 18 T54 18 T72 18":"M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18"}" fill="none" stroke="#f5c542" stroke-width="3"/></svg>Ouvir o segundo</button></div>
       <div class="opts"><button class="opt" data-k="1">O primeiro é mais fino</button><button class="opt" data-k="2">O segundo é mais fino</button></div><div class="res" id="res"></div>`, c=>{
       if(mudou==="sobe") aviso(`Nível ${lv+1} · Agora os sons estão mais parecidos`,"sobe");
       if(mudou==="desce") aviso("Vamos com calma: sons um pouco mais diferentes","desce");
@@ -3124,7 +3125,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
-<script src="acessivel.js?v=6"></script>
+<script src="acessivel.js?v=7"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=9"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
