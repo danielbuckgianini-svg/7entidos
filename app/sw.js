@@ -3,7 +3,7 @@
      sem internet, mostra a página "Sem internet" (o app usa arquivos de fora,
      como o React, que não funcionam sem conexão).
    - Ícones e a página "Sem internet": ficam guardados no aparelho. */
-const VERSAO = '7entidos-app-v7';   /* 09/12: ícone novo (o 7 de ouro) */
+const VERSAO = '7entidos-app-v8';   /* 11/12: offline.html com o texto do Nizan (tela 19) */   /* 09/12: ícone novo (o 7 de ouro) */
 const GUARDAR = [
   '/app/offline.html',
   '/app/manifest.webmanifest',

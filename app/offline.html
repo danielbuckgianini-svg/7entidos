@@ -39,5 +39,7 @@
   <button type="button" onclick="location.reload()">Tentar de novo</button>
 </main>
 <script>addEventListener('online',()=>location.reload());</script>
+<script>/* 11/12 · Noite que acende (tela 19, texto do Nizan): só para quem já está na prévia nova (marcado pelo noite-acende.js) */
+try{ if(localStorage.getItem('7e_noite')==='1'){ document.querySelector('h1').textContent='A internet deu uma pausa.'; document.querySelector('main p').textContent='Fica tranquila: o que você fez está guardado aqui.'; } }catch(e){}</script>
 </body>
 </html>

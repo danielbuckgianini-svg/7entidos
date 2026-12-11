@@ -15,6 +15,7 @@
 (function(){
 if(typeof NOITE_ACENDE === "undefined" || !NOITE_ACENDE) return;
 var H = document.documentElement; H.classList.add("noiteA");
+try{ localStorage.setItem("7e_noite", "1"); }catch(x){}   /* a página sem internet (offline.html) usa o texto novo */
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
 var CALMO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -104,6 +105,16 @@ css.textContent =
 "html.noiteA #palco .foto .nm{position:absolute!important;left:8px;right:auto;bottom:8px;top:auto;max-width:calc(100% - 16px);padding:6px 12px;border-radius:12px;background:rgba(5,8,26,.88)!important;font-size:18px;font-weight:900;line-height:1.2;text-shadow:none;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
 "html.noiteA #palco .foto.sel{border-color:#f5c542!important;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)!important}" +
 "html.noiteA #palco .foto.sel::after{content:'✓';position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#f5c542;color:#17120a;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.5)}" +
+/* ---------- telas 13 e 14 (textos do Nizan, 10h35) ---------- */
+"html.noiteA .na-dica7{display:table;margin:4px auto 14px;background:#f4ecdc;color:#1d1b19;border-radius:999px;padding:8px 18px;font-size:20px;font-weight:800;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -12px rgba(0,0,0,.8)}" +
+"html.noiteA .f7e-bau1[role=button]:focus-visible{outline:3px solid #f5c542;border-radius:24px}" +
+"html.noiteA .na-volta{position:relative;display:block;width:100%;max-width:420px;aspect-ratio:16/7;margin:14px auto 6px;border-radius:20px;overflow:hidden;background:#0a1128;" +
+  "box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
+"html.noiteA .na-volta img{width:100%;height:100%;object-fit:cover;display:block}" +
+"html.noiteA .na-volta .tag{position:absolute;left:12px;top:12px;background:rgba(5,8,26,.88);color:#fff;border-radius:999px;padding:5px 12px;font-size:17px;font-weight:900}" +
+"html.noiteA .na-volta .lbp{position:absolute;left:0;right:0;bottom:0;padding:40px 10px 10px;background:linear-gradient(transparent,rgba(5,8,26,.92) 70%);display:flex}" +
+"html.noiteA .na-volta .lbp span{background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;padding:6px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}" +
+"html.noiteA .bvolta .bvonde.na-esc{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
 /* ---------- 5) caminho ---------- */
 "#nacam{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1c2b63 0%,#0e1740 55%,#0a1128 100%);color:#f6efe2;overflow:auto;-webkit-overflow-scrolling:touch}" +
 "#nacam .nc{position:relative;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;font:20px/1.3 'Nunito Sans','Manrope',system-ui,sans-serif}" +
@@ -275,8 +286,14 @@ function senteFotos(raiz){ var L = (raiz || document).querySelector("#f7epal:not
   var bs = L.querySelectorAll("button[data-p]"); if(!bs.length || [].some.call(bs, function(b){ return !SENTE[b.dataset.p]; })) return;
   L.classList.add("na-sente");
   bs.forEach(function(b){ var p = b.dataset.p; b.innerHTML = '<span class="na-mft"><img src="' + PASTA + 'fotos-canva/sentir-' + p.toLowerCase() + '.png" alt=""></span><span class="na-pal">' + esc(p) + '</span>'; }); }
+/* tela 13 · volta: a foto da fase em que ela parou, com "Guardei o seu lugar." */
+function voltaFoto(raiz){ var v = (raiz || document).querySelector(".bvolta"); if(!v || v.querySelector(".na-volta")) return;
+  var a = atual(); if(a < 1 || a > 6) return; var f = FASES[a - 1], onde = v.querySelector(".bvonde");
+  var d = document.createElement("div"); d.className = "na-volta";
+  d.innerHTML = '<img src="' + PASTA + 'noite/f' + a + '.webp" alt=""><span class="tag">Fase ' + a + ' · ' + esc(f.nome) + '</span><span class="lbp"><span>Guardei o seu lugar.</span></span>';
+  var cont = v.querySelector(".btn:not(.sec)"); if(onde){ onde.classList.add("na-esc"); onde.parentNode.insertBefore(d, onde); } else if(cont) cont.parentNode.insertBefore(d, cont); }
 /* ---------- passa em cada tela nova ---------- */
-function passa(raiz){ try{ senteFotos(raiz); motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
+function passa(raiz){ try{ voltaFoto(raiz); senteFotos(raiz); motFotos(raiz); rotulos(raiz); setas(raiz); bauRecorte(raiz); botaoCaminho(raiz); }catch(x){} }
 var agendado = false;
 new MutationObserver(function(){ if(agendado) return; agendado = true; requestAnimationFrame(function(){ agendado = false; passa(document); }); })
   .observe(document.documentElement, { childList:true, subtree:true });
