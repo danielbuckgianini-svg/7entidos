@@ -52,6 +52,9 @@ const VARIACAO = {2:"desliza",3:"galeria",4:"quiz"};   /* dia do teste → varia
 const slug = window.rgSlug, CANVA = window.RG_CANVA;
 const arqDe = t => "teste-"+slug(t)+".jpg";
 const NA_NOITE = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;   /* 11/12 · Noite que acende (tela 6 do Bento, frases do Nizan aprovadas 09h14) */
+/* 11/12 · Sala 33 (faixas 2 a 4): ajustes da Fase 5 SÓ NA PRÉVIA (?previa ou fora do 7entidos.com.br). No oficial nada muda. */
+const SO_PREVIA = typeof PREVIA_SITE !== "undefined" && !!PREVIA_SITE;
+const TI_TOPO = SO_PREVIA ? " ti-topo" : "";   /* faixa 4: marca as telas de pergunta da F5 (o palco as prende no alto, ver o CSS) */
 const fotoDe = (t,cls) => window.rgFotoHTML(CANVA+arqDe(t), arqDe(t), cls);
 const TODAS = TRACOS.flatMap(k=>DUPLAS[k].flat());
 /* lista para o relatório de fotos (Bloco 3): arquivo e onde aparece */
@@ -107,6 +110,12 @@ const css=document.createElement("style"); css.textContent=`
 .ti-aviso{font-size:15px;color:var(--azul);margin:12px auto 0;max-width:420px}
 .ti-faltam{text-align:center;font-size:20px;font-weight:700;color:var(--luz-acao,#f5c542);margin:2px 0 10px}
 .ti-com{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0}
+/* 11/12 · Sala 33, faixa 2 (só na prévia, html.noiteA): no Quiz o nome da foto aparecia 2 vezes (a pílula da Noite + o texto,
+   que o acessivel.css forçava a 18 px). Fica só a pílula. */
+html.noiteA .ti-quiz .rg-opf .rg-cap{font-size:0!important}
+/* 11/12 · Sala 33, faixa 4 (só na prévia): o palco centralizava na altura, então a pergunta subia ou descia conforme o tamanho da tela.
+   Nas telas de pergunta da F5 (rótulo com .ti-topo, que só existe na prévia) o conteúdo fica preso no alto: a pergunta fica sempre no mesmo lugar. */
+#palco:has(.ti-topo){align-items:start}
 `; document.head.appendChild(css);
 
 /* ---------- a entrada do teste (chamada pelo mapa da Fase 3) ---------- */
@@ -147,8 +156,14 @@ function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
   if(!d){ c.fase = VARIACAO[c.dia] ? "variacao" : "fim"; c.vi=0; tiSalva(); return tiPasso(); }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
+  const pontos=`<div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>`;
+  /* 11/12 · Sala 33, faixa 4 (só na prévia): a pergunta fica sempre no mesmo lugar, em cima (logo abaixo do rótulo), em todas as telas da F5 */
+  if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
+    <h2 class="rg-q${NA_NOITE?" na-pg":""}" style="margin-top:12px">${NA_NOITE?"Qual tem mais <em>a sua cara?</em>":"Qual tem mais a ver com você?"}</h2>
+    ${NA_NOITE?`<div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`:`<p class="rg-dica">Toque em uma das duas fotos.</p>`}
+    ${pontos}<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>`);
   mostra(`<div class="rot">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
-    <div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>
+    ${pontos}
     ${NA_NOITE?`<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>
     <h2 class="rg-q na-pg">Qual tem mais <em>a sua cara?</em></h2>
     <div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`:`<h2 class="rg-q">Qual tem mais a ver com você?</h2>
@@ -166,11 +181,22 @@ function tiVariacao(){ const c=TI.emCurso, v=VARIACAO[c.dia];
   if(v==="desliza") return tiDesliza(); if(v==="galeria") return tiGaleria(); return tiQuiz(); }
 /* fotos da variação: as do dia anterior (ela já conhece) misturadas com outras */
 function tiFotosVar(qtd,semente){ const P=TODAS.filter(t=>!tiRecusou(t)), out=[]; let k=semente*7, n=0; while(out.length<qtd&&n++<500){ const t=P[k%P.length]; if(!out.includes(t)) out.push(t); k+=11; } return out; }
-function tiDesliza(){ const c=TI.emCurso, L=tiFotosVar(5,c.dia), t=L[c.vi||0];
+/* 11/12 · Sala 33, faixa 3 (só na prévia): em "Essa é você?" aparecia foto com HOMEM em destaque ("fila longa, sem pressa";
+   com outras recusas podia vir "meditando numa pedra", que é um homem). Na prévia, o Desliza só usa fotos que já estão no app
+   em que aparece só ela, mulher 45+ (conferidas uma a uma). O oficial continua igual. */
+const SO_ELA = new Set(["praia cheia num domingo de sol","praia vazia de manhã cedo","roda de samba ao vivo","música baixinha no fone, em casa","almoço de família com mesa grande","café sozinha na varanda",
+ "prato que nunca provou","prato favorito de sempre","trilha num lugar desconhecido","caminhada no caminho de sempre","museu de arte moderna","passeio na praça do bairro","aprender a pintar com tinta","ver a novela preferida",
+ "cuidar das plantas","dizer \"não\" com firmeza","agenda colorida e organizada","dia livre, sem planos","armário arrumado por cores","roupas para dobrar depois","tranquila olhando a chuva forte","lendo calma no avião"]);
+function tiFotosDesliza(qtd,semente){ if(!SO_PREVIA) return tiFotosVar(qtd,semente);
+  const P=TODAS.filter(t=>SO_ELA.has(t)&&!tiRecusou(t)), out=[]; if(!P.length) return tiFotosVar(qtd,semente);
+  const mdc=(a,b)=>b?mdc(b,a%b):a; let passo=11; while(mdc(passo,P.length)>1) passo++;
+  let k=semente*7, n=0; while(out.length<qtd&&n++<500){ const t=P[k%P.length]; if(!out.includes(t)) out.push(t); k+=passo; } return out; }
+function tiDesliza(){ const c=TI.emCurso, L=tiFotosDesliza(5,c.dia), t=L[c.vi||0];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
-  mostra(`<div class="rot">Desliza · bônus do dia</div>
-    <div class="ti-pontos">${L.map((_,k)=>`<i class="${k<(c.vi||0)?"on":""}"></i>`).join("")}</div>
-    <h2 class="rg-q">Essa é você?</h2><p class="rg-dica">Deslize para o lado ou toque num botão.</p>
+  const pontos=`<div class="ti-pontos">${L.map((_,k)=>`<i class="${k<(c.vi||0)?"on":""}"></i>`).join("")}</div>`;
+  mostra(`<div class="rot${TI_TOPO}">Desliza · bônus do dia</div>
+    ${SO_PREVIA?"":pontos}
+    <h2 class="rg-q">Essa é você?</h2><p class="rg-dica">Deslize para o lado ou toque num botão.</p>${SO_PREVIA?pontos:""}
     <div class="ti-uma" id="tiuma">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></div>
     <div class="ti-sn"><button class="btn sec" type="button" onclick="tiSouEu(0)">✕ Não sou eu</button><button class="btn" type="button" onclick="tiSouEu(1)">✓ Sou eu</button></div>`,
     cena=>{ const el=cena.querySelector("#tiuma"); if(!el) return; let x0=null;
@@ -178,12 +204,12 @@ function tiDesliza(){ const c=TI.emCurso, L=tiFotosVar(5,c.dia), t=L[c.vi||0];
       el.addEventListener("pointermove",e=>{ if(x0==null) return; el.style.transform=`translateX(${e.clientX-x0}px) rotate(${(e.clientX-x0)/20}deg)`; });
       const solta=e=>{ if(x0==null) return; const dx=e.clientX-x0; x0=null; el.style.transform=""; if(Math.abs(dx)>80) tiSouEu(dx>0?1:0); };
       el.addEventListener("pointerup",solta); el.addEventListener("pointercancel",()=>{ x0=null; el.style.transform=""; }); }); }
-window.tiSouEu = function(sim){ if(ocupado) return; click(); vibra(10); const c=TI.emCurso, L=tiFotosVar(5,c.dia);
+window.tiSouEu = function(sim){ if(ocupado) return; click(); vibra(10); const c=TI.emCurso, L=tiFotosDesliza(5,c.dia);
   (TI.var.desliza=TI.var.desliza||[]).push({foto:L[c.vi||0],souEu:!!sim}); c.vi=(c.vi||0)+1;
   if(c.vi>=L.length) c.fase="fim"; tiSalva(); tiPasso(); };
 function tiGaleria(){ const c=TI.emCurso, L=tiFotosVar(9,c.dia+3); c.gsel=c.gsel||[];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
-  mostra(`<div class="rot">Galeria · bônus do dia</div>
+  mostra(`<div class="rot${TI_TOPO}">Galeria · bônus do dia</div>
     <h2 class="rg-q">Escolha as 3 fotos de que você mais gosta</h2>
     <p class="rg-dica" id="tigdica" style="min-height:2.6em">${tiGalDica(c.gsel.length)}</p>
     <div class="ti-gal">${L.map((t,k)=>`<button type="button" class="${c.gsel.includes(t)?"sel":""}" onclick="tiGal(this,${k})">${fotoDe(t)}<small>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</small></button>`).join("")}</div>
@@ -199,13 +225,18 @@ window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVa
   b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); tiSalva(); };
 window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ click(); const ok=document.getElementById("tigok"); if(ok) ok.dataset.roRespondeu="1";   /* 11/12 · item 22: a dica já respondeu; o botão não vira "Preparando…" */ const d=document.getElementById("tigdica"); if(d){ d.textContent=tiGalDica(c.gsel.length); d.classList.remove("hk-pisca"); void d.offsetWidth; d.classList.add("hk-pisca"); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
 const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
+/* 11/12 · Sala 33, faixa 2 (só na prévia): "domingo" aparecia 2 vezes (na pergunta "…a cara do seu domingo?" e na foto
+   "Praia cheia num domingo de sol"). Se a pergunta já fala do domingo, a legenda da foto diz só "num dia de sol".
+   Só muda o que aparece; a resposta guardada continua com o texto original. */
+const tiCapQ = (t,q) => { let x=String(t); if(SO_PREVIA && /domingo/i.test(q)) x=x.replace(/\s*num domingo\b/i," num dia"); return x.charAt(0).toUpperCase()+x.slice(1); };
 function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.qi%QUIZ.length], volta=0;
   while(qOps(Q).length<2 && volta++<QUIZ.length){ c.qi++; Q=QUIZ[c.qi%QUIZ.length]; }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
-  mostra(`<div class="rot">Quiz · Qual sensação é você?</div>
-    <div class="ti-pontos">${[0,1,2].map(k=>`<i class="${k<c.qn?"on":""}"></i>`).join("")}</div>
-    <h2 class="rg-q">${esc(Q.q)}</h2>
-    <div class="ti-quiz">${qOps(Q).map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`).join("")}</div>
+  const pontos=`<div class="ti-pontos">${[0,1,2].map(k=>`<i class="${k<c.qn?"on":""}"></i>`).join("")}</div>`;
+  mostra(`<div class="rot${TI_TOPO}">Quiz · Qual sensação é você?</div>
+    ${SO_PREVIA?"":pontos}
+    <h2 class="rg-q">${esc(Q.q)}</h2>${SO_PREVIA?pontos:""}
+    <div class="ti-quiz">${qOps(Q).map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(tiCapQ(t,Q.q))}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="tiTroca()">↻ Trocar pergunta</button>`); }
 window.tiTroca = function(){ click(); TI.emCurso.qi=(TI.emCurso.qi||0)+1; tiSalva(); tiQuiz(); };
 window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vibra(10); b.classList.add("sel"); const c=TI.emCurso, Q=QUIZ[c.qi%QUIZ.length];
@@ -285,7 +316,7 @@ window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTip
 function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
   if(PREVIA && novo && !jaCruzou && !TI.cruzou){ const alt=tiDiscorda();
     if(alt){ const t=TI.tipo||tiTipo(), A=TIPOS[t], B=TIPOS[alt];
-      return mostra(`<div class="rot">Fase 5 · Testes · seu tipo</div><h2>Isso é você?</h2>
+      return mostra(`<div class="rot${TI_TOPO}">Fase 5 · Testes · seu tipo</div><h2${SO_PREVIA?' class="rg-q"':""}>Isso é você?</h2>
         <p class="sub">O teste disse uma coisa; as outras fases, outra.</p>
         <div class="rg-ops lista ti-cruza"><button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${t}')"><span class="rg-lt">${tiEmT(A)}${esc(A.f)}</span></button>
         <button class="rg-op rg-opl" type="button" onclick="tiEsseSou('${alt}')"><span class="rg-lt">${tiEmT(B)}${esc(B.f)}</span></button></div>`); } }
@@ -309,8 +340,17 @@ function tiDuasDela(){ const L=[];
 function tiPergunta(novo){ const T=TIPOS[TI.tipo||tiTipo()], D=tiDuasDela(), DT=tiDeOnde(TI.tipo||tiTipo());
   /* 11/12 · item 19 (Sala 33): além das Fases 1 e 4, diz de onde no TESTE veio o tipo (2 escolhas dela nas duplas) */
   if(DT.length) D.unshift("No teste, você escolheu "+DT.map(x=>"“"+x+"”").join(" e ")+".");
+  const brisaFim = novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:"";
+  /* 11/12 · Sala 33, faixa 4 (só na prévia): "Isso é você?" sobe para o alto, como a pergunta das outras telas; a Brisa vai para baixo dos botões */
+  if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Fase 5 · Testes</div>
+    <h2 class="rg-q">Isso é você?</h2>
+    <p class="sub" style="font-size:20px">Hoje você escolheu fotos e cenas que dizem assim:</p>
+    <div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${tiEm(T)}</div><p>${esc(T.f)}</p></div>
+    ${D.length?`<ul class="ti-liga">${D.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    <div class="ti-com" id="ticonf"><button class="btn" type="button" onclick="tiConfirma(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="tiConfirma(false)">Não muito</button></div>
+    ${brisaFim?`<div style="margin-top:16px">${brisaFim}</div>`:""}`);
   mostra(`<div class="rot">Fase 5 · Testes</div>
-    ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:""}
+    ${brisaFim}
     <p class="sub" style="font-size:20px">Hoje você escolheu fotos e cenas que dizem assim:</p>
     <div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${tiEm(T)}</div><p>${esc(T.f)}</p></div>
     ${D.length?`<ul class="ti-liga">${D.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
