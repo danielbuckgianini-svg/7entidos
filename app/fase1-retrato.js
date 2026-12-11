@@ -123,10 +123,11 @@ function montaHipoteses(c){
     </div>
     <div class="hip-segue" id="hipsegue" ${ja?"":"hidden"}>${segue}</div>`;
   /* 10/12 · Vicente 1.2: a tela final vira DUAS. 1ª: o retrato (Tesouro + fotos) e "Seguir". 2ª: só a pergunta e, depois dela, "Começar a Fase 2". */
-  const hip = fim.querySelector(".hip"); hip.hidden = true;
+  const hip = fim.querySelector(".hip"); hip.hidden = !NA_RT;
   if(!H.length){ hip.remove(); fim.querySelector("#hipsegue").hidden = false; return; }   /* regra de ouro 2: sem prova, não pergunta */
-  fim.insertAdjacentHTML("afterbegin", `<div class="rt-segue1"><button class="btn" type="button" id="rtseg1">Seguir</button></div>`);
-  fim.querySelector("#rtseg1").onclick = () => { try{ click(); }catch(e){}
+  /* 11/12 · encurtar F1 (ok Vicente+Nizan 12h10, só na prévia/Noite): retrato e "O que aprendi sobre você" voltam a ser UMA tela (sem o "Seguir" do meio) */
+  if(!NA_RT) fim.insertAdjacentHTML("afterbegin", `<div class="rt-segue1"><button class="btn" type="button" id="rtseg1">Seguir</button></div>`);
+  if(!NA_RT) fim.querySelector("#rtseg1").onclick = () => { try{ click(); }catch(e){}
     [...c.children].forEach(x=>{ if(x!==fim) x.hidden = true; }); fim.querySelector(".rt-segue1").remove(); hip.hidden = false;
     try{ (document.scrollingElement||document.documentElement).scrollTo({top:0}); c.scrollTop = 0; }catch(e){} };
   fim.querySelectorAll(".hip-ops button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(10); }catch(e){}

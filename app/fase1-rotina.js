@@ -44,6 +44,34 @@ function tela2(){
     c.querySelectorAll("#rth button").forEach(b=>b.onclick=()=>{ if(ocupado) return; try{ click(); vibra(10); }catch(e){}
       r.hora=b.dataset.k; b.classList.add("sel"); guarda(); ocupado=true; setTimeout(()=>{ ocupado=false; resp.rotina_completa=true; avanca(); },380); }); });
   window.VOLTA_SUB = tela1; }
-window.tela_rotina = function(){ tela1(); };
+/* 11/12 · encurtar F1 (ok Vicente+Nizan 12h10, só na prévia/Noite): as duas telas viram UMA, com foto em cima.
+   Primeiro os momentos (quantos quiser), depois a hora (uma); "Seguir" acende quando ela escolhe a hora. */
+function telaUnica(){
+  const r = resp.rotina = resp.rotina || {momentos:[]};
+  mostra(`<div class="rot">Fase 1 · O seu dia a dia</div>
+    <div class="rt-foto"><img src="${CANVA_F}regua-hora-de-manha-cedo.png" alt=""><span>O seu dia a dia</span></div>
+    <h2>O que já faz parte do seu dia?</h2><p class="sub">Toque em quantas quiser.</p>
+    <div class="rt-chips rt-2" id="rtc">${MOMENTOS.map(([k,t])=>`<button type="button" data-k="${k}" class="${r.momentos.includes(k)?"sel":""}">${t}</button>`).join("")}</div>
+    <h2 class="rt-h2">E quando você tem um tempinho só seu?</h2>
+    <div class="rt-chips rt-2" id="rth">${HORAS.map(([k,t])=>`<button type="button" data-k="${k}" class="${r.hora===k?"sel":""}">${t}</button>`).join("")}</div>
+    <button class="btn" type="button" id="rtok">Seguir</button>`, c=>{
+    c.querySelectorAll("#rtc button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(8); }catch(e){}
+      const k=b.dataset.k, i=r.momentos.indexOf(k); if(i>=0) r.momentos.splice(i,1); else r.momentos.push(k); b.classList.toggle("sel",i<0); });
+    c.querySelectorAll("#rth button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(10); }catch(e){}
+      r.hora=b.dataset.k; c.querySelectorAll("#rth button").forEach(x=>x.classList.toggle("sel",x===b)); });
+    c.querySelector("#rtok").onclick=()=>{ if(ocupado) return; if(!r.hora){ const h=c.querySelector("#rth"); try{ h.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} h.classList.remove("rt-pisca"); void h.offsetWidth; h.classList.add("rt-pisca"); return; } try{ click(); }catch(e){} guarda(); resp.rotina_completa=true; avanca(); }; });
+  window.VOLTA_SUB = null; }
+const css2 = document.createElement("style"); css2.textContent = `
+.rt-foto{position:relative;margin:6px auto 14px;max-width:460px;aspect-ratio:5/2;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.rt-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+.rt-foto span{position:absolute;left:12px;bottom:12px;background:rgba(10,17,40,.78);color:#f4ecdc;font:600 18px "Nunito Sans",system-ui,sans-serif;padding:6px 14px;border-radius:999px}
+.rt-h2{margin-top:6px}
+.rt-chips.rt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;margin-left:auto;margin-right:auto}
+@keyframes rtpisca{30%{transform:scale(1.03);filter:brightness(1.35)}}
+.rt-pisca button{animation:rtpisca .9s ease 2}
+.rt-chips.rt-2 button{justify-content:center;text-align:center;padding:10px 10px;line-height:1.2}`;
+document.head.appendChild(css2);
+const NA_RT = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;
+window.tela_rotina = function(){ NA_RT ? telaUnica() : tela1(); };
 if(typeof PULAVEIS!=="undefined" && !PULAVEIS.includes("rotina")) PULAVEIS.push("rotina");
 })();

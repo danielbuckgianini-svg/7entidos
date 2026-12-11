@@ -13,7 +13,13 @@
 (function(){
 if(typeof PREVIA==="undefined" || !PREVIA) return;
 
-const CARTOES = [   /* 01/12: só estes 10, nesta ordem (os outros 10 saíram do jogo) */
+/* 11/12 · encurtar F1 (ok Vicente+Nizan 12h10, só na prévia/Noite): o Tesouro encolhe para 6 cartões e 1 pergunta por cartão
+   (sai "E quanto você faz isso?"). De 20 toques para 6. Continua dizendo "o que ela mais ama" (1ª carta da Fase 7 e ficha). */
+const NA_TS = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;
+const CARTOES = NA_TS ? [
+  "Bater papo com alguém querido", "Um momento de silêncio só meu", "Cozinhar para quem eu gosto",
+  "Caminhar ao ar livre", "Música tocando enquanto faço as coisas", "Abraço apertado"
+] : [   /* 01/12: só estes 10, nesta ordem (os outros 10 saíram do jogo) */
   "Bater papo com alguém querido", "Dançar em casa, do meu jeito", "Um momento de silêncio só meu", "Cozinhar para quem eu gosto",
   "Caminhar ao ar livre", "Música tocando enquanto faço as coisas", "Cuidar de plantas", "Passear na feira",
   "Ver fotos antigas", "Abraço apertado"
@@ -104,7 +110,7 @@ window.tsPresenteOk = function(){ try{ click(); }catch(e){} resp.f1_presente = 1
 function abertura(){
   window.VOLTA_SUB = null;
   mostra(`<div class="rot ts-rot">Tesouro escondido</div>
-    <h2>Agora, 10 coisas do dia a dia.</h2>
+    <h2>Agora, ${CARTOES.length} coisas do dia a dia.</h2>
     <p class="sub">Diga o quanto você gosta de cada uma.</p>
     <div class="ts-ops"><button class="btn" type="button" onclick="tsVai('r1',0)">Começar</button></div>
     <button class="ts-pula" type="button" onclick="pular()">Pular o tesouro →</button>`);
@@ -153,7 +159,7 @@ window.tsR1 = (k,v) => { if(ocupado) return; click(); vibra(8);
   salvaLocal();
   /* 10/12 · hackathon F1: no máximo 10 perguntas no Tesouro (antes, até 20: a 2ª rodada repetia os cartões do "Amo").
      Quando ela toca "Amo", a pergunta "Quanto você faz isso?" aparece na mesma tela, no lugar das 4 respostas. */
-  if(v==="amo"){ const ops=document.getElementById("tsops"); if(ops){ const q=document.createElement("p"); q.className="ts-q"; q.textContent="E quanto você faz isso?";
+  if(v==="amo" && !NA_TS){ const ops=document.getElementById("tsops"); if(ops){ const q=document.createElement("p"); q.className="ts-q"; q.textContent="E quanto você faz isso?";
       ops.before(q); ops.innerHTML=R2.map(([v2,t])=>`<button class="btn sec" type="button" onclick="tsR1b(${k},'${v2}')">${t}</button>`).join(""); return; } }
   if(k < CARTOES.length-1) return rodada1(k+1);
   { const L = amados(), n = L.findIndex(j=>!r2()[IDS[j]]); n>=0 ? rodada2(n) : fimTesouro(); } };
@@ -190,6 +196,7 @@ abertura = () => { marca("abertura"); _ab(); };
 rodada1 = k => { marca("r1",{k}); _r1(k); };
 rodada2 = n => { marca("r2",{n}); _r2(n); };
 fimTesouro = () => { marca("fim"); _fim(); };
+if(NA_TS){ rodada2 = () => sair(); fimTesouro = () => sair(); }   /* 11/12 · encurtar F1: sem a 2ª pergunta e sem "O que atrapalha?" */
 
 /* a tela do roteiro: continua de onde parou */
 if(!PULAVEIS.includes("tesouro")) PULAVEIS.push("tesouro");   /* o botão "Pular" aparece em todas as telas do tesouro */
