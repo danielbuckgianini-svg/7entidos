@@ -251,7 +251,8 @@ function atualizaGaveta(s){ GAV = montaGaveta(s); return GAV; }
 function peca(k){ return (GAV || {})[k] || { chave:k, palavras:[], fases:[], vezes:0, confirmou:false, forca:0, passa:false }; }
 function travadaNao(p){ return pecasDaPonte(p).some(function(k){ return peca(k).nao; }); }
 /* a ponte passa no portão quando TODAS as peças passam (e, se for um "jeito", quando ela escolheu o lado) */
-function passou(p){ if(!p || caiu(p) || travadaNao(p) || (p.negada && !p.dela)) return false;   /* 10/12 · item 1: o "Não sou eu" dela vence */ if(p.jeito && !(p.jeito.conf && p.jeito.lado != null)) return false;
+function passou(p){ if(!p || caiu(p) || travadaNao(p) || (p.negada && !p.dela)) return false;
+  if(p.rejeitou && !p.dela && !(p.provas && p.provas.retrato) && !(p.jeito && p.jeito.conf)) return false;   /* 11/12 · erro F6 (Augusto/Vicente): ela escolheu o outro lado → não confirma este; vai para o tira-teima */   /* 10/12 · item 1: o "Não sou eu" dela vence */ if(p.jeito && !(p.jeito.conf && p.jeito.lado != null)) return false;
   return pecasDaPonte(p).every(function(k){ return peca(k).passa; }); }
 function prova(s, k, caminho){ var p = s.pontes[k]; if(!p) return; p.provas[caminho] = 1; atualizaGaveta(s); p.ok = passou(p); }
 function contra(s, k){ var p = s.pontes[k]; if(!p) return; var antes = caiu(p); p.contra++; atualizaGaveta(s); p.ok = passou(p); if(!antes && caiu(p)) troca(s); }
@@ -352,7 +353,7 @@ window.f6kCena = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = 
   if(o.ponte){
     if(ms > HESITOU_MS) p.hes++;                       /* hesitou: a ponte ganha mais um teste */
     else { if(p.hes > 0 && a.extra) p.hes--; prova(s, a.k, "cena"); if(ms < RAPIDO_MS) prova(s, a.k, "veloc"); }
-  } else contra(s, a.k);
+  } else { p.rejeitou = (p.rejeitou || 0) + 1; contra(s, a.k); }
   p.ok = passou(p);
   registra(s, { tela:"cena", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
   if(a.extra) return volta(s, 350);
@@ -398,11 +399,12 @@ function telaAnti(s, k, extra){
   /* 10/12 · Vicente 6.2 (Bloco C): sem frase de horóscopo. A outra opção também vem de uma pista dela:
      a 2ª hipótese mais forte (do que ela já mostrou) no mesmo pedaço, ou a leitura de outra ponte dela. Sem pista, a tela não aparece. */
   var gen = rivalDela(s, p, k, lt); if(!gen) return extra ? volta(s) : segue(s);
+  marcaVistas(s, [gen]);   /* 11/12 · F6 sem repetir: o par (ex.: silêncio × verde e água) não volta na parte 2, nem invertido */
   s.atual = { tipo:"anti", k:k, extra:!!extra, ops:sorteia([{ t:lt, ponte:true }, { t:gen }], s.comecou + "a" + k) }; grava(s);
   mostra(cab(s, "Qual dessas é você?") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kAnti")); t0 = Date.now(); }
 window.f6kAnti = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
   if(o.ponte){ vivas(s).forEach(function(x){ if(x.k !== a.k && leituraDuvida(x.p) === o.t) prova(s, x.k, "anti"); }); prova(s, a.k, "anti"); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:2 }; }), "f6-anti"); }
-  else { contra(s, a.k); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:0.5 }; }), "f6-anti"); }
+  else { p.rejeitou = (p.rejeitou || 0) + 1; s.rival = s.rival || []; if(s.rival.indexOf(o.t) < 0) s.rival.push(o.t); contra(s, a.k); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:0.5 }; }), "f6-anti"); }
   registra(s, { tela:"anti", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
   if(a.extra) return volta(s, 350);
   segue(s, 350); };
@@ -486,7 +488,10 @@ function desempate(s){
       if(pa.forca + (pa.confirmou ? 0 : 3) < PORTAO_CORTE){ p.ttFeito = true; continue; }
       if(pa.palavras.length){ p.ttFeito = true; s.conf = s.conf || {}; s.conf[kA] = 1; atualizaGaveta(s); continue; }   /* 10/12 · item 1: ela já disse com as palavras dela (ex.: feijoada): não pergunta de novo */   /* nem com o "sim" dela passaria: não gasta pergunta */
       A = textoDe(kA) || (cenaDe(p, false, s) || {}).t; B = kB ? textoDe(kB) : (cenaDe(p, true, s) || {}).t; }
-    if(!A || !B || A === B || (p.jeito && !(cenaPode(A) && cenaPode(B)))){ p.ttFeito = true; continue; }   /* as palavras dela valem como ela disse */
+    if(!A || !B || A === B || (p.jeito && !(cenaPode(A) && cenaPode(B)))){ p.ttFeito = true; continue; }
+    var ttK = function(t){ return "tt:" + String(nucleo(t)).toLowerCase().split(/\s+/).slice(0, 3).join(" "); };
+    if(PREVIA && (vistas(s)[ttK(A)] || vistas(s)[ttK(B)])){ p.ttFeito = true; continue; }   /* 11/12 · Augusto 3: a mesma pergunta não volta (ex.: "Rever fotos antigas" 2 vezes seguidas) */
+    vistas(s)[ttK(A)] = 1; vistas(s)[ttK(B)] = 1;   /* as palavras dela valem como ela disse */
     p.ttFeito = true; s.tt++;
     var q = atrapalha().tempo ? "O que te faz bem num dia de pouco tempo?" : "O que te faz mais bem num dia comum?";
     s.atual = { tipo:"tt", k:x.k, q:q, ops:sorteia([{ t:A, lado:0, ponte:true, chave:kA }, { t:B, lado:1, chave:kB }], s.comecou + "tt" + x.k).concat([{ t:"Nenhuma das duas", nenhuma:true }]) };
@@ -563,7 +568,8 @@ window.f6kPronto = function(){ tq(); segue(ler()); };
 function pico(s){
   /* 10/12 · correções do time, item 1: só fecha com o que passou e ela não negou; se nada ficou forte, a Brisa diz a verdade
      ("Ainda estou te conhecendo") e a pergunta volta outro dia. Nunca "Agora eu sei o que te faz bem" com nada na mão. */
-  var conf = confirmadas(s).filter(function(p){ return !p.negada || p.dela; }).sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || nProvas(b) - nProvas(a) || b.placar - a.placar; });
+  var tocou = function(p){ return p.dela || (p.provas && (p.provas.cena || p.provas.anti || p.provas.retrato)) || (p.jeito && p.jeito.conf) || pecasDaPonte(p).some(function(k){ return (s.conf || {})[k]; }); };
+  var conf = confirmadas(s).filter(function(p){ return (!p.negada || p.dela) && (!PREVIA || tocou(p)); })   /* 11/12 · erro F6: o fecho usa só o que ela tocou */.sort(function(a, b){ return (b.dela ? 1 : 0) - (a.dela ? 1 : 0) || nProvas(b) - nProvas(a) || b.placar - a.placar; });
   var forte = conf[0] || null;
   if(!conf.length){ s.reperguntar = true; try{ localStorage.setItem("7e_f6_reperguntar", JSON.stringify({ em:Date.now() })); }catch(x){} }
   try{ localStorage.setItem("7e_fase6", JSON.stringify({ v:4, fim:Date.now(), ak:true, pontes:conf.length })); }catch(x){}
@@ -575,7 +581,11 @@ function pico(s){
   /* 10/12 · hackathon F6 (prévia): o fecho diz o que ela ganhou ("Confirmei N coisas sobre você") e mostra o que eu guardo, em frases curtas;
      se ela tirou tudo, o "não" dela vence: "Ainda não acertei, vamos com calma amanhã". O botão diz para onde vai. */
   if(PREVIA){ try{ window.FICHA && FICHA.marcaFase(6); }catch(x){} try{ LIB.terminou(6); }catch(x){}   /* a carta do fim da Fase 6 vem por cima deste fecho, com "Seguir para a Fase 7" */
-    var n = Math.min(3, conf.length), guardo = conf.slice(0, 3).map(function(p){ return curta(p.leitura); }).filter(Boolean);
+    var guardo = conf.slice(0, 3).map(function(p){ return curta(p.leitura); }).filter(Boolean);
+    var jaIni = {}; guardo = guardo.map(function(t){ var i = t.indexOf(", "); if(i < 0) return t; var ini = t.slice(0, i);   /* a parte igual aparece só uma vez */
+      if(!jaIni[ini]){ jaIni[ini] = 1; return t; } var r = t.slice(i + 2).replace(/^e\s+/i, ""); return "E também " + r; });
+    (s.rival || []).forEach(function(t){ var c = curta(t); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.push(c); });   /* o lado que ELA escolheu no "Qual dessas é você?" */
+    var n = guardo.length;
     falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";
     if(!n && dez) falaFim += " Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ".";
     return mostra('<div class="rot">Fase 6 completa</div><h2>' + e(falaFim) + '</h2>' +
@@ -613,7 +623,7 @@ window.f6Validacao = function(){
   if(s && !velho && s.fim){ s = null; }
   if(s && !s.pontes && !s.ia && !s.fim){ pedeIA6(); return window.f6kComeca(); }   /* voltou antes de começar: pede à IA e espera */
   if(!s){ s = novo(); grava(s); pedeIA6();
-    topo(); return mostra('<div class="rot">Fase 6</div>' + brisa("Agora eu confiro com você o que percebi até aqui. São duas partes curtas, e dá para pausar quando quiser.") +
+    topo(); return mostra('<div class="rot">Fase 6</div>' + brisa("Agora eu confiro com você o que percebi até aqui. Uns 3 minutos, em duas partes curtas, e dá para pausar quando quiser.") +
       '<h2>Vamos conferir juntas?</h2><p class="sub">Não tem resposta certa. É só escolher o que tem mais a ver com você hoje.</p>' +
       '<button class="btn" type="button" onclick="f6kComeca()">Começar</button>'); }
   passo();
@@ -651,7 +661,7 @@ window.f6kComeca = function(semToque){ if(!semToque) tq(); var s = ler();
   if(!s || s.pontes || s.ia || !pedido6) return passo();
   /* 10/12 · S4 · trava 5 (novos): antes eram até 30 s parados em "Só um instante…". Agora no máximo 10 s, com a tela mudando;
      se a IA não chegar, segue com o banco do celular (a resposta da IA, se vier depois, não muda nada no meio). */
-  mostra('<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f6kesp" aria-live="polite"></p>');
+  mostra((PREVIA ? '<p class="sub" style="margin-top:28vh">Só um instante…</p>' : '<div class="rot">Fase 6</div>' + brisa("Estou juntando tudo o que você me mostrou nas outras fases. Só um instante…")) + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f6kesp" aria-live="polite"></p>');
   var resta = Math.max(1500, IA6_ESPERA - (Date.now() - pedido6em)), feito = false;
   setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Separando o que mais combina com você…"; }, 3000);
   setTimeout(function(){ var el = document.getElementById("f6kesp"); if(el && !feito) el.textContent = "Quase pronto."; }, 7000);

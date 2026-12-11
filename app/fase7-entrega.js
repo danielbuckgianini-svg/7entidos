@@ -151,6 +151,13 @@ window.F7_FIOS = fios;
    (3) os "nãos" dela nunca entram. A mesma REGRA para todas; o resultado é único de cada uma. */
 var NOME_GAVETA = { gostos:"gostos", jogo:"jogos", regua:"Régua", fase4:"motivos", fase5:"teste de imagens" };
 function chaveS(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+var NAO_E_COISA = { prova:1, validacao:1, hipotese:1, retrato:1, "jeito-do-tema":1, rotina:1, ontem:1, correcao:1, "correcao-guarda-chuva":1, palpite:1, "palpite-recusado":1,
+  negado:1, mudanca:1, missao:1, "sugestao-feita":1, "sugestao-aceita":1, "sugestao-recusada":1, qmf:1, nenhuma:1, "ponte-tirada":1, "pista-negativa":1, deslizar:1, maisoumenos:1 };
+var ROTULO_TECNICO = /^(confirmou|disse|n[aã]o\b|sim\b|quase\b|nenhuma|pulou|tipo |situa[cç][aã]o )/i;
+/* a voz dela vira a voz da Brisa: "com quem eu amo do lado" → "com quem você ama do lado" */
+function naVoce(t){ return String(t || "").replace(/\beu amo\b/gi, "você ama").replace(/\beu gosto\b/gi, "você gosta").replace(/\beu fa[cç]o\b/gi, "você faz").replace(/\beu sinto\b/gi, "você sente")
+  .replace(/\beu estou\b/gi, "você está").replace(/\beu tenho\b/gi, "você tem").replace(/\beu quero\b/gi, "você quer").replace(/\bmeus\b/gi, "seus").replace(/\bminhas\b/gi, "suas")
+  .replace(/\bmeu\b/gi, "seu").replace(/\bminha\b/gi, "sua").replace(/\bcomigo\b/gi, "com você").replace(/\beu\b/gi, "você"); }
 function sinais(s){ var M = {}, F = fios(), naos = {}, T = window.TESOURO_NOMES || {};
   function nao(t){ var k = chaveS(t); if(k) naos[k] = 1; }
   (F.naos || []).forEach(nao); (s.historico || []).forEach(function(x){ if(x.naoQuero && x.sinal) naos[x.sinal] = 1; });
@@ -160,6 +167,7 @@ function sinais(s){ var M = {}, F = fios(), naos = {}, T = window.TESOURO_NOMES 
     (f.gavetas[g] || []).forEach(function(p){ if(!p || !p.rotulo || /demo|teste/i.test(String(p.id) + " " + String(p.fonte || ""))) return;
       if(p.tipo === "regua"){ var n = +String(p.id).split(":")[2]; if(n >= 7) poe(p.rotulo, "Fase 3 · nota " + n + " na Régua", n >= 10 ? 3 : 2); return; }   /* nota baixa na Régua não é amar */
       if(p.tipo === "motivo" || p.tipo === "teste-imagens" || p.tipo === "coloque") return;
+      if(NAO_E_COISA[p.tipo] || ROTULO_TECNICO.test(String(p.rotulo))) return;   /* 11/12 · erro F7 (Elias): "Você me contou que ama confirmou os motivos." */
       poe(p.rotulo, "Fase " + p.fase + " · " + (NOME_GAVETA[g] || g), p.forca === "forte" ? 2 : 1); }); }); }catch(x){}
   var t = F.tesouro; if(t){ var sempre = {}; (t.amaSempre || []).forEach(function(nm){ sempre[chaveS(nm)] = 1; poe(nm, "Fase 1 · tesouro: ama e faz sempre", 2); });
     (t.amaJa || []).forEach(function(id){ var nm = T[id] || id; if(!sempre[chaveS(nm)]) poe(nm, "Fase 1 · tesouro: ama e faz", 1); });
@@ -193,6 +201,9 @@ function cabeHoje(t){ t = String(t || ""); return !R_FORA.test(t) && !NAO_CABE.t
 function escolheCerteza(s){ var L = maisAmaTodas(s); if(!L.length) return null;
   var pr = s.promessa && s.promessa.dia === hoje(s) && s.promessa.chave ? L.filter(function(m){ return m.chave === s.promessa.chave; })[0] : null;
   if(pr) return pr;
+  var jaTeve = Object.keys(s.dias || {}).some(function(k){ return k !== hoje(s) && s.dias[k] && s.dias[k].certeza; });
+  if(!jaTeve){ var dz = L.filter(function(m){ return m.provas.some(function(p){ return /o seu 10|nota 10/.test(p); }); })[0];   /* 11/12 · Elias 2: a 1ª carta usa o 10 dela da Fase 3 */
+    if(dz){ dz.dez = true; return dz; } }
   var hm = humor(dia(s)); return (hm === "cansada" ? L.filter(function(m){ return cabeHoje(m.o_que); })[0] : null) || L[0]; }
 window.F7_SINAIS = function(){ return sinais(ler()); };
 function origemCerteza(m){ return [{ texto:"Certeza · o que você mais ama (" + m.vezes + (m.vezes === 1 ? " vez" : " vezes") + "): " + m.o_que + " · " + m.provas.join(" + ") }]; }
@@ -203,8 +214,9 @@ function garanteCerteza(r, s, N){ var m = escolheCerteza(s); r.sugestoes = r.sug
   var i = -1; r.sugestoes.forEach(function(g, k){ if(i < 0 && g.tipo === "certeza") i = k; });
   if(i < 0) r.sugestoes.forEach(function(g, k){ if(i < 0 && fala(g)) i = k; });
   var c; if(i >= 0){ c = r.sugestoes.splice(i, 1)[0]; }
-  else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:textoCerteza(m.o_que, humor(dia(s)), m.frase), fonte:"app" };
-  if(i >= 0){ var hm0 = humor(dia(s)); if(hm0 !== "neutra" || m.frase) c = Object.assign({}, c, { texto:textoCerteza(m.o_que, hm0, m.frase) }); }   /* 10/12 · trava dos novos: "cansada" mudava só a ordem; agora muda a carta da IA também */
+  else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:textoCerteza(m.o_que, humor(dia(s)), m.frase, m.dez), fonte:"app" };
+  if(i >= 0){ var hm0 = humor(dia(s)); if(hm0 !== "neutra" || m.frase) c = Object.assign({}, c, { texto:textoCerteza(m.o_que, hm0, m.frase, m.dez) }); }
+  else if(i >= 0 && m.dez) c = Object.assign({}, c, { texto:textoCerteza(m.o_que, humor(dia(s)), m.frase, true) });   /* 10/12 · trava dos novos: "cansada" mudava só a ordem; agora muda a carta da IA também */
   c = Object.assign({}, c, { tipo:"certeza", certeza:true, sinal:m.chave, origem:origemCerteza(m).concat((c.origem || []).filter(function(o){ return o.texto && o.texto.indexOf("Certeza") !== 0; })) });
   r.sugestoes = [c].concat(r.sugestoes).slice(0, N); r.certeza = { chave:m.chave, o_que:m.o_que, vezes:m.vezes, provas:m.provas }; return r; }
 function escolhidos(){ var L = []; try{ var f = FICHA.carrega(); Object.keys(f.gavetas || {}).forEach(function(k){ (f.gavetas[k] || []).forEach(function(p){ if(p.rotulo) L.push(p.rotulo); if(p.item) L.push(p.item); }); }); }catch(x){} return L; }
@@ -316,6 +328,7 @@ var SENT_PRE = { visao:"olhar", audicao:"ouvir", olfato:"cheiro", paladar:"sabor
    sem tema em comum, uma foto calma que não contradiz a frase (antes: uma foto qualquer do sentido, ou o mar por padrão) */
 var NEUTRAS = ["olhar-flores-coloridas.png","ouvir-passarinhos-de-manha.png","corpo-respirar-fundo.png","olhar-arco-iris.png","corpo-pes-para-cima-no-fim-do-dia.png"];
 function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
+  if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA){ var ft = NOITE_FOTO_TEMA(g.texto); if(ft && !usadas[ft]) return { f:ft, como:"tema da frase" }; }   /* 11/12 · Elias 2 */
   function poeQ(t, peso){ palavrasF(t || "").forEach(function(w){ var v = (FRACA[w] ? .3 : 1) * peso; q[raizF(w)] = Math.max(q[raizF(w)] || 0, v); (PARENTES[w] || []).forEach(function(p){ q[raizF(p)] = Math.max(q[raizF(p)] || 0, .8 * peso); }); }); }
   poeQ(g.texto, 1); if(g.sinal) poeQ(String(g.sinal), .9);
   var melhor = null, nota = 0;
@@ -621,7 +634,19 @@ function humor(d){ var m = (d && d.manha) || {};
   if(PESADA[m.palavra] || (m.nota != null && m.nota <= 4)) return "cansada";
   if(m.palavra === "Animada") return "animada";
   return "neutra"; }
-function textoCerteza(oque, h, frase){ var x = String(oque || "").charAt(0).toLowerCase() + String(oque || "").slice(1);
+function textoCerteza(oque, h, frase, dez){
+  if(!oque || String(oque).trim().length < 3 || ROTULO_TECNICO.test(String(oque).trim())){   /* 11/12 · erro F7: nunca molde pela metade */
+    var F0 = null; try{ F0 = fios().dez; }catch(x){}
+    if(F0 && F0.rotulo && !ROTULO_TECNICO.test(F0.rotulo)){ oque = F0.rotulo; dez = true; }
+    else return h === "cansada" ? "Hoje eu separei uma coisa pequena: dois minutinhos de silêncio, só seus, com um café ou uma música que você gosta."
+      : "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa."; }
+  var x = String(oque || "").charAt(0).toLowerCase() + String(oque || "").slice(1);
+  if(dez){ var F1 = null; try{ F1 = fios().dez; }catch(x2){} var q = F1 && F1.quando && x.indexOf(" · ") < 0 ? " · " + F1.quando : "";
+    var dx = naVoce((x + q).replace(/\s*·\s*/g, ", ")).replace(/[.!…\s]+$/, "");
+    var ini0 = "Você me disse que o seu 10 é " + dx + ".";
+    if(h === "cansada") return ini0 + " Hoje, dois minutinhos disso, nem que seja lembrando, já bastam.";
+    if(h === "animada") return ini0 + " Hoje, que tal viver isso com alguém?";
+    return ini0 + " Hoje tem um momento pra isso."; }
   var ini = frase ? "Você me contou: “" + String(frase).replace(/[.!…\s]+$/, "") + "”." : "Você me contou que ama " + x + ".";
   if(h === "cansada") return ini + (cabeHoje(oque) ? " Hoje, dois minutinhos disso já bastam." : " Hoje, sem sair de casa: dois minutinhos lembrando de um momento assim.");   /* 10/12 · item 10 */
   if(h === "animada") return ini + " Hoje, que tal viver isso com alguém?";

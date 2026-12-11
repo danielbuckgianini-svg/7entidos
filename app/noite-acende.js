@@ -270,6 +270,7 @@ var FOTO_CENA = [
   [/sof[aá]/i, "tesouro-novela-ou-serie-no-sofa.png"],
   [/\bch[aá]\b/i, "regua-cha-de-canela.png"],
   [/caf[eé].*(amiga|vizinha|dois)|(amiga|vizinha).*caf[eé]/i, "regua-tomar-um-cafe-com-a-vizinha.png"],
+  [/regar|planta/i, "regua-cuidar-das-plantas-sem-pressa.png"],   /* 11/12 · Augusto: "Regar as plantas da varanda" caía na foto do café na varanda */
   [/caf[eé].*varanda|varanda/i, "teste-cafe-sozinha-na-varanda.jpg"],
   [/caf[eé]/i, "tesouro-cafe-passado-na-hora.png"],
   [/dan[cç]ar.*(com|alguém|amig)/i, "movimento-dancar-forro.png"],
@@ -285,7 +286,6 @@ var FOTO_CENA = [
   [/bairro|pra[cç]a/i, "teste-passeio-na-praca-do-bairro.jpg"],
   [/praia|\bmar\b/i, "movimento-caminhar-na-praia.png"],
   [/parque|verde|caminh|ar livre/i, "tesouro-caminhar-ao-ar-livre.png"],
-  [/planta/i, "tesouro-cuidar-de-plantas.png"],
   [/arrumar|faxina/i, "regua-arrumar-a-casa-do-meu-jeito.png"],
   [/respir/i, "corpo-respirar-fundo.png"],
   [/chuva/i, "tesouro-barulho-de-chuva-no-telhado.png"],
@@ -301,6 +301,9 @@ var FOTO_CENA = [
   [/sem compromisso|dia inteiro|dia livre/i, "regua-um-dia-inteiro-sem-compromisso-nenhum.png"]
 ];
 window.NOITE_FOTO = function(t){ t = String(t || ""); for(var i = 0; i < FOTO_CENA.length; i++){ if(FOTO_CENA[i][0].test(t)) return FOTO_CENA[i][1]; } return null; };
+/* 11/12 · Elias 2 (F7): a foto pelo TEMA da frase = o assunto que aparece PRIMEIRO na frase ("pôr do sol na praia, com quem você ama" → pôr do sol) */
+window.NOITE_FOTO_TEMA = function(t){ t = String(t || "").replace(/^Você me (disse|contou)[^:]*?(que o seu 10 é|que ama|:)\s*/i, ""); var best = null, pos = 1e9;
+  FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } }); return best; };
 /* fotos para uma lista de opções: devolve a lista de arquivos, ou null (fica em texto) */
 window.NOITE_FOTOS = function(L){ if(!L || L.length < 2 || L.length > 4) return null; var F = L.map(window.NOITE_FOTO);
   if(F.some(function(f){ return !f; })) return null; if(new Set(F).size !== F.length) return null; return F; };
