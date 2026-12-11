@@ -2394,6 +2394,16 @@ function baixaComum(blob,nome){
     try{ const fl=new File([blob],nome,{type:"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[fl]})){ navigator.share({files:[fl],title:"Meu momento · 7entidos"}).catch(()=>{}); return; } }catch(e){}
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500);
 }
+/* 11/12 · bloco1_listaSala33, erro 1 (Vera, Vicente): "Prefiro começar do zero" não zerava: só limpava as Fases 1 e 2, e o resto
+   (régua, testes, Fases 4 a 7, plantinha, baú) continuava no celular; ao recarregar, ela voltava na Fase 7.
+   Agora apaga TODO o progresso e o nome e recarrega o app do início. FICA: o que ela pagou (Recarga/planos/código),
+   o consentimento das visitas, o som, o vídeo de abertura já visto e as marcações de teste do time. */
+const ZERO_FICA = /^7e_(plano|planos_compra|play|play_passes|premium|pix_usados|passe_ligado|twa|pessoa|app_campanha|uso$|ia_uso|fila_envio|medicao_previa|publico|musica|fundo|guia_ios|video_abertura|jornada_teste|luz_teste|previa_teste|aviso_fim_plano|aviso_plano_acabou)/;
+function recomecarTudo(){ try{ click(); }catch(e){}
+  try{ const tira=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf("7e_")===0 && !ZERO_FICA.test(k)) tira.push(k); } tira.forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ Object.keys(sessionStorage).forEach(k=>{ if(k.indexOf("7e_")===0 && k!=="7e_zero_feito") sessionStorage.removeItem(k); }); }catch(e){}
+  try{ location.hash=""; }catch(e){} location.reload(); }
+window.recomecarTudo = recomecarTudo;
 function recomecar(){ click(); resp={}; /* o nome continua guardado no celular (7e_nome) */ inicio=null; inicio2=null; pos=0; try{ localStorage.removeItem("7e_app_novo"); localStorage.removeItem("7e_app_novo_fase1"); localStorage.removeItem("7e_fase3_ativa"); }catch(e){} desenha(); }
 
 /* ============ FASE 3 · BLOCO 1: OS 5 MOTIVOS E AS 15 SITUAÇÕES (19/11) ============ */
@@ -3027,7 +3037,7 @@ function boasVindas(){ const r=R[pos]||{}, sx=r.i!=null?SENT[r.i]:null;
   mostra(`<div class="bvolta"><img class="bvmand" src="${MANDALA}" alt=""><h2>${comNome("Que bom te ver, {n}.","Que bom te ver.")}</h2>
     <p class="sub">Vamos continuar de onde você parou.</p><p class="bvonde">Você parou em: <b>${esc(onde)}</b></p>${TESTE_PREVIA?bvFalta(r):""}
     <button class="btn" type="button" onclick="seguirDeOnde()">Continuar</button>
-    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecar()">Prefiro começar do zero</button></div><div style="margin-top:18px">${window.linkResgatar?linkResgatar():""}</div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
+    <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecarTudo()">Prefiro começar do zero</button></div><div style="margin-top:18px">${window.linkResgatar?linkResgatar():""}</div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
 if(resp.inicio && resp.local_campanha==null) resp.local_campanha=etiquetaApp;
 /* 03/12 · Sala 33, Bloco 2: quem termina o teste de 30 s do site chega com "?inicio=site" e entra DIRETO na Fase 1
    (sem a tela "Entrar" e sem o vídeo de abertura). O aviso de privacidade já apareceu no teste do site.
@@ -3150,7 +3160,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=2"><\/script>')</script>
 <!-- 10/12 · Sala 33 · correções do hackathon (pendência sala33-hackathon-1012), branch hackathon-1012 -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=2"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=5"><\/script>')</script>
