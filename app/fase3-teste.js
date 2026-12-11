@@ -52,6 +52,8 @@ const VARIACAO = {2:"desliza",3:"galeria",4:"quiz"};   /* dia do teste → varia
 const slug = window.rgSlug, CANVA = window.RG_CANVA;
 const arqDe = t => "teste-"+slug(t)+".jpg";
 const NA_NOITE = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;   /* 11/12 · Noite que acende (tela 6 do Bento, frases do Nizan aprovadas 09h14) */
+/* 11/12 · Sala 33 (faixas 2 a 4): ajustes da Fase 5 SÓ NA PRÉVIA (?previa ou fora do 7entidos.com.br). No oficial nada muda. */
+const SO_PREVIA = typeof PREVIA_SITE !== "undefined" && !!PREVIA_SITE;
 const fotoDe = (t,cls) => window.rgFotoHTML(CANVA+arqDe(t), arqDe(t), cls);
 const TODAS = TRACOS.flatMap(k=>DUPLAS[k].flat());
 /* lista para o relatório de fotos (Bloco 3): arquivo e onde aparece */
@@ -107,6 +109,9 @@ const css=document.createElement("style"); css.textContent=`
 .ti-aviso{font-size:15px;color:var(--azul);margin:12px auto 0;max-width:420px}
 .ti-faltam{text-align:center;font-size:20px;font-weight:700;color:var(--luz-acao,#f5c542);margin:2px 0 10px}
 .ti-com{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0}
+/* 11/12 · Sala 33, faixa 2 (só na prévia, html.noiteA): no Quiz o nome da foto aparecia 2 vezes (a pílula da Noite + o texto,
+   que o acessivel.css forçava a 18 px). Fica só a pílula. */
+html.noiteA .ti-quiz .rg-opf .rg-cap{font-size:0!important}
 `; document.head.appendChild(css);
 
 /* ---------- a entrada do teste (chamada pelo mapa da Fase 3) ---------- */
@@ -199,13 +204,17 @@ window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVa
   b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); tiSalva(); };
 window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ click(); const ok=document.getElementById("tigok"); if(ok) ok.dataset.roRespondeu="1";   /* 11/12 · item 22: a dica já respondeu; o botão não vira "Preparando…" */ const d=document.getElementById("tigdica"); if(d){ d.textContent=tiGalDica(c.gsel.length); d.classList.remove("hk-pisca"); void d.offsetWidth; d.classList.add("hk-pisca"); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
 const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
+/* 11/12 · Sala 33, faixa 2 (só na prévia): "domingo" aparecia 2 vezes (na pergunta "…a cara do seu domingo?" e na foto
+   "Praia cheia num domingo de sol"). Se a pergunta já fala do domingo, a legenda da foto diz só "num dia de sol".
+   Só muda o que aparece; a resposta guardada continua com o texto original. */
+const tiCapQ = (t,q) => { let x=String(t); if(SO_PREVIA && /domingo/i.test(q)) x=x.replace(/\s*num domingo\b/i," num dia"); return x.charAt(0).toUpperCase()+x.slice(1); };
 function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.qi%QUIZ.length], volta=0;
   while(qOps(Q).length<2 && volta++<QUIZ.length){ c.qi++; Q=QUIZ[c.qi%QUIZ.length]; }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   mostra(`<div class="rot">Quiz · Qual sensação é você?</div>
     <div class="ti-pontos">${[0,1,2].map(k=>`<i class="${k<c.qn?"on":""}"></i>`).join("")}</div>
     <h2 class="rg-q">${esc(Q.q)}</h2>
-    <div class="ti-quiz">${qOps(Q).map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`).join("")}</div>
+    <div class="ti-quiz">${qOps(Q).map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(tiCapQ(t,Q.q))}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="tiTroca()">↻ Trocar pergunta</button>`); }
 window.tiTroca = function(){ click(); TI.emCurso.qi=(TI.emCurso.qi||0)+1; tiSalva(); tiQuiz(); };
 window.tiQuizResp = function(b,k){ if(ocupado) return; ocupado=true; click(); vibra(10); b.classList.add("sel"); const c=TI.emCurso, Q=QUIZ[c.qi%QUIZ.length];
