@@ -283,15 +283,13 @@ window.brisaPara = function(){ plFila=null; try{ speechSynthesis.cancel(); }catc
 window.BRISA_SEM_ROBO = true;
 window.BRISA_SEM_AUDIO = window.BRISA_SEM_AUDIO || [];
 function plSemAudio(t){ t=String(t||"").trim(); if(t && window.BRISA_SEM_AUDIO.indexOf(t)<0) window.BRISA_SEM_AUDIO.push(t); }
-function plVozCelular(t){ if(window.BRISA_SEM_ROBO){ plSemAudio(t); plParou(); plSegue(); return; }
-  const f=window.speechSynthesis; if(!f||!t) return plParou();
-  try{ f.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="pt-BR"; const v=(f.getVoices()||[]).find(x=>/pt[-_]BR/i.test(x.lang)); if(v) u.voice=v; u.rate=.92; u.pitch=1.05;
-    u.onend=()=>{ plParou(); plSegue(); }; u.onerror=plParou; f.speak(u); }catch(e){ plParou(); } }
+/* 11/12 · pente fino (Daniel 10h47): a voz do celular saiu do código. Sem gravação, fica só o texto. */
+function plVozCelular(t){ plSemAudio(t); plParou(); plSegue(); }
 window.brisaFala = function(t,bt,arq){ const auto=!!(bt&&bt.dataset.auto==="1"); if(bt) delete bt.dataset.auto; if(!auto){ try{ window.click&&window.click(); }catch(e){} }
   if(bt && bt===plBt){ return window.brisaPara(); }
   if(auto && plFalando()){ plFila={t,bt,arq}; if(bt&&bt.dataset.espera) bt.hidden=true; return; }
   window.brisaPara(); if(!t && !arq) return;
-  if(!arq && window.BRISA_SEM_ROBO){ plSemAudio(t); if(bt) bt.hidden=true; return; }   /* sem gravação: o botão some e fica só o texto */
+  if(!arq && window.BRISA_SEM_ROBO){ plSemAudio(t); if(bt){ bt.dataset.sem="1"; bt.hidden=true; } return; }   /* sem gravação: o botão some e fica só o texto */
   if(bt){ bt.dataset.rot=bt.dataset.rot||bt.textContent; if(bt.dataset.espera) bt.hidden=true; else bt.textContent="■ Parar"; bt.classList.add("on"); plBt=bt; }
   document.body.classList.add("brisa-falando");
   if(!arq) return plVozCelular(t);
@@ -400,6 +398,8 @@ const css=document.createElement("style"); css.textContent=`
 .pl-apft{flex:none;width:92px;height:115px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(127,211,138,.35),rgba(17,27,61,.6))}
 .pl-apft img{width:100%;height:100%;object-fit:cover;display:block}
 .pl-ouvir[hidden],.pl-denovo[hidden]{display:none!important}
+/* 11/12 · Sala 33 (erro 2 dos blocos 2 a 5): enquanto a Brisa fala, o "Ouvir a Brisa de novo" fica invisível mas guarda o lugar dele, para o botão de baixo não fugir do dedo */
+.pl-denovo[data-espera][hidden]:not([data-sem]){display:inline-flex!important;visibility:hidden}
 .pl-andar{margin:6px 0 4px;text-align:center;font:800 22px/1.2 Manrope,system-ui,sans-serif;color:#f5c542}
 .pl-ouvir-lin{display:flex;justify-content:center;margin:2px auto 12px}
 .pl-denovo{font-size:18px!important;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px;color:#f5e6b8!important}

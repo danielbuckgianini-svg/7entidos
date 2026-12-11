@@ -134,7 +134,9 @@ function tiIntro(){ window.rgTopo("teste de imagens");
 window.tiComeca = function(){ if(PREVIA&&tiFeito()){ TI=tiNovo(); }   /* prévia: já tinha terminado → recomeça do início */
   TI.intro=true; tiSalva(); tiPasso(); };
 /* só na prévia: ver o resultado sem fazer o teste (se ainda não fez, mostra o tipo que sairia com as respostas até agora) */
-window.tiVerFim = function(){ tiCarrega(); entrou=true; pos=R.length-1; tiResultado(); };
+window.tiVerFim = function(){ tiCarrega(); entrou=true; pos=R.length-1;
+  try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(5); }catch(e){}   /* 11/12 · Sala 33 (erro 4 dos blocos 2 a 5): o atalho da prévia conta como fim da Fase 5, senão "Seguir para a Fase 6" dizia "Antes, termine a Fase 5" */
+  tiResultado(); };
 function tiPasso(){ const c=TI.emCurso; if(!c) return tiAbre();
   if(c.fase==="duelo") return tiDuelo();
   if(c.fase==="variacao") return tiVariacao();

@@ -101,7 +101,8 @@ css2.textContent += "\n.viagens.tres{display:grid;grid-template-columns:1fr 1fr;
     var c = p.querySelector(".cena:not(.sai)"); if(!c || c.dataset.hkSom) return;
     var r = (typeof R !== "undefined" && typeof pos !== "undefined") ? R[pos] : null; if(!r || r.t !== "abre2") return;
     c.dataset.hkSom = "1"; var alvo = c.querySelector(".prontos"); if(!alvo) return;
-    alvo.insertAdjacentHTML("beforebegin", '<div class="hk-som" role="group" aria-label="Teste do som"><p>Está ouvindo a Brisa?</p><div class="hk-sb"><button type="button" data-s="sim">Sim</button><button type="button" data-s="nao">Não</button></div></div>');
+    /* 11/12 · bloco1_listaSala33, erro 3 (Vera): o quadro entrava ACIMA do "Começar os jogos" depois que a tela já estava pronta e empurrava o botão do dedo. Agora entra embaixo do botão: o botão não se mexe. */
+    alvo.insertAdjacentHTML("afterend", '<div class="hk-som" role="group" aria-label="Teste do som"><p>Está ouvindo a Brisa?</p><div class="hk-sb"><button type="button" data-s="sim">Sim</button><button type="button" data-s="nao">Não</button></div></div>');
     var bx = c.querySelector(".hk-som");
     bx.addEventListener("click", function(ev){ var b = ev.target.closest("[data-s]"); if(!b) return; tq();
       try{ resp.som_ok = b.dataset.s; }catch(x){}

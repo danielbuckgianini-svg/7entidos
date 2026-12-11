@@ -640,7 +640,7 @@ function rgTela(nova){
 /* =================== BLOCO C · COLOQUE NA RÉGUA =================== */
 function rgColoque(){
   if(rgIntro("col",rgColoque)) return;
-  const lista=rgColHoje(), c=lista[0], i=COLOQUE.indexOf(c), k=corSent(c.sid), s=SENT.find(x=>x.id===c.sid), de=COLOQUE.slice(0,rgDia()<=1?COL_DIA1:COLOQUE.length);
+  const lista=rgColHoje(), c=lista[0], i=COLOQUE.indexOf(c), k=corSent(c.sid), s=SENT.find(x=>x.id===c.sid), de=COLOQUE.slice(0,(!LIVRE&&rgDia()<=1)?COL_DIA1:COLOQUE.length);   /* 11/12 · Sala 33: as bolinhas contam as mesmas cenas que aparecem (antes, 4 bolinhas para 7 cenas na prévia) */
   rgTopo("coloque na régua"); window.RG_TELA="coloque"; fundoCor(k); brilho(k);
   mostra(`<div class="rot">Coloque na régua · ${esc(s.s)}</div>
     <div class="rg-pontos" style="--k:${k}">${de.map(x=>`<i class="${RG.col[x.sid]!=null||x===c?"on":""}"></i>`).join("")}</div>
@@ -656,8 +656,8 @@ window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(windo
   RG.col[sid]=n; if(rgColFeito()) RG.colFeito=rgHoje(); rgSalva();
   setTimeout(()=>{ ocupado=false; if(!rgColHoje().length){ fundoCor(null); brilho(null); if(RG.atual&&RG.atual.rodadas) return rgTela(); rgEscolhe(false,!RG.feitos[10]); } else rgColoque(); },420); };
 /* 10/12 · hackathon F3: o nome da faixa em voz alta no toque (voz do celular, só com o som ligado) */
-function rgFalaFaixa(n){ try{ if(!REGUA6||!window.speechSynthesis) return; if(window.trilhas&&typeof trilhas.ligada==="function"&&!trilhas.ligada()) return;
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(LAB(n)+": "+NOM(n)); u.lang="pt-BR"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
+/* 11/12 · Daniel: sem voz de robô no app. A faixa não é mais lida pela voz do celular (só a Brisa gravada fala). */
+function rgFalaFaixa(n){ /* 11/12 · pente fino: a voz do celular saiu do código; quando a Brisa gravar as faixas, o áudio entra aqui */ }
 window.rgColVolta = function(){ click(); const i=COLOQUE.findIndex(c=>RG.col[c.sid]==null); if(i>0){ delete RG.col[COLOQUE[i-1].sid]; rgSalva(); } rgColoque(); };
 
 /* =================== BLOCO D · FOGUINHO =================== */
@@ -818,6 +818,15 @@ function rgOpcoesDuelo(A){ const n=A.num, [a,b]=ordemP(A.P), d2=B.degrau2[n]||{}
   const fr=m=> A.duelos ? cap((B.ultimo[m]||[])[A.duelos%6]||d2[m]) : d2[m];
   return rgEmbaralha([{t:fr(a),m:a,o:"duelo"},{t:fr(b),m:b,o:"duelo"}],"du|"+n+"|"+A.duelos); }
 /* último degrau: 4 da lista aprovada do motivo da frente (a inteligência do app, quando ligada, reordena esta lista) */
+/* 11/12 · Daniel ("aqui não tem conexão"): "O que deixa rir muito com as amigas…" oferecia "Com as amigas" e "Com a família reunida".
+   Se a coisa que ela escolheu já diz a resposta (a companhia, o sentido, a hora…), essa pergunta não aparece. */
+const UC_RAIZ = w => w.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().slice(0,5);
+const UC_PALAVRAS = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z]+/).filter(w=>w.length>=4 && !/^(quem|para|algo|algum|alguem|depois|sem|meu|minha|tudo|pouco|além|alem|vendo|fazendo|levando|ganhando|decidindo|indo)$/.test(w)).map(UC_RAIZ);
+const UC_COMPANHIA = /amig|famil|turma|neto|filh|marid|espos|vizinh|moca|gente|alguem|junto|pessoal|irma|namor|casal|parceir|crianc|bichinh|cachorr|gato/;
+function rgUltimoSemConexao(A,m){ const t=String(A&&A.foco&&A.foco.t||""), tn=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  if(!t) return false;
+  if(m==="soc" && UC_COMPANHIA.test(tn)) return true;   /* a companhia já está na frase dela */
+  const pi=new Set(UC_PALAVRAS(t)); return (B.ultimo[m]||[]).some(o=>UC_PALAVRAS(o).some(w=>pi.has(w))); }
 function rgOpcoesUltimo(A,m){ const l=(B.ultimo[m]||[]).filter(t=>!A.shown.includes(cap(t)));
   return (l.length>=4?l:(B.ultimo[m]||[])).slice(0,4).map(t=>({t:cap(t),m,o:"ultimo"})); }
 
@@ -836,7 +845,7 @@ function rgMontaRodada(A){ const n=A.num;
   if(!A.ultimoFeito){
     if(!CORR && A.P[a]<CERTEZA(n) && resta>=(n<=5?1:2) && A.duelos<(n===10?2:1)) return {tipo:"duelo",itens:rgOpcoesDuelo(A)};   /* 10/12 · item 9 da avaliação (prévia): sem o duelo, menos telas por número */
     /* o último degrau só existe do 6 ao 10 (as listas aprovadas são de coisas boas); o 5 termina no porquê */
-    if(n>=6 && (B.ultimo[a]||[]).length) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
+    if(n>=6 && (B.ultimo[a]||[]).length && !rgUltimoSemConexao(A,a)) return {tipo:"ultimo",m:a,itens:rgOpcoesUltimo(A,a)};
     A.ultimoFeito=true; }   /* 01/12: motivo sem lista de último degrau (o Desafio, até as frases chegarem): pula essa pergunta */
   return (window.rgRodadaExtra && window.rgRodadaExtra(A)) || null; }   /* Bloco 7: confirmação "deslizar" */
 /* perguntas claras (V4): nunca mostrar textos de construção */
@@ -860,7 +869,7 @@ const DICA = (A,op,parte) => op.tipo==="mm" && parte==="menos" && NAO_CHEGA(A.nu
   : op.tipo==="porque" ? "Toque no que mais pesa."
   : op.tipo==="duelo" ? "Só uma: a que pesa mais."
   : op.tipo==="deslizar" ? (A.num===10 ? "" : "Toque no número (ou arraste a bolinha).")
-  : "Toque no que mais combina. É a última deste número.";
+  : "Toque no que mais combina.";   /* 11/12 · Sala 33: sem "É a última deste número" (às vezes não era; quem conta é o "Faltam N perguntas") */
 
 /* ---------- fotos: foto real das Fases 1 e 2, ou foto do Canva (com espaço reservado enquanto não chega) ---------- */
 const CANVA = (NO_SITE?"/app/":"")+"fotos-canva/";
@@ -930,6 +939,7 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
   else {
     const semFoco=!A.foco;
     if(semFoco || cur==="mm") k++;
+    if(cur==="mm" && !(A.sel&&A.sel.mais!=null)) k++;   /* 11/12 · Sala 33: "o mais" e "o menos" são 2 respostas, então o contador desce já no 1º toque */
     if(n>4){
       if(!A.porqueFeito && cur!=="porque"){ let tem;
         if(!semFoco) tem=rgTemPorque(A);
