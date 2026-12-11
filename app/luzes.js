@@ -62,7 +62,7 @@ function aplicaTema(nome){
 }
 
 /* ---------- 2) o acerto de cor (só manhã e tarde; a noite já é azul) ---------- */
-var PULA = "img,video,canvas,svg,picture,source,iframe,#idA-barra,#idA-barra *,#previa-nav,#previa-nav *,#libpainel,#libpainel *,.pvbar,.pvbar *";
+var PULA = "img,video,canvas,svg,picture,source,iframe,#idA-barra,#idA-barra *,#previa-nav,#previa-nav *,#libpainel,#libpainel *,.pvbar,.pvbar *,.rt-chips,.rt-chips *";   /* 11/12: as opções do "seu dia a dia" têm cores próprias (o acerto pintava por cima e a escolhida não aparecia) */
 function sobreFoto(el){ var p = el.parentElement; if(!p) return false; var pos = getComputedStyle(el).position;
   if((pos === "absolute" || pos === "fixed") && p.querySelector(":scope > img, :scope > picture, :scope > video, :scope > .ts-foto img")) return true;
   return !!el.closest(".ts-foto,.pc,.ph,.sabcol .ph,.f7c-palco,.ct-ver .ct-img"); }

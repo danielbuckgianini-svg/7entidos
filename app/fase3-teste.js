@@ -298,7 +298,11 @@ function tiDuasDela(){ const L=[];
   try{ const m=window.rgF4Contagem&&window.rgF4Contagem(); if(m){ const k=Object.keys(m.c).sort((a,b)=>m.c[b]-m.c[a])[0], NM={soc:"quem você ama",pau:"a pausa",sen:"a sensação",con:"o agrado no fim",jei:"o seu jeito",des:"o desafio"};
       if(k&&NM[k]) L.splice(1,1,"Na Fase 4, o que mais pesou foi "+NM[k]+"."); } }catch(e){}
   return L.slice(0,2); }
-function tiPergunta(novo){ const T=TIPOS[TI.tipo||tiTipo()], D=tiDuasDela();
+/* 11/12 · item 19 (só no link da prévia): se faltar escolha das Fases 1 e 4, completa com as fotos que ela escolheu no teste,
+   para a tela sempre dizer de onde veio (só o que ela escolheu; nada inventado). */
+function tiDuasComTeste(t){ const D=tiDuasDela(); if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return D;
+  tiDeOnde(t).forEach(x=>{ if(D.length<2) D.push("No teste, você escolheu “"+x+"”."); }); return D; }
+function tiPergunta(novo){ const t0=TI.tipo||tiTipo(), T=TIPOS[t0], D=tiDuasComTeste(t0);
   mostra(`<div class="rot">Fase 5 · Testes</div>
     ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:""}
     <p class="sub" style="font-size:20px">Hoje você escolheu fotos e cenas que dizem assim:</p>
