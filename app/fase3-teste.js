@@ -190,7 +190,7 @@ window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVa
   b.classList.remove("quase");
   if(i>=0) c.gsel.splice(i,1); else { if(c.gsel.length>=3){ if(d) d.textContent="Já são 3. Toque numa escolhida para trocar."; return; } c.gsel.push(t); }
   b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); tiSalva(); };
-window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ click(); const d=document.getElementById("tigdica"); if(d){ d.textContent=tiGalDica(c.gsel.length); d.classList.remove("hk-pisca"); void d.offsetWidth; d.classList.add("hk-pisca"); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
+window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ click(); const ok=document.getElementById("tigok"); if(ok) ok.dataset.roRespondeu="1";   /* 11/12 · item 22: a dica já respondeu; o botão não vira "Preparando…" */ const d=document.getElementById("tigdica"); if(d){ d.textContent=tiGalDica(c.gsel.length); d.classList.remove("hk-pisca"); void d.offsetWidth; d.classList.add("hk-pisca"); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
 const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
 function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.qi%QUIZ.length], volta=0;
   while(qOps(Q).length<2 && volta++<QUIZ.length){ c.qi++; Q=QUIZ[c.qi%QUIZ.length]; }
@@ -298,11 +298,9 @@ function tiDuasDela(){ const L=[];
   try{ const m=window.rgF4Contagem&&window.rgF4Contagem(); if(m){ const k=Object.keys(m.c).sort((a,b)=>m.c[b]-m.c[a])[0], NM={soc:"quem você ama",pau:"a pausa",sen:"a sensação",con:"o agrado no fim",jei:"o seu jeito",des:"o desafio"};
       if(k&&NM[k]) L.splice(1,1,"Na Fase 4, o que mais pesou foi "+NM[k]+"."); } }catch(e){}
   return L.slice(0,2); }
-/* 11/12 · item 19 (só no link da prévia): se faltar escolha das Fases 1 e 4, completa com as fotos que ela escolheu no teste,
-   para a tela sempre dizer de onde veio (só o que ela escolheu; nada inventado). */
-function tiDuasComTeste(t){ const D=tiDuasDela(); if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return D;
-  tiDeOnde(t).forEach(x=>{ if(D.length<2) D.push("No teste, você escolheu “"+x+"”."); }); return D; }
-function tiPergunta(novo){ const t0=TI.tipo||tiTipo(), T=TIPOS[t0], D=tiDuasComTeste(t0);
+function tiPergunta(novo){ const T=TIPOS[TI.tipo||tiTipo()], D=tiDuasDela(), DT=tiDeOnde(TI.tipo||tiTipo());
+  /* 11/12 · item 19 (Sala 33): além das Fases 1 e 4, diz de onde no TESTE veio o tipo (2 escolhas dela nas duplas) */
+  if(DT.length) D.unshift("No teste, você escolheu "+DT.map(x=>"“"+x+"”").join(" e ")+".");
   mostra(`<div class="rot">Fase 5 · Testes</div>
     ${novo?`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[4]}</p></div>`:""}
     <p class="sub" style="font-size:20px">Hoje você escolheu fotos e cenas que dizem assim:</p>

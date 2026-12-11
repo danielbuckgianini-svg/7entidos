@@ -1,0 +1,197 @@
+/* =====================================================================
+   7entidos · SITE com a identidade A "Cafuné" (a mesma do app) · 11/12 · Tiago + Bento + Nizan
+   Pendência cobrar-tiago-bruno-site-loja-1112 (missaoSiteTrio). Spec: sala33-hackathon-1012, specIdentidade.
+   SÓ VISUAL: cores, letras e botões. Não muda texto, preço, link nem pagamento.
+   · Paleta: creme #FBF4EA fundo · café #2B1D16 texto · terracota #B4532A botão · folha #4E6B3A
+     · mel #E8A33D brilho (nunca texto) · argila #F1D9C9 cartões · apoio #5A463A texto suave.
+   · Letras: títulos Fraunces 700 · texto Nunito Sans 20 px · botão 21 px · nada abaixo de 16 px.
+   · Botão principal: terracota cheio, bem redondo, com "→". Secundário: contorno terracota.
+   Carregado por último em: index.html, baixar/, planos/, presente/, fundadores.html.
+   ===================================================================== */
+@font-face{font-family:Fraunces;font-weight:100 900;font-style:normal;font-display:swap;src:url(/app/fontes/fraunces-wght.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:200 1000;font-style:normal;font-display:swap;src:url(/app/fontes/nunito-sans-wght.woff2) format("woff2")}
+
+:root{
+  --cf-creme:#FBF4EA;--cf-cafe:#2B1D16;--cf-terra:#B4532A;--cf-terra-esc:#9A4522;--cf-folha:#4E6B3A;
+  --cf-mel:#E8A33D;--cf-argila:#F1D9C9;--cf-suave:#5A463A;--cf-linha:rgba(43,29,22,.14);
+  --cf-serif:Fraunces,Georgia,serif;--cf-sans:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+  /* variáveis da página inicial */
+  --noite:#FBF4EA;--noite2:#F1D9C9;--noite3:#F6E6DA;
+  --ouro:#B4532A;--ouro2:#E8A33D;--creme:#2B1D16;--azul:#5A463A;--linha:rgba(43,29,22,.14);
+  --serif:Fraunces,Georgia,serif;--mono:"Nunito Sans",system-ui,sans-serif;--sans:"Nunito Sans",system-ui,sans-serif;
+  /* variáveis de css/site.css (fundadores) */
+  --violeta:#F1D9C9;--roxo:#B4532A;--lavanda:#5A463A;--lilas:#F1D9C9;--dourado:#B4532A;--branco:#FBF4EA;
+  --texto:#2B1D16;--texto-suave:#5A463A;--display:Fraunces,Georgia,serif;--corpo:"Nunito Sans",system-ui,sans-serif;
+  /* variáveis de css/marca.css */
+  --marca-fundo:#FBF4EA;--marca-caixa:#F1D9C9;--marca-texto:#2B1D16;--marca-apoio:#5A463A;--marca-amarelo:#B4532A;--marca-linha:rgba(43,29,22,.14);
+}
+html.cf,html.cf body{background:var(--cf-creme)!important;color:var(--cf-cafe)!important}
+html.cf body{font-family:var(--cf-sans)!important;font-size:20px;-webkit-font-smoothing:antialiased}
+html.cf h1,html.cf h2,html.cf h3{font-family:var(--cf-serif)!important;font-weight:700!important;color:var(--cf-cafe)!important;letter-spacing:-.005em}
+html.cf h1 em,html.cf h2 em,html.cf h3 em,html.cf h1 i,html.cf h2 i{color:var(--cf-terra)!important}
+html.cf p,html.cf li,html.cf small,html.cf label,html.cf input,html.cf button,html.cf a{font-family:var(--cf-sans)}
+html.cf small{font-size:16px}
+html.cf a{color:var(--cf-terra)}
+html.cf :focus-visible{outline:3px solid var(--cf-mel)!important;outline-offset:3px}
+html.cf img{box-shadow:none}
+
+/* ---------- botões ---------- */
+html.cf .cf-btn,html.cf .btn:not(.sec):not(.sec2){display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:999px!important;
+  background:var(--cf-terra)!important;color:#fff!important;border:0!important;font:800 21px/1.2 var(--cf-sans)!important;letter-spacing:0!important;text-transform:none!important;
+  text-decoration:none!important;box-shadow:0 6px 16px rgba(180,83,42,.28)!important;text-shadow:none!important}
+html.cf .cf-btn:hover,html.cf .btn:not(.sec):hover{background:var(--cf-terra-esc)!important;transform:none}
+html.cf .cf-seta::after{content:"→";font-weight:800;font-size:1.05em;margin-left:2px}
+html.cf .cf-sec{background:transparent!important;color:var(--cf-terra)!important;border:2px solid var(--cf-terra)!important;box-shadow:none!important;border-radius:999px!important}
+
+/* ---------- aviso de visitas e rodapé (vêm do js) ---------- */
+html.cf .r7{background:var(--cf-argila)!important;color:var(--cf-cafe)!important;font-family:var(--cf-sans)!important}
+html.cf .r7 a{color:var(--cf-cafe)!important}
+html.cf .r7-ig,html.cf .r7-emp{color:var(--cf-suave)!important}
+html.cf .r7-wa{background:var(--cf-terra)!important;color:#fff!important}
+html.cf .r7-ra{border-color:rgba(43,29,22,.3)!important}
+html.cf .r7-redes a,html.cf .r7-redes svg{color:var(--cf-cafe)!important;fill:currentColor}
+html.cf #aviso-estatisticas{background:var(--cf-cafe)!important;color:var(--cf-creme)!important;font-family:var(--cf-sans)!important}
+html.cf #aviso-estatisticas a{color:var(--cf-creme)!important}
+html.cf #aviso-estatisticas button{background:transparent!important;color:var(--cf-creme)!important;border:1.5px solid rgba(251,244,234,.6)!important}
+html.cf #aviso-estatisticas button.aceitar{background:var(--cf-terra)!important;color:#fff!important;border-color:var(--cf-terra)!important}
+
+/* ======================= /baixar ======================= */
+html.cf body:has(> main > a.p){font-family:var(--cf-sans)!important}
+html.cf main img[alt^="Mandala"]{box-shadow:none!important}
+html.cf .frase-mae{color:var(--cf-terra)!important;font-family:var(--cf-serif)!important;font-weight:600!important}
+html.cf .preco b{color:var(--cf-terra)!important}
+html.cf main a.p,html.cf body.v2 main a.p{background:var(--cf-terra)!important;color:#fff!important;border:0!important;border-radius:999px!important;font:800 21px/1.2 var(--cf-sans)!important;box-shadow:0 6px 16px rgba(180,83,42,.28)!important;display:flex;align-items:center;justify-content:center;gap:10px}
+html.cf main a.p::after{content:"→";font-weight:800}
+html.cf main a.i,html.cf body.v2 main a.i{color:var(--cf-cafe)!important;background:transparent!important}
+html.cf main a.w,html.cf body.v2 main a.w{background:transparent!important;color:var(--cf-terra)!important;border:2px solid var(--cf-terra)!important;border-radius:999px!important}
+html.cf .emb-frase,html.cf body.v2 .pulo,html.cf main > small{color:var(--cf-suave)!important}
+html.cf main > small a{color:var(--cf-terra)!important}
+
+/* ======================= /planos ======================= */
+html.cf .ceu{display:none!important}
+html.cf .topo b i{color:var(--cf-terra)!important}
+html.cf .sub,html.cf .frase,html.cf .regra,html.cf .vale,html.cf footer{color:var(--cf-suave)!important}
+html.cf .c{background:#fff!important;border:1.5px solid var(--cf-argila)!important;box-shadow:0 14px 30px -18px rgba(43,29,22,.35)!important;color:var(--cf-cafe)!important}
+html.cf .c.premium{background:var(--cf-argila)!important;border:2px solid var(--cf-terra)!important;box-shadow:0 14px 30px -18px rgba(180,83,42,.45)!important}
+html.cf .c h3,html.cf .c b,html.cf .preco b{color:var(--cf-cafe)!important}
+html.cf .selo{background:var(--cf-terra)!important;color:#fff!important;box-shadow:none!important}
+html.cf .ciclo{background:rgba(43,29,22,.08)!important}
+html.cf .ciclo button{color:var(--cf-suave)!important}
+html.cf .ciclo button[aria-pressed=true]{background:var(--cf-terra)!important;color:#fff!important}
+html.cf .preco span{color:var(--cf-suave)!important}
+html.cf .mes{color:var(--cf-terra)!important}
+html.cf .itens i{background:var(--cf-mel)!important;color:var(--cf-cafe)!important;box-shadow:none!important;animation:none!important}
+html.cf .itens small{color:var(--cf-suave)!important}
+html.cf .itens li.off i{background:rgba(43,29,22,.08)!important;color:#8a7a6e!important}
+html.cf .itens li.off b{color:#8a7a6e!important}
+html.cf .bt{background:var(--cf-terra)!important;color:#fff!important;font:800 21px/1.2 var(--cf-sans)!important;box-shadow:0 6px 16px rgba(180,83,42,.28)!important}
+html.cf .bt.sec{background:transparent!important;color:var(--cf-terra)!important;border:2px solid var(--cf-terra)!important;box-shadow:none!important}
+html.cf .outros{border:2px solid var(--cf-terra)!important;color:var(--cf-terra)!important}
+html.cf .natal{background:#fff!important;border:1.5px solid var(--cf-argila)!important}
+html.cf .link,html.cf footer a,html.cf .cupom summary{color:var(--cf-terra)!important}
+html.cf .erro,html.cf .aviso-email{color:#a8321c!important}
+html.cf textarea,html.cf .entrada,html.cf .cupom input{background:#fff!important;color:var(--cf-cafe)!important;border:2px solid var(--cf-argila)!important}
+html.cf .cupom button{color:var(--cf-terra)!important;border:2px solid var(--cf-terra)!important}
+html.cf .codigo,html.cf .pc-cod{color:var(--cf-cafe)!important;background:#fff!important;border-color:var(--cf-terra)!important}
+html.cf .pc-tit,html.cf .pc-passos,html.cf .pc-duv{color:var(--cf-cafe)!important}
+html.cf .pc-duv a{color:var(--cf-terra)!important}
+html.cf .pc-ok,html.cf .cupom .msg.ok{color:var(--cf-folha)!important}
+html.cf .loja-gp{border-top-color:var(--cf-argila)!important}
+html.cf .loja-gp p{color:var(--cf-suave)!important}
+
+/* rodapé: destaques em terracota */
+html.cf .r7-emp b,html.cf .r7-ra b{color:var(--cf-terra)!important}
+html.cf .r7-ra{background:#fff!important}
+
+/* ======================= /fundadores ======================= */
+html.cf .topo{background:rgba(251,244,234,.96)!important;border-bottom-color:var(--cf-argila)!important}
+html.cf .topo a,html.cf .marca span,html.cf .menu a{color:var(--cf-cafe)!important}
+html.cf .menu a:hover{background:var(--cf-argila)!important}
+html.cf .fd{background:var(--cf-creme)!important;color:var(--cf-cafe)!important}
+html.cf .fd-selo{color:var(--cf-terra)!important;border-color:var(--cf-argila)!important;background:#fff;letter-spacing:.04em!important;text-transform:none!important}
+html.cf .fd-selo i{background:var(--cf-terra)!important}
+html.cf .fd h1,html.cf .fd-sec h2,html.cf .fd-passos h3,html.cf .fd-info summary,html.cf .fd-preco b{color:var(--cf-cafe)!important}
+html.cf .fd h1 em{color:var(--cf-terra)!important}
+html.cf .fd-lead,html.cf .fd-lista li{color:var(--cf-cafe)!important}
+html.cf .fd-assin,html.cf .fd-preco span,html.cf .fd-card .rot,html.cf .fd-vagas,html.cf .fd-pag,html.cf .fd-passos p,html.cf .fd-info p{color:var(--cf-suave)!important}
+html.cf .fd-card .rot{letter-spacing:.02em!important;text-transform:none!important}
+html.cf .fd-card{background:#fff!important;border:1.5px solid var(--cf-argila)!important;box-shadow:0 14px 30px -18px rgba(43,29,22,.35)}
+html.cf .fd-lista li::before{background-color:var(--cf-folha)!important}
+html.cf .fd-botao{background:var(--cf-terra)!important;color:#fff!important;font:800 21px/1.2 var(--cf-sans)!important;min-height:60px!important;box-shadow:0 6px 16px rgba(180,83,42,.28)}
+html.cf .fd-botao:not([aria-disabled=true])::after{content:"→";font-weight:800}
+html.cf .fd-botao[aria-disabled=true]{background:var(--cf-argila)!important;color:var(--cf-suave)!important;box-shadow:none}
+html.cf .fd-vagas b{color:var(--cf-terra)!important}
+html.cf .fd-passos li,html.cf .fd-info details{background:var(--cf-argila)!important;border-color:var(--cf-argila)!important}
+html.cf .fd-passos b{background:var(--cf-terra)!important;color:#fff!important}
+html.cf .fd-aviso{background:#fff!important;border-color:var(--cf-argila)!important;color:var(--cf-cafe)!important}
+html.cf .fd a:not(.fd-botao){color:var(--cf-terra)!important}
+html.cf .fd-sec,html.cf .fd hr{border-color:var(--cf-argila)!important}
+
+/* ======================= página inicial ======================= */
+/* topo */
+html.cf .topo.solido{background:rgba(251,244,234,.94)!important;box-shadow:0 1px 0 var(--cf-argila)}
+html.cf .topo .marca span,html.cf .topo .marca{color:var(--cf-cafe)!important}
+html.cf .topo .marca span em{color:var(--cf-terra)!important}
+/* hero: a foto continua, o pé dela some no creme para o texto café ficar legível */
+html.cf .hero::before{background:linear-gradient(180deg,rgba(251,244,234,0) 0%,rgba(251,244,234,.15) 12%,rgba(251,244,234,.9) 30%,var(--cf-creme) 42%)!important}
+html.cf .hero h1{text-shadow:none!important;color:var(--cf-cafe)!important}
+html.cf .hero h1 em{background:none!important;-webkit-text-fill-color:var(--cf-terra)!important;color:var(--cf-terra)!important;animation:none!important}
+html.cf .hero .sub{color:var(--cf-cafe)!important;text-shadow:none!important}
+html.cf .hero .etq{text-shadow:none!important;color:var(--cf-terra)!important;display:inline-block;background:rgba(251,244,234,.94);padding:4px 12px;border-radius:999px}
+html.cf .hero .ritmo li{background:#fff!important;color:var(--cf-cafe)!important;border:1.5px solid var(--cf-argila)!important;text-shadow:none!important}
+html.cf .hero .ritmo li b,html.cf .hero .ritmo li strong{color:var(--cf-terra)!important}
+html.cf .mono,html.cf [class*=mono],html.cf .fonte{font-family:var(--cf-sans)!important;color:var(--cf-suave)!important;letter-spacing:0!important}
+html.cf .etq{color:var(--cf-terra)!important;font-family:var(--cf-sans)!important;font-weight:800!important}
+html.cf .etq.az{color:var(--cf-suave)!important}
+html.cf .sub{color:var(--cf-suave)!important}
+/* faixa do Natal: fica vinho (campanha de Natal), com letra Cafuné */
+html.cf .natal{background:#fff!important;color:var(--cf-cafe)!important;border-color:var(--cf-argila)!important}
+html.cf .natal-etq{color:#a51d33!important;font-family:var(--cf-sans)!important;letter-spacing:.04em!important;text-transform:none!important}
+html.cf .natal-bt{background:var(--cf-terra)!important;color:#fff!important}
+/* cartões e painéis escuros viram argila/branco */
+html.cf .pu-c,html.cf .painel,html.cf .leitura,html.cf .estudo,html.cf .diario .di-lista li,html.cf .caixa,html.cf .r-fluxo li:not(.r-seta),html.cf .rd{background:#fff!important;border:1.5px solid var(--cf-argila)!important;color:var(--cf-cafe)!important;box-shadow:0 10px 24px -18px rgba(43,29,22,.35)!important}
+html.cf .pu-c cite,html.cf .diario .di-lista li small,html.cf .diario .di-lista li time{color:var(--cf-suave)!important}
+html.cf .passo{background:var(--cf-argila)!important;border:0!important}
+html.cf .passo::after{opacity:.18!important}
+html.cf .folha{background:#fff!important;border:1.5px solid rgba(78,107,58,.45)!important}
+html.cf .folhas::before,html.cf .folha::before{background:var(--cf-folha)!important}
+html.cf .fo-n{background:var(--cf-terra)!important;color:#fff!important}
+html.cf .fo-nome{color:var(--cf-folha)!important;font-family:var(--cf-sans)!important}
+html.cf .fo-cien{color:var(--cf-cafe)!important;border-top-color:rgba(78,107,58,.3)!important}
+html.cf .legenda li.on,html.cf .legenda li:hover{background:var(--cf-argila)!important}
+/* planos na página inicial */
+html.cf .pl-c{background:#fff!important;border:1.5px solid var(--cf-argila)!important;box-shadow:0 14px 30px -18px rgba(43,29,22,.35)!important;color:var(--cf-cafe)!important}
+html.cf .pl-c.premium{background:var(--cf-argila)!important;border:2px solid var(--cf-terra)!important}
+html.cf .pl-c *{color:var(--cf-cafe)}
+html.cf .pl-selo{background:var(--cf-terra)!important;color:#fff!important;box-shadow:none!important}
+html.cf .pl-frase,html.cf .pl-preco span,html.cf .pl-bol li small{color:var(--cf-suave)!important}
+html.cf .pl-bol i{background:var(--cf-mel)!important;color:var(--cf-cafe)!important;box-shadow:none!important;animation:none!important}
+html.cf .pl-bol li.nao i{background:rgba(43,29,22,.08)!important;color:#8a7a6e!important}
+html.cf .pl-bol li.nao,html.cf .pl-bol li.nao *{color:#8a7a6e!important}
+/* seções escuras */
+html.cf .ciencia,html.cf .baixar{background:var(--cf-creme)!important}
+html.cf .lista::before,html.cf .hero::after{opacity:.0!important}
+html.cf .reality{background:var(--cf-argila)!important;border:0!important}
+html.cf .reality .ao-vivo{color:#a8321c!important;font-family:var(--cf-sans)!important}
+html.cf .r-ic{background:var(--cf-argila)!important;color:var(--cf-terra)!important}
+html.cf .tempo::before{background:var(--cf-argila)!important}
+html.cf .tempo li::before{background:var(--cf-creme)!important;border-color:var(--cf-terra)!important}
+html.cf .vf-tela{border-color:var(--cf-argila)!important}
+html.cf .vf-play span{background:var(--cf-terra)!important;color:#fff!important}
+/* lista de espera / campos */
+html.cf .campo input{background:#fff!important;color:var(--cf-cafe)!important;border:2px solid var(--cf-argila)!important}
+html.cf .campo input::placeholder{color:#9a887c!important}
+html.cf .caixa .aviso{background:var(--cf-argila)!important;border-color:var(--cf-terra)!important;color:var(--cf-cafe)!important}
+html.cf .caixa .erro{color:#a8321c!important}
+/* botões de loja e da seção baixar */
+html.cf .b-ios{background:var(--cf-terra)!important;color:#fff!important}
+html.cf .b-play{box-shadow:none!important}
+html.cf .num-link:hover,html.cf .link-ciencia:hover{background:var(--cf-argila)!important}
+html.cf .car-pts i{background:rgba(43,29,22,.25)!important}
+/* celulares desenhados continuam escuros (é a tela do app), sem brilho dourado */
+html.cf .celular,html.cf .b-aparelho{box-shadow:0 30px 60px -30px rgba(43,29,22,.5)!important}
+html.cf .b-play,html.cf .b-play *{color:#fff!important}
+html.cf .link-ciencia{border-color:var(--cf-terra)!important;color:var(--cf-terra)!important}
+html.cf .prova{font-family:var(--cf-sans)!important;color:var(--cf-suave)!important;letter-spacing:0!important}
+html.cf .prova b{color:var(--cf-terra)!important}

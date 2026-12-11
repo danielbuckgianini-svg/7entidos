@@ -60,21 +60,9 @@ document.addEventListener("click", function(ev){
   var b = ev.target && ev.target.closest && ev.target.closest(".btn, button");
   if(!b || b.disabled || !AVANCA.test((b.innerText || "").trim()) || b.closest("#prevnav")) return;
   var r0 = retrato();
-  /* 11/12 · item 22 (só no link da prévia): qualquer mudança na tela fora do botão conta como resposta
-     (ex.: a dica "Escolha mais 2." pisca). Antes, só trocar de cena contava, e o "Pronto" da Galeria
-     mentia "Preparando…" quando faltava escolher foto. */
-  var mexeu = false, mo = null;
-  if(typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA && window.MutationObserver){
-    mo = new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var m = ms[i];
-      if(b.contains(m.target)) continue;
-      if(m.type === "attributes" && m.oldValue === m.target.getAttribute(m.attributeName)) continue;   /* regravou o mesmo valor: não mudou nada */
-      mexeu = true; mo.disconnect(); return; } });
-    var palco = document.getElementById("palco");
-    if(palco) mo.observe(palco, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ["class", "hidden"] });
-  }
   setTimeout(function(){
-    if(mo) mo.disconnect();
-    if(mexeu || !b.isConnected || !visivel(b) || !igual(r0, retrato())) return;   /* a tela já respondeu */
+    if(b.dataset.roRespondeu){ delete b.dataset.roRespondeu; return; }   /* 11/12: o botão já respondeu do jeito dele (ex.: "Escolha mais 1" na Galeria) */
+    if(!b.isConnected || !visivel(b) || !igual(r0, retrato())) return;   /* a tela já respondeu */
     var antes = b.innerHTML;
     b.classList.add("ro-prep"); b.setAttribute("aria-busy", "true"); b.textContent = "Preparando…";
     var t0 = Date.now();
