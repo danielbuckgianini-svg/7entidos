@@ -2023,7 +2023,7 @@ const JOGOS={
         pn.textContent = sel.length===NPR ? "Seu prato: "+sel.map(k=>achar(k)[1].toLowerCase()).join(", ").replace(/, ([^,]*)$/," e $1")+"." : sel.length+" de "+NPR; };
       c.querySelectorAll(".ingr button").forEach(b=>b.onclick=()=>{ if(sel.length===NPR) return; const k=b.dataset.k, p=sel.indexOf(k); somJogo();
         if(p>=0){ sel.splice(p,1); b.classList.remove("sel"); } else { sel.push(k); b.classList.add("sel"); }
-        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)) limao(); },1800); } });
+        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)){ if(NOITE_ACENDE){ resp.paladar_viagem="curta"; fim(true); } else limao(); } },1800); } });   /* 11/12 · encurtar F2 (ok Vicente+Nizan 12h10, só na prévia): sem os momentos do limão e do sabor; o de olhos fechados que fica é o do cheiro */
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
       /* 04/12 noite (Bloco 1, item 4, pedido do Daniel): sempre os dois momentos, primeiro o limão e depois o doce (milkshake); escolheu um, já passa */
       const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"}; let NOME_SB="Milkshake";
@@ -3130,9 +3130,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=13"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=13"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=14"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=11"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=12"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=7"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->

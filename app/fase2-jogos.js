@@ -17,7 +17,7 @@ if(typeof PREVIA==="undefined" || !PREVIA) return;
    Saem a mandala com pedaço faltando, os bichos escondidos e o dedo devagar (não ensinavam nada sobre ela).
    Tato: Texturas (qual dá vontade de pegar) + Bolhinhas só se ela quiser. Visão: "O que você viu primeiro?". */
 const SEQ = {
-  tato:  [["texturas","Texturas"],["bolhinhas","Bolhinhas"]],
+  tato:  (typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE) ? [["texturas","Texturas"]] : [["texturas","Texturas"],["bolhinhas","Bolhinhas"]],   /* 11/12 · encurtar F2: sem bolhinhas na Noite */
   visao: [["vaso","O que você viu primeiro?"]]
 };
 const NOME_SENT = {tato:"Tato", visao:"Visão"};
@@ -314,11 +314,14 @@ const cssFim=document.createElement("style"); cssFim.textContent=`
 .f2f-bts{max-width:440px;margin:0 auto 18px}`;
 document.head.appendChild(cssFim);
 
+/* 11/12 · encurtar F2 (ok Vicente+Nizan 12h10, só na prévia/Noite): sai o "Um minuto calmo?"; Paladar e Olfato sem o "Feche os olhos" extra
+   (fica 1 só momento de olhos fechados: o Momento do cheiro) */
+const NA_CURTA = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;
 window.F2J = {
-  tato:  (s,fim)=>sequencia(s,fim,[jTexturas,jCalmo(jBolhinhas)]),
+  tato:  (s,fim)=>sequencia(s,fim,NA_CURTA?[jTexturas]:[jTexturas,jCalmo(jBolhinhas)]),
   visao: (s,fim)=>sequencia(s,fim,[jVaso]),
-  paladar: comSeu("paladar"),
-  olfato:  comSeu("olfato"),
+  paladar: NA_CURTA ? JOGOS.paladar : comSeu("paladar"),
+  olfato:  NA_CURTA ? JOGOS.olfato : comSeu("olfato"),
   audicao: comSeu("audicao")
 };
 })();

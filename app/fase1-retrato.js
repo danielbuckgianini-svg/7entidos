@@ -91,7 +91,7 @@ document.head.appendChild(css);
 /* 10/12 · regra de ouro 2 (Sala 33): cada frase mostra de onde veio ("Você escolheu: barulho do mar e dançar") */
 /* 11/12 · Noite (Nizan, Bloco 1): frases curtas, de amiga; e a mesma escolha não aparece em dois cartões */
 const FRASE_NA = { natureza:"O ar livre te faz bem. A natureza é sua.", pessoas:"Gente querida por perto: é isso que mais te faz bem.",
-  aconchego:"Casa, cheirinho e conforto. Esse é o seu lugar.", calma:"Devagar é o seu ritmo bom.", alegria:"Música e movimento te põem para cima.",
+  aconchego:"Casa, cheirinho e conforto. Esse é o seu lugar.", calma:"Devagar é o seu ritmo.", alegria:"Música e movimento te põem para cima.",
   memoria:"O que tem gosto de lembrança mexe com você." };
 const NA_RT = typeof NOITE_ACENDE!=="undefined" && NOITE_ACENDE;
 const fraseTema = t => NA_RT && FRASE_NA[t] ? FRASE_NA[t] : TEMAS[t].frase;
