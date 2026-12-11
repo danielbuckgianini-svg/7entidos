@@ -157,3 +157,8 @@ html.na .fd-sec{border-top-color:rgba(169,179,209,.18)!important}
 /* ajustes da conferência (regras do Bento: rótulo sobre foto em pílula escura firme; frase sem quebrar) */
 html.na .hero .etq{display:inline-block;background:rgba(5,8,26,.82);color:var(--na-ouro)!important;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:5px 12px;font-weight:800!important;box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}
 html.na body.presente .na-marca b{white-space:nowrap;font-size:20px}
+/* regra do logo (Daniel 11/12 09h56): o logo é a MANDALA colorida; o 7 sem cor só onde a mandala não dá leitura */
+html.na footer .na-rod{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+html.na footer .na-rod img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px rgba(245,197,66,.7),0 8px 14px -4px #000}
+html.na footer .na-rod b{font:600 24px/1 var(--na-serif);color:var(--na-creme)}
+html.na footer .na-rod i{font:italic 600 18px var(--na-serif);color:var(--na-ouro)}
