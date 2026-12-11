@@ -1798,7 +1798,7 @@ function imagemSabor(m){
   const carrega=src=>new Promise(ok=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src=src; });
   const lista=[{x:m.s,j:m.j}].concat(m.outros.map(o=>({x:o.x,j:o.j})));
   const fontes=(document.fonts&&document.fonts.ready)?document.fonts.ready.catch(()=>{}):Promise.resolve();
-  return Promise.all([fontes].concat(lista.map(o=>carrega(foto(o.x.id,o.j))))).then(r=>{ const ims=r.slice(1);
+  return Promise.all([fontes,NOITE_ACENDE?carrega(MANDALA):null].concat(lista.map(o=>carrega(foto(o.x.id,o.j))))).then(r=>{ const mdl=r[1], ims=r.slice(2);
     const fundo=g.createLinearGradient(0,0,0,H); fundo.addColorStop(0,"#0a1128"); fundo.addColorStop(1,"#141a45"); g.fillStyle=fundo; g.fillRect(0,0,W,H);
     const caixa=(x,y,w,h,rr)=>{ g.beginPath(); g.moveTo(x+rr,y); g.arcTo(x+w,y,x+w,y+h,rr); g.arcTo(x+w,y+h,x,y+h,rr); g.arcTo(x,y+h,x,y,rr); g.arcTo(x,y,x+w,y,rr); g.closePath(); };
     const cobre=(im,x,y,w,h,rr,cor,rot)=>{ g.save(); caixa(x,y,w,h,rr); g.clip(); g.fillStyle="#1d2654"; g.fillRect(x,y,w,h);
@@ -1806,7 +1806,10 @@ function imagemSabor(m){
       const sb=g.createLinearGradient(0,y+h*.55,0,y+h); sb.addColorStop(0,"rgba(0,0,0,0)"); sb.addColorStop(1,"rgba(0,0,0,.75)"); g.fillStyle=sb; g.fillRect(x,y,w,h); g.restore();
       g.save(); caixa(x,y,w,h,rr); g.lineWidth=4; g.strokeStyle=cor; g.stroke(); g.restore();
       g.fillStyle="#fff"; g.font=`800 ${h>400?44:28}px Manrope, system-ui, sans-serif`; g.textBaseline="bottom"; g.fillText(rot,x+(h>400?28:16),y+h-(h>400?24:14),w-32); };
-    g.fillStyle="#f5c542"; g.font='700 30px "Space Mono", monospace'; g.textAlign="center"; g.textBaseline="top"; g.fillText(m.exemplo?"7ENTIDOS · EXEMPLO":"7ENTIDOS · MEU MOMENTO",W/2,56); g.textAlign="left";
+    if(NOITE_ACENDE){ /* 11/12 · Noite que acende: a marca é a mandala colorida + "7entidos · Meu momento" em Fraunces (sem letra de máquina) */
+      const tx=m.exemplo?"7entidos · Exemplo":"7entidos · Meu momento"; g.font='600 38px Fraunces, Georgia, serif'; const tw0=g.measureText(tx).width, x0=(W-(tw0+70))/2;
+      if(mdl) g.drawImage(mdl,x0,36,56,56); g.fillStyle="#f6efe2"; g.textAlign="left"; g.textBaseline="middle"; g.fillText(tx,x0+70,66); }
+    else { g.fillStyle="#f5c542"; g.font='700 30px "Space Mono", monospace'; g.textAlign="center"; g.textBaseline="top"; g.fillText(m.exemplo?"7ENTIDOS · EXEMPLO":"7ENTIDOS · MEU MOMENTO",W/2,56); } g.textAlign="left";
     cobre(ims[0],60,120,960,540,34,"#f5c542",m.s.o[m.j]);
     const n=m.outros.length, col=n<=2?n:3, lin=Math.ceil(n/3)||0, gap=20, tw=col?(960-gap*(col-1))/col:0, th=lin>1?160:220;
     m.outros.forEach((o,i)=>{ const r=Math.floor(i/3), c=i%3, nr=r===lin-1?(n-r*3):3, w2=(960-gap*(nr-1))/nr; cobre(ims[i+1],60+c*(w2+gap),690+r*(th+gap),w2,th,24,o.x.cor,o.x.o[o.j]); });
@@ -1827,7 +1830,7 @@ function saborear(p){
   const outros=m.outros;
   const n=outros.length, larg=i=>n===1?"big1":(n===2||n===4)?"meio":(n===5&&i>=3)?"meio":"";
   const tile=(x,jj,cls)=>`<div class="ph ${cls}" style="background-image:url('${foto(x.id,jj)}');--c:${x.cor}"><i></i><span>${esc(x.o[jj])}</span></div>`;
-  const col=`<div class="sabcol" id="sabcol" style="${n?"":"grid-template-rows:1fr"}"><div class="marca">7ENTIDOS · MEU MOMENTO</div>${tile(s,j,"big")}${outros.map((o,i)=>tile(o.x,o.j,larg(i))).join("")}</div>`;
+  const col=`<div class="sabcol" id="sabcol" style="${n?"":"grid-template-rows:1fr"}"><div class="marca">${NOITE_ACENDE?`<img class="na-mm" src="${MANDALA}" alt="">7entidos · Meu momento`:"7ENTIDOS · MEU MOMENTO"}</div>${tile(s,j,"big")}${outros.map((o,i)=>tile(o.x,o.j,larg(i))).join("")}</div>`;
   const frase=m.frase; resp.saborear_frase=frase; resp.saborear_fotos=1+n;
   mostra(`<div class="saborear"><div class="fundo" style="background-image:url('${img}')"></div><div class="dentro" id="sd">
       ${col}<p class="frasebela">${esc(frase)}</p>
@@ -3169,7 +3172,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=1"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=9"><\/script>')</script>
 <!-- 10/12 noite · NO AR PARA TODOS: tira do oficial os botões e notas "só na prévia" / "só no teste" (no link da prévia nada muda) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sem-teste.js?v=1"><\/script>')</script>
 <script>

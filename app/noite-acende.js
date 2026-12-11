@@ -25,6 +25,9 @@ var css = document.createElement("style"); css.id = "noite-acende-css";
 css.textContent =
 /* 11/12 · a Fraunces e a Nunito Sans vêm do próprio app (não dependem do Google nem da internet) */
 "@font-face{font-family:Fraunces;font-weight:300 900;font-display:swap;src:url(" + PASTA + "fontes/fraunces-wght.woff2) format('woff2')}" +
+"@font-face{font-family:'Space Mono';font-weight:300 900;font-display:swap;src:url(" + PASTA + "fontes/nunito-sans-wght.woff2) format('woff2')}" +   /* 11/12 · sem letra de máquina: na Noite, a "Space Mono" do app vira a Nunito Sans */
+"html.noiteA .rot,html.noiteA .nomesent,html.noiteA .pt-rot,html.noiteA .grupoc,html.noiteA .gcard .titc,html.noiteA .f3dia,html.noiteA .scol small,html.noiteA .rsm-d>b,html.noiteA .ph-canva b,html.noiteA .jeito-rot,html.noiteA .saborear .passo3,html.noiteA .rg-brisa b,html.noiteA .duracao,html.noiteA .nivel,html.noiteA .faltam,html.noiteA .rodada,html.noiteA .olhos,html.noiteA .conta{text-transform:none!important;letter-spacing:0!important}" +
+"html.noiteA .olhos,html.noiteA .rodada,html.noiteA .saborear .seg,html.noiteA .grupoc,html.noiteA .scol small,html.noiteA .f3dia,html.noiteA .rot{font-size:18px!important}" +
 "@font-face{font-family:'Nunito Sans';font-weight:300 900;font-display:swap;src:url(" + PASTA + "fontes/nunito-sans-wght.woff2) format('woff2')}" +
 /* fotos: sombra longa (saem do azul) + fio de luz na borda de cima */
 "html.noiteA " + FOTOS.split(",").join(",html.noiteA ") + "{box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85)!important;outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
@@ -86,7 +89,9 @@ css.textContent =
 "html.noiteA .rg-ops.na-motfotos{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}" +
 "html.noiteA .na-motfotos .rg-mot{display:flex!important;flex-direction:column;align-items:stretch;padding:0!important;min-height:0!important;overflow:hidden;border-radius:20px;border-width:2px;text-align:left;" +
   "box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}" +
-"html.noiteA .na-motfotos .na-mft{display:block;aspect-ratio:4/3;width:100%}" +
+"html.noiteA .na-motfotos .na-mft{display:block;aspect-ratio:4/3;width:100%;position:relative}" +
+"html.noiteA .na-motfotos .na-mpill{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:6px 12px;border-radius:12px;background:rgba(5,8,26,.88);color:#fff;font-size:18px;font-weight:900;line-height:1.2;border:1px solid rgba(255,255,255,.14)}" +
+"html.noiteA .na-motfotos .rg-mpal.na-esc2{display:none}html.noiteA .na-motfotos .rg-lt{padding-top:10px!important}" +
 "html.noiteA .na-motfotos .na-mft img{width:100%;height:100%;object-fit:cover;display:block}" +
 "html.noiteA .na-motfotos .rg-mic{display:none}" +
 "html.noiteA .na-motfotos .rg-mpal{padding:10px 12px 0;font-size:20px}" +
@@ -105,6 +110,19 @@ css.textContent =
 "html.noiteA #f7epal.na-sente .na-pal{position:absolute;left:8px;bottom:8px;background:rgba(5,8,26,.88);color:#fff;font-weight:900;font-size:18px;padding:5px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
 "html.noiteA #f7epal.na-sente button.on{outline:none;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55)}" +
 /* Fase 1 (tela 2): o nome da foto em pílula escura firme dentro da foto */
+/* 11/12 · correção: sem letra de máquina; a marca do "Meu momento" com a mandala */
+"html.noiteA .xde7 b.pal{display:inline-flex!important;align-items:center}html.noiteA .xde7 b.pal::before{content:'';width:34px;height:34px;flex:none;margin-right:8px;background:url(" + PASTA + "mandala-7.webp) center/contain no-repeat}" +   /* regra do logo: sempre a mandala colorida */
+"html.noiteA #vx .vx-som{top:max(14px,env(safe-area-inset-top));left:14px;bottom:auto;transform:none}" +   /* 11/12 · abertura: o "Ligar o som" sobe para o topo e não tampa a legenda do vídeo */
+"html.noiteA .sabcol .marca{display:flex;align-items:center;gap:8px;font:600 18px Fraunces,Georgia,serif!important;letter-spacing:0!important;color:#f6efe2!important;padding:10px 12px}" +
+"html.noiteA .sabcol .marca .na-mm{width:30px;height:30px;flex:none}" +
+/* 11/12 · correção: pílula com o nome dentro de TODA foto (Texturas da F2, Momento do cheiro) */
+"html.noiteA .f2j-tex button{aspect-ratio:1/1!important;display:block!important;position:relative}html.noiteA .f2j-tex img{position:absolute;inset:0;width:100%;height:100%!important;aspect-ratio:auto!important;object-fit:cover}" +
+"html.noiteA .f2j-tex span,html.noiteA .opt.viag span{position:absolute!important;left:8px!important;right:auto!important;bottom:8px!important;max-width:calc(100% - 16px);padding:6px 12px!important;border-radius:12px;background:rgba(5,8,26,.88)!important;color:#fff!important;font-size:18px!important;font-weight:900!important;line-height:1.2;text-shadow:none!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8);text-align:left}" +
+"html.noiteA .opt.viag span{font-size:19px!important;left:10px!important;bottom:10px!important}" +
+"html.noiteA .rg-palavras.comfoto button{position:relative;display:block;padding:0;overflow:hidden;aspect-ratio:1/1;border-width:2px;box-shadow:0 2px 3px rgba(0,0,0,.45),0 18px 28px -12px rgba(0,0,0,.85)}" +
+"html.noiteA .rg-palavras.comfoto img{position:absolute;inset:0;width:100%;height:100%;border-radius:0}" +
+"html.noiteA .rg-palavras.comfoto span{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:6px 12px;border-radius:12px;background:rgba(5,8,26,.88);color:#fff;font-size:18px;font-weight:900;line-height:1.2;text-align:left;border:1px solid rgba(255,255,255,.14)}" +
+"html.noiteA .rg-palavras.comfoto button.sel{box-shadow:0 0 0 4px var(--k)}" +
 "html.noiteA #palco .foto .nm{position:absolute!important;left:8px;right:auto;bottom:8px;top:auto;max-width:calc(100% - 16px);padding:6px 12px;border-radius:12px;background:rgba(5,8,26,.88)!important;font-size:18px;font-weight:900;line-height:1.2;text-shadow:none;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
 "html.noiteA #palco .foto.sel{border-color:#f5c542!important;box-shadow:0 0 0 4px #f5c542,0 0 26px rgba(245,197,66,.55),0 22px 34px -12px rgba(0,0,0,.85)!important}" +
 "html.noiteA #palco .foto.sel::after{content:'✓';position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#f5c542;color:#17120a;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.5)}" +
@@ -288,7 +306,8 @@ var MOT_OK = { con:1, des:1, jei:1, pau:1, sen:1, soc:1 };
 function motFotos(raiz){ (raiz || document).querySelectorAll("#palco .rg-ops.lista:not(.na-motfotos)").forEach(function(L){
   var bs = L.querySelectorAll(".rg-mot[data-m]"); if(!bs.length || [].some.call(bs, function(b){ return !MOT_OK[b.dataset.m]; })) return;
   L.classList.add("na-motfotos");
-  bs.forEach(function(b){ var f = document.createElement("span"); f.className = "na-mft"; f.innerHTML = '<img src="' + PASTA + 'fotos-canva/regua-motivo-' + b.dataset.m + '.png" alt="">'; b.insertBefore(f, b.firstChild); }); }); }
+  bs.forEach(function(b){ var f = document.createElement("span"); f.className = "na-mft"; var pal = b.querySelector(".rg-mpal");   /* 11/12 · correção: a palavra vai em pílula dentro da foto */
+    f.innerHTML = '<img src="' + PASTA + 'fotos-canva/regua-motivo-' + b.dataset.m + '.png" alt="">' + (pal ? '<span class="na-mpill">' + esc(pal.textContent.trim()) + '</span>' : ""); b.insertBefore(f, b.firstChild); if(pal) pal.classList.add("na-esc2"); }); }); }
 /* Fase 7: "Como você está?" em fotos */
 var SENTE = { Animada:1, Tranquila:1, Bem:1, Cansada:1, Preocupada:1, Triste:1 };
 function senteFotos(raiz){ var L = (raiz || document).querySelector("#f7epal:not(.na-sente)"); if(!L) return;
