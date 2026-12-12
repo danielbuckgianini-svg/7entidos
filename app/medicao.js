@@ -7,8 +7,9 @@
   /* 10/12 · Bloco F do Vicente, item 1 (medir onde as pessoas param): na prévia nada vai para o Google;
      os eventos ficam só no celular ("7e_medicao_previa", os últimos 80) para o teste. */
   var NA_PREVIA = (typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA) || (typeof RECARGA_TESTE!=="undefined"&&RECARGA_TESTE);   /* 11/12: o código de teste da Recarga também não envia */   /* 10/12 noite: só o link da prévia deixa de enviar */
-  /* Liga as medições novas (fases 3 a 7, porta e "saiu do app") no oficial: só com Vicente ok + Bento ok + Samuel ok. */
-  var MEDIR_FASES = NA_PREVIA || false;
+  /* Liga as medições novas (fases 3 a 7, porta e "saiu do app") no oficial: só com Vicente ok + Bento ok + Samuel ok.
+     12/12 · Sala 33 B (pedido do Daniel 15h53, "dados primeiro"): ligado no oficial. Só medição: nada muda na tela. */
+  var MEDIR_FASES = true;
 
   var plataforma = (document.referrer || "").indexOf("android-app://") === 0 ? "app_android"
     : (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone ? "atalho_tela_inicio"
@@ -84,6 +85,25 @@
   antes("f3Abre", function () { acao("fase3_aberta"); });
   antes("abreFlow", function () { ev("abriu_flow"); });
   antes("recomecar", function () { ev("recomecou_app"); });
+
+  /* 12/12 · Sala 33 B, "dados primeiro" (Daniel 15h53): o funil até a Recarga. Só medição, nada muda na tela.
+     - "fase2_concluida": uma vez por celular, quando ela chega ao fim da Fase 2 (a tela da porta da Fase 3)
+     - "tocou_pagar": toque no botão de comprar/assinar da tela da Recarga (antes de ir ao Google Play ou ao Pix)
+     "terminou F1" já existe ("fase1_concluida"); "viu a Recarga" já existe ("planos_aberta") e ganha "porta_vista";
+     "saiu sem terminar" é o "saiu_do_app" (com a última tela vista). */
+  window.addEventListener("load", function () { setTimeout(function () {
+    antes("trava3", function () {
+      try { if (localStorage.getItem("7e_med_f2") === "1") return; localStorage.setItem("7e_med_f2", "1"); } catch (e) {}
+      ev("fase2_concluida");
+    });
+  }, 0); });
+  document.addEventListener("click", function (e) {
+    try {
+      var b = e.target && e.target.closest && e.target.closest("#pl-tela [data-acao=compra]"); if (!b || b.disabled) return;
+      var c = b.closest(".pl-c"); var qual = c ? (c.classList.contains("pl-recarga") ? "recarga" : c.dataset.p || "") : "";
+      ev("tocou_pagar", { plano: qual, transport_type: "beacon" });
+    } catch (x) {}
+  }, true);
 
   /* 10/12 · Bloco F, item 1: onde as pessoas param. Só o nome da tela e o número da fase (nada da pessoa).
      - "fase_aberta" (fase 3 a 7, e se já estava liberada ou bateu na porta)
