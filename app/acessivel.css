@@ -204,6 +204,8 @@ body.foco .ouvirbrisa{opacity:1}
 .maozinha::before{content:"";position:absolute;left:4px;top:2px;width:22px;height:22px;border-radius:50%;background:rgba(255,220,150,.6);animation:maoOnda 1.3s ease-out infinite}
 @keyframes maoToca{0%,100%{transform:translate(10px,14px)}45%{transform:translate(0,0)}55%{transform:translate(0,0) scale(.92)}}
 @keyframes maoOnda{0%,40%{transform:scale(.4);opacity:0}55%{opacity:.9}100%{transform:scale(1.8);opacity:0}}
+/* 12/12 · erro 12: nas escolhas a mãozinha toca no espaço ENTRE as opções (cruzamento das fotos), nunca em cima de uma */
+.maozinha.neutra{margin:0;animation:maoToca 1.3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.maozinha,.maozinha::before{animation:none}}
 
 /* ---------- Bloco 12 · correções das telas da Fase 1 (só na prévia) ---------- */

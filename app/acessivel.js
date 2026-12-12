@@ -85,7 +85,19 @@ function poeMao(c){ tiraMao(); if(!c) return; const v=maosVistas();
     if(tipo==="lista"&&c.querySelector(".sons")&&typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE) continue;   /* 11/12 · Faixa 7 (só na prévia): no "Qual som é mais fino?" a mãozinha apontava "O primeiro é mais fino" e parecia dica */
     v[tipo]=1; try{ localStorage.setItem("7e_maos",JSON.stringify(v)); }catch(e){}
     const r=alvo.getBoundingClientRect(), m=document.createElement("div"); m.className="maozinha"; m.innerHTML=MAO_SVG;
-    m.style.left=(r.left+window.scrollX+r.width*.55)+"px"; m.style.top=(r.top+window.scrollY+r.height*.45)+"px"; document.body.appendChild(m);
+    /* 12/12 · erro 12 (Daniel 13h54): a mãozinha parava em cima de UMA opção e parecia dizer "escolha esta".
+       Nas escolhas (fotos, lista, palavras, números) ela fica no espaço ENTRE as opções e passeia de um lado para o outro,
+       sem parar em nenhuma. Só a régua (bolinhas) continua apontando o 10, de propósito. */
+    const todas=[...c.querySelectorAll(sel)].filter(x=>x.offsetParent);
+    if(tipo!=="bolinhas"&&tipo!=="ouvir"&&todas.length>1){ const r2=todas[1].getBoundingClientRect(), mesmaLinha=Math.abs(r2.top-r.top)<r.height/2;
+      /* fotos em grade: a mãozinha toca logo acima da grade, no meio das 2 colunas (não é nenhuma foto); lista: entre a 1ª e a 2ª opção, na beirada */
+      const x=mesmaLinha?(r.right+r2.left)/2-12:r.right-28, y=mesmaLinha?r.top-50:(r.bottom+r2.top)/2;   /* fotos: logo ACIMA da grade, no meio das colunas */
+      let px=x-4, py=y; const dc=mesmaLinha&&c.querySelector(".dica-toque");   /* com a frase "Toque na que mais te faz bem.": a mãozinha fica ao lado dela */
+      if(dc){ const rd=dc.getBoundingClientRect(), rg=document.createRange(); rg.selectNodeContents(dc); const rt=rg.getBoundingClientRect();
+        px=Math.min(rt.right+6, window.innerWidth-66); py=rd.top-24; }
+      m.classList.add("neutra"); m.style.left=(px+window.scrollX)+"px"; m.style.top=(py+window.scrollY)+"px"; }
+    else { m.style.left=(r.left+window.scrollX+r.width*.55)+"px"; m.style.top=(r.top+window.scrollY+r.height*.45)+"px"; }
+    document.body.appendChild(m);
     const some=()=>{ tiraMao(); removeEventListener("pointerdown",some,true); }; addEventListener("pointerdown",some,true); break; } }
 
 /* ---------- depois de cada tela: para a voz da tela anterior e mostra a mãozinha, se for a 1ª vez ---------- */
