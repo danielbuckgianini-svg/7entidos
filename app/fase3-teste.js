@@ -71,6 +71,8 @@ function tiSalva(){ try{ localStorage.setItem(CHAVE_TI,JSON.stringify(TI));
 function hoje(){ if(typeof window.rgHojeStr==="function") return window.rgHojeStr(); const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 window.tiEstado = () => { tiCarrega(); return {diasFeitos:TI.dia, pronto:TI.dia>=4, hojeFeito:TI.datas.includes(hoje()), tipo:TI.tipo}; };
 window.tiPontos = () => { tiCarrega(); return Object.assign({},TI.pontos); };
+window.tiFoto = () => TI?JSON.stringify(TI):null;   /* 12/12 · Sala 33 B, erro 17: foto e volta do estado para o Voltar */
+window.tiRestaura = t => { try{ TI=JSON.parse(t); tiSalva(); }catch(e){} };
 window.tiZera = () => { TI=tiNovo(); tiSalva(); };
 /* as 5 duplas de um dia (dia 1 a 4): uma de cada traço, em ordem que muda a cada dia */
 /* 10/12 · Vicente 5.3 (Bloco E, SÓ NA PRÉVIA): o que ela recusou desde a Fase 3 (gaveta dos "nãos") não volta no teste */

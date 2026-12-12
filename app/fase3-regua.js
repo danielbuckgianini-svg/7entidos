@@ -166,6 +166,8 @@ function rgCarrega(){ if(RG) return RG; try{ RG=JSON.parse(localStorage.getItem(
     (RG.pistas||[]).forEach(p=>{ if(p&&p.texto){ if(window.FICHA) p.pecas=FICHA.pecasDe(p.texto); delete p.texto; } }); }catch(e){}
   rgFichaLogo();   /* V5 · Bloco 7: quem já tinha respostas da Fase 3 também ganha a ficha */
   return RG; }
+window.rgFoto = function(){ return RG?JSON.stringify(RG):null; };   /* 12/12 · Sala 33 B, erro 17: foto e volta do estado para o Voltar */
+window.rgRestaura = function(t){ try{ RG=JSON.parse(t); rgSalva(); }catch(e){} };
 function rgSalva(){ try{ localStorage.setItem(CHAVE,JSON.stringify(RG)); }catch(e){} rgFichaLogo(); }
 /* V5 · Bloco 7: a Fase 3 ESCREVE na sua gaveta da ficha (Régua e motivos). Nunca nas gavetas das Fases 1 e 2.
    Vai só o resumo em peças e os rótulos do app; nunca o nome e nunca a frase dela. */

@@ -1283,13 +1283,39 @@ function somTextura(k){ const agora=Date.now(); if(agora-texUlt<120) return; tex
 
 /* ============ NAVEGAÇÃO ============ */
 function mostra(html, depois){
+  try{ if(window.telaHistGuarda) telaHistGuarda(html, depois); }catch(e){}   /* 12/12 · Sala 33 B, erro 17: guarda a tela para o Voltar */
   const velho=palco.querySelector(".cena");
   if(GV && velho && velho.contains(GV)){ try{ GV.pause(); }catch(e){} }
   const poe=()=>{ palco.innerHTML=`<div class="cena entra">${html}</div>`; window.scrollTo(0,0); if(depois) depois(palco.querySelector(".cena")); ocupado=false; };
   if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); velho.setAttribute("inert",""); setTimeout(poe,PREVIA?180:430); } else poe();   /* 10/12 · hackathon, trava 3 (prévia): a tela que sai não segura o toque e a nova entra em 0,18 s */
 }
 function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} if(pos<R.length-1){ pos++; salvaLocal(); desenha(); } else salvaLocal(); }   /* 10/12 · hackathon, trava 5: guarda a tela para onde ela VAI (antes guardava a que acabou de fazer, e ao reabrir ela refazia o jogo) */
-function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
+/* 12/12 · Sala 33 B · erro 17 (Daniel 14h05, Paola E): "Voltar" = UMA tela para trás, sempre; nunca apaga o que ela já fez.
+   Nas Fases 3, 4 e 5 o app guarda cada tela mostrada junto com a "foto" das respostas daquele momento (régua, motivos, testes).
+   O Voltar mostra de novo a tela anterior, com as respostas como estavam nela. Na 1ª tela de uma fase, volta para o fecho da fase anterior.
+   (As Fases 6 e 7 não entram aqui: são da Sala 33.) */
+const TELA_HIST=[]; let telaHistVoltando=false;
+function telaHistFase(){ try{ const m=/Fase\s*(\d)/.exec((document.getElementById("xde7")||{}).textContent||""); return m?+m[1]:0; }catch(e){ return 0; } }
+function telaHistFoto(){ const o={}; try{ o.f3=F3?JSON.stringify(F3):null; }catch(e){} try{ if(window.rgFoto) o.rg=rgFoto(); }catch(e){} try{ if(window.tiFoto) o.ti=tiFoto(); }catch(e){} return o; }
+window.telaHistGuarda=function(html,depois){ if(telaHistVoltando) return; const f=document.body.classList.contains("emf3")?telaHistFase():0;
+  if(f<3||f>5){ if(f>5) TELA_HIST.length=0; return; }
+  const u=TELA_HIST[TELA_HIST.length-1]; if(u&&u.html===html) return;
+  TELA_HIST.push({html,depois,fase:f,topo:(document.getElementById("const")||{}).innerHTML||"",foto:telaHistFoto()}); if(TELA_HIST.length>80) TELA_HIST.shift();
+  try{ history.replaceState(history.state,"",location.pathname+location.search+"#fase"+f); }catch(e){} };   /* o endereço acompanha a fase (pista erro17_pista_1408) */
+window.telaHistLimpa=function(){ TELA_HIST.length=0; };
+function telaHistVolta(){ if(TELA_HIST.length<2) return false;
+  TELA_HIST.pop(); const t=TELA_HIST[TELA_HIST.length-1], o=t.foto||{};
+  try{ if(o.f3!==undefined){ F3=o.f3?JSON.parse(o.f3):null; if(F3) f3Salva(); } }catch(e){}
+  try{ if(o.rg&&window.rgRestaura) rgRestaura(o.rg); }catch(e){}
+  try{ if(o.ti&&window.tiRestaura) tiRestaura(o.ti); }catch(e){}
+  const k=document.getElementById("const"); if(k&&t.topo){ k.innerHTML=t.topo; k.hidden=false; }
+  document.body.classList.add("emf3"); ocupado=false;
+  try{ history.replaceState(history.state,"",location.pathname+location.search+"#fase"+t.fase); }catch(e){}
+  telaHistVoltando=true; try{ mostra(t.html,t.depois); } finally{ telaHistVoltando=false; }
+  return true; }
+function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&document.getElementById("rgmodal")&&window.rgFechaModal){ click(); return rgFechaModal(); }
+  if(document.body.classList.contains("emf3")&&telaHistFase()>=3&&telaHistFase()<=5){ click(); if(telaHistVolta()) return; if(telaHistFase()===5) return; }
+  if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
 const PULAVEIS=["brisa","nome","abre2","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* 01/12: ao tocar em "pular", vai direto para o próximo (sem perguntar o motivo). Continua guardando que aquele item foi pulado. */
 function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)) return; pularMesmo(); }
