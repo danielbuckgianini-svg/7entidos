@@ -287,7 +287,12 @@ function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","
     "Vendo se ela cabe no seu dia de hoje…","Procurando a foto certa…","Falta pouquinho…","Quase pronta."], k = 0;
   var t = null; function troca(){ var el = document.getElementById(id); if(!el || k >= L.length){ clearInterval(t); return false; } el.textContent = L[k++]; return true; }
   setTimeout(function(){ if(troca()) t = setInterval(troca, 6000); }, 2500); }
-function pedeAoRei(s){ var ctx = contexto(s);
+/* 12/12 · Sala 33 · porta da F7 (SÓ NA PRÉVIA, window.NOVA_F6): antes de cada sugestão, os 5 portões do Coringa Rei (porta-f7.js).
+   No oficial (sem NOVA_F6) nada muda: segue a lista de antes. */
+function pedeAoRei(s){ var p = pedeAoReiSemPortoes(s);
+  if(!window.NOVA_F6 || typeof window.F7_PORTOES !== "function") return p;
+  return p.then(function(r){ try{ return window.F7_PORTOES(r, s, quantas()); }catch(x){ return r; } }); }
+function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
   return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
