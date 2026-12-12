@@ -265,13 +265,17 @@ function jogadaC1(st, a, depois){
   if(!alvoF.length) return false;
   var fa = alvoF[Math.floor(Math.random() * alvoF.length)];
   var riv = rivais(a.h, st.alvos, st.notas), esc = [fa];
+  /* as fotos das outras hipóteses em jogo ficam guardadas para as jogadas delas */
+  var guarda = st.alvos.map(function(x){ return x.h; }).filter(function(h){ return h !== a.h; });
+  function livre(id){ return esc.indexOf(id) < 0 && usadas.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0 && !temAlgum(id, guarda); }
   /* isca: algo que ela já disse que não (nota até 3), sem a pista; senão um rival */
   var iscaH = Object.keys(st.notas).filter(function(h){ return st.notas[h] <= 3; });
-  function pega(hs){ for(var i = 0; i < hs.length; i++){ var L = fotosDe(hs[i]).filter(function(id){ return esc.indexOf(id) < 0 && usadas.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; });
+  function pega(hs){ for(var i = 0; i < hs.length; i++){ var L = fotosDe(hs[i]).filter(livre);
       if(L.length) return L[Math.floor(Math.random() * L.length)]; } return null; }
   var isca = pega(embaralha(iscaH)); if(isca) esc.push(isca);
   var r1 = pega(riv); if(r1) esc.push(r1);
-  while(esc.length < 4){ var resto = Object.keys(FT).filter(function(id){ return esc.indexOf(id) < 0 && usadas.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; });
+  while(esc.length < 4){ var resto = Object.keys(FT).filter(livre);
+    if(!resto.length) resto = Object.keys(FT).filter(function(id){ return esc.indexOf(id) < 0 && usadas.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; });
     if(!resto.length) resto = Object.keys(FT).filter(function(id){ return esc.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; });
     if(!resto.length) break; esc.push(resto[Math.floor(Math.random() * resto.length)]); }
   if(esc.length < 4) return false;
@@ -292,7 +296,7 @@ function jogadaC1(st, a, depois){
    ===================================================================== */
 var SENT = {
   visao:     { t:"Olhar",           f:{ "16":"Olhe o céu cheio de estrelas.", "12":"Repare nas cores do quadro.", "01":"Veja o sol descendo no mar.", "38":"Passeie os olhos pelas flores." } },
-  audicao:   { t:"Ouvir",           f:{ "31":"Escute a chuva na janela.", "21":"Ouça o filme começando." } },
+  audicao:   { t:"Ouvir",           f:{ "31":"Escute a chuva na janela.", "21":"Ouça o filme começando.", "27":"Escute as ondas chegando." } },
   musica:    { t:"Ouvir música",    f:{ "05":"Escute a roda de samba.", "35":"Ouça a música ao vivo.", "22":"Ouça o show ao ar livre." } },
   tato:      { t:"Sentir na pele",  f:{ "24":"Sinta as mãos nos ombros.", "27":"Sinta a brisa no rosto.", "13":"Sinta a água do mar.", "14":"Sinta a lã entre os dedos." } },
   paladar:   { t:"Saborear",        f:{ "28":"Prove o pão quentinho.", "08":"Prove o bolo saindo do forno.", "11":"Prove a manga madura.", "23":"Prove a comida da panela." } },
@@ -300,7 +304,8 @@ var SENT = {
   movimento: { t:"Mexer o corpo",   f:{ "07":"Dance com as amigas.", "17":"Suba a trilha no verde.", "29":"Caminhe no parque.", "19":"Caminhe na beira do mar." } } };
 var PAR_SENT = { audicao:"musica", musica:"audicao" };
 var DOM_C2 = function(h){ return !!SENT[h]; };
-function portaDe(st, h){ var ids = Object.keys(SENT[h].f).filter(function(id){ return st.usadas.indexOf(id) < 0; }); if(!ids.length) return null;
+function portaDe(st, h){ var ids = Object.keys(SENT[h].f).filter(function(id){ return st.usadas.indexOf(id) < 0; });
+  if(!ids.length) ids = Object.keys(SENT[h].f);   /* acabaram as fotos novas do sentido: a porta repete uma (a escolha é o que conta) */
   var temas = st.temas || []; ids.sort(function(a, b){ return (temAlgum(b, temas) ? 1 : 0) - (temAlgum(a, temas) ? 1 : 0); });
   var topo = ids.filter(function(id){ return temAlgum(id, temas) === temAlgum(ids[0], temas); }); return topo[Math.floor(Math.random() * topo.length)]; }
 function jogadaC2(st, a, depois){
