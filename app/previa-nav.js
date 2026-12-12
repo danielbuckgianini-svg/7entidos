@@ -46,5 +46,5 @@ const marca=i=>bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on"
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, x=FASES[i]; if(!x.f) return; try{ click(); }catch(e){} marca(i); vai(x.f); try{ history.replaceState(null,"",i?"#fase"+i:location.pathname+location.search); }catch(e){} window.scrollTo(0,0); });
 /* abrir direto por #faseN */
 const m=/^#fase([1-7])$/.exec(location.hash);
-if(m){ const i=+m[1]; if(FASES[i]&&FASES[i].f){ marca(i); setTimeout(()=>vai(FASES[i].f),400); } }
+if(m && sessionStorage.getItem("7e_hash_app")!=="1"){ const i=+m[1];   /* 12/12: o #faseN que o próprio app escreve (acompanha a fase) não faz a prévia pular para o começo da fase ao recarregar */ if(FASES[i]&&FASES[i].f){ marca(i); setTimeout(()=>vai(FASES[i].f),400); } }
 })();

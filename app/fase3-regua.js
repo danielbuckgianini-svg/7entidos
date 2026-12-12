@@ -490,6 +490,7 @@ window.rgTopo = function(t){ return rgTopo(t); };
 function rgTopo(txt){
   /* 01/12 · liberação: o topo diz a fase certa (antes dizia "Fase 3 · hoje" também nas Fases 5, 6 e 7) */
   const t=String(txt||""), rotTopo = RG&&RG.modo==="f4" ? "Fase 4 · motivos" : /^fase \d/i.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : /^(teste de imagens|seu tipo)/.test(t) ? "Fase 5 · testes" : "Fase 3 · hoje", so3 = rotTopo==="Fase 3 · hoje";
+  { const m=/Fase (\d)/.exec(rotTopo); window.RG_TOPO_FASE=m?+m[1]:0; }   /* 12/12 · o Voltar e o #faseN sabem a fase da tela (o topo visível pode demorar a trocar) */
   const el=document.getElementById("const"); el.hidden=false;
   if(!document.getElementById("mtopo")) el.innerHTML=mandala(72,"mtopo")+`<span class="xde7" id="xde7"></span>`;
   const m=document.getElementById("mtopo"); requestAnimationFrame(()=>poeMandala(m,{pos:TODOS,luz:TODOS,miolo:true}));
@@ -560,6 +561,10 @@ let PILHA=[];
    Agora cada passo guardado sabe de que fase ele é, e o Voltar só desfaz passos da fase em que ela está. */
 function rgFaseAgora(){ try{ const m=/Fase\s*(\d)/.exec((document.getElementById("xde7")||{}).textContent||""); return m?+m[1]:(RG&&RG.modo==="f4"?4:3); }catch(e){ return 0; } }
 window.rgAntes = function(){ try{ PILHA.push({rg:JSON.stringify(RG), f3:(typeof F3!=="undefined"&&F3)?JSON.stringify(F3):null, fase:rgFaseAgora(), modo:(RG&&RG.modo)||""}); if(PILHA.length>40) PILHA.shift(); }catch(e){} };
+/* 12/12 · Voltar uma tela (index.html, telaVolta): depois de pôr de volta as respostas da tela anterior, o app relê tudo do celular
+   e esquece as marcações a meio caminho; o modo da Fase 4 segue a fase da tela que volta a aparecer. */
+window.rgReinicia = function(f){ RG=null; rgMSel={a:null,b:null}; window.rgMotQuase=null; rgAberto=null; rgCarrega();
+  const m=f===4?"f4":null; if((RG.modo||null)!==m){ RG.modo=m; rgSalva(); } };
 window.rgDesfaz = function(){ rgFechaModal(); document.querySelectorAll(".rg-aviso").forEach(x=>x.remove());
   const fa=rgFaseAgora(), mo=(RG&&RG.modo)||""; while(PILHA.length && (PILHA[PILHA.length-1].fase!==fa || PILHA[PILHA.length-1].modo!==mo)) PILHA.pop();
   if(PILHA.length){ const p=PILHA.pop(); RG=JSON.parse(p.rg); if(p.f3!=null){ try{ F3=JSON.parse(p.f3); f3Salva(); }catch(e){} } rgSalva(); return rgTela(); }
@@ -1680,9 +1685,10 @@ const FASES_SEPARADAS = true;
 window.f4Motivos = function(){ rgCarrega(); RG.modo="f4"; RG.intro=true; rgSalva(); entrou=true; pos=R.length-1; try{ localStorage.setItem("7e_fase3_ativa","1"); }catch(e){} rgF4Tela(); };
 /* 06/12 (fase5Erro1452) · SÓ NA PRÉVIA: quem já terminou a Fase 4 não cai direto na tela "Fase 4 completa".
    Vê a abertura da fase, com "Começar de novo" (do início) e o fim só por um botão separado. */
-if(PREVIA){ const f4Orig=window.f4Motivos;
+if(PREVIA){ const f4Orig=window.f4Motivos, SO_TESTE=typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA;
   window.f4VerFim = function(){ rgCarrega(); RG.modo="f4"; rgSalva(); entrou=true; pos=R.length-1; rgF4Fim(); };
-  window.f4Motivos = function(){ rgCarrega(); if(!RG.fase4Fim) return f4Orig.apply(this,arguments);
+  /* 12/12 · bug do link VIP: no app oficial esta tela só tinha "Começar de novo", que APAGAVA a Fase 4. Fora do link da prévia, quem já terminou vê o fim da Fase 4 (nada se perde). */
+  window.f4Motivos = function(){ rgCarrega(); if(!RG.fase4Fim) return f4Orig.apply(this,arguments); if(!SO_TESTE) return window.f4VerFim();
     RG.modo="f4"; rgSalva(); entrou=true; pos=R.length-1; rgTopo("motivos"); const E=INTRO.mot;
     mostra(`<div class="rot">Fase 4 · Motivos</div>
       <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${E.p.join(" ")}</p></div>
@@ -1753,7 +1759,7 @@ function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou; const BUSCA=F4_PRE
   const segue = !D.length || ok ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
   const festa=ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):"";   /* 11/12 · correção (Noite): uma planta só na tela (sem a do topo quando a da festa aparece) */
   mostra(`${festa&&typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?"":rgPlantaHTML()}<div class="rot">Fase 4 completa</div>${meio}${festa}${segue}
-    <div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`, c=>{ vibra([10,40,10]); }); }
+    ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }   /* 12/12: apagava a Fase 4 de quem tocava; só no link da prévia */
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
   const n = PREVIA && RG.f4Plano ? (RG.f4Rodada||[]).filter(id=>RG.f4Plano.includes(id)).length : motFeitas();
   if(PREVIA) return rgF4FimHK(n);
@@ -1762,7 +1768,7 @@ function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fas
     <h2>${rgF4Top()||(n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui.")}</h2>
     ${window.plantaFestaHTML?plantaFestaHTML(4):""}
     <div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5</button></div>
-    ${PREVIA?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }
+    ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }
 window.rgSaiF4 = function(){ rgCarrega(); RG.modo=null; rgSalva(); };
 /* 04/12: apaga SÓ as respostas da Fase 4 (Fases 1, 2 e 3 ficam como estão) e abre a Fase 4 do começo, com a Brisa explicando de novo */
 window.rgRecomecaF4 = function(){ try{ click(); }catch(e){} if(typeof rgFechaModal==="function") rgFechaModal();
