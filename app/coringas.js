@@ -385,9 +385,9 @@ function motDe(h){ for(var k in MOT) if(MOT[k].h.indexOf(h) >= 0) return k; retu
 var DOM_C4 = function(h){ return !!motDe(h); };
 function jogadaC4(st, a, depois){
   var m = motDe(a.h); if(!m) return false; st.frUsadas = st.frUsadas || {};
-  function frase(k){ var u = st.frUsadas[k] = st.frUsadas[k] || 0; if(u >= MOT[k].f.length) return null; st.frUsadas[k]++; return MOT[k].f[u]; }
+  function frase(k){ var u = st.frUsadas[k] = st.frUsadas[k] || 0; st.frUsadas[k]++; return MOT[k].f[u % MOT[k].f.length]; }   /* acabaram as 5: repete a 1ª (a escolha é o que conta) */
   var alvosM = st.alvos.map(function(x){ return motDe(x.h); }), outras = embaralha(Object.keys(MOT).filter(function(k){ return k !== m; }));
-  outras.sort(function(x, y){ return ((y === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(y) >= 0)) - ((x === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(x) >= 0)); });
+  outras.sort(function(x, y){ return ((y === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(y) >= 0)) - ((x === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(x) >= 0)) || (st.frUsadas[x] || 0) - (st.frUsadas[y] || 0); });
   var fa = frase(m); if(!fa) return false; var ops = [{ k:m, t:fa }];
   for(var i = 0; i < outras.length && ops.length < 3; i++){ var t = frase(outras[i]); if(t) ops.push({ k:outras[i], t:t }); }
   if(ops.length < 3) return false;
