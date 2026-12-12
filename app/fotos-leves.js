@@ -6,7 +6,7 @@
 (function(){
 var PREV = !/^(www\.)?7entidos\.com\.br$/i.test(location.hostname) || /[?&]previa/.test(location.search);
 if(!PREV || /[?&]publico/.test(location.search)) return;
-var RE = /^(.*fotos-canva\/)([^\/?#]+)\.(png|jpe?g)(\?[^#]*)?$/i;
+var RE = /^(.*fotos-canva\/(?:nova-f6\/)?)([^\/?#]+)\.(png|jpe?g)(\?[^#]*)?$/i;   /* 12/12: + as fotos finais da Fase 6 nova (fotos-canva/nova-f6/leve/) */
 function troca(im){
   if(!im || im.tagName !== "IMG" || im.dataset.leve) return;
   var s = im.getAttribute("src") || "", m = s.match(RE); if(!m) return;

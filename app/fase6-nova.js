@@ -28,48 +28,55 @@ var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
 
 /* ---------- fotos: UMA tabela só (trocar o arquivo aqui quando as fotos finais chegarem) ---------- */
 var FOTOS_NOVA_F6 = window.FOTOS_NOVA_F6 = {
-  /* a) Dois domingos */
-  "domingo-mar":        "fotos-canva/teste-praia-vazia-de-manha-cedo.jpg",
-  "domingo-almoco":     "fotos-canva/sit-comidavo.jpg",
-  "domingo-trilha":     "fotos-canva/movimento-subir-uma-trilha.png",
-  "domingo-leitura":    "fotos-canva/regua-cheiro-de-livro-novo.png",
-  "domingo-feira":      "fotos-canva/tesouro-passear-na-feira.png",
-  "domingo-ceramica":   "fotos-canva/regua-maos-na-massa-de-pao.png",
-  "domingo-jantar":     "fotos-canva/teste-jantar-a-dois-a-luz-de-velas.jpg",
-  "domingo-show":       "fotos-canva/regua-ouvir-a-minha-musica-preferida-ao-vivo.png",
-  /* b) Ajuste a cena */
-  "ajuste-gente-sozinha":  "fotos-canva/regua-companhia-sozinha.png",
-  "ajuste-gente-amiga":    "fotos-canva/tesouro-bater-papo-com-alguem-querido.png",
-  "ajuste-gente-roda":     "fotos-canva/regua-companhia-com-amigos.png",
-  "ajuste-som-silencio":   "fotos-canva/tesouro-um-momento-de-silencio-so-meu.png",
-  "ajuste-som-baixinha":   "fotos-canva/regua-ouvir-o-radio-na-estacao-que-eu-gosto.png",
-  "ajuste-som-festa":      "fotos-canva/teste-festa-com-amigos-dancando.jpg",
-  "ajuste-mov-sentada":    "fotos-canva/regua-ultimo-em-silencio.png",
-  "ajuste-mov-caminhando": "fotos-canva/tesouro-caminhar-ao-ar-livre.png",
-  "ajuste-mov-dancando":   "fotos-canva/regua-dancar-sozinha-na-sala.png",
-  /* c) Encher o baú */
-  "bau-concha":   "fotos-canva/regua-caminhar-descalca-na-areia.png",
-  "bau-cafe":     "fotos-canva/regua-cafe-coado-na-hora.png",
-  "bau-fone":     "fotos-canva/teste-musica-baixinha-no-fone-em-casa.jpg",
-  "bau-livro":    "fotos-canva/teste-lendo-calma-no-aviao.jpg",
-  "bau-ingresso": "fotos-canva/teste-roda-de-samba-ao-vivo.jpg",
-  "bau-tenis":    "fotos-canva/teste-caminhada-no-caminho-de-sempre.jpg",
-  "bau-pincel":   "fotos-canva/teste-aprender-a-pintar-com-tinta.jpg",
-  "bau-novelo":   "fotos-canva/sit-cobertor.jpg",
-  "bau-planta":   "fotos-canva/tesouro-cuidar-de-plantas.png",
-  "bau-receita":  "fotos-canva/tesouro-cozinhar-para-quem-eu-gosto.png",
-  "bau-camera":   "fotos-canva/regua-estado-com-uma-lembranca-boa-junto.png",
-  "bau-mapa":     "fotos-canva/sit-viagem.jpg",
-  /* d) Dois retratos */
-  "retrato-agua":     "fotos-canva/teste-de-olhos-fechados-ouvindo-o-mar.jpg",
-  "retrato-roda":     "fotos-canva/regua-rir-muito-com-as-amigas.png",
-  "retrato-planejar": "fotos-canva/teste-agenda-colorida-e-organizada.jpg",
-  "retrato-deixar":   "fotos-canva/teste-dia-livre-sem-planos.jpg",
+  /* 12/12 · FOTOS FINAIS (app/fotos-canva/nova-f6/, 1080×1350 cenas e 1080×1080 objetos; na prévia o fotos-leves.js troca pela versão leve em nova-f6/leve/*.webp).
+     As 01 a 38 (f6n-01..38-coringa-NN) ficam na pasta para os Coringas e o Rei do próximo bloco. */
+  "domingo-mar": "fotos-canva/nova-f6/f6n-39-domingo-mar-sozinha.jpg",
+  "domingo-almoco": "fotos-canva/nova-f6/f6n-40-domingo-almoco-familia.jpg",
+  "domingo-trilha": "fotos-canva/nova-f6/f6n-41-domingo-trilha-amigas.jpg",
+  "domingo-leitura": "fotos-canva/nova-f6/f6n-42-domingo-leitura-cha.jpg",
+  "domingo-feira": "fotos-canva/nova-f6/f6n-43-domingo-feira-artesanato.jpg",
+  "domingo-ceramica": "fotos-canva/nova-f6/f6n-44-domingo-ceramica.jpg",
+  "domingo-jantar": "fotos-canva/nova-f6/f6n-45-domingo-jantar-a-dois.jpg",
+  "domingo-show": "fotos-canva/nova-f6/f6n-46-domingo-show-ao-ar-livre.jpg",
+  "ajuste-gente-sozinha": "fotos-canva/nova-f6/f6n-51-ajuste-gente-sozinha.jpg",
+  "ajuste-gente-amiga": "fotos-canva/nova-f6/f6n-52-ajuste-gente-amiga.jpg",
+  "ajuste-gente-roda": "fotos-canva/nova-f6/f6n-53-ajuste-gente-roda.jpg",
+  "ajuste-som-silencio": "fotos-canva/nova-f6/f6n-54-ajuste-som-silencio.jpg",
+  "ajuste-som-baixinha": "fotos-canva/nova-f6/f6n-55-ajuste-som-baixinha.jpg",
+  "ajuste-som-festa": "fotos-canva/nova-f6/f6n-56-ajuste-som-festa.jpg",
+  "ajuste-mov-sentada": "fotos-canva/nova-f6/f6n-57-ajuste-mov-sentada.jpg",
+  "ajuste-mov-caminhando": "fotos-canva/nova-f6/f6n-58-ajuste-mov-caminhando.jpg",
+  "ajuste-mov-dancando": "fotos-canva/nova-f6/f6n-59-ajuste-mov-dancando.jpg",
+  "bau-concha": "fotos-canva/nova-f6/f6n-60-bau-concha.jpg",
+  "bau-cafe": "fotos-canva/nova-f6/f6n-61-bau-xicara.jpg",
+  "bau-fone": "fotos-canva/nova-f6/f6n-62-bau-fone.jpg",
+  "bau-livro": "fotos-canva/nova-f6/f6n-63-bau-livro.jpg",
+  "bau-ingresso": "fotos-canva/nova-f6/f6n-64-bau-ingresso.jpg",
+  "bau-tenis": "fotos-canva/nova-f6/f6n-65-bau-tenis.jpg",
+  "bau-pincel": "fotos-canva/nova-f6/f6n-66-bau-pincel.jpg",
+  "bau-novelo": "fotos-canva/nova-f6/f6n-67-bau-novelo.jpg",
+  "bau-planta": "fotos-canva/nova-f6/f6n-68-bau-planta.jpg",
+  "bau-receita": "fotos-canva/nova-f6/f6n-69-bau-receita.jpg",
+  "bau-camera": "fotos-canva/nova-f6/f6n-70-bau-camera.jpg",
+  "bau-mapa": "fotos-canva/nova-f6/f6n-71-bau-mapa.jpg",
+  "retrato-agua": "fotos-canva/nova-f6/f6n-47-retrato-silencio-agua.jpg",
+  "retrato-roda": "fotos-canva/nova-f6/f6n-48-retrato-roda-rindo.jpg",
+  "retrato-planejar": "fotos-canva/nova-f6/f6n-49-retrato-planejar.jpg",
+  "retrato-deixar": "fotos-canva/nova-f6/f6n-50-retrato-deixar-acontecer.jpg",
   /* f) Porta da Fase 7 (o baú dourado do app) */
   "porta-bau-aberto":  "bau/bau-4-r.webp",
   "porta-bau-fechado": "bau/bau-3-r.webp"
 };
-function foto(k){ return PASTA + (FOTOS_NOVA_F6[k] || ""); }
+/* ponto da foto que fica à vista quando a foto é cortada (o rosto); trocar junto com a foto, se precisar */
+var FOCO_NOVA_F6 = { "domingo-mar":"50% 4%", "domingo-almoco":"50% 18%", "domingo-trilha":"50% 20%", "domingo-leitura":"50% 22%", "domingo-feira":"50% 18%",
+  "domingo-ceramica":"50% 30%", "domingo-jantar":"50% 28%", "domingo-show":"50% 30%" };
+function foco(k){ return FOCO_NOVA_F6[k] ? ' style="object-position:' + FOCO_NOVA_F6[k] + '"' : ""; }
+function fotoOrig(k){ return PASTA + (FOTOS_NOVA_F6[k] || ""); }
+/* versão leve (fotos-canva/nova-f6/leve/<nome>.webp), como o fotos-leves.js faz no resto do app na prévia (menos no ?publico).
+   Aqui já sai leve no src (sem baixar a grande antes); se a leve faltar, o fotos-leves.js volta para a original (data-orig). */
+var LEVE = !/[?&]publico/.test(location.search);
+function foto(k){ var o = fotoOrig(k); return LEVE && /fotos-canva\/nova-f6\/[^\/]+\.jpe?g$/i.test(o) ? o.replace(/([^\/]+)\.jpe?g$/i, "leve/$1.webp") : o; }
+function fsrc(k){ var a = foto(k), o = fotoOrig(k); return 'src="' + a + '"' + (a !== o ? ' data-leve="1" data-orig="' + o + '"' : ""); }
 
 /* ---------- as hipóteses (pistas) que a Fase 6 testa ----------
    gc: onde a pista enche o copo do guarda-chuva (e a peça que a Fase 7 entende). leit: a leitura para a cartinha da Fase 7. */
@@ -347,13 +354,15 @@ css.textContent =
 ".n6-mini{font:600 18px/1.3 'Nunito Sans',system-ui,sans-serif;color:#c9d1ea;text-align:center;margin:0 0 8px}" +
 ".n6-cenas{display:flex;flex-direction:column;gap:14px;max-width:460px;margin:0 auto}" +
 ".n6-cena,.n6-ret{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;border-radius:20px;overflow:hidden;background:#111B3D;border-top:1px solid rgba(255,255,255,.4);box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);transition:transform .15s,box-shadow .15s}" +
-".n6-cena{position:relative}.n6-cena img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#0A1128}.n6-ret img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0A1128}" +
+".n6-cena{position:relative}.n6-cena img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 30%;background:#0A1128}.n6-ret img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 25%;background:#0A1128}" +
 ".n6-cena span{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;justify-content:flex-start;pointer-events:none}.n6-cena span b{display:inline-block;background:rgba(5,8,26,.88);color:#fff;font:800 19px/1.25 'Nunito Sans',system-ui,sans-serif;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 14px -4px rgba(0,0,0,.8)}" +
 ".n6-ret span{display:flex;align-items:center;min-height:64px;padding:12px 16px;background:#F4ECDC;color:#1b1630;font:600 21px/1.3 Fraunces,Georgia,serif}" +
 ".n6-cena:active,.n6-ret:active{transform:scale(.985)}" +
 ".n6-cena.on,.n6-ret.on,.n6-op.on{box-shadow:0 0 0 4px #F4ECDC,0 22px 34px -12px rgba(0,0,0,.85)}" +
 ".n6-foto{position:relative;max-width:460px;margin:0 auto 14px;border-radius:22px;overflow:hidden;border-top:1px solid rgba(255,255,255,.4);box-shadow:0 2px 3px rgba(0,0,0,.45),0 22px 34px -12px rgba(0,0,0,.85);background:#0A1128}" +
-".n6-foto img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;transition:opacity .25s}" +
+".n6-foto img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 35%;transition:opacity .25s}" +
+/* objetos do baú: foto quadrada inteira (sem corte), num quadro do mesmo azul do fundo da foto */
+".n6-foto.obj{max-width:290px;background:#0d1530}.n6-foto.obj img{aspect-ratio:1/1;object-fit:contain}" +
 ".n6-foto .pil{position:absolute;left:12px;bottom:12px;background:rgba(5,8,26,.88);color:#fff;font:800 19px/1.2 'Nunito Sans',system-ui,sans-serif;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14)}" +
 ".n6-ops{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto}" +
 ".n6-op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;padding:10px 16px;border-radius:16px;background:#111B3D;color:#F4ECDC;border:1.5px solid rgba(244,236,220,.32);font:700 20px/1.25 'Nunito Sans',system-ui,sans-serif;transition:transform .12s}" +
@@ -400,7 +409,7 @@ function domingos(s){ var C = chances(s), resto = DOMINGOS.filter(function(d){ r
   var ops = s.dom.atual ? s.dom.atual.map(function(id){ return DOMINGOS.filter(function(d){ return d.id === id; })[0]; }) : melhorTrio(resto, C);
   if(!s.dom.atual){ s.dom.atual = ops.map(function(o){ return o.id; }); grava(s); }
   tela(cab(s, "Dois domingos") + '<p class="n6-mini">Rodada ' + (s.dom.r + 1) + " de 2</p>" + '<h2 class="n6-q">Qual domingo é o seu?</h2>' +
-    '<div class="n6-cenas">' + ops.map(function(o, i){ return '<button type="button" class="n6-cena" data-i="' + i + '"><img src="' + foto("domingo-" + o.id) + '" alt=""><span><b>' + e(o.t) + "</b></span></button>"; }).join("") + "</div>",
+    '<div class="n6-cenas">' + ops.map(function(o, i){ return '<button type="button" class="n6-cena" data-i="' + i + '"><img ' + fsrc("domingo-" + o.id) + foco("domingo-" + o.id) + ' alt=""><span><b>' + e(o.t) + "</b></span></button>"; }).join("") + "</div>",
     function(c){ c.querySelectorAll(".n6-cena").forEach(function(b){ b.onclick = function(){ if(ocupado) return; ocupado = true; tq(); b.classList.add("on");
       var s2 = ler(), o = ops[+b.dataset.i], ms = Date.now() - t0;
       marca(s2, "domingos", o.h, "f"); copos("domingos", o.h, []);
@@ -416,13 +425,13 @@ function ajuste(s){ var C = chances(s);
   if(!s.ajuste.ordem){ s.ajuste.ordem = AJUSTE.slice().sort(function(a, b){ return somaDuvida(b.ops.reduce(function(x, o){ return x.concat(o.h); }, []), C) - somaDuvida(a.ops.reduce(function(x, o){ return x.concat(o.h); }, []), C); }).map(function(c){ return c.id; }); grava(s); }
   var ctl = AJUSTE.filter(function(c){ return c.id === s.ajuste.ordem[s.ajuste.i]; })[0], esc = null, trocas = 0, tPrimeiro = 0;
   tela(cab(s, "Ajuste a cena") + '<p class="n6-mini">' + e(ctl.rot) + " · " + (s.ajuste.i + 1) + " de 3</p>" + '<h2 class="n6-q">' + e(ctl.q) + "</h2>" +
-    '<div class="n6-foto"><img id="n6aj" src="' + foto("ajuste-" + ctl.id + "-" + ctl.ops[1].id) + '" alt=""></div>' +
+    '<div class="n6-foto"><img id="n6aj" ' + fsrc("ajuste-" + ctl.id + "-" + ctl.ops[1].id) + ' alt=""></div>' +
     '<div class="n6-ops">' + ctl.ops.map(function(o, i){ return '<button type="button" class="n6-op" data-i="' + i + '">' + e(o.t) + "</button>"; }).join("") + "</div>" +
     '<button type="button" class="btn n6-seg" hidden>Seguir</button>',
     function(c){ var im = c.querySelector("#n6aj"), sg = c.querySelector(".n6-seg");
       c.querySelectorAll(".n6-op").forEach(function(b){ b.onclick = function(){ tq(); var i = +b.dataset.i; if(esc != null && esc !== i) trocas++; if(!tPrimeiro) tPrimeiro = Date.now() - t0; esc = i;
         c.querySelectorAll(".n6-op").forEach(function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        im.style.opacity = ".2"; setTimeout(function(){ im.src = foto("ajuste-" + ctl.id + "-" + ctl.ops[i].id); im.style.opacity = "1"; }, 140);
+        im.style.opacity = ".2"; setTimeout(function(){ var kk = "ajuste-" + ctl.id + "-" + ctl.ops[i].id; im.dataset.orig = fotoOrig(kk); im.src = foto(kk); im.style.opacity = "1"; }, 140);
         sg.hidden = false; }; });
       sg.onclick = function(){ if(ocupado || esc == null) return; ocupado = true; tq(); var s2 = ler(), o = ctl.ops[esc], contra = [];
         o.h.forEach(function(h){ (OPOSTO[h] || []).forEach(function(x){ if(o.h.indexOf(x) < 0 && contra.indexOf(x) < 0) contra.push(x); }); });
@@ -439,7 +448,7 @@ function bau(s){ var o = proximoObjeto(s); if(!o) return segue(s);
   var feitos = Object.keys(s.bau.feitos).length, noBau = Object.keys(s.bau.feitos).filter(function(k){ return s.bau.feitos[k] === "vai"; }).length;
   tela(cab(s, "Encher o baú") + '<div class="n6-bauc"><img src="' + PASTA + "bau/bau-" + nivelBau(noBau) + '-r.webp" alt=""><span>' + (feitos + 1) + " de " + BAU.length + "</span></div>" +
     '<h2 class="n6-q">Para onde vai?</h2>' +
-    '<div class="n6-foto"><img src="' + foto("bau-" + o.id) + '" alt=""><span class="pil">' + e(o.t) + "</span></div>" +
+    '<div class="n6-foto obj"><img ' + fsrc("bau-" + o.id) + ' alt=""><span class="pil">' + e(o.t) + "</span></div>" +
     '<div class="n6-ops">' + BAU_OPS.map(function(b){ return '<button type="button" class="n6-op" data-r="' + b[0] + '">' + e(b[1]) + "</button>"; }).join("") + "</div>",
     function(c){ c.querySelectorAll(".n6-op").forEach(function(b){ b.onclick = function(){ if(ocupado) return; ocupado = true; tq(); b.classList.add("on");
       var s2 = ler(), r = b.dataset.r, ms = Date.now() - t0; s2.bau.feitos[o.id] = r;
@@ -454,7 +463,7 @@ function retratos(s){ var C = chances(s);
   if(!s.ret.ordem){ s.ret.ordem = RETRATOS.slice().sort(function(a, b){ return somaDuvida(b.a.h.concat(b.b.h), C) - somaDuvida(a.a.h.concat(a.b.h), C); }).map(function(r){ return r.id; }); grava(s); }
   var R0 = RETRATOS.filter(function(r){ return r.id === s.ret.ordem[s.ret.i]; })[0], dois = [R0.a, R0.b];
   tela(cab(s, "Dois retratos") + '<p class="n6-mini">Rodada ' + (s.ret.i + 1) + " de 2</p>" + '<h2 class="n6-q">Qual é mais você?</h2>' +
-    '<div class="n6-cenas">' + dois.map(function(x, i){ return '<button type="button" class="n6-ret" data-i="' + i + '"><img src="' + foto("retrato-" + x.id) + '" alt=""><span>' + e(x.t) + "</span></button>"; }).join("") + "</div>",
+    '<div class="n6-cenas">' + dois.map(function(x, i){ return '<button type="button" class="n6-ret" data-i="' + i + '"><img ' + fsrc("retrato-" + x.id) + ' alt=""><span>' + e(x.t) + "</span></button>"; }).join("") + "</div>",
     function(c){ c.querySelectorAll(".n6-ret").forEach(function(b){ b.onclick = function(){ if(ocupado) return; ocupado = true; tq(); b.classList.add("on");
       var s2 = ler(), x = dois[+b.dataset.i], y = dois[1 - +b.dataset.i], ms = Date.now() - t0;
       marca(s2, "retratos", x.h, "f"); marca(s2, "retratos", y.h, "c"); copos("retratos", x.h, y.h);
