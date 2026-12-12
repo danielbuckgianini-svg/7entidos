@@ -1913,7 +1913,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
     const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
     const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
     const bi=bx.querySelector("i"), fa=bx.querySelector(".vfalta");
-    { const ol=area.querySelector(".olhos"); if(ol){ const mn=Math.max(1,Math.round(total/60)); ol.insertAdjacentHTML("beforebegin",`<p class="vleva">Isso leva ${total<90?"1 minuto":"uns "+mn+" minutos"}.</p>`); } }   /* 10/12 · hackathon, trava 4: ela sabe quanto dura antes de fechar os olhos */
+    { const ol=area.querySelector(".olhos"); if(ol){ const mn=Math.max(1,Math.round(total/60)); ol.insertAdjacentHTML("beforebegin",`<p class="vleva">Isso leva ${total<45?"uns "+(Math.round(total/5)*5)+" segundos":total<90?"1 minuto":"uns "+mn+" minutos"}.</p>`); } }   /* 10/12 · hackathon, trava 4: ela sabe quanto dura antes de fechar os olhos. 12/12: menos de 45 s diz os segundos (o limão dizia "1 minuto" e dura uns 20 s) */
     const pinta=()=>{ if(acabou||!document.body.contains(bx)) return clearInterval(vt); const pass=(au&&tocou)?Math.max(0,au.currentTime-ini0):(Date.now()-t0)/1000, f=Math.min(1,pass/total);
       bi.style.width=(f*100).toFixed(1)+"%"; const falta=Math.max(0,Math.ceil(total-pass)); fa.textContent=falta>0?"Faltam "+falta+" s":"Quase lá"; };
     const vt=setInterval(pinta,500); pinta(); }
@@ -2038,11 +2038,11 @@ const JOGOS={
         pn.textContent = sel.length===NPR ? "Seu prato: "+sel.map(k=>achar(k)[1].toLowerCase()).join(", ").replace(/, ([^,]*)$/," e $1")+"." : sel.length+" de "+NPR; };
       c.querySelectorAll(".ingr button").forEach(b=>b.onclick=()=>{ if(sel.length===NPR) return; const k=b.dataset.k, p=sel.indexOf(k); somJogo();
         if(p>=0){ sel.splice(p,1); b.classList.remove("sel"); } else { sel.push(k); b.classList.add("sel"); }
-        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)){ if(NOITE_ACENDE){ resp.paladar_viagem="curta"; fim(true); } else limao(); } },1800); } });   /* 11/12 · encurtar F2 (ok Vicente+Nizan 12h10, só na prévia): sem os momentos do limão e do sabor; o de olhos fechados que fica é o do cheiro */
+        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)){ limao(); } },1800); } });   /* 11/12 · encurtar F2 (ok Vicente+Nizan 12h10, só na prévia): sem os momentos do limão e do sabor; o de olhos fechados que fica é o do cheiro */
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
       /* 04/12 noite (Bloco 1, item 4, pedido do Daniel): sempre os dois momentos, primeiro o limão e depois o doce (milkshake); escolheu um, já passa */
       const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"}; let NOME_SB="Milkshake";
-      function limao(){ const volta=true; resp.paladar_viagem="completa";
+      function limao(){ const volta=!NOITE_ACENDE; resp.paladar_viagem=volta?"completa":"limao";   /* 12/12 · Daniel 10h54: o limão volta, corrigido: só o limão (sem o milkshake junto, que era o que 'falava de milkshake'), e a pergunta é se ela sentiu o gosto */
         const pergunta=c3=>{ if(!aindaNoJogo(s)) return; try{ localStorage.setItem("7e_paladar_viagem","1"); }catch(_){} fundo(s);
           const Q=volta?["Qual dos dois te deu mais vontade?",["Limão","Milkshake","Os dois","Nenhum"],"paladar_mais_vontade"]:["Você conseguiu sentir o gosto?",["Sim","Um pouco","Não"],"paladar_sentiu"];
           c3.innerHTML=`${cabSabor("De volta.")}<h2 class="mudou">${Q[0]}</h2>`+(volta
