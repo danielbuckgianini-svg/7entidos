@@ -458,6 +458,7 @@ function telaAnti(s, k, extra){
   s.atual = { tipo:"anti", k:k, extra:!!extra, ops:sorteia([{ t:lt, ponte:true }, { t:gen }], s.comecou + "a" + k) }; grava(s);
   mostra(cab(s, "Qual dessas é você?") + botoes(s.atual.ops.map(function(o){ return o.t; }), "f6kAnti")); t0 = Date.now(); }
 window.f6kAnti = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual, o = a.ops[i], p = s.pontes[a.k], ms = Date.now() - t0; marca(btn);
+  s.rival = s.rival || []; if(o.ponte && s.rival.indexOf(o.t) < 0) s.rival.push(o.t);   /* 12/12 · erro 10.1 (Ester, rodada 2): o lado que ELA escolheu na parte 1 fica no fecho mesmo quando é a frase da Brisa e a pista não passou no portão (antes só o outro lado era guardado) */
   if(o.ponte){ vivas(s).forEach(function(x){ if(x.k !== a.k && leituraDuvida(x.p) === o.t) prova(s, x.k, "anti"); }); prova(s, a.k, "anti"); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:2 }; }), "f6-anti"); }
   else { p.rejeitou = (p.rejeitou || 0) + 1; s.rival = s.rival || []; if(s.rival.indexOf(o.t) < 0) s.rival.push(o.t); contra(s, a.k); G().aplica(p.dims.map(function(d){ return { dim:d, h:p.ids[d], f:0.5 }; }), "f6-anti"); }
   registra(s, { tela:"anti", ponte:p.id, escolheu:o.t, daPonte:!!o.ponte, ms:ms });
