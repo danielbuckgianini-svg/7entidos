@@ -10,7 +10,7 @@
 (function(){
 if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) return;   /* 10/12 noite: ferramenta de teste, só no link da prévia (a versão nova está no ar para todas) */
 var K = "sete_perfis_teste", IR = "sete_perfil_ir_f6";
-var DA_FASE6_EM_DIANTE = ["7e_fase6", "7e_fase6_ak", "7e_pontes", "7e_f7e", "7e_f6nova", "7e_rei"];   /* 12/12: + a nova Fase 6 (prévia) */
+var DA_FASE6_EM_DIANTE = ["7e_fase6", "7e_fase6_ak", "7e_pontes", "7e_f7e", "7e_f6nova", "7e_rei", "7e_rei_antes"];   /* 12/12: + a nova Fase 6 (prévia) */
 function ler(){ try{ return JSON.parse(localStorage.getItem(K) || "[]") || []; }catch(x){ return []; } }
 function grava(L){ try{ localStorage.setItem(K, JSON.stringify(L)); return true; }catch(x){ alert("Não coube no celular. Apague um perfil e tente de novo."); return false; } }
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
