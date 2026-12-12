@@ -24,11 +24,11 @@ const DUPLAS = {
  abe:[["prato que nunca provou","prato favorito de sempre"],["trilha num lugar desconhecido","caminhada no caminho de sempre"],["museu de arte moderna","passeio na praça do bairro"],["aprender a pintar com tinta","ver a novela preferida"]],
  org:[["agenda colorida e organizada","dia livre, sem planos"],["armário arrumado por cores","roupas para dobrar depois"],["lista de compras pronta","escolher no mercado na hora"],["viagem com roteiro","mochila pronta, sem destino"]],
  gen:[["ajudar a vizinha com as sacolas","defender sua opinião numa reunião"],["cuidar das plantas","ganhar um jogo de tabuleiro"],["cozinhar para os outros","ser servida num restaurante"],["abraço de reconciliação","dizer \"não\" com firmeza"]],
- cal:[["tranquila olhando a chuva forte","chorando de emoção num filme"],["lendo calma no avião","segurando a mão de alguém no avião"],["fila longa, sem pressa","olhando o relógio na fila"],["meditando numa pedra à beira-mar","gritando na montanha-russa"]]
+ cal:[["tranquila olhando a chuva forte","chorando de emoção num filme"],["lendo calma no avião","segurando a mão de alguém no avião"],["fila longa, sem pressa","olhando o relógio na fila"],["de olhos fechados, ouvindo o mar","gritando na montanha-russa"]]
 };
 /* 10/12 · avaliação do time, item 19 (só na prévia): fotos do dia a dia de gente 45+. Sai a montanha-russa,
    entra a torcida gritando no gol, no bar (foto real que já está no app). A resposta guardada é por posição: nada muda nela. */
-if(typeof CORR!=="undefined" && CORR) DUPLAS.cal[3][1]="gritando no gol do time";
+if(typeof CORR!=="undefined" && CORR) DUPLAS.cal[3][1]="pulando ondas no mar";   /* 12/12 · Bento: no lugar do gol (não há foto só de mulheres); o mesmo mar, calma x agito */
 const TIPOS = {
  ext:{e:"☀️",n:"Sol de verão",f:"Você ilumina qualquer lugar e se enche de energia com gente por perto.",cor:"#ffcf3f"},
  abe:{e:"🌊",n:"Mar aberto",f:"Curiosa, você adora provar, ver e sentir o que ainda não conhece.",cor:"#5ec8ff"},
@@ -42,7 +42,7 @@ const AVISO = "";   /* 10/12 · hackathon, conflito 1: sai "inspirado em estudos
 /* QUIZ (variação do dia 4, não pesa) · PROVISÓRIO, para o Daniel validar: perguntas usando as fotos das duplas */
 const QUIZ = [
  {q:"Qual cena tem mais a cara do seu domingo?", o:["praia cheia num domingo de sol","café sozinha na varanda","almoço de família com mesa grande"]},
- {q:"Onde você queria estar agora?", o:["trilha num lugar desconhecido","meditando numa pedra à beira-mar","roda de samba ao vivo"]},
+ {q:"Onde você queria estar agora?", o:["trilha num lugar desconhecido","de olhos fechados, ouvindo o mar","roda de samba ao vivo"]},
  {q:"Qual dessas te deixa mais leve?", o:["cuidar das plantas","armário arrumado por cores","dia livre, sem planos"]},
  {q:"Qual programa você escolheria hoje?", o:["museu de arte moderna","ver a novela preferida","jantar a dois à luz de velas"]},
  {q:"Qual tem mais o seu jeito de viajar?", o:["viagem com roteiro","mochila pronta, sem destino","lendo calma no avião"]}
