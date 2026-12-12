@@ -64,6 +64,7 @@ window.tiListaFotos = () => TRACOS.flatMap(k=>DUPLAS[k].flatMap(([a,b])=>[[arqDe
 /* ---------- o que fica guardado (só no celular) ---------- */
 let TI=null;
 function tiNovo(){ return {v:1,dia:0,resp:{},pontos:{ext:0,abe:0,gen:0,org:0,cal:0},var:{},datas:[],tipo:null,intro:false,passo:0}; }
+window.tiRecarrega = function(){ TI=null; tiCarrega(); };   /* 12/12 · Voltar uma tela: relê do celular as respostas que voltaram */
 function tiCarrega(){ if(TI) return TI; try{ TI=JSON.parse(localStorage.getItem(CHAVE_TI)||"null"); }catch(e){} if(!TI||TI.v!==1) TI=tiNovo(); return TI; }
 function tiSalva(){ try{ localStorage.setItem(CHAVE_TI,JSON.stringify(TI));
   /* pista para a régua e as próximas fases (nunca aparece para ela) */

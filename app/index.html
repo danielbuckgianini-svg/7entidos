@@ -1285,11 +1285,81 @@ function somTextura(k){ const agora=Date.now(); if(agora-texUlt<120) return; tex
 function mostra(html, depois){
   const velho=palco.querySelector(".cena");
   if(GV && velho && velho.contains(GV)){ try{ GV.pause(); }catch(e){} }
-  const poe=()=>{ palco.innerHTML=`<div class="cena entra">${html}</div>`; window.scrollTo(0,0); if(depois) depois(palco.querySelector(".cena")); ocupado=false; };
+  const poe=()=>{ palco.innerHTML=`<div class="cena entra">${html}</div>`; window.scrollTo(0,0); if(depois) depois(palco.querySelector(".cena")); ocupado=false; try{ telaGrava(html,depois); }catch(e){} };
   if(velho){ velho.classList.remove("entra"); velho.classList.add("sai"); velho.setAttribute("inert",""); setTimeout(poe,PREVIA?180:430); } else poe();   /* 10/12 · hackathon, trava 3 (prévia): a tela que sai não segura o toque e a nova entra em 0,18 s */
 }
 function avanca(){ if(ocupado) return; ocupado=true; pararSom(); try{ rtPara(); }catch(e){} if(pos<R.length-1){ pos++; salvaLocal(); desenha(); } else salvaLocal(); }   /* 10/12 · hackathon, trava 5: guarda a tela para onde ela VAI (antes guardava a que acabou de fazer, e ao reabrir ela refazia o jogo) */
-function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")&&window.rgDesfaz){ click(); return rgDesfaz(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
+function voltar(){ pararSom(); try{ rtPara(); }catch(e){} if(document.body.classList.contains("emf3")){ click(); return telaVolta(); } if(window.VOLTA_SUB){ const f=window.VOLTA_SUB; window.VOLTA_SUB=null; click(); return f(); } if(pos>0){ pos--; while(pos>0 && (R[pos].t==="passagem"||R[pos].t==="abre2"||R[pos].t==="saborear"||(R[pos].t==="escala"&&escalaRecente(R[pos])))) pos--; desenha(); } }
+/* 12/12 · VOLTAR = SEMPRE UMA TELA ATRÁS (Fases 3 a 7). Bug real do link VIP: na Fase 5 ("Essa é você?") o "← Voltar" chamava o
+   desfazer da régua (rgDesfaz), que não conhece a Fase 5 e abria a Fase 3; dali o único caminho era "Seguir para a Fase 4" → "Começar de novo",
+   que APAGAVA a Fase 4 (e deixava #fase4 no endereço). Agora cada tela das Fases 3 a 7 fica guardada (o desenho da tela e uma foto das
+   respostas daquela fase). O Voltar mostra a tela anterior SEM apagar nada: só quando ela toca de novo naquela tela (para responder de outro
+   jeito) é que as respostas voltam a ser as daquele momento. Se ela só olhar e sair, tudo fica como estava.
+   Na 1ª tela de uma fase, volta para o fim da fase anterior SEM apagar nada. Telas que passam sozinhas (sem toque) não entram.
+   As Fases 1 e 2 continuam com o Voltar de antes (pos). O #faseN do endereço acompanha a fase da tela. */
+const TELAS=[]; let telaRevendo=null, telaUlt=0, telaHashN=0, telaDesfaz=null, telaBase=null;   /* telaDesfaz: o que volta a ser como era, se ela tocar na tela revista */
+const TELA_DESFAZ=/^7e_(regua|regua_teste|fase3|fase3_abre|teste_img|teste_img_teste|fase6_ak|f6_reperguntar|pontes|f7e|guarda_chuva|descoberta_motivo|pistas_tracos)$/;   /* só as respostas das fases; ficha, liberação, VIP e compras nunca voltam */
+function telaFoto(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&TELA_DESFAZ.test(k)) o[k]=localStorage.getItem(k); } }catch(e){} return o; }
+function telaFase(c){ const x=document.getElementById("xde7");
+  if(document.body.classList.contains("emf3")&&window.RG_TOPO_FASE) return window.RG_TOPO_FASE;
+  if(document.body.classList.contains("emf3")&&x){ const n=/Fase\s*(\d)/i.exec(x.textContent||""); if(n) return +n[1]; }
+  const r=c&&c.querySelector(".rot"), m=r&&/^\s*Fase\s*(\d)\b/i.exec(r.textContent||""); if(m) return +m[1];
+  return entrou&&R[pos]?(R[pos].f||0):0; }
+function telaChave(c){ if(!c) return ""; const t=e=>e?(e.textContent||"").replace(/\s+/g," ").trim():"";
+  return t(c.querySelector(".rot"))+"|"+t(c.querySelector("h2"))+"|"+[...c.querySelectorAll("img")].slice(0,4).map(i=>i.getAttribute("src")).join(","); }
+function telaHash(n){ if(!n||!entrou||n===telaHashN) return;
+  if(location.hash&&!/^#fase\d$/.test(location.hash)&&performance.now()<4000) return;   /* links diretos (#tesouro, #f6sabe) ainda estão sendo lidos */
+  telaHashN=n; try{ sessionStorage.setItem("7e_hash_app","1"); history.replaceState(history.state,"",location.pathname+location.search+"#fase"+n); }catch(e){} }
+function telaGrava(html,depois){ const c=palco.querySelector(".cena"), f=telaRevendo?telaRevendo.f:telaFase(c); telaUlt=Date.now(); telaHash(f);
+  if(telaRevendo){ telaRevendo.el=c; telaRevendo=null; return; }
+  telaDesfaz=null;                                              /* foi para outra tela sem tocar na revista: nada se desfaz */
+  if(!document.body.classList.contains("emf3")){ TELAS.length=0; telaBase=R[pos]&&R[pos].t; return; }
+  const ch=telaChave(c), top=TELAS[TELAS.length-1];
+  if(top&&top.ch===ch&&top.f===f){ top.el=c; return; }          /* a mesma tela desenhada de novo (ex.: marcou a 1ª opção) */
+  if(top&&!top.tocou&&top.f===f) TELAS.pop();                   /* a tela anterior passou sozinha, sem toque: não volta para ela */
+  const x=document.getElementById("xde7");
+  TELAS.push({html,depois,f,ch,el:c,foto:telaFoto(),topo:x?x.innerHTML:null,fonte:x?Object.assign({},x.dataset):null,tela:window.RG_TELA,tocou:false});
+  if(TELAS.length>80) TELAS.shift(); }
+function telaToque(e){ const t=TELAS[TELAS.length-1]; if(!e.isTrusted||!t||!e.target||!e.target.closest||!e.target.closest("#palco")) return; t.tocou=true;
+  if(telaDesfaz&&telaDesfaz.t===t){ const d=telaDesfaz.k; telaDesfaz=null;   /* tocou na tela revista: as respostas voltam a ser as daquele momento */
+    Object.keys(d).forEach(k=>{ try{ if(d[k]==null) localStorage.removeItem(k); else localStorage.setItem(k,d[k]); }catch(x){} }); telaRecarrega(t.f); } }
+document.addEventListener("pointerdown",telaToque,true); document.addEventListener("click",telaToque,true);
+function telaRecarrega(f){ try{ F3=null; f3Carrega(); }catch(e){} try{ window.rgReinicia&&rgReinicia(f); }catch(e){} try{ window.tiRecarrega&&tiRecarrega(); }catch(e){} }
+function telaMostra(t){ telaRecarrega(t.f); window.RG_TELA=t.tela; telaRevendo=t;
+  const x=document.getElementById("xde7"); if(x&&t.topo!=null){ x.innerHTML=t.topo; Object.keys(x.dataset).forEach(k=>delete x.dataset[k]); Object.assign(x.dataset,t.fonte||{}); }
+  mostra(t.html,t.depois); }
+function telaVolta(){
+  if(document.getElementById("rgmodal")){ if(window.rgFechaModal) rgFechaModal(); return; }   /* uma janelinha aberta: o Voltar fecha só ela */
+  if(palco.querySelector(".cena.sai")) return;                  /* no meio da troca de tela (0,18 s) */
+  document.querySelectorAll(".rg-aviso").forEach(x=>x.remove()); clearTimeout(window.rgMotAuto);
+  const c=palco.querySelector(".cena:not(.sai)")||palco.querySelector(".cena"), at=TELAS[TELAS.length-1];
+  if(at&&c!==at.el){ telaDesfaz=null; return telaMostra(at); }   /* a tela de agora não ficou guardada: volta para a última guardada, sem desfazer nada */
+  const an=TELAS[TELAS.length-2];
+  if(at&&an){ TELAS.pop();
+    if(an.f===at.f){ const d=telaDesfaz&&telaDesfaz.t===at?telaDesfaz.k:{};   /* guarda o que mudou desde aquela tela (ainda NÃO apaga) */
+      Object.keys(Object.assign({},an.foto,at.foto)).forEach(k=>{ if(an.foto[k]!==at.foto[k]) d[k]=an.foto[k]; }); telaDesfaz={t:an,k:d}; }
+    else telaDesfaz=null;                                       /* voltou para a fase anterior: a fase de agora fica como está */
+    const dz=telaDesfaz; telaMostra(an); telaDesfaz=dz; return; }
+  /* sem tela guardada antes (1ª tela desde que abriu o app): o fim da fase anterior, sem apagar nada */
+  const f=at?at.f:telaFase(c), fim={4:"rgFimFase3",5:"f4VerFim",6:"tiVerFim",7:"f6kPasso"}[f];
+  if(f===7){ let s=null; try{ s=JSON.parse(localStorage.getItem("7e_fase6_ak")||"null"); }catch(e){} if(!(s&&s.fim)) return; }
+  if(fim&&typeof window[fim]==="function"){ TELAS.length=0; telaRecarrega(f-1); return window[fim](); }
+  if(f<=3&&telaBase==="trava3"&&TELAS.length<=1){ TELAS.length=0; entrou=true; pos=R.length-1; return desenha(); }   /* 1ª tela da Fase 3: a abertura da Fase 3 */
+  if(f<=3&&window.rgDesfaz) return rgDesfaz();                  /* Fase 3 depois de reabrir o app: o desfazer da régua, como antes */
+}
+/* o botão voltar do celular (Android) e do navegador faz o mesmo que o "← Voltar" de cima */
+(function(){ if(!window.history||!history.pushState) return;
+  const rs=history.replaceState.bind(history);
+  history.replaceState=function(s,t,u){ if(s==null&&history.state&&history.state.v7) s=history.state; return rs(s,t,u); };   /* quem troca o endereço não apaga a marca */
+  let tam=0; const arma=()=>{ try{ if(!(history.state&&(history.state.v7||history.state.cv))) history.pushState({v7:1},"",location.href); tam=history.length; }catch(e){} };
+  document.addEventListener("click",()=>{ if(entrou) arma(); },true);
+  addEventListener("popstate",e=>{ const s=e.state; if(s&&(s.v7||s.cv)){ tam=history.length; return; }   /* fechou a conversa: não é com a gente */
+    if(window.SAINDO7||!tam||history.length>tam) return;                         /* não foi o voltar: foi uma troca de endereço nova (ex.: recomeçar tudo) */
+    if(document.querySelector("#vipx,#perfisT")){ arma(); return; }
+    const vb=document.getElementById("voltar");
+    if(entrou&&vb&&!vb.hidden){ telaHashN=0; voltar(); arma(); return; }
+    try{ history.back(); }catch(x){} });
+})();
 const PULAVEIS=["brisa","nome","abre2","escala","gosto","jogo","saborear","chute"];  /* a data de nascimento tem o próprio "Prefiro não dizer" */
 /* 01/12: ao tocar em "pular", vai direto para o próximo (sem perguntar o motivo). Continua guardando que aquele item foi pulado. */
 function pular(){ const p=R[pos]; if(!p||!PULAVEIS.includes(p.t)) return; pularMesmo(); }
@@ -2423,7 +2493,7 @@ const ZERO_FICA = /^7e_(plano|planos_compra|play|play_passes|premium|pix_usados|
 function recomecarTudo(){ try{ click(); }catch(e){}
   try{ const tira=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf("7e_")===0 && !ZERO_FICA.test(k)) tira.push(k); } tira.forEach(k=>localStorage.removeItem(k)); }catch(e){}
   try{ Object.keys(sessionStorage).forEach(k=>{ if(k.indexOf("7e_")===0 && k!=="7e_zero_feito") sessionStorage.removeItem(k); }); }catch(e){}
-  try{ location.hash=""; }catch(e){} location.reload(); }
+  window.SAINDO7=1; try{ location.hash=""; }catch(e){} location.reload(); }
 window.recomecarTudo = recomecarTudo;
 function recomecar(){ click(); resp={}; /* o nome continua guardado no celular (7e_nome) */ inicio=null; inicio2=null; pos=0; try{ localStorage.removeItem("7e_app_novo"); localStorage.removeItem("7e_app_novo_fase1"); localStorage.removeItem("7e_fase3_ativa"); }catch(e){} desenha(); }
 
@@ -3079,9 +3149,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=78"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=79"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=30"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=31"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=40"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
@@ -3142,7 +3212,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <link rel="stylesheet" href="acessivel.css?v=4" id="acessivelcss">
 <script src="acessivel.js?v=9"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=9"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=14"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=4"><\/script>')</script>
