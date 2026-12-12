@@ -986,7 +986,7 @@ html.bento .const .selo{display:inline-grid;place-items:center;width:30px;height
 <script>/* prévia: 10/12 (item 7 da avaliação do time) · pessoa nova abre SEMPRE no Início.
    O modo teste da Fase 3 só liga com ?teste no link ou pelo botão "Voltar ao teste da Fase 3" (nesta aba). */
 try{ window.F3_TESTE = (sessionStorage.getItem("7e_previa_teste")==="1" && sessionStorage.getItem("7e_previa_fase1")!=="1") ? 1 : 0; }catch(e){ window.F3_TESTE=0; }</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'fotos-leves.js?v=1"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'fotos-leves.js?v=2"><\/script>')</script>
 <script>
 /* 28/11 · Sala 21: foto do Canva que ainda não chegou → espaço reservado com o nome do arquivo (para o Daniel fazer no Canva) */
 document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG"||im.dataset.semfoto) return; const src=im.getAttribute("src")||""; if(!/fotos-canva\//.test(src)&&!im.dataset.canva) return;
@@ -3168,7 +3168,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=36"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a nova Fase 6 e o Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=2"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=3"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=36"><\/script>')</script>
