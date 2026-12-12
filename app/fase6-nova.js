@@ -264,7 +264,8 @@ function coringaRei(s){ var M = fontes(s), antes = (s && s.reiAntes) || js("7e_r
   var todas = Object.keys(HIP).map(function(h){ var fs = M[h] || {}, nota = notaDe(fs), origem = [];
     Object.keys(fs).forEach(function(k){ if(fs[k].nivel === "forte" || fs[k].nivel === "fraca") fs[k].origem.forEach(function(o){ origem.push(o); }); });
     var temContra = Object.keys(fs).some(function(k){ return fs[k].nivel === "contra"; });
-    return { hip:h, nota:nota, status:nota >= 9 ? String(nota) : temContra ? "sai" : "dúvida", antes:est[h] || null, origem:origem,
+    var temFav = Object.keys(fs).some(function(k){ return fs[k].nivel === "forte" || fs[k].nivel === "fraca"; });   /* 12/12 · placar dos Coringas: ✓ e ✗ = surpresa (o Rei oferece 1 vez na F7); ✗ e ✗ = sai */
+    return { hip:h, nota:nota, status:nota >= 9 ? String(nota) : temContra ? (temFav ? "surpresa" : "sai") : "dúvida", antes:est[h] || null, origem:origem,
       fontes:Object.keys(fs).map(function(k){ return { fonte:k, nivel:fs[k].nivel }; }),
       daF6:Object.keys(fs).filter(function(k){ return k.indexOf("Fase 6") === 0 && fs[k].nivel === "forte"; }).length }; }).filter(function(p){ return p.fontes.length; });
   var boas = todas.filter(function(p){ return p.nota >= 9; }), regra = "9 e 10";
@@ -272,6 +273,7 @@ function coringaRei(s){ var M = fontes(s), antes = (s && s.reiAntes) || js("7e_r
   boas.sort(function(a, b){ return b.nota - a.nota || b.daF6 - a.daF6 || b.origem.length - a.origem.length; });
   var r = { v:1, em:Date.now(), regra:regra, pistas:boas.slice(0, REI_MAX).map(function(p){ return { hip:p.hip, hipotese:p.hip, nota:p.nota, antes:p.antes, gc:HIP[p.hip].gc, leitura:HIP[p.hip].leit, origem:p.origem, fontes:p.fontes }; }),
     fora:todas.filter(function(p){ return p.status === "sai"; }).map(function(p){ return p.hip; }),
+    surpresa:todas.filter(function(p){ return p.status === "surpresa"; }).map(function(p){ return { hip:p.hip, hipotese:p.hip, gc:HIP[p.hip].gc, leitura:HIP[p.hip].leit, origem:p.origem, fontes:p.fontes }; }),
     final:todas.map(function(p){ return { hipotese:p.hip, nota:p.nota, status:p.status, antes:p.antes }; }) };
   try{ localStorage.setItem(KR, JSON.stringify(r)); }catch(x){}
   try{ localStorage.setItem("7e_pontes", JSON.stringify(reiParaPontes(r))); }catch(x){}
@@ -512,5 +514,5 @@ window.f6Validacao = function(){
 window.REI_PORTOES_F7 = window.REI_PORTOES_F7 || function(sugestao, contexto){
   return { passa:true, pendente:true, portoes:[1, 2, 3, 4, 5].map(function(i){ return { portao:i, ok:null, nota:"a definir no próximo bloco" }; }) }; };
 window.REI_EVENTOS_CIDADE = window.REI_EVENTOS_CIDADE || function(cidade){ return Promise.resolve([]); };
-window.F6_NOVA = { ler:ler, rei:function(){ return js(KR); }, reiAntes:function(){ return js("7e_rei_antes"); }, nota:notaDe, sucos:window.SUCOS6, fotos:FOTOS_NOVA_F6, chances:function(){ return chances(ler()); } };
+window.F6_NOVA = { hip:HIP, oposto:OPOSTO, ler:ler, rei:function(){ return js(KR); }, reiAntes:function(){ return js("7e_rei_antes"); }, nota:notaDe, sucos:window.SUCOS6, fotos:FOTOS_NOVA_F6, chances:function(){ return chances(ler()); } };
 })();
