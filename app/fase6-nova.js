@@ -481,7 +481,10 @@ function porta(s){
     '<div class="luz">' + luz + '</div><div class="fl e"></div><div class="fl d"></div></div>' +
     '<div class="n6-fim"><h2 class="n6-q">A porta da Fase 7 se abriu.</h2><button type="button" class="btn" id="n6entra">Entrar na Fase 7</button></div>',
     function(c){ var p = c.querySelector(".n6-porta"), f = c.querySelector(".n6-fim"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      c.querySelector("#n6entra").onclick = function(){ if(ocupado) return; ocupado = true; if(typeof window.f6kChave === "function") return window.f6kChave(); tq();
+      c.querySelector("#n6entra").onclick = function(){ if(ocupado) return; ocupado = true;
+        /* 12/12 · porta da F7 (porta-f7.js): uma vez só, sem cidade guardada, a tela da cidade vem antes do baú; depois segue igual */
+        try{ if(typeof window.F7_PORTA_CIDADE === "function" && window.F7_PORTA_CIDADE(function(){ if(typeof window.f6kChave === "function") return window.f6kChave(); try{ window.f7Chave && window.f7Chave(); }catch(x){} })) return; }catch(x){}
+        if(typeof window.f6kChave === "function") return window.f6kChave(); tq();
         try{ if(typeof window.f7Chave === "function") return window.f7Chave(); }catch(x){} };
       if(calmo){ p.classList.add("fecha", "abre"); f.classList.add("ve"); return; }
       setTimeout(function(){ p.classList.add("fecha"); }, 700);          /* o baú fecha */
@@ -505,12 +508,15 @@ window.f6Validacao = function(){
     '<h2 class="n6-q">Vamos jogar?</h2><button type="button" class="btn" id="n6comeca">Começar</button>',
     function(c){ c.querySelector("#n6comeca").onclick = function(){ if(ocupado) return; tq(); passo(); }; }); };
 /* =====================================================================
-   PRÓXIMO BLOCO (ainda não feito): os 5 portões antes de cada sugestão da Fase 7 e a busca de eventos da cidade.
+   12/12 · FEITO em porta-f7.js (carregado depois deste, só na prévia): a cidade na porta da F7 e os 5 portões (REI_PORTOES_F7 de verdade,
+   aplicado por F7_PORTOES na lista da Fase 7). A busca de eventos (REI_EVENTOS_CIDADE) continua DESLIGADA (REI_BUSCA_EVENTOS = false).
+   Os ganchos abaixo ficam só de reserva, caso porta-f7.js não carregue.
+   (texto de antes) PRÓXIMO BLOCO: os 5 portões antes de cada sugestão da Fase 7 e a busca de eventos da cidade.
    Ganchos prontos, sem efeito hoje (a Fase 7 ainda não chama): quando existirem, a Fase 7 chama REI_PORTOES_F7(sugestao, contexto)
    antes de mostrar cada sugestão (só mostra se "passa") e REI_EVENTOS_CIDADE(cidade) para buscar eventos.
    ===================================================================== */
 window.REI_PORTOES_F7 = window.REI_PORTOES_F7 || function(sugestao, contexto){
   return { passa:true, pendente:true, portoes:[1, 2, 3, 4, 5].map(function(i){ return { portao:i, ok:null, nota:"a definir no próximo bloco" }; }) }; };
 window.REI_EVENTOS_CIDADE = window.REI_EVENTOS_CIDADE || function(cidade){ return Promise.resolve([]); };
-window.F6_NOVA = { ler:ler, rei:function(){ return js(KR); }, reiAntes:function(){ return js("7e_rei_antes"); }, nota:notaDe, sucos:window.SUCOS6, fotos:FOTOS_NOVA_F6, chances:function(){ return chances(ler()); } };
+window.F6_NOVA = { tags:tagsDe, hip:HIP, bau:BAU, ler:ler, rei:function(){ return js(KR); }, reiAntes:function(){ return js("7e_rei_antes"); }, nota:notaDe, sucos:window.SUCOS6, fotos:FOTOS_NOVA_F6, chances:function(){ return chances(ler()); } };
 })();
