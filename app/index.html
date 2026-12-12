@@ -2038,9 +2038,10 @@ const JOGOS={
         pn.textContent = sel.length===NPR ? "Seu prato: "+sel.map(k=>achar(k)[1].toLowerCase()).join(", ").replace(/, ([^,]*)$/," e $1")+"." : sel.length+" de "+NPR; };
       c.querySelectorAll(".ingr button").forEach(b=>b.onclick=()=>{ if(sel.length===NPR) return; const k=b.dataset.k, p=sel.indexOf(k); somJogo();
         if(p>=0){ sel.splice(p,1); b.classList.remove("sel"); } else { sel.push(k); b.classList.add("sel"); }
-        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)){ limao(); } },1800); } });   /* 11/12 · encurtar F2 (ok Vicente+Nizan 12h10, só na prévia): sem os momentos do limão e do sabor; o de olhos fechados que fica é o do cheiro */
+        pinta(); if(sel.length===NPR){ resp.paladar_prato=sel.map(k=>achar(k)[1]); mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(x=>{ if(!x.classList.contains("sel")) x.disabled=true; }); setTimeout(()=>{ if(aindaNoJogo(s)){ if(LIMAO_ESCONDIDO){ resp.paladar_viagem="curta"; fim(true); } else limao(); } },1800); } });   /* 11/12 · encurtar F2 (ok Vicente+Nizan 12h10, só na prévia): sem os momentos do limão e do sabor; o de olhos fechados que fica é o do cheiro */
       /* viagem do limão: 15 s só com a gota de limão; quem volta ao app faz a versão completa (limão e milkshake) */
       /* 04/12 noite (Bloco 1, item 4, pedido do Daniel): sempre os dois momentos, primeiro o limão e depois o doce (milkshake); escolheu um, já passa */
+      const LIMAO_ESCONDIDO=true;   /* 12/12 13h58 · Daniel: o limão sai até ser corrigido (imagem de limão com áudio de milkshake); volta só com o ok dele */
       const FOTOV={"Limão":"viagem-limao.webp?v=2","Milkshake":"viagem-milkshake.webp"}; let NOME_SB="Milkshake";
       function limao(){ const volta=!NOITE_ACENDE; resp.paladar_viagem=volta?"completa":"limao";   /* 12/12 · Daniel 10h54: o limão volta, corrigido: só o limão (sem o milkshake junto, que era o que 'falava de milkshake'), e a pergunta é se ela sentiu o gosto */
         const pergunta=c3=>{ if(!aindaNoJogo(s)) return; try{ localStorage.setItem("7e_paladar_viagem","1"); }catch(_){} fundo(s);
@@ -3078,7 +3079,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=77"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=78"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=30"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->

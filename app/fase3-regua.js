@@ -67,7 +67,7 @@ const CURIOSIDADES = [
 
 /* 04/12 noite (Daniel, item 9): cada curiosidade ganha uma foto real que já existe no app e um cartão mais bonito */
 const CURIO_FOTO = [()=>window.fotoF1&&fotoF1("equilibrio","Dançar"), ()=>window.fotoF1&&fotoF1("olfato","Perfume de quem você ama"),
-  ()=>(NO_SITE?"/app/":"")+"viagem-limao.webp?v=2", ()=>window.fotoF1&&fotoF1("equilibrio","Andar de bicicleta"), ()=>window.fotoF1&&fotoF1("tato","Abraço apertado")];
+  ()=>null /* 12/12 13h58 · limão escondido (Daniel) */, ()=>window.fotoF1&&fotoF1("equilibrio","Andar de bicicleta"), ()=>window.fotoF1&&fotoF1("tato","Abraço apertado")];
 function rgCurio(i,titulo){ const k=i%CURIOSIDADES.length, t=CURIOSIDADES[k]; let f=null; try{ f=CURIO_FOTO[k]&&CURIO_FOTO[k](); }catch(e){}
   return `<div class="rg-curio2">${f?`<span class="rg-cft"><img src="${f}" alt="" onerror="this.parentNode.remove()"></span>`:""}<div class="rg-ctx"><b>${window.ICONE7?ICONE7("brilho","p"):""}${esc(titulo||"Você sabia?")}</b><p>${esc(t)}</p></div></div>`; }
 
