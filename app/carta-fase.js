@@ -22,9 +22,21 @@ function nomeDela(){ try{ if(typeof NOME === "function" && NOME()) return NOME()
 function titulo(){ var n = nomeDela(); return n ? n + ", olha o que você me contou" : "Olha o que você me contou"; }
 
 /* as 3 escolhas da fase (só o que ela escolheu) */
+function semAcento(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function fotoDoItem(t){ var s = semAcento(String(t).replace(/^(o seu 10|na pele|no corpo|o tempo|o olhar ve primeiro)\s*:\s*/i, "").replace(/^\d+\s*[·:-]\s*/, "")).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  var nome = String(t).replace(/^[^:]*:\s*/, "").replace(/^\d+\s*[·:-]\s*/, "").trim();
+  try{ for(var i = 0; i < SENT.length; i++){ var j = SENT[i].o.indexOf(nome); if(j >= 0) return foto(SENT[i].id, j); } }catch(x){}   /* item que também é escolha da Fase 1: a foto dele mesmo */
+  var A = window.FOTOS_ACERVO || [], f = null;
+  if(s.length >= 5){ f = A.filter(function(a){ return a.replace(/^[a-z]+-/, "").replace(/\.\w+$/, "") === s; })[0] || (s.length >= 10 ? A.filter(function(a){ return a.indexOf(s) >= 0; })[0] : null); }
+  if(!f) try{ f = (window.NOITE_FOTO_TEMA && NOITE_FOTO_TEMA(t)) || (window.NOITE_FOTO && NOITE_FOTO(t)); }catch(x){}
+  return f ? PASTA + "fotos-canva/" + f : ""; }
+window.FOTO_DO_ITEM = fotoDoItem;
 function escolhas(n){ var L = [];
   try{ if(window.FICHA && FICHA.daFases12) FICHA.daFases12(resp, pos); }catch(x){}
-  try{ if(n === 2 && window.F2J_DESC) L = F2J_DESC().map(function(x){ return { t:x.rot + ": " + x.v, img:x.img || "" }; }); }catch(x){}
+  /* 12/12 · erro 5: no fecho da F2, "O tempo" mostra o que ela achou e quanto foi (não a frase de acerto do jogo) */
+  try{ if(n === 2 && window.F2J_DESC) L = F2J_DESC().map(function(x){ var v = x.v;
+    if(/tempo/i.test(x.rot) && x.num){ var m = String(x.num).split("→"); v = "você achou " + m[0].trim() + " min, foram " + (m[1] || "").replace(/min/, "").trim() + " min"; }
+    return { t:x.rot + ": " + v, img:x.img || "" }; }); }catch(x){}
   if(!L.length) try{ L = (FICHA.destaques(n) || []).map(function(x){ return { t:x.t, img:x.img || "" }; }); }catch(x){}
   /* 10/12 · correções do time, item 1: a carta nunca sai vazia. Fase 6: o que ela confirmou; senão, o 10 dela e as escolhas da Fase 1 */
   if(n === 6) try{ var P = window.F6_PONTES ? F6_PONTES() : null, C = P && P.pontes ? P.pontes.filter(function(p){ return p.passou && p.leitura; }).map(function(p){ return { t:p.leitura, img:"" }; }) : [];
@@ -33,11 +45,12 @@ function escolhas(n){ var L = [];
   /* 10/12 · hackathon F3: a carta do fim da Fase 3 abre com o 10 dela, nas palavras dela (antes mostrava 9, 7 e 5 e esquecia o 10) */
   if(n === 3) try{ var d10 = window.F7_SUCO ? F7_SUCO().seu_10 : null;
     if(d10 && d10.o_que && !L.some(function(y){ return y.t.indexOf(d10.o_que) >= 0; })){ L.unshift({ t:"O seu 10: " + d10.o_que, img:"" }); } }catch(x){}
-  if(L.length < 3) try{ (FICHA.destaques(1) || []).forEach(function(x){ if(L.length < 3 && x && x.t && !L.some(function(y){ return y.t === x.t; })) L.push({ t:x.t, img:x.img || "" }); }); }catch(x){}
+  /* 12/12 · Sala 33 (erros 5 e 7 do Daniel): as cartas das Fases 2 a 7 NÃO completam mais com as escolhas e as fotos da Fase 1
+     (o fecho da F3 mostrava "9 · Um fim de semana sem pressa" com a foto da mesa da F1). Cada cartão usa a foto DO PRÓPRIO item:
+     pelo nome no acervo (fotos-indice.js) ou pelo assunto da frase; sem foto certa, o cartão fica só com o texto. */
+  if(L.length < 3 && (n === 1 || !L.length)) try{ (FICHA.destaques(1) || []).forEach(function(x){ if(L.length < 3 && x && x.t && !L.some(function(y){ return y.t === x.t; })) L.push({ t:x.t, img:x.img || "" }); }); }catch(x){}
   L = L.filter(function(x){ return x && x.t; }).slice(0, 3);
-  /* 10/12 · hackathon F2: cartão sem foto ganha a foto de uma escolha dela da Fase 1 (nunca cartão branco) */
-  try{ var F1 = (FICHA.destaques(1) || []).filter(function(x){ return x && x.img; }).map(function(x){ return x.img; }), k = 0;
-    L.forEach(function(x){ if(!x.img){ while(k < F1.length && L.some(function(y){ return y.img === F1[k]; })) k++; if(k < F1.length) x.img = F1[k++]; } }); }catch(x){}
+  L.forEach(function(x){ if(!x.img){ var f = fotoDoItem(x.t); if(f && !L.some(function(y){ return y.img === f; })) x.img = f; } });
   /* 10/12 · hackathon: a carta nunca sai vazia */
   if(!L.length) L = [{ t:"Você chegou até aqui, no seu ritmo.", img:"" }];
   return L; }
@@ -63,7 +76,21 @@ css.textContent =
  "#cfx .cf-segue{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:58px;border-radius:999px;background:var(--luz-acao,#f2b84b);color:var(--luz-acao-texto,#15110a);font:800 20px 'Atkinson Hyperlegible',Manrope,sans-serif;display:flex;align-items:center;justify-content:center}" +
  "#cfx .cf-manda{all:unset;cursor:pointer;min-height:48px;padding:0 16px;font:700 18px 'Atkinson Hyperlegible',Manrope,sans-serif;color:var(--luz-texto,#f4ead8);text-decoration:underline;text-underline-offset:4px;display:flex;align-items:center}" +
  "#cfx .cf-msg{font-size:18px;color:var(--luz-texto,#f4ead8);margin:0;min-height:1em}" +
- "@media (prefers-reduced-motion:reduce){#cfx .cf-planta img{transition:none}}";
+ "@media (prefers-reduced-motion:reduce){#cfx .cf-planta img{transition:none}}" +
+ /* 12/12 · erro 1 do Daniel ("tá branco isso aí"): na linha Noite que acende a carta é azul-noite, fotos grandes como cartões que flutuam
+    (sombra longa + fio de luz em cima), letra creme; o dourado só no título da fase e no botão */
+ "#cfx.noite{background:linear-gradient(180deg,#111B3D,#0A1128)}" +
+ "#cfx.noite .cf-carta{background:transparent;color:#F4ECDC;border:0;box-shadow:none;padding:6px 2px 10px}" +
+ "#cfx.noite .cf-med{width:72px;height:72px}" +
+ "#cfx.noite .cf-fase{color:#F5C542;font-family:'Nunito Sans',sans-serif}" +
+ "#cfx.noite h2{color:#F4ECDC;font-family:Fraunces,Georgia,serif}" +
+ "#cfx.noite .cf-esc{gap:12px;border:0!important;box-shadow:none!important;outline:0!important;background:none!important;transform:none!important}#cfx.noite .cf-esc:not(.um):not(.dois){grid-template-columns:1fr 1fr}#cfx.noite .cf-esc:not(.um):not(.dois) div:first-child{grid-column:1/-1}" +
+ "#cfx.noite .cf-esc div{background:#111B3D;border:0;border-top:2px solid rgba(245,197,66,.75);border-radius:18px;box-shadow:0 22px 40px -14px rgba(0,0,0,.7)}" +
+ "#cfx.noite .cf-esc img{aspect-ratio:4/3}#cfx.noite .cf-esc div:first-child img{aspect-ratio:16/10}" +
+ "#cfx.noite .cf-esc span{color:#F4ECDC;font-family:'Nunito Sans',sans-serif;font-size:18px;text-align:left;padding:10px 12px 12px}" +
+ "#cfx.noite .cf-esc .semfoto{justify-content:center;min-height:96px}" +
+ "#cfx.noite .cf-cresce{color:#F4ECDC}" +
+ "#cfx.noite .cf-segue{background:linear-gradient(180deg,#FFD866,#F5C542);color:#0A1128;box-shadow:0 5px 0 #b8891a}";
 document.head.appendChild(css);
 
 /* a imagem da carta (para mandar): montada no celular, nada vai para o servidor */
@@ -91,7 +118,7 @@ var CF_VISTA = {};   /* 11/12 · Ester bug 4: a mesma carta não abre 2 vezes na
 window.mostraCartaoFase = function(n){
   if(!(n >= 1 && n <= 7) || document.getElementById("cfx") || cartaRepete(n) || CF_VISTA[n]) return; CF_VISTA[n] = 1;
   var L = escolhas(n), antes = PLANTA[Math.max(0, Math.min(6, n - 1))], depois = PLANTA[Math.max(0, Math.min(6, n))];
-  var d = document.createElement("div"); d.id = "cfx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
+  var d = document.createElement("div"); d.id = "cfx"; if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) d.className = "noite"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
   d.innerHTML = '<div class="cf-carta"><img class="cf-med" src="' + MEDALHAO + '" alt="7entidos">' +
     '<p class="cf-fase">Fase ' + n + ' · ' + e(NOME_FASE[n]) + '</p><h2>' + e(titulo()) + '</h2>' +
     (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
