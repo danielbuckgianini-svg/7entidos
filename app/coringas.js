@@ -432,15 +432,28 @@ var SIT = [
   { id:"mes",    f:"14", q:"E se pudesse aprender uma coisa nova este mês?", ops:[
     { t:"Crochê ou cerâmica", h:["criar","tato","calma"] }, { t:"Uma dança nova", h:["movimento","agito","musica"] },
     { t:"Uma receita de outro país", h:["paladar","novidade"] }, { t:"Um curso junto com uma amiga", h:["aprender","companhia"] },
-    { t:"Montar o meu roteiro de passeios", h:["planejar","viagem"] } ] } ];
+    { t:"Montar o meu roteiro de passeios", h:["planejar","viagem"] } ] },
+  { id:"domingo", f:"32", q:"E se o domingo inteiro fosse só seu?", ops:[
+    { t:"Fico na rede, sem hora", h:["calma","sozinha","silencio"] }, { t:"Pego a estrada para um lugar novo", h:["viagem","novidade","deixar"] },
+    { t:"Faço almoço para todo mundo", h:["familia","cuidar","paladar"] }, { t:"Planejo a semana com calma", h:["planejar"] },
+    { t:"Chamo as amigas para sair", h:["gente","agito"] } ] },
+  { id:"barco", f:"26", q:"E se ganhasse um passeio de barco?", ops:[
+    { t:"Levo as amigas comigo", h:["gente","companhia","agito"] }, { t:"Vou sozinha, olhando o mar", h:["mar","sozinha","calma"] },
+    { t:"Pergunto tudo do roteiro antes", h:["planejar"] }, { t:"Topo na hora, sem saber aonde vai", h:["deixar","novidade","viagem"] } ] },
+  { id:"jardim", f:"25", q:"E se uma vizinha pedisse ajuda no jardim?", ops:[
+    { t:"Ajudo e aprendo com ela", h:["aprender","cuidar"] }, { t:"Ajudo e levo um café", h:["companhia","paladar","cuidar"] },
+    { t:"Ajudo, mas no meu horário", h:["planejar"] }, { t:"Chamo mais gente para ajudar", h:["gente"] },
+    { t:"Faço um canteiro do meu jeito", h:["criar","natureza"] } ] } ];
 var DOM_C5 = function(h){ return SIT.filter(function(s){ return s.ops.some(function(o){ return o.h.indexOf(h) >= 0; }); }).length >= 2; };   /* 2 situações ou mais: cada hipótese joga 2 vezes */
 function jogadaC5(st, a, depois){ st.sitUsadas = st.sitUsadas || [];
   var cand = SIT.filter(function(s){ return st.sitUsadas.indexOf(s.id) < 0 && s.ops.some(function(o){ return o.h.indexOf(a.h) >= 0; }) && s.ops.filter(function(o){ return o.h.indexOf(a.h) < 0; }).length >= 2; });
+  if(!cand.length) cand = SIT.filter(function(s){ return s.ops.some(function(o){ return o.h.indexOf(a.h) >= 0; }) && s.ops.filter(function(o){ return o.h.indexOf(a.h) < 0; }).length >= 2; });   /* acabaram as novas: repete uma situação */
   if(!cand.length) return false;
   /* prefere a situação que as outras hipóteses em jogo menos precisam (para cada uma ter as 2 jogadas dela) */
   var outras = st.alvos.filter(function(x){ return x !== a && precisa(st, x); }).map(function(x){ return x.h; });
   function pesa(s){ return outras.filter(function(h){ return s.ops.some(function(o){ return o.h.indexOf(h) >= 0; }); }).length; }
   cand = embaralha(cand).sort(function(x, y){ return pesa(x) - pesa(y); });
+  cand.sort(function(x, y){ return (st.sitUsadas.indexOf(x.id) >= 0) - (st.sitUsadas.indexOf(y.id) >= 0); });
   var s = cand[0]; st.sitUsadas.push(s.id);
   var alvo = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) >= 0; }))[0];
   var opp = OPOSTO[a.h] || [], resto = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) < 0; }));
