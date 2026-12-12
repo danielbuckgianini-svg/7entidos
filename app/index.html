@@ -37,7 +37,7 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=19"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=20"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -3207,7 +3207,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
   }catch(e){}
 })();
 </script>
-<script src="medicao.js?v=6"></script>
+<script src="medicao.js?v=7"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
 <script src="ponte-app.js?v=3"></script>
 <script src="/js/consentimento.js?v=20261203"></script>
@@ -3248,7 +3248,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'aviso-plano.js?v=7"><\/script>')</script>
 <!-- 02/12 · Bloco C: a tela da trava (planos). App Android novo: só Google Play; app Android antigo: nenhuma oferta; navegador: Pix do site. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=22"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=23"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=8"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=9"><\/script>')</script>

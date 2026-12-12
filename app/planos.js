@@ -81,7 +81,7 @@ function canal(){
 function plano(){ try{ return window.LIB ? LIB.plano() : { tipo:"gratis" }; }catch(e){ return { tipo:"gratis" }; } }
 function dataCurta(ts){ var d = new Date(ts); return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
 function linhaPlano(){
-  var p = plano(); if(p.tipo === "gratis") return "";
+  var p = plano(); if(p.tipo === "gratis" || p.oferta) return "";   /* 12/12 · link B (?oferta=depois): ela não comprou, não mostra "Sua Recarga vale" */
   var ate = p.ate && p.ate - Date.now() < 3000*864e5 ? " até " + dataCurta(p.ate) : "";
   return '<p class="pl-seu">' + (soRecarga() ? "Sua Recarga vale" : "Seu plano: ") + ' <b>' + (soRecarga() ? "" : NOME[p.tipo]) + ate + '</b></p>';
 }

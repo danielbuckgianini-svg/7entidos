@@ -71,6 +71,19 @@ function planosGuardados(){
   if(p && ORDEM_PLANO[p.tipo] && data(p.ate)) L.push({ tipo:p.tipo, ate:data(p.ate) });
   return L;
 }
+/* 12/12 17h · TESTE A x B da Recarga (teste-recarga-duda-1212, Daniel 14h56 e 17h04): LINK B = /app/?oferta=depois.
+   Quem entra pelo link B usa o app como quem tem a Recarga (mesma régua do Pro, sem cobrança na Fase 2), sem pagar.
+   A oferta da Recarga só aparece depois do valor: quando a Fase 7 já está aberta há OFERTA_DIAS dias (as surpresas chegam
+   todo dia). Aí o plano volta a ser o Grátis: as fases já abertas continuam abertas, e a Recarga aparece no Hall da Fase 7.
+   OFERTA_DIAS = 3 é PROVISÓRIO (sem estudo; o Sérgio mede no teste). Quem não usa o link B não muda nada. */
+var K_OFERTA = "7e_oferta_depois", OFERTA_DIAS = 3;
+(function(){ try{ if(new URLSearchParams(location.search).get("oferta") === "depois" && !localStorage.getItem(K_OFERTA)) localStorage.setItem(K_OFERTA, String(Date.now())); }catch(e){} })();
+function ofertaDepois(){ try{ return !!localStorage.getItem(K_OFERTA); }catch(e){ return false; } }
+function presenteB(){
+  if(!ofertaDepois()) return false;
+  var s = estado(), a7 = s.abriu[7] != null ? s.abriu[7] : (s.abriuPlano && s.abriuPlano[7]);
+  return a7 == null || diaDe(agora()) - diaDe(a7) < OFERTA_DIAS;
+}
 function plano(){
   var t = agora(), pv = previa();
   if(jornada() && !pv.plano) return { tipo:"premium", ate:t + (window.VIP ? 30 : 3650)*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
@@ -81,6 +94,7 @@ function plano(){
     else if(!anterior || x.ate > anterior.ate) anterior = x;
   });
   if(ativo) return { tipo:ativo.tipo, ate:ativo.ate, anterior:null };
+  if(!pv.plano && presenteB()) return { tipo:"pro", ate:null, anterior:null, oferta:"depois" };   /* link B: Recarga de presente até a oferta */
   return { tipo:"gratis", ate:null, anterior:anterior };
 }
 
@@ -207,7 +221,7 @@ window.LIB = {
   abreEm:function(n){ return abreEm(n); }, info:info, atual:atual, aberta:function(n){ return info(n).aberta; },
   terminou:terminou, quando:quando, hora:hora,
   precisaPlano:function(n){ return precisaPlano(n, estado()); }, regraNova:regraNova, androidApp:androidApp,
-  _estado:estado, _previa:previa, jornada:jornada,
+  _estado:estado, _previa:previa, jornada:jornada, ofertaDepois:ofertaDepois,
   /* 10/12 · correções do time, item 2 (SÓ NA PRÉVIA): "Seguir para a Fase N" abre a fase na hora, sem esperar o dia seguinte nem a Recarga.
      Marca a anterior como terminada (sem disparar a carta de novo) e a fase como aberta para sempre. Fora da prévia não faz nada. */
   abreJa:function(n){ if(!ehPrevia() || !(n >= 2 && n <= 7)) return false; var s = estado(), t = agora();

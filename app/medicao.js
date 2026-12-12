@@ -26,7 +26,16 @@
   function salva() { try { localStorage.setItem("7e_uso", JSON.stringify(uso)); } catch (e) {} }
   salva();
 
+  /* 12/12 · teste A x B da campanha da Duda (teste-recarga-duda-1212): a etiqueta do link (utm_campaign, ex.: duda_30-45_A / duda_30-45_B)
+     fica guardada no celular na chegada e vai junto em todo evento, como "link". Só a etiqueta: nada da pessoa. */
+  var link = "";
+  try { var q = new URLSearchParams(location.search), uc = q.get("utm_campaign");
+    if (uc && /^[A-Za-z0-9_-]{1,40}$/.test(uc)) localStorage.setItem("7e_link", uc);
+    link = localStorage.getItem("7e_link") || "";
+    if (localStorage.getItem("7e_oferta_depois")) link = (link || "sem_etiqueta") + "|oferta_depois"; } catch (e) {}
+
   function ev(nome, extra) {
+    if (link) { extra = extra || {}; if (extra.link == null) extra.link = link; }
     if (NA_PREVIA) { try { var l = JSON.parse(localStorage.getItem("7e_medicao_previa") || "[]"); var q = { e: nome, t: Date.now() };
       if (extra) for (var k2 in extra) q[k2] = extra[k2]; l.push(q); localStorage.setItem("7e_medicao_previa", JSON.stringify(l.slice(-80))); } catch (e) {} return; }
     try {
@@ -121,8 +130,10 @@
         return o.apply(this, arguments); }; window.jfAbre._med = 1; }
       var P = window.PLANOS;
       if (P && typeof P.abre === "function" && !P.abre._med) { var pa = P.abre; P.abre = function (origem) {
-        try { ultima = "porta_" + origem; ev("porta_vista", { origem: String(origem) }); } catch (e) {}
-        return pa.apply(this, arguments); }; P.abre._med = 1; }
+        var r = pa.apply(this, arguments);
+        /* 12/12: só conta quando a tela da Recarga aparece de verdade (no link B e para quem já tem plano ela não abre) */
+        try { Promise.resolve(r).then(function (ok) { if (ok === false) return; ultima = "porta_" + origem; ev("porta_vista", { origem: String(origem) }); }); } catch (e) {}
+        return r; }; P.abre._med = 1; }
     }
     window.addEventListener("load", function () { setTimeout(liga, 0); });
     var saiu = false;
