@@ -73,6 +73,7 @@ css.textContent =
 "html.noiteA .f6k-leque figure{position:absolute;top:10px;left:50%;width:46%;margin:0;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid #f4ecdc;box-shadow:0 16px 34px rgba(0,0,0,.5);transform-origin:50% 120%}" +
 "html.noiteA .f6k-leque figure img{width:100%;height:100%;object-fit:cover;display:block}" +
 "html.noiteA .f6k-leque figure span{position:absolute;left:6px;right:6px;bottom:8px;background:rgba(10,17,40,.82);color:#f4ecdc;font:700 18px/1.15 'Nunito Sans',system-ui,sans-serif;padding:4px 6px;border-radius:14px;text-align:center;white-space:normal;overflow-wrap:anywhere}" +   /* 12/12 · erro 10.4: "Gente quer..." saía cortado */
+"html.noiteA .f6k-leque:not(.n1) figure:nth-child(1) span{right:52%;left:4px;padding:4px 4px}html.noiteA .f6k-leque.n3 figure:nth-child(3) span,html.noiteA .f6k-leque.n2 figure:nth-child(2) span{left:52%;right:4px;padding:4px 4px}" +   /* 12/12 · erro 10.4: o nome das fotos dos lados ficava embaixo da foto do meio ("Gente quer...") */
 "html.noiteA .f6k-leque figure:nth-child(1){transform:translateX(-50%) rotate(-12deg) translateX(-38%)}" +
 "html.noiteA .f6k-leque figure:nth-child(2){transform:translateX(-50%);z-index:2}" +
 "html.noiteA .f6k-leque figure:nth-child(3){transform:translateX(-50%) rotate(12deg) translateX(38%)}" +

@@ -699,6 +699,7 @@ function fotoLivre(t, usadas){ var resto = String(t || "").replace(/^E também /
   for(var g = 0; g < 4 && resto; g++){ p = NOITE_PILULA(resto); f = FOTO_PISTA[p] || NOITE_FOTO_TEMA(resto); if(!f || usadas[f]) f = LEQUE_EXTRA[p] || null; if(f && !usadas[f]) return { f:f, p:p };
     var i = resto.search(/,\s|\se\s/); resto = i > 0 ? resto.slice(i + 2).replace(/^e\s+/, "") : ""; }
   return null; }
+window.F6_LEQUE = function(g){ return leque(g); };   /* para conferir na prévia */
 function leque(guardo){ var usadas = {}, F = guardo.slice(0, 3).map(function(t){ var x = fotoLivre(t, usadas);
     /* 11/12 · rejogo item 4: "Confirmei 2 coisas" e mostrava 1 (a 2ª não achava foto). Agora cada coisa confirmada aparece: sem foto do tema, usa uma das fotos da Brisa ainda não usada, com o nome da coisa */
     if(!x){ var pl = (window.NOITE_PILULA && NOITE_PILULA(t)) || cap(String(t).replace(/^E também /i, "").split(/[,.]/)[0].split(/\s+/).slice(0, 3).join(" ")), f2 = LEQUE_EXTRA[pl] || Object.keys(LEQUE_EXTRA).map(function(k){ return LEQUE_EXTRA[k]; }).filter(function(f){ return !usadas[f]; })[0];
