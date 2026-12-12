@@ -36,7 +36,7 @@ function escolhas(n){ var L = [];
   /* 12/12 · erro 5: no fecho da F2, "O tempo" mostra o que ela achou e quanto foi (não a frase de acerto do jogo) */
   try{ if(n === 2 && window.F2J_DESC) L = F2J_DESC().map(function(x){ var v = x.v;
     if(/tempo/i.test(x.rot) && x.num){ var m = String(x.num).split("→"); v = "você achou " + m[0].trim() + " min, foram " + (m[1] || "").replace(/min/, "").trim() + " min"; }
-    return { t:x.rot + ": " + v, img:x.img || "" }; }); }catch(x){}
+    return { t:x.rot + ": " + v, img:x.img || "", svg:x.svg || "" }; }); }catch(x){}
   if(!L.length) try{ L = (FICHA.destaques(n) || []).map(function(x){ return { t:x.t, img:x.img || "" }; }); }catch(x){}
   /* 10/12 · correções do time, item 1: a carta nunca sai vazia. Fase 6: o que ela confirmou; senão, o 10 dela e as escolhas da Fase 1 */
   if(n === 6) try{ var P = window.F6_PONTES ? F6_PONTES() : null, C = P && P.pontes ? P.pontes.filter(function(p){ return p.passou && p.leitura; }).map(function(p){ return { t:p.leitura, img:"" }; }) : [];
@@ -50,7 +50,7 @@ function escolhas(n){ var L = [];
      pelo nome no acervo (fotos-indice.js) ou pelo assunto da frase; sem foto certa, o cartão fica só com o texto. */
   if(L.length < 3 && (n === 1 || !L.length)) try{ (FICHA.destaques(1) || []).forEach(function(x){ if(L.length < 3 && x && x.t && !L.some(function(y){ return y.t === x.t; })) L.push({ t:x.t, img:x.img || "" }); }); }catch(x){}
   L = L.filter(function(x){ return x && x.t; }).slice(0, 3);
-  L.forEach(function(x){ if(!x.img){ var f = fotoDoItem(x.t); if(f && !L.some(function(y){ return y.img === f; })) x.img = f; } });
+  L.forEach(function(x){ if(!x.img && !x.svg){ var f = fotoDoItem(x.t); if(f && !L.some(function(y){ return y.img === f; })) x.img = f; } });
   /* 10/12 · hackathon: a carta nunca sai vazia */
   if(!L.length) L = [{ t:"Você chegou até aqui, no seu ritmo.", img:"" }];
   return L; }
@@ -90,6 +90,7 @@ css.textContent =
  "#cfx.noite .cf-esc span{color:#F4ECDC;font-family:'Nunito Sans',sans-serif;font-size:18px;text-align:left;padding:10px 12px 12px}" +
  "#cfx.noite .cf-esc .semfoto{justify-content:center;min-height:96px}" +
  "#cfx.noite .cf-cresce{color:#F4ECDC}" +
+ "#cfx .cf-svg{background:#F4ECDC;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:8px}#cfx .cf-svg svg{width:auto;height:100%;max-width:100%}" +
  "#cfx.noite .cf-segue{background:linear-gradient(180deg,#FFD866,#F5C542);color:#0A1128;box-shadow:0 5px 0 #b8891a}";
 document.head.appendChild(css);
 
@@ -121,7 +122,7 @@ window.mostraCartaoFase = function(n){
   var d = document.createElement("div"); d.id = "cfx"; if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) d.className = "noite"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
   d.innerHTML = '<div class="cf-carta"><img class="cf-med" src="' + MEDALHAO + '" alt="7entidos">' +
     '<p class="cf-fase">Fase ' + n + ' · ' + e(NOME_FASE[n]) + '</p><h2>' + e(titulo()) + '</h2>' +
-    (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
+    (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img || x.svg ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt="">' : x.svg ? '<div class="cf-svg">' + x.svg + '</div>' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
     '<div class="cf-planta"><img src="' + PASTA + "fotos-canva/" + antes + '" alt=""><img class="nova" src="' + PASTA + "fotos-canva/" + depois + '" alt="Sua plantinha"></div>' +
     '<p class="cf-cresce">Sua plantinha cresceu.</p></div>' +
     /* 10/12 · hackathon (trava 2 e conflito 2): "Seguir" é SEMPRE o botão principal, preso no pé e visível sem rolar;

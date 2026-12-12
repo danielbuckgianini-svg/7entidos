@@ -121,6 +121,10 @@ button{font-family:inherit}
 .voltar:hover{color:var(--creme)}
 /* PULAR: discreto, no canto de baixo à direita, em todas as telas que pedem resposta ou jogo */
 .pularbtn{all:unset;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;cursor:pointer;color:var(--azul);font-size:16px;padding:10px 14px;border-radius:999px;opacity:.8}
+/* 12/12 · erro 3 do Daniel: nos jogos da Fase 2 o "Pular este jogo" era pequeno no canto e ela não via. Agora é um botão grande, no meio, logo abaixo do jogo */
+html body.emjogo #pularbtn{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom))!important;min-height:56px!important;height:auto!important;box-sizing:border-box;padding:0 26px!important;font-size:19px!important;font-weight:800;opacity:1!important;color:#F4ECDC!important;background:rgba(17,27,61,.92)!important;border:2px solid rgba(245,197,66,.7)!important;display:flex!important;align-items:center;justify-content:center;white-space:nowrap!important;text-decoration:none!important;width:auto!important;max-width:none!important;z-index:40}
+html body.emjogo #pularbtn[hidden]{display:none}
+body.emjogo #palco{padding-bottom:96px}
 /* 11/12 · Ester bug 7: nas telas de fotos da Fase 1, o "Pular" no pé cobria o nome do 5º cartão. Ali ele sobe para a linha do "Tato · 3 de 7 sentidos" */
 body:has(.cena:not(.sai) .id3g) #pularbtn{top:calc(84px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:12px!important;min-height:40px!important;padding:6px 14px!important;box-sizing:border-box}
 .pularbtn:hover,.pularbtn:focus-visible{color:var(--creme);opacity:1;outline:2px solid rgba(245,197,66,.4)}
@@ -1366,7 +1370,7 @@ function desenha(){
   document.getElementById("voltar").hidden = pos===0; /* 02/12 · #2: Voltar em todas as telas (antes sumia em revela, grafico, abre2 e saborear) */
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
-  document.getElementById("pularbtn").textContent = p.t==="jogo" ? "Pular este jogo →" : "Pular →";   /* 10/12 · Vicente 2.5 (só na prévia): diz que pula só o jogo da tela, não o sentido inteiro */
+  document.getElementById("pularbtn").textContent = p.t==="jogo" ? "Pular este jogo →" : "Pular →"; document.body.classList.toggle("emjogo", p.t==="jogo");   /* 10/12 · Vicente 2.5 (só na prévia): diz que pula só o jogo da tela, não o sentido inteiro */
   desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
   window.VOLTA_SUB=null; window.PULA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
 }
@@ -2136,7 +2140,7 @@ const JOGOS={
       aperta(){ const V=[["maos","Aperte bem forte...","Agora solte. Sente a diferença?","Feche as mãos com força."],["maos","De novo: aperte bem forte...","Agora solte. Sente a diferença?","Mais uma vez, as mãos."],["ombros","Agora suba os ombros até as orelhas... bem forte...","Agora solte. Sente a diferença?","Agora os ombros."]];
         abre("Sente-se com as mãos no colo. Você vai apertar e soltar 3 vezes.",()=>{ let k=0;
           const volta=()=>{ if(k>=V.length) return agora(); const [p,ap,so,sub]=V[k++]; let n=5;
-            tela(`${foto(p+"-aperta",sub)}<p class="cj-fala" id="cjfala"></p><p class="cj-sub">${esc(sub)}</p><div class="cj-conta" id="cjn">5</div>`, c=>{
+            tela(`${foto(p+"-aperta",sub)}<p class="cj-fala" id="cjfala"></p><div class="cj-conta" id="cjn">5</div>`, c=>{
               fala(c,[sub,ap]); forte(c,5000); const it=I(()=>{ n--; const e=c.querySelector("#cjn"); if(e) e.textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
               T(()=>{ suave(c); trocaFoto(c,p+"-solta","Mãos e ombros soltos");
                 c.querySelector("#cjn").textContent=""; fala(c,so); T(volta,10000); },5000); }); };
@@ -3192,7 +3196,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=3"><\/script>')</script>
 <!-- 10/12 · Sala 33 · correções do hackathon (pendência sala33-hackathon-1012), branch hackathon-1012 -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=2"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->

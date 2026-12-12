@@ -44,6 +44,8 @@ function prendeBotao(){
   if(!bs.length) return;
   var b = bs[bs.length - 1], r = b.getBoundingClientRect();
   if(r.top + r.height / 2 <= H - 8) return;        /* já está à vista: nada muda */
+  /* 12/12 · erro 10.5 (Vera, Samuel, Ester): no "O seu dia a dia" (toque em quantas quiser) o Seguir preso no pé cobria as opções. Ali ele fica depois delas */
+  if(p.querySelector(".cena:not(.sai) .rt-chips")) return;
   document.documentElement.style.setProperty("--ro-pe-b", folgaPe() + "px");
   b.classList.add("ro-pe");
 }
