@@ -91,6 +91,12 @@ document.head.appendChild(css);
  ".f7c-palco{transform-style:preserve-3d;transition:transform .25s ease-out}.f7c-palco.mexendo{transition:transform .06s linear}" +
  ".f7c:after{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.28),transparent 45%);opacity:var(--go,.0);transition:opacity .3s}" +
  "@media (prefers-reduced-motion:reduce){.f7c-cena.sai .f7c,.f7c-cena.sai .f7c-luz{animation:none}.f7c-palco{transform:none!important;transition:none}.f7c:after{display:none}}"; document.head.appendChild(c3); })();
+/* 12/12 · Sala 33 · erro20: a mandala girando na espera da IA (a regra mora na Fase 6, fase6-akinator.js; se ela não carregou, põe aqui a mesma) */
+(function(){ if(document.getElementById("esp-mandala")) return; var c = document.createElement("style"); c.id = "esp-mandala";
+  c.textContent = window.ESPERA_MANDALA_CSS ? window.ESPERA_MANDALA_CSS() : ".f6k-esp{display:block;width:96px;height:96px;margin:24px auto 12px;background:url('" + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + "mandala-7.webp') center/contain no-repeat;animation:espgira 6s linear infinite}" +
+    ".f6k-esp i{display:none}@keyframes espgira{to{transform:rotate(360deg)}}@keyframes esppulsa{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.04);opacity:1}}" +
+    "@media (prefers-reduced-motion:reduce){.f6k-esp{animation:esppulsa 2.6s ease-in-out infinite;animation-duration:2.6s!important}}";
+  document.head.appendChild(c); })();
 (function(){ var c2 = document.createElement("style"); c2.textContent = ".f7e-ia{margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(32,48,100,.45);font-size:18px;text-align:left}.f7e-ia summary{cursor:pointer;font-weight:800;min-height:44px}.f7e-ia ul{padding-left:20px;margin:8px 0}.f7e-ia li{margin:4px 0}"; document.head.appendChild(c2); })();
 
 function e(t){ return typeof esc === "function" ? esc(t) : String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -271,11 +277,16 @@ function pedeIA(s){ var d = dia(s); if(d.ia) return Promise.resolve(d.ia);
 function origemIA(de){ return (de || []).map(function(x){ return { texto:x }; }); }
 /* 10/12 · correções do time, item 15: a IA chegava a deixar a tela parada ~20 s (até 45 s). Agora ela tem no máximo IA_ESPERA;
    se não chegar, as surpresas vêm da lista do app na hora (a resposta que chegar depois fica guardada, mas não muda nada na tela). */
-var IA_ESPERA = (typeof PREVIA !== "undefined" && PREVIA) ? 4000 : 6000;   /* 10/12 · hackathon F7: espera menor em "Sua companhia" (antes ~10 s) */
+/* 12/12 · Sala 33 · F7 espera: no teste do Elias a IA da F7 levou 35 s no navegador e a cartinha caía na frase pronta.
+   Agora espera até 40 s (com a mandala girando e o texto mudando); depois disso, a lista do app. Se a resposta do dia já está guardada (dia(s).ia), é na hora. */
+var IA_ESPERA = 40000;
 function iaComPrazo(s){ var p = pedeIA(s); return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok({ r:{ status:"usar_banco", motivo:"a IA demorou mais de " + (IA_ESPERA / 1000) + " s" } }); }, IA_ESPERA); })]); }
 /* enquanto espera, a tela muda (nunca parece travada) */
-function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","Quase pronta."], k = 0;
-  var t = setInterval(function(){ var el = document.getElementById(id); if(!el || k >= L.length) return clearInterval(t); el.textContent = L[k++]; }, 2200); }
+/* 12/12 · Sala 33 · F7 espera: a espera pode chegar a 40 s, então uma frase nova a cada 6 s (aos 2,5 s, 8,5 s, 14,5 s… 38,5 s) */
+function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","Olhando de novo o que você me mostrou em cada fase…","Separando uma surpresa com calma…",
+    "Vendo se ela cabe no seu dia de hoje…","Procurando a foto certa…","Falta pouquinho…","Quase pronta."], k = 0;
+  var t = null; function troca(){ var el = document.getElementById(id); if(!el || k >= L.length){ clearInterval(t); return false; } el.textContent = L[k++]; return true; }
+  setTimeout(function(){ if(troca()) t = setInterval(troca, 6000); }, 2500); }
 function pedeAoRei(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
   return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
@@ -426,23 +437,41 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
   var topoBau = window.BAU_IMG && window.BAU_ABERTO && window.BAU_ABERTO() ? '<div class="f7e-brilho">' + window.BAU_IMG(7) + '</div>' : '';
   if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>');
-  else { var cp = document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")) cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); }
+  else { var cp = document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")) cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite" style="text-align:center"></p>'); }
   esperaViva("f7eesp");
-  pedeAoRei(s).then(function(r){
-    /* 11/12 19h35 · Ester bug 5 + Daniel: duas frases seguidas começavam igual ("O silêncio é onde você descansa de verdade, e…" / "…, de preferência…").
-       Agora a cartinha tem no máximo 2 frases e nunca duas com o mesmo começo. */
-    var cmc = function(t){ return String(t || "").toLowerCase().replace(/[^a-zà-ú ]/g, "").split(/\s+/).slice(0, 4).join(" "); };
-    var semRep = function(A, f){ var vis = {}; return A.filter(function(x){ var k = cmc(f(x)); if(!k || vis[k]) return false; vis[k] = 1; return true; }).slice(0, 2); };
-    var C = semRep((r && r.cartinha) || [], function(c){ return c.texto; }), html;
-    if(C.length) html = C.map(function(c){ return '<div class="f7e-carta"><small>Cartinha</small><b>' + e(c.texto) + '</b>' +
-      (c.ideia ? '<p style="margin:8px 0 0;font-weight:800;font-size:19px">Que tal? ' + e(c.ideia) + '</p>' : '') + deOnde(c.origem) + '</div>'; }).join("");
-    else { var L = semRep(pontes().filter(function(p){ return p.passou; }).map(function(p){ return p.leitura; }).filter(Boolean), function(t){ return t; });
-      html = L.length ? '<div class="f7e-carta"><small>Cartinha</small>' + L.map(function(t){ return '<b>' + e(t) + '</b>'; }).join("") + '</div>' : '';
-      /* 10/12 · hackathon: a cartinha nunca sai vazia: sem leitura confirmada, ela traz o que ELA escolheu na Fase 1 */
-      if(!html) try{ var D1 = (window.FICHA && FICHA.destaques ? FICHA.destaques(1) : []).filter(function(x){ return x && x.t; }).slice(0, 3);
-        html = '<div class="f7e-carta"><small>Cartinha</small>' + (D1.length ? '<b>Você me contou que gosta de:</b>' + D1.map(function(x){ return '<b>' + e(x.t) + '</b>'; }).join("") : '<b>Você chegou até aqui, no seu ritmo. Agora eu começo a te fazer surpresas.</b>') + '</div>'; }catch(x){} }
-    mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + brisa("Olha o que eu já sei de você") + '<div class="f7e-sobe">' + html + '</div>' +
+  /* 12/12 · Sala 33 · erro22 (Daniel, 14h15): o baú abria com "Olha o que eu já sei de você" + uma cartinha com a MESMA frase do fim da F6
+     ("A sua energia volta quando tem gente querida por perto."): a F7 abria repetindo e não surpreendia. Agora o baú abre com a 1ª SURPRESA
+     feita para ela (uma coisa para viver hoje): a nº 1 do Rei (a certeza, que vem do 10 dela / do que mais se repete e passou pelo Rei).
+     De onde ela veio fica guardado (d.rei, historico), nunca escrito para ela. Ela já conta como aberta: a manhã não mostra de novo. */
+  var d0 = dia(s);
+  (d0.rei ? Promise.resolve(d0.rei) : pedeAoRei(s).then(guardaRei)).then(function(r){
+    var s2 = ler(), d2 = dia(s2), L = ((d2.rei || {}).sugestoes) || [], i0 = -1, html;
+    L.forEach(function(g, k){ if(i0 < 0 && g && g.texto && !ecoF6(g.texto)) i0 = k; });
+    if(i0 >= 0){ if(L.some(function(g){ return g.fotoV !== 2; })) fotosDoDia(L);
+      if(i0 > 0){ var g0 = L.splice(i0, 1)[0]; L.unshift(g0); }   /* a que não repete a F6 vai na frente */
+      if(!d2.abertas){ d2.abertas = 1; d2.vendo = null; }
+      grava(s2);
+      if(topoBau) topoBau = '<div style="max-width:130px;margin:0 auto">' + window.BAU_IMG(7) + '</div>';   /* o baú pequeno: a carta aparece sem rolar */
+      html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe">' + cartaFoto(L[0], 0) + '</div>'; }
+    else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
+      var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && !ecoF6(t); });
+      html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
+    mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + html +
       '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(){ fx("cartinha", 200); }); }); };   /* Envelope Opening */
+/* 12/12 · Sala 33 · erro22: o que a F6 mostrou no fim (as leituras confirmadas). Uma frase "ecoa a F6" quando traz quase todas as palavras de uma delas. */
+function frasesF6(){ var L = ((js("7e_f6_fim") || {}).frases || []).slice();   /* o que o fim da F6 mostrou (guardado pela F6) */
+  pontes().forEach(function(p){ if(p && p.passou && p.leitura) L.push(p.leitura); });   /* quem terminou a F6 antes de 12/12: as leituras confirmadas */
+  ((js("7e_fase6_ak") || {}).rival || []).forEach(function(t){ if(t) L.push(t); });    /* e o lado que ela escolheu ("Qual dessas é você?") */
+  return L; }
+function ecoF6(t){ var rt = raizes(t); if(!rt.length) return false;
+  return frasesF6().some(function(f){ var rf = raizes(f); if(!rf.length) return false; if(chaveS(f) === chaveS(t)) return true;
+    var em = rf.filter(function(x){ return rt.indexOf(x) >= 0; }).length; return em >= 2 && em / rf.length >= 0.6; }); }
+window.F7_ECO_F6 = ecoF6;   /* para conferir no teste */
+/* guarda as surpresas do dia (uma vez por dia) e põe no histórico (não repete em 14 dias) */
+function guardaRei(r){ var s2 = ler(), d2 = dia(s2); if(d2.rei) return d2.rei;
+  d2.rei = r || { sugestoes:[] }; d2.rei.sugestoes = d2.rei.sugestoes || []; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
+  d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
+  grava(s2); return d2.rei; }
 
 /* =================== COMO VOCÊ SE SENTE (manhã e noite) =================== */
 /* 10/12 · Vicente 7.4 (Bloco E, SÓ NA PRÉVIA): "Agora só uma perguntinha por dia". De manhã, só a palavra (um toque e segue);
@@ -482,10 +511,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(cartaMesPendente(s)) return f7eCartaMes();   /* 10/12 · Íris 8: a carta do mês no 30º dia DELA */
   if(!d.rei && d.volta == null){ d.volta = faltou(s) >= 1; grava(s); }   /* 10/12 · Íris 6 */
   if(!d.rei){ mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia("Preparando a sua carta…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
-    return pedeAoRei(s).then(function(r){ var s2 = ler(), d2 = dia(s2); d2.rei = r || { sugestoes:[] }; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
-      /* o que apareceu hoje entra no histórico (não repete em 14 dias) */
-      d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
-      grava(s2); f7eManha(); }); }
+    return pedeAoRei(s).then(function(r){ guardaRei(r); f7eManha(); }); }   /* 12/12 · erro22: o mesmo guardar da abertura do baú (guardaRei) */
   var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · ' + periodo() + '</div>';
   if(r.sugestoes.some(function(g){ return g.fotoV !== 2; })){ fotosDoDia(r.sugestoes); grava(s); }   /* BLOCO 4: a foto de cada surpresa fica guardada com ela */
   var bauTopo = window.BAU_IMG ? '<div style="max-width:150px;margin:0 auto">' + window.BAU_IMG(7) + '</div>' : '';

@@ -150,9 +150,16 @@ css.textContent =
  ".f6k-ontem .lin button.sel{background:#f5c542;color:#15110a;border-color:#f5c542}" +
  ".f6k-txt{width:100%;box-sizing:border-box;min-height:56px;border-radius:14px;border:1.5px solid rgba(169,179,209,.5);background:#101a3a;color:#f4ecdc;font:400 19px Manrope,system-ui,sans-serif;padding:12px}" +
  ".f6k-sn{display:flex;flex-direction:column;gap:12px;margin-top:22px}.f6k-sn .btn{min-height:56px;font-size:20px}"+
-  ".f6k-esp{display:flex;gap:10px;justify-content:center;margin:24px 0}.f6k-esp i{width:14px;height:14px;border-radius:50%;background:#f5c542;animation:f6kp 1.2s infinite}.f6k-esp i:nth-child(2){animation-delay:.2s}.f6k-esp i:nth-child(3){animation-delay:.4s}@keyframes f6kp{0%,100%{opacity:.25}50%{opacity:1}}@media (prefers-reduced-motion:reduce){.f6k-esp i{animation:none;opacity:.8}}" +
  ".f6k-pico{font:600 26px/1.35 Fraunces,Georgia,serif;margin:16px 0;text-align:center;color:#ffe9a8}";
 document.head.appendChild(css);
+/* 12/12 · Sala 33 · erro20: em toda espera da IA, no lugar das 3 bolinhas amarelas, a mandala colorida do 7entidos girando devagar
+   (1 volta a cada 6 s), com o texto embaixo. Quem pede menos movimento vê a mandala só "respirando" (o !important vence a regra geral do index.html que zera as animações). A mesma regra (id "esp-mandala")
+   também é posta pela Fase 7 se faltar; as telas continuam usando <div class="f6k-esp"> (as bolinhas <i> ficam escondidas). */
+window.ESPERA_MANDALA_CSS = function(){ return ".f6k-esp{display:block;width:96px;height:96px;margin:24px auto 12px;background:url('" + img("mandala-7.webp") + "') center/contain no-repeat;animation:espgira 6s linear infinite}" +
+  ".f6k-esp i{display:none}@keyframes espgira{to{transform:rotate(360deg)}}" +
+  "@keyframes esppulsa{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.04);opacity:1}}" +
+  "@media (prefers-reduced-motion:reduce){.f6k-esp{animation:esppulsa 2.6s ease-in-out infinite;animation-duration:2.6s!important}}"; };
+if(!document.getElementById("esp-mandala")){ var cEsp = document.createElement("style"); cEsp.id = "esp-mandala"; cEsp.textContent = window.ESPERA_MANDALA_CSS(); document.head.appendChild(cEsp); }
 
 /* ---------- as pontes ---------- */
 /* só o pedaço em dúvida (o que o app já sabe não aparece de novo) */
@@ -681,6 +688,8 @@ function pico(s){
       var dela = []; (s.rival || []).forEach(function(t){ var c = curta(t), k = pil(c); if(c && !visto[k]){ visto[k] = 1; dela.push(c); } });
       guardo = gq.concat(resto); guardo = guardo.slice(0, 1).concat(dela, guardo.slice(1)).slice(0, 3); }
     var n = guardo.length;
+    /* 12/12 · Sala 33 · erro22: guarda as frases que o fim da F6 mostrou, para a abertura da F7 nunca repetir nenhuma delas */
+    try{ localStorage.setItem("7e_f6_fim", JSON.stringify({ em:Date.now(), frases:guardo.map(function(t){ return String(t).replace(/^E também /, ""); }) })); }catch(x){}
     falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";
     if(!n && dez) falaFim += " Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ".";
     return mostra('<div class="rot">Fase 6 completa</div><h2>' + e(falaFim) + '</h2>' +
@@ -689,6 +698,7 @@ function pico(s){
       (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
       '<button class="btn" type="button" onclick="f6kChave()">Seguir para a Fase 7 →</button>' + painelIA6(s),
       function(){ try{ vibra([10,40,10]); if(typeof somVitoria === "function") somVitoria(); }catch(x){} }); }
+  try{ localStorage.setItem("7e_f6_fim", JSON.stringify({ em:Date.now(), frases:fim ? [fim] : [] })); }catch(x){}   /* 12/12 · erro22 */
   mostra('<div class="rot">Fase 6 completa</div>' + (fim ? '<p class="f6k-pico">' + e(fim) + '</p>' : '') +
     brisa(falaFim) + (window.plantaFestaHTML ? (function(){ try{ return plantaFestaHTML(6); }catch(x){ return ""; } })() : "") +
     '<button class="btn" type="button" onclick="f6kChave()">Vamos</button>' + painelIA6(s),
