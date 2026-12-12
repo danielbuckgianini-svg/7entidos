@@ -1,5 +1,5 @@
 {
   "ligada": true,
-  "maxPorPessoaDia": 2,
+  "maxPorPessoaDia": 20,
   "nota": "Interruptor da IA das Fases 6 e 7. Para DESLIGAR na hora: troque true por false em \"ligada\" (todo mundo volta para as cartas prontas do app). maxPorPessoaDia = quantas vezes por dia cada pessoa pode usar a IA."
 }
