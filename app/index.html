@@ -1299,9 +1299,14 @@ function telaHistFase(){ try{ const m=/Fase\s*(\d)/.exec((document.getElementByI
 function telaHistFoto(){ const o={}; try{ o.f3=F3?JSON.stringify(F3):null; }catch(e){} try{ if(window.rgFoto) o.rg=rgFoto(); }catch(e){} try{ if(window.tiFoto) o.ti=tiFoto(); }catch(e){} return o; }
 window.telaHistGuarda=function(html,depois){ if(telaHistVoltando) return; const f=document.body.classList.contains("emf3")?telaHistFase():0;
   if(f<3||f>5){ if(f>5) TELA_HIST.length=0; return; }
-  const u=TELA_HIST[TELA_HIST.length-1]; if(u&&u.html===html) return;
-  TELA_HIST.push({html,depois,fase:f,topo:(document.getElementById("const")||{}).innerHTML||"",foto:telaHistFoto()}); if(TELA_HIST.length>80) TELA_HIST.shift();
+  const chave=telaHistChave(html), u=TELA_HIST[TELA_HIST.length-1]; if(u&&u.chave===chave) return;   /* a mesma página redesenhada (ex.: marcou a 1ª opção) não conta como página nova */
+  TELA_HIST.push({html,depois,chave,fase:f,topo:(document.getElementById("const")||{}).innerHTML||"",foto:telaHistFoto()}); if(TELA_HIST.length>80) TELA_HIST.shift();
   try{ history.replaceState(history.state,"",location.pathname+location.search+"#fase"+f); }catch(e){} };   /* o endereço acompanha a fase (pista erro17_pista_1408) */
+/* o que identifica a página: os títulos e as fotos dela (as dicas que mudam a cada toque ficam de fora) */
+function telaHistChave(html){ try{ const d=document.createElement("div"); d.innerHTML=html;
+  const t=[...d.querySelectorAll(".rot,h2,h3,.rg-q")].map(e=>e.textContent.replace(/\s+/g," ").trim()).join("|");
+  const im=[...d.querySelectorAll("img")].map(e=>e.getAttribute("src")||"").filter(x=>!/brisa/i.test(x)).join("|");
+  return t+"#"+im; }catch(e){ return html; } }
 window.telaHistLimpa=function(){ TELA_HIST.length=0; };
 function telaHistVolta(){ if(TELA_HIST.length<2) return false;
   TELA_HIST.pop(); const t=TELA_HIST[TELA_HIST.length-1], o=t.foto||{};
