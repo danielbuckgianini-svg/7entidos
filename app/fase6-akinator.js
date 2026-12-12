@@ -597,7 +597,14 @@ var FOTO_LEIT = [[/gente querida|quem você ama|alguém querido|vem dividid/i,"r
   [/sabor/i,"regua-comer-uma-fruta-docinha.png"],[/cheiro/i,"cheiro-roupa-limpa.png"],[/\bsom\b/i,"ouvir-passarinhos-de-manha.png"],[/toque/i,"pele-maos-dadas.png"],[/olhos/i,"olhar-flores-coloridas.png"],
   [/sentidos/i,"olhar-flores-coloridas.png"],[/movimento|agito/i,"regua-dancar-sozinha-na-sala.png"],[/desligar|ritmo mais lento|calma/i,"regua-balancar-na-rede.png"],[/novo te acende|desafio/i,"movimento-subir-uma-trilha.png"],
   [/agrado/i,"regua-pao-quentinho-com-manteiga.png"],[/apressa|seu jeito|de sempre/i,"regua-arrumar-a-casa-do-meu-jeito.png"]];
-function fotoArq(t){ t = String(t || ""); var f = window.NOITE_FOTO_TEMA ? NOITE_FOTO_TEMA(t) : null; if(f) return f;
+/* 12/12 · erro 10.2 (Vicente, Bento): a mesma foto servia para pistas diferentes ("Cuidar" e "Silêncio" com a mulher na varanda) e "Verde e água"
+   era uma mulher no calçadão. Agora cada pista (a pílula) tem a SUA foto; só o que não for pista usa o assunto da frase. */
+var FOTO_PISTA = { "Silêncio":"tesouro-um-momento-de-silencio-so-meu.png", "Verde e água":"olhar-cachoeira.png", "Ar livre":"tesouro-caminhar-ao-ar-livre.png",
+  "Gente querida":"regua-companhia-com-alguem-que-voce-ama.png", "Família":"regua-almoco-de-domingo-com-a-familia-toda.png", "Amigas":"regua-rir-muito-com-as-amigas.png",
+  "Alegria":"corpo-coracao-acelerado-de-alegria.png", "Lembranças":"regua-estado-com-uma-lembranca-boa-junto.png", "Cuidar":"tesouro-cozinhar-para-quem-eu-gosto.png",
+  "Sabor":"regua-comer-uma-fruta-docinha.png", "Música":"ouvir-roda-de-samba.png", "Dança":"tesouro-dancar-em-casa-do-meu-jeito.png", "Descanso":"corpo-deitar-na-rede.png" };
+function fotoArq(t){ t = String(t || ""); var pp = window.NOITE_PILULA ? NOITE_PILULA(t) : null; if(pp && FOTO_PISTA[pp]) return FOTO_PISTA[pp];
+  var f = window.NOITE_FOTO_TEMA ? NOITE_FOTO_TEMA(t) : null; if(f) return f;
   for(var i = 0; i < FOTO_LEIT.length; i++){ if(FOTO_LEIT[i][0].test(t)) return FOTO_LEIT[i][1]; } return "corpo-respirar-fundo.png"; }
 function fotoQ(t){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_SRC)) return ""; return '<div class="f6k-fotoq"><img src="' + NOITE_FOTO_SRC(fotoArq(t)) + '" alt=""></div>'; }
 window.f6kRetrato = function(i, btn){ if(ocupado) return; tq(); var s = ler(), a = s.atual; marca(btn);
@@ -663,12 +670,15 @@ function pico(s){
     if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) Object.keys(s.conf || {}).forEach(function(k){ var a = k.split(":"); if(a[0] !== "tema" || peca(k).nao || !(LEIT.tema[a[1]])) return;
       if(guardo.some(function(t){ return t.toLowerCase().indexOf(String(LEIT.tema[a[1]]).split(" ").slice(1, 3).join(" ")) >= 0; })) return;
       var c = curta(cap(LEIT.tema[a[1]]) + "."); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.unshift(c); });
-    (s.rival || []).forEach(function(t){ var c = curta(t); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.push(c); });   /* o lado que ELA escolheu no "Qual dessas é você?" */
+    if(!NOITE6()) (s.rival || []).forEach(function(t){ var c = curta(t); if(guardo.length < 3 && c && guardo.indexOf(c) < 0) guardo.push(c); });   /* o lado que ELA escolheu no "Qual dessas é você?" */
     /* 11/12 19h10 · Sala 33 (teste de verdade da Cida): o fecho dizia "Confirmei 6 coisas", repetia "Gente querida" e punha o sabor na frente.
        Agora: uma ideia aparece uma vez só (a mesma pílula conta uma vez), o sinal mais repetido dela (gente querida) vem primeiro, no máximo 3. */
     if(NOITE6()){ var pil = function(t){ return window.NOITE_PILULA ? NOITE_PILULA(String(t).replace(/^E também /, "")) : t; }, visto = {}, gq = [], resto = [];
       guardo.forEach(function(t){ var k = pil(t); if(visto[k]) return; visto[k] = 1; (R_QUERIDO.test(t) || /gente querida|vem dividid/i.test(t) ? gq : resto).push(t.replace(/^E também (.)/, function(_, c){ return c.toUpperCase(); })); });
-      guardo = gq.concat(resto).slice(0, 3); }
+      /* 12/12 · erro 10.1 (Samuel, Rita): no caminho "Sou eu" o lado que ELA escolheu na parte 1 (silêncio / verde e água) sumia, porque a lista
+         já estava cheia com as 2 partes da frase de gente querida. Agora o que ela escolheu entra depois de juntar as repetidas, logo após a 1ª. */
+      var dela = []; (s.rival || []).forEach(function(t){ var c = curta(t), k = pil(c); if(c && !visto[k]){ visto[k] = 1; dela.push(c); } });
+      guardo = gq.concat(resto); guardo = guardo.slice(0, 1).concat(dela, guardo.slice(1)).slice(0, 3); }
     var n = guardo.length;
     falaFim = n ? (n === 1 ? "Confirmei 1 coisa sobre você." : "Confirmei " + n + " coisas sobre você.") : "Ainda não acertei. Vamos com calma amanhã.";
     if(!n && dez) falaFim += " Por enquanto, eu fico com o seu 10: " + e(String(dez).toLowerCase()) + ".";
@@ -686,7 +696,7 @@ function pico(s){
 /* 11/12 · Augusto 4 (Samuel: no máximo 3 fotos e 1 frase): "Confirmei 3 coisas sobre você" com as fotos dela em leque, a frase dela entre aspas e "Isso vai para o seu baú." */
 var LEQUE_EXTRA = { "Só seu":"tesouro-um-momento-de-silencio-so-meu.png", "Gente querida":"regua-companhia-com-alguem-que-voce-ama.png", "Família":"regua-almoco-de-domingo-com-a-familia-toda.png", "Descanso":"corpo-cochilo-da-tarde.png", "Movimento":"regua-dancar-sozinha-na-sala.png", "Som":"ouvir-passarinhos-de-manha.png", "Novidade":"teste-trilha-num-lugar-desconhecido.jpg", "Casa":"tesouro-novela-ou-serie-no-sofa.png" };
 function fotoLivre(t, usadas){ var resto = String(t || "").replace(/^E também /i, ""), f = null, p = null;   /* a foto da 1ª ideia da frase; se já foi usada, a da ideia seguinte */
-  for(var g = 0; g < 4 && resto; g++){ f = NOITE_FOTO_TEMA(resto); p = NOITE_PILULA(resto); if(!f || usadas[f]) f = LEQUE_EXTRA[p] || null; if(f && !usadas[f]) return { f:f, p:p };
+  for(var g = 0; g < 4 && resto; g++){ p = NOITE_PILULA(resto); f = FOTO_PISTA[p] || NOITE_FOTO_TEMA(resto); if(!f || usadas[f]) f = LEQUE_EXTRA[p] || null; if(f && !usadas[f]) return { f:f, p:p };
     var i = resto.search(/,\s|\se\s/); resto = i > 0 ? resto.slice(i + 2).replace(/^e\s+/, "") : ""; }
   return null; }
 function leque(guardo){ var usadas = {}, F = guardo.slice(0, 3).map(function(t){ var x = fotoLivre(t, usadas);

@@ -598,7 +598,12 @@ function escolhaHtml(rr, i){
   return '<button class="btn" type="button" style="margin:8px 0 0" onclick="f7eQuero(' + i + ')">Quero viver hoje</button><button class="f7e-prev" type="button" style="color:#5a4a20" onclick="f7eHojeNaoManha(' + i + ')">Hoje não</button>'; }
 function escolhidas(d){ var resp = d.resp || {}; return ((d.rei || {}).sugestoes || []).map(function(g, i){ return { g:g, i:i, rr:resp[g.id] || {} }; }).filter(function(x){ return x.rr.quero; }); }
 function meuDia(d){ var L = escolhidas(d); if(!L.length) return '';
-  return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(x.g.texto) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>'; }
+  /* 12/12 · Paola C, Ester, Samuel, Vera, Vicente, Rita: depois de "Vou viver hoje" a tela acabava sem botão. Agora diz o que vem e como seguir. */
+  var pend = L.some(function(x){ return !x.rr.feito && !x.rr.hoje; });
+  var segue = pend ? '<div class="f7e-segue"><p style="margin:14px 0 8px;font-weight:800;font-size:20px;text-align:center">Pronto por agora. À noite eu te pergunto como foi.</p>' +
+      '<p style="margin:0 0 10px;font-size:18px;text-align:center">É só abrir o 7entidos de novo: eu guardo tudo aqui.</p>' +
+      (window.NOITE_CAMINHO ? '<button class="btn" type="button" onclick="NOITE_CAMINHO()">Ver o meu caminho</button>' : '') + '</div>' : '';
+  return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(x.g.texto) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>' + segue; }
 window.f7eQuero = function(i){ tq(); var s = ler(), d = dia(s), g = d.rei.sugestoes[i], rr = (d.resp || {})[g.id] || {};
   var x = registra(i, { quero:!rr.quero, hojeNaoManha:false }); if(!rr.quero) fx("fiz");
   volta(); };

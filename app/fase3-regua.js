@@ -556,12 +556,17 @@ function rgPreviaBotoes(){ if(!(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)
 /* =================== BLOCO 9 (V4) · TODA ESCOLHA PODE SER DESFEITA =================== */
 /* antes de cada resposta, o app guarda uma foto do estado (régua + motivos); o "← Voltar" volta para ela */
 let PILHA=[];
-window.rgAntes = function(){ try{ PILHA.push({rg:JSON.stringify(RG), f3:(typeof F3!=="undefined"&&F3)?JSON.stringify(F3):null}); if(PILHA.length>40) PILHA.shift(); }catch(e){} };
+/* 12/12 · Paola E: o Voltar desfazia até uma resposta de OUTRA fase (ela estava na F5, tocou Voltar e caiu na Fase 4, tendo que refazer tudo).
+   Agora cada passo guardado sabe de que fase ele é, e o Voltar só desfaz passos da fase em que ela está. */
+function rgFaseAgora(){ try{ const m=/Fase\s*(\d)/.exec((document.getElementById("xde7")||{}).textContent||""); return m?+m[1]:(RG&&RG.modo==="f4"?4:3); }catch(e){ return 0; } }
+window.rgAntes = function(){ try{ PILHA.push({rg:JSON.stringify(RG), f3:(typeof F3!=="undefined"&&F3)?JSON.stringify(F3):null, fase:rgFaseAgora(), modo:(RG&&RG.modo)||""}); if(PILHA.length>40) PILHA.shift(); }catch(e){} };
 window.rgDesfaz = function(){ rgFechaModal(); document.querySelectorAll(".rg-aviso").forEach(x=>x.remove());
+  const fa=rgFaseAgora(), mo=(RG&&RG.modo)||""; while(PILHA.length && (PILHA[PILHA.length-1].fase!==fa || PILHA[PILHA.length-1].modo!==mo)) PILHA.pop();
   if(PILHA.length){ const p=PILHA.pop(); RG=JSON.parse(p.rg); if(p.f3!=null){ try{ F3=JSON.parse(p.f3); f3Salva(); }catch(e){} } rgSalva(); return rgTela(); }
   /* nada para desfazer: volta uma tela (número em andamento → escolher o número → mapa) */
   if(window.RG_TELA==="rodada"||window.RG_TELA==="motivo"||window.RG_TELA==="surpresa") return rgEscolhe();
   if(window.RG_TELA==="mapa") return;
+  if(rgFaseAgora()>3) return rgTela();   /* 12/12 · Paola E: na F4/F5 o Voltar não leva mais para o mapa da Fase 3 */
   return f3Mapa3(); };
 
 /* =================== BLOCO A · peças do modo teste =================== */
@@ -814,6 +819,9 @@ function rgOpcoesD1(A){ const n=A.num;
     it=it.filter(rgTemFoto);
     MOTS.forEach(m=>{ if(!it.some(x=>x.m===m)){ const y=comFoto.find(x=>x.m===m&&!it.some(z=>z.t===x.t)); if(y) it.push(y); } }); }
   if(n<=5){ const boas=rgBoasDela(); it=it.filter(x=>!boas.has(slug(x.t))); }
+  /* 12/12 · erro 10.3 (Ester): "Ouvir a chuva no telhado" voltava como opção do 6-7 depois de ser o 10 dela. O que já está em outro número não volta */
+  if(n>=6&&n<=9){ const ja=[6,7,8,9,10].filter(k=>k!==n).map(k=>RG.reg[k]&&RG.reg[k].base).filter(Boolean).map(slug).filter(b=>b&&b.length>=5);
+    const sem=it.filter(x=>{ const sx=slug(x.t); return !ja.some(b=>sx===b||sx.includes(b)||b.includes(sx)); }); if(sem.length>=3) it=sem; }
   return rgEmbaralha(it,"d1|"+n+"|"+A.set); }
 /* degrau 2: o porquê. "Nenhuma dessas" troca pelas frases do último degrau (outro jeito de dizer o mesmo motivo) */
 function rgTemPorque(A){ const f=A&&A.foco; return !!(f && f.o==="banco" && f.sit && typeof OPCOES_MOT!=="undefined" && OPCOES_MOT[f.sit]); }

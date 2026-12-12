@@ -101,14 +101,15 @@ function fim(){
 }
 window.VIP_FIM = fim;
 var agendou = false;
-function depoisDaSurpresa(){ if(agendou || localStorage.getItem("7e_vip_fim")) return; agendou = true; setTimeout(fim, 2500); }
-function botaoFim(){ if(document.getElementById("vipbt") || localStorage.getItem("7e_vip_fim") || chegou() < 6) return;
+function depoisDaSurpresa(){ try{ localStorage.setItem("7e_vip_f7", "1"); }catch(x){} if(agendou || localStorage.getItem("7e_vip_fim")) return; agendou = true; setTimeout(fim, 2500); }
+/* 12/12 · Paola D: a pesquisa aparecia no fim da F6, ANTES da Fase 7, e pedia a nota da F7. Agora o botão só aparece depois que ela abriu a surpresa da F7 */
+function botaoFim(){ if(document.getElementById("vipbt") || localStorage.getItem("7e_vip_fim") || localStorage.getItem("7e_vip_f7") !== "1") return;
   var b = document.createElement("button"); b.id = "vipbt"; b.type = "button"; b.textContent = "Responder a pesquisa"; b.onclick = function(){ try{ click(); }catch(x){} fim(); }; document.body.appendChild(b); }
 
 function liga7(){ ["f7eAcertei","f7eQuero","f7eHojeNao","f7eHojeNaoManha"].forEach(function(n){ var f = window[n]; if(typeof f !== "function" || f.__vip) return;
   var g = function(){ var x = f.apply(this, arguments); depoisDaSurpresa(); return x; }; g.__vip = true; window[n] = g; }); }
 
-document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; setTimeout(function(){ envia("terminou a fase " + n); if(n >= 6) botaoFim(); }, 300); });
+document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; setTimeout(function(){ envia("terminou a fase " + n); if(n >= 7) botaoFim(); }, 300); });
 function inicia(){ liga7(); var r = ler();
   if(!r.aberto){ r.aberto = new Date().toISOString(); grava(r); envia("abriu o link"); }
   if(!r.preco_antes) comeco(); else botaoFim(); }

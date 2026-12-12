@@ -79,7 +79,9 @@ const MAO_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8c0-3 5-
 function maosVistas(){ try{ return JSON.parse(localStorage.getItem("7e_maos")||"{}"); }catch(e){ return {}; } }
 function tiraMao(){ document.querySelectorAll(".maozinha").forEach(m=>m.remove()); }
 function poeMao(c){ tiraMao(); if(!c) return; const v=maosVistas();
-  for(const [tipo,sel] of MAOS){ const alvo=c.querySelector(sel); if(!alvo||v[tipo]) continue;
+  for(const [tipo,sel] of MAOS){ let alvo=c.querySelector(sel); if(!alvo||v[tipo]) continue;
+    /* 12/12 · Paola A, Ester, Bento: na régua a mãozinha apontava o 0-1 (a 1ª bolinha); ela começava pelo 0-1 e o 10 ficava para depois. Agora aponta o 10 */
+    if(tipo==="bolinhas"){ alvo=c.querySelector('.rg-b[data-n="10"]:not(.ok)')||alvo; }
     if(tipo==="lista"&&c.querySelector(".sons")&&typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE) continue;   /* 11/12 · Faixa 7 (só na prévia): no "Qual som é mais fino?" a mãozinha apontava "O primeiro é mais fino" e parecia dica */
     v[tipo]=1; try{ localStorage.setItem("7e_maos",JSON.stringify(v)); }catch(e){}
     const r=alvo.getBoundingClientRect(), m=document.createElement("div"); m.className="maozinha"; m.innerHTML=MAO_SVG;
