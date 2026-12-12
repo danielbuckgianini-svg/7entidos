@@ -3,15 +3,17 @@
    Liga com window.NOVA_F6 (index.html: = PREVIA_SITE). Fora da prévia este arquivo nem é carregado:
    o app oficial continua com a Fase 6 de antes (fase6-akinator.js), sem mudar nada.
 
-   BLOCO 1 · os "sucos" das Fases 1 a 5 chegam na Fase 6: window.SUCOS6() devolve a lista de pistas
-     { hip (hipótese), forca (-1 a 1; negativa = contra), origem ("Fase N · jogo") }.
+   BLOCO 1 · os "sucos" das Fases 1 a 5 chegam na Fase 6 como RESULTADO de cada fase (o "pacote do Coringa"):
+     window.PACOTE_CORINGA(n) → "7e_pacote_f<n>" = { fase, coringa, pistas:[{ hipotese, nota 0-10, origem:{ fase, jogo, coringa } }] }
+     (as respostas cruas ficam por trás, só para consulta, em "7e_pacote_f<n>_bruto"). window.SUCOS6() junta os 5 pacotes.
+     Ordem: Coringas 1-5 → REI ANTES (FIRME / EM DÚVIDA, "7e_rei_antes") → Fase 6 → REI DEPOIS ("7e_rei") → Fase 7.
    BLOCO 2 · a Fase 6 nova (~8 min, só toque, uma instrução por tela, foto primeiro, dourado só no botão principal):
      a) Dois domingos (2 rodadas de 3 cenas, no máximo 6 das 8 cenas)   b) Ajuste a cena (gente, som, movimento)
      c) Encher o baú (12 objetos: Vai pro baú · Talvez · Não é meu)      d) Dois retratos (2 rodadas)
      e) Coringa Rei (invisível)                                          f) Porta da Fase 7 (sem resumo)
      Por baixo: cada jogo enche os copos (guarda-chuva, GC.aplica), guarda o tempo de resposta, e um Akinator escolhe
      a próxima jogada (a que mais separa as pistas em dúvida). Cada jogada guarda: hipóteses testadas, resultado, tempo, método.
-   BLOCO 3 · Coringa Rei (invisível, entre a Fase 6 e a Fase 7): dá nota a cada pista.
+   BLOCO 3 · Coringa Rei depois da Fase 6 (invisível, antes da Fase 7): dá a nota final a cada pista (10 / 9 / dúvida / sai).
      10 = confirmada por 2 jogos/fases diferentes · 9 = 1 a favor e nenhum contra · 8 = só sinal fraco a favor
      · um "contra" = fora. Para a Fase 7 vão só as notas 9 e 10; só se não houver nenhuma, vão as 8.
      Cada pista leva a origem (que jogos/fases confirmaram), só por dentro, nunca aparece na tela.
@@ -135,43 +137,62 @@ var SENT_HIP = { visao:["visao"], audicao:["audicao"], tato:["tato"], olfato:["o
 var MOT_HIP = { soc:["companhia","gente"], pau:["silencio","calma"], sen:["tato"], con:["paladar"], jei:["criar"], des:["aprender","novidade"] };
 var TIPO_HIP = { ext:["gente","agito"], abe:["novidade","viagem","deixar"], gen:["cuidar","companhia"], org:["planejar"], cal:["calma","silencio"] };
 function js(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(x){ return null; } }
-window.SUCOS6 = function(){
+/* ---------- o que cada fase guardou "cru" (fica guardado por trás, só para consulta: "7e_pacote_f<n>_bruto") ---------- */
+function brutoFase(n){
   var L = [], R = null, F = null;
-  function poe(hs, forca, origem){ (hs || []).forEach(function(h){ if(HIP[h] && forca) L.push({ hip:h, forca:Math.max(-1, Math.min(1, Math.round(forca * 100) / 100)), origem:origem }); }); }
+  function poe(hs, forca, jogo){ (hs || []).forEach(function(h){ if(HIP[h] && forca) L.push({ hip:h, forca:Math.max(-1, Math.min(1, Math.round(forca * 100) / 100)), jogo:jogo }); }); }
   try{ R = window.F6_RESUMO ? F6_RESUMO() : null; }catch(x){}
   try{ F = window.FICHA ? FICHA.carrega() : null; }catch(x){}
-  if(R){
-    /* Fase 1: os temas (quantas fotos de cada tema ela escolheu) e as fotos de cada sentido */
-    var tm = R.fase1.temas || {}; Object.keys(tm).forEach(function(t){ poe(TEMA_HIP[t], Math.min(1, tm[t] / 3), "Fase 1 · temas"); });
-    var gs = R.fase1.gostos || {}; Object.keys(gs).forEach(function(sid){ poe(tagsDe(gs[sid]), 0.35, "Fase 1 · gostos"); poe(SENT_HIP[sid], 0.2, "Fase 1 · gostos"); });
-    /* Fase 2: o nível em cada jogo, o que quis jogar de novo, o sentido mais rápido e as preferências fortes */
-    var nv = R.fase2.niveis || {}; Object.keys(nv).forEach(function(sid){ if(nv[sid] >= 0.5) poe(SENT_HIP[sid], 0.7 * nv[sid], "Fase 2 · nível no jogo"); });
-    (R.fase2.repetiu || []).forEach(function(sid){ poe(SENT_HIP[sid], 0.5, "Fase 2 · jogou de novo"); });
-    (R.fase2.pistasFortes || []).forEach(function(p){ poe(tagsDe(p.rotulo), 0.6, "Fase 2 · preferência no jogo"); if(p.sentido) poe(SENT_HIP[p.sentido], 0.5, "Fase 2 · preferência no jogo"); });
-    /* Fase 3: a régua de 0 a 10 de cada item, com o motivo e a certeza (nota baixa conta contra) */
-    (R.fase3.notas || []).forEach(function(n){ var hs = tagsDe(n.rotulo);
-      if(n.numero >= 7){ var f = ((n.numero - 5) / 5) * (n.certeza != null ? 0.6 + 0.4 * n.certeza : 0.8);
-        poe(hs, f, "Fase 3 · régua"); if(n.sentido) poe(SENT_HIP[n.sentido], f * 0.6, "Fase 3 · régua"); if(n.motivo) poe(MOT_HIP[n.motivo], f * 0.7, "Fase 3 · motivo da nota"); }
-      else if(n.numero <= 3) poe(hs, -(4 - n.numero) / 4, "Fase 3 · régua (nota baixa)"); });
-    /* Fase 4: o motivo principal e a mistura */
+  if(R && n === 1){   /* Fase 1: os temas (quantas fotos de cada tema), as fotos de cada sentido e o Tesouro */
+    var tm = R.fase1.temas || {}; Object.keys(tm).forEach(function(t){ poe(TEMA_HIP[t], Math.min(1, tm[t] / 3), "temas"); });
+    var gs = R.fase1.gostos || {}; Object.keys(gs).forEach(function(sid){ poe(tagsDe(gs[sid]), 0.35, "gostos"); poe(SENT_HIP[sid], 0.2, "gostos"); });
+    var ts = js("7e_tesouro"); if(ts && ts.r1) Object.keys(ts.r1).forEach(function(slug){ var r = ts.r1[slug];
+      if(r === "amo") poe(tagsDe(slug), 0.5, "tesouro"); else if(r === "nao_gosto") poe(tagsDe(slug), -0.6, "tesouro"); }); }
+  if(R && n === 2){   /* Fase 2: o nível em cada jogo, o que quis jogar de novo, o sentido mais rápido e as preferências fortes */
+    var nv = R.fase2.niveis || {}; Object.keys(nv).forEach(function(sid){ if(nv[sid] >= 0.5) poe(SENT_HIP[sid], 0.7 * nv[sid], "nível no jogo"); });
+    (R.fase2.repetiu || []).forEach(function(sid){ poe(SENT_HIP[sid], 0.5, "jogou de novo"); });
+    (R.fase2.pistasFortes || []).forEach(function(p){ poe(tagsDe(p.rotulo), 0.6, "preferência no jogo"); if(p.sentido) poe(SENT_HIP[p.sentido], 0.5, "preferência no jogo"); });
+    try{ var rap = ((F && F.gavetas && F.gavetas.jogo) || []).filter(function(p){ return p && !p.recomecou && p.tipo === "jogo-da-paola" && p.extra && p.extra.fim === "terminou" && p.extra.segundos != null; })
+        .sort(function(a, b){ return a.extra.segundos - b.extra.segundos; })[0];
+      if(rap) poe(SENT_HIP[((rap.pecas || {}).sentidos || [])[0]], 0.4, "mais rápida"); }catch(x){} }
+  if(R && n === 3){   /* Fase 3: a régua de 0 a 10 de cada item, com o motivo e a certeza (nota baixa conta contra) */
+    (R.fase3.notas || []).forEach(function(q){ var hs = tagsDe(q.rotulo);
+      if(q.numero >= 7){ var f = ((q.numero - 5) / 5) * (q.certeza != null ? 0.6 + 0.4 * q.certeza : 0.8);
+        poe(hs, f, "régua"); if(q.sentido) poe(SENT_HIP[q.sentido], f * 0.6, "régua"); if(q.motivo) poe(MOT_HIP[q.motivo], f * 0.7, "motivo da nota"); }
+      else if(q.numero <= 3) poe(hs, -(4 - q.numero) / 4, "régua (nota baixa)"); }); }
+  if(R && n === 4){   /* Fase 4: o motivo principal e a mistura */
     var ms = R.fase4.motivos || [], mx = ms.length ? Math.max.apply(null, ms.map(function(m){ return m.pontos || 0; })) || 1 : 1;
-    ms.forEach(function(m, i){ poe(MOT_HIP[m.id], ((m.pontos || 0) / mx) * [1, 0.6, 0.35][i], "Fase 4 · motivo"); });
-    /* Fase 5: o tipo e os pontos nos 5 traços */
+    ms.forEach(function(m, i){ poe(MOT_HIP[m.id], ((m.pontos || 0) / mx) * [1, 0.6, 0.35][i], "motivo"); }); }
+  if(R && n === 5){   /* Fase 5: o tipo e os pontos nos 5 traços */
     var tp = R.fase5.tipo, pts = (tp && tp.pontos) || ((js("7e_pistas_tracos") || {}).pontos) || null;
     if(pts && typeof pts === "object"){ var mp = Math.max.apply(null, Object.keys(pts).map(function(k){ return +pts[k] || 0; })) || 1;
-      Object.keys(pts).forEach(function(k){ var r = (+pts[k] || 0) / mp; if(r >= 0.4) poe(TIPO_HIP[k], 0.85 * r, "Fase 5 · traços"); }); }
-    if(tp && tp.id) poe(TIPO_HIP[tp.id], 0.6, "Fase 5 · tipo");
-    /* os "nãos" de qualquer fase */
-    (R.naos || []).forEach(function(r){ poe(tagsDe(r), -0.7, "Os nãos"); });
-  }
-  /* Fase 2: o sentido em que ela foi mais rápida (jogos da Paola que ela terminou) */
-  try{ var rap = ((F && F.gavetas && F.gavetas.jogo) || []).filter(function(p){ return p && !p.recomecou && p.tipo === "jogo-da-paola" && p.extra && p.extra.fim === "terminou" && p.extra.segundos != null; })
-      .sort(function(a, b){ return a.extra.segundos - b.extra.segundos; })[0];
-    if(rap) poe(SENT_HIP[((rap.pecas || {}).sentidos || [])[0]], 0.4, "Fase 2 · mais rápida"); }catch(x){}
-  /* Fase 1: o Tesouro ("Amo" conta a favor, "Não gosto" conta contra) */
-  var ts = js("7e_tesouro"); if(ts && ts.r1) Object.keys(ts.r1).forEach(function(slug){ var r = ts.r1[slug];
-    if(r === "amo") poe(tagsDe(slug), 0.5, "Fase 1 · tesouro"); else if(r === "nao_gosto") poe(tagsDe(slug), -0.6, "Fase 1 · tesouro"); });
-  return L; };
+      Object.keys(pts).forEach(function(k){ var r = (+pts[k] || 0) / mp; if(r >= 0.4) poe(TIPO_HIP[k], 0.85 * r, "traços"); }); }
+    if(tp && tp.id) poe(TIPO_HIP[tp.id], 0.6, "tipo"); }
+  /* os "nãos" que a fase anotou */
+  try{ ((F && F.gavetas && F.gavetas.naos) || []).forEach(function(p){ if((+p.fase || 0) !== n || p.tipo === "jogo-pulado" || p.tipo === "nenhuma") return;   /* pular um jogo não diz nada sobre o conteúdo ("Dedo devagar" não é contra a calma) */ (p.rotulos || [p.rotulo]).filter(Boolean).forEach(function(r){ poe(tagsDe(r), -0.7, "os nãos"); }); }); }catch(x){}
+  return L; }
+
+/* ---------- O PACOTE DO CORINGA: o RESULTADO de cada fase, no formato único
+   { v, fase, em, coringa, pistas:[ { hipotese, nota (0 a 10), origem:{ fase, jogo, coringa } } ] }
+   Hoje os Coringas 1 a 5 ainda não existem: cada fase já entrega o pacote com coringa null ("7e_pacote_f<n>").
+   Quando o Coringa de verdade existir, ele grava o pacote dele (coringa "C1".."C5") e este arquivo só lê, sem refazer. ---------- */
+function notaDaForca(f){ return Math.max(0, Math.min(10, Math.round(5 + 5 * f))); }
+window.PACOTE_CORINGA = function(n){ n = +n; if(!(n >= 1 && n <= 5)) return null;
+  var guardado = js("7e_pacote_f" + n); if(guardado && guardado.coringa) return guardado;   /* o Coringa de verdade já preencheu: vale o dele */
+  var bruto = brutoFase(n), por = {};
+  bruto.forEach(function(b){ var a = por[b.hip] = por[b.hip] || { pos:null, neg:null };
+    if(b.forca > 0 && (!a.pos || b.forca > a.pos.forca)) a.pos = b; if(b.forca < 0 && (!a.neg || b.forca < a.neg.forca)) a.neg = b; });
+  var pistas = Object.keys(por).map(function(h){ var a = por[h], x = a.pos && (!a.neg || a.pos.forca >= -a.neg.forca) ? a.pos : a.neg;
+    return { hipotese:h, nota:notaDaForca(x.forca), origem:{ fase:n, jogo:x.jogo, coringa:null } }; }).filter(function(p){ return p.nota !== 5; })
+    .sort(function(a, b){ return Math.abs(b.nota - 5) - Math.abs(a.nota - 5); });
+  var pac = { v:1, fase:n, em:Date.now(), coringa:null, pistas:pistas };
+  try{ localStorage.setItem("7e_pacote_f" + n, JSON.stringify(pac)); localStorage.setItem("7e_pacote_f" + n + "_bruto", JSON.stringify({ v:1, fase:n, em:pac.em, respostas:bruto })); }catch(x){}
+  return pac; };
+/* cada fase entrega o pacote quando termina (e a Fase 6 confere todos ao abrir) */
+document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(n >= 1 && n <= 5) try{ window.PACOTE_CORINGA(n); }catch(x){} });
+/* BLOCO 1 · SUCOS6: a Fase 6 consome os pacotes das Fases 1 a 5 (não as respostas cruas) */
+window.SUCOS6 = function(){ var L = []; for(var n = 1; n <= 5; n++){ var p = null; try{ p = window.PACOTE_CORINGA(n); }catch(x){} ((p && p.pistas) || []).forEach(function(x){ L.push(x); }); } return L; };
+function nivelPacote(nota){ return nota >= 8 ? "forte" : nota >= 6 ? "fraca" : nota <= 3 ? "contra" : null; }
 
 /* =====================================================================
    o estado (só no celular) e as provas
@@ -190,18 +211,38 @@ function copos(jogo, fav, contra){ try{ if(!window.GC || !GC.aplica) return; var
   if(L.length) GC.aplica(L, "f6nova-" + jogo); }catch(x){} }
 function anota(s, j){ j.em = Date.now(); s.jogadas.push(j); }
 
-/* as fontes de cada pista: as Fases 1 a 5 (uma fonte por fase) + cada jogo da Fase 6 */
-function fontes(s){ var M = {};
-  function poe(h, fonte, nivel, de){ var m = M[h] = M[h] || {}; var x = m[fonte] = m[fonte] || { nivel:null, de:[] };
-    var ordem = { contra:3, forte:2, fraca:1 }; if(!x.nivel || ordem[nivel] > ordem[x.nivel]) x.nivel = nivel; if(de && x.de.indexOf(de) < 0) x.de.push(de); }
+/* as fontes de cada pista: cada Fase 1 a 5 (o pacote dela, uma fonte por fase) + cada jogo da Fase 6 (só se s vier) */
+var JOGO_NOME = { domingos:"Dois domingos", ajuste:"Ajuste a cena", bau:"Encher o baú", retratos:"Dois retratos" };
+function fontes(s, soFases){ var M = {}, ordem = { contra:3, forte:2, fraca:1 };
+  function poe(h, fonte, nivel, org){ var m = M[h] = M[h] || {}; var x = m[fonte] = m[fonte] || { nivel:null, origem:[] };
+    if(!x.nivel || ordem[nivel] > ordem[x.nivel]) x.nivel = nivel; if(org) x.origem.push(org); }
   var suc = []; try{ suc = window.SUCOS6(); }catch(x){}
-  var porFase = {}; suc.forEach(function(p){ var fase = String(p.origem).split(" · ")[0]; var k = p.hip + "|" + fase, a = porFase[k] = porFase[k] || { hip:p.hip, fase:fase, max:0, min:0, de:[] };
-    a.max = Math.max(a.max, p.forca); a.min = Math.min(a.min, p.forca); if(a.de.indexOf(p.origem) < 0) a.de.push(p.origem); });
-  Object.keys(porFase).forEach(function(k){ var a = porFase[k];
-    var nivel = a.min <= -0.6 && a.max < 0.6 ? "contra" : a.max >= 0.6 ? "forte" : a.max >= 0.3 ? "fraca" : null;
-    if(nivel) a.de.forEach(function(d){ poe(a.hip, a.fase, nivel, d); }); });
-  Object.keys((s && s.prova) || {}).forEach(function(jogo){ var P = s.prova[jogo]; Object.keys(P).forEach(function(h){ var r = resultadoJogo(P[h]); if(r) poe(h, NOME_JOGO[jogo] || jogo, r, NOME_JOGO[jogo] || jogo); }); });
+  suc.forEach(function(p){ var nv = nivelPacote(p.nota); if(nv) poe(p.hipotese, "Fase " + p.origem.fase + (p.origem.coringa ? " · " + p.origem.coringa : ""), nv, { fase:p.origem.fase, jogo:p.origem.jogo, coringa:p.origem.coringa, nota:p.nota }); });
+  if(!soFases) Object.keys((s && s.prova) || {}).forEach(function(jogo){ var P = s.prova[jogo]; Object.keys(P).forEach(function(h){ var r = resultadoJogo(P[h]); if(r) poe(h, "Fase 6 · " + (JOGO_NOME[jogo] || jogo), r, { fase:6, jogo:JOGO_NOME[jogo] || jogo, coringa:null }); }); });
   return M; }
+
+/* =====================================================================
+   REI ANTES DA FASE 6: confere os pacotes (a hipótese se sustenta? uma fase contradiz outra?) e entrega
+   à Fase 6 a lista em FIRME e EM DÚVIDA, cada uma com nota e origem. Guardado em "7e_rei_antes".
+   FIRME = 2 fases ou mais a favor (forte), nenhuma contra, e a hipótese oposta não aparece firme também.
+   EM DÚVIDA = todo o resto que apareceu (1 fase só, sinal fraco, uma fase contra outra, ou oposta também forte).
+   ===================================================================== */
+function reiAntes(){ var M = fontes(null, true), L = [];
+  Object.keys(M).forEach(function(h){ var fs = M[h], nv = Object.keys(fs).map(function(k){ return fs[k].nivel; });
+    var fortes = nv.filter(function(x){ return x === "forte"; }).length, contra = nv.indexOf("contra") >= 0, fav = nv.some(function(x){ return x !== "contra"; });
+    var origem = []; Object.keys(fs).forEach(function(k){ fs[k].origem.forEach(function(o){ origem.push(o); }); });
+    var motivo = contra && fav ? "uma fase contradiz outra" : contra ? "só sinal contra" : fortes >= 2 ? null : fortes === 1 ? "só uma fase a favor" : "só sinal fraco";
+    L.push({ hipotese:h, nota:notaDe(fs), firme:!motivo, motivo:motivo, origem:origem }); });
+  /* opostas firmes ao mesmo tempo (ex.: silêncio e agito): as duas ficam em dúvida */
+  L.forEach(function(p){ if(!p.firme) return; (OPOSTO[p.hipotese] || []).forEach(function(o){ var q = L.filter(function(x){ return x.hipotese === o && x.firme; })[0];
+    if(q){ p.oposta = q.hipotese; } }); });
+  L.forEach(function(p){ if(p.oposta){ p.firme = false; p.motivo = "a oposta (" + p.oposta + ") também aparece firme"; } delete p.oposta; });
+  var ord = function(a, b){ return b.nota - a.nota || b.origem.length - a.origem.length; };
+  var r = { v:1, em:Date.now(), firme:L.filter(function(p){ return p.firme; }).sort(ord).map(limpa), duvida:L.filter(function(p){ return !p.firme; }).sort(ord).map(limpa) };
+  function limpa(p){ var o = { hipotese:p.hipotese, nota:p.nota, origem:p.origem }; if(p.motivo) o.motivo = p.motivo; return o; }
+  try{ localStorage.setItem("7e_rei_antes", JSON.stringify(r)); }catch(x){}
+  return r; }
+window.REI_ANTES = reiAntes;
 
 /* =====================================================================
    BLOCO 3 · CORINGA REI (invisível): a nota de cada pista e o que segue para a Fase 7
@@ -211,16 +252,20 @@ function notaDe(fs){ var L = Object.keys(fs || {}).map(function(k){ return fs[k]
   var fortes = L.filter(function(n){ return n === "forte"; }).length, fracas = L.filter(function(n){ return n === "fraca"; }).length;
   return fortes >= 2 ? 10 : fortes === 1 ? 9 : fracas >= 1 ? 8 : 0; }
 var REI_MAX = 6;
-function coringaRei(s){ var M = fontes(s), todas = Object.keys(HIP).map(function(h){ var fs = M[h] || {};
-    return { hip:h, nota:notaDe(fs), fontes:Object.keys(fs).map(function(k){ return { fonte:k, nivel:fs[k].nivel, de:fs[k].de }; }),
-      origem:Object.keys(fs).filter(function(k){ return fs[k].nivel === "forte" || fs[k].nivel === "fraca"; }),
-      daF6:Object.keys(fs).filter(function(k){ return k.indexOf("Fase 6") === 0 && fs[k].nivel === "forte"; }).length }; });
+function coringaRei(s){ var M = fontes(s), antes = (s && s.reiAntes) || js("7e_rei_antes") || { firme:[], duvida:[] }, est = {};
+  (antes.firme || []).forEach(function(p){ est[p.hipotese] = "firme"; }); (antes.duvida || []).forEach(function(p){ est[p.hipotese] = "em dúvida"; });
+  var todas = Object.keys(HIP).map(function(h){ var fs = M[h] || {}, nota = notaDe(fs), origem = [];
+    Object.keys(fs).forEach(function(k){ if(fs[k].nivel === "forte" || fs[k].nivel === "fraca") fs[k].origem.forEach(function(o){ origem.push(o); }); });
+    var temContra = Object.keys(fs).some(function(k){ return fs[k].nivel === "contra"; });
+    return { hip:h, nota:nota, status:nota >= 9 ? String(nota) : temContra ? "sai" : "dúvida", antes:est[h] || null, origem:origem,
+      fontes:Object.keys(fs).map(function(k){ return { fonte:k, nivel:fs[k].nivel }; }),
+      daF6:Object.keys(fs).filter(function(k){ return k.indexOf("Fase 6") === 0 && fs[k].nivel === "forte"; }).length }; }).filter(function(p){ return p.fontes.length; });
   var boas = todas.filter(function(p){ return p.nota >= 9; }), regra = "9 e 10";
   if(!boas.length){ boas = todas.filter(function(p){ return p.nota === 8; }); regra = "só 8 (nenhuma 9 ou 10)"; }
   boas.sort(function(a, b){ return b.nota - a.nota || b.daF6 - a.daF6 || b.origem.length - a.origem.length; });
-  var r = { v:1, em:Date.now(), regra:regra, pistas:boas.slice(0, REI_MAX).map(function(p){ return { hip:p.hip, nota:p.nota, gc:HIP[p.hip].gc, leitura:HIP[p.hip].leit, origem:p.origem, fontes:p.fontes }; }),
-    fora:todas.filter(function(p){ return p.nota === 0 && p.fontes.some(function(f){ return f.nivel === "contra"; }); }).map(function(p){ return p.hip; }),
-    todas:todas.map(function(p){ return { hip:p.hip, nota:p.nota }; }) };
+  var r = { v:1, em:Date.now(), regra:regra, pistas:boas.slice(0, REI_MAX).map(function(p){ return { hip:p.hip, hipotese:p.hip, nota:p.nota, antes:p.antes, gc:HIP[p.hip].gc, leitura:HIP[p.hip].leit, origem:p.origem, fontes:p.fontes }; }),
+    fora:todas.filter(function(p){ return p.status === "sai"; }).map(function(p){ return p.hip; }),
+    final:todas.map(function(p){ return { hipotese:p.hip, nota:p.nota, status:p.status, antes:p.antes }; }) };
   try{ localStorage.setItem(KR, JSON.stringify(r)); }catch(x){}
   try{ localStorage.setItem("7e_pontes", JSON.stringify(reiParaPontes(r))); }catch(x){}
   return r; }
@@ -241,15 +286,20 @@ function chances(s){ var M = fontes(s), C = {};
   Object.keys(HIP).forEach(function(h){ var fs = M[h] || {}, sc = 0;
     Object.keys(fs).forEach(function(k){ var n = fs[k].nivel; sc += n === "forte" ? 1 : n === "fraca" ? 0.4 : n === "contra" ? -1.5 : 0; });
     C[h] = 1 / (1 + Math.exp(-(sc - 1) * 1.6)); });
+  /* o Rei de antes manda: as jogadas vão PRIMEIRO para o que está EM DÚVIDA (peso 3); o FIRME ainda é conferido, com peso pequeno */
+  var ra = (s && s.reiAntes) || js("7e_rei_antes") || {}, W = {};
+  (ra.duvida || []).forEach(function(p){ W[p.hipotese] = 3; }); (ra.firme || []).forEach(function(p){ W[p.hipotese] = 0.4; });
+  Object.defineProperty(C, "_w", { value:W, enumerable:false });
   return C; }
 function duvida(p){ return 1 - Math.abs(2 * p - 1); }
+function dz(h, C){ return duvida(C[h] == null ? 0.5 : C[h]) * ((C._w || {})[h] || 1); }
 /* quanto um grupo de opções separa: cada pista em dúvida que está em parte das opções (não em todas) */
 function separa(ops, C){ var n = ops.length, conta = {}; ops.forEach(function(o){ o.h.forEach(function(h){ conta[h] = (conta[h] || 0) + 1; }); });
-  return Object.keys(conta).reduce(function(a, h){ var k = conta[h]; return a + duvida(C[h] == null ? 0.5 : C[h]) * (k * (n - k)) / (n * n / 4); }, 0); }
+  return Object.keys(conta).reduce(function(a, h){ var k = conta[h]; return a + dz(h, C) * (k * (n - k)) / (n * n / 4); }, 0); }
 function melhorTrio(lista, C){ var best = null, bv = -1;
   for(var i = 0; i < lista.length; i++) for(var j = i + 1; j < lista.length; j++) for(var k = j + 1; k < lista.length; k++){ var o = [lista[i], lista[j], lista[k]], v = separa(o, C); if(v > bv + 1e-9){ bv = v; best = o; } }
   return best || lista.slice(0, 3); }
-function somaDuvida(hs, C){ return hs.reduce(function(a, h){ return a + duvida(C[h] == null ? 0.5 : C[h]); }, 0); }
+function somaDuvida(hs, C){ return hs.reduce(function(a, h){ return a + dz(h, C); }, 0); }
 
 /* =====================================================================
    o conteúdo dos jogos
@@ -336,6 +386,7 @@ function tela(html, depois){ ocupado = true; mostra('<div class="n6">' + html + 
 function segue(s, espera){ s.passo++; grava(s); ocupado = true; setTimeout(function(){ ocupado = false; passo(); }, espera || 0); }
 
 function passo(){ var s = ler(); if(!s) return window.f6Validacao(); topo();
+  if(!s.reiAntes){ try{ s.reiAntes = js("7e_rei_antes") || reiAntes(); grava(s); }catch(x){} }
   var p = PASSOS[s.passo];
   if(p === "domingos") return domingos(s);
   if(p === "ajuste") return ajuste(s);
@@ -435,10 +486,22 @@ window.f6Validacao = function(){
   var s = ler(), fim6 = js("7e_fase6");
   if(s && s.fim && !fim6){ s = null; try{ localStorage.removeItem(KR); }catch(x){} }   /* "Começar de novo" apagou o fim: recomeça do zero */
   if(s) return passo();
-  s = novo(); s.intro = true; grava(s); try{ localStorage.removeItem(KR); }catch(x){}
+  s = novo(); s.intro = true; try{ localStorage.removeItem(KR); }catch(x){}
+  /* Coringas 1 a 5 → REI ANTES (aqui) → Fase 6 → REI DEPOIS (na porta) → Fase 7 */
+  for(var n = 1; n <= 5; n++) try{ window.PACOTE_CORINGA(n); }catch(x){}
+  try{ s.reiAntes = reiAntes(); }catch(x){}
+  grava(s);
   topo();
   tela('<div class="rot">Fase 6</div>' + bolinhas(0) + brisa("Agora são 4 jogos rápidos, só de tocar. Uns 8 minutos.") +
     '<h2 class="n6-q">Vamos jogar?</h2><button type="button" class="btn" id="n6comeca">Começar</button>',
     function(c){ c.querySelector("#n6comeca").onclick = function(){ if(ocupado) return; tq(); passo(); }; }); };
-window.F6_NOVA = { ler:ler, rei:function(){ return js(KR); }, nota:notaDe, sucos:window.SUCOS6, fotos:FOTOS_NOVA_F6, chances:function(){ return chances(ler()); } };
+/* =====================================================================
+   PRÓXIMO BLOCO (ainda não feito): os 5 portões antes de cada sugestão da Fase 7 e a busca de eventos da cidade.
+   Ganchos prontos, sem efeito hoje (a Fase 7 ainda não chama): quando existirem, a Fase 7 chama REI_PORTOES_F7(sugestao, contexto)
+   antes de mostrar cada sugestão (só mostra se "passa") e REI_EVENTOS_CIDADE(cidade) para buscar eventos.
+   ===================================================================== */
+window.REI_PORTOES_F7 = window.REI_PORTOES_F7 || function(sugestao, contexto){
+  return { passa:true, pendente:true, portoes:[1, 2, 3, 4, 5].map(function(i){ return { portao:i, ok:null, nota:"a definir no próximo bloco" }; }) }; };
+window.REI_EVENTOS_CIDADE = window.REI_EVENTOS_CIDADE || function(cidade){ return Promise.resolve([]); };
+window.F6_NOVA = { ler:ler, rei:function(){ return js(KR); }, reiAntes:function(){ return js("7e_rei_antes"); }, nota:notaDe, sucos:window.SUCOS6, fotos:FOTOS_NOVA_F6, chances:function(){ return chances(ler()); } };
 })();
