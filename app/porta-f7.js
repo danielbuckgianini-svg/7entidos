@@ -184,11 +184,16 @@ function contextoPortoes(s){ var rei = js("7e_rei"), d = (s && s.dias && s.dias[
 function pistaDe(g, ctx){ var P = ctx.pistas; if(!P.length) return null;
   if(g.rei && g.rei.hip){ var a = P.filter(function(p){ return p.hip === g.rei.hip; })[0]; if(a) return a; }
   var pm = /^rei:([a-z]+)/.exec(String(g.ponte || "")); if(pm){ var b = P.filter(function(p){ return p.hip === pm[1]; })[0]; if(b) return b; }
-  var ids = [g.tema, g.sentido].filter(Boolean); if(g.sentido === "equilibrio") ids.push("corpo");
-  var c = P.filter(function(p){ return p.gc && ids.indexOf(p.gc[1]) >= 0; })[0]; if(c) return c;
+  /* o tema, o sentido ou o motivo de onde a sugestão saiu (servidor-rei) viram as hipóteses da F6 (as mesmas tabelas da fase6-nova.js) */
+  var H = [], mm = /^(motivo|dez):([a-z]+)/.exec(String(g.id || ""));
+  if(g.tema) H = H.concat(TEMA_HIP[g.tema] || [g.tema]); if(g.sentido) H = H.concat(SENT_HIP[g.sentido] || [g.sentido]); if(mm) H = H.concat(MOT_HIP[mm[2]] || []);
+  var c = P.filter(function(p){ return H.indexOf(p.hip) >= 0; })[0]; if(c) return c;
   var T = tags(g.texto).concat(tags(g.sinal || "")); return P.filter(function(p){ return T.indexOf(p.hip) >= 0; })[0] || null; }
+var TEMA_HIP = { natureza:["natureza","mar"], pessoas:["gente","companhia","familia"], aconchego:["calma"], calma:["calma","silencio"], alegria:["agito","musica"], memoria:["lembranca"] };
+var SENT_HIP = { visao:["visao"], audicao:["audicao","musica"], tato:["tato"], olfato:["olfato"], paladar:["paladar"], equilibrio:["movimento"], corpo:["movimento"] };
+var MOT_HIP = { soc:["companhia","gente"], pau:["silencio","calma","sozinha"], sen:["tato"], con:["paladar"], jei:["criar"], des:["aprender","novidade"] };
 
-window.REI_PORTOES_F7 = function(g, ctx){ ctx = ctx || contextoPortoes(null);
+window.REI_PORTOES_F7 = function(g, ctx){ ctx = ctx || contextoPortoes(js("7e_f7e"));
   var P = [], pista = pistaDe(g, ctx), t = String(g.texto || "");
   /* 1 · pista 9/10 (ou 8 só se não houver 9/10) */
   var ok1 = !!pista && (pista.nota >= 9 || (ctx.so8 && pista.nota === 8));
