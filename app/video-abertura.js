@@ -54,13 +54,14 @@ var PUB = (function(){ var q = location.search, k = "7e_publico", v = "";
   try{ v = localStorage.getItem(k) || ""; }catch(x){}
   var m = /[?&](?:utm_campaign|campanha)=([^&]*)/i.exec(q), c = m ? decodeURIComponent(m[1]).toLowerCase() : "";
   if(/[?&]video=luzia\b/i.test(q) || c.indexOf("luzia") >= 0) v = "luzia";
+  else if(/[?&]video=duda\b/i.test(q) || c.indexOf("duda") >= 0) v = "duda";   /* 12/12 17h00 · ok do Daniel: anúncio da Duda (mulheres 30-45) */
   else if(/[?&]video=yara\b/i.test(q)) v = "";
   try{ if(v) localStorage.setItem(k, v); else if(/[?&]video=yara\b/i.test(q)) localStorage.removeItem(k); }catch(x){}
   return v; })();
 var LUZ = PUB === "luzia";
 var VID, CAPA, CARTA;
-function usaPub(p){ LUZ = p === "luzia";
-  VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : "video-abertura-v10.mp4"); CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : "video-abertura-capa.jpg"); CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg"); }
+function usaPub(p){ LUZ = p === "luzia"; var DUDA = p === "duda";
+  VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : DUDA ? "video-abertura-duda-v2.mp4" : "video-abertura-v10.mp4"); CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : DUDA ? "video-abertura-capa-duda.jpg" : "video-abertura-capa.jpg"); CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg"); }
 usaPub(PUB);
 /* 11/12 14h30 · Daniel (URGENTE_1423): o vídeo vem PELA IDADE. Ela toca no ano em que nasceu e logo depois vê o vídeo do grupo dela.
    Tabela fácil de trocar: cada faixa de idade → vídeo. Fora da tabela (ou "Prefiro não dizer"): Yara.
@@ -69,7 +70,7 @@ usaPub(PUB);
 var VIDEO_IDADE_NO_AR = true;   /* 11/12 14h41 · ok do Daniel (okOficial_1441): só o vídeo pela idade vai ao oficial */
 var VIDEO_IDADE = VIDEO_IDADE_NO_AR || (typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA);
 var FAIXAS_VIDEO = [ { de:18, ate:29, video:"luzia" } ];
-var ETIQUETA = PUB;   /* "luzia" se veio pela etiqueta (ou já guardado no aparelho) */
+var ETIQUETA = PUB;   /* "luzia" ou "duda" se veio pela etiqueta (ou já guardado no aparelho) */
 function videoDaIdade(ano){ if(ETIQUETA) return ETIQUETA; if(!ano) return "";
   var id = new Date().getFullYear() - ano;
   for(var i = 0; i < FAIXAS_VIDEO.length; i++){ var f = FAIXAS_VIDEO[i]; if(id >= f.de && id <= f.ate) return f.video; }
