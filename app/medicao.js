@@ -106,6 +106,32 @@
       ev("fase2_concluida");
     });
   }, 0); });
+  /* 12/12 18h · JORNADA INTEIRA (Daniel 18h02, sala33b-correcoes-1212 JORNADA_INTEIRA_1804): só ACRESCENTA eventos, 1 vez por celular.
+     - fase3_iniciada a fase7_iniciada: quando ela começa a fase de verdade (o app já guarda isso em "7e_liberacao_comecou")
+     - fase3_concluida a fase6_concluida: quando ela termina a fase (o app já guarda a hora em "7e_liberacao")
+     - f7_primeira_surpresa: quando ela abre a 1ª surpresa da Fase 7 ("7e_f7e")
+     (fase1_iniciada, fase1_concluida, fase2_iniciada e fase2_concluida já existem.) Cada um leva "link" e "fase". Nada muda na tela. */
+  var KJ = "7e_med_jornada";
+  function jornadaVer() {
+    try {
+      var feito = JSON.parse(localStorage.getItem(KJ) || "{}") || {}, mudou = false;
+      function manda(nome, fase) { if (feito[nome]) return; feito[nome] = 1; mudou = true; ev(nome, { fase: fase, transport_type: "beacon" }); }
+      var com = JSON.parse(localStorage.getItem("7e_liberacao_comecou") || "{}") || {};
+      var lib = JSON.parse(localStorage.getItem("7e_liberacao") || "{}") || {}, fim = lib.fim || {};
+      for (var n = 3; n <= 7; n++) { if (com[n] != null || fim[n] != null) manda("fase" + n + "_iniciada", n); }
+      for (var m = 3; m <= 6; m++) { if (fim[m] != null) manda("fase" + m + "_concluida", m); }
+      var f7 = JSON.parse(localStorage.getItem("7e_f7e") || "{}") || {}, dias = f7.dias || {};
+      for (var d in dias) { if (dias[d] && dias[d].abertas >= 1) { manda("f7_primeira_surpresa", 7); break; } }
+      if (mudou) localStorage.setItem(KJ, JSON.stringify(feito));
+    } catch (e) {}
+  }
+  window.addEventListener("load", function () { setTimeout(function () {
+    jornadaVer();
+    var m0 = window.mostra;
+    if (typeof m0 === "function" && !m0._medJ) { window.mostra = function () { var r = m0.apply(this, arguments); setTimeout(jornadaVer, 300); return r; }; window.mostra._medJ = 1; }
+  }, 0); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") jornadaVer(); });
+
   document.addEventListener("click", function (e) {
     try {
       var b = e.target && e.target.closest && e.target.closest("#pl-tela [data-acao=compra]"); if (!b || b.disabled) return;
