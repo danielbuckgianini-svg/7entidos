@@ -209,7 +209,10 @@ const desenhaOriginal = window.desenha;
 window.desenha = function(){ document.body.classList.toggle("ts-on", !!(R[pos] && R[pos].t==="tesouro")); document.body.classList.toggle("f12", !!(R[pos] && R[pos].f<=2 && R[pos].t!=="trava3")); return desenhaOriginal.apply(this, arguments); };
 window.tela_tesouro = function(){
   const a = r1(), feitos = IDS.filter(id=>a[id]).length;
-  if(!feitos && !resp.f1_presente){ const pr = presentinho(); if(pr) return pr; }
+  /* 13/12 · Sala 33 · resumo único da F1 (Daniel 12h56): o "Seu retrato até aqui" do meio sai; a foto dela vai para o retrato do fim (fim1).
+     O link da prévia de teste continua com o presentinho, para comparar. */
+  const F1_UM = typeof CORR!=="undefined" && !!CORR && !(typeof TESTE_PREVIA!=="undefined" && TESTE_PREVIA);
+  if(!feitos && !resp.f1_presente && !F1_UM){ const pr = presentinho(); if(pr) return pr; }
   if(!feitos) return abertura();
   if(feitos < IDS.length) return rodada1(IDS.findIndex(id=>!a[id]));
   const L = amados(), b = r2(), n = L.findIndex(k=>!b[IDS[k]]);

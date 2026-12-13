@@ -1813,7 +1813,10 @@ function fim1(){
   const falas=[{t:comNome("Parabéns, {n}! Esse é o seu retrato rápido.","Parabéns! Esse é o seu retrato rápido."),i:-1,a:"abertura"}]
     .concat(esc7.map(x=>({t:PALAVRA_SENT[x.s.id]+": "+x.s.o[x.j].toLowerCase()+".",i:x.i,a:x.s.id+"-"+slugBR(x.s.o[x.j])})))
     .concat([{t:"Na Fase 2, você vai viver essas escolhas em pequenos jogos.",i:-2,a:"fim"}]);
-  mostra(`<div class="rot pisca2">Fase 1 completa</div><h2 class="retratotit">Seu retrato <em>rápido</em></h2>
+  /* 13/12 · Sala 33 · resumo único da F1: no lugar do "Seu retrato até aqui" do meio, a foto da 1ª coisa que ELA escolheu abre o retrato do fim
+     (a mesma correção da Sala 33 B no presentinho: antes era a mesma foto para todas). Só guarda o que já guardava. */
+  let rtFoto=""; if(CORR && !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) try{ for(const x of SENT){ const v=resp["gosto_"+x.id]; const f=v&&fotoF1(x.id,v); if(f){ rtFoto=`<figure class="f12-foto baixa"><img src="${f}" alt="${esc(v)}" draggable="false" decoding="async" onerror="this.parentNode.remove()"></figure>`; break; } } }catch(e){}
+  mostra(`${rtFoto}<div class="rot pisca2">Fase 1 completa</div><h2 class="retratotit">Seu retrato <em>rápido</em></h2>
     <p class="sr-brisa" id="rtleg" aria-live="polite"></p>${/* 04/12 noite (item 36): a Brisa só em áudio, sem a caixa de texto e sem a foto dela */""}
     <div class="rt-ouvir"><button type="button" class="btn sec pl-denovo" id="rtvoz" hidden>↻ Ouvir a Brisa de novo</button></div>
     ${mosaico(true).replace('class="mosaico grande','class="mosaico grande rt-esconde')}
@@ -3173,7 +3176,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=89"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=35"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=36"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=41"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
@@ -3236,7 +3239,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=15"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=16"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=14"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
@@ -3280,7 +3283,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=4"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=7"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=8"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
