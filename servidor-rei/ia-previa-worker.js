@@ -68,7 +68,7 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env) }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "rei-pistas-1312" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
@@ -226,6 +226,7 @@ A ORDEM DAS SURPRESAS (regra do Daniel, 09/12: "surpresa de saber que você me c
 - A cartinha "Olha o que eu já sei de você" cruza o 10 dela com o que a Fase 6 descobriu ("Fase 6 · o que o app descobriu" e "leituras das pontes"), quando vierem; sem a Fase 6, com outra coisa de outra fase. Pelo menos uma das novidades também nasce de uma leitura da Fase 6, quando vier.
 - Ter aparecido uma vez não é amar: não trate como forte o que aparece uma vez só.
 - Só DEPOIS da nº 1 vêm as novidades (nº 2 em diante).
+- AS PISTAS DO CORINGA REI (13/12, Daniel): quando vier "Coringa Rei · pistas mais fortes", cada novidade (nº 2 em diante) nasce de UMA dessas pistas, uma pista diferente para cada novidade, na ordem em que vierem (as de nota maior primeiro). Use o tema e a leitura da pista para criar algo NOVO e concreto para hoje; não copie a leitura. Em "de", cite "Coringa Rei · " + o tema. Se houver mais novidades do que pistas, as que sobrarem seguem as regras abaixo.
 
 O QUE FAZ UMA BOA NOVIDADE (da nº 2 em diante)
 - É NOVA. Nunca devolva o que ela já respondeu com outras palavras ("ver fotos antigas" para quem disse que ama ver fotos antigas é proibido). Pegue o que ela ama e leve para um lugar, um jeito, uma pessoa ou um momento do dia que ela ainda não tentou.
@@ -276,11 +277,20 @@ function limpaSuco(d) { const L = (a, n) => (Array.isArray(a) ? a : []).filter((
        Campos combinados com a Sala 33 (fase7-entrega.js preenche): f6_frase = a frase-retrato da F6; f6_leituras = até 4 leituras curtas das pontes. */
     f6_frase: typeof d.f6_frase === "string" && d.f6_frase.length <= 200 ? d.f6_frase : null,
     f6_leituras: (Array.isArray(d.f6_leituras) ? d.f6_leituras : []).filter((x) => typeof x === "string" && x.length <= 160).slice(0, 4),
+    /* 13/12 · Sala 33 (Daniel 17h39 e 17h55): as pistas mais fortes do Coringa Rei. Só tema + nota + frase do APP, nunca resposta dela.
+       Regra: só notas 9 e 10; se não houver nenhuma, as de nota 8. Até 6. */
+    rei_pistas: reiPistas(d.rei_pistas),
     naos: L(d.naos, 30), ja_sugerido: (Array.isArray(d.ja_sugerido) ? d.ja_sugerido : []).filter((x) => typeof x === "string" && x.length <= 300).slice(-120) }; }
+function reiPistas(a) {
+  const ok = (Array.isArray(a) ? a : []).filter((p) => p && typeof p === "object" && typeof p.tema === "string" && p.tema.trim() && p.tema.length <= 30
+      && typeof p.leitura === "string" && p.leitura.trim() && p.leitura.length <= 160 && [8, 9, 10].includes(Number(p.nota)))
+    .map((p) => ({ tema: p.tema.trim(), nota: Number(p.nota), leitura: p.leitura.trim() }));
+  const altas = ok.filter((p) => p.nota >= 9);
+  return (altas.length ? altas : ok).sort((x, y) => y.nota - x.nota).slice(0, 6); }
 /* o suco com o nome da fase de cada resposta (para a IA citar a fase certa em "de") */
 function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_semana, "como acordou hoje": s.como_acordou, cidade: s.cidade,
   "confirmado nas Fases 1 a 6 (guarda-chuva)": s.fortes, "Fase 5 · o jeito dela": s.jeito,
-  "Fase 3 · o seu 10": s.seu_10, "Fase 6 · o que o app descobriu (retrato)": s.f6_frase, "Fase 6 · leituras das pontes": s.f6_leituras, "Fase 1 · tesouro · ama e quase nunca faz": s.ama_e_quase_nunca_faz, "Fase 1 · tesouro · o que atrapalha": s.o_que_atrapalha,
+  "Fase 3 · o seu 10": s.seu_10, "Coringa Rei · pistas mais fortes (tema, nota, leitura do app)": s.rei_pistas, "Fase 6 · o que o app descobriu (retrato)": s.f6_frase, "Fase 6 · leituras das pontes": s.f6_leituras, "Fase 1 · tesouro · ama e quase nunca faz": s.ama_e_quase_nunca_faz, "Fase 1 · tesouro · o que atrapalha": s.o_que_atrapalha,
   "mais_ama (o que ela mais ama e mais repete, em ordem; o 1º é o de hoje)": s.mais_ama,
   "Fase 1 · tesouro · ama e já faz": s.ama_e_faz, "Fase 1 · rotina (momentos do dia)": s.rotina, "Fase 7 · o que ela fez e deu nota alta": s.gostou_de_fazer,
   naos: s.naos, ja_sugerido: s.ja_sugerido }; }
