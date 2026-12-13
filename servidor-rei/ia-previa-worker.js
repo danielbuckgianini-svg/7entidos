@@ -7,7 +7,10 @@ const MODELO_RESERVA = "claude-haiku-5-5";
 const PRECOS = { "claude-fable-5-2": [8, 40], "claude-opus-5-5": [4, 20], "claude-sonnet-5-5": [2, 10], "claude-haiku-5-5": [0.10, 0.50] };
 const RESERVA_MS = 2500;   /* tempo guardado para o Haiku, se o principal falhar */
 const ORIGENS_PERMITIDAS = ["https://7entidos.com.br", "https://www.7entidos.com.br"];
-const LIMITE_PEDIDOS_POR_DIA = 60;   /* prévia: 60 por dia (o limite de gasto do mês continua) */
+const LIMITE_PEDIDOS_POR_DIA_PADRAO = 60;   /* prévia: 60 por dia por internet (o limite de gasto do mês continua) */
+/* 13/12 · Sala 33 B (pedido do Daniel): o limite do dia passa a vir da variável LIMITE_DIA do painel da Cloudflare, sem mexer no código.
+   Sem a variável, continua 60. O teto de gasto do mês (LIMITE_MENSAL_USD, padrão 15 dólares) continua valendo e é o que segura o custo. */
+const limiteDia = (env) => { const n = Number(env && env.LIMITE_DIA); return Number.isFinite(n) && n > 0 ? Math.floor(n) : LIMITE_PEDIDOS_POR_DIA_PADRAO; };
 const TEMPO_MAXIMO_MS = 9500;   /* o app espera 10 s */
 const MOTIVOS_VALIDOS = ["soc", "pau", "sen", "con", "jei", "des"];
 const SENTIDOS_VALIDOS = ["visao", "audicao", "tato", "paladar", "olfato", "equilibrio", "corpo"];
@@ -66,7 +69,7 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
     const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
     const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
-    if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {});
+    if (pedidosHoje >= limiteDia(env)) return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {});
     const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
     const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
     if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors);
@@ -247,7 +250,7 @@ async function f7(request, env, cors, origin) {
   const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
   const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
   const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
-  if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, { motivo: "limite do dia" });
+  if (pedidosHoje >= limiteDia(env)) return responderUsarBanco(cors, { motivo: "limite do dia" });
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
   const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
   if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors, { motivo: "limite do mês" });
@@ -340,7 +343,7 @@ async function f6(request, env, cors, origin) {
   const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
   const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
   const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
-  if (pedidosHoje >= LIMITE_PEDIDOS_POR_DIA) return responderUsarBanco(cors, { motivo: "limite do dia" });
+  if (pedidosHoje >= limiteDia(env)) return responderUsarBanco(cors, { motivo: "limite do dia" });
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
   const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
   if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors, { motivo: "limite do mês" });
