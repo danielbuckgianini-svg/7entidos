@@ -1,0 +1,47 @@
+# 13/12 · TRAVA DA IA NO CÓDIGO (pedido do Daniel): toda publicação do site passa pela checagem da IA.
+# Se a Fase 6 ou a Fase 7 não chamarem a IA, ou se a IA estiver desligada (app/ia.json), a publicação PARA e o site no ar não muda.
+# Para valer como trava, o GitHub Pages precisa publicar por este fluxo: Settings → Pages → Source = "GitHub Actions" (uma vez, quem é dono do repositório).
+# Desligar a IA de propósito só com o sim do Daniel: aí o Daniel roda este fluxo à mão (Actions → Publicar → Run workflow) preenchendo o campo "ok_do_daniel".
+name: Publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ok_do_daniel:
+        description: "Só se o Daniel disse sim para desligar a IA: onde está o sim dele na Central"
+        required: false
+        default: ""
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  checa-ia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Trava da IA (Fase 6 e Fase 7 chamam a IA, IA ligada, servidor responde)
+        env:
+          IA_DESLIGADA_COM_OK_DO_DANIEL: ${{ github.event.inputs.ok_do_daniel }}
+        run: node ferramentas/checa-ia.js --no-ar
+  publicar:
+    needs: checa-ia
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
