@@ -538,7 +538,7 @@ function rgBalao(n,o){ o=o||{}; const ok=RG.feitos[n]!=null, obra=EM_CONSTRUCAO.
   return `<div class="rg-bal" style="--k:${COR_NUM[n]}"><b><span>${LAB(n).replace(" e ","-")}</span> ${NOM(n)}</b><p>${FRASE_NUM[n]}</p>
     ${sua&&!REGUA6?`<p class="rg-sua">Sua escolha: <b>${esc(cap(sua))}</b></p>`:""}
     ${obra?`<p class="rg-obra">🔒 Em construção</p>`:""}
-    ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${"Ir para o "+LABP(n)}</button>`:""}
+    ${o.acao&&pode?`<button class="btn rg-fazer" type="button" onclick="rgVai(${n})">${REGUA6&&PAR6[n]!=null?"Ir para o "+LABP(n):"Fazer o meu "+LAB(n)}</button>`:""}
     ${o.acao&&!pode&&!ok&&!obra?`<p class="rg-obra">🔒 Abre depois dos números de cima.</p>`:""}</div>`; }
 window.rgInfo = function(n){ click&&click(); rgAberto=n; const acao=window.RG_TELA==="escolhe";
   document.querySelectorAll(".rg-b11 .rg-b").forEach(b=>b.classList.toggle("ab",+b.dataset.n===n));
