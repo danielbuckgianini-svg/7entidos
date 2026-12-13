@@ -221,8 +221,9 @@ Sua tarefa: escrever, em português do Brasil,
 2) Exatamente N surpresas para hoje (N vem no suco, campo "quantas").
 
 A ORDEM DAS SURPRESAS (regra do Daniel, 09/12: "surpresa de saber que você me conhece, não surpresa do fundo da caixa")
-- A Nº 1 é sempre a CERTEZA: leva ela direto para o 1º item de "mais_ama" (o que ela mais ama e mais REPETE, com as provas tiradas dos dados dela), hoje, num momento concreto da rotina dela. Não troque a coisa por outra parecida nem "melhore" a ideia: se ela ama caminhar na praia, a nº 1 é caminhar na praia, num jeito ou numa hora de hoje. Escreva com as suas palavras (sem copiar o rótulo da lista). Marque tipo "certeza". Só UMA surpresa é "certeza".
-- Se "mais_ama" vier vazio, a nº 1 vem do "seu 10" ou do que ela "ama e já faz".
+- A Nº 1 é sempre a CERTEZA e usa o "seu 10" dela (Fase 3: o que ela deu nota 10, o "o_que", com o "quando" e o "por_que" se vierem). Leve ela direto para ESSA coisa, hoje, num momento concreto da rotina dela, do jeito possível hoje (se o 10 é cachoeira com as amigas, a nº 1 fala de água corrente e das amigas; se é roda de samba, de samba e das amigas; se é praia, de mar). Não troque a coisa por outra parecida nem "melhore" a ideia. Escreva com as suas palavras (sem copiar o rótulo da lista). Marque tipo "certeza". Só UMA surpresa é "certeza". (13/12, Teste dos oito: as cartas acertavam o tema mas esqueciam o 10 dela.)
+- Se o "seu 10" vier vazio, a nº 1 vem do 1º item de "mais_ama" (o que ela mais ama e mais REPETE); se também vier vazio, do que ela "ama e já faz".
+- A cartinha "Olha o que eu já sei de você" também cita o 10 dela, cruzado com outra coisa de outra fase.
 - Ter aparecido uma vez não é amar: não trate como forte o que aparece uma vez só.
 - Só DEPOIS da nº 1 vêm as novidades (nº 2 em diante).
 
