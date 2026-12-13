@@ -50,6 +50,11 @@ css.textContent +=
  ".f7e-carta.grande b{font-size:26px;line-height:1.3}" +
  ".f7e-sobe{animation:f7esobe 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes f7esobe{0%{opacity:0;transform:translateY(60px) scale(.8)}100%{opacity:1;transform:none}}" +
  ".f7e-mais{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;min-height:56px;margin:14px 0 4px;border-radius:16px;border:1.5px dashed rgba(245,197,66,.7);color:#ffe9a8;font-weight:800;font-size:19px;line-height:56px}" +
+ /* 12/12 · Bento: a 1ª surpresa (abertura da F7) mais baixa, para o "Começar o meu dia" aparecer sem rolar em 390x844; a frase inteira sempre à vista (letra ≥ 18 px) */
+ "#palco .f7e-prim .f7c-palco{margin:2px auto 6px}#palco .f7e-prim .f7c{padding:10px 10px 8px}#palco .f7e-prim .f7c-foto{aspect-ratio:16/10}" +
+ "#palco .f7e-prim .f7c-frase{margin:10px 6px 6px;font-size:21px;line-height:1.28}#palco .f7e-prim .f7c-frase.longa{font-size:20px}" +
+ "#palco .f7e-prim .f7c-linha{margin:2px 34px 6px}#palco .f7e-prim .f7c-mandala{width:36px;height:36px;margin:0 auto 2px}" +
+ ".f7e-bauP{max-width:96px;margin:0 auto}.f7e-comeca{margin-top:6px}" +
  "@media (prefers-reduced-motion:reduce){.f7e-emb.mexe,.f7e-abre,.f7e-brilho:before,.f7e-sobe{animation:none}}";
 document.head.appendChild(css);
 
@@ -456,13 +461,29 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       if(i0 > 0){ var g0 = L.splice(i0, 1)[0]; L.unshift(g0); }   /* a que não repete a F6 vai na frente */
       if(!d2.abertas){ d2.abertas = 1; d2.vendo = null; }
       grava(s2);
-      if(topoBau) topoBau = '<div style="max-width:130px;margin:0 auto">' + window.BAU_IMG(7) + '</div>';   /* o baú pequeno: a carta aparece sem rolar */
-      html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe">' + cartaFoto(L[0], 0) + '</div>'; }
+      if(topoBau) topoBau = '<div class="f7e-bauP">' + window.BAU_IMG(7) + '</div>';   /* o baú pequeno: a carta aparece sem rolar (12/12 · Bento: 130 → 96 px) */
+      html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe f7e-prim">' + cartaFoto(L[0], 0) + '</div>'; }
     else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
       var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && !ecoF6(t); });
       html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
     mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + html +
-      '<button class="btn" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(){ fx("cartinha", 200); }); }); };   /* Envelope Opening */
+      '<button class="btn f7e-comeca" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(cena){ fx("cartinha", 200); cabeAbertura(cena || document.querySelector("#palco .cena:not(.sai)")); }); }); };   /* Envelope Opening */
+/* 12/12 · Bento: se ainda assim o botão ficar abaixo da tela (frase longa, tela baixa), a FOTO encolhe (até 96 px) — a frase nunca é cortada.
+   Mede pela posição de layout (offsetTop), que não sofre com a animação de subida da carta. */
+function cabeAbertura(cena){ if(!cena) return;
+  function topoDe(el){ var y = 0; while(el){ y += el.offsetTop || 0; el = el.offsetParent; } return y; }
+  /* na prévia, a faixa de botões de teste do pé da tela ("Esconder teste", "Validar a prévia") também conta: o botão fica acima dela. No oficial ela não existe. */
+  function pe(){ var m = 12, H = window.innerHeight || document.documentElement.clientHeight;
+    document.querySelectorAll("#limpabtn,.vbtn").forEach(function(x){ var r = x.getClientRects().length ? x.getBoundingClientRect() : null; if(r && r.height && getComputedStyle(x).position === "fixed") m = Math.max(m, H - r.top + 8); }); return m; }
+  function ajusta(){ try{ if(!cena.isConnected) return; var b = cena.querySelector(".f7e-comeca"), f = cena.querySelector(".f7e-prim .f7c-foto"), bau = cena.querySelector(".f7e-bauP"); if(!b || !f) return;
+    var H = window.innerHeight || document.documentElement.clientHeight, sobra = function(){ return topoDe(b) + b.offsetHeight + pe() - H; };
+    if(bau) bau.style.display = ""; f.style.aspectRatio = ""; f.style.height = "";   /* mede sempre do tamanho cheio (as letras e as imagens podem ter chegado depois) */
+    b.classList.remove("ro-pe");   /* na prévia, regras-ouro.js prende no pé o botão que ficaria abaixo da tela (e ele cobria a frase): mede no lugar dele de verdade */
+    if(sobra() <= 0) return;
+    if(bau && sobra() > f.offsetHeight - 96){ bau.style.display = "none"; }   /* muito apertado: o baú pequeno sai (a carta já saiu dele) */
+    var x = sobra(); if(x > 0){ f.style.aspectRatio = "auto"; f.style.height = Math.max(96, f.offsetHeight - x) + "px"; } }catch(x){} }
+  ajusta(); try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta); }catch(x){} setTimeout(ajusta, 400); setTimeout(ajusta, 1200);
+  cena.querySelectorAll("img").forEach(function(im){ if(!im.complete) im.addEventListener("load", ajusta, { once:true }); }); }
 /* 12/12 · Sala 33 · erro22: o que a F6 mostrou no fim (as leituras confirmadas). Uma frase "ecoa a F6" quando traz quase todas as palavras de uma delas. */
 function frasesF6(){ var L = ((js("7e_f6_fim") || {}).frases || []).slice();   /* o que o fim da F6 mostrou (guardado pela F6) */
   pontes().forEach(function(p){ if(p && p.passou && p.leitura) L.push(p.leitura); });   /* quem terminou a F6 antes de 12/12: as leituras confirmadas */
