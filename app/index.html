@@ -1494,6 +1494,14 @@ function brisa(){
     mostra(`<div class="entrar"><div class="entramdl">${mandala(Math.round(Math.min(innerWidth*.66,280)),"mentra")}</div><div class="marcatxt"><b><em>7</em>entidos</b><span class="piscadev">${window.BENTO?"Um tempo seu, todo dia.":"A vida é feita de boas sensações."}</span></div><p class="duracao">${window.BENTO?"Primeira visita · uns 7 minutos":"PRIMEIRA VISITA · UNS 7 MINUTOS"}</p>${window.BENTO?"":`<p class="gatilho">${fraseAbertura()}</p>`}<button class="btn" onclick="entrar()">Entrar</button>${seloLoja()}<p class="seguro">🔒 O 7entidos nunca pede senha, dinheiro nem dados do banco.</p>${window.linkResgatar?linkResgatar():""}</div>`, c=>poeMandala(c.querySelector("#mentra"),{pos:TODOS,luz:TODOS,miolo:true}));
     return;
   }
+  /* 13/12 · Teste dos oito (3): eram 2 vídeos antes da 1ª jogada. Na 1ª visita, quem ainda vai ver o vídeo da idade (logo depois do ano)
+     não recebe também o vídeo da Brisa aqui: fica a foto da Brisa com a mesma fala escrita e o "Começar". */
+  const soUmVideo=!!(window.VX_PENDENTE&&window.VX_PENDENTE());
+  if(soUmVideo){ mostra(`${anel("respira comfoto",-1,[],BRISA)}
+    <div id="semvideo"><p class="fala">Oi, eu sou a Brisa. Aqui não tem resposta certa nem errada. Só o que você sente.</p>
+    <p class="fala2">Vamos descobrir, sentido por sentido, o que te faz bem?</p></div>
+    <button class="btn cta" onclick="comecar()">Começar</button>
+    <p class="miud mini priv">Respostas anônimas, só para o estudo do 7entidos. Ao começar, você concorda. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`); return; }
   mostra(`${videoBrisa(VID1,LEG1)}
     <div id="semvideo" hidden><p class="fala">Oi, eu sou a Brisa. Aqui não tem resposta certa nem errada. Só o que você sente.</p>
     <p class="fala2">Vamos descobrir, sentido por sentido, o que te faz bem?</p></div>
@@ -1621,7 +1629,11 @@ function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
   /* 01/12 · sem o quadro da Brisa: "▶ Ouvir a Brisa" (brisa-001.mp3) e "Ler o que ela disse" */
   mostra(`<div class="rot">Fase 1</div><h2>Esta é a sua plantinha!</h2><div class="entramdl pl-ganhou"></div>
     ${window.plantaGanhouHTML?plantaGanhouHTML():""}
-    <button class="btn" type="button" onclick="click();brisaPara&&brisaPara();avanca()">Continuar</button>`, ()=>{ try{ plantaGanhouPronto(); }catch(e){} }); }
+    <button class="btn" type="button" id="plsegue" onclick="click();brisaPara&&brisaPara();avanca()">Continuar</button>`, c=>{ try{ plantaGanhouPronto(); }catch(e){}
+      /* 13/12 · Teste dos oito (3): menos paradas antes da 1ª jogada. O "Continuar" se enche e segue sozinho em 5 s;
+         se ela tocar em outra coisa (Ouvir, Ler o que ela disse, a plantinha), ele espera por ela */
+      const b=c&&c.querySelector("#plsegue"); if(b&&window.vxSegueSozinho){ vxSegueSozinho(c,b,()=>{ try{ brisaPara&&brisaPara(); }catch(e){} avanca(); });
+        c.addEventListener("click",e=>{ if(!e.target.closest("#plsegue")) b.classList.remove("vx-segue"); },true); } }); }
 function pularNasc(){ click(); try{ localStorage.setItem("7e_nasc_ok","pulou"); }catch(e){} resp.pulou_nasc=true; avanca(); }
 function seguirNome(){ if(ocupado) return; const i=document.getElementById("nm"); if(i) guardaNome(i.value); click(); avanca(); }
 /* 28/11 · Sala 21, Bloco 1, item 2: "Como você está se sentindo agora?"

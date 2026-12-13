@@ -145,6 +145,8 @@ if(VIDEO_IDADE){
 }
 if(document.readyState === "complete") setTimeout(talvezVideo, 300); else addEventListener("load", function(){ setTimeout(talvezVideo, 300); });
 window.VX = { abre:abreVideo };
+/* 13/12 · Teste dos oito (3): a tela de entrada pergunta se o vídeo da idade ainda vai tocar (para não ter 2 vídeos antes da 1ª jogada) */
+window.VX_PENDENTE = function(){ return !!VIDEO_IDADE && !viu() && comeco() && !/[?&]video\b/.test(location.search); };
 
 
 /* ---------- 3 · o eco na porta da Fase 3 ---------- */
