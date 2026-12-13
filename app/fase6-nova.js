@@ -371,7 +371,7 @@ css.textContent =
 ".n6-op:active{transform:scale(.98)}" +
 ".n6-seg{margin-top:16px}.n6-seg[hidden]{display:none!important}" +
 ".n6-bauc{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;font:700 18px 'Nunito Sans',system-ui,sans-serif;color:#c9d1ea}.n6-bauc img{width:58px;height:auto}" +
-".n6-porta{position:relative;max-width:420px;margin:10px auto 18px;height:330px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 55%,#ffe9a8 0,#f5c542 26%,#7a5a12 52%,#0A1128 78%)}" +
+".n6-porta{position:relative;max-width:420px;margin:6px auto 14px;height:clamp(200px,30vh,330px);border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 55%,#ffe9a8 0,#f5c542 26%,#7a5a12 52%,#0A1128 78%)}" +
 ".n6-porta .n6-b{position:absolute;left:50%;top:50%;width:72%;transform:translate(-50%,-50%);transition:opacity .6s,transform .8s;filter:drop-shadow(0 0 26px rgba(245,197,66,.6))}" +
 ".n6-porta .n6-b.fechado{opacity:0}.n6-porta.fecha .n6-b.aberto{opacity:0}.n6-porta.fecha .n6-b.fechado{opacity:1}" +
 ".n6-porta .fl{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,#111B3D,#0A1128);transition:transform 1.3s cubic-bezier(.6,.05,.3,1);z-index:3;box-shadow:inset 0 0 0 1px rgba(245,197,66,.25)}" +
