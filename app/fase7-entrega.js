@@ -258,10 +258,21 @@ function quandoDaLista(q){ try{ var U = (window.RG_BANCO || {}).ultimo || {}; re
 function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(hoje(s), -14);
   var fortes = []; ["tema","sentido","motivo"].forEach(function(k){ var f = F.fortes[k]; if(f) fortes.push(({ tema:"tema", sentido:"sentido", motivo:"motivo" })[k] + ": " + f.nome); });
   var jeito = null; try{ if(F.fortes.tipo && GC.TIPO_FRASE) jeito = GC.TIPO_FRASE[F.fortes.tipo.id] || null; }catch(x){}
+  /* 13/12 · Sala 33 · prioridade do Daniel 11h44 ("ligar de novo a F6 à IA da F7"): no teste dos seis, a cidade e o jeito iam vazios
+     e nada do que a F6 descobriu chegava ao /f7. Agora vão: o jeito do teste de imagens da F5 (quando o guarda-chuva ainda não o firmou),
+     a cidade que ela mesma deu na porta da F7 (GPS ou lista; nunca inventada) e o retrato + as leituras que a IA da F6 escreveu
+     (textos do app, nunca texto livre dela). Campos combinados com a Sala 33 B no servidor: f6_frase e f6_leituras. */
+  if(!jeito) try{ var pt = js("7e_pistas_tracos"); if(pt && pt.tipo && GC.TIPO_FRASE) jeito = GC.TIPO_FRASE[pt.tipo] || null; }catch(x){}
+  var cid = null; try{ var cj = js("7e_cidade"); if(cj && cj.nome) cid = String(cj.nome).slice(0, 60) + (cj.uf ? " (" + String(cj.uf).slice(0, 2) + ")" : ""); }catch(x){}
+  var f6 = null; try{ f6 = (typeof window.F6_IA === "function" ? window.F6_IA() : null) || js("7e_f6_ia"); }catch(x){}
+  var f6r = f6 && f6.r && f6.r.status === "ok" ? f6.r : null;
+  var f6frase = f6r && typeof f6r.retrato === "string" && f6r.retrato.length <= 200 ? f6r.retrato : null;
+  var f6leit = f6r ? (f6r.pontes || []).map(function(p){ return p && typeof p.leitura === "string" ? p.leitura : null; }).filter(function(t){ return t && t.length <= 160; }).slice(0, 4) : [];
   var naosF7 = s.historico.filter(function(x){ return x.naoQuero; }).map(function(x){ return x.texto; });
   return { quantas:quantas(), dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
     como_acordou:d.manha && d.manha.palavra ? listaFixa(d.manha.palavra, PALAVRAS) + (d.manha.nota != null ? ", nota " + d.manha.nota : "") : null,
-    cidade:null, fortes:fortes,   /* 10/12 · correções do time, item 1: sem cidade inventada (ela nunca disse onde mora) */ jeito:typeof jeito === "string" ? jeito : null,
+    cidade:cid, fortes:fortes,   /* 10/12: sem cidade inventada. 13/12: só a cidade que ela deu na porta da F7 */ jeito:typeof jeito === "string" ? jeito : null,
+    f6_frase:f6frase, f6_leituras:f6leit,
     seu_10:F.dez ? { o_que:F.dez.rotulo, quando:quandoDaLista(F.dez.quando), por_que:F.dez.porque } : null,
     ama_e_quase_nunca_faz:(t.itens || []).map(function(id){ return (window.TESOURO_NOMES || {})[id] || null; }).filter(Boolean),
     o_que_atrapalha:listaFixa(t.atrapalha, ATRAPALHA), ama_e_faz:(t.amaSempre || []).slice(0, 8),
