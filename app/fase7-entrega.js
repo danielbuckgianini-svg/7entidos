@@ -268,8 +268,14 @@ function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(ho
   var f6r = f6 && f6.r && f6.r.status === "ok" ? f6.r : null;
   var f6frase = f6r && typeof f6r.retrato === "string" && f6r.retrato.length <= 200 ? f6r.retrato : null;
   var f6leit = f6r ? (f6r.pontes || []).map(function(p){ return p && typeof p.leitura === "string" ? p.leitura : null; }).filter(function(t){ return t && t.length <= 160; }).slice(0, 4) : [];
+  /* 13/12 17h39 · Daniel (exceção ao congelamento, erro de verdade: resp_suco_f7_1736): a IA da F7 não recebia o resultado do Coringa Rei.
+     Agora vai "rei_pistas": só as pistas que o Rei aprovou ("7e_rei" já guarda só as notas 9 e 10; se não houver, as 8).
+     De cada pista vai só o tema, a nota e a frase do app (leitura). Nunca a origem, nunca as respostas dela. Campo combinado com a Sala 33 B no servidor. */
+  var reiP = []; try{ var rj = js("7e_rei"); reiP = ((rj && rj.pistas) || []).filter(function(p){ return p && p.nota >= 8 && p.nota <= 10; })
+    .map(function(p){ return { tema:String(p.hip || p.hipotese || "").slice(0, 30), nota:p.nota, leitura:typeof p.leitura === "string" ? p.leitura.slice(0, 160) : null }; })
+    .filter(function(p){ return p.tema && p.leitura; }).slice(0, 6); }catch(x){ reiP = []; }
   var naosF7 = s.historico.filter(function(x){ return x.naoQuero; }).map(function(x){ return x.texto; });
-  return { quantas:quantas(), dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
+  return { quantas:quantas(), rei_pistas:reiP, dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
     como_acordou:d.manha && d.manha.palavra ? listaFixa(d.manha.palavra, PALAVRAS) + (d.manha.nota != null ? ", nota " + d.manha.nota : "") : null,
     cidade:cid, fortes:fortes,   /* 10/12: sem cidade inventada. 13/12: só a cidade que ela deu na porta da F7 */ jeito:typeof jeito === "string" ? jeito : null,
     f6_frase:f6frase, f6_leituras:f6leit,
