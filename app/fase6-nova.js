@@ -390,7 +390,8 @@ function tq(){ try{ click(); }catch(x){} }
 function topo(){ try{ if(typeof window.rgSaiF4 === "function") window.rgSaiF4(); if(typeof window.rgTopo === "function") window.rgTopo("fase 6"); }catch(x){} }
 function noFim(){ try{ entrou = true; pos = R.length - 1; }catch(x){} }
 function brisa(t){ return '<div class="rg-reforco"><img src="' + PASTA + 'brisa-nova.jpg" alt="Brisa"><p><small>Brisa</small>' + t + '</p></div>'; }
-function bolinhas(i){ var h = ""; for(var k = 0; k < PASSOS.length; k++) h += "<i" + (k < i ? ' class="on"' : "") + "></i>"; return '<div class="n6-bol" aria-hidden="true">' + h + "</div>"; }
+/* 13/12 · teste Ester/Daniel: o texto diz 4 jogos e apareciam 5 bolinhas (a porta da F7 contava como jogo). Uma bolinha por jogo. */
+function bolinhas(i){ var h = ""; for(var k = 0; k < PASSOS.length - 1; k++) h += "<i" + (k < i ? ' class="on"' : "") + "></i>"; return '<div class="n6-bol" aria-hidden="true">' + h + "</div>"; }
 function cab(s, rot){ return '<div class="rot">Fase 6' + (rot ? " · " + e(rot) : "") + "</div>" + bolinhas(s ? s.passo : 0); }
 var t0 = 0, ocupado = false;
 function tela(html, depois){ ocupado = true; mostra('<div class="n6">' + html + "</div>", function(c){ t0 = Date.now(); ocupado = false; if(depois) depois(c); }); }
@@ -551,8 +552,8 @@ window.f6Validacao = function(){
   grava(s);
   try{ pedeIA6n(s); }catch(x){}   /* 13/12 · IA da F6 nova: pede já; responde enquanto ela joga */
   topo();
-  tela('<div class="rot">Fase 6</div>' + bolinhas(0) + brisa("Agora são 4 jogos rápidos, só de tocar. Uns 8 minutos.") +
-    '<h2 class="n6-q">Vamos jogar?</h2><button type="button" class="btn" id="n6comeca">Começar</button>',
+  tela('<div class="rot">Fase 6</div>' + bolinhas(0) + brisa("Agora são 4 jogos rápidos, só de tocar. Uns 3 minutos.") +
+    '<h2 class="n6-q">Vamos jogar?</h2><button type="button" class="btn" id="n6comeca">Começar</button>',   /* 13/12 · teste Ester/Daniel: eram "Uns 8 minutos"; os 4 jogos (2 domingos + 3 ajustes + 12 objetos + 2 retratos = 19 toques) levam ~2,5 min */
     function(c){ c.querySelector("#n6comeca").onclick = function(){ if(ocupado) return; tq(); passo(); }; }); };
 /* =====================================================================
    12/12 · FEITO em porta-f7.js (carregado depois deste, só na prévia): a cidade na porta da F7 e os 5 portões (REI_PORTOES_F7 de verdade,

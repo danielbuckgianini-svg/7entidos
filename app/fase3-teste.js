@@ -136,6 +136,11 @@ const TP5 = () => typeof TESTE_PREVIA!=="undefined" && !!TESTE_PREVIA;
    sem pausa entre as partes. O tipo dela sai das mesmas duplas de antes (as 2 primeiras de cada traço). O link da prévia de teste continua com 20. */
 const F5C = () => typeof CORR!=="undefined" && !!CORR && !TP5();
 const F5_DUPLAS = () => F5C() ? 10 : 20;
+/* 13/12 · teste Ester/Daniel: "dupla 3 de 10" mas a fase acabava na 9ª. A dupla com algo que ela recusou sai da fila (duplasDoDia),
+   então o número e o total contam as duplas que ela vê de verdade (partes 1 e 2 na F5 curta; 1 a 4 no link da prévia de teste). */
+const tiDiasTot = () => F5C() ? 2 : 4;
+function tiTotDuplas(){ let n=0; for(let d=1; d<=tiDiasTot(); d++) n+=duplasDoDia(d).length; return n||F5_DUPLAS(); }
+function tiNumDupla(c){ let n=0; for(let d=1; d<(c.dia||1); d++) n+=duplasDoDia(d).length; return n+(c.i||0)+1; }
 /* quem já estava no meio da F5 antiga: o que passou da parte 2 conta como fim */
 function tiCorta(){ if(!F5C() || (TI.dia>=4 && !TI.emCurso)) return false; const c=TI.emCurso;
   if(TI.dia>=2 || (c && c.dia>2)){ if(c) delete TI.emCurso; TI.dia=4; TI.tipo=tiTipo(); tiSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(5); }catch(e){} return true; } return false; }   /* 12/12 · Sala 33 B: o link da prévia de teste (não o oficial) */
@@ -158,7 +163,7 @@ function tiIntro(){ window.rgTopo("teste de imagens");
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div>
     ${window.RG_LIVRE&&window.botaoBrisa?botaoBrisa("brisa-012.mp3","Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você. Não tem certo nem errado: os dois lados são bons. São quatro partes curtas. Se precisar parar, você continua de onde parou."):""}
     <h2 class="rg-q">Duelo das sensações</h2>
-    <p class="sub">Não tem certo nem errado: os dois lados são bons. ${window.RG_LIVRE?"São "+F5_DUPLAS()+" duplas rápidas, uma tela cada. Se precisar parar, você continua de onde parou.":"São 5 duplas por dia, em 4 dias."}</p>
+    <p class="sub">Não tem certo nem errado: os dois lados são bons. ${window.RG_LIVRE?"São "+tiTotDuplas()+" duplas rápidas, uma tela cada. Se precisar parar, você continua de onde parou.":"São 5 duplas por dia, em 4 dias."}</p>
     <div class="ti-par" aria-hidden="true">${fotoDe("praia cheia num domingo de sol","")}${fotoDe("praia vazia de manhã cedo","")}</div>
     ${PREVIA&&(TI.dia>0||TI.emCurso)?`<div class="ti-pontos" aria-label="${TI.dia} de 4 partes feitas">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>`:""}
     <div class="ti-com"><button class="btn" type="button" onclick="click();tiComeca()">${TP5()&&tiFeito()?"Começar de novo":PREVIA&&(TI.dia>0||(TI.emCurso&&TI.emCurso.i>0))?"Continuar":"Começar"}</button>
@@ -181,14 +186,14 @@ function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
   const pontos=window.RG_LIVRE?"":`<div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>`;   /* 13/12: tudo de uma vez, sem bolinhas que zeram a cada 5 */
   const brisa1 = c.dia===1&&c.i===0 ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div><p class="sub" style="font-size:18px;margin:4px 0 0">Não tem certo nem errado.</p>`
-    : (!TP5() && c.i===0 && c.dia>1 && FRASE_DIA[c.dia-1]) ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${F5C()&&c.dia===2?"Metade feita! Mais 5 e pronto.":FRASE_DIA[c.dia-1]}</p></div>` : "";   /* erro 18 (Daniel 14h13): sem tela de pausa entre as partes; a fala da Brisa vem em cima do 1º duelo da parte seguinte */   /* erro 15: a fala da abertura vem junto com o 1º duelo */
+    : (!TP5() && c.i===0 && c.dia>1 && FRASE_DIA[c.dia-1]) ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${F5C()&&c.dia===2?"Metade feita! Mais "+L.length+" e pronto.":FRASE_DIA[c.dia-1]}</p></div>` : "";   /* erro 18 (Daniel 14h13): sem tela de pausa entre as partes; a fala da Brisa vem em cima do 1º duelo da parte seguinte */   /* erro 15: a fala da abertura vem junto com o 1º duelo */
   /* 11/12 · Sala 33, faixa 4 (só na prévia): a pergunta fica sempre no mesmo lugar, em cima (logo abaixo do rótulo), em todas as telas da F5 */
-  if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Duelo das sensações · ${window.RG_LIVRE?"dupla "+(((c.dia||1)-1)*5+(c.i||0)+1)+" de "+F5_DUPLAS():PARTE+" "+c.dia+" de 4"}</div>
+  if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Duelo das sensações · ${window.RG_LIVRE?"dupla "+tiNumDupla(c)+" de "+tiTotDuplas():PARTE+" "+c.dia+" de 4"}</div>
     ${brisa1}
     <h2 class="rg-q${NA_NOITE?" na-pg":""}" style="margin-top:12px">${NA_NOITE?"Qual tem mais <em>a sua cara?</em>":"Qual tem mais a ver com você?"}</h2>
     ${NA_NOITE?`<div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`:`<p class="rg-dica">Toque em uma das duas fotos.</p>`}
     ${pontos}<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>`);
-  mostra(`<div class="rot">Duelo das sensações · ${window.RG_LIVRE?"dupla "+(((c.dia||1)-1)*5+(c.i||0)+1)+" de "+F5_DUPLAS():PARTE+" "+c.dia+" de 4"}</div>${brisa1}
+  mostra(`<div class="rot">Duelo das sensações · ${window.RG_LIVRE?"dupla "+tiNumDupla(c)+" de "+tiTotDuplas():PARTE+" "+c.dia+" de 4"}</div>${brisa1}
     ${pontos}
     ${NA_NOITE?`<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>
     <h2 class="rg-q na-pg">Qual tem mais <em>a sua cara?</em></h2>

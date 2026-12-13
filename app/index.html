@@ -37,7 +37,7 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=20"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=21"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -130,6 +130,12 @@ html body:has(.cena:not(.sai) #vpula) #pularbtn{display:none!important}
 /* 11/12 · Ester bug 7: nas telas de fotos da Fase 1, o "Pular" no pé cobria o nome do 5º cartão. Ali ele sobe para a linha do "Tato · 3 de 7 sentidos" */
 /* 13/12 · Teste dos oito (2): lá em cima ele ficava por cima da barra de progresso e do "Som". Volta para o pé; a tela ganha espaço embaixo para ele não cobrir o 5º cartão */
 body:has(.cena:not(.sai) .id3g) #palco{padding-bottom:150px}
+/* 13/12 · teste Ester/Daniel: fixo no pé, o "Pular" cobria o "Nenhuma dessas" do Tato, colava no botão do "Aperta e solta" e cobria as fotos da Fase 1.
+   Nos jogos da Fase 2 e nas fotos da Fase 1 ele sai do fixo e entra no fim da tela, depois do conteúdo, com 48 px de folga: nunca cobre nada.
+   (:not(#x0) só dá força à regra, por cima das regras do acessivel.css e do letra.js) */
+html body.emjogo #palco:not(#x0),html body:has(.cena:not(.sai) .g6) #palco:not(#x0){padding-bottom:24px!important;min-height:calc(100dvh - 104px)}
+#palco .g6 .foto img{background:linear-gradient(135deg,rgba(244,236,220,.22),rgba(244,236,220,.08))}   /* 13/12 · teste Ester/Daniel: enquanto a foto chega, um fundo creme suave em vez do preto */
+html body.emjogo #pularbtn:not(#x0),html body:has(.cena:not(.sai) .g6) #pularbtn:not(#x0){position:relative!important;left:50%!important;right:auto!important;top:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:fit-content!important;max-width:calc(100% - 36px)!important;margin:24px 0 calc(24px + env(safe-area-inset-bottom))!important;z-index:5}
 .pularbtn:hover,.pularbtn:focus-visible{color:var(--creme);opacity:1;outline:2px solid rgba(245,197,66,.4)}
 .pularbtn[hidden]{display:none}
 
@@ -1756,6 +1762,10 @@ function passagem(p){
 
 /* MOSAICO de 7 pedaços (Fase 1): cada escolha voa para o seu pedaço; no fim vira o retrato rápido */
 function mosaico(grande,atual=-1){ return `<div class="mosaico ${grande?"grande":""}">${SENT.map((x,i)=>{ const j=x.o.indexOf(resp["gosto_"+x.id]); return `<div class="pc ${j>=0?"cheio":""} ${i===atual?"agora":""}" data-i="${i}" style="--c:${x.cor}">${j>=0?`<img src="${foto(x.id,j)}" alt="">`:""}${grande&&j>=0?`<span>${esc(x.o[j])}</span>`:""}</div>`; }).join("")}</div>`; }
+/* 13/12 · teste Ester/Daniel: as fotos da Fase 1 ficavam pretas ~1 s ao abrir a tela. Enquanto ela escolhe, as fotos do PRÓXIMO sentido já vão baixando
+   (imagens escondidas no fim da página; o fotos-leves.js troca pela versão leve igual faz na tela) */
+function preFotos(i){ try{ const s=SENT[i]; if(!s||!s.o) return; let d=document.getElementById("prefotos"); if(!d){ d=document.createElement("div"); d.id="prefotos"; d.hidden=true; d.setAttribute("aria-hidden","true"); document.body.appendChild(d); }
+  if(d.dataset.s===s.id) return; d.dataset.s=s.id; d.innerHTML=""; f1Vis(s.id).forEach(j=>{ const im=document.createElement("img"); im.alt=""; im.decoding="async"; im.src=foto(s.id,j); d.appendChild(im); }); }catch(e){} }
 /* 28/11 · Sala 21, Bloco 2: 12 opções em 2 telas de 6 ("Ver mais 6").
    Olhar e Sabor: sem "Ver de perto"; a foto cresce no toque e volta com outro toque (escolhe no botão "Escolher esta").
    Ouvir: botão "▶ Ouvir" dentro da foto, no canto, com ondinha. Os outros sentidos: toque na foto escolhe; "Ver de perto" embaixo. */
@@ -1769,10 +1779,10 @@ function gosto(p,pg){
     return `<div class="fcard${cresce?" cresce":""}"><button class="foto ${resp[k]===o?"sel":""}" data-j="${j}" onclick="escolheFoto(this,'${k}',${p.i},${j})"><img src="${foto(s.id,j)}" alt="" loading="lazy" draggable="false"><span class="nm">${esc(o)}</span></button>
       ${s.id==="audicao"?(som&&SONS_OK.includes(som)?`<button type="button" class="ouvir3" onclick="event.stopPropagation();tocarAmbiente('${som}',this)" aria-label="Ouvir: ${esc(o)}"><span class="ico">▶</span><span class="txt">Ouvir</span><svg class="onda3" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8 Q5 1 10 8 T20 8 T30 8 T40 8"/></svg></button>`:`<span class="ouvir3 semsom" aria-hidden="true">som em breve</span>`):""}
 </div>`; };   /* 02/12: sem "Ver de perto": segurar o dedo na foto amplia (seguraParaAmpliar) */
-  if(PREVIA && window.ID3) return mostra(ID3.topoEscolha(s,p.i)+`<p class="sub dica-toque">Toque na que mais te faz bem.</p><div class="g22 g6 id3g">${js.map(card).join("")}</div>`, c=>seguraParaAmpliar(c,p.i));   /* 10/12 · identidade nova, Bloco 3 (SÓ NA PRÉVIA): identidade3.js */
+  if(PREVIA && window.ID3) return mostra(ID3.topoEscolha(s,p.i)+`<p class="sub dica-toque">Toque na que mais te faz bem.</p><div class="g22 g6 id3g">${js.map(card).join("")}</div>`, c=>{ seguraParaAmpliar(c,p.i); preFotos(p.i+1); });   /* 10/12 · identidade nova, Bloco 3 (SÓ NA PRÉVIA): identidade3.js */
   mostra(`${p.i===4?'<div style="text-align:center"><span class="faltam">Faltam só 3</span></div>':""}${mosaico(false,p.i)}<p class="brisafrase" style="--c:${s.cor}">${esc(fraseGosto(s,p.i))}</p><div class="rot" style="color:${claro(s.cor)}">${s.s}</div><h2>${s.q}</h2>
     <p class="sub dica-toque">Toque na que mais te faz bem.${cresce?" Segure o dedo na foto para ver maior.":""}</p>
-    <div class="g22 g6">${js.map(card).join("")}</div>`, c=>seguraParaAmpliar(c,p.i));
+    <div class="g22 g6">${js.map(card).join("")}</div>`, c=>{ seguraParaAmpliar(c,p.i); preFotos(p.i+1); });
 }
 /* Olhar e Sabor: a foto cresce no toque; outro toque volta ao normal. O botão embaixo escolhe. */
 function cresceFoto(b,i,j){ const s=SENT[i], k="gosto_"+s.id; click(); vibra(8); pararSom(); resp["cresceu_"+s.id]=[...new Set([...(resp["cresceu_"+s.id]||[]),s.o[j]])];
@@ -2414,8 +2424,8 @@ function revela(){
   mostra(`<div class="rot">Na verdade, ${alvo===1?"se passou":"se passaram"}</div><div class="grande" id="num">0</div><div class="unid">${unid}</div>
     ${fr}<p class="pisca">${frase}</p><button class="btn" onclick="click();avanca()">Ver meu gráfico</button>
     <div><button class="linkflow" type="button" onclick="abreFlow()">Por que o tempo voa?</button></div>`, c=>{
-    const n=c.querySelector("#num"), dur=1800, t0=performance.now();
-    const passo=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); n.textContent=Math.round(alvo*e); if(k<1) requestAnimationFrame(passo); else { n.textContent=alvo; vibra(12); } };
+    const n=c.querySelector("#num"), dur=1800; let t0=null;   /* 13/12 · teste Ester/Daniel: o relógio do quadro (t) vinha ATRÁS do performance.now() no celular; k ficava negativo e a conta dava "-5154 minutos" por ~15 s. Agora o início é o 1º quadro e k fica entre 0 e 1 */
+    const passo=t=>{ if(t0==null) t0=t; const k=Math.max(0,Math.min(1,(t-t0)/dur)), e=1-Math.pow(1-k,3); n.textContent=Math.round(alvo*e); if(k<1) requestAnimationFrame(passo); else { n.textContent=alvo; vibra(12); } };
     requestAnimationFrame(passo); });
   envia();
 }
@@ -3203,9 +3213,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=89"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=90"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=36"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=37"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=41"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
@@ -3290,10 +3300,10 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=37"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a nova Fase 6 e o Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=7"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=8"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=42"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=43"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=4"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
@@ -3312,7 +3322,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=4"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=9"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
@@ -3323,7 +3333,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>if(window.VIP) document.write('<script src="'+(NO_SITE?"/app/":"")+'vip.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=5"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=5"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=4"><\/script>')</script>
 <!-- 13/12 · Sala 33 · Teste dos oito (6): o toque nas escolhas da F3/F4 sempre conta -->
@@ -3332,7 +3342,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=2"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=19"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=20"><\/script>')</script>
 <!-- 11/12 · Faixa 8 (só na prévia): no "Seu caminho", a pílula "7 · Sua surpresa · ... Fase 7" encostava/cortava na borda a 360 px. Agora fica com respiro dos lados e quebra a linha se precisar -->
 <script>if(typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE){var f8=document.createElement("style");f8.textContent="#nacam .nccap{box-sizing:border-box;max-width:calc(100% - 24px);margin-left:12px;margin-right:12px;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.3}";document.head.appendChild(f8);}</script>
 <!-- 11/12 · Faixa 5 (só na prévia, Noite que acende): tela 13 (volta) com o cartão, a frase e o "Continuar" da mesma fase -->
@@ -3342,7 +3352,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 11/12 · Faixa 6 (só na prévia): foto real em cima das telas só de texto das Fases 1 e 2 (Tesouro, Aperta e solta, tempo) -->
 <script>if(NOITE_ACENDE) document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-f12.js?v=2"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): os Coringas 1 a 5 (um jogo de ~1 min no fim de cada fase, antes da fase seguinte). No oficial nem é carregado. Fica por último: envolve a entrada de cada fase -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=7"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=8"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;

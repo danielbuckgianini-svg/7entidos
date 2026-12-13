@@ -137,6 +137,7 @@ css.textContent =
 "html.noiteA .trilha.na-mao .bola2::after{content:'';position:absolute;left:30%;top:55%;width:46px;height:46px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' stroke='%230a1128' stroke-width='.8' d='M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z'/%3E%3C/svg%3E\") center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));animation:naMao 1.3s ease-in-out infinite;pointer-events:none}" +
 "@keyframes naMao{0%,100%{transform:translate(0,8px)}50%{transform:translate(0,-4px) scale(.92)}}" +   /* 11/12 · bolinha (Samuel): a mãozinha mostra o gesto até o 1º toque */
 "html.noiteA .xde7 b.pal{display:inline-flex!important;align-items:center}html.noiteA .xde7 b.pal::before{content:'';width:34px;height:34px;flex:none;margin-right:8px;background:url(" + PASTA + "mandala-7.webp) center/contain no-repeat}" +   /* regra do logo: sempre a mandala colorida */
+"html.noiteA .entrar .entramdl{flex:none;margin-bottom:6px}html.noiteA .entrar .marcatxt{margin-top:0!important;position:relative;z-index:1}" +   /* 13/12 · teste Daniel (item 13): na abertura a mandala encostava no "7entidos" (o título subia 10 px por cima dela); agora tem respiro fixo */
 "html.noiteA #vx .vx-som{top:max(14px,env(safe-area-inset-top));left:14px;bottom:auto;transform:none}" +   /* 11/12 · abertura: o "Ligar o som" sobe para o topo e não tampa a legenda do vídeo */
 "html.noiteA .sabcol .marca{display:flex;align-items:center;gap:8px;font:600 18px Fraunces,Georgia,serif!important;letter-spacing:0!important;color:#f6efe2!important;padding:10px 12px}" +
 "html.noiteA .sabcol .marca .na-mm{width:30px;height:30px;flex:none}" +
@@ -230,7 +231,14 @@ var FASES = [
 /* posições do desenho do Bento (390 × 470): a Fase 1 embaixo, a 6 no alto, perto do baú */
 var POS = { 1:[70,87.23], 2:[290,71.91], 3:[90,56.38], 4:[270,41.49], 5:[120,22.98], 6:[250,7.45] };
 function feitas(){ try{ return FICHA.fasesFeitas(); }catch(x){ return 0; } }
-function atual(){ var k = feitas(); try{ if(window.LIB && LIB.atual) k = Math.max(k, (LIB.atual() || 1) - 1); }catch(x){} return Math.min(7, k + 1); }
+/* 13/12 · teste Daniel (item 4): "Continuar" do caminho voltava para uma fase ANTERIOR (quem estava na Fase 7 caía numa tela de antes).
+   Causa: o botão seguia o LIB.atual() (a PRIMEIRA fase sem fim anotado) e o desenho seguia a ficha. Se uma fase antiga ficou sem o fim
+   anotado, o caminho dizia "Fase 7" e o botão levava à fase antiga. Agora a fase de agora é a MAIS ADIANTE que ela já tem:
+   a mais alta aberta ou terminada; se essa já terminou, a seguinte (a tela dela mostra a espera). Na Fase 7, a 7. */
+function alvo(){ if(!(window.LIB && LIB.info)) return 0;
+  try{ for(var n = 7; n >= 1; n--){ var i = LIB.info(n); if(i.terminou || i.aberta) return (i.terminou && n < 7) ? n + 1 : n; } }catch(x){} return 0; }
+function atual(){ var al = alvo(); if(al) return al;
+  var k = feitas(); try{ if(window.LIB && LIB.atual) k = Math.max(k, (LIB.atual() || 1) - 1); }catch(x){} return Math.min(7, k + 1); }
 function bauDe(k){ var e = k >= 7 ? 4 : [0,0,1,2,2,3,3][Math.max(0, Math.min(6, k))]; return PASTA + "bau/bau-" + e + "-r.webp"; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 function ponto(x, y){ return [x, y * 4.7]; }   /* % da altura do desenho → unidades do SVG (470) */
@@ -255,7 +263,8 @@ function caminhoHTML(){
   var feitasTxt = a >= 7 ? "Fase 7 · Sua surpresa" : "Fase " + a + " de 7";
   return '<div class="nc" role="dialog" aria-modal="true" aria-label="Seu caminho">' +
     '<div class="ncbar"><b>Seu caminho</b><span>' + feitasTxt + '</span><button class="ncx" type="button" aria-label="Fechar" onclick="NOITE_CAMINHO_FECHA()">✕</button></div>' +
-    '<div class="ncbau"><img src="' + bauDe(k) + '" alt="' + (k >= 7 ? "O baú aberto" : "O baú de guardados") + '"></div>' +
+    (a >= 7 ? '<button class="ncbau" type="button" style="all:unset;position:relative;display:grid;place-items:center;width:100%;height:156px;margin-top:16px;cursor:pointer;-webkit-tap-highlight-color:transparent" aria-label="Abrir o baú: ver a surpresa de hoje" onclick="NOITE_CAMINHO_BAU()"><img src="' + bauDe(k) + '" alt=""></button>'   /* 13/12 · teste Daniel (item 5): na Fase 7, tocar no baú abre a surpresa */
+      : '<div class="ncbau"><img src="' + bauDe(k) + '" alt="' + (k >= 7 ? "O baú aberto" : "O baú de guardados") + '"></div>') +
     '<div class="nccap">7 · Sua surpresa · ' + (k >= 7 ? "o baú já abriu" : "ele só abre na Fase 7") + '</div>' +
     '<div class="nctri">' + svg + st + '</div>' +
     '<button class="ncbt" type="button" onclick="NOITE_CAMINHO_FECHA(1)">' + (a >= 7 ? "Continuar" : "Continuar a Fase " + a) + ' →</button></div>';
@@ -268,8 +277,19 @@ window.NOITE_CAMINHO = function(){ try{ window.click && click(); }catch(x){}
   try{ window.registraPassoApp && registraPassoApp("caminho_abriu", { fase:atual() }); }catch(e){} };
 /* fechar volta para onde ela estava; "Continuar a Fase N" faz o mesmo que o Continuar da tela de trás */
 window.NOITE_CAMINHO_FECHA = function(seguir){ var w = document.getElementById("nacam"); if(w) w.remove();
+  /* 13/12 · teste Daniel (item 4): "Continuar a Fase N" abre a fase N (a mesma escrita no botão), nunca uma anterior.
+     Se ela abriu o caminho de dentro da própria fase N (o topo diz "Fase N"), só fecha e ela fica onde estava. */
+  if(seguir){ var a = atual(), naVolta = !!document.querySelector("#palco .bvolta");
+    var tp = document.getElementById("xde7"), tm = !naVolta && tp && /Fase\s*(\d)/i.exec(tp.textContent || "");
+    if(tm && +tm[1] === a){ try{ antesFoco && antesFoco.focus && antesFoco.focus(); }catch(x){} return; }
+    if(a >= 3 && typeof window.jfAbre === "function"){ window.jfAbre(a); return; } }   /* jfAbre já toca o clique e mostra a espera se a fase ainda não abriu */
   if(seguir && document.querySelector("#palco .bvolta")){ var b = document.querySelector("#palco .cena:not(.sai) .btn:not(.sec):not(.nc-abre)") || document.querySelector("#palco .btn:not(.sec):not(.nc-abre)"); if(b){ b.click(); return; } }
   try{ antesFoco && antesFoco.focus && antesFoco.focus(); }catch(x){} };
+/* 13/12 · teste Daniel (item 5): o baú do caminho, na Fase 7, leva às surpresas do dia e abre a próxima se tiver uma fechada esperando */
+window.NOITE_CAMINHO_BAU = function(){ var w = document.getElementById("nacam"); if(w) w.remove();
+  if(typeof window.f7Home !== "function"){ return NOITE_CAMINHO_FECHA(1); }
+  try{ window.click && click(); }catch(x){} try{ window.f7Home(); }catch(x){ return; }
+  setTimeout(function(){ var b = document.querySelector("#palco .cena:not(.sai) .f7e-baudia.mexe"); if(b && typeof window.f7eAbrePresente === "function") window.f7eAbrePresente(); }, 450); };
 addEventListener("keydown", function(e){ if(e.key === "Escape" && document.getElementById("nacam")) NOITE_CAMINHO_FECHA(); });
 /* botão "Ver o meu caminho" na volta (Início): logo abaixo do Continuar */
 function botaoCaminho(raiz){ var v = (raiz || document).querySelector(".bvolta"); if(!v || v.querySelector(".nc-abre")) return;

@@ -199,8 +199,9 @@ var ov = null, t0 = 0, trava = false;
 function abre(){ ov = document.createElement("div"); ov.id = "crg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Coringa");
   document.body.appendChild(ov); document.documentElement.classList.add("crg-aberto"); }
 function fecha(){ if(ov){ ov.remove(); ov = null; } document.documentElement.classList.remove("crg-aberto"); trava = false; }
-function copos(n){ var h = ""; for(var k = 1; k <= 5; k++) h += "<i" + (k <= n ? ' class="on"' : "") + "></i>"; return '<div class="crg-cp" aria-hidden="true">' + h + "</div>"; }
-function cab(st){ return '<div class="crg-top"><span class="crg-rot">Fase ' + st.n + " · Coringa</span>" + copos(st.n) + "</div>" +
+function copos(n, tot){ var h = ""; tot = tot || 5; for(var k = 1; k <= tot; k++) h += "<i" + (k <= n ? ' class="on"' : "") + "></i>"; return '<div class="crg-cp" aria-hidden="true">' + h + "</div>"; }
+/* 13/12 · teste Ester/Daniel: os copos mostravam o número do Coringa (1 de 5 depois da Fase 1) e pareciam travados. Agora andam com as jogadas deste Coringa (máx. MAX) */
+function cab(st){ return '<div class="crg-top"><span class="crg-rot">Fase ' + st.n + " · Coringa</span>" + copos(Math.min(MAX, st.jogadas.length + 1), MAX) + "</div>" +
   (st.jogadas.length === 0 ? '<div class="crg-br"><img src="' + PASTA + 'brisa-nova.jpg" alt="Brisa"><p>' + e(BRISA[st.n]) + "</p></div>" : ""); }
 function tela(st, html, liga, semPular){
   try{ var af = document.activeElement; if(af && af !== document.body && af.blur) af.blur(); }catch(x){}   /* 12/12 · Vicente: nada vem "marcado" da jogada anterior */

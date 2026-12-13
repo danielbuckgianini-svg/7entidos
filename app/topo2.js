@@ -32,6 +32,16 @@ var css = [
 "html.topo2 body.prevnav .topo #prembtn{top:calc(var(--navh,54px) + 12px + env(safe-area-inset-top))!important}",
 "html.topo2 #prembtn > *{display:none!important}",
 "html.topo2 #prembtn::after{content:'Recarga';font:800 18px/1 Manrope,system-ui,sans-serif;color:var(--luz-texto,#f4ecdc)}",
+/* 13/12 · teste Daniel (item 13): num celular de 360 a 390 px o "Fase N de 7" quebrava em 2 ou 3 linhas (o meio tinha só ~80 px).
+   Agora o nome da fase fica numa linha só: sem "Voltar" na tela, o meio usa o espaço dele; em tela estreita sai o " de 7"
+   (fica "Fase N"; o leitor de tela continua lendo "Fase N de 7"); se ainda faltar espaço, a letra (18 px) é cortada com "…", nunca quebra. */
+"html.topo2 #const .xde7{overflow:hidden}",
+"html.topo2 #const .l2-fase{min-width:0;overflow:hidden;white-space:nowrap!important;overflow-wrap:normal!important;text-overflow:ellipsis}",
+"html.topo2 #const .l2-conta{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}",
+"html.topo2:has(#voltar[hidden]) .topo{padding-left:12px!important}",
+"html.topo2:has(#voltar[hidden]) #const{width:calc(100vw - 12px - 175px)!important}",
+"html.topo2:has(#voltar[hidden]):has(#prembtn[hidden]) #const,html.topo2:has(#voltar[hidden]):not(:has(#prembtn)) #const{width:calc(100vw - 12px - 87px)!important}",
+"@media (max-width:420px){html.topo2 #const .l2-de7{display:none}html.topo2 #const{gap:2px!important}}",
 /* o conteúdo sobe: o palco começa logo abaixo da linha */
 "html.topo2 #palco{padding-top:" + (H + 16) + "px!important}"
 ].join("\n");

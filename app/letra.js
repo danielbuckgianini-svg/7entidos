@@ -70,13 +70,13 @@ function topo(){
   /* 10/12 · hackathon (regra do app): "Fase X de 7 · uns N min" no topo, sempre */
   var MIN = {1:7, 2:10, 3:10, 4:5, 5:8, 6:9, 7:3};
   if (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) { MIN[2] = 8; MIN[3] = 7; MIN[6] = 3; }   /* 11/12 · encurtar: F2 sem 2 momentos de 1 min; F3 ~6-7 min (análise do Vicente) */
-  if (window.NOVA_F6) MIN[6] = 8;
+  if (window.NOVA_F6) MIN[6] = 3;   /* 13/12 · teste Ester/Daniel: a F6 nova (4 jogos, 19 toques) leva ~2,5 min; antes dizia 8 */
   if (typeof CORR !== "undefined" && CORR && !(typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA)) MIN[5] = 4;   /* 13/12 · Sala 33 · F5 curta: 10 duplas, ~4 min */   /* 12/12 · a nova Fase 6 (só na prévia): ~8 min */
   conta = conta || ("uns " + MIN[n] + " min");   /* 13/12 · Teste dos oito (5): "uns 8 min · 3 de 7 jogos" quebrava em 2 linhas no celular; na Fase 2 fica só "3 de 7 jogos" */
   var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && proprio) return;
-  x.dataset.l2 = chave;
-  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase" aria-label="Fase ' + n + ' de 7, ' + NOMES[n] + '">Fase ' + n + ' de 7' + (conta ? '<small class="l2-conta">' + conta + '</small>' : '') + '</span>';
+  x.dataset.l2 = chave;   /* 13/12 · teste Daniel (item 13): o " de 7" vai num pedaço próprio, que some no topo estreito (topo2.js) */
+  x.innerHTML = '<i class="selo" aria-hidden="true" style="--c:' + CORES[n-1] + '">' + n + '</i><span class="l2-fase" aria-label="Fase ' + n + ' de 7, ' + NOMES[n] + '">Fase ' + n + '<span class="l2-de7"> de 7</span>' + (conta ? '<small class="l2-conta">' + conta + '</small>' : '') + '</span>';
   var c = document.getElementById("const"), pl = c && c.querySelector(".l2-pl");
   if(c && !pl && typeof window.plantaMiniHTML === "function"){
     try{

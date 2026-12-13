@@ -622,7 +622,9 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(r.termometro != null) html += '<p class="sub" style="margin:0">A sua semana: ' + String(r.termometro).replace(".", ",") + ' de 10</p><div class="f7e-barra"><i style="width:' + Math.round(r.termometro * 10) + '%"></i></div>';
   (r.extras || []).forEach(function(x){ html += '<p class="f7e-nota">' + e(x.texto) + '</p>'; }); if(r.memoria) html += '<p class="f7e-nota">' + e(r.memoria.texto) + '</p>';
   if(r.serie) html += '<p class="f7e-nota">' + e(r.serie.nome) + ': capítulo ' + r.serie.capitulo + '.</p>';
-  r.sugestoes.forEach(function(g, i){ html += cartaHtml(g, i, false); });
+  /* 13/12 · teste Daniel (item 1): na prévia, as cartas já respondidas não aparecem de novo aqui (ficam em "Ver as de hoje") */
+  var faltaResp = 0; r.sugestoes.forEach(function(g, i){ var rr = resp[g.id] || {}; if(PREVIA && (rr.quero || rr.hojeNaoManha || rr.feito || rr.hoje || rr.naoQuero)) return; faltaResp++; html += cartaHtml(g, i, false); });
+  if(PREVIA && faltaResp < N) html += '<button class="f7e-mais" type="button" onclick="f7eTodas()">Ver as de hoje</button>';
   mostra(html + rodape()); };
 /* 11/12 · Elias 3 (só na prévia/Noite): todo dia o baú GRANDE, como na abertura da Fase 7: ela toca, ele abre e a carta sai de dentro
    (antes: um baú pequeno em cima de um embrulho com a mandala) */
@@ -654,7 +656,9 @@ window.f7eAtalho = function(b){ tq(); var t = b.dataset.t, L = [].slice.call(doc
   ".f7e-at{all:unset;cursor:pointer;position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid transparent;box-shadow:0 10px 24px rgba(0,0,0,.4)}" +
   ".f7e-at img{width:100%;height:100%;object-fit:cover;display:block}.f7e-at.sel{border-color:#f5c542}" +
   ".f7e-at span{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(10,17,40,.85);color:#f4ecdc;font:700 18px/1.15 'Nunito Sans',system-ui,sans-serif;padding:5px 6px;border-radius:12px;text-align:center}"; document.head.appendChild(c); })();
-window.f7eAbrePresente = function(){ tq(); var s = ler(), d = dia(s), N = ((d.rei || {}).sugestoes || []).length; d.abertas = Math.min(N, (d.abertas || 0) + 1); d.vendo = d.abertas - 1; grava(s);
+/* 13/12 · teste Daniel (item 12): um toque duplo no baú abria duas surpresas de uma vez (a 2ª "abria logo depois da 1ª"). Agora um toque só conta uma vez */
+var abreT = 0;
+window.f7eAbrePresente = function(){ if(Date.now() - abreT < 1500 || document.getElementById("f7cov")) return; abreT = Date.now(); tq(); var s = ler(), d = dia(s), N = ((d.rei || {}).sugestoes || []).length; d.abertas = Math.min(N, (d.abertas || 0) + 1); d.vendo = d.abertas - 1; grava(s);
   f7eManha(); };
 window.f7eProximo = function(){ tq(); var s = ler(), d = dia(s); d.vendo = null; d.verTodas = false; grava(s); f7eManha(); };
 window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s); d.vendo = null; d.verTodas = true; grava(s);
@@ -669,10 +673,16 @@ window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s
 /* ---------- 09/12 · MECÂNICA NOVA (fase7-fiz-nao-fiz-mecanica-0912): de manhã ela ESCOLHE, à noite a Brisa CONFERE ----------
    Manhã: em cada surpresa aberta, "Quero viver hoje" (e um "Hoje não" discreto, para o app aprender). Nada de Fiz / Não quero na hora.
    As escolhidas ficam em "Meu dia". Noite: a Brisa volta só com as escolhidas, uma a uma: "Vivi" (e a nota de 0 a 10) ou "Não deu hoje". */
+/* 13/12 · teste Daniel (itens 2 e 3): "Hoje não" vira botão de verdade ("Não, hoje não"); os botões da carta têm cor fixa (não ficam brancos ao tocar de novo) */
 function escolhaHtml(rr, i){
-  if(rr.quero) return '<button class="btn" type="button" style="margin:8px 0 0" onclick="f7eQuero(' + i + ')" aria-pressed="true">✓ Vou viver hoje</button><p class="f7e-nota" style="margin:6px 0 0;text-align:center;color:#5a4a20">Está no Meu dia. À noite eu te pergunto como foi.</p>';
-  if(rr.hojeNaoManha) return '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p><button class="f7e-prev" type="button" style="color:#5a4a20" onclick="f7eQuero(' + i + ')">Mudei de ideia: quero viver hoje</button>';
-  return '<button class="btn" type="button" style="margin:8px 0 0" onclick="f7eQuero(' + i + ')">Quero viver hoje</button><button class="f7e-prev" type="button" style="color:#5a4a20" onclick="f7eHojeNaoManha(' + i + ')">Hoje não</button>'; }
+  if(rr.quero) return '<div class="f7e-escolha"><button class="btn" type="button" onclick="f7eQuero(' + i + ')" aria-pressed="true">✓ Vou viver hoje</button><p class="f7e-nota" style="margin:6px 0 0;text-align:center;color:#5a4a20">Está no Meu dia. À noite eu te pergunto como foi.</p></div>';
+  if(rr.hojeNaoManha) return '<div class="f7e-escolha"><p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p><button class="btn sec" type="button" onclick="f7eQuero(' + i + ')">Mudei de ideia: quero viver hoje</button></div>';
+  return '<div class="f7e-escolha"><button class="btn" type="button" onclick="f7eQuero(' + i + ')">Quero viver hoje</button><button class="btn sec" type="button" onclick="f7eHojeNaoManha(' + i + ')">Não, hoje não</button></div>'; }
+(function(){ var c = document.createElement("style"), B = "html #palco .f7e-escolha .btn:not(#x0)", S = "html #palco .f7e-escolha .btn.sec:not(#x0)", P = "html #palco .f7e-escolha .btn[aria-pressed=true]:not(#x0)";
+  function st(sel){ return [sel, sel + ":hover", sel + ":focus", sel + ":active", sel + ":focus-visible"].join(","); }
+  c.textContent = st(B) + "{display:block;width:100%;min-height:56px;margin:10px 0 0;background:linear-gradient(180deg,#ffd75e,#f5c542)!important;color:#15110a!important;border:0!important;opacity:1!important;filter:none!important;-webkit-tap-highlight-color:transparent}" +
+    st(S) + "{background:transparent!important;color:#15110a!important;border:2px solid #15110a!important;box-shadow:none!important}" +
+    st(P) + "{background:#15110a!important;color:#f5c542!important}"; document.head.appendChild(c); })();
 function escolhidas(d){ var resp = d.resp || {}; return ((d.rei || {}).sugestoes || []).map(function(g, i){ return { g:g, i:i, rr:resp[g.id] || {} }; }).filter(function(x){ return x.rr.quero; }); }
 function meuDia(d){ var L = escolhidas(d); if(!L.length) return '';
   /* 12/12 · Paola C, Ester, Samuel, Vera, Vicente, Rita: depois de "Vou viver hoje" a tela acabava sem botão. Agora diz o que vem e como seguir. */
@@ -683,8 +693,11 @@ function meuDia(d){ var L = escolhidas(d); if(!L.length) return '';
   return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(x.g.texto) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>' + segue; }
 window.f7eQuero = function(i){ tq(); var s = ler(), d = dia(s), g = d.rei.sugestoes[i], rr = (d.resp || {})[g.id] || {};
   var x = registra(i, { quero:!rr.quero, hojeNaoManha:false }); if(!rr.quero) fx("fiz");
-  volta(); };
-window.f7eHojeNaoManha = function(i){ tq(); fx("hoje-nao"); registra(i, { quero:false, hojeNaoManha:true }); volta(); };
+  if(!rr.quero) return segueDepois(i); volta(); };
+window.f7eHojeNaoManha = function(i){ tq(); fx("hoje-nao"); registra(i, { quero:false, hojeNaoManha:true }); segueDepois(i); };
+/* 13/12 · teste Daniel (itens 1 e 2): depois de "Quero viver hoje" ou "Não, hoje não" na carta que ela acabou de abrir, a mesma carta voltava (3ª, 4ª vez).
+   Agora segue: tem outra surpresa? aparece o baú para abrir a próxima (outra, diferente). Acabaram as de hoje? "Por hoje é tudo", sem repetir a carta. */
+function segueDepois(i){ var s = ler(), d = dia(s); if(d.vendo !== i || d.verTodas) return volta(); d.vendo = null; grava(s); try{ scrollTo(0, 0); }catch(x){} f7eManha(); }
 /* NOITE: confere uma a uma as escolhidas que ainda não tiveram resposta */
 function confereNoite(){ var s = ler(), d = dia(s), L = escolhidas(d).filter(function(x){ return !x.rr.feito && !x.rr.hoje && !DEITAR.test(x.g.texto || ""); });
   if(!L.length) return fechaNoite(s, d);
@@ -883,6 +896,8 @@ function temaDe(g){ return g.sinal ? "s:" + g.sinal : g.tema ? "t:" + g.tema : "
 window.f7eAcertei = function(i, v){ tq(); var x = registra(i, { acertou:v, temaA:temaDe(dia(ler()).rei.sugestoes[i]) });
   if(v === "nao"){ var t = temaDe(x.g), n = x.s.historico.filter(function(h){ return h.acertou === "nao" && h.temaA === t; }).length;
     if(n >= 2) try{ FICHA.nao(7, { id:"f7:acertei-nao:" + t, tipo:"pista-negativa", itens:[x.g.texto], rotulos:[x.g.texto], rotulo:x.g.texto, pecas:{ sentidos:x.g.sentido ? [x.g.sentido] : [] }, forca:"forte" }); }catch(z){} }
+  /* 13/12 · teste Daniel (item 1): responder o "Acertei?" redesenhava a tela e a mesma carta aparecia de novo. Agora só a resposta troca, no lugar */
+  try{ var dd = dia(ler()), pa = document.querySelector("#palco .cena:not(.sai) .f7e-acertei"); if(pa && dd.vendo === i){ pa.outerHTML = acerteiHtml(x.g, (dd.resp || {})[x.g.id] || {}, i); return; } }catch(z){}
   volta(); };
 /* --- Elias E2.3: a carta vira um cartão bonito para ela mandar no WhatsApp, se quiser --- */
 function cartaImagem(g){ return new Promise(function(ok){ var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");

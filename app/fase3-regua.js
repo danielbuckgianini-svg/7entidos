@@ -1008,7 +1008,9 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
   if(!A.palavraFeita && !(NA3 && !NA3_PONTA(n))) k++;
   return k; }
 function rgFaltamHTML(A){ if(!CORR) return ""; const k=rgFaltamNum(A); if(!k) return "";
-  return `<p class="rg-faltam">${k===1?"Última pergunta deste número":"Faltam "+k+" perguntas neste número"}</p>`; }
+  /* 13/12 · teste Ester/Daniel: no 0-1 dizia "Faltam 2 perguntas" quando, depois da tela atual, só faltava 1 (o k conta a atual).
+     Agora o número diz o que falta DEPOIS desta tela; na última continua "Última pergunta deste número". */
+  return `<p class="rg-faltam">${k===1?"Última pergunta deste número":k===2?"Depois desta, falta 1 pergunta neste número":"Depois desta, faltam "+(k-1)+" perguntas neste número"}</p>`; }
 window.rgFaltamNum = rgFaltamNum; window.rgNumAtual = function(){ try{ rgCarrega(); return RG.atual ? RG.atual.num : null; }catch(e){ return null; } };
 function rgRodada(){
   const A=RG.atual, n=A.num;
@@ -1739,14 +1741,17 @@ function rgF4Repete(){ const ja=new Set((RG.f4Rodada||[]).concat(RG.motFila||[])
 const F4_MAX_PREVIA = 8;
 function rgF4Dela(){ const L=[], temas=new Set();
   const poe=id=>{ if(!id||!SIT[id]||L.includes(id)||!rgTemFotoSit(id)) return; const t=SIT_TEMA[id]; if(t&&temas.has(t)) return; if(t) temas.add(t); L.push(id); };
-  rgGostos().forEach(g=>poe(g&&SIT_FASE1[g])); [10,9,8,7,6,5,4,3,2,1,0].forEach(n=>poe(rgSitDe(n))); return L; }
+  rgGostos().forEach(g=>poe(g&&SIT_FASE1[g])); [10,9,8,7,6].forEach(n=>poe(rgSitDe(n))); return L.filter(id=>!f4Recusou(id)); }   /* 13/12 · teste Ester/Daniel: só os números bons (6 a 10) da régua; o 0-1/2-3/4-5 dela ("Roda de samba" no 0-1) não volta como "o que te faz bem" */
+/* 13/12 · teste Ester/Daniel: o que ela recusou (gaveta dos "nãos" ou régua de 0 a 3) não entra na Fase 4, igual ao teste da F5 (tiRecusou) */
+const f4Recusou = id => { try{ return !!(PREVIA && window.FICHA && FICHA.recusouTexto && FICHA.recusouTexto(VOCE[id]||(SIT[id]&&SIT[id].txt)||"")); }catch(e){ return false; } };
 /* 13/12 · Central qtdF4 (Elias viu 5, Augusto 6, Vicente 7): a Fase 4 tem SEMPRE o mesmo número de situações para todas (F4_QTD).
    Primeiro as dela (fotos da F1 e régua); se faltar, completa com outras situações com foto (tema novo primeiro); se sobrar, corta. */
 const F4_QTD = 6;
-function rgF4Completa(L){ const temas=new Set(L.map(id=>SIT_TEMA[id]).filter(Boolean)), ok=id=>id&&SIT[id]&&!L.includes(id)&&rgTemFotoSit(id);
+function rgF4Completa(L){ const temas=new Set(L.map(id=>SIT_TEMA[id]).filter(Boolean)), ok0=id=>id&&SIT[id]&&!L.includes(id)&&rgTemFotoSit(id), ok=id=>ok0(id)&&!f4Recusou(id);   /* 13/12 · teste Ester/Daniel: sem o que ela recusou */
   try{ rgMotCandidatas(null).forEach(id=>{ if(L.length<F4_QTD&&ok(id)&&!(SIT_TEMA[id]&&temas.has(SIT_TEMA[id]))){ L.push(id); if(SIT_TEMA[id]) temas.add(SIT_TEMA[id]); } }); }catch(e){}
   SITUACOES.filter(x=>x.dia>0).forEach(x=>{ if(L.length<F4_QTD&&ok(x.id)&&!(SIT_TEMA[x.id]&&temas.has(SIT_TEMA[x.id]))){ L.push(x.id); if(SIT_TEMA[x.id]) temas.add(SIT_TEMA[x.id]); } });
   SITUACOES.filter(x=>x.dia>0).forEach(x=>{ if(L.length<F4_QTD&&ok(x.id)) L.push(x.id); });
+  SITUACOES.filter(x=>x.dia>0).forEach(x=>{ if(L.length<F4_QTD&&ok0(x.id)) L.push(x.id); });   /* 13/12 · rede de segurança: se faltar, completa mesmo assim (a F4 tem sempre F4_QTD) */
   return L.slice(0,F4_QTD); }
 function rgF4Plano(){ if(!RG.f4Plano||!RG.f4Plano.length){ RG.f4Plano=rgF4Completa(rgF4Dela().slice(0,F4_QTD)); rgSalva(); } return RG.f4Plano; }
 function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o "Modo teste · opções" aparece também na Fase 4 */
