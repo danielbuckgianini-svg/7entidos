@@ -26,7 +26,7 @@
 if(!window.NOVA_F6) return;
 var PASTA = (typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "";
 var LEVE = !/[?&]publico/.test(location.search);
-var V = 1, MIN = 3, MAX = 6;
+var V = 1, MIN = 3, MAX = 4;   /* 13/12 · Sala 33 B (Teste dos oito: Coringa repetido): máx. 6 → 4 jogadas, dentro da faixa 3-6 aprovada */
 var NOME = ["", "Melhor e pior", "Brinca mais?", "Qual pesa mais?", "Escolha entre 3", "E se…"];
 var METODO = ["", "best-worst (Louviere): ♥ na que mais quer e ✕ na que menos, entre 4 fotos novas",
   "livre escolha (Deci 1971): 3 portas de sentido, pode parar quando quiser; tempo que fica conta",
@@ -35,10 +35,10 @@ var METODO = ["", "best-worst (Louviere): ♥ na que mais quer e ✕ na que meno
   "julgamento situacional (Motowidlo 1990): situação nova e 3 saídas"];
 var BRISA = ["",
   "Um jogo rápido antes da Fase 2. É só tocar.",
-  "Sobrou um tempinho? Tem mais uma brincadeira, se você quiser.",
-  "Agora, dois sábados de cada vez. Qual vale mais?",
-  "Escolha a legenda que mais combina com você.",
-  "E se fosse assim? Toque no que você faria."];
+  "Antes da Fase 3: sobrou um tempinho? Tem mais uma brincadeira, se você quiser.",
+  "Antes da Fase 4, um jogo rápido: dois sábados de cada vez. Qual vale mais?",
+  "Antes da Fase 5, um jogo rápido: escolha a legenda que mais combina com você.",
+  "Antes da Fase 6, um jogo rápido: e se fosse assim? Toque no que você faria."];   /* 13/12 · Sala 33 B: a Brisa diz antes de qual fase vem o jogo (ela tocava em "Seguir para a Fase 5" e caía num Coringa sem aviso) */
 
 function js(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(x){ return null; } }
 function poe(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(x){} }
