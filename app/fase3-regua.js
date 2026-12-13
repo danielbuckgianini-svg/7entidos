@@ -1734,7 +1734,15 @@ const F4_MAX_PREVIA = 8;
 function rgF4Dela(){ const L=[], temas=new Set();
   const poe=id=>{ if(!id||!SIT[id]||L.includes(id)||!rgTemFotoSit(id)) return; const t=SIT_TEMA[id]; if(t&&temas.has(t)) return; if(t) temas.add(t); L.push(id); };
   rgGostos().forEach(g=>poe(g&&SIT_FASE1[g])); [10,9,8,7,6,5,4,3,2,1,0].forEach(n=>poe(rgSitDe(n))); return L; }
-function rgF4Plano(){ if(!RG.f4Plano||!RG.f4Plano.length){ let L=rgF4Dela(); if(!L.length) L=rgMotCandidatas(null); RG.f4Plano=L.slice(0,F4_MAX_PREVIA); rgSalva(); } return RG.f4Plano; }
+/* 13/12 · Central qtdF4 (Elias viu 5, Augusto 6, Vicente 7): a Fase 4 tem SEMPRE o mesmo número de situações para todas (F4_QTD).
+   Primeiro as dela (fotos da F1 e régua); se faltar, completa com outras situações com foto (tema novo primeiro); se sobrar, corta. */
+const F4_QTD = 6;
+function rgF4Completa(L){ const temas=new Set(L.map(id=>SIT_TEMA[id]).filter(Boolean)), ok=id=>id&&SIT[id]&&!L.includes(id)&&rgTemFotoSit(id);
+  try{ rgMotCandidatas(null).forEach(id=>{ if(L.length<F4_QTD&&ok(id)&&!(SIT_TEMA[id]&&temas.has(SIT_TEMA[id]))){ L.push(id); if(SIT_TEMA[id]) temas.add(SIT_TEMA[id]); } }); }catch(e){}
+  SITUACOES.filter(x=>x.dia>0).forEach(x=>{ if(L.length<F4_QTD&&ok(x.id)&&!(SIT_TEMA[x.id]&&temas.has(SIT_TEMA[x.id]))){ L.push(x.id); if(SIT_TEMA[x.id]) temas.add(SIT_TEMA[x.id]); } });
+  SITUACOES.filter(x=>x.dia>0).forEach(x=>{ if(L.length<F4_QTD&&ok(x.id)) L.push(x.id); });
+  return L.slice(0,F4_QTD); }
+function rgF4Plano(){ if(!RG.f4Plano||!RG.f4Plano.length){ RG.f4Plano=rgF4Completa(rgF4Dela().slice(0,F4_QTD)); rgSalva(); } return RG.f4Plano; }
 function rgF4Tela(){ rgTopo("motivos"); if(TESTE) rgTesteBarra();   /* 04/12: o "Modo teste · opções" aparece também na Fase 4 */
   if(!temF3()) return rgF4Fim();
   if(CORR){ const pl=rgF4Plano(), feitas=RG.f4Rodada||[], falta=pl.filter(id=>!feitas.includes(id));
