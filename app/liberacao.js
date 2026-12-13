@@ -165,6 +165,10 @@ function abreEm(n, s){
     return (s.abriuPlano && s.abriuPlano[n]) || s.abriu[n] || s.fim[n-1] || 0;
   }
   if(s.abriu[n] != null) return s.abriu[n];
+  /* 13/12 · Daniel (voz, 17h02): "Quem já pagou, libera geral. Só não libera quem não pagou."
+     Com a Recarga (ou outro plano pago) valendo, a próxima fase abre logo que ela termina a anterior, sem esperar o dia.
+     O link B (?oferta=depois, Recarga de presente sem pagar) e o Grátis continuam com a régua de antes. */
+  var pp = plano(); if(pp.tipo !== "gratis" && !pp.oferta) return s.fim[n-1] != null ? s.fim[n-1] : null;
   var t = abreEmRegua(n, s); return t == null ? null : Math.max(t, ESTREIA[n] || 0);
 }
 function abreEmRegua(n, s){
