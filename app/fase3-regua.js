@@ -671,7 +671,11 @@ function rgColoque(){
     <div class="rg-esc${REGUA6?" rg-esc-nome":""}" style="--k:${k}">${(REGUA6?SEIS:[0,1,2,3,4,5,6,7,8,9,10]).map(n=>`<button type="button" class="${REGUA6?"seis":""}" style="${REGUA6?`--k:${COR_NUM[n]};`:""}" onclick="rgColNota(this,'${c.sid}',${n})" aria-label="${LAB(n)}, ${esc(NOM(n))}">${LAB(n).replace(" e ","-")}${REGUA6?`<small>${esc(NOMES[n])}</small>`:""}</button>`).join("")}</div>
     ${rgPreviaBotoes()}`);
 }
-window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(window.rgAntes) rgAntes(); window.SALVO=true; click(); vibra(8+n);
+/* 13/12 · Sala 33 B (Teste dos oito, Rita): a régua ganha som próprio. Cada número tem a sua nota musical, do grave (0) ao agudo (10);
+   o 10 toca o som de "nota 10" que o app já tem. Sem arquivo novo e sem gasto: o tom é feito no próprio celular. Respeita o botão Som. */
+const RG_ESCALA=[196,220,247,262,294,330,349,392,440,494,523];
+window.rgSomNota = function(n){ try{ if(window.SOM_DESLIGADO||window.somDesligado) return; if(n===10&&window.SFX){ SFX("nota10"); return; } if(typeof tom==="function"&&RG_ESCALA[n]) tom(RG_ESCALA[n],.45); }catch(e){} };
+window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(window.rgAntes) rgAntes(); window.SALVO=true; click(); vibra(8+n); rgSomNota(n);
   rgFalaFaixa(n);
   b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
   RG.col[sid]=n; if(rgColFeito()) RG.colFeito=rgHoje(); rgSalva();
@@ -1370,7 +1374,7 @@ window.rgDeslizarHTML = function(A,op){ const v=A.sel&&A.sel.v!=null?A.sel.v:nul
     <div class="rg-desl-n">${[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button type="button" class="${v===x?"sel":""}" onclick="rgDesliza(${x})" aria-label="${x}">${x}</button>`).join("")}</div>
   </div>
   `; };   /* 04/12 noite (Daniel, item 13): sem o "Pronto": tocou no número (ou soltou a bolinha), já passa */
-window.rgDesliza = function(x,doRange){ const A=RG.atual; A.sel=A.sel||{}; A.sel.v=x; A.sel.um=0; if(!doRange) click(); vibra(6+x);
+window.rgDesliza = function(x,doRange){ const A=RG.atual; A.sel=A.sel||{}; A.sel.v=x; A.sel.um=0; if(!doRange) click(); vibra(6+x); if(!doRange) rgSomNota(x);
   const r=document.getElementById("rgrange"); if(r){ r.value=x; r.classList.remove("vazio"); }
   document.querySelectorAll(".rg-desl-n button").forEach((b,i)=>b.classList.toggle("sel",i===x));
   rgSalva(); if(!doRange) setTimeout(()=>window.rgDeslPronto(),450); };
