@@ -16,7 +16,7 @@ Antes de mexer, conferir o que outras conversas já mudaram no `main` e trazer p
 ## Instagram
 - App: **@app.7entidos** (`https://www.instagram.com/app.7entidos/`).
 - Reality: **@reality7entidos** (`https://www.instagram.com/reality7entidos/`).
-- Os dois ficam no rodapé de todas as páginas (`js/rodape.js`), na página inicial e na `/reality`.
+- 12/12 (Daniel): o site é só do app. O rodapé (`js/rodape.js`) e a página inicial mostram só o @app.7entidos; o @reality7entidos fica só na `/reality`.
 
 ## Conteúdo
 - Nunca inventar números, depoimentos nem fontes.

@@ -73,7 +73,7 @@
         '<a href="' + DADOS.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok @7entidos" title="TikTok @7entidos">' + ic.tt + '</a>' +
         '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn do 7entidos" title="LinkedIn">' + ic.li + '</a>' +
       '</div>' +
-      '<p class="r7-ig"><span>Instagram do app: <a href="' + DADOS.instagram + '" target="_blank" rel="noopener">@app.7entidos</a></span><span>Instagram do reality: <a href="' + DADOS.instagramReality + '" target="_blank" rel="noopener">@reality7entidos</a></span></p>' +
+      '<p class="r7-ig"><span>Instagram do app: <a href="' + DADOS.instagram + '" target="_blank" rel="noopener">@app.7entidos</a></span></p>' +
       '<nav class="r7-links" aria-label="Documentos">' +
         '<a href="' + raiz + 'sobre/">Quem somos</a>' +
         '<a href="' + raiz + 'ciencia/">A ciência</a>' +
