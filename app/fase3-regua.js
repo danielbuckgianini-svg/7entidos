@@ -678,6 +678,12 @@ function rgColoque(){
 /* 13/12 · Sala 33 B (Teste dos oito, Rita): a régua ganha som próprio. Cada número tem a sua nota musical, do grave (0) ao agudo (10);
    o 10 toca o som de "nota 10" que o app já tem. Sem arquivo novo e sem gasto: o tom é feito no próprio celular. Respeita o botão Som. */
 const RG_ESCALA=[196,220,247,262,294,330,349,392,440,494,523];
+/* 13/12 · Sala 33 B (ideia da Rita na sala de teste, aprovada pelo Daniel): som de FAIXA CONCLUÍDA a cada número que ela termina.
+   O "fim-curto" de antes ficava escondido atrás da voz da Brisa; agora vem uma subidinha de 3 notas que termina na nota daquele número
+   (a mesma da régua) e, logo depois, o som de vitória curto. Sem arquivo novo e sem gasto. */
+window.rgSomFaixa = function(n){ try{ const k=Math.max(2,Math.min(10,n|0)), L=[RG_ESCALA[k-2],RG_ESCALA[k-1],RG_ESCALA[k]];
+    if(typeof tom==="function") L.forEach((f,i)=>setTimeout(()=>tom(f,i===2?.6:.25),i*130));
+    setTimeout(()=>{ try{ if(window.SFX) SFX("fim-curto"); else if(window.somVitoria) somVitoria(); }catch(e){} },450); }catch(e){} };
 window.rgSomNota = function(n){ try{ if(window.SOM_DESLIGADO||window.somDesligado) return; if(n===10&&window.SFX){ SFX("nota10"); return; } if(typeof tom==="function"&&RG_ESCALA[n]) tom(RG_ESCALA[n],.45); }catch(e){} };
 window.rgColNota = function(b,sid,n){ if(ocupado) return; ocupado=true; if(window.rgAntes) rgAntes(); window.SALVO=true; click(); vibra(8+n); rgSomNota(n);
   rgFalaFaixa(n);
@@ -1236,7 +1242,7 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
   RG.feitos[n]=rgHoje();
   const om=ordemP(A.P||P0());
   RG.reg[n]={base:A.foco?A.foco.t:null, sit:A.foco&&A.foco.sit||null, sentido:A.foco&&A.foco.s||null, porque:A.porque?A.porque.t:null, motivo:A.motivo||om[0], certeza:+((A.P||P0())[A.motivo||om[0]]).toFixed(2), P:Object.fromEntries(MOTS.map(m=>[m,+((A.P||P0())[m]).toFixed(3)])), final:A.final||null, menos:A.menos||null, palavra:A.palavra||null, momento:A.momento||null, pistas:A.pistas||[], hist:A.hist, rodadas:A.rodadas, pulou:!!A.pulou, quando:rgHoje()};
-  RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); if(window.SFX) SFX("fim-curto"); else somVitoria&&somVitoria(); rgAberto=n;   /* 08/12 · prévia: Level win curto ao fechar um número */
+  RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); rgSomFaixa(n); rgAberto=n;   /* 08/12 · prévia: Level win curto ao fechar um número */
   rgTopo();
   mostra(`<div class="rot">Mais um número na sua régua</div>
     <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM[n]}">${LABT(n)}<small>${NOM(n)}</small></div>
