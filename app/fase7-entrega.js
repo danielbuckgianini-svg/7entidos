@@ -357,7 +357,9 @@ var SENT_PRE = { visao:"olhar", audicao:"ouvir", olfato:"cheiro", paladar:"sabor
    sem tema em comum, uma foto calma que não contradiz a frase (antes: uma foto qualquer do sentido, ou o mar por padrão) */
 var NEUTRAS = ["olhar-flores-coloridas.png","ouvir-passarinhos-de-manha.png","corpo-respirar-fundo.png","olhar-arco-iris.png","corpo-pes-para-cima-no-fim-do-dia.png"];
 function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
-  if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA){ var ft = NOITE_FOTO_TEMA(g.texto); if(ft && COM_HOMEM[ft]) ft = TROCA_TEMA[ft] || null; if(ft && !usadas[ft]) return { f:ft, como:"tema da frase" }; }   /* 11/12 · Elias 2 */
+  if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA){ var ft = NOITE_FOTO_TEMA(g.texto); if(ft && COM_HOMEM[ft]) ft = TROCA_TEMA[ft] || null; if(ft && !usadas[ft]) return { f:ft, como:"tema da frase" };
+    /* 13/12 · Sala 33 C: carta de noite com a foto de noite já usada no dia → a outra foto de noite, nunca uma de dia */
+    if(window.NOITE_EH_NOITE && NOITE_EH_NOITE(g.texto)){ var fn = (window.NOITE_FOTOS_NOITE || []).filter(function(f){ return !usadas[f]; })[0]; if(fn) return { f:fn, como:"noite" }; } }   /* 11/12 · Elias 2 */
   function poeQ(t, peso){ palavrasF(t || "").forEach(function(w){ var v = (FRACA[w] ? .3 : 1) * peso; q[raizF(w)] = Math.max(q[raizF(w)] || 0, v); (PARENTES[w] || []).forEach(function(p){ q[raizF(p)] = Math.max(q[raizF(p)] || 0, .8 * peso); }); }); }
   poeQ(g.texto, 1); if(g.sinal) poeQ(String(g.sinal), .9);
   var melhor = null, nota = 0;
