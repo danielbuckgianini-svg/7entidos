@@ -398,6 +398,7 @@ function segue(s, espera){ s.passo++; grava(s); ocupado = true; setTimeout(funct
 
 function passo(){ var s = ler(); if(!s) return window.f6Validacao(); topo();
   if(!s.reiAntes){ try{ s.reiAntes = js("7e_rei_antes") || reiAntes(); grava(s); }catch(x){} }
+  if(!s.ia || !s.ia.r || s.ia.r.status !== "ok"){ try{ pedeIA6n(s); }catch(x){} }   /* 13/12 · voltou no meio ou a IA não veio: pede de novo */
   var p = PASSOS[s.passo];
   if(p === "domingos") return domingos(s);
   if(p === "ajuste") return ajuste(s);
@@ -481,8 +482,10 @@ function porta(s){
   var luz = ""; for(var k = 0; k < 14; k++) luz += '<i style="left:' + (12 + (k * 53) % 76) + "%;top:" + (40 + (k * 29) % 45) + "%;animation-delay:" + (k * 0.09).toFixed(2) + 's"></i>';
   tela(cab(s, "") + '<div class="n6-porta" aria-hidden="true"><img class="n6-b aberto" src="' + foto("porta-bau-aberto") + '" alt=""><img class="n6-b fechado" src="' + foto("porta-bau-fechado") + '" alt="">' +
     '<div class="luz">' + luz + '</div><div class="fl e"></div><div class="fl d"></div></div>' +
-    '<div class="n6-fim"><h2 class="n6-q">A porta da Fase 7 se abriu.</h2><button type="button" class="btn" id="n6entra">Entrar na Fase 7</button></div>',
-    function(c){ var p = c.querySelector(".n6-porta"), f = c.querySelector(".n6-fim"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    '<div class="n6-fim"><div id="n6ia">' + (fraseIA(s.ia || js("7e_f6_ia")) ? brisa(e(fraseIA(s.ia || js("7e_f6_ia")))) : "") + '</div><h2 class="n6-q">A porta da Fase 7 se abriu.</h2><button type="button" class="btn" id="n6entra">Entrar na Fase 7</button></div>',
+    function(c){ var bx = c.querySelector("#n6ia");   /* 13/12 · a frase da IA: se ainda não chegou, entra quando chegar */
+      if(bx && !bx.innerHTML) try{ pedeIA6n(ler()).then(function(ia){ var t = fraseIA(ia); if(t && bx.isConnected && !bx.innerHTML) bx.innerHTML = brisa(e(t)); }); }catch(x){}
+      var p = c.querySelector(".n6-porta"), f = c.querySelector(".n6-fim"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       c.querySelector("#n6entra").onclick = function(){ if(ocupado) return; ocupado = true;
         /* 12/12 · porta da F7 (porta-f7.js): uma vez só, sem cidade guardada, a tela da cidade vem antes do baú; depois segue igual */
         try{ if(typeof window.F7_PORTA_CIDADE === "function" && window.F7_PORTA_CIDADE(function(){ if(typeof window.f6kChave === "function") return window.f6kChave(); try{ window.f7Chave && window.f7Chave(); }catch(x){} })) return; }catch(x){}
@@ -495,6 +498,45 @@ function porta(s){
       setTimeout(function(){ f.classList.add("ve"); }, 3300); }); }
 
 /* ---------- a entrada da Fase 6 (só na prévia) ---------- */
+/* =====================================================================
+   13/12 · IA NA FASE 6 NOVA (pedido do Daniel). Diagnóstico da Sala 33 B: desde 12/12 21h10 a F6 nova não chamava a IA.
+   No começo da F6 o app pede à IA (o mesmo servidor /f6 da F6 antiga, mesmo limite do ia.json) as leituras dela,
+   a partir do que as Fases 1 a 5 e os Coringas mostraram (o "suco" e as pontes do Rei antes). A IA responde enquanto
+   ela joga; na porta da Fase 7 a Brisa diz a frase que a IA escreveu sobre ela. Tudo fica guardado em s.ia e em 7e_f6_ia.
+   TRAVA (Daniel): a IA só é desligada com o ok do Daniel. Não tire este pedido: ferramentas/checa-ia.js falha sem ele.
+   ===================================================================== */
+var IA6N_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/f6", IA6N_LIMITE = 45000, pedidoIA6n = null;
+var NOME_H = { mar:"Mar e água", natureza:"Natureza e ar livre", silencio:"Silêncio", calma:"Calma, sem pressa", sozinha:"Um tempo só seu", gente:"Gente reunida",
+  companhia:"Companhia de alguém querido", familia:"Família", musica:"Música", agito:"Festa e animação", movimento:"Corpo em movimento", lembranca:"Lembranças",
+  criar:"Criar com as mãos", aprender:"Aprender algo novo", cuidar:"Cuidar de alguém", novidade:"Coisa nova", viagem:"Conhecer lugares", planejar:"Tudo no lugar",
+  deixar:"Deixar o dia acontecer", paladar:"Paladar", visao:"Visão", audicao:"Audição", tato:"Tato", olfato:"Olfato" };
+function rotH(h){ var g = (HIP[h] || {}).gc || ["tema"]; return g[0] + ": " + (NOME_H[h] || h); }
+function candidatasIA(antes){ antes = antes || {}; var F = (antes.firme || []).map(function(x){ return x.hipotese; }), D = (antes.duvida || []).map(function(x){ return x.hipotese; }), L = [], vistos = {};
+  function poe(a, b){ if(!a || !b || a === b || !HIP[a] || !HIP[b]) return; var k = [a, b].sort().join("|"); if(vistos[k]) return; vistos[k] = 1;
+    L.push({ pecas:[rotH(a), rotH(b)], ja_sabe:[a, b].filter(function(h){ return F.indexOf(h) >= 0; }).map(rotH) }); }
+  D.slice(0, 4).forEach(function(d, i){ poe(F.length ? F[i % F.length] : D[i + 1], d); });   /* uma certeza × uma dúvida: o que mais vale testar */
+  D.slice(0, 4).forEach(function(a, i){ D.slice(i + 1, 4).forEach(function(b){ poe(a, b); }); });
+  F.slice(0, 3).forEach(function(a, i){ F.slice(i + 1, 3).forEach(function(b){ poe(a, b); }); });
+  if(!L.length){ var H = Object.keys(HIP); poe(H[0], H[2]); }
+  return L.slice(0, 8); }
+function pedeIA6n(s){ if(pedidoIA6n) return pedidoIA6n;
+  if(s && s.ia && s.ia.r && s.ia.r.status === "ok") return (pedidoIA6n = Promise.resolve(s.ia));
+  var sc = {}; try{ sc = window.F7_SUCO ? window.F7_SUCO() : {}; }catch(x){}
+  sc = { fortes:sc.fortes, jeito:sc.jeito, seu_10:sc.seu_10, ama_e_quase_nunca_faz:sc.ama_e_quase_nunca_faz, o_que_atrapalha:sc.o_que_atrapalha, ama_e_faz:sc.ama_e_faz, rotina:sc.rotina, naos:sc.naos };
+  var C = candidatasIA((s && s.reiAntes) || js("7e_rei_antes")), t0 = Date.now();
+  function guarda(r){ var ia = { em:Date.now(), ms:Date.now() - t0, cands:C, r:r }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); }
+    try{ localStorage.setItem("7e_f6_ia", JSON.stringify(ia)); }catch(x){} return ia; }
+  if(typeof window.iaPode === "function" && !window.iaPode()) return (pedidoIA6n = Promise.resolve(guarda({ status:"usar_banco", motivo:"ia desligada ou limite do dia" })));
+  var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, IA6N_LIMITE);
+  pedidoIA6n = fetch(IA6N_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ suco:sc, candidatas:C }), signal:ctrl ? ctrl.signal : undefined })
+    .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
+    .then(function(j){ clearTimeout(tm); if(!j || j.status !== "ok") pedidoIA6n = null; return guarda(j); });   /* não veio: na próxima tela tenta de novo */
+  return pedidoIA6n; }
+window.F6_IA = function(){ var s = ler(); return (s && s.ia) || js("7e_f6_ia"); };
+/* a frase da IA para a porta: o retrato (junta as 2 leituras mais fortes); sem retrato, o fecho ou a leitura da 1ª ponte */
+function fraseIA(ia){ var r = ia && ia.r; if(!r || r.status !== "ok") return ""; var p = (r.pontes || [])[0] || {};
+  return String(r.retrato || p.fecho || p.leitura || "").trim(); }
+
 window.f6Validacao = function(){
   noFim(); try{ localStorage.setItem("7e_fase3_ativa", "1"); }catch(x){}
   var s = ler(), fim6 = js("7e_fase6");
@@ -505,6 +547,7 @@ window.f6Validacao = function(){
   for(var n = 1; n <= 5; n++) try{ window.PACOTE_CORINGA(n); }catch(x){}
   try{ s.reiAntes = reiAntes(); }catch(x){}
   grava(s);
+  try{ pedeIA6n(s); }catch(x){}   /* 13/12 · IA da F6 nova: pede já; responde enquanto ela joga */
   topo();
   tela('<div class="rot">Fase 6</div>' + bolinhas(0) + brisa("Agora são 4 jogos rápidos, só de tocar. Uns 8 minutos.") +
     '<h2 class="n6-q">Vamos jogar?</h2><button type="button" class="btn" id="n6comeca">Começar</button>',

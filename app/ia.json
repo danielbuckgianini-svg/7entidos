@@ -1,5 +1,6 @@
 {
   "ligada": true,
   "maxPorPessoaDia": 20,
-  "nota": "Interruptor da IA das Fases 6 e 7. Para DESLIGAR na hora: troque true por false em \"ligada\" (todo mundo volta para as cartas prontas do app). maxPorPessoaDia = quantas vezes por dia cada pessoa pode usar a IA."
+  "nota": "Interruptor da IA das Fases 6 e 7. Para DESLIGAR na hora: troque true por false em \"ligada\" (todo mundo volta para as cartas prontas do app). maxPorPessoaDia = quantas vezes por dia cada pessoa pode usar a IA.",
+  "trava": "13/12 · Daniel: a IA só pode ser desligada com o consentimento do Daniel (gravado na Central). Nenhuma mudança vai ao ar sem a IA funcionando: rode 'node ferramentas/checa-ia.js --no-ar' antes de subir."
 }

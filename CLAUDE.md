@@ -40,3 +40,7 @@ Antes de mexer, conferir o que outras conversas já mudaram no `main` e trazer p
 ## Privacidade e código
 - Caixas de consentimento (LGPD) sempre desmarcadas.
 - Nada de chaves, senhas ou tokens no código.
+
+## IA das Fases 6 e 7 (trava do Daniel, 13/12)
+- A IA só pode ser desligada com o consentimento do Daniel (gravado na Central). Ninguém troca `"ligada"` para `false` em `app/ia.json`, nem baixa `maxPorPessoaDia` para 0, nem tira a chamada da IA da Fase 6 ou da Fase 7 sem esse ok.
+- Nenhuma versão nova da Fase 6, nem outra mudança, vai ao ar sem a IA funcionando. Antes de toda subida ao main: `node ferramentas/checa-ia.js --no-ar` tem de passar, e o teste do caminho inteiro em 390 px tem de mostrar a IA gerando texto na Fase 6. Se falhar, não sobe.
