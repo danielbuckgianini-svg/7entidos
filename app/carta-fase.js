@@ -41,6 +41,7 @@ function escolhas(n){ var L = [];
   /* 10/12 · correções do time, item 1: a carta nunca sai vazia. Fase 6: o que ela confirmou; senão, o 10 dela e as escolhas da Fase 1 */
   if(n === 6) try{ var P = window.F6_PONTES ? F6_PONTES() : null, C = P && P.pontes ? P.pontes.filter(function(p){ return p.passou && p.leitura; }).map(function(p){ return { t:p.leitura, img:"" }; }) : [];
     if(C.length) L = C; }catch(x){}
+  if(n === 4) try{ var M4 = window.F4_CARTA ? F4_CARTA() : []; if(M4.length) L = M4; }catch(x){}   /* 12/12 · erro 14 (Sala 33 B): o fim da F4 mostra o que ela contou NA F4 */
   if(!L.length) try{ var dz = window.F7_SUCO ? F7_SUCO().seu_10 : null; if(dz && dz.o_que) L.push({ t:"O seu 10: " + dz.o_que, img:"" }); }catch(x){}
   /* 10/12 · hackathon F3: a carta do fim da Fase 3 abre com o 10 dela, nas palavras dela (antes mostrava 9, 7 e 5 e esquecia o 10) */
   if(n === 3) try{ var d10 = window.F7_SUCO ? F7_SUCO().seu_10 : null;

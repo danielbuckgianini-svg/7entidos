@@ -122,12 +122,15 @@ html.noiteA .ti-quiz .rg-opf .rg-cap::before{width:100%;box-sizing:border-box;pa
 `; document.head.appendChild(css);
 
 /* ---------- a entrada do teste (chamada pelo mapa da Fase 3) ---------- */
+const TP5 = () => typeof TESTE_PREVIA!=="undefined" && !!TESTE_PREVIA;   /* 12/12 · Sala 33 B: o link da prévia de teste (não o oficial) */
 window.tiAbre = function(){ tiCarrega(); entrou=true; pos=R.length-1;
-  if(TI.dia>=4 && !TI.emCurso) return PREVIA ? tiIntro() : tiResultado();   /* 06/12 (fase5Erro1452): na prévia, a Fase 5 nunca abre direto no resultado */
+  if(TI.dia>=4 && !TI.emCurso) return TP5() ? tiIntro() : tiResultado();   /* 12/12 · Sala 33 B: no oficial (PREVIA = NOVO_NO_AR) a abertura com "Começar de novo" APAGAVA a F5 já feita; agora quem terminou vê o resultado */   /* 06/12 (fase5Erro1452): na prévia, a Fase 5 nunca abre direto no resultado */
   if(!TI.emCurso){ /* começa um novo dia do teste */
     if(!window.RG_LIVRE && TI.datas.includes(hoje())) return tiVolteAmanha();
     TI.emCurso={dia:TI.dia+1, i:0, fase:"duelo"}; tiSalva(); }
-  if(!TI.intro) return tiIntro();
+  /* 12/12 · erro 15 (Daniel 14h04): sem tela de abertura com "Começar". O jogo começa direto no 1º duelo de verdade,
+     com a fala da Brisa em cima; o 1º toque já é a 1ª escolha (e o par da abertura não existe mais, então não volta na fila). */
+  if(!TI.intro){ if(TP5()) return tiIntro(); TI.intro=true; tiSalva(); }
   tiPasso(); };
 /* 06/12 · o mapa da Fase 5 (só na prévia): é a abertura, com "Começar"/"Continuar" e o fim só por um botão separado */
 window.tiMapa5 = function(){ tiCarrega(); entrou=true; pos=R.length-1; tiIntro(); };
@@ -141,9 +144,9 @@ function tiIntro(){ window.rgTopo("teste de imagens");
     <p class="sub">Não tem certo nem errado: os dois lados são bons. ${window.RG_LIVRE?"São 4 partes curtas. Se precisar parar, você continua de onde parou.":"São 5 duplas por dia, em 4 dias."}</p>
     <div class="ti-par" aria-hidden="true">${fotoDe("praia cheia num domingo de sol","")}${fotoDe("praia vazia de manhã cedo","")}</div>
     ${PREVIA&&(TI.dia>0||TI.emCurso)?`<div class="ti-pontos" aria-label="${TI.dia} de 4 partes feitas">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>`:""}
-    <div class="ti-com"><button class="btn" type="button" onclick="click();tiComeca()">${PREVIA&&tiFeito()?"Começar de novo":PREVIA&&(TI.dia>0||(TI.emCurso&&TI.emCurso.i>0))?"Continuar":"Começar"}</button>
+    <div class="ti-com"><button class="btn" type="button" onclick="click();tiComeca()">${TP5()&&tiFeito()?"Começar de novo":PREVIA&&(TI.dia>0||(TI.emCurso&&TI.emCurso.i>0))?"Continuar":"Começar"}</button>
     ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<button class="btn sec" type="button" onclick="click();tiVerFim()">Ver o fim da Fase 5 (só na prévia)</button>`:""}</div>`); }
-window.tiComeca = function(){ if(PREVIA&&tiFeito()){ TI=tiNovo(); }   /* prévia: já tinha terminado → recomeça do início */
+window.tiComeca = function(){ if(TP5()&&tiFeito()){ TI=tiNovo(); }   /* 12/12 · Sala 33 B: só no link da prévia de teste (antes PREVIA, que vale no oficial) */   /* prévia: já tinha terminado → recomeça do início */
   TI.intro=true; tiSalva(); tiPasso(); };
 /* só na prévia: ver o resultado sem fazer o teste (se ainda não fez, mostra o tipo que sairia com as respostas até agora) */
 window.tiVerFim = function(){ tiCarrega(); entrou=true; pos=R.length-1;
@@ -160,12 +163,14 @@ function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
   const pontos=`<div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>`;
+  const brisa1 = c.dia===1&&c.i===0 ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div><p class="sub" style="font-size:18px;margin:4px 0 0">Não tem certo nem errado.</p>` : "";   /* erro 15: a fala da abertura vem junto com o 1º duelo */
   /* 11/12 · Sala 33, faixa 4 (só na prévia): a pergunta fica sempre no mesmo lugar, em cima (logo abaixo do rótulo), em todas as telas da F5 */
   if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
+    ${brisa1}
     <h2 class="rg-q${NA_NOITE?" na-pg":""}" style="margin-top:12px">${NA_NOITE?"Qual tem mais <em>a sua cara?</em>":"Qual tem mais a ver com você?"}</h2>
     ${NA_NOITE?`<div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`:`<p class="rg-dica">Toque em uma das duas fotos.</p>`}
     ${pontos}<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>`);
-  mostra(`<div class="rot">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
+  mostra(`<div class="rot">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>${brisa1}
     ${pontos}
     ${NA_NOITE?`<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>
     <h2 class="rg-q na-pg">Qual tem mais <em>a sua cara?</em></h2>
@@ -181,7 +186,10 @@ window.tiEscolhe = function(btn,lado){ if(ocupado) return; ocupado=true; click()
 
 /* ---------- 2 · as variações (não pesam no resultado) ---------- */
 function tiVariacao(){ const c=TI.emCurso, v=VARIACAO[c.dia];
-  if(v==="desliza") return tiDesliza(); if(v==="galeria") return tiGaleria(); return tiQuiz(); }
+  /* 12/12 · erro 16 (decisão do Vicente 14h09): o bônus "Essa é você?" (Sou eu / Não sou eu) SAI: repetia escolhas que ela já fez.
+     O lugar dele é do Coringa 5 ("E se…"). O dia 2 da F5 termina sem bônus. (O link da prévia de teste ainda mostra, para comparar.) */
+  if(v==="desliza"){ if(TP5()) return tiDesliza(); c.fase="fim"; tiSalva(); return tiPasso(); }
+  if(v==="galeria") return tiGaleria(); return tiQuiz(); }
 /* fotos da variação: as do dia anterior (ela já conhece) misturadas com outras */
 function tiFotosVar(qtd,semente){ const P=TODAS.filter(t=>!tiRecusou(t)), out=[]; let k=semente*7, n=0; while(out.length<qtd&&n++<500){ const t=P[k%P.length]; if(!out.includes(t)) out.push(t); k+=11; } return out; }
 /* 11/12 · Sala 33, faixa 3 (só na prévia): em "Essa é você?" aparecia foto com HOMEM em destaque ("fila longa, sem pressa";
@@ -213,10 +221,10 @@ window.tiSouEu = function(sim){ if(ocupado) return; click(); vibra(10); const c=
 function tiGaleria(){ const c=TI.emCurso, L=tiFotosVar(9,c.dia+3); c.gsel=c.gsel||[];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   mostra(`<div class="rot${TI_TOPO}">Galeria · bônus do dia</div>
-    <h2 class="rg-q">Escolha as 3 fotos de que você mais gosta</h2>
+    <h2 class="rg-q">Escolha as 3 situações de que você mais gosta</h2>
     <p class="rg-dica" id="tigdica" style="min-height:2.6em">${tiGalDica(c.gsel.length)}</p>
     <div class="ti-gal">${L.map((t,k)=>`<button type="button" class="${c.gsel.includes(t)?"sel":""}" onclick="tiGal(this,${k})">${fotoDe(t)}<small>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</small></button>`).join("")}</div>
-    <button class="btn" id="tigok" type="button" onclick="tiGalOk()">Pronto</button>`); }
+    ${TP5()?`<button class="btn" id="tigok" type="button" onclick="tiGalOk()">Pronto</button>`:""}`); }   /* erro 16 (Daniel 14h10): sem "Pronto"; no 3º toque a Galeria segue sozinha */
 /* 10/12 · hackathon F5: a dica diz quanto falta; o Pronto sempre responde ("escolha mais 2" em vez de ficar apagado sem dizer nada) */
 function tiGalDica(n){ return n>=3?"Pronto! Para trocar, toque de novo numa escolhida.":n===2?"Escolha mais 1.":"Escolha mais "+(3-n)+"."; }
 window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVar(9,c.dia+3)[k], i=c.gsel.indexOf(t);
@@ -225,7 +233,8 @@ window.tiGal = function(b,k){ click(); vibra(8); const c=TI.emCurso, t=tiFotosVa
   if(i>=0 && !b.classList.contains("quase")){ document.querySelectorAll(".ti-gal .quase").forEach(x=>x.classList.remove("quase")); b.classList.add("quase"); if(d) d.textContent="Toque de novo para desmarcar."; return; }
   b.classList.remove("quase");
   if(i>=0) c.gsel.splice(i,1); else { if(c.gsel.length>=3){ if(d) d.textContent="Já são 3. Toque numa escolhida para trocar."; return; } c.gsel.push(t); }
-  b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); tiSalva(); };
+  b.classList.toggle("sel",c.gsel.includes(t)); if(d) d.textContent=tiGalDica(c.gsel.length); tiSalva();
+  if(!TP5() && c.gsel.length===3 && i<0){ if(d) d.textContent="Pronto!"; clearTimeout(window._tiGalT); window._tiGalT=setTimeout(()=>{ if(TI.emCurso===c && c.gsel.length===3) tiGalOk(); },700); } };
 window.tiGalOk = function(){ const c=TI.emCurso; if(c.gsel.length!==3){ click(); const ok=document.getElementById("tigok"); if(ok) ok.dataset.roRespondeu="1";   /* 11/12 · item 22: a dica já respondeu; o botão não vira "Preparando…" */ const d=document.getElementById("tigdica"); if(d){ d.textContent=tiGalDica(c.gsel.length); d.classList.remove("hk-pisca"); void d.offsetWidth; d.classList.add("hk-pisca"); } return; } click(); TI.var.galeria=c.gsel.slice(); c.fase="fim"; tiSalva(); tiPasso(); };
 const qOps = Q => Q.o.filter(t=>!tiRecusou(t));
 /* 11/12 · Sala 33, faixa 2 (só na prévia): "domingo" aparecia 2 vezes (na pergunta "…a cara do seu domingo?" e na foto

@@ -939,7 +939,14 @@ const INTRO = {
  regua:{t:"A sua régua", p:["Agora eu quero entender o que cada nota, do 10 ao 0, significa para você.","Vou te mostrar algumas situações. Você me diz quais são aquele número para você.","Não tem resposta certa nem errada."]},
  mot:{t:"Por que te faz bem", p:["Agora eu quero entender por que as coisas te fazem bem.","Para cada coisa que você escolheu, me conte o que mais te agrada nela.","Você escolhe duas: a 1ª e a 2ª."]}
 };
-function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false; window.RG_TELA="intro";
+function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false;
+  /* 12/12 · erro 18 (Daniel 14h06): na Fase 4 sem página de abertura com "Entendi, vamos lá". A fala da Brisa vai no topo
+     da 1ª tela do jogo e o 1º toque já é jogada. (Só no oficial; o link da prévia de teste continua com a tela, para comparar.) */
+  if(k==="mot" && !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)){ RG.explica.mot=1; rgSalva();
+    const fala=`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Agora eu quero entender por que as coisas te fazem bem. Escolha duas: a 1ª e a 2ª.</p></div>`;
+    const m0=window.mostra; window.mostra=function(html,dep){ window.mostra=m0; if(typeof html==="string"){ const i=html.indexOf("</div>"); html=i>=0&&html.slice(0,i).indexOf('class="rot')>=0?html.slice(0,i+6)+fala+html.slice(i+6):fala+html; } return m0.call(this,html,dep); };
+    return false; }
+  window.RG_TELA="intro";
   /* 05/12 · Bloco 2, item 5: o topo já diz a fase certa na tela de explicação (antes ficava "Fase 2" e a música da Fase 2 continuava) */
   try{ rgTopo(); }catch(e){}
   const I=INTRO[k], P=REGUA6?I.p.map(x=>x.replace("toque no número que ela vale para você, de 0 a 10","toque na faixa que ela vale para você, de 0 a 10")):I.p; mostra(`<div class="rot">${esc(I.t)}</div>${P.map((x,i)=>i?`<p class="rg-dica" style="font-size:20px">${esc(x)}</p>`:`<h2 class="rg-q">${esc(x)}</h2>`).join("")}
@@ -1748,16 +1755,26 @@ window.rgF4Isso = function(sim){ click(); RG.f4Confirmou=sim?"sim":"nao"; rgSalv
    (antes: "Você busca pausa e pessoas.", parecia cortada, e "pausa"/"pessoas"/"desafio" não eram as pílulas "Um respiro"/"Gente querida"/"Superar um pouco"). */
 const MOT_BUSCA_P = {soc:"estar com gente querida",pau:"ter um respiro",sen:"sentir o gostinho das coisas",con:"ganhar um agrado",jei:"fazer do seu jeito",des:"superar um pouco"};
 const MOT_F7_P = {soc:"mais momentos com gente querida",pau:"mais respiros no seu dia",sen:"mais cheiros, sabores e toques",con:"mais agrados pequenos",jei:"mais coisas do seu jeito",des:"mais desafios gostosos"};
+/* 12/12 · erro 14: a carta do fim da F4 (carta-fase.js) mostra os motivos que ELA escolheu na F4, com a foto de cada um (não "O seu 10") */
+window.F4_CARTA = function(){ try{ const pasta=(typeof NO_SITE!=="undefined"&&NO_SITE)?"/app/":""; return rgF4Dois().map(k=>({ t:"Você busca "+MOT_BUSCA_P[k], img:pasta+"fotos-canva/regua-motivo-"+k+".png" })); }catch(e){ return []; } };
 function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou; const BUSCA=F4_PREV?MOT_BUSCA_P:MOT_BUSCA, F7=F4_PREV?MOT_F7_P:MOT_F7;
   const nomes=D.map(k=>MOT_CURTO[k]), junta=a=>a.length>1?a[0]+" e "+a[1]:a[0]||"";
   let meio="";
-  if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;
+  /* 12/12 · erro 14 (Daniel 14h03/14h07): o fim da F4 mostra o que ELA contou NA F4 (o motivo que mais pesou, ou a mistura dos 2),
+     com a FOTO do motivo em cima e 1 linha. Sai o "Isso é você? / Sim, sou eu" (não devolve a escolha para ela confirmar).
+     O link da prévia de teste continua com o formato antigo, para comparar. */
+  const F4_NOVO = !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA);
+  if(F4_NOVO && D.length){ const pasta=(typeof NO_SITE!=="undefined"&&NO_SITE)?"/app/":"";
+    meio=`<div class="f4-fimfoto"><img src="${pasta}fotos-canva/regua-motivo-${D[0]}.png" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block;box-shadow:0 14px 34px rgba(0,0,0,.45)"></div>
+      <h2 style="margin-top:16px">O que mais te move: ${esc(junta(D.map(k=>MOT_BUSCA_P[k])))}.</h2>
+      <p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>MOT_F7_P[k])))}.</p>`; }
+  else if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;
   else if(!ok) meio=`<p class="sub" style="font-size:20px">${typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?`Pelo que você escolheu, você busca ${esc(junta(D.map(k=>BUSCA[k])))}.`:`Hoje você escolheu mais ${esc(junta(nomes))}.`}</p><h2>Isso é você?</h2>
     <div class="ti-com"><button class="btn" type="button" onclick="rgF4Isso(true)">Sim, sou eu</button><button class="btn sec" type="button" onclick="rgF4Isso(false)">Não muito</button></div>`;
   else if(ok==="sim") meio=`<h2>Você busca ${esc(junta(D.map(k=>BUSCA[k])))}.</h2><p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>F7[k])))}.</p>`;
   else meio=`<h2>Tudo bem. O que vale é o que você sente.</h2><p class="sub" style="font-size:20px">Eu continuo prestando atenção nas próximas fases.</p>`;
-  const segue = !D.length || ok ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
-  const festa=ok||!D.length?(window.plantaFestaHTML?plantaFestaHTML(4):""):"";   /* 11/12 · correção (Noite): uma planta só na tela (sem a do topo quando a da festa aparece) */
+  const segue = !D.length || ok || F4_NOVO ? `<div style="margin-top:14px"><button class="btn" type="button" onclick="click();rgSaiF4();if(typeof tiAbre==='function')tiAbre()">Seguir para a Fase 5 →</button></div>` : "";
+  const festa=ok||!D.length||F4_NOVO?(window.plantaFestaHTML?plantaFestaHTML(4):""):"";   /* 11/12 · correção (Noite): uma planta só na tela (sem a do topo quando a da festa aparece) */
   mostra(`${festa&&typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE?"":rgPlantaHTML()}<div class="rot">Fase 4 completa</div>${meio}${festa}${segue}
     ${(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<div style="margin-top:12px"><button class="btn sec" type="button" onclick="click();rgRecomecaF4()">Fazer a Fase 4 de novo (só na prévia)</button></div>`:""}`, c=>{ vibra([10,40,10]); }); }   /* 12/12: apagava a Fase 4 de quem tocava; só no link da prévia */
 function rgF4Fim(){ RG.modo="f4"; rgTopo("motivos");   /* 08/12: o topo diz "Fase 4" mesmo quando ela abre o app direto nesta tela */ RG.fase4Fim=RG.fase4Fim||rgHoje(); rgSalva(); try{ window.FICHA&&FICHA.marcaFase&&FICHA.marcaFase(4); }catch(e){}
