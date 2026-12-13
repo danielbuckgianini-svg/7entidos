@@ -99,6 +99,26 @@ var FOCO = { "37":"50% 78%", "01":"30% 50%", "02":"40% 60%", "16":"50% 70%", "32
 function img(id, cls){ var o = orig(id), s = LEVE ? PASTA + "fotos-canva/nova-f6/leve/" + arq(id) + ".webp" : o;
   return '<img' + (cls ? ' class="' + cls + '"' : "") + (FOCO[id] ? ' style="object-position:' + FOCO[id] + '"' : "") + ' src="' + s + '" data-orig="' + o + '" alt="' + e(FT[id] ? FT[id].t : "") + '" onerror="if(this.dataset.orig&&this.src.indexOf(this.dataset.orig)<0)this.src=this.dataset.orig">'; }
 function fotosDe(h){ return Object.keys(FT).filter(function(id){ return FT[id].h.indexOf(h) >= 0; }); }
+/* 12/12 · Bento: a MESMA foto (a do crochê) aparecia no C1, no C4 e no C5. Agora cada foto mostrada fica marcada em
+   "7e_coringa_fotos_usadas" = { "14":1, "05":1, … } (foto → o Coringa que a mostrou primeiro). Na hora de escolher, o peso de cada foto:
+   já saiu num Coringa ANTERIOR = 100 (só se não houver outra) · nova, mas este Coringa já gastou a sua cota de fotos novas = 20 ·
+   já saiu neste Coringa = 10 (30 no C4 e no C5) · guardada para a cena de uma situação do C5 = 25 · nova = 0. Ganha a de menor peso (sorteio entre as empatadas).
+   São 36 fotos para ~45 lugares nos 5 Coringas: por isso cada Coringa tem uma COTA de fotos novas (C1 7, C2 6, C3 5, C4 5, C5 6 = 29; sobram 6 para as pistas que pedem uma foto certa);
+   passada a cota, ele repete uma foto que ELE MESMO já mostrou (no melhor-e-pior e nos pares isso é do próprio método: o mesmo item volta
+   em outro conjunto) e nunca uma de outro Coringa, a não ser que não exista outra saída. */
+var KF = "7e_coringa_fotos_usadas";
+function fotosVistas(){ var m = js(KF); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
+var COTA = { 1:7, 2:6, 3:5, 4:5, 5:6 };
+function marca(st, ids){ var m = fotosVistas(); (ids || []).forEach(function(id){ if(!id) return; if(st.usadas.indexOf(id) < 0){ st.usadas.push(id); if(!st.vistas || st.vistas[id] == null || st.vistas[id] === st.n) st.novas = (st.novas || 0) + 1; } if(m[id] == null) m[id] = st.n; }); poe(KF, m); }
+function peso(st, id){ var m = st.vistas || {}, p = 0;
+  if(m[id] != null && m[id] !== st.n) p += 100;
+  if(st.usadas.indexOf(id) >= 0) p += st.n >= 4 ? 30 : 10;   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
+  else if(p < 100 && (st.novas || 0) >= (COTA[st.n] || 99)) p += 20;
+  if(st.n < 5 && p < 100 && RESERVA_C5.indexOf(id) >= 0 && st.usadas.indexOf(id) < 0) p += 25;
+  return p; }
+function melhor(st, L){ if(!L || !L.length) return null; var min = Infinity; L.forEach(function(id){ min = Math.min(min, peso(st, id)); });
+  var T = L.filter(function(id){ return peso(st, id) === min; }); return T[Math.floor(Math.random() * T.length)]; }
+var RESERVA_C5 = [];   /* preenchida mais abaixo, com as fotos das situações do C5 */
 function temAlgum(id, hs){ return FT[id].h.some(function(x){ return hs.indexOf(x) >= 0; }); }
 
 /* ---------- o que já se sabe dela: o pacote da fase (recalculado) + as fases e Coringas anteriores ---------- */
@@ -149,6 +169,11 @@ css.textContent =
 ".crg-ft.lg img{aspect-ratio:16/9}.crg-ft.pt img{aspect-ratio:12/5}" +
 ".crg-ft .pil{position:absolute;left:8px;right:8px;bottom:8px;display:flex;pointer-events:none}.crg-ft .pil b{background:rgba(5,8,26,.88);color:#fff;font:800 18px/1.2 'Nunito Sans',system-ui,sans-serif;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}" +
 ".crg-ft:active{transform:scale(.98)}" +
+/* 12/12 · Vicente: nenhuma opção pode parecer já escolhida. Sem anel de foco no toque; anel só para teclado (focus-visible), diferente do dourado da escolha */
+"#crg button{-webkit-tap-highlight-color:transparent}#crg button:focus{outline:none}#crg button:focus-visible{outline:3px dashed #F4ECDC;outline-offset:3px}" +
+"#crg .crg-g4.tres .crg-ft:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}" +
+"#crg .crg-ja{display:flex;align-items:center;justify-content:center;gap:8px;margin:-6px 0 12px;font:700 18px/1.3 'Nunito Sans',system-ui,sans-serif;color:#c9d1ea}#crg .crg-ja b{color:#F5C542;font-size:20px}" +
+"#crg .respondida .crg-ft:not(.amo):not(.menos),#crg .respondida .crg-op:not(.amo):not(.menos){opacity:.35}" +
 ".crg-ft .mk{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;display:none;place-items:center;font:900 24px/1 'Nunito Sans',system-ui,sans-serif}" +
 ".crg-ft.amo{box-shadow:0 0 0 4px #F5C542,0 18px 28px -12px rgba(0,0,0,.85)}.crg-ft.amo .mk{display:grid;background:#F5C542;color:#14110a}" +
 ".crg-ft.menos{opacity:.55}.crg-ft.menos .mk{display:grid;background:#F4ECDC;color:#14110a}" +
@@ -164,11 +189,7 @@ css.textContent =
 ".crg-ouro{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:58px;padding:0 24px;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#F5C542 55%,#d99a1e);color:#14110a;font:800 20px/1.2 'Nunito Sans',system-ui,sans-serif;margin-top:14px;box-shadow:0 4px 0 #9a6a0e,0 12px 20px -8px rgba(0,0,0,.8)}" +
 ".crg-pula{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:56px;margin:14px auto 0;padding:0 16px;color:#c9d1ea;font:600 18px/1.2 'Nunito Sans',system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px}" +
 ".crg-esp{flex:1}" +
-".crg-fim{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:70vh}" +
-".crg-fim .sol{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff3c4 0,#F5C542 45%,rgba(245,197,66,0) 72%);animation:crgsol 1.4s ease-out both}" +
-".crg-fim p{margin:0;font:600 26px/1.25 Fraunces,Georgia,serif}" +
-"@keyframes crgsol{0%{transform:scale(.4);opacity:0}60%{opacity:1}100%{transform:scale(1)}}" +
-"@media (prefers-reduced-motion:reduce){.crg-fim .sol{animation:none}.crg-ft,.crg-op{transition:none}}";
+"@media (prefers-reduced-motion:reduce){.crg-ft,.crg-op{transition:none}}";
 document.head.appendChild(css);
 
 /* =====================================================================
@@ -182,10 +203,14 @@ function copos(n){ var h = ""; for(var k = 1; k <= 5; k++) h += "<i" + (k <= n ?
 function cab(st){ return '<div class="crg-top"><span class="crg-rot">Fase ' + st.n + " · Coringa</span>" + copos(st.n) + "</div>" +
   (st.jogadas.length === 0 ? '<div class="crg-br"><img src="' + PASTA + 'brisa-nova.jpg" alt="Brisa"><p>' + e(BRISA[st.n]) + "</p></div>" : ""); }
 function tela(st, html, liga, semPular){
+  try{ var af = document.activeElement; if(af && af !== document.body && af.blur) af.blur(); }catch(x){}   /* 12/12 · Vicente: nada vem "marcado" da jogada anterior */
   ov.innerHTML = '<div class="crg-in">' + cab(st) + html + '<div class="crg-esp"></div>' + (semPular ? "" : '<button type="button" class="crg-pula" id="crgpula">Pular esta parte</button>') + "</div>";
   ov.scrollTop = 0; t0 = Date.now(); trava = false;
   var p = ov.querySelector("#crgpula"); if(p) p.onclick = function(){ if(trava) return; trava = true; tq(); st.pulou = true; termina(st); };
   try{ liga(ov); }catch(x){ console.warn("coringa", x); termina(st); } }
+
+/* depois do toque: a escolhida fica dourada e as outras apagam, para a tela não parecer a próxima pergunta com algo já marcado */
+function respondeu(c){ try{ var x = c.querySelector(".crg-col,.crg-g4") || c; x.classList.add("respondida"); var af = document.activeElement; if(af && af.blur) af.blur(); }catch(e2){} }
 
 /* =====================================================================
    o motor: o Akinator escolhe a próxima jogada, até ficar claro (mín. 3, máx. 6)
@@ -229,7 +254,7 @@ function resultadoDe(st, a){ var c = conta(st, a.h), med = c.ms.length ? c.ms.sl
 function salvaParcial(st){ poe("7e_coringa_c" + st.n, registro(st, null)); }
 function registro(st, hips){ return { v:V, n:st.n, nome:NOME[st.n], metodo:METODO[st.n], comecou:st.comecou, fim:st.fim || null, ms:st.fim ? st.fim - st.comecou : null,
   pulou:!!st.pulou, parou:!!st.parou, alvos:st.alvos.map(function(a){ return { hipotese:a.h, base:a.base, de:a.de, sem_conteudo:!!a.semConteudo }; }),
-  hipoteses:hips || [], jogadas:st.jogadas, conferencia:st.conferencia || null, incoerente:st.incoerente || [], distraida:!!st.distraida }; }
+  hipoteses:hips || [], jogadas:st.jogadas, fotos:st.usadas.slice(), conferencia:st.conferencia || null, incoerente:st.incoerente || [], distraida:!!st.distraida }; }
 
 /* fecha o Coringa: grava o resultado no formato do pacote que a Fase 6 e o Rei já leem, enche os copos, e segue a jornada */
 function termina(st){ if(st.acabou) return; st.acabou = true; st.fim = Date.now();
@@ -252,43 +277,53 @@ function termina(st){ if(st.acabou) return; st.acabou = true; st.fim = Date.now(
       if(L.length) GC.aplica(L, "coringa-c" + st.n); }
     try{ document.dispatchEvent(new CustomEvent("7e-coringa-terminou", { detail:{ n:st.n, hipoteses:hips } })); }catch(x){}
   }catch(x){ console.warn("coringa", x); }
-  /* fim curto, sem resumo e sem "confirmei"; segue sozinho */
-  try{ if(ov && !st.pulou){ ov.innerHTML = '<div class="crg-in"><div class="crg-fim"><div class="sol" aria-hidden="true"></div><p>Pronto. Vamos seguir.</p></div></div>'; vb([10, 40, 10]); } }catch(x){}
-  setTimeout(function(){ fecha(); var f = st.segue; st.segue = null; if(f) try{ f(); }catch(x){ console.warn("coringa", x); } }, st.pulou ? 0 : 1500); }
+  /* 12/12 · Vicente (regra "fluir"): sem tela de pausa ("Pronto. Vamos seguir." saiu). Depois da última jogada, a fase seguinte abre direto */
+  if(!st.pulou) vb([10, 40, 10]);
+  fecha(); var f = st.segue; st.segue = null; if(f) try{ f(); }catch(x){ console.warn("coringa", x); } }
 
 /* =====================================================================
    C1 · MELHOR E PIOR (4 fotos: ♥ e ✕)
    ===================================================================== */
 var DOM_C1 = function(h){ return ["visao","audicao","olfato","tato","paladar"].indexOf(h) < 0; };
 function jogadaC1(st, a, depois){
-  var usadas = st.usadas, alvoF = fotosDe(a.h).filter(function(id){ return usadas.indexOf(id) < 0; });
-  if(!alvoF.length) return false;
-  var fa = alvoF[Math.floor(Math.random() * alvoF.length)];
+  var alvoF = fotosDe(a.h); if(!alvoF.length) return false;
+  var fa = melhor(st, alvoF);
   var riv = rivais(a.h, st.alvos, st.notas), esc = [fa];
   /* as fotos das outras hipóteses em jogo ficam guardadas para as jogadas delas */
   var guarda = st.alvos.map(function(x){ return x.h; }).filter(function(h){ return h !== a.h; });
-  function livre(id){ return esc.indexOf(id) < 0 && usadas.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0 && !temAlgum(id, guarda); }
-  /* isca: algo que ela já disse que não (nota até 3), sem a pista; senão um rival */
+  function cabe(id){ return esc.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; }
+  function livre(id){ return cabe(id) && !temAlgum(id, guarda); }
+  /* isca: algo que ela já disse que não (nota até 3), sem a pista; senão um rival. Fica com a 1ª pista que tiver foto nova */
   var iscaH = Object.keys(st.notas).filter(function(h){ return st.notas[h] <= 3; });
-  function pega(hs){ for(var i = 0; i < hs.length; i++){ var L = fotosDe(hs[i]).filter(livre);
-      if(L.length) return L[Math.floor(Math.random() * L.length)]; } return null; }
+  function pega(hs){ var best = null, bp = Infinity; for(var i = 0; i < hs.length; i++){ var id = melhor(st, fotosDe(hs[i]).filter(livre));
+      if(id != null && peso(st, id) < bp){ best = id; bp = peso(st, id); if(bp === 0) break; } } return best; }
   var isca = pega(embaralha(iscaH)); if(isca) esc.push(isca);
   var r1 = pega(riv); if(r1) esc.push(r1);
-  while(esc.length < 4){ var resto = Object.keys(FT).filter(livre);
-    if(!resto.length) resto = Object.keys(FT).filter(function(id){ return esc.indexOf(id) < 0 && usadas.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; });
-    if(!resto.length) resto = Object.keys(FT).filter(function(id){ return esc.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; });
-    if(!resto.length) break; esc.push(resto[Math.floor(Math.random() * resto.length)]); }
+  while(esc.length < 4){ var id = melhor(st, Object.keys(FT).filter(livre));
+    if(id == null || peso(st, id) >= 100){ var id2 = melhor(st, Object.keys(FT).filter(cabe)); if(id2 != null && (id == null || peso(st, id2) < peso(st, id))) id = id2; }
+    if(id == null) break; esc.push(id); }
   if(esc.length < 4) return false;
-  esc.forEach(function(id){ usadas.push(id); });
+  marca(st, esc);
   var ordem = embaralha(esc), amo = null, t1 = 0;
-  tela(st, '<h2 class="crg-q" id="crgq">Qual você mais quer?</h2><div class="crg-g4">' + ordem.map(function(id){ return '<button type="button" class="crg-ft" data-id="' + id + '">' + img(id) + '<span class="pil"><b>' + e(FT[id].t) + '</b></span><span class="mk" aria-hidden="true"></span></button>'; }).join("") + "</div>",
-    function(c){ var q = c.querySelector("#crgq");
-      c.querySelectorAll(".crg-ft").forEach(function(b){ b.onclick = function(){ if(trava) return; var id = b.dataset.id; tq();
-        if(!amo){ amo = id; t1 = Date.now() - t0; b.classList.add("amo"); b.querySelector(".mk").textContent = "♥"; b.setAttribute("aria-pressed", "true"); q.textContent = "E qual você menos quer?"; vb(8); return; }
-        if(id === amo) return; trava = true; b.classList.add("menos"); b.querySelector(".mk").textContent = "✕"; vb(8);
+  function cartao(id){ return '<button type="button" class="crg-ft" data-id="' + id + '">' + img(id) + '<span class="pil"><b>' + e(FT[id].t) + '</b></span><span class="mk" aria-hidden="true"></span></button>'; }
+  /* 12/12 · Vicente: as 2 perguntas do melhor-e-pior ficam claras. 1º "Qual você mais quer?" (♥); depois, as MESMAS fotos sem a escolhida:
+     "E a que você menos quer?" (✕). Grava as duas: ♥ na foto da pista = ✓ · ✕ na foto da pista = ✗ · as outras = neutra */
+  tela(st, '<h2 class="crg-q" id="crgq">Qual você mais quer?</h2><div class="crg-g4" id="crgg">' + ordem.map(cartao).join("") + "</div>",
+    function(c){ var q = c.querySelector("#crgq"), g = c.querySelector("#crgg");
+      function liga(){ g.querySelectorAll(".crg-ft").forEach(function(b){ b.onclick = function(){ if(trava) return; var id = b.dataset.id; tq();
+        if(!amo){ amo = id; t1 = Date.now() - t0; vb(8); trava = true; b.classList.add("amo"); b.querySelector(".mk").textContent = "♥"; b.setAttribute("aria-pressed", "true");
+          setTimeout(function(){ if(st.acabou || !ov) return;
+            try{ var af = document.activeElement; if(af && af.blur) af.blur(); }catch(x){}
+            q.textContent = "E a que você menos quer?";
+            q.insertAdjacentHTML("afterend", '<p class="crg-ja"><b aria-hidden="true">♥</b><span>Você escolheu: ' + e(FT[amo].t) + '</span></p>');
+            g.classList.add("tres"); g.innerHTML = ordem.filter(function(x){ return x !== amo; }).map(cartao).join("");
+            trava = false; liga(); }, 360);
+          return; }
+        if(id === amo) return; trava = true; b.classList.add("menos"); b.querySelector(".mk").textContent = "✕"; g.classList.add("respondida"); vb(8);
         var res = amo === fa ? "✓" : id === fa ? "✗" : "·";
         if(isca && amo === isca){ st.distraida = true; }
-        setTimeout(function(){ depois({ hipotese:a.h, resultado:res, ms:t1, ms_menos:Date.now() - t0, escolha:{ mais:amo, menos:id }, opcoes:ordem, alvo:fa, isca:isca || null }); }, 420); }; }); });
+        setTimeout(function(){ depois({ hipotese:a.h, resultado:res, ms:t1, ms_menos:Date.now() - t0, escolha:{ mais:amo, menos:id }, opcoes:ordem, alvo:fa, isca:isca || null }); }, 420); }; }); }
+      liga(); });
   return true; }
 
 /* =====================================================================
@@ -304,24 +339,28 @@ var SENT = {
   movimento: { t:"Mexer o corpo",   f:{ "07":"Dance com as amigas.", "17":"Suba a trilha no verde.", "29":"Caminhe no parque.", "19":"Caminhe na beira do mar." } } };
 var PAR_SENT = { audicao:"musica", musica:"audicao" };
 var DOM_C2 = function(h){ return !!SENT[h]; };
-function portaDe(st, h){ var ids = Object.keys(SENT[h].f).filter(function(id){ return st.usadas.indexOf(id) < 0; });
-  if(!ids.length) ids = Object.keys(SENT[h].f);   /* acabaram as fotos novas do sentido: a porta repete uma (a escolha é o que conta) */
-  var temas = st.temas || []; ids.sort(function(a, b){ return (temAlgum(b, temas) ? 1 : 0) - (temAlgum(a, temas) ? 1 : 0); });
-  var topo = ids.filter(function(id){ return temAlgum(id, temas) === temAlgum(ids[0], temas); }); return topo[Math.floor(Math.random() * topo.length)]; }
+function portaDe(st, h, sem){ var ids = Object.keys(SENT[h].f).filter(function(id){ return !sem || sem.indexOf(id) < 0; }); if(!ids.length) return null;
+  /* a de menor peso (nova > já vista neste Coringa > vista num Coringa anterior); entre as empatadas, as dos temas dela */
+  var min = Infinity; ids.forEach(function(id){ min = Math.min(min, peso(st, id)); }); ids = ids.filter(function(id){ return peso(st, id) === min; });
+  var temas = st.temas || [], comTema = ids.filter(function(id){ return temAlgum(id, temas); }); if(comTema.length) ids = comTema;
+  return ids[Math.floor(Math.random() * ids.length)]; }
 function jogadaC2(st, a, depois){
   var fa = portaDe(st, a.h); if(!fa) return false;
   var alvosH = st.alvos.map(function(x){ return x.h; }), cands = embaralha(Object.keys(SENT).filter(function(h){ return h !== a.h && h !== PAR_SENT[a.h]; }));
   cands.sort(function(x, y){ return (alvosH.indexOf(y) >= 0) - (alvosH.indexOf(x) >= 0); });   /* as outras portas também testam o que está em jogo */
   var portas = [{ h:a.h, id:fa }];
-  for(var i = 0; i < cands.length && portas.length < 3; i++){ var h = cands[i]; if(portas.some(function(p){ return p.h === h || PAR_SENT[p.h] === h; })) continue; var id = portaDe(st, h); if(id && portas.every(function(p){ return p.id !== id; })) portas.push({ h:h, id:id }); }
+  /* as outras portas: primeiro os sentidos que ainda têm foto nova (para nenhuma foto repetir) */
+  var vez = cands.map(function(h, i){ var id = portaDe(st, h, [fa]); return { h:h, i:i, p:id == null ? 999 : peso(st, id) }; });
+  vez.sort(function(x, y){ return (x.p >= 100) - (y.p >= 100) || x.i - y.i; }); cands = vez.map(function(x){ return x.h; });
+  for(var i = 0; i < cands.length && portas.length < 3; i++){ var h = cands[i]; if(portas.some(function(p){ return p.h === h || PAR_SENT[p.h] === h; })) continue; var id = portaDe(st, h, portas.map(function(p){ return p.id; })); if(id) portas.push({ h:h, id:id }); }
   if(portas.length < 3) return false;
-  portas.forEach(function(p){ st.usadas.push(p.id); }); portas = embaralha(portas);
+  marca(st, portas.map(function(p){ return p.id; })); portas = embaralha(portas);
   tela(st, '<h2 class="crg-q">Quer mais uma?</h2><div class="crg-col">' + portas.map(function(p, k){ return '<button type="button" class="crg-ft pt" data-k="' + k + '">' + img(p.id) + '<span class="pil"><b>' + e(SENT[p.h].t) + "</b></span></button>"; }).join("") + "</div>" +
     '<button type="button" class="crg-sec" id="crgnao">Agora não</button>',
     function(c){
       c.querySelector("#crgnao").onclick = function(){ if(trava) return; trava = true; tq();
         depois({ hipotese:a.h, resultado:"·", ms:Date.now() - t0, escolha:{ porta:null, agora_nao:true }, opcoes:portas.map(function(p){ return p.h; }), parar:true }); };
-      c.querySelectorAll(".crg-ft").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo");
+      c.querySelectorAll(".crg-ft").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo"); respondeu(c);
         var p = portas[+b.dataset.k], ms = Date.now() - t0;
         setTimeout(function(){ dentro(p, ms); }, 260); }; }); });
   function dentro(p, ms){
@@ -337,31 +376,30 @@ function jogadaC2(st, a, depois){
    C3 · QUAL PESA MAIS? (pares de cenas; trio de conferência A>B>C)
    ===================================================================== */
 var DOM_C3 = function(h){ return fotosDe(h).length >= 2; };
-function cenaDe(st, h, sem){ var L = fotosDe(h).filter(function(id){ return st.usadas.indexOf(id) < 0 && !(sem || []).some(function(x){ return FT[id].h.indexOf(x) >= 0; }); });
-  if(!L.length) L = fotosDe(h).filter(function(id){ return !(sem || []).some(function(x){ return FT[id].h.indexOf(x) >= 0; }); });
-  return L.length ? L[Math.floor(Math.random() * L.length)] : null; }
+function cenaDe(st, h, sem, fora){ return melhor(st, fotosDe(h).filter(function(id){ return (!fora || fora.indexOf(id) < 0) && !(sem || []).some(function(x){ return FT[id].h.indexOf(x) >= 0; }); })); }
 function par(st, A, B, meta, depois){   /* A e B = { h, id } */
-  st.usadas.push(A.id, B.id); var dois = embaralha([A, B]);
+  marca(st, [A.id, B.id]); var dois = embaralha([A, B]);
   tela(st, '<h2 class="crg-q">Qual vale mais o seu sábado?</h2>' +
     '<button type="button" class="crg-ft lg" data-k="0">' + img(dois[0].id) + '<span class="pil"><b>' + e(FT[dois[0].id].t) + "</b></span></button>" +
     '<div class="crg-ou" aria-hidden="true">ou</div>' +
     '<button type="button" class="crg-ft lg" data-k="1">' + img(dois[1].id) + '<span class="pil"><b>' + e(FT[dois[1].id].t) + "</b></span></button>",
-    function(c){ c.querySelectorAll(".crg-ft").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo");
+    function(c){ c.querySelectorAll(".crg-ft").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo"); respondeu(c);
       var g = dois[+b.dataset.k], ms = Date.now() - t0; setTimeout(function(){ depois(meta(g, ms, dois)); }, 380); }; }); }); }
 function rivalC3(st, a){ st.rivais = st.rivais || {}; var usados = st.rivais[a.h] = st.rivais[a.h] || [];
   /* o mesmo rival R1 para as 2 primeiras hipóteses (fecha o trio), depois um R2 */
   if(!usados.length && st.R1 && st.R1 !== a.h && cenaDe(st, st.R1, [a.h])){ usados.push(st.R1); return st.R1; }
   var L = rivais(a.h, st.alvos, st.notas).filter(function(h){ return usados.indexOf(h) < 0 && cenaDe(st, h, [a.h]); });
-  var r = L[0] || null; if(r){ usados.push(r); if(!st.R1) st.R1 = r; } return r; }
+  var semRep = L.filter(function(h){ return peso(st, cenaDe(st, h, [a.h])) < 100; });   /* 12/12 · Bento: primeiro um rival com foto que nenhum Coringa anterior mostrou */
+  var r = semRep[0] || L[0] || null; if(r){ usados.push(r); if(!st.R1) st.R1 = r; } return r; }
 function jogadaC3(st, a, depois){
   var r = rivalC3(st, a); if(!r) return false;
-  var A = { h:a.h, id:cenaDe(st, a.h, [r]) }, B = { h:r, id:cenaDe(st, r, [a.h]) }; if(!A.id || !B.id) return false;
+  var A = { h:a.h, id:cenaDe(st, a.h, [r]) }; if(!A.id) return false; var B = { h:r, id:cenaDe(st, r, [a.h], [A.id]) }; if(!B.id) return false;
   par(st, A, B, function(g, ms, dois){ st.ganhos = st.ganhos || []; st.ganhos.push({ a:a.h, b:r, venceu:g.h });
     return { hipotese:a.h, resultado:g.h === a.h ? "✓" : "✗", ms:ms, escolha:{ venceu:g.h, foto:g.id }, opcoes:dois.map(function(x){ return x.h + ":" + x.id; }), rival:r }; }, depois);
   return true; }
 /* trio de conferência: A x B (as 2 hipóteses que já enfrentaram o mesmo rival R1). Se A>R1, R1>B e B>A, é incoerente (baixa a certeza) */
 function extraC3(st, depois){ var T = st.alvos.filter(function(a){ return conta(st, a.h).n > 0; }).map(function(a){ return a.h; }); if(T.length < 2 || !st.R1) return false;
-  var A = { h:T[0], id:cenaDe(st, T[0], [T[1]]) }, B = { h:T[1], id:cenaDe(st, T[1], [T[0]]) }; if(!A.id || !B.id) return false;
+  var A = { h:T[0], id:cenaDe(st, T[0], [T[1]]) }; if(!A.id) return false; var B = { h:T[1], id:cenaDe(st, T[1], [T[0]], [A.id]) }; if(!B.id) return false;
   par(st, A, B, function(g, ms, dois){ var R1 = st.R1, G = st.ganhos || [];
     function venceu(x, y){ var m = G.filter(function(z){ return (z.a === x && z.b === y) || (z.a === y && z.b === x); })[0]; return m ? m.venceu === x : null; }
     var perde = g.h === T[0] ? T[1] : T[0];   /* g > perde; se R1 > g e perde > R1 → ciclo */
@@ -383,24 +421,62 @@ var MOT = {
 var MOT_RIVAL = { soc:"pau", pau:"soc", des:"pau", jei:"soc", sen:"des", con:"des" };
 function motDe(h){ for(var k in MOT) if(MOT[k].h.indexOf(h) >= 0) return k; return null; }
 var DOM_C4 = function(h){ return !!motDe(h); };
+/* 12/12 · Bento + Nizan: a foto e as 3 legendas têm de ser da MESMA cena (antes saía o crochê com "Pra saborear cada pedaço").
+   CENA_C4 diz, para cada foto, quais legendas cabem nela: motivo → índices das frases de MOT que combinam com o que a foto mostra.
+   O C4 escolhe primeiro a foto (nova, com o motivo em jogo e mais 2 motivos que caibam nela) e só depois as 3 legendas, todas dessa foto.
+   A 34 e a 36 (homens em destaque) ficam de fora; fotos que só aceitam 2 motivos não entram no C4. */
+var CENA_C4 = {
+  "02":{ pau:[0,1,3,4], con:[1,2,4], sen:[2] },                 /* café na varanda */
+  "03":{ jei:[0,1,3], pau:[0,3], des:[0,2] },                   /* colher da horta */
+  "06":{ pau:[0,1,2,3,4], des:[0,2], sen:[1] },                 /* rede e leitura */
+  "07":{ soc:[0,2], sen:[0,2], des:[0,3], jei:[0] },            /* dançar com as amigas */
+  "08":{ con:[0,1,4], jei:[0,1,3], soc:[1,3] },                 /* bolo saindo do forno */
+  "09":{ des:[1,2,4], pau:[0,3], sen:[0,3] },                   /* cachoeira */
+  "10":{ soc:[1,3], jei:[4], des:[3] },                         /* quebra-cabeça com a neta */
+  "11":{ con:[0,1,4], des:[2,4], sen:[2] },                     /* feira de frutas */
+  "13":{ sen:[0,1,2,3], pau:[0,3,4], des:[1,3] },               /* entrar no mar */
+  "14":{ jei:[0,1,2,3], pau:[0,1,3,4], sen:[1] },               /* crochê */
+  "15":{ soc:[0,1,2,3,4], con:[1,2,3], pau:[0,3], sen:[2,3] },  /* piquenique com amiga */
+  "16":{ pau:[0,1,2,3,4], des:[2], sen:[1,3] },                 /* céu de estrelas */
+  "17":{ des:[1,2,3,4], sen:[3], pau:[0] },                     /* trilha */
+  "18":{ soc:[0,1,2,3,4], con:[1,2,3,4], sen:[2] },             /* almoço com as amigas */
+  "20":{ des:[2,4], soc:[0,1,2], con:[1] },                     /* feira na rua */
+  "21":{ con:[1,2], pau:[0,3,4], des:[2] },                     /* cinema com pipoca */
+  "23":{ con:[0,1,3,4], jei:[0,1,2,4], soc:[1,3] },             /* cozinhar para a casa */
+  "25":{ jei:[0,3], pau:[0,1,3,4], sen:[3] },                   /* regar as flores */
+  "26":{ soc:[0,1,2,3,4], sen:[2,3], des:[1,4] },               /* barco com as amigas */
+  "28":{ con:[0,1,2,3,4], soc:[1,2,4], pau:[0,3] },             /* café na padaria */
+  "29":{ sen:[1,3], pau:[0,3,4], des:[3] },                     /* caminhada no parque */
+  "30":{ con:[1,4], jei:[0,1,4], des:[0,2] },                   /* receita de família */
+  "31":{ pau:[0,1,2,3,4], con:[2], sen:[2] },                   /* chuva na janela, xícara */
+  "33":{ jei:[0,4], des:[1,2,4], pau:[4] },                     /* arrumar a mala */
+  "35":{ soc:[0,1,2,3,4], con:[1,2], sen:[2] },                 /* música ao vivo */
+  "37":{ pau:[0,1,2,3,4], des:[0,2], con:[2,4] },               /* livro e chá */
+  "38":{ des:[2,4], pau:[0,3], sen:[0,3] } };                   /* jardim de flores */
 function jogadaC4(st, a, depois){
   var m = motDe(a.h); if(!m) return false; st.frUsadas = st.frUsadas || {};
-  function frase(k){ var u = st.frUsadas[k] = st.frUsadas[k] || 0; st.frUsadas[k]++; return MOT[k].f[u % MOT[k].f.length]; }   /* acabaram as 5: repete a 1ª (a escolha é o que conta) */
-  var alvosM = st.alvos.map(function(x){ return motDe(x.h); }), outras = embaralha(Object.keys(MOT).filter(function(k){ return k !== m; }));
-  outras.sort(function(x, y){ return ((y === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(y) >= 0)) - ((x === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(x) >= 0)) || (st.frUsadas[x] || 0) - (st.frUsadas[y] || 0); });
-  var fa = frase(m); if(!fa) return false; var ops = [{ k:m, t:fa }];
-  for(var i = 0; i < outras.length && ops.length < 3; i++){ var t = frase(outras[i]); if(t) ops.push({ k:outras[i], t:t }); }
+  var alvosM = st.alvos.map(function(x){ return motDe(x.h); }), temas = st.temas || [];
+  /* 1) a foto: tem o motivo em jogo e mais 2 que cabem nela; nova antes de repetida; o rival do motivo e os temas dela pesam a favor */
+  var cand = Object.keys(CENA_C4).filter(function(id){ return FT[id] && CENA_C4[id][m] && Object.keys(CENA_C4[id]).length >= 3; });
+  if(!cand.length) return false;
+  var min = Infinity; cand.forEach(function(id){ min = Math.min(min, peso(st, id)); }); cand = cand.filter(function(id){ return peso(st, id) === min; });
+  function nota(id){ var c = CENA_C4[id]; return (c[MOT_RIVAL[m]] ? 2 : 0) + Object.keys(c).filter(function(k){ return k !== m && alvosM.indexOf(k) >= 0; }).length + (temAlgum(id, temas) ? 1 : 0); }
+  cand = embaralha(cand).sort(function(x, y){ return nota(y) - nota(x); });
+  var foto = cand[0], cena = CENA_C4[foto];
+  /* 2) as 3 legendas, todas desta cena: a do motivo em jogo + 2 outros motivos que cabem na foto (o rival primeiro) */
+  function frase(k){ var ok = cena[k], L = ok.map(function(i){ return MOT[k].f[i]; });
+    L.sort(function(x, y){ return (st.frUsadas[x] || 0) - (st.frUsadas[y] || 0); }); var t = L[0]; st.frUsadas[t] = (st.frUsadas[t] || 0) + 1; return t; }
+  var outras = embaralha(Object.keys(cena).filter(function(k){ return k !== m; }));
+  outras.sort(function(x, y){ return ((y === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(y) >= 0)) - ((x === MOT_RIVAL[m]) * 2 + (alvosM.indexOf(x) >= 0)); });
+  var ops = [{ k:m, t:frase(m) }]; for(var i = 0; i < outras.length && ops.length < 3; i++) ops.push({ k:outras[i], t:frase(outras[i]) });
   if(ops.length < 3) return false;
-  /* a cena: uma foto do que ela já mostrou que gosta (temas a favor), sem puxar para um motivo */
-  var temas = st.temas || [], cand = Object.keys(FT).filter(function(id){ return st.usadas.indexOf(id) < 0 && temAlgum(id, temas); });
-  if(!cand.length) cand = Object.keys(FT).filter(function(id){ return st.usadas.indexOf(id) < 0; });
-  var foto = cand[Math.floor(Math.random() * cand.length)]; st.usadas.push(foto);
+  marca(st, [foto]);
   ops = embaralha(ops); var amo = null, t1 = 0;
   tela(st, '<div class="crg-foto">' + img(foto) + '</div><h2 class="crg-q" id="crgq">Qual legenda é mais você?</h2><div class="crg-col">' +
     ops.map(function(o, k){ return '<button type="button" class="crg-op" data-k="' + k + '"><span>' + e(o.t) + '</span><span class="mk" aria-hidden="true"></span></button>'; }).join("") + "</div>",
     function(c){ var q = c.querySelector("#crgq");
       c.querySelectorAll(".crg-op").forEach(function(b){ b.onclick = function(){ if(trava) return; var k = +b.dataset.k; tq();
-        if(amo == null){ amo = k; t1 = Date.now() - t0; b.classList.add("amo"); b.querySelector(".mk").textContent = "♥"; b.setAttribute("aria-pressed", "true"); q.textContent = "E qual é menos você?"; vb(8); return; }
+        if(amo == null){ amo = k; t1 = Date.now() - t0; b.classList.add("amo"); b.querySelector(".mk").textContent = "♥"; b.setAttribute("aria-pressed", "true"); q.textContent = "E qual é menos você?"; try{ b.blur(); }catch(x){} vb(8); return; }
         if(k === amo) return; trava = true; b.classList.add("menos"); b.querySelector(".mk").textContent = "✕"; vb(8);
         var res = ops[amo].k === m ? "✓" : ops[k].k === m ? "✗" : "·";
         setTimeout(function(){ depois({ hipotese:a.h, motivo:m, resultado:res, ms:t1, ms_menos:Date.now() - t0, escolha:{ mais:ops[amo].k, menos:ops[k].k }, opcoes:ops.map(function(o){ return o.k + ":" + o.t; }), foto:foto }); }, 420); }; }); });
@@ -444,6 +520,10 @@ var SIT = [
     { t:"Ajudo e aprendo com ela", h:["aprender","cuidar"] }, { t:"Ajudo e levo um café", h:["companhia","paladar","cuidar"] },
     { t:"Ajudo, mas no meu horário", h:["planejar"] }, { t:"Chamo mais gente para ajudar", h:["gente"] },
     { t:"Faço um canteiro do meu jeito", h:["criar","natureza"] } ] } ];
+/* 12/12 · Bento: cada situação aceita outras fotos da mesma cena; sai a que ainda não apareceu em nenhum Coringa */
+var SIT_ALT = { chuva:["31"], viagem:["33","09"], cidade:["20","12"], danca:["07","05"], manha:["19","29","01"], mes:["14","30"], domingo:["32","06"], barco:["26"], jardim:["25","38"] };
+function fotoSit(st, s){ return melhor(st, SIT_ALT[s.id] || [s.f]); }
+SIT.forEach(function(s){ if(RESERVA_C5.indexOf(s.f) < 0) RESERVA_C5.push(s.f); });   /* as fotos principais das situações ficam por último para os Coringas 1 a 4 */
 var DOM_C5 = function(h){ return SIT.filter(function(s){ return s.ops.some(function(o){ return o.h.indexOf(h) >= 0; }); }).length >= 2; };   /* 2 situações ou mais: cada hipótese joga 2 vezes */
 function jogadaC5(st, a, depois){ st.sitUsadas = st.sitUsadas || [];
   var cand = SIT.filter(function(s){ return st.sitUsadas.indexOf(s.id) < 0 && s.ops.some(function(o){ return o.h.indexOf(a.h) >= 0; }) && s.ops.filter(function(o){ return o.h.indexOf(a.h) < 0; }).length >= 2; });
@@ -453,17 +533,20 @@ function jogadaC5(st, a, depois){ st.sitUsadas = st.sitUsadas || [];
   var outras = st.alvos.filter(function(x){ return x !== a && precisa(st, x); }).map(function(x){ return x.h; });
   function pesa(s){ return outras.filter(function(h){ return s.ops.some(function(o){ return o.h.indexOf(h) >= 0; }); }).length; }
   cand = embaralha(cand).sort(function(x, y){ return pesa(x) - pesa(y); });
+  cand.sort(function(x, y){ return (peso(st, fotoSit(st, x)) >= 100) - (peso(st, fotoSit(st, y)) >= 100); });   /* a situação com foto ainda não vista vem antes */
   cand.sort(function(x, y){ return (st.sitUsadas.indexOf(x.id) >= 0) - (st.sitUsadas.indexOf(y.id) >= 0); });
-  var s = cand[0]; st.sitUsadas.push(s.id);
+  var s = cand[0], sf = fotoSit(st, s); st.sitUsadas.push(s.id);
+  if(sf && peso(st, sf) >= 100) sf = null;   /* a foto desta situação já saiu num Coringa anterior: a situação vem só com o cartão, sem repetir foto */
+  if(sf) marca(st, [sf]);
   var alvo = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) >= 0; }))[0];
   var opp = OPOSTO[a.h] || [], resto = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) < 0; }));
   resto.sort(function(x, y){ return temAlgum2(y.h, opp) - temAlgum2(x.h, opp); });   /* uma saída do lado oposto, quando houver */
   var ops = embaralha([alvo, resto[0], resto[1]]);
-  tela(st, '<div class="crg-foto">' + img(s.f) + '</div><div class="crg-card">' + e(s.q) + '</div><div class="crg-col">' +
+  tela(st, (sf ? '<div class="crg-foto">' + img(sf) + '</div>' : '') + '<div class="crg-card">' + e(s.q) + '</div><div class="crg-col">' +
     ops.map(function(o, k){ return '<button type="button" class="crg-op" data-k="' + k + '"><span>' + e(o.t) + "</span></button>"; }).join("") + "</div>",
-    function(c){ c.querySelectorAll(".crg-op").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo");
+    function(c){ c.querySelectorAll(".crg-op").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo"); respondeu(c);
       var o = ops[+b.dataset.k], ms = Date.now() - t0;
-      setTimeout(function(){ depois({ hipotese:a.h, resultado:o === alvo ? "✓" : "✗", ms:ms, escolha:{ saida:o.t, pistas:o.h }, opcoes:ops.map(function(x){ return x.t; }), situacao:s.id }); }, 380); }; }); });
+      setTimeout(function(){ depois({ hipotese:a.h, resultado:o === alvo ? "✓" : "✗", ms:ms, escolha:{ saida:o.t, pistas:o.h }, opcoes:ops.map(function(x){ return x.t; }), situacao:s.id, foto:sf }); }, 380); }; }); });
   return true; }
 function temAlgum2(L, hs){ return L.some(function(x){ return hs.indexOf(x) >= 0; }) ? 1 : 0; }
 
@@ -478,7 +561,7 @@ var CFG = {
   5:{ dom:DOM_C5, pode:DOM_C5, reserva:["planejar","novidade"], jogada:jogadaC5 } };
 function joga(n, segue){
   var c = CFG[n], base = basePacote(n);
-  var st = { n:n, comecou:Date.now(), jogadas:[], usadas:[], base:base, notas:notasAntes(n), segue:segue, jogada:c.jogada, extra:c.extra || null };
+  var st = { n:n, comecou:Date.now(), jogadas:[], usadas:[], vistas:fotosVistas(), base:base, notas:notasAntes(n), segue:segue, jogada:c.jogada, extra:c.extra || null };
   base.pistas.forEach(function(p){ if(st.notas[p.hipotese] == null || Math.abs(p.nota - 5) > Math.abs(st.notas[p.hipotese] - 5)) st.notas[p.hipotese] = p.nota; });
   st.temas = uniq(aFavorAntes(n).map(function(x){ return x.h; }).concat(base.pistas.filter(function(p){ return p.nota >= 8; }).map(function(p){ return p.hipotese; }))).filter(function(h){ return fotosDe(h).length; });
   st.alvos = escolheAlvos(n, base, c.dom, c.pode, c.reserva, c.max);
@@ -534,5 +617,5 @@ gancho("f6Abre", 5);
 /* para testar e para o Rei: window.CORINGAS.ler(n) · .abre(n) joga o Coringa n agora (só prévia) */
 window.CORINGAS = { ler:function(n){ return js("7e_coringa_c" + n); }, deve:deve,
   abre:function(n, depois){ if(ov) return; try{ joga(+n, depois || function(){}); }catch(x){ console.warn(x); fecha(); } },
-  fotos:FT };
+  fotos:FT, cenaC4:CENA_C4, motivos:MOT, vistas:fotosVistas };
 })();

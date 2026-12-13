@@ -55,8 +55,7 @@ css.textContent =
 ".pf7-outra{max-width:420px;margin:12px auto 0}.pf7-outra[hidden]{display:none}" +
 ".pf7-link{all:unset;cursor:pointer;display:block;text-align:center;min-height:56px;line-height:56px;margin:10px auto 0;color:#a9b3d1;font-size:18px;text-decoration:underline}" +
 ".pf7-ok{font:600 30px/1.2 Fraunces,Georgia,serif;color:#F5C542;text-align:center;margin:8px 0 4px}" +
-".pf7-pin{display:block;width:84px;height:84px;margin:8px auto 6px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe9a8 0,#F5C542 45%,#7a5a12 100%);box-shadow:0 0 30px rgba(245,197,66,.45)}" +
-".pf7-pin:after{content:'';display:block;width:22px;height:22px;margin:31px auto 0;border-radius:50%;background:#0A1128}";
+".pf7-pin{display:block;width:84px;height:84px;margin:8px auto 6px;filter:drop-shadow(0 0 18px rgba(245,197,66,.45))}.pf7-pin svg{display:block;width:100%;height:100%}";   /* 12/12 · Bento: o círculo vazio parecia erro; agora um alfinete de mapa dourado */
 document.head.appendChild(css);
 
 var CID = null, carregando = null;
@@ -108,7 +107,7 @@ function pedeGPS(){
   }catch(x){ clearTimeout(seguranca); fim(function(){ pediu("pode:erro"); telaLista(null); }); } }
 
 function telaAchou(c){ topo();
-  mostra('<div class="pf7"><div class="rot">Fase 7</div><span class="pf7-pin" aria-hidden="true"></span>' +
+  mostra('<div class="pf7"><div class="rot">Fase 7</div><span class="pf7-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.2c-4.1 0-7.4 3.2-7.4 7.3 0 5.3 6.2 11.6 6.9 12.3.3.3.7.3 1 0 .7-.7 6.9-7 6.9-12.3 0-4.1-3.3-7.3-7.4-7.3z" fill="#F5C542"/><circle cx="12" cy="9.5" r="2.9" fill="#0A1128"/></svg></span>' +
     '<p class="pf7-ok">' + e(c.nome) + (c.uf ? ", " + e(c.uf) : "") + '</p><p class="pf7-mini">Achei a sua cidade. Só a cidade, nada mais.</p>' +
     '<div class="pf7-bts"><button type="button" class="btn" id="pf7seg">Seguir</button><button type="button" class="pf7-link" id="pf7nao">Não é essa</button></div></div>',
     function(k){ k.querySelector("#pf7seg").onclick = vai; k.querySelector("#pf7nao").onclick = function(){ tq(); telaLista(null); }; }); }
