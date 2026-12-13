@@ -124,9 +124,12 @@ button{font-family:inherit}
 /* 12/12 · erro 3 do Daniel: nos jogos da Fase 2 o "Pular este jogo" era pequeno no canto e ela não via. Agora é um botão grande, no meio, logo abaixo do jogo */
 html body.emjogo #pularbtn{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom))!important;min-height:56px!important;height:auto!important;box-sizing:border-box;padding:0 26px!important;font-size:19px!important;font-weight:800;opacity:1!important;color:#F4ECDC!important;background:rgba(17,27,61,.92)!important;border:2px solid rgba(245,197,66,.7)!important;display:flex!important;align-items:center;justify-content:center;white-space:nowrap!important;text-decoration:none!important;width:auto!important;max-width:none!important;z-index:40}
 html body.emjogo #pularbtn[hidden]{display:none}
-body.emjogo #palco{padding-bottom:96px}
+body.emjogo #palco{padding-bottom:124px}
+/* 13/12 · Teste dos oito (2): no momento de olhos fechados já existe o "Pular este momento"; o "Pular este jogo" ficava por cima dele */
+html body:has(.cena:not(.sai) #vpula) #pularbtn{display:none!important}
 /* 11/12 · Ester bug 7: nas telas de fotos da Fase 1, o "Pular" no pé cobria o nome do 5º cartão. Ali ele sobe para a linha do "Tato · 3 de 7 sentidos" */
-body:has(.cena:not(.sai) .id3g) #pularbtn{top:calc(84px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:12px!important;min-height:40px!important;padding:6px 14px!important;box-sizing:border-box}
+/* 13/12 · Teste dos oito (2): lá em cima ele ficava por cima da barra de progresso e do "Som". Volta para o pé; a tela ganha espaço embaixo para ele não cobrir o 5º cartão */
+body:has(.cena:not(.sai) .id3g) #palco{padding-bottom:150px}
 .pularbtn:hover,.pularbtn:focus-visible{color:var(--creme);opacity:1;outline:2px solid rgba(245,197,66,.4)}
 .pularbtn[hidden]{display:none}
 
@@ -2150,6 +2153,8 @@ const JOGOS={
       <button class="btn sec" id="sotoque" type="button" style="margin-top:12px">Prefiro só tocar</button>${P6?'<button class="btn" id="eqfim" type="button" style="margin-top:12px">Terminei</button>':""}`, c=>{
       let soToque=false; const st=c.querySelector("#sotoque"); if(st) st.onclick=()=>{ click(); soToque=!soToque; resp.equilibrio_so_toque=soToque; st.textContent=soToque?"Voltar a segurar":"Prefiro só tocar";
         if(P6){ const dc=c.querySelector(".dica"); if(dc) dc.textContent=soToque?"Toque na bolinha.":NOITE_ACENDE?"Quando a bolinha passar, encoste o dedo nela e segure.":"Pegue a bolinha e segure."; c.querySelector("#tr").setAttribute("aria-label",soToque?"Trilha da bolinha: toque na bolinha":"Trilha da bolinha: toque na bolinha e segure"); } };
+      /* 13/12 · Teste dos oito (5): para quem tem 45+, segurar a bolinha pedia dedo firme. Agora começa no "só tocar"; quem quiser, escolhe segurar */
+      if(st){ soToque=true; resp.equilibrio_so_toque=true; st.textContent="Prefiro segurar"; const dc0=c.querySelector(".dica"); if(dc0) dc0.textContent="Quando a bolinha passar, toque nela."; c.querySelector("#tr").setAttribute("aria-label","Trilha da bolinha: toque na bolinha"); }
       const ef=c.querySelector("#eqfim"); if(ef) ef.onclick=()=>{ if(acabou) return; click(); resp.equilibrio_parou=true; termina(false,true); };
       const tr=c.querySelector("#tr"), b2=c.querySelector("#b2"), ab=c.querySelector("#ab"), res=c.querySelector("#res"), nv=c.querySelector("#nv");
       const anda=t=>{ if(acabou||!aindaNoJogo(s)){ cancelAnimationFrame(raf); return; } if(!t0) t0=t; if(preso){ pausa=t; raf=requestAnimationFrame(anda); return; } if(pausa){ t0+=t-pausa; pausa=0; }
@@ -2162,7 +2167,7 @@ const JOGOS={
         const fr=nivel>=Math.ceil(VEL.length*.7)?"Você acompanha até o ritmo mais rápido.":nivel>=Math.ceil(VEL.length*.4)?"Você segue o ritmo com firmeza.":"Você gosta de um ritmo mais calmo.";
         res.innerHTML=(ok?'<span class="bom">Pegou até a mais rápida!</span>':`<span class="bom">${TREINOU}</span>`)+`<div class="fimnivel"><b>Nível ${Math.max(1,nivel)}</b><p>${fr}</p></div>`; vibra([10,40,10]); setTimeout(()=>{ if(aindaNoJogo(s)) fim(); },2600); };
       tr.addEventListener("pointerdown",e=>{ e.preventDefault(); tr.classList.remove("na-mao"); if(acabou||preso) return; somPronto().catch(()=>{}); const r=tr.getBoundingClientRect(), bx=r.left+r.width*(6+x*88)/100;
-        if(Math.abs(e.clientX-bx)>Math.max(30,r.width*.07)){ somJogo(); return termina(false); }
+        if(Math.abs(e.clientX-bx)>Math.max(soToque?44:30,r.width*(soToque?.1:.07))){ somJogo(); return termina(false); }   /* 13/12: no só tocar, o alvo do dedo ficou mais largo */
         if(soToque){ somJogo(); vibra(14); if(lv>=VEL.length-1) return termina(true); lv++; nv.innerHTML=`Nível ${lv+1}${P6?" de "+VEL.length:""} <small>mais rápida agora</small>`; nv.style.setProperty("--nv",COR_NIVEL[lv]); tr.style.setProperty("--nv",COR_NIVEL[lv]); res.innerHTML='<span class="bom">Pegou! Agora mais rápida.</span>'; return; }
         try{ tr.setPointerCapture(e.pointerId); }catch(_){} preso=true; hold=0; b2.classList.add("presa"); res.textContent="Segure…"; vibra(8);
         htm=setInterval(()=>{ hold+=50; ab.style.setProperty("--p",Math.min(100,hold/10)+"%"); if(hold>=1000){ clearInterval(htm); preso=false; b2.classList.remove("presa"); ab.style.setProperty("--p","0%"); somJogo(); vibra(14);
@@ -2194,8 +2199,10 @@ const JOGOS={
     const foto=(arq,alt)=>`<div class="cj-foto"><img src="${CANVA_F}corpo-jogo-${arq}.png" data-canva="corpo-jogo-${arq}.png" alt="${esc(alt)}"></div>`;
     const trocaFoto=(c,arq,alt)=>{ const box=c.querySelector(".cj-foto"); if(box) box.outerHTML=foto(arq,alt); };   /* troca também o espaço reservado, se a foto ainda não chegou */
     const trocar=()=>TESTE_PREVIA?`<button type="button" class="cj-trocar" id="cjtroca">trocar jogo (só na prévia) · ${CORPO_ORDEM.indexOf(J.id)+1} de 7: ${esc(J.nome)}</button>`:"";
-    const tela=(html,depois)=>mostra(`<h2 class="jtit">${esc(J.nome)}</h2><div class="cj" id="cj" style="--c:${s.cor}"><div class="cj-luz${VB?"":" suave"}" id="cjluz" aria-hidden="true"></div>${html}</div>${trocar()}`, c=>{
+    const tela=(html,depois)=>mostra(`<h2 class="jtit">${esc(J.nome)}</h2><div class="cj" id="cj" style="--c:${s.cor}"><div class="cj-luz${VB?"":" suave"}" id="cjluz" aria-hidden="true"></div>${html}</div>${/<button/.test(html)?"":'<button class="btn sec" id="cjseg" type="button">Continuar</button>'}${trocar()}`, c=>{
       const tb=c.querySelector("#cjtroca"); if(tb) tb.onclick=()=>{ click(); para(); CORPO_VEZ++; corpoTroca(); JOGOS.corpo(s,fim); };
+      /* 13/12 · Teste dos oito (1): tela só com voz ganhou saída — "Continuar" leva para "Como está o seu corpo agora?" */
+      const sg=c.querySelector("#cjseg"); if(sg) sg.onclick=e=>{ e.stopPropagation(); somJogo(); agora(); };
       if(depois) depois(c); });
     const abre=(dica,depois)=>mostra(`${cabLongo(s,dica)}<div class="cj" style="--c:${s.cor}"><p class="cj-sub">${VB?"O celular vibra de leve para te guiar.":"Uma luz pulsa na tela para te guiar."} Sem música: só a voz da Brisa.</p></div>
       <button class="btn" id="cjvai">Começar</button>${trocar()}`, c=>{
@@ -3239,10 +3246,10 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=37"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a nova Fase 6 e o Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=6"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=7"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=40"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=41"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=4"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
@@ -3261,7 +3268,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=4"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=7"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
@@ -3274,7 +3281,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=4"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=4"><\/script>')</script>
+<!-- 13/12 · Sala 33 · Teste dos oito (6): o toque nas escolhas da F3/F4 sempre conta -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'telas-1312.js?v=1"><\/script>')</script>
 <!-- 10/12 · Sala 33 · correções do hackathon (pendência sala33-hackathon-1012), branch hackathon-1012 -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=2"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->

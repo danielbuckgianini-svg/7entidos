@@ -31,7 +31,7 @@ function folgaPe(){
   var H = innerHeight, topoMin = H;
   /* o "Pular" do canto e o aviso "Podemos contar as visitas?" ficam fixos no pé: o botão fica logo acima deles */
   ["pularbtn", "aviso-estatisticas"].forEach(function(id){ var b = document.getElementById(id); if(visivel(b)){ var r = b.getBoundingClientRect(); if(r.top > H * 0.6) topoMin = Math.min(topoMin, r.top); } });
-  return Math.max(16, Math.round(H - topoMin + 10));
+  return Math.max(16, Math.round(H - topoMin + 24));   /* 13/12 · Teste dos oito (2): 10 px deixava o "Pular" colado no botão; agora 24 px */
 }
 
 /* Regra 1 · botão principal sempre à vista */

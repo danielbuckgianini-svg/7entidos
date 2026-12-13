@@ -484,7 +484,9 @@ function porta(s){
     '<div class="luz">' + luz + '</div><div class="fl e"></div><div class="fl d"></div></div>' +
     '<div class="n6-fim"><div id="n6ia">' + (fraseIA(s.ia || js("7e_f6_ia")) ? brisa(e(fraseIA(s.ia || js("7e_f6_ia")))) : "") + '</div><h2 class="n6-q">A porta da Fase 7 se abriu.</h2><button type="button" class="btn" id="n6entra">Entrar na Fase 7</button></div>',
     function(c){ var bx = c.querySelector("#n6ia");   /* 13/12 · a frase da IA: se ainda não chegou, entra quando chegar */
-      if(bx && !bx.innerHTML) try{ pedeIA6n(ler()).then(function(ia){ var t = fraseIA(ia); if(t && bx.isConnected && !bx.innerHTML) bx.innerHTML = brisa(e(t)); }); }catch(x){}
+      /* 13/12 · Teste dos oito (7): enquanto a IA pensa, a mandala gira no lugar da frase (sem tela parada sem aviso) */
+      if(bx && !bx.innerHTML) try{ bx.innerHTML = '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" aria-live="polite" style="text-align:center">Estou escrevendo uma coisa pra você…</p>'; bx.dataset.esp = "1";
+        pedeIA6n(ler()).then(function(ia){ var t = fraseIA(ia); if(!bx.isConnected || bx.dataset.esp !== "1") return; bx.dataset.esp = ""; bx.innerHTML = t ? brisa(e(t)) : ""; }, function(){ if(bx.isConnected && bx.dataset.esp === "1"){ bx.dataset.esp = ""; bx.innerHTML = ""; } }); }catch(x){}
       var p = c.querySelector(".n6-porta"), f = c.querySelector(".n6-fim"), calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       c.querySelector("#n6entra").onclick = function(){ if(ocupado) return; ocupado = true;
         /* 12/12 · porta da F7 (porta-f7.js): uma vez só, sem cidade guardada, a tela da cidade vem antes do baú; depois segue igual */
