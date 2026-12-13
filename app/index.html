@@ -1815,7 +1815,7 @@ function fim1(){
     .concat([{t:"Na Fase 2, você vai viver essas escolhas em pequenos jogos.",i:-2,a:"fim"}]);
   /* 13/12 · Sala 33 · resumo único da F1: no lugar do "Seu retrato até aqui" do meio, a foto da 1ª coisa que ELA escolheu abre o retrato do fim
      (a mesma correção da Sala 33 B no presentinho: antes era a mesma foto para todas). Só guarda o que já guardava. */
-  let rtFoto=""; if(CORR && !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) try{ for(const x of SENT){ const v=resp["gosto_"+x.id]; const f=v&&fotoF1(x.id,v); if(f){ rtFoto=`<figure class="f12-foto baixa"><img src="${f}" alt="${esc(v)}" draggable="false" decoding="async" onerror="this.parentNode.remove()"></figure>`; break; } } }catch(e){}
+  let rtFoto=""; if(CORR && !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)) try{ for(const x of SENT){ let v=resp["gosto_"+x.id]; if(!v&&window.FICHA){ const g=(FICHA.carrega().gavetas.gostos||[]).find(y=>y.id==="f1:gosto:"+x.id); v=g&&g.rotulo; } const f=v&&fotoF1(x.id,v); if(f){ rtFoto=`<figure class="f12-foto baixa"><img src="${f}" alt="${esc(v)}" draggable="false" decoding="async" onerror="this.parentNode.remove()"></figure>`; break; } } }catch(e){}
   mostra(`${rtFoto}<div class="rot pisca2">Fase 1 completa</div><h2 class="retratotit">Seu retrato <em>rápido</em></h2>
     <p class="sr-brisa" id="rtleg" aria-live="polite"></p>${/* 04/12 noite (item 36): a Brisa só em áudio, sem a caixa de texto e sem a foto dela */""}
     <div class="rt-ouvir"><button type="button" class="btn sec pl-denovo" id="rtvoz" hidden>↻ Ouvir a Brisa de novo</button></div>
