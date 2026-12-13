@@ -942,8 +942,9 @@ const INTRO = {
 function rgIntro(k,depois){ RG.explica=RG.explica||{}; if(RG.explica[k]) return false;
   /* 12/12 · erro 18 (Daniel 14h06): na Fase 4 sem página de abertura com "Entendi, vamos lá". A fala da Brisa vai no topo
      da 1ª tela do jogo e o 1º toque já é jogada. (Só no oficial; o link da prévia de teste continua com a tela, para comparar.) */
-  if(k==="mot" && !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)){ RG.explica.mot=1; rgSalva();
-    const fala=`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Agora eu quero entender por que as coisas te fazem bem. Escolha duas: a 1ª e a 2ª.</p></div>`;
+  const FALA18={mot:"Agora eu quero entender por que as coisas te fazem bem. Escolha duas: a 1ª e a 2ª.", col:"Agora vou te mostrar algumas cenas. Toque no número que cada uma vale para você, de 0 a 10.", regua:"Agora eu quero entender o que cada nota, do 10 ao 0, significa para você."};   /* erro 18 vale para todas as aberturas */
+  if(FALA18[k] && !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)){ RG.explica[k]=1; rgSalva();
+    const fala=`<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FALA18[k]}</p></div>`;
     const m0=window.mostra; window.mostra=function(html,dep){ window.mostra=m0; if(typeof html==="string"){ const i=html.indexOf("</div>"); html=i>=0&&html.slice(0,i).indexOf('class="rot')>=0?html.slice(0,i+6)+fala+html.slice(i+6):fala+html; } return m0.call(this,html,dep); };
     return false; }
   window.RG_TELA="intro";
@@ -1521,6 +1522,7 @@ const F4_F1_CASA = {praia:["Pôr do sol na praia","Areia nos pés","Nadar no mar
   perfume:["Perfume de alguém querido","Perfume de quem você ama"], danca:["Dançar","Dançar forró"], rede:["Balançar numa rede","Balançar na rede","Deitar na rede"],
   bike:["Andar de bicicleta"], prancha:["Ficar de pé numa prancha"], alongar:["Alongar","Alongamento"], correr:["Correr"], hidro:["Nadar","Hidroginástica"],
   respirar:["Deitar e respirar fundo","Respirar fundo","Deitar na grama"], orla:["Caminhar na praia"], cozinhar:["Bolo no forno"]};
+window.F4_SEM_FOTO_MOT = true;   /* 12/12 · Sala 33 B, erro 13 (Daniel 14h01-14h03): as fotos dos cartões da F4 não combinavam com a cena */
 const f4F1Casa = (id,nome) => !F4_PREV || (F4_F1_CASA[id]||[]).includes(nome);
 if(F4_PREV){ const F4_FOTO_MOT = {sen:["regua-chocolate-derretendo-devagar-na-boca.png","50% 45%"], jei:["regua-arrumar-a-casa-do-meu-jeito.png","50% 12%"]};   /* [foto, ponto do recorte: o rosto e as mãos à vista] */
   const trocaMot = () => document.querySelectorAll("#palco .na-motfotos .rg-mot[data-m] .na-mft img:not([data-f4])").forEach(im=>{

@@ -108,6 +108,15 @@ const css=document.createElement("style"); css.textContent=`
 .ti-res h2{font:800 clamp(34px,10vw,46px)/1.1 Fraunces,Georgia,serif;color:var(--k);margin:8px 0 10px}
 .ti-res p{font-size:20px;line-height:1.5;margin:0}
 .ti-res .ti-ft{width:100%;aspect-ratio:16/10;border-radius:18px;margin:14px 0 0}
+.ti-revela{max-width:440px;margin:6px auto;padding:20px 16px 22px;border-radius:26px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(245,197,66,.22),rgba(17,27,61,.92) 60%);border:2px solid #f5c542;box-shadow:0 0 48px rgba(245,197,66,.35);animation:tiRevela 1.1s ease-out both}
+.ti-revela .ti-rv-top{font:700 18px/1.3 'Space Mono',monospace;color:#f5c542;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px}
+.ti-revela .ti-ft{width:100%;aspect-ratio:4/3;border-radius:18px;margin:0 0 12px}
+.ti-revela .ti-em{font-size:56px;line-height:1}
+.ti-revela h2{font:800 clamp(34px,10vw,46px)/1.1 Fraunces,Georgia,serif;color:#f5c542;margin:6px 0 10px}
+.ti-revela .ti-rv-f{font-size:21px;line-height:1.45;margin:0}
+.ti-revela .ti-rv-f2{font-size:19px;line-height:1.45;margin:10px 0 0;opacity:.9}
+@keyframes tiRevela{0%{opacity:0;transform:scale(.92);filter:brightness(1.8)}100%{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.ti-revela{animation:none}}
 .ti-aviso{font-size:15px;color:var(--azul);margin:12px auto 0;max-width:420px}
 .ti-faltam{text-align:center;font-size:20px;font-weight:700;color:var(--luz-acao,#f5c542);margin:2px 0 10px}
 .ti-com{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0}
@@ -132,6 +141,7 @@ window.tiAbre = function(){ tiCarrega(); entrou=true; pos=R.length-1;
      com a fala da Brisa em cima; o 1º toque já é a 1ª escolha (e o par da abertura não existe mais, então não volta na fila). */
   if(!TI.intro){ if(TP5()) return tiIntro(); TI.intro=true; tiSalva(); }
   tiPasso(); };
+const tiAbre0 = window.tiAbre;   /* a mesma, sem o gancho do Coringa (para passar de uma parte à outra sem abrir Coringa) */
 /* 06/12 · o mapa da Fase 5 (só na prévia): é a abertura, com "Começar"/"Continuar" e o fim só por um botão separado */
 window.tiMapa5 = function(){ tiCarrega(); entrou=true; pos=R.length-1; tiIntro(); };
 const tiFeito = () => TI.dia>=4 && !TI.emCurso;
@@ -163,7 +173,8 @@ function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
   const pontos=`<div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>`;
-  const brisa1 = c.dia===1&&c.i===0 ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div><p class="sub" style="font-size:18px;margin:4px 0 0">Não tem certo nem errado.</p>` : "";   /* erro 15: a fala da abertura vem junto com o 1º duelo */
+  const brisa1 = c.dia===1&&c.i===0 ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div><p class="sub" style="font-size:18px;margin:4px 0 0">Não tem certo nem errado.</p>`
+    : (!TP5() && c.i===0 && c.dia>1 && FRASE_DIA[c.dia-1]) ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[c.dia-1]}</p></div>` : "";   /* erro 18 (Daniel 14h13): sem tela de pausa entre as partes; a fala da Brisa vem em cima do 1º duelo da parte seguinte */   /* erro 15: a fala da abertura vem junto com o 1º duelo */
   /* 11/12 · Sala 33, faixa 4 (só na prévia): a pergunta fica sempre no mesmo lugar, em cima (logo abaixo do rótulo), em todas as telas da F5 */
   if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Duelo das sensações · ${PARTE} ${c.dia} de 4</div>
     ${brisa1}
@@ -270,6 +281,7 @@ function tiFimDia(){ const c=TI.emCurso; TI.dia=c.dia; TI.datas.push(hoje()); de
   vibra([12,40,20]); if(window.SFX) SFX("fim-curto"); else somVitoria&&somVitoria();   /* 08/12 · prévia: Level win curto no fim de cada parte da Fase 5 */
   if(TI.dia>=4) return tiResultado(true);
   window.rgTopo("teste de imagens");
+  if(window.RG_LIVRE && !TP5()) return tiAbre0();   /* 12/12 · Sala 33 B, erro 18: sem "parte N de 4 · Continuar"; passa direto para a próxima parte */
   if(window.RG_LIVRE) return mostra(`<div class="rot">Fase 5 · Testes · parte ${TI.dia} de 4</div>
     <div class="ti-pontos">${[1,2,3,4].map(k=>`<i class="${k<=TI.dia?"on":""}"></i>`).join("")}</div>${tiFaltam(TI.dia)}
     <div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${FRASE_DIA[TI.dia]}</p></div>${tiVoz(TI.dia)}
@@ -326,7 +338,10 @@ const OPOSTOS = {ext:["cal","org"], cal:["ext","abe"], abe:["org","cal"], org:["
 function tiDiscorda(){ const t=TI.tipo||tiTipo(), f=tiDasFases(); return f && f!==t && (OPOSTOS[t]||[]).includes(f) ? f : null; }
 window.tiEsseSou = function(k){ try{ click(); }catch(e){} const t=TI.tipo||tiTipo(); TI.cruzou={teste:t, fases:tiDasFases(), escolheu:k}; TI.tipo=k; TI.confirmou="cruzou"; tiSalva(); tiResultado(true, true); };   /* já respondeu "Isso é você?" */
 function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
-  if(PREVIA && novo && !jaCruzou && !TI.cruzou){ const alt=tiDiscorda();
+  /* 12/12 · Sala 33 B, erro 19 (Daniel 14h11): no oficial o fim da F5 é COMEMORAÇÃO, não pergunta.
+     Sai o "Isso é você?" com a lista "Na Fase X você escolheu…", o "Sim, sou eu / Não muito" e a escolha entre 2 frases. */
+  if(!TP5() && TI.confirmou==null){ TI.confirmou="fim"; TI.negou=false; tiSalva(); }
+  if(PREVIA && TP5() && novo && !jaCruzou && !TI.cruzou){ const alt=tiDiscorda();
     if(alt){ const t=TI.tipo||tiTipo(), A=TIPOS[t], B=TIPOS[alt];
       return mostra(`<div class="rot${TI_TOPO}">Fase 5 · Testes · seu tipo</div><h2${SO_PREVIA?' class="rg-q"':""}>Isso é você?</h2>
         <p class="sub">O teste disse uma coisa; as outras fases, outra.</p>
@@ -376,6 +391,11 @@ window.tiConfirma = function(sim){ try{ click(); }catch(e){} tiCarrega();
   c.outerHTML=`<h3>Qual tem mais a ver com você?</h3><div class="rg-ops lista ti-cruza">${outros.map(k=>`<button class="rg-op rg-opl" type="button" onclick="tiTroca2('${k}')"><span class="rg-lt">${tiEmT(TIPOS[k])}${esc(TIPOS[k].f)}</span></button>`).join("")}
     <button class="rg-op rg-opl" type="button" onclick="tiTroca2('')"><span class="rg-lt">Nenhuma dessas</span></button></div>`; };
 function tiFechoHTML(){ const T=TIPOS[TI.tipo||tiTipo()];
+  if(!TP5() && !TI.negou){ let mv=""; try{ const M=window.F4_CARTA?F4_CARTA():[]; if(M[0]) mv=M[0].t; }catch(e){}
+    return `<div class="ti-revela" style="--k:${T.cor}"><p class="ti-rv-top">Olha o que eu descobri sobre você</p>
+      ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}
+      <div class="ti-em">${tiEm(T)}</div><h2>${esc(T.n)}</h2><p class="ti-rv-f">${esc(T.f)}</p>
+      ${mv?`<p class="ti-rv-f2">${esc(mv)}.</p>`:""}</div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`; }
   if(TI.negou || !TI.confirmou) return `<div class="ti-res"><p>Tudo bem. Então eu não te dou um tipo: o que vale é o que você sente. Eu continuo prestando atenção.</p></div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`;
   return `<div class="ti-res" style="--k:${T.cor}"><div class="ti-em">${tiEm(T)}</div><h2>${esc(T.n)}</h2><p>${esc(T.f)}</p>
     ${window.rgFotoHTML(CANVA+"teste-tipo-"+slug(T.n)+".jpg","teste-tipo-"+slug(T.n)+".jpg","ti-ft")}</div><p class="sub">Faltam 2 fases: a 6 e a 7.</p>`; }

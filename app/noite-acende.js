@@ -346,7 +346,8 @@ document.addEventListener("focusin", function(e){ var t = e.target; if(!t || !t.
   setTimeout(function(){ try{ var b = t.closest(".cena, #palco").querySelector(".btn:not(.sec)"); (b || t).scrollIntoView({ block:"center", behavior:CALMO ? "auto" : "smooth" }); }catch(x){} }, 350); });
 /* Fase 4: põe a foto de cada motivo (acervo: fotos-canva/regua-motivo-*.png) */
 var MOT_OK = { con:1, des:1, jei:1, pau:1, sen:1, soc:1 };
-function motFotos(raiz){ (raiz || document).querySelectorAll("#palco .rg-ops.lista:not(.na-motfotos)").forEach(function(L){
+function motFotos(raiz){ if(window.F4_SEM_FOTO_MOT) return;   /* 12/12 · Sala 33 B, erro 13: até a Criação fazer as 36 fotos (situação x motivo), o cartão não leva a foto do motivo (era a mesma em todas as cenas); fica a foto da situação, em cima */
+  (raiz || document).querySelectorAll("#palco .rg-ops.lista:not(.na-motfotos)").forEach(function(L){
   var bs = L.querySelectorAll(".rg-mot[data-m]"); if(!bs.length || [].some.call(bs, function(b){ return !MOT_OK[b.dataset.m]; })) return;
   L.classList.add("na-motfotos");
   bs.forEach(function(b){ var f = document.createElement("span"); f.className = "na-mft"; var pal = b.querySelector(".rg-mpal");   /* 11/12 · correção: a palavra vai em pílula dentro da foto */
