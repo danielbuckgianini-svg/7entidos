@@ -223,7 +223,7 @@ Sua tarefa: escrever, em português do Brasil,
 A ORDEM DAS SURPRESAS (regra do Daniel, 09/12: "surpresa de saber que você me conhece, não surpresa do fundo da caixa")
 - A Nº 1 é sempre a CERTEZA e usa o "seu 10" dela (Fase 3: o que ela deu nota 10, o "o_que", com o "quando" e o "por_que" se vierem). Leve ela direto para ESSA coisa, hoje, num momento concreto da rotina dela, do jeito possível hoje (se o 10 é cachoeira com as amigas, a nº 1 fala de água corrente e das amigas; se é roda de samba, de samba e das amigas; se é praia, de mar). Não troque a coisa por outra parecida nem "melhore" a ideia. Escreva com as suas palavras (sem copiar o rótulo da lista). Marque tipo "certeza". Só UMA surpresa é "certeza". (13/12, Teste dos oito: as cartas acertavam o tema mas esqueciam o 10 dela.)
 - Se o "seu 10" vier vazio, a nº 1 vem do 1º item de "mais_ama" (o que ela mais ama e mais REPETE); se também vier vazio, do que ela "ama e já faz".
-- A cartinha "Olha o que eu já sei de você" também cita o 10 dela, cruzado com outra coisa de outra fase.
+- A cartinha "Olha o que eu já sei de você" cruza o 10 dela com o que a Fase 6 descobriu ("Fase 6 · o que o app descobriu" e "leituras das pontes"), quando vierem; sem a Fase 6, com outra coisa de outra fase. Pelo menos uma das novidades também nasce de uma leitura da Fase 6, quando vier.
 - Ter aparecido uma vez não é amar: não trate como forte o que aparece uma vez só.
 - Só DEPOIS da nº 1 vêm as novidades (nº 2 em diante).
 
@@ -272,11 +272,15 @@ function limpaSuco(d) { const L = (a, n) => (Array.isArray(a) ? a : []).filter((
     ama_e_quase_nunca_faz: L(d.ama_e_quase_nunca_faz, 5), o_que_atrapalha: T(d.o_que_atrapalha), ama_e_faz: L(d.ama_e_faz, 8),
     rotina: L(d.rotina, 12), gostou_de_fazer: L(d.gostou_de_fazer, 10),
     mais_ama: (Array.isArray(d.mais_ama) ? d.mais_ama : []).slice(0, 3).filter((m) => m && T(m.o_que)).map((m) => ({ o_que: T(m.o_que), vezes: Math.max(1, Math.min(20, Number(m.vezes) || 1)), provas: L(m.provas, 4) })),
+    /* 13/12 · Sala 33 B (Daniel 11h53, "vamos conectar"): o que a Fase 6 descobriu entra na carta. Textos do APP (retrato/leituras da F6), nunca texto livre dela.
+       Campos combinados com a Sala 33 (fase7-entrega.js preenche): f6_frase = a frase-retrato da F6; f6_leituras = até 4 leituras curtas das pontes. */
+    f6_frase: typeof d.f6_frase === "string" && d.f6_frase.length <= 200 ? d.f6_frase : null,
+    f6_leituras: (Array.isArray(d.f6_leituras) ? d.f6_leituras : []).filter((x) => typeof x === "string" && x.length <= 160).slice(0, 4),
     naos: L(d.naos, 30), ja_sugerido: (Array.isArray(d.ja_sugerido) ? d.ja_sugerido : []).filter((x) => typeof x === "string" && x.length <= 300).slice(-120) }; }
 /* o suco com o nome da fase de cada resposta (para a IA citar a fase certa em "de") */
 function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_semana, "como acordou hoje": s.como_acordou, cidade: s.cidade,
   "confirmado nas Fases 1 a 6 (guarda-chuva)": s.fortes, "Fase 5 · o jeito dela": s.jeito,
-  "Fase 3 · o seu 10": s.seu_10, "Fase 1 · tesouro · ama e quase nunca faz": s.ama_e_quase_nunca_faz, "Fase 1 · tesouro · o que atrapalha": s.o_que_atrapalha,
+  "Fase 3 · o seu 10": s.seu_10, "Fase 6 · o que o app descobriu (retrato)": s.f6_frase, "Fase 6 · leituras das pontes": s.f6_leituras, "Fase 1 · tesouro · ama e quase nunca faz": s.ama_e_quase_nunca_faz, "Fase 1 · tesouro · o que atrapalha": s.o_que_atrapalha,
   "mais_ama (o que ela mais ama e mais repete, em ordem; o 1º é o de hoje)": s.mais_ama,
   "Fase 1 · tesouro · ama e já faz": s.ama_e_faz, "Fase 1 · rotina (momentos do dia)": s.rotina, "Fase 7 · o que ela fez e deu nota alta": s.gostou_de_fazer,
   naos: s.naos, ja_sugerido: s.ja_sugerido }; }
