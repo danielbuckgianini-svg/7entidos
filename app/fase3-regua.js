@@ -651,6 +651,10 @@ function rgTela(nova){
   const novoDia = RG.entrada!==rgHoje();
   if(RG.atual){ if(RG.atual.fim) return rgFimEtapa(); if(limite) return rgFimDia(nova); if(novoDia) return rgEscolhe(nova); return rgRodada(); }
   if(limite) return rgFimDia(nova);
+  /* 13/12 · Sala 33 · Teste dos oito (4): "Qual número você quer fazer hoje?" voltava depois de cada número (5 vezes no dia) e parecia
+     que era um por dia. Ela escolhe uma vez por dia; depois de terminar um número, segue direto para o próximo que falta. */
+  if(!novoDia && !rgColHoje().length){ const prox=rgAbertos().filter(n=>RG.feitos[n]==null&&!EM_CONSTRUCAO.includes(n));
+    if(prox.length){ RG.atual=novoA(prox[0]); rgSalva(); if(nova) try{ rgAviso("Pronto! Agora o "+(prox[0]<=1?"0-1":prox[0])+".",2200); }catch(e){} return rgRodada(); } }
   return rgEscolhe(nova);
 }
 
