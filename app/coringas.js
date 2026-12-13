@@ -476,8 +476,12 @@ function jogadaC4(st, a, depois){
     ops.map(function(o, k){ return '<button type="button" class="crg-op" data-k="' + k + '"><span>' + e(o.t) + '</span><span class="mk" aria-hidden="true"></span></button>'; }).join("") + "</div>",
     function(c){ var q = c.querySelector("#crgq");
       c.querySelectorAll(".crg-op").forEach(function(b){ b.onclick = function(){ if(trava) return; var k = +b.dataset.k; tq();
-        if(amo == null){ amo = k; t1 = Date.now() - t0; b.classList.add("amo"); b.querySelector(".mk").textContent = "♥"; b.setAttribute("aria-pressed", "true"); q.textContent = "E qual é menos você?"; try{ b.blur(); }catch(x){} vb(8); return; }
-        if(k === amo) return; trava = true; b.classList.add("menos"); b.querySelector(".mk").textContent = "✕"; vb(8);
+        if(amo == null){ amo = k; t1 = Date.now() - t0; b.classList.add("amo"); b.querySelector(".mk").textContent = "♥"; b.setAttribute("aria-pressed", "true"); q.textContent = "E qual é menos você?"; try{ b.blur(); }catch(x){} vb(8);
+          /* 13/12 · Sala 33 · trava do C4 (Augusto, Elias, Nizan): a pergunta nova fica no alto e some da tela no celular; o aviso aparece logo abaixo das legendas */
+          var col = c.querySelector(".crg-col"), dc = c.querySelector(".crg-dica"); if(col && !dc){ dc = document.createElement("p"); dc.className = "crg-dica"; dc.setAttribute("role", "status"); dc.style.cssText = "font-size:20px;font-weight:700;color:#F5C542;text-align:center;margin:14px 0 0"; col.parentNode.insertBefore(dc, col.nextSibling); }
+          if(dc){ dc.textContent = "Agora toque na legenda que é menos você."; try{ dc.scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(x){} } return; }
+        if(k === amo){ /* tocou de novo na mesma: desmarca, para ela poder trocar (antes não acontecia nada e parecia travado) */
+          amo = null; b.classList.remove("amo"); b.querySelector(".mk").textContent = ""; b.setAttribute("aria-pressed", "false"); q.textContent = "Qual legenda é mais você?"; var dd = c.querySelector(".crg-dica"); if(dd) dd.textContent = ""; vb(8); return; } trava = true; b.classList.add("menos"); b.querySelector(".mk").textContent = "✕"; vb(8);
         var res = ops[amo].k === m ? "✓" : ops[k].k === m ? "✗" : "·";
         setTimeout(function(){ depois({ hipotese:a.h, motivo:m, resultado:res, ms:t1, ms_menos:Date.now() - t0, escolha:{ mais:ops[amo].k, menos:ops[k].k }, opcoes:ops.map(function(o){ return o.k + ":" + o.t; }), foto:foto }); }, 420); }; }); });
   return true; }

@@ -3,7 +3,7 @@
    Aqui: se o dedo encostou e soltou num botão de escolha (F4 motivos e as listas da régua) quase sem sair do lugar
    e o clique não veio, o app faz o clique por ela. Não muda nada no que a tela faz: só garante que o toque conta. */
 (function(){
-  var SEL = ".rg-mot,.rg-op";
+  var SEL = ".rg-mot,.rg-op,.crg-op,.crg-ft";   /* 13/12: também as escolhas dos Coringas (trava do C4 "E qual é menos você?") */
   var pd = null;
   function botao(e){ var t = e.target; return t && t.closest ? t.closest(SEL) : null; }
   document.addEventListener("pointerdown", function(e){ var b = botao(e); pd = b ? { b:b, x:e.clientX, y:e.clientY, mx:0, t:Date.now() } : null; }, true);
