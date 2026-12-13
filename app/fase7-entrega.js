@@ -475,15 +475,17 @@ function cabeAbertura(cena){ if(!cena) return;
   /* na prévia, a faixa de botões de teste do pé da tela ("Esconder teste", "Validar a prévia") também conta: o botão fica acima dela. No oficial ela não existe. */
   function pe(){ var m = 12, H = window.innerHeight || document.documentElement.clientHeight;
     document.querySelectorAll("#limpabtn,.vbtn").forEach(function(x){ var r = x.getClientRects().length ? x.getBoundingClientRect() : null; if(r && r.height && getComputedStyle(x).position === "fixed") m = Math.max(m, H - r.top + 8); }); return m; }
-  function ajusta(){ try{ if(!cena.isConnected) return; var b = cena.querySelector(".f7e-comeca"), f = cena.querySelector(".f7e-prim .f7c-foto"), bau = cena.querySelector(".f7e-bauP"); if(!b || !f) return;
+  function ajusta(){ try{ if(!cena.isConnected){ var nv = document.querySelector("#palco .cena:not(.sai)"); if(!nv || !nv.querySelector(".f7e-prim")) return; cena = nv; }   /* a tela pode ter sido redesenhada igual (o Voltar guarda e refaz o desenho) */
+    var b = cena.querySelector(".f7e-comeca"), f = cena.querySelector(".f7e-prim .f7c-foto"), bau = cena.querySelector(".f7e-bauP"); if(!b || !f) return;
     var H = window.innerHeight || document.documentElement.clientHeight, sobra = function(){ return topoDe(b) + b.offsetHeight + pe() - H; };
     if(bau) bau.style.display = ""; f.style.aspectRatio = ""; f.style.height = "";   /* mede sempre do tamanho cheio (as letras e as imagens podem ter chegado depois) */
     b.classList.remove("ro-pe");   /* na prévia, regras-ouro.js prende no pé o botão que ficaria abaixo da tela (e ele cobria a frase): mede no lugar dele de verdade */
     if(sobra() <= 0) return;
     if(bau && sobra() > f.offsetHeight - 96){ bau.style.display = "none"; }   /* muito apertado: o baú pequeno sai (a carta já saiu dele) */
-    var x = sobra(); if(x > 0){ f.style.aspectRatio = "auto"; f.style.height = Math.max(96, f.offsetHeight - x) + "px"; } }catch(x){} }
+    var x = sobra(); if(x > 0){ var h0 = f.offsetHeight; f.style.aspectRatio = "auto"; f.style.height = Math.max(96, h0 - x) + "px"; } }catch(er){} }
   ajusta(); try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta); }catch(x){} setTimeout(ajusta, 400); setTimeout(ajusta, 1200);
-  cena.querySelectorAll("img").forEach(function(im){ if(!im.complete) im.addEventListener("load", ajusta, { once:true }); }); }
+  cena.querySelectorAll("img").forEach(function(im){ if(!im.complete) im.addEventListener("load", ajusta, { once:true }); });
+  window.F7_CABE_ABERTURA = ajusta; }
 /* 12/12 · Sala 33 · erro22: o que a F6 mostrou no fim (as leituras confirmadas). Uma frase "ecoa a F6" quando traz quase todas as palavras de uma delas. */
 function frasesF6(){ var L = ((js("7e_f6_fim") || {}).frases || []).slice();   /* o que o fim da F6 mostrou (guardado pela F6) */
   pontes().forEach(function(p){ if(p && p.passou && p.leitura) L.push(p.leitura); });   /* quem terminou a F6 antes de 12/12: as leituras confirmadas */
