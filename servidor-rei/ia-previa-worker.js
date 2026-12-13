@@ -17,6 +17,36 @@ const SENTIDOS_VALIDOS = ["visao", "audicao", "tato", "paladar", "olfato", "equi
 // TEMPORÁRIO: quando o "escolher" falhar, devolve o motivo na própria resposta (o "escolher" não tem texto da pessoa). Depois do teste, mude para false.
 const MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER = false;
 
+/* 13/12 · Sala 33 B (pedido do Daniel): a IA não pode parar sem avisar o Daniel antes.
+   Dois avisos, gravados na memória (KV MEMORIA, chave "avisos"): "perto" quando o limite do dia de uma internet ou o teto do mês
+   chega a 80% (AVISO_PCT no painel muda), e "travou" na hora em que a IA passaria a usar as frases prontas.
+   Cada aviso diz qual limite, quanto já foi usado e o que o Daniel precisa decidir. Sai 1 vez por limite e nível no dia (ou no mês).
+   Quem lê: GET /avisos (só números, sem dado de pessoa nem de internet). O checklist antes do teste e a tarefa que grava na Central leem dali. */
+const avisoPct = (env) => { const n = Number(env && env.AVISO_PCT); return Number.isFinite(n) && n > 0 && n < 100 ? n : 80; };
+const horaBrasilia = (d) => d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+async function avisar(env, agora, tipo, nivel, usado, limite) {
+  try {
+    const periodo = tipo === "mes" ? agora.toISOString().slice(0, 7) : agora.toISOString().slice(0, 10);
+    const chave = `aviso:${periodo}:${tipo}:${nivel}`;
+    if (await env.MEMORIA.get(chave)) return;
+    await env.MEMORIA.put(chave, "1", { expirationTtl: tipo === "mes" ? 40 * 86400 : 2 * 86400 });
+    const qual = tipo === "mes" ? "teto de gasto do mês" : "limite do dia de uma internet (vale até 21h de Brasília)";
+    const uso = tipo === "mes" ? `US$ ${Number(usado).toFixed(2)} de US$ ${Number(limite).toFixed(2)}` : `${usado} de ${limite} pedidos`;
+    const decidir = tipo === "mes"
+      ? (nivel === "travou" ? "A IA parou para todo mundo até o mês virar e o app usa as frases prontas. Decida: subir o LIMITE_MENSAL_USD no painel da Cloudflare (é gasto) ou deixar parado." : "Decida antes de travar: subir o LIMITE_MENSAL_USD no painel da Cloudflare (é gasto) ou deixar travar quando chegar.")
+      : (nivel === "travou" ? "A IA parou para essa internet até 21h e ela recebe as frases prontas. Decida: subir o LIMITE_DIA no painel da Cloudflare ou esperar 21h." : "Decida antes de travar: subir o LIMITE_DIA no painel da Cloudflare (se for teste) ou deixar travar quando chegar.");
+    const aviso = { quando: horaBrasilia(agora) + " (Brasília)", iso: agora.toISOString(), nivel, limite: qual, usado: uso,
+      titulo: (nivel === "travou" ? "TRAVOU: " : "PERTO DE TRAVAR: ") + qual, decidir };
+    const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]"); lista.unshift(aviso);
+    await env.MEMORIA.put("avisos", JSON.stringify(lista.slice(0, 30)));
+  } catch {}
+}
+async function avisosPerto(env, agora, pedidos, registroMes) {
+  const pct = avisoPct(env) / 100, ld = limiteDia(env), lm = Number(env.LIMITE_MENSAL_USD || "15");
+  if (pedidos >= Math.ceil(ld * pct) && pedidos < ld) await avisar(env, agora, "dia", "perto", pedidos, ld);
+  if (registroMes.custo_usd >= lm * pct && registroMes.custo_usd < lm) await avisar(env, agora, "mes", "perto", registroMes.custo_usd, lm);
+}
+
 function montarCorsHeaders(origin) {
   const h = { "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Content-Type": "application/json; charset=utf-8" };
   if (origin && ORIGENS_PERMITIDAS.includes(origin)) h["Access-Control-Allow-Origin"] = origin;
@@ -34,6 +64,12 @@ export default {
     if (request.method === "OPTIONS") {
       if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response("Origem não autorizada", { status: 403 });
       return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === "/avisos" && request.method === "GET") {
+      const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
+      const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env) }),
+        { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
     if (url.pathname === "/f7" && request.method === "POST") return f7(request, env, cors, origin);
@@ -69,10 +105,10 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
     const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
     const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
-    if (pedidosHoje >= limiteDia(env)) return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {});
+    if (pedidosHoje >= limiteDia(env)) { await avisar(env, agora, "dia", "travou", pedidosHoje, limiteDia(env)); return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {}); }
     const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
     const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
-    if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors);
+    if (registroMes.custo_usd >= limiteMensal) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, limiteMensal); return responderUsarBanco(cors); }
 
     const principal = PRECOS[env.MODELO_PRINCIPAL] ? env.MODELO_PRINCIPAL : MODELO_RESERVA;
     const r = await perguntaComReserva(env, principal, instrucao, mensagem, null);
@@ -89,6 +125,7 @@ async function registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, regi
   registroMes.pedidos += 1; registroMes.tokens_entrada += tIn; registroMes.tokens_saida += tOut;
   registroMes.custo_usd = Number((registroMes.custo_usd + custo).toFixed(6));
   await env.MEMORIA.put(chaveMes, JSON.stringify(registroMes));
+  await avisosPerto(env, agora, pedidosHoje + 1, registroMes);
   console.log(JSON.stringify({ data: agora.toISOString(), etapa, tokens_entrada: tIn, tokens_saida: tOut, custo_usd: Number(custo.toFixed(6)) }));
 }
 function extrairJsonObjeto(t) {
@@ -250,10 +287,10 @@ async function f7(request, env, cors, origin) {
   const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
   const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
   const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
-  if (pedidosHoje >= limiteDia(env)) return responderUsarBanco(cors, { motivo: "limite do dia" });
+  if (pedidosHoje >= limiteDia(env)) { await avisar(env, agora, "dia", "travou", pedidosHoje, limiteDia(env)); return responderUsarBanco(cors, { motivo: "limite do dia" }); }
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
   const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
-  if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors, { motivo: "limite do mês" });
+  if (registroMes.custo_usd >= limiteMensal) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, limiteMensal); return responderUsarBanco(cors, { motivo: "limite do mês" }); }
   const t0 = Date.now(), ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), F7_TEMPO_MS);
   let res, modelo = F7_MODELO;
   try {
@@ -343,10 +380,10 @@ async function f6(request, env, cors, origin) {
   const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
   const chaveDiaria = `diario:${dataHoje}:${await gerarHashAnonimo(ip + ":" + dataHoje)}`;
   const pedidosHoje = Number((await env.MEMORIA.get(chaveDiaria)) || "0");
-  if (pedidosHoje >= limiteDia(env)) return responderUsarBanco(cors, { motivo: "limite do dia" });
+  if (pedidosHoje >= limiteDia(env)) { await avisar(env, agora, "dia", "travou", pedidosHoje, limiteDia(env)); return responderUsarBanco(cors, { motivo: "limite do dia" }); }
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
   const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
-  if (registroMes.custo_usd >= limiteMensal) return responderUsarBanco(cors, { motivo: "limite do mês" });
+  if (registroMes.custo_usd >= limiteMensal) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, limiteMensal); return responderUsarBanco(cors, { motivo: "limite do mês" }); }
   const { quantas, ja_sugerido, como_acordou, dia_semana, ...resto } = suco;
   const entrada = { "o que o app sabe dela": rotulado({ ...resto }), "pontes candidatas": cands };
   delete entrada["o que o app sabe dela"].quantas; delete entrada["o que o app sabe dela"].ja_sugerido; delete entrada["o que o app sabe dela"]["dia da semana"]; delete entrada["o que o app sabe dela"]["como acordou hoje"];
