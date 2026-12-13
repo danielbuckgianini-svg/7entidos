@@ -53,6 +53,7 @@ css.textContent =
 ".pf7-c[hidden]{display:none}" +
 ".pf7-vazio{font:600 18px 'Nunito Sans',system-ui,sans-serif;color:#c9d1ea;text-align:center;margin:10px 0}" +
 ".pf7-outra{max-width:420px;margin:12px auto 0}.pf7-outra[hidden]{display:none}" +
+".pf7-cedo{margin:0 auto 6px}.pf7-gr[hidden]{display:none}" +
 ".pf7-link{all:unset;cursor:pointer;display:block;text-align:center;min-height:56px;line-height:56px;margin:10px auto 0;color:#a9b3d1;font-size:18px;text-decoration:underline}" +
 ".pf7-ok{font:600 30px/1.2 Fraunces,Georgia,serif;color:#F5C542;text-align:center;margin:8px 0 4px}" +
 ".pf7-pin{display:block;width:84px;height:84px;margin:8px auto 6px;filter:drop-shadow(0 0 18px rgba(245,197,66,.45))}.pf7-pin svg{display:block;width:100%;height:100%}";   /* 12/12 · Bento: o círculo vazio parecia erro; agora um alfinete de mapa dourado */
@@ -61,7 +62,7 @@ document.head.appendChild(css);
 var CID = null, carregando = null;
 function cidades(){ if(CID) return Promise.resolve(CID);
   if(!carregando) carregando = fetch(PASTA + "cidades-br.json?v=1").then(function(r){ return r.json(); }).then(function(j){
-      CID = ((j && j.cidades) || []).slice().sort(function(a, b){ return a.n.localeCompare(b.n, "pt-BR") || a.uf.localeCompare(b.uf); }); return CID; })
+      CID = ((j && j.cidades) || []).slice().sort(function(a, b){ return (b.cap ? 1 : 0) - (a.cap ? 1 : 0) || a.n.localeCompare(b.n, "pt-BR") || a.uf.localeCompare(b.uf); }); return CID; })   /* 13/12 · Bento: as 27 capitais primeiro (antes começava em Abaetetuba), depois as outras em ordem alfabética */
     .catch(function(){ carregando = null; return []; });
   return carregando; }
 function km(a, b, c, d){ var R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2);
@@ -118,16 +119,18 @@ function telaLista(perto){ topo();
     var perto3 = (perto || []).slice(0, 3), todas = perto3.concat(L);
     mostra('<div class="pf7"><div class="rot">Fase 7</div><h2>Qual é a sua cidade?</h2>' +
       '<input class="pf7-in" id="pf7f" type="search" inputmode="search" autocomplete="off" placeholder="Digite para achar" aria-label="Procurar a cidade">' +
+      '<button type="button" class="pf7-link pf7-cedo" id="pf7depois">Agora não</button>' +   /* 13/12 · Bento: o "Agora não" ficava lá embaixo, depois das 354 cidades; agora fica à vista, logo abaixo da busca */
       (perto3.length ? '<div class="pf7-gr" id="pf7gp">Mais perto de você</div><div class="pf7-lista">' + perto3.map(botao).join("") + '</div><div class="pf7-gr">Todas</div>' : '') +
-      '<div class="pf7-lista" id="pf7l">' + L.map(function(c, i){ return botao(c, i + perto3.length); }).join("") + '</div>' +
+      '<div class="pf7-lista" id="pf7l">' + L.map(function(c, i){ var g = i === 0 && c.cap ? '<div class="pf7-gr pf7-grl">Capitais</div>' : (!c.cap && i > 0 && L[i - 1].cap ? '<div class="pf7-gr pf7-grl">Outras cidades</div>' : "");
+        return g + botao(c, i + perto3.length); }).join("") + '</div>' +
       '<p class="pf7-vazio" id="pf7v" hidden>Não achei na lista. Toque em "Outra" e escreva.</p>' +
       '<div class="pf7-bts"><button type="button" class="btn sec" id="pf7o">Outra</button></div>' +
       '<div class="pf7-outra" id="pf7ob" hidden><input class="pf7-in" id="pf7ot" type="text" autocomplete="off" maxlength="60" placeholder="O nome da sua cidade" aria-label="O nome da sua cidade">' +
       '<button type="button" class="btn" id="pf7op" style="width:100%">Pronto</button></div>' +
-      '<button type="button" class="pf7-link" id="pf7depois">Agora não</button></div>',
+      '</div>',
       function(k){ var f = k.querySelector("#pf7f"), v = k.querySelector("#pf7v"), gp = k.querySelector("#pf7gp");
         f.oninput = function(){ var q = sem(f.value), n = 0; k.querySelectorAll("#pf7l .pf7-c").forEach(function(b){ var ok = !q || b.dataset.k.indexOf(q) >= 0; b.hidden = !ok; if(ok) n++; });
-          v.hidden = n > 0; if(gp){ gp.hidden = !!q; gp.nextElementSibling.hidden = !!q; } };
+          v.hidden = n > 0; if(gp){ gp.hidden = !!q; gp.nextElementSibling.hidden = !!q; } k.querySelectorAll(".pf7-grl").forEach(function(h){ h.hidden = !!q; }); };
         k.querySelectorAll(".pf7-c").forEach(function(b){ b.onclick = function(){ if(b.dataset.feito) return; tq(); var c = todas[+b.dataset.i];
           k.querySelectorAll(".pf7-c").forEach(function(x){ x.dataset.feito = "1"; x.classList.toggle("on", x === b); });
           pediu("escolheu"); guardaCidade(c.n, c.uf, "escolha");

@@ -349,7 +349,10 @@ function festa(k,naTela){ const f=I.carrega(), kAntes=Math.min(k-1,f.planta.vist
     <p class="pl-andar">${k>=7?"7 de 7":k+" de 7"}</p>${vozFesta(k)}
     <div class="col"><button class="btn" type="button" onclick="rgFechaModal()">Ok</button></div>`); }
 /* na tela inicial: se ela terminou uma fase desde a última vez, a festa acontece aqui (assim as telas das Fases 1 e 2 não mudam) */
-function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)) setTimeout(()=>festa(k,false),700); }
+/* 13/12 · Sala 33 (Bento): a festa espera 0,7 s; se nesse meio tempo ela já foi para outra tela (ex.: a porta da F6/F7), não abre por cima:
+   fica guardada e acontece na próxima vez que a tela inicial aparecer */
+let plTela=0;
+function confereFesta(){ const f=I.carrega(), k=andares(); if(k>(f.planta.visto||0)){ const t0=plTela; setTimeout(()=>{ if(plTela!==t0) return; festa(k,false); },700); } }
 /* no fim da Fase 3, a festa acontece na própria tela final */
 window.plantaFestaHTML = function(fase){ const f=I.carrega(); FICHA.marcaFase(fase); const k=andares();
   if(k<=(f.planta.visto||0)) return "";
@@ -375,7 +378,7 @@ const mostra0=window.mostra;
 const BRISA_AUTO = "#plganhouvoz, #plouvir, #plvoz, #novouvir, .pl-ouvir-lin .pl-ouvir";
 window.brisaAuto = function(raiz){ if(!raiz) return; const b=raiz.querySelector(BRISA_AUTO); if(!b) return;
   setTimeout(()=>{ if(!b.isConnected||b.classList.contains("on")) return; if(document.hidden){ b.hidden=false; return; } b.dataset.auto="1"; b.click(); }, 500); };
-window.mostra=function(html,depois){ try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} try{ brisaAuto(c); }catch(e){} }); };
+window.mostra=function(html,depois){ plTela++; try{ window.brisaPara&&window.brisaPara(); }catch(e){} return mostra0(html, c=>{ if(depois) depois(c); try{ poeNaTela(c); }catch(e){} try{ brisaAuto(c); }catch(e){} }); };
 { const md0=window.rgModal; if(typeof md0==="function"){ window.rgModal=function(){ const r=md0.apply(this,arguments); try{ brisaAuto(document.getElementById("rgmodal")); }catch(e){} return r; }; } }
 try{ poeNaTela(document.querySelector("#palco .cena")); }catch(e){}
 
@@ -462,11 +465,11 @@ body.brisa-falando .pl-viva .pl-topo{animation-duration:2.6s}
 .pl-duv.pl-vazio{border-color:#f5c542}
 .pl-duvidas .btn{text-align:left;justify-content:flex-start;font-size:18px!important}
 .pl-pergunta{margin:0 0 10px;font:800 19px/1.3 Manrope,system-ui,sans-serif;color:#f5c542}
-.pl-pensa{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
-.pl-pensa i{width:12px;height:12px;border-radius:50%;background:#7fd38a;animation:plPensa 1s ease-in-out infinite}
-.pl-pensa i:nth-child(2){animation-delay:.15s}.pl-pensa i:nth-child(3){animation-delay:.3s}
-@keyframes plPensa{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){ .pl-pensa i{animation:none;opacity:.8} }
+.pl-pensa{display:block;width:84px;height:84px;margin:8px auto 10px;background:url('${MANDALA}') center/contain no-repeat;animation:plGira 6s linear infinite}
+.pl-pensa i{display:none}
+@keyframes plGira{to{transform:rotate(360deg)}}@keyframes plPulsa{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.04);opacity:1}}
+@media (prefers-reduced-motion:reduce){ .pl-pensa{animation:plPulsa 2.6s ease-in-out infinite} }
+/* 13/12 · Sala 33 (Bento): a espera da plantinha era 3 pontinhos; agora a mandala girando, igual às esperas da F6 e da F7 */
 .pl-bloco{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .pl-topo{flex-direction:column;align-items:center}
 .pl-planta{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:min(62vw,260px);min-height:64px;border-radius:28px}
