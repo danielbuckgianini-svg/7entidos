@@ -457,7 +457,9 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   var s = ler(); s.cartinha = s.cartinha || Date.now(); grava(s);
   var topoBau = window.BAU_IMG && window.BAU_ABERTO && window.BAU_ABERTO() ? '<div class="f7e-brilho">' + window.BAU_IMG(7) + '</div>' : '';
   if(doBau !== true) mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + companhia("Juntando tudo o que eu guardei…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>');
-  else { var cp = document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")) cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite" style="text-align:center"></p>'); }
+  else { /* 13/12 · Teste dos oito (7): a mandala entra DENTRO da tela que está à vista (antes ia para o fim do #palco e ninguém via) e desce até ela */
+    var cp = document.querySelector("#palco .cena:not(.sai)") || document.querySelector("#palco"); if(cp && !document.getElementById("f7eesp")){ cp.insertAdjacentHTML("beforeend", '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite" style="text-align:center">Estou preparando, leva uns segundos…</p>');
+      try{ var ee = document.getElementById("f7eesp"); setTimeout(function(){ ee.isConnected && ee.scrollIntoView({ block:"end", behavior:CALMO ? "auto" : "smooth" }); }, 400); }catch(x){} } }
   esperaViva("f7eesp");
   /* 12/12 · Sala 33 · erro22 (Daniel, 14h15): o baú abria com "Olha o que eu já sei de você" + uma cartinha com a MESMA frase do fim da F6
      ("A sua energia volta quando tem gente querida por perto."): a F7 abria repetindo e não surpreendia. Agora o baú abre com a 1ª SURPRESA
@@ -585,14 +587,14 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     } else {
     html += cartaFoto(gv, d.vendo) + (window.BRISA_SEM_ROBO ? '' : '<button class="f7c-ouvir" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir</button>') +
       '<button class="f7c-ouvir" type="button" onclick="f7eManda(' + d.vendo + ')">Mandar no WhatsApp</button>' + '<div class="f7c-acoes">' + acerteiHtml(gv, resp[gv.id] || {}, d.vendo) + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>';
-    if(ab < N && ab >= livres(d)) html += companhia(GUARDADA);   /* 10/12 · Íris 5: uma de manhã + uma guardada (acabou o dia, acabou) */
+    if(ab < N && ab >= livres(d)) html += companhia(GUARDADA) + '<p class="f7e-nota" style="text-align:center">A outra abre ao meio-dia. Pode fechar o app: ela fica guardada aqui.</p>';   /* 10/12 · Íris 5: uma de manhã + uma guardada (acabou o dia, acabou) */
     else if(ab < N) html += '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>';
     else html += companhia(N > 1 ? "Por hoje é tudo. Amanhã tem mais guardado pra você." : "Amanhã tem mais guardado pra você.") + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : ''); }
     mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
   /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
   if(ab < N && ab >= livres(d)){   /* 10/12 · Íris 5: a guardada abre a partir do meio-dia */
     html += (NA7 ? companhia(GUARDADA) + bauDia(false, null) : bauTopo + companhia(GUARDADA) + '<div class="f7e-emb" role="img" aria-label="Um presente fechado, guardado para a tarde"><img src="' + mandala() + '" alt=""></div>') +
-      '<p class="f7e-nota" style="text-align:center">Abre ao meio-dia.</p>' + '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver a de hoje</button>';
+      '<p class="f7e-nota" style="text-align:center">Abre ao meio-dia. Pode fechar o app: ela fica guardada aqui.</p>' + '<button class="f7e-mais" type="button" onclick="f7eTodas()">Ver de novo a carta de hoje</button>';   /* 13/12 · Teste dos oito (1): saída clara, botão de verdade */
     mostra(html + rodape()); return; }
   if(ab < N){ var g = r.sugestoes[ab];
     /* BLOCO 4 · a foto da próxima carta já vai carregando enquanto o presente está fechado (a carta nunca sobe sem foto) */

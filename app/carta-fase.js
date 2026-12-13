@@ -155,7 +155,9 @@ window.CARTA_FASE = { imagem:imagemCarta, escolhas:escolhas, LINK:LINK };
    da própria fase e repetia o que já tinha aparecido (o 10 da F3 e as fotos da F1; na F6, as mesmas frases da tela de baixo).
    Na Noite que acende, a F5 (seu tipo + compartilhar + Seguir para a Fase 6) e a F6 (Confirmei N coisas + leque + Seguir para a Fase 7)
    já fecham sozinhas: a carta não abre nessas duas. */
-function cartaRepete(n){ return (n === 5 || n === 6) && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE; }
+/* 13/12 · Teste dos oito (4): o fim da F1 tinha 3 resumos seguidos ("Seu retrato até aqui", o "retrato rápido" e esta carta).
+   Na F1 o "retrato rápido" já mostra o que ela escolheu e já tem o "Começar a Fase 2": a carta não abre na F1. */
+function cartaRepete(n){ return (n === 1 || n === 5 || n === 6) && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE; }
 if(!window.BENTO) document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(!(n >= 1 && n <= 7)) return; if(cartaRepete(n)) return;
   var vezes = 0, tenta = function(){ vezes++; var ocupada = !!document.querySelector(".ct-ver") || ["gccor","pl-tela","rgmodal","f7cov","vx"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0; });
     /* 11/12 19h15 · Ester bug 4: a carta da F1 cobria a pergunta "Qual dessas tem mais a ver com você?". Enquanto a pergunta não for respondida, a carta espera. */

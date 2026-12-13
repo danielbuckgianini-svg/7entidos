@@ -36,7 +36,7 @@ var css = [
 "html.letra2 #const .l2-pl img{width:48px;height:48px;object-fit:cover}",
 "html.letra2 #const .l2-pl svg{display:none}",
 "html.letra2 #const #plmini{display:none!important}",
-"html.letra2 #const .l2-conta{display:block;font:700 18px/1.1 Manrope,system-ui,sans-serif;color:var(--luz-acao,#f5c542);margin-top:2px}"
+"html.letra2 #const .l2-conta{display:block;font:700 18px/1.1 Manrope,system-ui,sans-serif;color:var(--luz-acao,#f5c542);margin-top:2px;white-space:nowrap}"
 ].join("\n");
 var st = document.createElement("style"); st.id = "letra2css"; st.textContent = css; document.head.appendChild(st);
 
@@ -71,7 +71,7 @@ function topo(){
   var MIN = {1:7, 2:10, 3:10, 4:5, 5:8, 6:9, 7:3};
   if (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) { MIN[2] = 8; MIN[3] = 7; MIN[6] = 3; }   /* 11/12 · encurtar: F2 sem 2 momentos de 1 min; F3 ~6-7 min (análise do Vicente) */
   if (window.NOVA_F6) MIN[6] = 8;   /* 12/12 · a nova Fase 6 (só na prévia): ~8 min */
-  conta = "uns " + MIN[n] + " min" + (conta ? " · " + conta : "");
+  conta = conta || ("uns " + MIN[n] + " min");   /* 13/12 · Teste dos oito (5): "uns 8 min · 3 de 7 jogos" quebrava em 2 linhas no celular; na Fase 2 fica só "3 de 7 jogos" */
   var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && proprio) return;
   x.dataset.l2 = chave;
