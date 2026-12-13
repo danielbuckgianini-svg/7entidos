@@ -324,7 +324,11 @@ var FOTO_CENA = [
 window.NOITE_FOTO = function(t){ t = String(t || ""); for(var i = 0; i < FOTO_CENA.length; i++){ if(FOTO_CENA[i][0].test(t)) return FOTO_CENA[i][1]; } return null; };
 /* 11/12 · Elias 2 (F7): a foto pelo TEMA da frase = o assunto que aparece PRIMEIRO na frase ("pôr do sol na praia, com quem você ama" → pôr do sol) */
 window.NOITE_FOTO_TEMA = function(t){ t = String(t || "").replace(/^Você me (disse|contou)[^:]*?(que o seu 10 é|que ama|:)\s*/i, ""); var best = null, pos = 1e9;
-  FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } }); return best; };
+  FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } });
+  /* 13/12 · Sala 33 B (Teste dos oito, Bento): carta de noite ("apagar as luzes e procurar estrelas") vinha com foto de dia.
+     Frase que fala de noite ganha foto de noite em qualquer posição (sem gente: as fotos de noite com pessoas têm homem em destaque). */
+  if(/estrela|\bnoite\b|madrugada|\blua\b|luar|\bescuro\b|apagar as luzes|luzes apagadas/i.test(t)) best = "olhar-cidade-iluminada-a-noite.png";
+  return best; };
 /* fotos para uma lista de opções: devolve a lista de arquivos, ou null (fica em texto) */
 /* 11/12 · Augusto 2 (F6): pílula curta (até 3 palavras, Samuel) para as frases longas; o assunto que vem primeiro na frase */
 var PILULA = [[/vem dividid|dividid/i,"Gente querida"],[/sabor/i,"Sabor"],[/alegria/i,"Alegria"],[/\bcuidar\b|\bcuida\b/i,"Cuidar"],[/sil[eê]ncio/i,"Silêncio"],   /* 11/12 19h · Sala 33: "vem dividido: sozinha, vale menos" virava "Só seu" */

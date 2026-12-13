@@ -96,7 +96,11 @@ function presentinho(){
   if(G.length < 2) return false;
   const lista = G.length===2 ? `de ${esc(G[0])} e de ${esc(G[1])}` : `de ${esc(G[0])}, de ${esc(G[1])} e de ${esc(G[2])}`;
   window.VOLTA_SUB = null;
-  mostra(`<div class="rot ts-rot">Um presentinho</div>
+  /* 13/12 · Sala 33 B (Teste dos oito: Nizan, Bento, Vera): a foto do retrato era a mesma para todas (álbum de família).
+     Agora é a foto da 1ª coisa que ELA escolheu (a mesma foto da Fase 1). Sem foto dela, a tela segue com a foto geral de antes. */
+  let fr = "";
+  try{ for(const x of SENT){ const v=resp["gosto_"+x.id]; const f=v&&window.fotoF1&&fotoF1(x.id,v); if(f){ fr=`<figure class="f12-foto"><img src="${f}" alt="${esc(v)}" draggable="false" decoding="async" onerror="this.parentNode.remove()"></figure>`; break; } } }catch(e){}
+  mostra(`${fr}<div class="rot ts-rot">Um presentinho</div>
     <h2>Seu retrato até aqui</h2>
     <p class="sub ts-presente">Então você é ${lista}.</p>
     <p class="sub">Isso fica guardado com você. Agora, mais uns 5 minutos.</p>

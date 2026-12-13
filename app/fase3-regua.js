@@ -908,7 +908,9 @@ function rgArqFoto(x){ if(!x) return null;
   /* 30/11 · as fotos do Canva chegam no app como .png (800x800). Algumas do "último degrau" usam a foto já feita com outro nome. */
   const ULT_FOTO = {"com-quem-eu-amo-do-lado":"regua-companhia-com-alguem-que-voce-ama","com-a-familia-reunida":"regua-companhia-em-familia","com-as-amigas":"regua-companhia-com-amigos","sem-hora-para-acabar":"regua-hora-sem-hora-para-acabar","depois-de-um-dia-cheio":"regua-estado-depois-de-um-dia-cheio"};
   const base = (x.o==="porque"||x.o==="duelo") ? "regua-motivo-"+x.m : x.o==="ultimo" ? (ULT_FOTO[slug(x.t)]||"regua-ultimo-"+slug(x.t)) : x.o==="ruim" ? "regua-ruim-"+slug(x.t) : "regua-"+slug(x.t);
-  const arq = base+".png";
+  /* 13/12 · Sala 33 B (Teste dos oito: Bento e Vicente): o card do 9 "Terminar algo que eu fiz com as minhas mãos" mostrava um homem; troca por uma foto real que já existe, de mulher pintando */
+  const TROCA_FOTO = {"regua-terminar-algo-que-eu-fiz-com-as-minhas-maos":"teste-aprender-a-pintar-com-tinta.jpg"};
+  const arq = TROCA_FOTO[base] || base+".png";
   return {src:CANVA+arq,arq}; }
 function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" data-semfoto="1" onerror="rgSemFoto(this,'${esc(arq||"")}')"></span>`; }   /* 01/12: nunca o quadro "foto do Canva" na Fase 3 */
 /* 01/12: no app do ar, a foto que ainda não chegou fica só como um espaço vazio (sem "foto a fazer no Canva" nem nome de arquivo) */
