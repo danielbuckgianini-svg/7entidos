@@ -119,7 +119,65 @@
     var a = el.getAttribute("src"); if(a && a.indexOf("fotos-canva/") >= 0){ var b = fotoTroca(a); if(b !== a) el.setAttribute("src", b); }
     var st = el.getAttribute("style"); if(st && st.indexOf("fotos-canva/") >= 0){ var t = fotoTroca(st); if(t !== st) el.setAttribute("style", t); } }
   /* F2 · "Seus 7 sentidos hoje": 1 linha que puxa o compartilhar (Nizan F2, item 3) */
-  function extras(){ var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+  /* IA das Fases 6 e 7 (Nizan, F7): o app da Luzia diz à IA a faixa dela ("18 a 29"). Só acrescenta esse campo no pedido;
+     a IA continua ligada e o pedido é o mesmo. O servidor só usa a faixa a partir da versão "faixa-luzia-1412". */
+  try{ var fetch0 = window.fetch; if(fetch0 && !fetch0._lz){ window.fetch = function(u, o){ try{
+        var url = typeof u === "string" ? u : (u && u.url) || "";
+        if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "18 a 29"; o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
+      }catch(e){} return fetch0.call(window, u, o); }; window.fetch._lz = 1; } }catch(e){}
+
+  /* Linha 3 Stories: barrinhas no topo, uma por fase (0 a 7); só mostram onde ela está, sem tempo correndo */
+  function barras(){ var f = document.querySelector(".l2-fase"), m = f && /Fase\s*(\d)/.exec(f.textContent), n = m ? +m[1] : 0;
+    var b = document.querySelector(".lz-barras"); if(!b){ b = document.createElement("div"); b.className = "lz-barras"; b.setAttribute("aria-hidden", "true"); b.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i><i></i>"; document.body.appendChild(b); }
+    if(b.dataset.n === String(n)) return; b.dataset.n = n; b.style.display = n ? "" : "none";
+    var l = b.children; for(var i = 0; i < 7; i++) l[i].className = i + 1 < n ? "on" : (i + 1 === n ? "agora" : ""); }
+  /* as letras da linha Stories valem por cima das letras que outros arquivos do app põem depois: a folha da Luzia vai para o fim */
+  function letrasPorUltimo(){ try{ var k = document.querySelector('link[href*="luzia/luzia.css"]'); if(k) document.head.appendChild(k); }catch(e){} }
+  /* Linha 3 Stories · CORES: o app tem dourado e azul-noite espalhados em muitas regras (algumas criadas depois de abrir).
+     Aqui cada regra que usa essas cores ganha uma cópia só para a Luzia: dourado de fundo vira lima, dourado de letra,
+     borda ou brilho vira lilás, azul-noite vira tinta. O app da Yara não carrega este arquivo. */
+  var LZ_PRE = "html.amb-luzia:not(#lz0):not(#lz1)";
+  function lzCor(v, prop){
+    var letra = prop === "color" || /border|outline|shadow|fill|stroke|caret|decoration/.test(prop);
+    return v.replace(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/g, function(m, r, g, b, a){
+      r = +r; g = +g; b = +b; var al = a == null ? 1 : +a, out = null;
+      var ouro = r >= 200 && g >= 150 && g <= 230 && b <= 140 && r - b > 110;           /* famílias do dourado (#f5c542, #ffe082, #dca52a...) */
+      var noite = r <= 40 && g <= 55 && b >= 35 && b <= 110 && b - r >= 25;             /* azul-noite (#0a1128, #111b3d, #203064...) */
+      if(ouro) out = (letra || al < .6) ? [183,156,255] : (r > 250 && g > 215 ? [228,248,140] : (g < 175 ? [196,222,69] : [217,244,91]));
+      else if(noite) out = b > 80 ? [40,40,40] : (b > 50 ? [31,31,31] : [18,18,18]);
+      if(!out) return m;
+      return al >= 1 ? "rgb(" + out.join(", ") + ")" : "rgba(" + out.join(", ") + ", " + al + ")"; });
+  }
+  function lzSel(sel){ return sel.split(/,(?![^(]*\))/).map(function(x){ x = x.trim(); if(!x) return x;
+      if(/^html(?=[.:#\[\s]|$)/.test(x)) return x.replace(/^html/, LZ_PRE);
+      if(/^:root/.test(x)) return x.replace(/^:root/, LZ_PRE);
+      return LZ_PRE + " " + x; }).join(","); }
+  var lzVistas = typeof WeakSet === "function" ? new WeakSet() : null;
+  function lzRegras(lista, out){
+    for(var i = 0; i < lista.length; i++){ var r = lista[i];
+      if(r.cssRules && !r.selectorText){ if(r.media){ var dentro = []; lzRegras(r.cssRules, dentro); if(dentro.length) out.push("@media " + r.media.mediaText + "{" + dentro.join("") + "}"); } continue; }
+      if(!r.style || !r.selectorText) continue; var d = [];
+      for(var k = 0; k < r.style.length; k++){ var pr = r.style[k]; if(pr.indexOf("--") === 0) continue; var v = r.style.getPropertyValue(pr), imp = r.style.getPropertyPriority(pr) ? "!important" : "";
+        if(pr === "font-family" && v){ var f = /fraunces|georgia|serif$/i.test(v.split(",")[0]) && !/sans/i.test(v.split(",")[0]) ? '"Space Grotesk",Inter,system-ui,sans-serif' : (/mono/i.test(v) ? null : 'Inter,system-ui,sans-serif'); if(f) d.push("font-family:" + f + imp); continue; }
+        /* as cores entram todas (as que mudam e as que não mudam), com a mesma força da regra original: assim a ordem entre as regras fica igual à da Yara */
+        if(!v || !/^(color|background-color|background-image|border-(top|right|bottom|left)-color|box-shadow|text-shadow|outline-color|fill|stroke)$/.test(pr)) continue;
+        d.push(pr + ":" + lzCor(v, pr) + imp); }
+      if(d.length) out.push(lzSel(r.selectorText) + "{" + d.join(";") + "}"); } }
+  function lzCores(){ try{
+      var el = document.getElementById("lzcores"), novas = [];
+      for(var i = 0; i < document.styleSheets.length; i++){ var sh = document.styleSheets[i], no = sh.ownerNode;
+        if(no && (no.id === "lzcores" || /luzia\/luzia\.css/.test(no.href || ""))) continue;
+        if(lzVistas && lzVistas.has(sh)) continue; var rs; try{ rs = sh.cssRules; }catch(e){ continue; }
+        if(lzVistas) lzVistas.add(sh); lzRegras(rs, novas); }
+      if(!novas.length) return;
+      if(!el){ el = document.createElement("style"); el.id = "lzcores"; }
+      el.textContent += novas.join("\n"); document.head.appendChild(el);
+    }catch(e){} }
+  var lzT = 0; function lzDepois(){ clearTimeout(lzT); lzT = setTimeout(function(){ lzCores(); letrasPorUltimo(); }, 60); }
+  try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++) for(var j = 0; j < ms[i].addedNodes.length; j++){ var nd = ms[i].addedNodes[j]; if(nd.id !== "lzcores" && (nd.nodeName === "STYLE" || (nd.nodeName === "LINK" && !/luzia\/luzia\.css/.test(nd.href || "")))){ lzDepois(); return; } } }).observe(document.documentElement, { childList:true, subtree:true }); }catch(e){}
+  if(document.readyState !== "loading") lzDepois(); else document.addEventListener("DOMContentLoaded", lzDepois);
+  addEventListener("load", function(){ lzDepois(); setTimeout(lzDepois, 2500); });
+  function extras(){ try{ if(document.body) barras(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
     var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
     var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");

@@ -68,7 +68,7 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "surpresas-1412" }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "faixa-luzia-1412" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
@@ -298,6 +298,13 @@ function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_seman
   "mais_ama (o que ela mais ama e mais repete, em ordem; o 1º é o de hoje)": s.mais_ama,
   "Fase 1 · tesouro · ama e já faz": s.ama_e_faz, "Fase 1 · rotina (momentos do dia)": s.rotina, "Fase 7 · o que ela fez e deu nota alta": s.gostou_de_fazer,
   naos: s.naos, ja_sugerido: s.ja_sugerido }; }
+/* 14/12 · Sala 33 (ACELERAR_LUZIA, Nizan F7 item IA): o app da Luzia manda "faixa":"18 a 29". Só esse valor é aceito;
+   sem ele (app da Yara), a instrução fica exatamente como antes. */
+function faixaDe(d) { const f = d && (d.faixa || (d.suco && d.suco.faixa)); return f === "18 a 29" ? f : null; }
+const JOVEM_18_29 = `
+
+(14/12) ESTA PESSOA TEM DE 18 A 29 ANOS. Escreva para uma mulher de 18 a 29 anos, como uma amiga da mesma idade (sem gíria forçada, sem diminutivo). Os momentos do dia dela são outros: "no caminho da faculdade", "na volta do trabalho", "antes de abrir as redes", "antes de dormir, com o celular". Nada de novela, igreja, rádio, netos, baile, folhinha nem "música da sua juventude". Palavras dela: série, playlist, amiga, galeria, festa, treino, faculdade.`;
+function instrucaoPara(base, d) { if (!faixaDe(d)) return base; return base.replace("(45 anos ou mais)", "(de 18 a 29 anos)") + JOVEM_18_29; }
 async function f7(request, env, cors, origin) {
   if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response('{"erro":"Origem não autorizada"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
   let d; try { d = await request.json(); } catch { return responderUsarBanco(cors); }
@@ -315,7 +322,7 @@ async function f7(request, env, cors, origin) {
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctrl.signal,
       headers: { "x-api-key": env.ANTHROPIC_API_KEY || "", "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: F7_MODELO, max_tokens: 8000, fallbacks: "default", system: F7_INSTRUCAO,
+      body: JSON.stringify({ model: F7_MODELO, max_tokens: 8000, fallbacks: "default", system: instrucaoPara(F7_INSTRUCAO, d),
         output_config: { effort: "low", format: { type: "json_schema", schema: F7_SCHEMA } },
         messages: [{ role: "user", content: "Suco de hoje:\n" + JSON.stringify(rotulado(suco)) }] }) });
     clearTimeout(tm);
@@ -411,7 +418,7 @@ async function f6(request, env, cors, origin) {
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctrl.signal,
       headers: { "x-api-key": env.ANTHROPIC_API_KEY || "", "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: F7_MODELO, max_tokens: 8000, fallbacks: "default", system: F6_INSTRUCAO,
+      body: JSON.stringify({ model: F7_MODELO, max_tokens: 8000, fallbacks: "default", system: instrucaoPara(F6_INSTRUCAO, d),
         output_config: { effort: "low", format: { type: "json_schema", schema: F6_SCHEMA } },
         messages: [{ role: "user", content: JSON.stringify(entrada) }] }) });
     clearTimeout(tm);
