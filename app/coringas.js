@@ -119,7 +119,7 @@ function marca(st, ids){ st.vezes = st.vezes || {}; st.juntos = st.juntos || {};
   var m = fotosVistas(); (ids || []).forEach(function(id){ if(!id) return; if(st.usadas.indexOf(id) < 0){ st.usadas.push(id); if(!st.vistas || st.vistas[id] == null || st.vistas[id] === st.n) st.novas = (st.novas || 0) + 1; } if(m[id] == null) m[id] = st.n; }); poe(KF, m); }
 function peso(st, id){ var m = st.vistas || {}, p = 0;
   if(m[id] != null && m[id] !== st.n) p += 100;
-  if(st.usadas.indexOf(id) >= 0) p += (st.n >= 4 ? 30 : 10) + ((st.vezes || {})[id] >= 2 ? 50 : 0);   /* 14/12 · item 4: a 3ª vez da mesma foto só se não houver outra */   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
+  if(st.usadas.indexOf(id) >= 0) p += (st.n >= 4 ? 30 : st.n === 3 ? 110 : st.n === 1 ? 60 : 10) + ((st.vezes || {})[id] >= 2 ? 50 : 0);   /* 14/12 · Daniel (COMANDO_UNICO itens 2b e 4): no C1 e no C3 a foto que já saiu não volta enquanto houver foto nova (mesmo passada a cota); no C3, antes de repetir uma foto dele mesmo, usa uma que outro Coringa já mostrou */   /* 14/12 · item 4: a 3ª vez da mesma foto só se não houver outra */   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
   else if(p < 100 && (st.novas || 0) >= (COTA[st.n] || 99)) p += 20;
   if(st.n < 5 && p < 100 && RESERVA_C5.indexOf(id) >= 0 && st.usadas.indexOf(id) < 0) p += 25;
   return p; }
@@ -581,6 +581,9 @@ function joga(n, segue){
   base.pistas.forEach(function(p){ if(st.notas[p.hipotese] == null || Math.abs(p.nota - 5) > Math.abs(st.notas[p.hipotese] - 5)) st.notas[p.hipotese] = p.nota; });
   st.temas = uniq(aFavorAntes(n).map(function(x){ return x.h; }).concat(base.pistas.filter(function(p){ return p.nota >= 8; }).map(function(p){ return p.hipotese; }))).filter(function(h){ return fotosDe(h).length; });
   st.alvos = escolheAlvos(n, base, c.dom, c.pode, c.reserva, c.max);
+  /* 14/12 · Daniel (COMANDO_UNICO item 2a, Vicente): quem tem a família forte na Fase 1 (nota 7+) vê família já na 1ª rodada do Coringa 1 */
+  if(n === 1 && st.notas.familia >= 7 && c.pode("familia")){ st.alvos = st.alvos.filter(function(x){ return x.h !== "familia"; });
+    st.alvos.unshift({ h:"familia", base:st.notas.familia, de:"Fase 1 (família)", pri:4 }); st.alvos = st.alvos.slice(0, 3); }
   if(!st.alvos.length) throw new Error("sem hipóteses");
   salvaParcial(st);
   abre(); roda(st); }

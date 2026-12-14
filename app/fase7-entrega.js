@@ -328,6 +328,7 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
     var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, certeza:g.tipo === "certeza", origem:origemIA(g.de), fonte:"ia" }; });
     var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
+    novas = semComecoRepetido(novas);
     var resto = (r.sugestoes || []).filter(function(g){ return novas.every(function(n){ return n.id !== g.id; }); });
     var dour = (r.sugestoes || []).some(function(g){ return g.dourada; });
     r.sugestoes = arruma(novas.concat(resto), s).slice(0, N).map(function(g){ var c = Object.assign({}, g); c.dourada = false; return c; });
@@ -535,6 +536,15 @@ function ecoF6(t){ var rt = raizes(t); if(!rt.length) return false;
     var em = rf.filter(function(x){ return rt.indexOf(x) >= 0; }).length; return em >= 2 && em / rf.length >= 0.6; }); }
 window.F7_ECO_F6 = ecoF6;
 /* 13/12 21h40 · a cartinha da IA CRUZA o 10 com a F6 (é a regra dela): só sai se for quase uma cópia de uma frase do fim da F6 (7 em 10 palavras dela vêm de uma só frase) */
+/* 14/12 · Daniel (COMANDO_UNICO item 6, Samuel): duas surpresas do dia nunca começam igual ("Antes da novela, …" duas vezes).
+   Se o começo (até a 1ª vírgula) já saiu numa surpresa anterior, ele sai desta e a frase começa no que ela vai fazer. */
+function semComecoRepetido(L){ var vistos = [];
+  function norm(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  return (L || []).map(function(g){ var t = String(g.texto || ""), m = /^([^,.;:!?]{3,48}),\s*(.+)$/.exec(t);
+    var ini = m ? norm(m[1]) : norm(t.split(/\s+/).slice(0, 3).join(" "));
+    if(m && vistos.indexOf(ini) >= 0){ var resto = m[2].charAt(0).toUpperCase() + m[2].slice(1); vistos.push(norm(resto.split(/\s+/).slice(0, 3).join(" ")));
+      return Object.assign({}, g, { texto:resto, id:idDe(resto) }); }
+    vistos.push(ini); return g; }); }
 function cartaCopiaF6(t){ var rt = raizes(t); if(!rt.length) return false;
   return frasesF6().some(function(f){ var rf = raizes(f); if(!rf.length) return false; if(chaveS(f) === chaveS(t)) return true;
     return rt.filter(function(x){ return rf.indexOf(x) >= 0; }).length / rt.length >= 0.7; }); }   /* para conferir no teste */

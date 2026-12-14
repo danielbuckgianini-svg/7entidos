@@ -133,6 +133,12 @@ function talvezVideo(){
   if(VIDEO_IDADE) escolheVideo(anoGuardado());
   if(forca || comeco()) abreVideo();
 }
+/* 14/12 · Daniel (SALA33_COMANDO_UNICO_1412_0900, item 1): com o app grátis até 20/12, o vídeo de 49 s fica ESCONDIDO
+   em todas as versões (Yara, Luzia, Duda): nome + ano → 1ª jogada direto. Os arquivos continuam no site.
+   Junto sai o eco da Fase 3 ("Lembra da surpresa que te mostrei?"), que só faz sentido com o vídeo.
+   Para voltar: VIDEO_ESCONDIDO = false. Para ver só no teste: ?video no endereço. */
+var VIDEO_ESCONDIDO = true;
+if(VIDEO_ESCONDIDO && !/[?&]video\b/.test(location.search)){ window.VX = { abre:abreVideo }; window.VX_PENDENTE = function(){ return false; }; return; }
 /* o vídeo entra logo depois do ano de nascimento (ou do "Prefiro não dizer") e, quando acaba, o app segue para a plantinha */
 if(VIDEO_IDADE){
   var antesAno = window.seguirNasc, antesPula = window.pularNasc;

@@ -305,6 +305,7 @@ function dz(h, C){ return duvida(C[h] == null ? 0.5 : C[h]) * ((C._w || {})[h] |
 /* quanto um grupo de opções separa: cada pista em dúvida que está em parte das opções (não em todas) */
 function separa(ops, C){ var n = ops.length, conta = {}; ops.forEach(function(o){ o.h.forEach(function(h){ conta[h] = (conta[h] || 0) + 1; }); });
   return Object.keys(conta).reduce(function(a, h){ var k = conta[h]; return a + dz(h, C) * (k * (n - k)) / (n * n / 4); }, 0); }
+function embaralhaF6(L){ L = L.slice(); for(var i = L.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = L[i]; L[i] = L[j]; L[j] = t; } return L; }
 function melhorTrio(lista, C){ var best = null, bv = -1;
   for(var i = 0; i < lista.length; i++) for(var j = i + 1; j < lista.length; j++) for(var k = j + 1; k < lista.length; k++){ var o = [lista[i], lista[j], lista[k]], v = separa(o, C); if(v > bv + 1e-9){ bv = v; best = o; } }
   return best || lista.slice(0, 3); }
@@ -410,7 +411,12 @@ window.f6nPasso = passo;
 
 /* ---------- a) Dois domingos ---------- */
 function domingos(s){ var C = chances(s), resto = DOMINGOS.filter(function(d){ return s.dom.vistas.indexOf(d.id) < 0; });
-  var ops = s.dom.atual ? s.dom.atual.map(function(id){ return DOMINGOS.filter(function(d){ return d.id === id; })[0]; }) : melhorTrio(resto, C);
+  /* 14/12 · Daniel (COMANDO_UNICO item 5, Vicente): a 1ª rodada sempre traz o domingo com a família (o melhor trio que tenha o "almoço com a família") */
+  var comFam = function(L){ var fam = L.filter(function(d){ return d.id === "almoco"; })[0]; if(!fam) return melhorTrio(L, C);
+    var outros = L.filter(function(d){ return d !== fam; }), best = null, bv = -1;
+    for(var i = 0; i < outros.length; i++) for(var j = i + 1; j < outros.length; j++){ var o = [fam, outros[i], outros[j]], v = separa(o, C); if(v > bv + 1e-9){ bv = v; best = o; } }
+    return best ? embaralhaF6(best) : melhorTrio(L, C); };
+  var ops = s.dom.atual ? s.dom.atual.map(function(id){ return DOMINGOS.filter(function(d){ return d.id === id; })[0]; }) : (s.dom.r === 0 ? comFam(resto) : melhorTrio(resto, C));
   if(!s.dom.atual){ s.dom.atual = ops.map(function(o){ return o.id; }); grava(s); }
   tela(cab(s, "Dois domingos") + '<p class="n6-mini">Rodada ' + (s.dom.r + 1) + " de 2</p>" + '<h2 class="n6-q">Qual domingo é o seu?</h2>' +
     '<div class="n6-cenas">' + ops.map(function(o, i){ return '<button type="button" class="n6-cena" data-i="' + i + '"><img ' + fsrc("domingo-" + o.id) + foco("domingo-" + o.id) + ' alt=""><span><b>' + e(o.t) + "</b></span></button>"; }).join("") + "</div>",

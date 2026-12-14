@@ -68,7 +68,7 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "vagas-100-1312" }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "surpresas-1412" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
@@ -236,6 +236,9 @@ O QUE FAZ UMA BOA NOVIDADE (da nº 2 em diante)
 - Concreta e pequena: cabe em 5 a 20 minutos, custa pouco ou nada, dá para fazer hoje, em casa ou perto. Use os momentos da rotina dela para dizer QUANDO ("na hora do café", "antes da novela").
 - Frase curta, uma ou duas linhas, no tom de uma amiga próxima. Sem explicar o porquê, sem "acertei", sem "eu sei que você".
 - As N surpresas são diferentes entre si: atividades diferentes, nada de duas com cozinha ou duas com foto.
+- (14/12, Daniel) Cada surpresa começa de um jeito diferente: nunca duas com o mesmo começo (ex.: duas "Antes da novela, …"). Use um momento da rotina diferente em cada uma, ou comece pela ação.
+- (14/12, Daniel) Toda surpresa nasce de algo que ELA escolheu ou deu nota alta (o 10, "mais_ama", tesouro "ama", pistas do Rei, leituras da F6). Não traga tema que ela não escolheu (ex.: plantas para quem nunca escolheu plantas, natureza ou jardim). Em "de", cite a coisa dela que gerou a surpresa.
+- (14/12, Daniel) A nº 2 e a nº 3 têm o mesmo cuidado da nº 1: um lugar, um jeito e, se couber, uma pessoa (ex.: "desvia pela orla e caminha uns dez minutos no ritmo das ondas"), nunca uma ordem seca de uma linha.
 
 NUNCA
 - Nas novidades (nº 2 em diante), repetir ou parafrasear nada da lista "ja_sugerido" (últimos 14 dias). Trocar só um detalhe (outra fruta, outro horário, outra pessoa) continua sendo repetir: a IDEIA tem que ser outra.
