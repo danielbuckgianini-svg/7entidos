@@ -40,7 +40,29 @@
     if (og && (og.s || og.c)) origem = { utm_source: og.s || "(direto)", utm_medium: og.m || "(direto)", utm_campaign: og.c || "(direto)" };
     else if (uc) origem.utm_campaign = String(uc).slice(0, 60); } catch (e) {}
 
+  /* 14/12 · Sala 33 B (Daniel 12h13: "o Caio e a etiqueta no app, isso para mim é prioridade"; PRIORIDADE_CAIO_ETIQUETA_1412_1217):
+     CONTAGEM ANÔNIMA, sem depender do aviso de cookies. Os marcos da jornada vão também para a planilha App·Passos
+     (o mesmo caminho do "app_abriu", que já não depende do aviso). Vai SÓ: o nome do evento, a fase, a etiqueta de origem,
+     a plataforma e a versão. NÃO vai código da pessoa, nome, resposta, IP nem cookie. Telas e jogos soltos não vão
+     (só os marcos abaixo), para a planilha não encher. Na prévia e no código de teste da Recarga não envia nada. */
+  var ANON = { app_aberto: 1, fase1_iniciada: 1, fase1_concluida: 1, fase2_iniciada: 1, fase2_concluida: 1,
+    fase3_iniciada: 1, fase3_concluida: 1, fase4_iniciada: 1, fase4_concluida: 1, fase5_iniciada: 1, fase5_concluida: 1,
+    fase6_iniciada: 1, fase6_concluida: 1, fase7_iniciada: 1, f7_primeira_surpresa: 1, porta_vista: 1, tocou_pagar: 1,
+    voltou_d1: 1, voltou_d7: 1, compartilhar_aberto: 1, convite_aberto: 1 };
+  /* o link do vídeo de apresentação já conta sozinho, sem cookies (video-abertura.js → App·Passos "video_apresentacao_<acao>"): não entra aqui, para não contar 2 vezes */
+  function anon(nome, extra) {
+    if (!ANON[nome] || NA_PREVIA) return;
+    try {
+      if (typeof registraPassoApp !== "function") return;
+      var d = { contagem: "anonima", plataforma: plataforma };
+      ["fase", "origem", "plano", "acao"].forEach(function (k) { if (extra && extra[k] != null) d[k] = String(extra[k]).slice(0, 40); });
+      registraPassoApp("anon_" + nome, d);
+    } catch (e) {}
+  }
+  window.anon7 = anon;
+
   function ev(nome, extra) {
+    anon(nome, extra);
     if (link) { extra = extra || {}; if (extra.link == null) extra.link = link; }
     extra = extra || {}; for (var ko in origem) if (extra[ko] == null) extra[ko] = origem[ko];
     if (NA_PREVIA) { try { var l = JSON.parse(localStorage.getItem("7e_medicao_previa") || "[]"); var q = { e: nome, t: Date.now() };
@@ -72,8 +94,15 @@
 
   /* abriu o app: espera o aviso de estatísticas (gtag) por até 60 s */
   var t0 = Date.now();
+  anon("app_aberto");
+  /* 14/12 · contagem anônima: voltou no dia seguinte ao 1º dia (d1) e voltou 7 dias ou mais depois (d7). Calculado no celular, 1 vez cada. */
+  try { var pr = String(uso.primeiro || "").split("-").map(Number), hj = hoje().split("-").map(Number);
+    var dif = Math.round((new Date(hj[0], hj[1] - 1, hj[2]) - new Date(pr[0], pr[1] - 1, pr[2])) / 864e5);
+    if (dif === 1 && !uso.voltou_d1) { uso.voltou_d1 = 1; salva(); anon("voltou_d1"); }
+    if (dif >= 7 && !uso.voltou_d7) { uso.voltou_d7 = 1; salva(); anon("voltou_d7"); } } catch (e) {}
   (function abriu() {
-    if (window.gtag) return ev("app_aberto");
+    if (window.gtag) { try { if (window.gtag && !window["ga-disable-G-0GPWW3EZZF"]) { var pq = { plataforma: plataforma, abertura_no_dia: uso.aberturas_hoje, dias_de_uso: uso.dias };
+      if (link) pq.link = link; for (var ko in origem) pq[ko] = origem[ko]; window.gtag("event", "app_aberto", pq); } } catch (e) {} return; }   /* 14/12: o app_aberto anônimo já foi contado acima; aqui só o GA */
     if (Date.now() - t0 < 60000) setTimeout(abriu, 1000);
   })();
 
@@ -139,6 +168,12 @@
     if (typeof m0 === "function" && !m0._medJ) { window.mostra = function () { var r = m0.apply(this, arguments); setTimeout(jornadaVer, 300); return r; }; window.mostra._medJ = 1; }
   }, 0); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") jornadaVer(); });
+
+  /* 14/12 · contagem anônima: abriu o cartão de compartilhar / o convite */
+  window.addEventListener("load", function () { setTimeout(function () {
+    antes("cartaoMostra", function () { anon("compartilhar_aberto"); });
+    antes("convidaAlguem", function () { anon("convite_aberto"); });
+  }, 0); });
 
   document.addEventListener("click", function (e) {
     try {
