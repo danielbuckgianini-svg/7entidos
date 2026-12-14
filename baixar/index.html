@@ -31,9 +31,28 @@ body.v2 main > small{order:5}
 body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
 </style>
 <link rel="stylesheet" href="/css/noite.css?v=1112b">
+<link rel="stylesheet" href="/css/luzia-stories.css?v=3">
+<script>/* 14/12 · Linha 3 Stories: só quem vem do anúncio da Luzia ("luzia" na etiqueta do link) */
+(function(){ try{ var q=location.search, m=/[?&](?:utm_campaign|campanha|c)=([^&]*)/i.exec(q), c=m?decodeURIComponent(m[1]).toLowerCase():"";
+  if(c.indexOf("luzia")>=0||/[?&]publico=luzia\b/i.test(q)) document.documentElement.classList.add("lz"); }catch(e){} })();</script>
 <script>document.documentElement.classList.add("na")</script>
 </head>
 <body class="baixar">
+<section class="lz-story" aria-label="Baixe o app 7entidos">
+  <img class="lz-foto" src="/app/luzia/fotos/teste-mochila-pronta-sem-destino.jpg" alt="Jovem de chapéu de palha e mochila, sorrindo na praia">
+  <div class="lz-sombra" aria-hidden="true"></div>
+  <div class="lz-barras" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="lz-topo"><img src="/assets/home/mandala-96.webp?v=2" alt="" width="34" height="34">7entidos</p>
+  <div class="lz-txt">
+    <p class="lz-etq">Um tempo seu, todo dia</p>
+    <h1>O que ainda te faz bem?</h1>
+    <p class="lz-sub">Leva uns 7 minutos. Dá pra fazer no ônibus.</p>
+    <p class="lz-gratis" id="lzGratis">As Fases 1 e 2 são <b>grátis</b>.</p>
+    <a class="lz-bt lz-play" id="lzPlay" href="https://play.google.com/store/apps/details?id=br.com.setentidos.app&amp;referrer=utm_source%3Dqrcode%26utm_medium%3Dvideo_cartaz%26utm_campaign%3Dapp">Baixar grátis no Google Play</a>
+    <a class="lz-bt lz-ios" id="lzIos" href="/app/?iphone=1&amp;origem=qr">No iPhone, abra pelo navegador</a>
+    <p class="lz-rod">O 7entidos não é terapia nem tratamento.</p>
+  </div>
+</section>
 <main>
   <span class="na-foto"><img src="/app/fotos-canva/teste-cafe-sozinha-na-varanda.jpg" alt="Mulher tomando café na varanda, com luz de fim de tarde"></span>
   <img src="/assets/home/mandala-7.webp" alt="Mandala do 7entidos">
@@ -120,6 +139,13 @@ body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
   var bp=document.querySelector("a.p"), bi=document.querySelector("a.i");
   if(bp) bp.href=PLAY;
   if(bi) bi.href=IPHONE;
+  /* 14/12 · Linha 3 Stories (Luzia): os botões dela levam a mesma etiqueta */
+  var lp2=document.getElementById("lzPlay"), li2=document.getElementById("lzIos");
+  if(lp2) lp2.href=PLAY;
+  if(li2) li2.href=IPHONE;
+  /* o mesmo aviso do app (app/liberacao.js): grátis até domingo 20/12, para as 100 primeiras; depois volta sozinho às Fases 1 e 2 grátis */
+  var lg=document.getElementById("lzGratis");
+  if(lg && Date.now()<Date.UTC(2026,11,21,3,0,0)) lg.innerHTML="Tudo <b>grátis</b> até domingo, 20/12, para as <b>100 primeiras</b>.";
 
   if(URL){
     var dados=anuncio
@@ -151,11 +177,14 @@ body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
     var bw=document.getElementById("embaixadores"); if(bw) bw.textContent="Entre na comunidade";
     if(anuncio && /^(social|cpc|video)$/i.test(meio||"") && aparelho==="android"){
       var av=document.createElement("p"); av.className="pulo"; av.textContent="Abrindo a Google Play…"; bp.parentNode.insertBefore(av,bp);
+      if(lp2){ var av2=av.cloneNode(true); av2.className="lz-sub"; lp2.parentNode.insertBefore(av2,lp2); }
       setTimeout(function(){ registra({evento:"compartilhou",pesquisa:"baixar-pulo",onde:fonte||"sem-fonte",meio:meio,campanha:etiqueta||campanha}); location.href=PLAY; },2000); }
   }
   /* baixar_app: o mesmo evento da página inicial (antes contava ao abrir a página; agora conta no toque) */
   toque(bp,"baixar-clique","baixar_app",{botao:"pagina_baixar_play"});
   toque(bi,"baixar-clique","baixar_app",{botao:"pagina_baixar_iphone"});
+  toque(lp2,"baixar-clique","baixar_app",{botao:"pagina_baixar_play_luzia"});
+  toque(li2,"baixar-clique","baixar_app",{botao:"pagina_baixar_iphone_luzia"});
   toque(document.getElementById("embaixadores"),"embaixadores","embaixadores_clique",{botao:"pagina_baixar_whatsapp"});
 })();
 </script>

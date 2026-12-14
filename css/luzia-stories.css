@@ -1,0 +1,30 @@
+/* 14/12 · LINHA 3 STORIES (Daniel 16h36/16h39, pendencias/tiago-site-linha3-luzia-1412).
+   Só para quem chega pelo anúncio da Luzia (18 a 29): etiqueta com "luzia" no link. Yara e página principal não mudam.
+   Tinta #121212 · lilás #B79CFF · lima #D9F45B (texto #121212) · branco · cartões #1F1F1F. Space Grotesk nos títulos, Inter no texto. */
+@font-face{font-family:"Space Grotesk";src:url(/app/fontes/space-grotesk-wght.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Inter";src:url(/app/fontes/inter-wght.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.lz-story{display:none}
+html.lz body.baixar{display:block!important;padding:0!important;min-height:100vh;background:#121212!important;font-family:"Inter",system-ui,sans-serif!important;color:#fff}
+html.lz body.baixar>main{display:none!important}
+html.lz .lz-story{display:block;position:relative;max-width:520px;min-height:100vh;min-height:100svh;margin:0 auto;overflow:hidden;background:#121212;text-align:left}
+.lz-story .lz-foto{position:absolute;top:0;left:0;width:100%;height:62vh;height:62svh;object-fit:cover;object-position:50% 18%;border-radius:0;box-shadow:none}
+.lz-story .lz-sombra{position:absolute;top:0;left:0;right:0;height:62vh;height:62svh;background:linear-gradient(180deg,rgba(18,18,18,.45) 0%,rgba(18,18,18,0) 16%,rgba(18,18,18,0) 62%,rgba(18,18,18,.85) 86%,#121212 100%)}
+.lz-story .lz-barras{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:4px;z-index:2}
+.lz-story .lz-barras i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}
+.lz-story .lz-barras i:first-child{background:#fff}
+.lz-story .lz-topo{position:absolute;top:30px;left:20px;display:flex;align-items:center;gap:8px;z-index:2;font:700 18px "Inter",sans-serif;color:#fff}
+.lz-story .lz-topo img{width:34px;height:34px;border-radius:50%;box-shadow:none}
+.lz-story .lz-txt{gap:12px!important;position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;padding:50vh 20px 32px;padding:50svh 20px 32px}
+.lz-story .lz-etq{margin:0;font:700 18px "Inter",sans-serif;color:#B79CFF}
+html.na.lz body.baixar .lz-story h1,.lz-story h1{margin:0;font:700 40px/1.04 "Space Grotesk",sans-serif!important;color:#fff;letter-spacing:-.01em}
+.lz-story .lz-sub{margin:0;font:400 19px/1.4 "Inter",sans-serif;color:#fff}
+.lz-story .lz-gratis{margin:0;padding:14px 16px;border-radius:18px;background:#1F1F1F;font:500 18px/1.4 "Inter",sans-serif;color:#fff}
+.lz-story .lz-gratis b{color:#D9F45B}
+.lz-story a.lz-bt{display:flex;align-items:center;justify-content:center;min-height:58px;padding:14px 20px;border-radius:999px;font:700 19px "Inter",sans-serif;text-decoration:none;text-align:center;box-sizing:border-box}
+.lz-story a.lz-play{background:#D9F45B;color:#121212}
+.lz-story a.lz-ios{background:transparent;color:#fff;border:1.5px solid #BDBDBD}
+.lz-story a.lz-bt:focus-visible{outline:3px solid #B79CFF;outline-offset:3px}
+.lz-story .lz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0}
+.lz-story .lz-chips span{padding:8px 14px;border-radius:999px;background:#1F1F1F;font:500 18px "Inter",sans-serif;color:#fff}
+.lz-story .lz-rod{margin:6px 0 0;font:400 18px/1.4 "Inter",sans-serif;color:#BDBDBD}
+.lz-story .lz-rod a{color:#B79CFF}
