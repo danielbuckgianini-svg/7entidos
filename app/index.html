@@ -1638,6 +1638,7 @@ function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true;
     <p class="averr" id="nerr" role="status"></p>
     <button class="btn" type="button" onclick="seguirNomeAno()">Seguir</button>
     <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNomeAno()">Prefiro não dizer o ano</button></div>
+    ${window.VX_APRESENTA?`<div><button class="slink nasc-video" type="button" onclick="click();VX_APRESENTA()">▶ Ver o vídeo de apresentação</button></div>`:""}
     <p class="miud mini priv">Respostas anônimas, só para o estudo do 7entidos. Ao seguir, você concorda. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p></div>`, c=>{
     const box=c.querySelector("#nanos"); if(!box) return;
     const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');
@@ -3295,7 +3296,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
   }catch(e){}
 })();
 </script>
-<script src="medicao.js?v=9"></script>
+<script src="medicao.js?v=10"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
 <script src="ponte-app.js?v=3"></script>
 <script src="/js/consentimento.js?v=20261203"></script>
@@ -3353,7 +3354,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=12"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'video-abertura.js?v=13"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-indice.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=14"><\/script>')</script>

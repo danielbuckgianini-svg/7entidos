@@ -52,6 +52,7 @@
       window.gtag("event", nome, p);
     } catch (e) {}
   }
+  window.MED_EV = ev;   /* 14/12 · contagem do link do vídeo de apresentação (video-abertura.js) */
   /* conta "ações" (jogos, fases) do dia: é esse número que vai mostrar onde colocar o limite do plano grátis */
   function acao(nome, extra) {
     uso.acoes_hoje = (uso.acoes_hoje || 0) + 1; salva();

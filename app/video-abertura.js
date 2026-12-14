@@ -103,19 +103,20 @@ css.textContent =
 document.head.appendChild(css);
 
 /* ---------- 1 e 2 · o vídeo ao abrir ---------- */
-function abreVideo(depois){
+function abreVideo(depois, livre){
   if(document.getElementById("vx")) return;
   var d = document.createElement("div"); d.id = "vx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Vídeo de boas-vindas");
   d.innerHTML = '<video src="' + VID + '" poster="' + CAPA + '" playsinline preload="auto"></video><button type="button" class="vx-pula">Pular</button>';
   document.body.appendChild(d);
   var v = d.querySelector("video");
-  function fecha(como){ marca(como); try{ v.pause(); }catch(x){} d.remove(); if(typeof depois === "function") depois(); }
+  function fecha(como){ marca(como); conta(livre, como === "viu" ? "viu_ate_o_fim" : "fechou", v); try{ v.pause(); }catch(x){} d.remove(); if(typeof depois === "function") depois(); }
   v.addEventListener("ended", function(){ fecha("viu"); });
+  if(livre){ d.querySelector(".vx-pula").textContent = "Fechar"; }
   v.play().catch(function(){   /* o celular não deixou tocar com som sozinho: toca sem som e oferece o som */
     v.muted = true; v.play().catch(function(){});
     var b = document.createElement("button"); b.type = "button"; b.className = "vx-som"; b.textContent = "🔊 Ligar o som";
     b.onclick = function(){ v.muted = false; v.currentTime = 0; v.play().catch(function(){}); b.remove(); }; d.appendChild(b); });
-  d.querySelector(".vx-pula").onclick = function(){ try{ v.pause(); }catch(x){}
+  d.querySelector(".vx-pula").onclick = function(){ if(livre) return fecha("fechou"); try{ v.pause(); }catch(x){}
     var n = nome(), r = document.createElement("div"); r.className = "vx-recado";
     r.innerHTML = '<img src="' + PASTA + 'brisa-nova.jpg" alt="">' +
       '<p>' + (n ? "Olha, " + e(n) + ", não" : "Olha, não") + ' pula: se você pular o vídeo, não vai entender nada. Mas, se quiser pular, pode seguir.</p>' +
@@ -138,6 +139,16 @@ function talvezVideo(){
    Junto sai o eco da Fase 3 ("Lembra da surpresa que te mostrei?"), que só faz sentido com o vídeo.
    Para voltar: VIDEO_ESCONDIDO = false. Para ver só no teste: ?video no endereço. */
 var VIDEO_ESCONDIDO = true;
+/* 14/12 · Daniel 11h58 (OK_BOTAO_VIDEO_1412_1158): o vídeo de apresentação volta como LINK discreto na 1ª tela (nome + ano),
+   embaixo do botão principal. Sem tela nova, sem pausa: "Fechar" ou o fim do vídeo voltam à mesma tela.
+   Contagem anônima (GA + App·Passos): quem toca no link, quem vê até o fim e quem fecha antes (com os segundos vistos). */
+function conta(livre, acao, v){ if(!livre) return; var seg = 0; try{ seg = Math.round(v.currentTime || 0); }catch(x){}
+  var dados = { acao:acao, segundos:seg, publico:(function(){ try{ return localStorage.getItem("7e_publico") || ""; }catch(x){ return ""; } })() };
+  try{ if(window.MED_EV) window.MED_EV("video_apresentacao", dados); }catch(x){}
+  try{ if(typeof registraPassoApp === "function") registraPassoApp("video_apresentacao_" + acao, dados); }catch(x){} }
+window.VX_APRESENTA = function(){ if(document.getElementById("vx")) return; var box = document.getElementById("nanos"), a = +(box && box.dataset.a || 0) || anoGuardado();
+  if(VIDEO_IDADE) escolheVideo(a); abreVideo(null, true);
+  var d = document.getElementById("vx"); conta(true, "tocou", (d && d.querySelector("video")) || {}); };
 if(VIDEO_ESCONDIDO && !/[?&]video\b/.test(location.search)){ window.VX = { abre:abreVideo }; window.VX_PENDENTE = function(){ return false; }; return; }
 /* o vídeo entra logo depois do ano de nascimento (ou do "Prefiro não dizer") e, quando acaba, o app segue para a plantinha */
 if(VIDEO_IDADE){
