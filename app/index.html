@@ -1062,7 +1062,7 @@ const VERSAO = "app-v22";
 
 /* 28/11 · Bloco 7: os 7 jogos do corpo (Noção do corpo, Fase 2). O primeiro da lista é o da primeira vez; os outros 6 se revezam, um por dia. */
 const CORPO_JOGOS=[
-  {id:"aperta",     nome:"Aperta e solta",          missao:"apertar e soltar as mãos e os ombros · 45 segundos · revela como o seu corpo sente a diferença entre tenso e solto."},
+  {id:"aperta",     nome:"Aperta e solta",          missao:"apertar e soltar as mãos · 20 segundos · revela como o seu corpo sente a diferença entre tenso e solto."},
   {id:"massagem",   nome:"Massagem das mãos",       missao:"3 gestos de massagem nas próprias mãos · 50 segundos · revela o que as suas mãos gostam de sentir."},
   {id:"coracao",    nome:"Mão no coração",          missao:"uma mão no peito e outra na barriga, respirando fundo · 30 segundos · revela como o seu corpo responde à respiração."},
   {id:"carinho",    nome:"Carinho lento no braço",  missao:"passar a ponta dos dedos no braço, devagar e depois rápido · 40 segundos · revela que carinho a sua pele prefere."},
@@ -2007,7 +2007,7 @@ function saborear(p){
 function sigaSabor(){ clearTimeout(saborTm); pararSom(); avanca(); }
 const fraseJogo=s=>s.jogo===s.s?`Agora, o jogo do ${s.s}.`:/^Momento/.test(s.jogo)?`Agora, o ${s.jogo}.`:`Agora, o jogo ${["tato","paladar","olfato","equilibrio"].includes(s.id)?"do":"da"} ${s.s}: ${s.jogo}${/\?$/.test(s.jogo)?"":"."}`;
 const fraseGosto=(s,i)=>i===0&&NOME()?"Boa, "+NOME()+"! "+s.brisa:i===6&&NOME()?NOME()+", "+s.brisa.charAt(0).toLowerCase()+s.brisa.slice(1):s.brisa;
-const cabLongo=(s,dica)=>`<p class="brisafrase" style="--c:${s.cor}">${esc(fraseJogo(s))}</p><h2>${s.jogo}</h2>${NOITE_ACENDE?(s.jogo==="Aperta e solta"?`<p class="missao na-nz" style="--c:${s.cor}">Aperta forte, solta devagar. Três vezes. Repara no que muda.</p>`:""):`<p class="missao" style="--c:${s.cor};--cc:${claro(s.cor)}"><b>Missão:</b> ${s.missao}</p>`}<p class="dica">${dica}</p>`;   /* 11/12 · Noite (Nizan): sem a "Missão: ... revela" com tom de escola */
+const cabLongo=(s,dica)=>`<p class="brisafrase" style="--c:${s.cor}">${esc(fraseJogo(s))}</p><h2>${s.jogo}</h2>${NOITE_ACENDE?(s.jogo==="Aperta e solta"?`<p class="missao na-nz" style="--c:${s.cor}">Aperta forte, solta devagar. Duas vezes. Repara no que muda.</p>`:""):`<p class="missao" style="--c:${s.cor};--cc:${claro(s.cor)}"><b>Missão:</b> ${s.missao}</p>`}<p class="dica">${dica}</p>`;   /* 11/12 · Noite (Nizan): sem a "Missão: ... revela" com tom de escola */
 /* jogos com pouco texto: só o título e uma linha curta */
 /* 26/11: depois do prato, o momento do limão tem título próprio (o prato já foi montado). 28/11: "viagem" virou "Momento de sentir". */
 const cabSabor=dica=>`<h2 class="jtit">Momento do sabor</h2><p class="dica curta">${dica}</p>`;
@@ -2119,17 +2119,23 @@ const JOGOS={
      - errou: "Quase! Vamos ouvir de novo." (sem bronca); 2 erros seguidos: volta 1 nível com "Vamos com calma: sons um pouco mais diferentes";
      - termina ao acertar o nível 5 ou com 3 erros no total; o resultado é o maior nível que ela acertou.
      A barrinha com 5 bolinhas e "Nível X" fica o tempo todo no alto. O aviso só aparece quando o nível muda. */
-  audicao(s,fim){ const PARES=[[1046,262],[880,330],[784,440],[698,494],[659,554]], MAXE=3;   /* 01/12 (Paola): sons bem mais diferentes, principalmente nos primeiros níveis */ let lv=0, seguidos=0, erros=0, melhor=0;
-    const barra=()=>`<div class="aud-nv" role="status" aria-label="Nível ${lv+1} de 5" style="--nv:${COR_NIVEL[lv]}"><span class="aud-bol">${PARES.map((_,k)=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><b>Nível ${lv+1}</b></div>`;
+  /* 14/12 · ok do Daniel 12h42: 3 níveis (antes 5) e "Estou sem som agora": quem está no ônibus ou no trabalho joga pelas ondinhas
+     (a onda mais apertadinha é o som mais fino). Antes, Ester, Vicente e Vera pulavam este jogo. */
+  audicao(s,fim){ const PARES=[[1046,262],[784,440],[659,554]], MAXE=3; let semSom=false; delete resp.audicao_sem_som;
+    const onda=f=>{ const n=Math.max(2,Math.round(f/130)), w=72/(2*n); let d=`M0 18 Q${(w/2).toFixed(2)} 2 ${w.toFixed(2)} 18`; for(let i=2;i<=2*n;i++) d+=` T${(w*i).toFixed(2)} 18`; return d; };   /* 01/12 (Paola): sons bem mais diferentes, principalmente nos primeiros níveis */ let lv=0, seguidos=0, erros=0, melhor=0;
+    const barra=()=>`<div class="aud-nv" role="status" aria-label="Nível ${lv+1} de ${PARES.length}" style="--nv:${COR_NIVEL[lv]}"><span class="aud-bol">${PARES.map((_,k)=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><b>Nível ${lv+1}</b></div>`;
     const aviso=(txt,tipo)=>{ const a=document.createElement("div"); a.className="aud-aviso "+tipo; a.style.setProperty("--nv",COR_NIVEL[lv]); a.setAttribute("role","alert"); a.innerHTML=`<div>${txt}</div>`; document.body.appendChild(a);
       if(tipo==="sobe"){ try{ if(window.SFX) SFX("plim"); else [523,659,784].forEach((f,k)=>setTimeout(()=>tocaTom(f,.16),k*120)); }catch(e){} vibra([12,40,20]); }   /* 08/12 · prévia: Gentle Reminder Chime ao subir de nível */
       setTimeout(()=>a.classList.add("sai"),1700); setTimeout(()=>a.remove(),2100); };
     /* 11/12 · Faixa 7 (só na prévia): as duas ondinhas ficam iguais; antes a do 2º era mais apertada e "entregava" qual é o fino. Agora é só ouvindo. */
     const rod=(mudou)=>{ const [alto,baixo]=PARES[lv], primeiroFino=Math.random()<.5, fA=primeiroFino?alto:baixo, fB=primeiroFino?baixo:alto;
-    mostra(`${cab(s,"Diga qual som é mais fino.")}${barra()}
-      <div class="sons"><button class="som um" id="s1"><span class="nsom">1</span><svg class="onda" viewBox="0 0 72 36"><path d="M0 18 Q9 2 18 18 T36 18 T54 18 T72 18" fill="none" stroke="#4aa8ff" stroke-width="3"/></svg>Ouvir o primeiro</button>
-      <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="${NOITE_ACENDE?"M0 18 Q9 2 18 18 T36 18 T54 18 T72 18":"M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18"}" fill="none" stroke="#f5c542" stroke-width="3"/></svg>Ouvir o segundo</button></div>
-      <div class="opts"><button class="opt" data-k="1">O primeiro é mais fino</button><button class="opt" data-k="2">O segundo é mais fino</button></div><div class="res" id="res"></div>`, c=>{
+    const ondaA=semSom?onda(fA):"M0 18 Q9 2 18 18 T36 18 T54 18 T72 18", ondaB=semSom?onda(fB):(NOITE_ACENDE?"M0 18 Q9 2 18 18 T36 18 T54 18 T72 18":"M0 18 Q4.5 4 9 18 T18 18 T27 18 T36 18 T45 18 T54 18 T63 18 T72 18");
+    mostra(`${cab(s,semSom?"Olhe as ondinhas: a mais apertadinha é o som mais fino.":"Diga qual som é mais fino.")}${barra()}
+      <div class="sons${semSom?" mudo":""}"><button class="som um" id="s1"><span class="nsom">1</span><svg class="onda" viewBox="0 0 72 36"><path d="${ondaA}" fill="none" stroke="#4aa8ff" stroke-width="3"/></svg>${semSom?"Primeira onda":"Ouvir o primeiro"}</button>
+      <button class="som dois" id="s2"><span class="nsom">2</span><svg class="onda" viewBox="0 0 72 36"><path d="${ondaB}" fill="none" stroke="#f5c542" stroke-width="3"/></svg>${semSom?"Segunda onda":"Ouvir o segundo"}</button></div>
+      <div class="opts"><button class="opt" data-k="1">O primeiro é mais fino</button><button class="opt" data-k="2">O segundo é mais fino</button></div><div class="res" id="res"></div>
+      ${semSom?"":`<div><button type="button" class="slink aud-mudo">Estou sem som agora</button></div>`}`, c=>{
+      const bm=c.querySelector(".aud-mudo"); if(bm) bm.onclick=()=>{ click(); semSom=true; resp.audicao_sem_som=true; rod(); };
       if(mudou==="sobe") aviso(`Nível ${lv+1} · Agora os sons estão mais parecidos`,"sobe");
       if(mudou==="desce") aviso("Vamos com calma: sons um pouco mais diferentes","desce");
       const toca=(b,f)=>{ tocaTom(f,.3); vibra(8); b.classList.add("tocando"); setTimeout(()=>b.classList.remove("tocando"),350); }; /* som curto (18/11): 0,3 s */
@@ -2292,14 +2298,15 @@ const JOGOS={
           c.querySelector("#cj").insertAdjacentHTML("beforeend",`<p class="fala2">${resposta}</p>`); fala(c,resposta);
           vibra([10,40,10]); corpoFeito(J.id); fim(2800); }); }); };   /* 04/12 noite: mostra a frase da Brisa e passa sozinho */
     const R={
-      /* 1 · Aperta e solta (45 s): 3 voltas de 15 s — mãos, mãos de novo, ombros. Aperta 5 s (vibra sem parar / luz forte), solta e sente 10 s. */
-      aperta(){ const V=[["maos","Aperte bem forte...","Agora solte. Sente a diferença?","Feche as mãos com força."],["maos","De novo: aperte bem forte...","Agora solte. Sente a diferença?","Mais uma vez, as mãos."],["ombros","Agora suba os ombros até as orelhas... bem forte...","Agora solte. Sente a diferença?","Agora os ombros."]];
-        abre("Sente-se com as mãos no colo. Você vai apertar e soltar 3 vezes.",()=>{ let k=0;
-          const volta=()=>{ if(k>=V.length) return agora(); const [p,ap,so,sub]=V[k++]; let n=5;
-            tela(`${foto(p+"-aperta",sub)}<p class="cj-fala" id="cjfala"></p><div class="cj-conta" id="cjn">5</div>`, c=>{
-              fala(c,[sub,ap]); forte(c,5000); const it=I(()=>{ n--; const e=c.querySelector("#cjn"); if(e) e.textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
-              T(()=>{ suave(c); trocaFoto(c,p+"-solta","Mãos e ombros soltos");
-                c.querySelector("#cjn").textContent=""; fala(c,so); T(volta,10000); },5000); }); };
+      /* 1 · Aperta e solta (20 s): 2 voltas de 10 s, só as mãos (dá para fazer no ônibus ou no trabalho, sem ninguém notar).
+         Aperta 4 s (vibra sem parar / luz forte), solta e sente 6 s. 14/12 · ok do Daniel 12h42: antes eram 45 s com os ombros; Ester, Vicente e Vera pulavam. */
+      aperta(){ const V=[["maos","Aperte bem forte...","Agora solte. Sente a diferença?","Feche as mãos com força."],["maos","De novo: aperte bem forte...","Agora solte. Sente a diferença?","Mais uma vez, as mãos."]], AP=4;
+        abre("Sente-se com as mãos no colo. Você vai apertar e soltar as mãos 2 vezes.",()=>{ let k=0;
+          const volta=()=>{ if(k>=V.length) return agora(); const [p,ap,so,sub]=V[k++]; let n=AP;
+            tela(`${foto(p+"-aperta",sub)}<p class="cj-fala" id="cjfala"></p><div class="cj-conta" id="cjn">${AP}</div>`, c=>{
+              fala(c,[sub,ap]); forte(c,AP*1000); const it=I(()=>{ n--; const e=c.querySelector("#cjn"); if(e) e.textContent=n>0?n:""; if(n<=0) clearInterval(it); },1000);
+              T(()=>{ suave(c); trocaFoto(c,p+"-solta","Mãos soltas");
+                c.querySelector("#cjn").textContent=""; fala(c,so); T(volta,6000); },AP*1000); }); };
           volta(); }); },
       /* 2a · Massagem das mãos (50 s): 3 gestos, um por tela, ~15 s cada, com botão "Pronto" */
       massagem(){ const G=[["massagem-palma","Com o polegar, aperte devagar a palma da outra mão, fazendo bolinhas."],["massagem-dedos","Agora puxe devagar cada dedo, do polegar até o mindinho."],["massagem-esfrega","Agora esfregue uma mão na outra, bem gostoso."]];
