@@ -290,7 +290,7 @@ function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(ho
     seu_10:F.dez ? { o_que:F.dez.rotulo, quando:quandoDaLista(F.dez.quando), por_que:F.dez.porque } : null,
     ama_e_quase_nunca_faz:(t.itens || []).map(function(id){ return (window.TESOURO_NOMES || {})[id] || null; }).filter(Boolean),
     o_que_atrapalha:listaFixa(t.atrapalha, ATRAPALHA), ama_e_faz:(t.amaSempre || []).slice(0, 8),
-    rotina:(((js("7e_rotina") || {}).momentos) || []).map(function(m){ return ROTINA[m]; }).filter(Boolean),
+    rotina:(((js("7e_rotina") || {}).momentos) || []).map(function(m){ return ROTINA[m] || (((window.LUZIA_ROTINA || {}).momentos || []).filter(function(x){ return x[0] === m; })[0] || [])[1]; }).filter(Boolean),   /* 14/12: momentos só do app da Luzia */
     gostou_de_fazer:s.historico.filter(function(x){ return x.nota >= 8; }).map(function(x){ return x.texto; }).slice(-10),
     mais_ama:maisAma(s).map(function(m){ return { o_que:m.o_que, vezes:m.vezes, provas:m.provas.slice(0, 4) }; }),
     naos:F.naos.concat(naosF7), ja_sugerido:s.historico.filter(function(x){ return x.quando >= h14 && x.texto; }).map(function(x){ return x.texto; }).concat(F.vistos) }; }

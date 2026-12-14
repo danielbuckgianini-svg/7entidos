@@ -1,10 +1,105 @@
 /* 14/12 · APP DA LUZIA (ambiente 2, mulheres de 18 a 29) · Sala 33.
    Só carrega para quem entrou pelo link 7entidos.com.br/luzia (ou /app/?amb=luzia). O app da Yara não lê este arquivo.
-   Tudo o que é só da Luzia mora aqui (textos, ajustes de tela) e em luzia.css. O que ainda depende do escopo final
-   (conversa Henrique + Bento + Nizan) fica nas tabelas do começo deste arquivo, fáceis de trocar. */
+   Tudo o que é só da Luzia mora aqui (textos, ajustes de tela) e em luzia.css.
+
+   O QUE DEPENDE DO ESCOPO FINAL (conversa Henrique + Bento + Nizan) está nas TABELAS logo abaixo: é só trocar o texto
+   da direita (ou apagar a linha) e subir. Fonte dos textos: Nizan, pendencias/nizan-olhar-luzia-1412 (14/12 12h43-13h13).
+   Como funciona: o app desenha a tela igual ao da Yara e, só aqui, as frases da esquerda viram as da direita
+   na tela (o que fica guardado nas respostas continua com o código de sempre, para a análise e a IA não mudarem). */
 (function(){
   if(window.AMBIENTE !== "luzia") return;
-  document.documentElement.classList.add("amb-luzia");
+  var raiz = document.documentElement;
+  raiz.classList.add("amb-luzia");
   try{ document.title = "7entidos · app da Luzia"; }catch(e){}
   try{ if(localStorage.getItem("7e_publico") !== "luzia") localStorage.setItem("7e_publico", "luzia"); }catch(e){}
+
+  /* ---------- TABELA 1 · frases trocadas na tela (hoje → app da Luzia) ---------- */
+  var TROCAS = [
+    /* Entrada e F0 */
+    ["Comece agora: são só poucos minutos.", "Leva uns 7 minutos. Dá pra fazer no ônibus."],
+    ["Seus 7 sentidos estão esperando por você.", "Descubra o que te faz bem e ganhe um retrato seu."],
+    ["Agora você vai ganhar a sua plantinha do crescimento.", "Aqui você ganha uma plantinha que cresce com você."],
+    ["O 7entidos nunca pede senha, dinheiro nem dados do banco.", "O 7entidos nunca pede senha nem dados do banco."],
+    /* F1 */
+    ["Fotos antigas de família", "Fotos de um dia bom no celular"],
+    ["Vejo novela ou série", "Vejo série ou vídeo no celular"],
+    ["Vou à igreja", "Vou à igreja ou a um grupo"],
+    ["De manhã cedo, antes da casa acordar", "De manhã cedo"],
+    ["O que tem gosto de lembrança mexe com você.", "O que traz memória boa mexe com você."],
+    /* F2 */
+    ["Uma estante de livros antigos", "Uma livraria ou um sebo"],
+    /* F3 · a régua */
+    ["Tomar um café com a vizinha", "Tomar um café com uma amiga"],
+    ["Sentar na praça e olhar o movimento", "Sentar num café e ver o movimento"],
+    ["Escolher a roupa do dia com calma", "Montar um look que eu curti"],
+    ["Ver novela comentando com alguém", "Ver série comentando no grupo"],
+    ["Ver a casa limpinha no fim do dia", "Ver o quarto arrumado no fim do dia"],
+    ["Dar bom-dia para o pessoal do bairro", "Mandar bom-dia no grupo"],
+    ["Mudar um móvel de lugar", "Mudar o quarto de lugar"],
+    ["Ouvir o rádio na estação que eu gosto", "Ouvir a minha playlist"],
+    ["Pegar a correspondência", "Buscar uma encomenda"],
+    ["Escolher entre dois pacotes de arroz iguais", "Escolher entre dois tons de esmalte iguais"],
+    ["ouvir uma música antiga que marcou", "ouvir a música que marcou o meu ano"],
+    ["flor de laranjeira", "perfume novo"],
+    ["chá de canela", "açaí bem gelado"],
+    /* F4 · motivos */
+    ["Trocar mudas e conversar com as vizinhas", "Trocar mudas e dicas com as amigas"],
+    ["Troco mudas e conversa com as vizinhas", "Troco mudas e dicas com as amigas"],
+    ["Terminar aquele tricô ou crochê ouvindo a chuva", "Terminar aquela série ouvindo a chuva"],
+    ["Terminar aquele livro ou bordado", "Terminar aquele livro"],
+    ["Termino aquele livro ou bordado", "Termino aquele livro"],
+    ["Sentir o tempero de antigamente", "Sentir o tempero da casa da vó"],
+    ["Sinto o tempero de antigamente", "Sinto o tempero da casa da vó"],
+    ["Decido ficar quietinha no meu canto", "Decido ficar no meu canto"],
+    ["Ficar quietinha no meu canto", "Ficar no meu canto"],
+    ["Ficar abraçadinha com alguém no sofá", "Ficar abraçada com alguém no sofá"],
+    ["Fico abraçadinha com alguém no sofá", "Fico abraçada com alguém no sofá"],
+    ["Às vezes vir junto um docinho ou presente", "Às vezes vir junto um presente"],
+    ["Às vezes vem junto um docinho ou presente", "Às vezes vem junto um presente"],
+    ["Dançar com o par ou com a turma", "Dançar com as amigas"],
+    ["Danço com o par ou com a turma", "Danço com as amigas"],
+    ["Ter petisco gostoso no baile", "Ter um drink gostoso na festa"],
+    ["No baile tem petisco gostoso", "Na festa tem um drink gostoso"],
+    /* F5 · testes */
+    ["ver a novela preferida", "ver a série preferida"],
+    ["ajudar a vizinha com as sacolas", "ajudar uma amiga numa mudança"],
+    /* F6 e Coringas */
+    ["E se uma vizinha pedisse ajuda no jardim?", "E se uma amiga pedisse ajuda numa mudança?"],
+    ["Ouvir a música de quando era jovem", "Ouvir a música que marcou o meu ano"],
+    ["Dançar música antiga na sala", "Dançar sozinha no quarto"],
+    ["Rever fotos antigas com alguém da família", "Rever a galeria do celular com alguém da família"],
+    ["Rever fotos antigas sozinha", "Rever a galeria do celular sozinha"],
+    ["Rever fotos antigas", "Rever a galeria do celular"],
+    ["Aprenda um ponto novo de tricô ou crochê.", "Aprenda um traço novo de desenho."],
+    /* F7 · ganchos e surpresas prontas */
+    ["Antes da novela", "Antes de abrir as redes"],
+    ["Na volta da igreja", "Na volta pra casa"],
+    ["Quando estiver cuidando de alguém", "No caminho pra aula ou pro trabalho"],
+    ["Pega uma foto antiga e conta a história dela para alguém.", "Manda uma foto de um dia bom pra quem estava nele."],
+    ["música da sua juventude", "música que mais tocou no seu ano"],
+    ["filme que marcou a sua juventude", "filme que você mais indicou pros amigos"]
+  ];
+  /* ---------- TABELA 2 · rotina da F1: momentos que entram só no app da Luzia (Nizan F1, item 3 e 4) ---------- */
+  window.LUZIA_ROTINA = {
+    momentos: [["estudo","Estudo ou faço faculdade"], ["treino","Vou à academia ou treino"], ["redes","Mexo nas redes sociais"]],
+    horas: [["madrugada","De madrugada"]]
+  };
+
+  TROCAS.sort(function(a, b){ return b[0].length - a[0].length; });   /* a frase mais longa primeiro */
+  function troca(t){ if(!t || t.length < 4) return t; var s = t;
+    for(var i = 0; i < TROCAS.length; i++){ if(s.indexOf(TROCAS[i][0]) >= 0) s = s.split(TROCAS[i][0]).join(TROCAS[i][1]); }
+    return s; }
+  var PULA = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, NOSCRIPT:1 };
+  function passa(no){
+    if(no.nodeType === 3){ var v = no.nodeValue; if(v === no._lz) return; var n = troca(v); no._lz = n; if(n !== v) no.nodeValue = n; return; }   /* _lz: já trocado (não troca duas vezes) */
+    if(no.nodeType !== 1 || PULA[no.nodeName]) return;
+    for(var f = no.firstChild; f; f = f.nextSibling) passa(f); }
+  window.LUZIA_TROCA = troca;
+  function liga(){
+    passa(document.body);
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if(m.type === "characterData") passa(m.target);
+      else for(var i = 0; i < m.addedNodes.length; i++) passa(m.addedNodes[i]); }); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true }); }
+  if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
 })();
