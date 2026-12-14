@@ -68,9 +68,10 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "rei-pistas-1312" }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "vagas-100-1312" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
+    if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
     if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
     if (url.pathname === "/f7" && request.method === "POST") return f7(request, env, cors, origin);
     if (url.pathname === "/f6" && request.method === "POST") return f6(request, env, cors, origin);
@@ -436,4 +437,24 @@ async function f6(request, env, cors, origin) {
   if (!pontes.length) return responderUsarBanco(cors, { motivo: "nenhuma ponte passou na conferência", jogadas });
   return new Response(JSON.stringify({ status: "ok", pontes: pontes.slice(0, 3), retrato, jogadas, modelo, ms: Date.now() - t0,
     uso: { entrada: tIn, saida: tOut }, custo_usd: Number(custo.toFixed(5)) }), { status: 200, headers: cors });
+}
+
+/* ===================== 13/12 21h20 · Daniel: campanha "grátis até domingo para as 100 primeiras convidadas" =====================
+   O app manda só um número aleatório do celular (nada da pessoa). As 100 primeiras ganham vaga; da 101ª em diante, a trava volta.
+   Depois do domingo 20/12 (23h59 de Brasília) a campanha acaba para todas (isso o app confere sozinho). */
+const VAGAS_MAX = 100, VAGAS_FIM = Date.UTC(2026, 11, 21, 3, 0, 0);
+async function vaga(request, env, cors, origin) {
+  if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response('{"erro":"Origem não autorizada"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
+  let d; try { d = await request.json(); } catch { d = {}; }
+  const id = typeof d.id === "string" && /^[a-z0-9]{12,40}$/.test(d.id) ? d.id : null;
+  const total = Number((await env.MEMORIA.get("vagas:total")) || "0");
+  if (Date.now() >= VAGAS_FIM) return new Response(JSON.stringify({ status: "acabou", total }), { status: 200, headers: cors });
+  if (!id) return new Response('{"status":"erro"}', { status: 400, headers: cors });
+  const ja = await env.MEMORIA.get("vagas:id:" + id);
+  if (ja) return new Response(JSON.stringify({ status: "ok", n: Number(ja), total }), { status: 200, headers: cors });
+  if (total >= VAGAS_MAX) return new Response(JSON.stringify({ status: "cheio", total }), { status: 200, headers: cors });
+  const n = total + 1;
+  await env.MEMORIA.put("vagas:total", String(n));
+  await env.MEMORIA.put("vagas:id:" + id, String(n), { expirationTtl: 40 * 86400 });
+  return new Response(JSON.stringify({ status: "ok", n, total: n }), { status: 200, headers: cors });
 }

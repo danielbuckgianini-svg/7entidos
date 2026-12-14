@@ -84,19 +84,36 @@ function presenteB(){
   var s = estado(), a7 = s.abriu[7] != null ? s.abriu[7] : (s.abriuPlano && s.abriuPlano[7]);
   return a7 == null || diaDe(agora()) - diaDe(a7) < OFERTA_DIAS;
 }
-/* 13/12 21h08 · Daniel: a trava de cobrança da Fase 2 sai para TODO MUNDO (antes só no link B). O app fica grátis e inteiro por 7 dias,
-   contados do 1º acesso de cada pessoa (guardado no celular). Nesses dias ela usa o app como quem tem a Recarga, sem pagar, e a Recarga não aparece.
-   Depois dos 7 dias, o plano volta a ser o Grátis (as fases já abertas continuam abertas) e a Recarga aparece, do mesmo jeito do link B. Preço e pagamento não mudam.
-   Quem já usava o app antes: conta do registro mais antigo que o celular guarda (fim ou abertura de fase); sem nenhum, de hoje. */
-var K_PRIMEIRO = "7e_primeiro_acesso", GRATIS_DIAS = 7;
-function primeiroAcesso(){ var v = null; try{ v = Number(localStorage.getItem(K_PRIMEIRO)) || null; }catch(e){}
-  if(v) return v;
-  var L = [], s = estado(), c = ler("7e_liberacao_comecou") || {};
-  [s.fim, s.abriu, s.abriuPlano || {}, c].forEach(function(o){ Object.keys(o || {}).forEach(function(k){ var x = Number(o[k]); if(x > 0) L.push(x); }); });
-  v = L.length ? Math.min.apply(null, L.concat([Date.now()])) : Date.now();
-  try{ localStorage.setItem(K_PRIMEIRO, String(v)); }catch(e){} return v; }
-try{ primeiroAcesso(); }catch(e){}
-function presente7(){ try{ return diaDe(agora()) - diaDe(primeiroAcesso()) < GRATIS_DIAS; }catch(e){ return false; } }
+/* 13/12 21h08 e 21h20 · Daniel: a trava de cobrança da Fase 2 sai para TODO MUNDO (antes só no link B): o app fica grátis e inteiro
+   ATÉ O PRÓXIMO DOMINGO (20/12, 23h59 de Brasília), para as 100 primeiras convidadas. Nesses dias ela usa o app como quem tem a Recarga,
+   sem pagar. Onde aparece a Recarga, um aviso com contagem regressiva (GRATIS_AVISO). Depois do domingo, o plano volta a ser o Grátis
+   (as fases já abertas continuam abertas) e a Recarga volta, do mesmo jeito do link B. Preço e pagamento não mudam. */
+var GRATIS_ATE = Date.UTC(2026, 11, 21, 3, 0, 0);   /* 21/12 00h00 em Brasília = fim do domingo 20/12 */
+/* 13/12 21h25 · Daniel: "da 101ª em diante, trava; depois de domingo, acaba a campanha". As vagas são contadas no servidor (/vaga):
+   o celular manda só um número aleatório dele. Sem resposta do servidor (sem internet, ou servidor antigo), ela segue grátis e o app pergunta de novo na próxima vez. */
+var K_VAGA = "7e_vaga", K_VAGA_ID = "7e_vaga_id", VAGA_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/vaga";
+function vagaGuardada(){ return ler(K_VAGA); }
+function semVaga(){ var v = vagaGuardada(); return !!(v && v.status === "cheio"); }
+function presente7(){ return agora() < GRATIS_ATE && !semVaga(); }
+(function pedeVaga(){ try{
+  if(Date.now() >= GRATIS_ATE) return; var v = vagaGuardada(); if(v && (v.status === "ok" || v.status === "cheio")) return;
+  var id = localStorage.getItem(K_VAGA_ID); if(!id){ id = ""; while(id.length < 24) id += Math.random().toString(36).slice(2); id = id.slice(0, 24); localStorage.setItem(K_VAGA_ID, id); }
+  fetch(VAGA_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ id:id }) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ if(j && (j.status === "ok" || j.status === "cheio")) grava(K_VAGA, { status:j.status, n:j.n || null, em:Date.now() }); })
+    .catch(function(){});
+}catch(e){} })();
+function faltaTxt(ms){ var m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
+  return d > 0 ? d + (d === 1 ? " dia, " : " dias, ") + h + " h e " + mi + " min" : h > 0 ? h + " h e " + mi + " min" : mi + " min"; }
+window.GRATIS_AVISO = function(){ if(!presente7()) return "";
+  if(!document.getElementById("gd-css")){ var st = document.createElement("style"); st.id = "gd-css";
+    st.textContent = ".gd-aviso{margin:12px auto;max-width:440px;padding:14px 16px;border-radius:18px;border:1.5px solid #F5C542;background:rgba(245,197,66,.12);color:#F4ECDC;text-align:center;font:700 18px/1.4 'Nunito Sans',Manrope,system-ui,sans-serif}" +
+      ".gd-aviso b{color:#F5C542}.gd-aviso .gd-conta{display:block;margin-top:6px;font-size:22px;font-weight:800;color:#F5C542}";
+    (document.head || document.documentElement).appendChild(st); }
+  if(!window._gdTick){ window._gdTick = setInterval(function(){ var f = GRATIS_ATE - agora();
+    document.querySelectorAll(".gd-conta").forEach(function(el){ el.textContent = f > 0 ? "Faltam " + faltaTxt(f) : "Terminou"; }); }, 30000); }
+  var v = vagaGuardada(), sua = v && v.status === "ok" ? " A sua vaga está garantida." : "";
+  return '<div class="gd-aviso" role="note">Tudo grátis até domingo, 20/12, para as <b>100 primeiras convidadas</b>.' + sua + '<span class="gd-conta">Faltam ' + faltaTxt(GRATIS_ATE - agora()) + '</span></div>'; };
 function plano(){
   var t = agora(), pv = previa();
   if(jornada() && !pv.plano) return { tipo:"premium", ate:t + (window.VIP ? 30 : 3650)*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
@@ -108,7 +125,7 @@ function plano(){
   });
   if(ativo) return { tipo:ativo.tipo, ate:ativo.ate, anterior:null };
   if(!pv.plano && presenteB()) return { tipo:"pro", ate:null, anterior:null, oferta:"depois" };   /* link B: Recarga de presente até a oferta */
-  if(!pv.plano && presente7()) return { tipo:"pro", ate:null, anterior:anterior, oferta:"depois", gratis7:true };   /* 13/12 21h08: 7 dias grátis e inteiro para todo mundo */
+  if(!pv.plano && presente7()) return { tipo:"pro", ate:null, anterior:anterior, oferta:"depois", gratis7:true };   /* 13/12 21h20: grátis e inteiro para todo mundo até o domingo 20/12 */
   return { tipo:"gratis", ate:null, anterior:anterior };
 }
 
