@@ -120,6 +120,8 @@ const css=document.createElement("style"); css.textContent=`
 .ti-aviso{font-size:15px;color:var(--azul);margin:12px auto 0;max-width:420px}
 .ti-faltam{text-align:center;font-size:20px;font-weight:700;color:var(--luz-acao,#f5c542);margin:2px 0 10px}
 .ti-com{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:16px auto 0}
+/* 14/12 · Vera: "Mandar para uma amiga" colado no "Seguir para a Fase 6" abria o compartilhar sem querer: agora fica bem separado, embaixo */
+.ti-com .ti-manda{margin-top:44px;align-self:center}
 /* 11/12 · Sala 33, faixa 2 (só na prévia, html.noiteA): no Quiz o nome da foto aparecia 2 vezes (a pílula da Noite + o texto,
    que o acessivel.css forçava a 18 px). Fica só a pílula. */
 html.noiteA .ti-quiz .rg-opf .rg-cap{font-size:0!important}
@@ -367,7 +369,7 @@ function tiResultado(novo, jaCruzou){ window.rgTopo("seu tipo");
     ${PREVIA?tiFechoHTML():tiResultadoHTML()}
     ${novo&&window.plantaFestaHTML?plantaFestaHTML(5):""}
     ${PREVIA?`<div class="ti-com">${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6 →</button>`:voltaMapa()}
-      ${TI.confirmou&&!TI.negou?`<button class="slink" type="button" onclick="tiCompartilha()">Mandar para uma amiga</button>`:""}</div>`
+      ${TI.confirmou&&!TI.negou?`<button class="slink ti-manda" type="button" onclick="tiCompartilha()">Mandar para uma amiga</button>`:""}</div>`
     :`<div class="ti-com"><button class="btn" type="button" onclick="tiCompartilha()">Compartilhar</button>
     ${typeof window.f6Abre==="function"?`<button class="btn" type="button" onclick="click();f6Abre()">Seguir para a Fase 6</button>`:voltaMapa()}</div>`}`); }
 /* duas escolhas dela, das Fases 1 e 4, que ligam ao tipo (só o que ela escolheu) */

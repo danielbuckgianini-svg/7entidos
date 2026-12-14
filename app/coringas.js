@@ -584,6 +584,10 @@ function joga(n, segue){
   /* 14/12 · Daniel (COMANDO_UNICO item 2a, Vicente): quem tem a família forte na Fase 1 (nota 7+) vê família já na 1ª rodada do Coringa 1 */
   if(n === 1 && st.notas.familia >= 7 && c.pode("familia")){ st.alvos = st.alvos.filter(function(x){ return x.h !== "familia"; });
     st.alvos.unshift({ h:"familia", base:st.notas.familia, de:"Fase 1 (família)", pri:4 }); st.alvos = st.alvos.slice(0, 3); }
+  /* 14/12 · Vera: o Coringa 3 não conversava com quem ama flor, casa e família (só cachoeira, mar, cinema, feira).
+     Se ela deu 8 ou mais a família ou a cuidar (flores, horta, cozinhar para a casa), a mais forte das duas entra como 1ª hipótese do C3. */
+  if(n === 3){ var cs = ["familia", "cuidar"].filter(function(h){ return st.notas[h] >= 8 && c.pode(h); }).sort(function(a, b){ return st.notas[b] - st.notas[a]; })[0];
+    if(cs){ st.alvos = st.alvos.filter(function(x){ return x.h !== cs; }); st.alvos.unshift({ h:cs, base:st.notas[cs], de:"fases anteriores (" + cs + ")", pri:4 }); st.alvos = st.alvos.slice(0, c.max || 3); } }
   if(!st.alvos.length) throw new Error("sem hipóteses");
   salvaParcial(st);
   abre(); roda(st); }
