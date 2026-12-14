@@ -26,6 +26,8 @@
     <!-- ID de publicidade: LIGADO (nov/2026) para o Meta medir e otimizar as campanhas de instalacao.
          Declarado no Play Console: Conteudo do app > ID de publicidade = Sim. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!-- 05/12 · avisos da Visita do dia (Android 13 ou mais novo pede licença) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     
 
@@ -190,8 +192,8 @@
         <service android:name="androidx.browser.customtabs.PostMessageService"
             android:exported="true"/>
 
-        <!-- 02/12 · ligado sempre: a cobranca do Google Play passa por este servico
-             (as notificacoes continuam desligadas em enableNotifications = false) -->
+        <!-- 02/12 · ligado sempre: a cobranca do Google Play passa por este servico.
+             05/12 · avisos ligados (enableNotifications = true): o lembrete da Visita do dia chega com o nome do app -->
         <service
             android:name=".DelegationService"
             android:enabled="true"
@@ -199,11 +201,18 @@
 
             
 
+            <meta-data
+                android:name="android.support.customtabs.trusted.SMALL_ICON"
+                android:resource="@drawable/ic_notification_icon" />
+
             <intent-filter>
                 <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </service>
+
+        <!-- 05/12 · pede a licença de avisos do Android quando a página pede (Notification.requestPermission) -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" />
 
         <!-- ===== 02/12 · Cobranca do Google Play (igual ao que o Bubblewrap gera com "playBilling") ===== -->
         <activity
