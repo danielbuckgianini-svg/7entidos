@@ -18,7 +18,7 @@ if(typeof PREVIA==="undefined" || !PREVIA) return;
    Tato: Texturas (qual dá vontade de pegar) + Bolhinhas só se ela quiser. Visão: "O que você viu primeiro?". */
 const SEQ = {
   tato:  (typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE) ? [["texturas","Texturas"]] : [["texturas","Texturas"],["bolhinhas","Bolhinhas"]],   /* 11/12 · encurtar F2: sem bolhinhas na Noite */
-  visao: [["vaso","O que você viu primeiro?"]]
+  visao: [["vaso","O que você viu primeiro?"],["escondido","Quem está escondido?"]]   /* 14/12 · Daniel 12h26: + 'Quem está escondido?' */
 };
 const NOME_SENT = {tato:"Tato", visao:"Visão"};
 /* nomes que aparecem no resumo da Fase 2 */
@@ -38,6 +38,16 @@ css.textContent = `
 .f2j-ouvir .btn{min-height:56px;font-size:19px;padding:0 22px}
 .f2j-res{min-height:30px;font-size:20px;font-weight:700;margin:12px 0 6px;color:var(--creme)}
 .f2j-acoes{display:grid;gap:12px;max-width:420px;margin:14px auto 0}
+.f2j-esc{position:relative;width:min(100%,340px);aspect-ratio:1;margin:10px auto 0;border-radius:16px;overflow:hidden;background:#000;cursor:pointer;touch-action:manipulation;box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.f2j-esc canvas{display:block;width:100%;height:100%}
+.f2j-esc .f2j-escvai{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto;max-width:90%;min-height:56px;padding:0 22px;white-space:nowrap}
+.f2j-escbar{height:8px;max-width:340px;margin:12px auto 0;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.f2j-escbar i{display:block;height:100%;width:0;background:#F5C542}
+.f2j-escq{max-width:420px;margin:14px auto 0;background:#F4ECDC;color:#0A1128;border-radius:18px;padding:14px}
+.f2j-escq h3{margin:0 0 10px;font-size:21px;line-height:1.25;color:#0A1128!important;text-shadow:none!important}
+.f2j-escops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f2j-escops .f2j-escop{all:unset;cursor:pointer;box-sizing:border-box;min-height:56px;width:100%;border-radius:14px;background:#fff;color:#0A1128;font:700 18px 'Nunito Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 0 0 1.5px rgba(10,17,40,.3)}
+.f2j-escops .f2j-escop:focus-visible{outline:3px solid #F5C542;outline-offset:2px}
+.f2j-escops .f2j-escop.certo{background:#2f9e63;color:#fff}.f2j-escops .f2j-escop.errado{background:#c8452f;color:#fff}
 .f2j-acoes .btn{width:100%;box-sizing:border-box;min-height:58px}
 /* texturas */
 .f2j-tex{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:0 auto}
@@ -108,7 +118,7 @@ function sequencia(s,fim,JS){
     window.VOLTA_SUB = meu>0 ? ()=>{ k=meu-1; vai(); } : null;
     JS[meu](s,meu,()=>{ if(k!==meu) return; window.PULA_SUB=null; k=meu+1; setTimeout(vai,900); }); };
   const fecha=()=>{ window.PULA_SUB=null; window.VOLTA_SUB=null;
-    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: ${s.id==="tato"?"os jogos do tato":"o jogo do olhar"}.</h2><p class="dica curta">${esc(proximo(s))}</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
+    mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Pronto: ${s.id==="tato"?"os jogos do tato":"os jogos do olhar"}.</h2><p class="dica curta">${esc(proximo(s))}</p>`, ()=>{ try{ avisoFim(); }catch(e){} fim(1600); }); };
   vai(); }
 
 /* ======================= TATO ======================= */
@@ -232,6 +242,64 @@ function jVaso(s,k,pronto){ const t0=Date.now(); let toques=0;
           guarda("vaso",{r:v, viuOOutro:b2.dataset.o==="sim", ms, msTotal:Date.now()-t0, toques, fim:"terminou"});
           c2.querySelector("#res").textContent = b2.dataset.o==="sim" ? "Isso! A mesma figura, dois jeitos de ver." : "Tudo bem. Cada um vê de um jeito."; pronto(); }); }); }); }); }
 
+/* 14/12 · Daniel 12h26 (prévia 'Quem está escondido?' aprovada): ilusão de movimento. Parada, a tela é só chuvisco de traços coloridos;
+   ela toca, os traços de dentro do bicho andam para cima e os de fora para baixo, e o bicho aparece. Depois de 4 s:
+   "Você reconhece esse bicho?" com 4 opções. "Parar" faz sumir de novo. Um bicho por público: borboleta (Luzia), gato (Duda), coruja (Yara). */
+const ESC_BICHO={
+  luzia:{bicho:"uma borboleta",certo:"Borboleta",op:["Passarinho","Borboleta","Abelha","Flor"],
+    f:[["ell",0.3,0.34,0.22,0.14,40,1],["ell",0.7,0.34,0.22,0.14,-40,1],["ell",0.35,0.66,0.15,0.11,-35,1],["ell",0.65,0.66,0.15,0.11,35,1],["ell",0.5,0.52,0.05,0.27,0,1],["bar",0.49,0.28,0.38,0.1,0.035,1],["bar",0.51,0.28,0.62,0.1,0.035,1]]},
+  duda:{bicho:"um gato",certo:"Gato",op:["Cachorro","Coelho","Gato","Raposa"],
+    f:[["ell",0.47,0.68,0.21,0.23,0,1],["ell",0.47,0.34,0.16,0.145,0,1],["poly",[[0.32,0.29],[0.33,0.09],[0.45,0.21]],1],["poly",[[0.62,0.29],[0.61,0.09],[0.49,0.21]],1],["tube",[[0.6,0.88],[0.75,0.88],[0.85,0.8],[0.87,0.68],[0.83,0.56],[0.78,0.5]],0.075,1]]},
+  yara:{bicho:"uma coruja",certo:"Coruja",op:["Gato","Coruja","Pinguim","Urso"],
+    f:[["ell",0.5,0.55,0.25,0.31,0,1],["poly",[[0.27,0.38],[0.27,0.13],[0.43,0.28]],1],["poly",[[0.73,0.38],[0.73,0.13],[0.57,0.28]],1],["bar",0.14,0.91,0.86,0.91,0.05,1],["ell",0.4,0.43,0.08,0.08,0,0],["ell",0.6,0.43,0.08,0.08,0,0],["poly",[[0.47,0.53],[0.53,0.53],[0.5,0.61]],0]]} };
+function escPublico(){ let p=""; try{ p=localStorage.getItem("7e_publico")||""; }catch(e){} return ESC_BICHO[p]?p:"yara"; }
+function escMascara(c,F,S){ c.clearRect(0,0,S,S);
+  for(const p of F){ c.globalCompositeOperation=p[p.length-1]?"source-over":"destination-out"; c.fillStyle="#fff"; c.beginPath();
+    if(p[0]==="ell"){ c.ellipse(p[1]*S,p[2]*S,p[3]*S,p[4]*S,p[5]*Math.PI/180,0,Math.PI*2); c.fill(); }
+    else if(p[0]==="poly"){ p[1].forEach(([x,y],i)=>i?c.lineTo(x*S,y*S):c.moveTo(x*S,y*S)); c.closePath(); c.fill(); }
+    else if(p[0]==="tube"){ c.lineCap="round"; c.lineJoin="round"; c.lineWidth=p[2]*S; c.strokeStyle="#fff"; p[1].forEach(([x,y],i)=>i?c.lineTo(x*S,y*S):c.moveTo(x*S,y*S)); c.stroke(); }
+    else if(p[0]==="bar"){ c.lineCap="round"; c.lineWidth=p[5]*S; c.strokeStyle="#fff"; c.moveTo(p[1]*S,p[2]*S); c.lineTo(p[3]*S,p[4]*S); c.stroke(); } }
+  c.globalCompositeOperation="source-over"; }
+function jEscondido(s,k,pronto){ const t0=Date.now(), pub=escPublico(), B=ESC_BICHO[pub]; let toques=0, paradas=0;
+  const CORES=["#ff3b30","#2f7bff","#ffd60a","#f2f2f2"], ESPERA=4, VEL=48, TRACO=8, GROSSO=2.2, AREA=52;
+  mostra(topo(s,k,"Toque no quadro e espere uns segundos: um bicho vai aparecer.")+
+    `<div class="f2j-esc"><canvas aria-label="Quadro de traços coloridos com um bicho escondido"></canvas><button class="btn f2j-escvai" type="button">Toque para dar vida</button></div>
+    <div class="f2j-escbar" style="display:none"><i></i></div>
+    <div class="f2j-acoes"><button class="btn sec f2j-escpara" type="button" style="display:none">Parar</button></div>
+    <div class="f2j-escq" style="display:none"><h3>Você reconhece esse bicho?</h3><div class="f2j-escops">${B.op.map(o=>`<button class="f2j-escop" type="button">${o}</button>`).join("")}</div></div>
+    <div class="f2j-res" id="res" aria-live="polite"></div>`, c=>{
+    const st=c.querySelector(".f2j-esc"), cv=st.querySelector("canvas"), vai=st.querySelector(".f2j-escvai"), para=c.querySelector(".f2j-escpara"),
+      bar=c.querySelector(".f2j-escbar"), bi=bar.querySelector("i"), q=c.querySelector(".f2j-escq"), ops=[...c.querySelectorAll(".f2j-escop")];
+    const ve=(el,sim)=>{ el.style.display=sim?"":"none"; };
+    const ctx=cv.getContext("2d"), mc=document.createElement("canvas"), mx=mc.getContext("2d",{willReadFrequently:true});
+    let S=0, M=null, A=[], Bb=[], t=0, anda=false, ult=0, viu=false, foi=false, semente=1000+Math.floor(Math.random()*999);
+    const rnd=a=>()=>{ a|=0; a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1|a); x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; };
+    const camada=(r,n)=>{ const L=[]; for(let i=0;i<n;i++){ const a=r()*Math.PI; L.push({x:r(),y:r(),dx:Math.cos(a)*TRACO/2,dy:Math.sin(a)*TRACO/2,c:(r()*4)|0}); } return L; };
+    const monta=()=>{ S=Math.round(st.clientWidth); if(!S) return; const d=Math.min(2,window.devicePixelRatio||1);
+      cv.width=S*d; cv.height=S*d; ctx.setTransform(d,0,0,d,0,0); mc.width=S; mc.height=S; escMascara(mx,B.f,S);
+      const px=mx.getImageData(0,0,S,S).data; M=new Uint8Array(S*S); for(let i=0;i<S*S;i++) M[i]=px[i*4+3]>127?1:0;
+      const n=Math.round(S*S/AREA), r=rnd(semente); A=camada(r,n); Bb=camada(r,n); desenha(); };
+    const desenha=()=>{ ctx.fillStyle="#000"; ctx.fillRect(0,0,S,S); const o=(t*VEL/S)%1, P=CORES.map(()=>new Path2D());
+      const poe=(L,d,dentro)=>{ for(const p of L){ let y=p.y+d; y-=Math.floor(y); const mi=Math.min(S-1,(y*S)|0)*S+Math.min(S-1,(p.x*S)|0);
+        if(M[mi]!==dentro) continue; const X=p.x*S, Y=y*S, Q=P[p.c]; Q.moveTo(X-p.dx,Y-p.dy); Q.lineTo(X+p.dx,Y+p.dy); } };
+      poe(A,o,0); poe(Bb,-o,1); ctx.lineWidth=GROSSO; ctx.lineCap="butt"; P.forEach((Q,i)=>{ ctx.strokeStyle=CORES[i]; ctx.stroke(Q); }); };
+    const laco=agora=>{ if(!anda) return; if(!cv.isConnected){ anda=false; return; }
+      const dt=Math.min(0.05,(agora-ult)/1000||0); ult=agora; t+=dt;
+      if(!viu){ const f=Math.min(1,t/ESPERA); bi.style.width=(f*100)+"%"; if(f>=1){ viu=true; ve(bar,0); ve(q,1); try{ q.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(x){} } }
+      desenha(); requestAnimationFrame(laco); };
+    const toca=()=>{ if(anda) return; anda=true; toques++; ve(vai,0); ve(para,1); para.textContent="Parar"; if(!viu) ve(bar,1); ult=performance.now(); requestAnimationFrame(laco); };
+    const pausa=()=>{ anda=false; paradas++; para.textContent="Continuar"; };
+    vai.onclick=e=>{ e.stopPropagation(); try{ click(); }catch(x){} toca(); };
+    st.onclick=()=>anda?pausa():toca();
+    para.onclick=()=>{ try{ click(); }catch(x){} anda?pausa():toca(); };
+    ops.forEach(b=>b.onclick=()=>{ toques++; if(foi) return; foi=true; somJogo(); const ok=b.textContent===B.certo;
+      ops.forEach(o=>{ o.disabled=true; if(o.textContent===B.certo) o.classList.add("certo"); }); if(!ok) b.classList.add("errado");
+      guarda("escondido",{r:b.textContent, acertou:ok, bicho:B.certo, publico:pub, ms:Date.now()-t0, toques, paradas, fim:"terminou"});
+      c.querySelector("#res").textContent = ok ? "Isso! Era "+B.bicho+"." : "Era "+B.bicho+". O movimento é que desenha o bicho.";
+      setTimeout(()=>{ anda=false; pronto(); }, 1600); });
+    if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(!cv.isConnected){ ro.disconnect(); return; } if(Math.round(st.clientWidth)!==S) monta(); }); ro.observe(st); }
+    monta(); }); }
+
 /* 2.2 · o calmo é opcional: ela escolhe se quer as bolhinhas */
 function jCalmo(jogo){ return function(s,k,pronto){
   mostra(`<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p><h2 class="jtit">Um minuto calmo?</h2><p class="dica curta">Estourar bolhinhas, só se quiser.</p>
@@ -319,7 +387,7 @@ document.head.appendChild(cssFim);
 const NA_CURTA = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;
 window.F2J = {
   tato:  (s,fim)=>sequencia(s,fim,NA_CURTA?[jTexturas]:[jTexturas,jCalmo(jBolhinhas)]),
-  visao: (s,fim)=>sequencia(s,fim,[jVaso]),
+  visao: (s,fim)=>sequencia(s,fim,[jVaso,jEscondido]),
   paladar: NA_CURTA ? JOGOS.paladar : comSeu("paladar"),
   olfato:  NA_CURTA ? JOGOS.olfato : comSeu("olfato"),
   audicao: comSeu("audicao")
