@@ -88,7 +88,7 @@
   /* ---------- TABELA 3 · fotos jovens (Etapa 4, planilha 'Fotos Luzia L3-L7 · índice por vaga'). ----------
      Cada nome aqui tem uma foto em app/luzia/fotos/<nome>.jpg, com o MESMO nome da foto do app (fotos-canva/).
      Trocar a foto de uma vaga = trocar o arquivo; tirar a troca = apagar o nome desta lista. */
-  var FOTOS_LUZIA = [/*LISTA*/];
+  var FOTOS_LUZIA = ["regua-coloque-audicao","regua-coloque-paladar","regua-ultimo-aprendendo-algo-novo","regua-ultimo-batendo-uma-meta-minha","regua-ultimo-decidindo-tudo-sozinha","regua-ultimo-pelo-que-eu-vejo","regua-ultimo-vendo-que-eu-dou-conta","sentir-livre","regua-5-arrumar-a-cama-de-manha","regua-5-dobrar-as-roupas-do-varal","regua-5-esperar-na-fila-do-mercado","regua-5-esperar-o-elevador-chegar","regua-alongar-o-corpo-devagar","regua-cheiro-de-livro-novo","regua-companhia-com-amigos","regua-conhecer-um-lugar-novo-do-meu-jeito","regua-deitar-na-grama-e-olhar-o-ceu","regua-esperar-na-fila-do-mercado","regua-lugar-num-lugar-conhecido","regua-lugar-viajando","regua-ruim-alarme-tocando-a-noite-toda","regua-ruim-banco-de-tras-em-estrada-de-curvas","regua-ruim-barco-balancando","regua-ruim-bichinhos-na-comida","regua-ruim-comer-algo-que-da-nojo","sit-alongar","sit-cafe","sit-compras","f6n-43-domingo-feira-artesanato","f6n-46-domingo-show-ao-ar-livre","f6n-47-retrato-silencio-agua","teste-mochila-pronta-sem-destino"];
   var TEM = {}; FOTOS_LUZIA.forEach(function(n){ TEM[n] = 1; });
   var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/luzia\.js.*$/, "") + "fotos/";
   var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
