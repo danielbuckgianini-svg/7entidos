@@ -303,7 +303,10 @@ document.head.appendChild(css);
 function e(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function telaPergunta(q, titulo, primeira){
   var cab = '<div class="ct">' + e(titulo) + '</div>';
-  if(q.tipo === "duas") return cab + '<h2>Sábado à tarde, o que você escolhe?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
+  /* 14/12 · Sala 33 (Vera 16h39, ordem do Daniel 17h25): 'Sábado à tarde' com a opção 'Almoço de domingo' não combinava.
+     Quando uma das cenas já diz o dia ou a hora, a pergunta não fixa o sábado à tarde. Nas outras, segue igual. */
+  var temDia = q.tipo === "duas" && q.cenas.some(function(c){ return /domingo|segunda|terça|quarta|quinta|sexta|sábado|manhã|noite|madrugada|almoço|jantar|café da manhã/i.test(c.t); });
+  if(q.tipo === "duas") return cab + '<h2>' + (temDia ? 'Qual destas você escolhe?' : 'Sábado à tarde, o que você escolhe?') + '</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
   if(q.tipo === "trio") return cab + '<h2>Qual destas você não faria?</h2><div class="gr">' + q.cenas.map(function(c, i){ return '<button data-r="' + i + '">' + e(c.t) + '</button>'; }).join("") + '</div>';
   return cab + '<div class="cena1">' + e(q.cenas[0].t) + '</div><h2>Você gostaria disso?</h2><div class="gr qmf"><button data-r="quente">Sim, muito</button><button data-r="morno">Um pouco</button><button data-r="frio">Não</button></div>';
 }

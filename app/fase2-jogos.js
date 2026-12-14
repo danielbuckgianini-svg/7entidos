@@ -49,6 +49,8 @@ css.textContent = `
 .f2j-escops .f2j-escop:focus-visible{outline:3px solid #F5C542;outline-offset:2px}
 .f2j-escops .f2j-escop.certo{background:#2f9e63;color:#fff}.f2j-escops .f2j-escop.errado{background:#c8452f;color:#fff}
 .f2j-acoes .btn{width:100%;box-sizing:border-box;min-height:58px}
+/* 14/12 · Sala 33 (Vera 16h39): no 'Quem está escondido?' o 'Pular este jogo' fixo no pé cobria Pinguim e Urso. Quando a pergunta aparece, ele sai (um toque em qualquer bicho já segue) */
+html body.emjogo:has(.f2j-escq:not([style*="none"])) #pularbtn{display:none!important}
 /* texturas */
 .f2j-tex{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:0 auto}
 .f2j-tex button{all:unset;cursor:pointer;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1;border:3px solid transparent;box-shadow:0 14px 30px -14px rgba(0,0,0,.8)}
@@ -97,8 +99,10 @@ medeTopo(); addEventListener("resize",medeTopo); addEventListener("load",medeTop
 try{ const t=document.querySelector(".topo"); if(t && window.ResizeObserver) new ResizeObserver(medeTopo).observe(t); }catch(e){}
 
 /* ---------- moldura comum de cada tela ---------- */
+/* 14/12 · Sala 33 (Vera 16h39): o topo diz '0 de 7 jogos' (a fase inteira) e aqui dizia 'jogo 1 de 2' (só o sentido): parecia erro.
+   Fica só o nome do sentido; as bolinhas logo abaixo já mostram em qual jogo do sentido ela está. */
 function topo(s,k,dica){ const L=SEQ[s.id], nome=L[k][1];
-  return `<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]} · jogo ${k+1} de ${L.length}</p>
+  return `<p class="f2j-tag" style="--c:${s.cor}">${NOME_SENT[s.id]}</p>
     <div class="f2j-pts" style="--c:${s.cor}">${L.map((_,q)=>`<i class="${q<=k?"on":""}"></i>`).join("")}</div>
     <h2 class="jtit">${esc(nome)}</h2><p class="dica curta">${esc(dica)}</p>
     ${window.BRISA_SEM_ROBO?"":`<div class="f2j-ouvir"><button class="btn sec" type="button" data-t="${esc(dica)}" onclick="brisaFala(this.dataset.t,this)">▶ Ouvir a Brisa</button></div>`}`; }
@@ -231,9 +235,10 @@ function vasoSVG(){ /* perfil do rosto da esquerda (x a partir da borda), o vaso
       d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`; } return d; };
   const caminho=()=>suave(esq)+" L"+dir[0][0]+" "+dir[0][1]+suave(dir).replace(/^M[^C]*/,"");
   return `<svg class="f2j-vaso" viewBox="0 0 200 200" role="img" aria-label="figura em preto e branco"><rect width="200" height="200" fill="#0b0b0b"/><path d="${caminho()} Z" fill="#f4ecdc" stroke="#f4ecdc" stroke-width="2" stroke-linejoin="round"/></svg>`; }
+/* 14/12 · Sala 33 (Vera 16h39): 'Dois rostos' vinha dourado (o último botão ganha o dourado do botão principal) e parecia já escolhido. As duas respostas ficam iguais */
 function jVaso(s,k,pronto){ const t0=Date.now(); let toques=0;
   mostra(topo(s,k,"Olhe a figura. O que você viu primeiro?")+vasoSVG()+
-    `<div class="f2j-acoes"><button class="btn" type="button" data-v="vaso">Um vaso</button><button class="btn" type="button" data-v="rostos">Dois rostos</button></div>`, c=>{
+    `<div class="f2j-acoes"><button class="btn sec" type="button" data-v="vaso">Um vaso</button><button class="btn sec" type="button" data-v="rostos">Dois rostos</button></div>`, c=>{
     let foi=false; c.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ toques++; if(foi) return; foi=true; somJogo(); const v=b.dataset.v, ms=Date.now()-t0;
       const outro=v==="vaso"?"os dois rostos, um de frente para o outro":"o vaso branco no meio";
       mostra(topo(s,k,"As duas respostas estão certas. Olhe de novo: consegue ver "+outro+"?")+vasoSVG()+
