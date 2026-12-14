@@ -94,9 +94,20 @@ var GRATIS_ATE = Date.UTC(2026, 11, 21, 3, 0, 0);   /* 21/12 00h00 em Brasília 
 var K_VAGA = "7e_vaga", K_VAGA_ID = "7e_vaga_id", VAGA_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/vaga";
 function vagaGuardada(){ return ler(K_VAGA); }
 function semVaga(){ var v = vagaGuardada(); return !!(v && v.status === "cheio"); }
-function presente7(){ return agora() < GRATIS_ATE && !semVaga(); }
+/* 14/12 13h44 · Daniel: "carta branca para todo o time, quantas vezes precisarem; separar o time de quem quer entrar; um não pode
+   queimar vaga do outro". Celular do TIME = abriu alguma vez um link de teste (?time, ?previa, ?recarga-teste, ?jornada, ?zero, ?teste).
+   Fica marcado no celular (7e_time). O time NUNCA pede vaga ao servidor e usa o app sempre grátis e inteiro.
+   Para conferir o app oficial do jeito que a cliente vê, sem gastar vaga: /app/?time . Quem está no link VIP da pesquisa
+   (já tem o app inteiro liberado) também não pede vaga enquanto o VIP valer. Gente de fora: nada muda. */
+var K_TIME = "7e_time";
+var TIME = (function(){ try{
+  if(/[?&](time|previa|recarga-teste|jornada|zero|teste)\b/.test(location.search)) localStorage.setItem(K_TIME, "1");
+  return localStorage.getItem(K_TIME) === "1"; }catch(e){ return false; } })();
+function vipAtivo(){ try{ return /[?&]vip\b/.test(location.search) || (localStorage.getItem("7e_vip") === "1" && !localStorage.getItem("7e_vip_fim")); }catch(e){ return false; } }
+function presente7(){ return TIME || (agora() < GRATIS_ATE && !semVaga()); }
 (function pedeVaga(){ try{
-  if(Date.now() >= GRATIS_ATE) return; var v = vagaGuardada(); if(v && (v.status === "ok" || v.status === "cheio")) return;
+  if(TIME || vipAtivo()) return;
+  if(Date.now() >= GRATIS_ATE) return; var v = vagaGuardada(); if(v && (v.status === "ok" || (v.status === "cheio" && Date.now() - (v.em || 0) < HORA))) return;   /* 14/12: "cheio" é perguntado de novo depois de 1 hora (se o Daniel zerar ou aumentar as vagas, ela entra) */
   var id = localStorage.getItem(K_VAGA_ID); if(!id){ id = ""; while(id.length < 24) id += Math.random().toString(36).slice(2); id = id.slice(0, 24); localStorage.setItem(K_VAGA_ID, id); }
   fetch(VAGA_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ id:id }) })
     .then(function(r){ return r.ok ? r.json() : null; })
@@ -105,7 +116,7 @@ function presente7(){ return agora() < GRATIS_ATE && !semVaga(); }
 }catch(e){} })();
 function faltaTxt(ms){ var m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
   return d > 0 ? d + (d === 1 ? " dia, " : " dias, ") + h + " h e " + mi + " min" : h > 0 ? h + " h e " + mi + " min" : mi + " min"; }
-window.GRATIS_AVISO = function(){ if(!presente7()) return "";
+window.GRATIS_AVISO = function(){ if(!presente7() || agora() >= GRATIS_ATE) return "";
   if(!document.getElementById("gd-css")){ var st = document.createElement("style"); st.id = "gd-css";
     st.textContent = ".gd-aviso{margin:12px auto;max-width:440px;padding:14px 16px;border-radius:18px;border:1.5px solid #F5C542;background:rgba(245,197,66,.12);color:#F4ECDC;text-align:center;font:700 18px/1.4 'Nunito Sans',Manrope,system-ui,sans-serif}" +
       ".gd-aviso b{color:#F5C542}.gd-aviso .gd-conta{display:block;margin-top:6px;font-size:22px;font-weight:800;color:#F5C542}";
