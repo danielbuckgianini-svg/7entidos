@@ -188,7 +188,7 @@ function abre(origem, extra){
   return canal().then(function(cn){
     var p = plano();
     var soPremium = !soRecarga() && !!(extra && extra.soPremium && p.tipo === "pro");   /* 08/12 · botão Premium: quem é Pro vê só o cartão do Premium */
-    if(p.tipo !== "gratis" && !soPremium) return false;         /* quem já tem plano: nada de oferta */
+    if(p.tipo !== "gratis" && !soPremium && !p.gratis7) return false;         /* quem já tem plano: nada de oferta (13/12 21h20: na campanha grátis até domingo, a página abre com a contagem regressiva) */
     if(cn === "procura" && origem === "hall") return false;   /* teste de procura: nas portas trancadas (não no Hall) */
     monta(origem, extra, cn);
     /* 04/12: pergunta os preços ao Google toda vez que a tela abre e ainda falta algum (antes perguntava uma vez só) */
