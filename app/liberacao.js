@@ -84,6 +84,19 @@ function presenteB(){
   var s = estado(), a7 = s.abriu[7] != null ? s.abriu[7] : (s.abriuPlano && s.abriuPlano[7]);
   return a7 == null || diaDe(agora()) - diaDe(a7) < OFERTA_DIAS;
 }
+/* 13/12 21h08 · Daniel: a trava de cobrança da Fase 2 sai para TODO MUNDO (antes só no link B). O app fica grátis e inteiro por 7 dias,
+   contados do 1º acesso de cada pessoa (guardado no celular). Nesses dias ela usa o app como quem tem a Recarga, sem pagar, e a Recarga não aparece.
+   Depois dos 7 dias, o plano volta a ser o Grátis (as fases já abertas continuam abertas) e a Recarga aparece, do mesmo jeito do link B. Preço e pagamento não mudam.
+   Quem já usava o app antes: conta do registro mais antigo que o celular guarda (fim ou abertura de fase); sem nenhum, de hoje. */
+var K_PRIMEIRO = "7e_primeiro_acesso", GRATIS_DIAS = 7;
+function primeiroAcesso(){ var v = null; try{ v = Number(localStorage.getItem(K_PRIMEIRO)) || null; }catch(e){}
+  if(v) return v;
+  var L = [], s = estado(), c = ler("7e_liberacao_comecou") || {};
+  [s.fim, s.abriu, s.abriuPlano || {}, c].forEach(function(o){ Object.keys(o || {}).forEach(function(k){ var x = Number(o[k]); if(x > 0) L.push(x); }); });
+  v = L.length ? Math.min.apply(null, L.concat([Date.now()])) : Date.now();
+  try{ localStorage.setItem(K_PRIMEIRO, String(v)); }catch(e){} return v; }
+try{ primeiroAcesso(); }catch(e){}
+function presente7(){ try{ return diaDe(agora()) - diaDe(primeiroAcesso()) < GRATIS_DIAS; }catch(e){ return false; } }
 function plano(){
   var t = agora(), pv = previa();
   if(jornada() && !pv.plano) return { tipo:"premium", ate:t + (window.VIP ? 30 : 3650)*DIA, anterior:null };   /* 08/12 · teste da jornada (só na prévia): sem trava */
@@ -95,6 +108,7 @@ function plano(){
   });
   if(ativo) return { tipo:ativo.tipo, ate:ativo.ate, anterior:null };
   if(!pv.plano && presenteB()) return { tipo:"pro", ate:null, anterior:null, oferta:"depois" };   /* link B: Recarga de presente até a oferta */
+  if(!pv.plano && presente7()) return { tipo:"pro", ate:null, anterior:anterior, oferta:"depois", gratis7:true };   /* 13/12 21h08: 7 dias grátis e inteiro para todo mundo */
   return { tipo:"gratis", ate:null, anterior:anterior };
 }
 

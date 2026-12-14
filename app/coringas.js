@@ -109,10 +109,17 @@ function fotosDe(h){ return Object.keys(FT).filter(function(id){ return FT[id].h
 var KF = "7e_coringa_fotos_usadas";
 function fotosVistas(){ var m = js(KF); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
 var COTA = { 1:7, 2:6, 3:5, 4:5, 5:6 };
-function marca(st, ids){ var m = fotosVistas(); (ids || []).forEach(function(id){ if(!id) return; if(st.usadas.indexOf(id) < 0){ st.usadas.push(id); if(!st.vistas || st.vistas[id] == null || st.vistas[id] === st.n) st.novas = (st.novas || 0) + 1; } if(m[id] == null) m[id] = st.n; }); poe(KF, m); }
+/* 14/12 · pente fino item 4 (Ester, Vicente, Samuel, Bento): a mesma dupla voltava 2 ou 3 vezes na mesma rodada.
+   Agora cada Coringa lembra quantas vezes mostrou cada foto e quais fotos já apareceram JUNTAS: a mesma dupla não volta, e a 3ª vez de uma foto pesa mais */
+function chavePar(a, b){ return a < b ? a + "|" + b : b + "|" + a; }
+function juntou(st, id, L){ var J = st.juntos || {}; return (L || []).some(function(x){ return x && x !== id && J[chavePar(x, id)]; }); }
+function marca(st, ids){ st.vezes = st.vezes || {}; st.juntos = st.juntos || {};
+  (ids || []).forEach(function(id){ if(id) st.vezes[id] = (st.vezes[id] || 0) + 1; });
+  (ids || []).forEach(function(a, i){ (ids || []).slice(i + 1).forEach(function(b){ if(a && b) st.juntos[chavePar(a, b)] = 1; }); });
+  var m = fotosVistas(); (ids || []).forEach(function(id){ if(!id) return; if(st.usadas.indexOf(id) < 0){ st.usadas.push(id); if(!st.vistas || st.vistas[id] == null || st.vistas[id] === st.n) st.novas = (st.novas || 0) + 1; } if(m[id] == null) m[id] = st.n; }); poe(KF, m); }
 function peso(st, id){ var m = st.vistas || {}, p = 0;
   if(m[id] != null && m[id] !== st.n) p += 100;
-  if(st.usadas.indexOf(id) >= 0) p += st.n >= 4 ? 30 : 10;   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
+  if(st.usadas.indexOf(id) >= 0) p += (st.n >= 4 ? 30 : 10) + ((st.vezes || {})[id] >= 2 ? 50 : 0);   /* 14/12 · item 4: a 3ª vez da mesma foto só se não houver outra */   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
   else if(p < 100 && (st.novas || 0) >= (COTA[st.n] || 99)) p += 20;
   if(st.n < 5 && p < 100 && RESERVA_C5.indexOf(id) >= 0 && st.usadas.indexOf(id) < 0) p += 25;
   return p; }
@@ -293,7 +300,8 @@ function jogadaC1(st, a, depois){
   /* as fotos das outras hipóteses em jogo ficam guardadas para as jogadas delas */
   var guarda = st.alvos.map(function(x){ return x.h; }).filter(function(h){ return h !== a.h; });
   function cabe(id){ return esc.indexOf(id) < 0 && FT[id].h.indexOf(a.h) < 0; }
-  function livre(id){ return cabe(id) && !temAlgum(id, guarda); }
+  function cabe2(id){ return cabe(id) && !juntou(st, id, esc); }
+  function livre(id){ return cabe(id) && !temAlgum(id, guarda) && !juntou(st, id, esc); }
   /* isca: algo que ela já disse que não (nota até 3), sem a pista; senão um rival. Fica com a 1ª pista que tiver foto nova */
   var iscaH = Object.keys(st.notas).filter(function(h){ return st.notas[h] <= 3; });
   function pega(hs){ var best = null, bp = Infinity; for(var i = 0; i < hs.length; i++){ var id = melhor(st, fotosDe(hs[i]).filter(livre));
@@ -301,7 +309,7 @@ function jogadaC1(st, a, depois){
   var isca = pega(embaralha(iscaH)); if(isca) esc.push(isca);
   var r1 = pega(riv); if(r1) esc.push(r1);
   while(esc.length < 4){ var id = melhor(st, Object.keys(FT).filter(livre));
-    if(id == null || peso(st, id) >= 100){ var id2 = melhor(st, Object.keys(FT).filter(cabe)); if(id2 != null && (id == null || peso(st, id2) < peso(st, id))) id = id2; }
+    if(id == null || peso(st, id) >= 100){ var id2 = melhor(st, Object.keys(FT).filter(cabe2)); if(id2 == null) id2 = melhor(st, Object.keys(FT).filter(cabe)); if(id2 != null && (id == null || peso(st, id2) < peso(st, id))) id = id2; }
     if(id == null) break; esc.push(id); }
   if(esc.length < 4) return false;
   marca(st, esc);
@@ -395,6 +403,9 @@ function rivalC3(st, a){ st.rivais = st.rivais || {}; var usados = st.rivais[a.h
 function jogadaC3(st, a, depois){
   var r = rivalC3(st, a); if(!r) return false;
   var A = { h:a.h, id:cenaDe(st, a.h, [r]) }; if(!A.id) return false; var B = { h:r, id:cenaDe(st, r, [a.h], [A.id]) }; if(!B.id) return false;
+  if(juntou(st, A.id, [B.id])){   /* 14/12 · item 4: a mesma dupla não volta */
+    var B2 = melhor(st, fotosDe(r).filter(function(id){ return id !== A.id && id !== B.id && FT[id].h.indexOf(a.h) < 0 && !juntou(st, id, [A.id]); }));
+    if(B2) B.id = B2; else { var A2 = melhor(st, fotosDe(a.h).filter(function(id){ return id !== A.id && id !== B.id && FT[id].h.indexOf(r) < 0 && !juntou(st, id, [B.id]); })); if(A2) A.id = A2; else return false; } }
   par(st, A, B, function(g, ms, dois){ st.ganhos = st.ganhos || []; st.ganhos.push({ a:a.h, b:r, venceu:g.h });
     return { hipotese:a.h, resultado:g.h === a.h ? "✓" : "✗", ms:ms, escolha:{ venceu:g.h, foto:g.id }, opcoes:dois.map(function(x){ return x.h + ":" + x.id; }), rival:r }; }, depois);
   return true; }

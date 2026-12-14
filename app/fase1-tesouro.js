@@ -113,6 +113,8 @@ window.tsPresenteOk = function(){ try{ click(); }catch(e){} resp.f1_presente = 1
 /* abertura: uma frase só */
 function abertura(){
   window.VOLTA_SUB = null;
+  /* 14/12 · pente fino item 6 (regra de 12/12: sem página de abertura): o Tesouro escondido já abre no 1º cartão */
+  if(typeof CORR !== "undefined" && CORR) return tsVai('r1', 0);
   mostra(`<div class="rot ts-rot">Tesouro escondido</div>
     <h2>Agora, ${CARTOES.length} coisas do dia a dia.</h2>
     <p class="sub">Diga o quanto você gosta de cada uma.</p>

@@ -552,9 +552,12 @@ window.f6Validacao = function(){
   grava(s);
   try{ pedeIA6n(s); }catch(x){}   /* 13/12 · IA da F6 nova: pede já; responde enquanto ela joga */
   topo();
+  /* 14/12 · pente fino item 6 (só a tela de "Começar" da F6; o resto da F6 fica travado): sem página de abertura, já abre no 1º jogo */
+  if(CORR6()) return passo();
   tela('<div class="rot">Fase 6</div>' + bolinhas(0) + brisa("Agora são 4 jogos rápidos, só de tocar. Uns 3 minutos.") +
     '<h2 class="n6-q">Vamos jogar?</h2><button type="button" class="btn" id="n6comeca">Começar</button>',   /* 13/12 · teste Ester/Daniel: eram "Uns 8 minutos"; os 4 jogos (2 domingos + 3 ajustes + 12 objetos + 2 retratos = 19 toques) levam ~2,5 min */
     function(c){ c.querySelector("#n6comeca").onclick = function(){ if(ocupado) return; tq(); passo(); }; }); };
+function CORR6(){ try{ return typeof CORR !== "undefined" && !!CORR; }catch(x){ return false; } }
 /* =====================================================================
    12/12 · FEITO em porta-f7.js (carregado depois deste, só na prévia): a cidade na porta da F7 e os 5 portões (REI_PORTOES_F7 de verdade,
    aplicado por F7_PORTOES na lista da Fase 7). A busca de eventos (REI_EVENTOS_CIDADE) continua DESLIGADA (REI_BUSCA_EVENTOS = false).

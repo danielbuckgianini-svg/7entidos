@@ -37,7 +37,7 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=21"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=22"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'plano-origens.js?v=2"><\/script>')</script>
 <!-- 01/12 · "Resgatar código" (1 mês de Premium). Sem preço, sem compra, sem link de compra dentro do app. -->
@@ -134,6 +134,13 @@ body:has(.cena:not(.sai) .id3g) #palco{padding-bottom:150px}
    Nos jogos da Fase 2 e nas fotos da Fase 1 ele sai do fixo e entra no fim da tela, depois do conteúdo, com 48 px de folga: nunca cobre nada.
    (:not(#x0) só dá força à regra, por cima das regras do acessivel.css e do letra.js) */
 html body.emjogo #palco:not(#x0),html body:has(.cena:not(.sai) .g6) #palco:not(#x0){padding-bottom:24px!important;min-height:calc(100dvh - 104px)}
+/* 14/12 · pente fino item 7 (Bento): o "Pular este jogo" ficava cortado no rodapé (o palco ocupava a tela inteira e o botão começava no fim dela). O palco deixa lugar para ele */
+html body.emjogo #palco:not(#x0){min-height:calc(100dvh - 104px - 104px - env(safe-area-inset-bottom))}
+/* 14/12 · pente fino item 7 (Bento): o topo era transparente e o texto passava por baixo dele ao rolar. Agora tem fundo azul-noite sólido */
+html:not(.idA) body .topo:not(#x0){background:#0a1128!important;box-shadow:0 6px 14px rgba(3,6,18,.45)}
+/* item 7: a legenda das miniaturas do retrato saía cortada ("Chocolat"): a palavra longa quebra com hífen e cabe */
+.mosaico.grande .pc span{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+html body.emjogo #pularbtn:not(#x0):not(#x1){position:sticky!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;margin:12px 0 calc(16px + env(safe-area-inset-bottom))!important;background:var(--luz-fundo2,#0b1131)!important}
 #palco .g6 .foto img{background:linear-gradient(135deg,rgba(244,236,220,.22),rgba(244,236,220,.08))}   /* 13/12 · teste Ester/Daniel: enquanto a foto chega, um fundo creme suave em vez do preto */
 html body.emjogo #pularbtn:not(#x0),html body:has(.cena:not(.sai) .g6) #pularbtn:not(#x0){position:relative!important;left:50%!important;right:auto!important;top:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:fit-content!important;max-width:calc(100% - 36px)!important;margin:24px 0 calc(24px + env(safe-area-inset-bottom))!important;z-index:5}
 .pularbtn:hover,.pularbtn:focus-visible{color:var(--creme);opacity:1;outline:2px solid rgba(245,197,66,.4)}
@@ -1456,7 +1463,8 @@ function desenha(){
   /* "pular" aparece nas telas que pedem resposta ou jogo; nas outras o próprio botão já segue */
   document.getElementById("pularbtn").hidden = !PULAVEIS.includes(p.t);
   document.getElementById("pularbtn").textContent = p.t==="jogo" ? "Pular este jogo →" : "Pular →"; document.body.classList.toggle("emjogo", p.t==="jogo");   /* 10/12 · Vicente 2.5 (só na prévia): diz que pula só o jogo da tela, não o sentido inteiro */
-  desenhaMini(); brilho(p.i!=null?SENT[p.i].cor:null); fundoCor(p.i!=null?SENT[p.i].cor:null);
+  { const pb=document.getElementById("pularbtn"), pl=document.getElementById("palco"); if(CORR&&pb&&pl&&pl.nextElementSibling!==pb) pl.after(pb); }   /* item 7: o "Pular" logo abaixo do jogo (antes podia cair depois do aviso das visitas, uma tela abaixo) */
+  desenhaMini(); { const cS=p.i!=null?SENT[p.i].cor:null, cN=(CORR&&cS==="#ff86c0")?null:cS; brilho(cN); fundoCor(cN); }   /* 14/12 · pente fino item 7: o tato (rosa) deixava o fundo roxo; fica o azul-noite */
   window.VOLTA_SUB=null; window.PULA_SUB=null; (({brisa,nome,nasc,escala,passagem,gosto,fim1,abre2,jogo,saborear,chute,revela,grafico,trava3})[p.t]||window["tela_"+p.t])(p);
 }
 
@@ -1862,7 +1870,7 @@ function fim1(){
     <div class="rt-fim" id="rtfim">${window.plantaFlorFim1?plantaFlorFim1():""}<p class="mapaex">Essas escolhas, somadas às próximas fases, vão formar o seu <em style="color:var(--ouro);font-style:normal">mapa exclusivo</em>.</p>
     <button class="btn sec" type="button" onclick="rtPara();compartilhaRetrato()">Compartilhar meu retrato</button>
     <button class="btn sec" type="button" onclick="rtPara();convidaAlguem()">Convidar alguém</button>
-    <button class="btn" onclick="rtPara();comecar2()">Começar a Fase 2</button>
+    ${CORR?avisoRecargaF2():""}<button class="btn" onclick="rtPara();comecar2()">Começar a Fase 2</button>
     <p class="miud mini">Se quiser parar agora, pode fechar: a Fase 2 fica esperando aqui.</p></div>`, c=>rtNarra(c,falas));
   salvaLocal();
 }
@@ -1896,6 +1904,9 @@ function comecar2(){ click(); destravaVideo(VID2); if(!inicio2){ inicio2=Date.no
 function avisoRecargaF2(){ try{ if(!CORR || !window.LIB || (LIB.androidApp && LIB.androidApp()) || (LIB.plano && LIB.plano().tipo!=="gratis")) return ""; }catch(e){ return ""; }
   return `<p class="miud" style="font-size:18px;margin:6px 0 12px">As Fases 1 e 2 são grátis. Depois, as Fases 3 a 7 abrem com a Recarga de 30 dias, que não renova sozinha.</p>`; }
 function abre2(p){
+  /* 14/12 · pente fino item 6 (regra de 12/12: sem página de abertura, o 1º toque já é jogada): a tela "Começar os jogos" / "Está ouvindo a Brisa?" sai.
+     O "Começar a Fase 2" do fim da F1 já leva direto ao 1º jogo (o aviso da Recarga foi para lá). */
+  if(CORR){ try{ destravaVideo(VID2); }catch(e){} if(!inicio2){ inicio2=Date.now(); resp.inicio_fase2=resp.inicio_fase2||new Date().toISOString(); } return setTimeout(avanca,0); }
   mostra(`<div class="rot">Fase 2</div>${videoBrisa(VID2,LEG2,"menor")}<div id="semvideo" hidden><p class="fala">${comNome("Você já me contou do que gosta, {n}. Agora vem a outra metade: desafios rápidos para os seus sentidos.","Você já me contou do que gosta. Agora vem a outra metade: desafios rápidos para os seus sentidos.")}</p></div>
     <p class="prontos">Agora é com você.<br><em>Seus sentidos estão prontos?</em></p>
     ${avisoRecargaF2()}
@@ -1904,7 +1915,8 @@ function abre2(p){
 }
 
 /* jogo + "quanto curtiu" na mesma tela */
-function foco(cor){ document.body.classList.toggle("foco",!!cor); if(cor) document.body.style.setProperty("--foco",cor); }
+/* 14/12 · pente fino item 7 (Bento): o brilho rosa do tato sobre o azul-noite deixava as Texturas roxas. Na linha Noite, o tato brilha em azul-noite */
+function foco(cor){ if(CORR&&cor==="#ff86c0") cor="#111B3D"; document.body.classList.toggle("foco",!!cor); if(cor) document.body.style.setProperty("--foco",cor); }
 function jogo(p){ const s=SENT[p.i]; foco(s.cor); fundo(s); botaoFundo(s); resp["jogo_"+s.id+"_t0"]=Date.now(); ((PREVIA&&window.F2J&&F2J[s.id])||JOGOS[s.id])(s, segue=>{ resp["jogo_"+s.id]="completou"; resp["jogo_"+s.id+"_seg"]=Math.round((Date.now()-(resp["jogo_"+s.id+"_t0"]||Date.now()))/1000);
   /* 04/12 noite (Bloco 1, item 3): quando o jogo termina com uma pergunta ("Você conseguiu sentir o cheiro?"), tocou na resposta, já passa. Sem "Continuar". */
   if(segue){ setTimeout(()=>{ if(R[pos]!==p) return; foco(null); pararSom(); botaoFundo(null); try{ desenhaMini(); }catch(e){} ocupado=false; avanca(); }, segue===true?700:segue); return; }
@@ -2054,7 +2066,9 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
   c2.addEventListener("pointerdown",e=>{ if(acabou||e.target.closest("button")) return;   /* 10/12 · hackathon, trava 3: a tela INTEIRA aceita o "toque quando sentir", desde o 1º segundo (antes, só o quadro do meio) */ const seg=Math.round((Date.now()-t0)/100)/10;
     (resp["sentiu_"+id]=resp["sentiu_"+id]||[]).push(seg); if(vibraOk) vibra(18);
     const r=area.getBoundingClientRect(), o=document.createElement("span"); o.className="sentiu"; o.style.left=(e.clientX-r.left)+"px"; o.style.top=(e.clientY-r.top)+"px"; area.appendChild(o); setTimeout(()=>o.remove(),1100);
-    const tq=c2.querySelector("#tqs"); if(tq){ tq.textContent="Sentiu ✓"; tq.classList.add("ok"); clearTimeout(tq._t); tq._t=setTimeout(()=>{ tq.textContent="Toque na tela quando sentir."; tq.classList.remove("ok"); },1400); } });
+    const tq=c2.querySelector("#tqs"); if(tq){ tq.textContent="Sentiu ✓"; tq.classList.add("ok"); clearTimeout(tq._t); tq._t=setTimeout(()=>{ tq.textContent="Toque na tela quando sentir."; tq.classList.remove("ok"); },1400); }
+    /* 14/12 · pente fino item 5 (Samuel): no Momento do cheiro, "Toque na tela quando sentir" não fazia nada. Agora o toque encerra o momento (depois do brilho) */
+    if(s.id==="olfato"){ resp["viagem_"+id]="sentiu"; setTimeout(fim,900); } });
   const fim=()=>{ if(acabou) return; acabou=true; clearTimeout(tm); clearInterval(rIt); rt.forEach(clearTimeout); try{ if(au){ au.pause(); au.ontimeupdate=au.onended=au.onerror=null; } }catch(_){} pararSom(); vibra([30,80,30]); tom(660,.6); depois(c2); };
   const passo=()=>{ if(acabou||!aindaNoJogo(s)) return; if(i>=L.length) return fim(); const x=L[i++]; el.classList.remove("on"); void el.offsetWidth; el.textContent=x.t; el.classList.add("on");
     tm=setTimeout(passo,(Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p)*1000); };
@@ -2258,7 +2272,8 @@ const JOGOS={
       /* 13/12 · Teste dos oito (1): tela só com voz ganhou saída — "Continuar" leva para "Como está o seu corpo agora?" */
       const sg=c.querySelector("#cjseg"); if(sg) sg.onclick=e=>{ e.stopPropagation(); somJogo(); agora(); };
       if(depois) depois(c); });
-    const abre=(dica,depois)=>mostra(`${cabLongo(s,dica)}<div class="cj" style="--c:${s.cor}"><p class="cj-sub">${VB?"O celular vibra de leve para te guiar.":"Uma luz pulsa na tela para te guiar."} Sem música: só a voz da Brisa.</p></div>
+    /* 14/12 · pente fino item 6: sem a tela de "Começar" no Aperta e solta (e nos outros jogos do corpo): o jogo já abre na 1ª jogada */
+    const abre=(dica,depois)=>CORR?(resp.corpo_t0=Date.now(),depois()):mostra(`${cabLongo(s,dica)}<div class="cj" style="--c:${s.cor}"><p class="cj-sub">${VB?"O celular vibra de leve para te guiar.":"Uma luz pulsa na tela para te guiar."} Sem música: só a voz da Brisa.</p></div>
       <button class="btn" id="cjvai">Começar</button>${trocar()}`, c=>{
       const tb=c.querySelector("#cjtroca"); if(tb) tb.onclick=()=>{ click(); para(); CORPO_VEZ++; corpoTroca(); JOGOS.corpo(s,fim); };
       if(CORPO_AUD[dica]) fala(c,dica); c.querySelector("#cjvai").onclick=()=>{ paraVozCorpo(); somJogo(); resp.corpo_t0=Date.now(); depois(); }; });
@@ -3278,7 +3293,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=16"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=17"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=4"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=14"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
@@ -3300,12 +3315,12 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=37"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a nova Fase 6 e o Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=8"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=9"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=44"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=45"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=4"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=5"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=14"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
@@ -3342,7 +3357,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'hackathon-1012.js?v=2"><\/script>')</script>
 <!-- 10/12 noite · IDENTIDADE A "CAFUNÉ" (SÓ NA PRÉVIA · branch identidade-a-1012): cores, letras, botões, ícones e desenhos. Não mexe na lógica das fases -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade-a.js?v=2"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=20"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'noite-acende.js?v=21"><\/script>')</script>
 <!-- 11/12 · Faixa 8 (só na prévia): no "Seu caminho", a pílula "7 · Sua surpresa · ... Fase 7" encostava/cortava na borda a 360 px. Agora fica com respiro dos lados e quebra a linha se precisar -->
 <script>if(typeof NOITE_ACENDE!=="undefined"&&NOITE_ACENDE){var f8=document.createElement("style");f8.textContent="#nacam .nccap{box-sizing:border-box;max-width:calc(100% - 24px);margin-left:12px;margin-right:12px;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.3}";document.head.appendChild(f8);}</script>
 <!-- 11/12 · Faixa 5 (só na prévia, Noite que acende): tela 13 (volta) com o cartão, a frase e o "Continuar" da mesma fase -->
@@ -3352,7 +3367,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 11/12 · Faixa 6 (só na prévia): foto real em cima das telas só de texto das Fases 1 e 2 (Tesouro, Aperta e solta, tempo) -->
 <script>if(NOITE_ACENDE) document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-f12.js?v=2"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): os Coringas 1 a 5 (um jogo de ~1 min no fim de cada fase, antes da fase seguinte). No oficial nem é carregado. Fica por último: envolve a entrada de cada fase -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=8"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=9"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;
