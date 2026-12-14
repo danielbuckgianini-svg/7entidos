@@ -85,6 +85,27 @@
     horas: [["madrugada","De madrugada"]]
   };
 
+  /* ---------- TABELA 3 · fotos jovens (Etapa 4, planilha 'Fotos Luzia L3-L7 · índice por vaga'). ----------
+     Cada nome aqui tem uma foto em app/luzia/fotos/<nome>.jpg, com o MESMO nome da foto do app (fotos-canva/).
+     Trocar a foto de uma vaga = trocar o arquivo; tirar a troca = apagar o nome desta lista. */
+  var FOTOS_LUZIA = [/*LISTA*/];
+  var TEM = {}; FOTOS_LUZIA.forEach(function(n){ TEM[n] = 1; });
+  var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/luzia\.js.*$/, "") + "fotos/";
+  var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
+  function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
+    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : tudo; }); }
+  window.LUZIA_FOTO = fotoTroca;
+  /* fotos criadas pelo código (new Image, canvas do "Meu momento") */
+  try { var dS = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(HTMLImageElement.prototype, "src", { configurable:true, enumerable:dS.enumerable, get:dS.get,
+      set:function(v){ dS.set.call(this, fotoTroca(String(v))); } }); } catch(e){}
+  function fotoEl(el){
+    if(el.nodeType !== 1) return;
+    var a = el.getAttribute("src"); if(a && a.indexOf("fotos-canva/") >= 0){ var b = fotoTroca(a); if(b !== a) el.setAttribute("src", b); }
+    var st = el.getAttribute("style"); if(st && st.indexOf("fotos-canva/") >= 0){ var t = fotoTroca(st); if(t !== st) el.setAttribute("style", t); } }
+  function fotos(no){ if(no.nodeType !== 1) return; fotoEl(no);
+    var l = no.querySelectorAll("img[src*='fotos-canva/'],[style*='fotos-canva/']"); for(var i = 0; i < l.length; i++) fotoEl(l[i]); }
+
   TROCAS.sort(function(a, b){ return b[0].length - a[0].length; });   /* a frase mais longa primeiro */
   function troca(t){ if(!t || t.length < 4) return t; var s = t;
     for(var i = 0; i < TROCAS.length; i++){ if(s.indexOf(TROCAS[i][0]) >= 0) s = s.split(TROCAS[i][0]).join(TROCAS[i][1]); }
@@ -96,10 +117,11 @@
     for(var f = no.firstChild; f; f = f.nextSibling) passa(f); }
   window.LUZIA_TROCA = troca;
   function liga(){
-    passa(document.body);
+    passa(document.body); fotos(document.body);
     new MutationObserver(function(ms){ ms.forEach(function(m){
       if(m.type === "characterData") passa(m.target);
-      else for(var i = 0; i < m.addedNodes.length; i++) passa(m.addedNodes[i]); }); })
-      .observe(document.body, { childList:true, subtree:true, characterData:true }); }
+      else if(m.type === "attributes") fotoEl(m.target);
+      else for(var i = 0; i < m.addedNodes.length; i++){ passa(m.addedNodes[i]); fotos(m.addedNodes[i]); } }); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["src","style"] }); }
   if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
 })();

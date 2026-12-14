@@ -3413,6 +3413,6 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>/* 14/12 · AMBIENTES (Daniel 13h48): 1 = app da Yara (este, congelado) · 2 = app da Luzia (link 7entidos.com.br/luzia) · 3 = app da Duda (depois).
    Só quem está no ambiente da Luzia carrega os arquivos dela (app/luzia/). Para o time voltar ao app da Yara neste celular: /app/?amb=yara */
 (function(){ var a=""; try{ var m=/[?&]amb=(luzia|yara)\b/.exec(location.search); if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); if(localStorage.getItem("7e_publico")==="luzia") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
-  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=1"><script src="'+P+'luzia.js?v=1"><\/script>'); } })();</script>
+  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=1"><script src="'+P+'luzia.js?v=2"><\/script>'); } })();</script>
 </body>
 </html>
