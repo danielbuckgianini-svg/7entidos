@@ -35,7 +35,7 @@ if(window.BENTO) document.write('<style>@font-face{font-family:Manrope;font-weig
 <!-- 01/12 · liberação das fases (o motor do mapa de liberação). Carrega antes do app, para a volta ("Que bom te ver") saber em que fase ela está. -->
 <!-- 02/12 · aviso de novidades: antes de tudo, para saber se a pessoa já usava o app -->
 <!-- 08/12 · SÓ NA PRÉVIA: teste da jornada inteira (?previa&jornada&zero = tudo liberado, começando do zero). Fora da prévia não faz nada. -->
-<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=4"><\/script>')</script>
+<script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'jornada-teste.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'novidades.js?v=3"><\/script>')</script>
 <script>document.write('<script src="'+(/7entidos\.com\.br$/i.test(location.hostname)?"/app/":"")+'liberacao.js?v=23"><\/script>')</script>
 <!-- 02/12 · de onde vem o plano (Google Play e/ou Pix): guarda cada um à parte e deixa em 7e_plano o melhor -->
@@ -1533,7 +1533,7 @@ function comecar(){
   if(!resp.inicio){
     inicio=Date.now();
     resp.inicio=new Date().toISOString();
-    resp.local_campanha=etiquetaApp;
+    resp.local_campanha=etiquetaApp||ORIGEM.c;
     registraPassoApp("app_comecou", {pessoa:PID, campanha:resp.local_campanha});
   }
   if(resp.local_nome==null){ const n=NOME(); if(n) resp.local_nome=n; }
@@ -1651,7 +1651,7 @@ function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true;
 /* o que o "Começar" da abertura fazia (consentimento, início, nome) acontece aqui */
 function comecaDeVerdade(){ const i=document.getElementById("nm"); if(i) guardaNome(i.value);
   resp.consentiu=true;
-  if(!resp.inicio){ inicio=Date.now(); resp.inicio=new Date().toISOString(); resp.local_campanha=etiquetaApp; registraPassoApp("app_comecou", {pessoa:PID, campanha:resp.local_campanha}); }
+  if(!resp.inicio){ inicio=Date.now(); resp.inicio=new Date().toISOString(); resp.local_campanha=etiquetaApp||ORIGEM.c; registraPassoApp("app_comecou", {pessoa:PID, campanha:resp.local_campanha}); }
   if(resp.local_nome==null){ const n=NOME(); if(n) resp.local_nome=n; }
   acendeLuz0(); }
 /* depois do ano (e do "Vamos juntas?", que o video-abertura.js põe no meio), segue para a 1ª jogada: pos 2 = a antiga tela do ano */
@@ -2568,7 +2568,7 @@ function baixaComum(blob,nome){
    (régua, testes, Fases 4 a 7, plantinha, baú) continuava no celular; ao recarregar, ela voltava na Fase 7.
    Agora apaga TODO o progresso e o nome e recarrega o app do início. FICA: o que ela pagou (Recarga/planos/código),
    o consentimento das visitas, o som, o vídeo de abertura já visto e as marcações de teste do time. */
-const ZERO_FICA = /^7e_(plano|planos_compra|play|play_passes|premium|pix_usados|passe_ligado|twa|pessoa|app_campanha|uso$|ia_uso|fila_envio|medicao_previa|publico|musica|fundo|guia_ios|video_abertura|jornada_teste|luz_teste|previa_teste|aviso_fim_plano|aviso_plano_acabou)/;
+const ZERO_FICA = /^7e_(origem|plano|planos_compra|play|play_passes|premium|pix_usados|passe_ligado|twa|pessoa|app_campanha|uso$|ia_uso|fila_envio|medicao_previa|publico|musica|fundo|guia_ios|video_abertura|jornada_teste|luz_teste|previa_teste|aviso_fim_plano|aviso_plano_acabou)/;
 function recomecarTudo(){ try{ click(); }catch(e){}
   try{ const tira=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf("7e_")===0 && !ZERO_FICA.test(k)) tira.push(k); } tira.forEach(k=>localStorage.removeItem(k)); }catch(e){}
   try{ Object.keys(sessionStorage).forEach(k=>{ if(k.indexOf("7e_")===0 && k!=="7e_zero_feito") sessionStorage.removeItem(k); }); }catch(e){}
@@ -3142,16 +3142,28 @@ function leEtiquetaApp(){
   }
 }
 const etiquetaApp=leEtiquetaApp();
+/* 14/12 · Daniel "faça agora" (ordem-sala33-etiqueta-origem-no-app-0912): de onde a pessoa veio (utm_source, utm_medium, utm_campaign).
+   Vem do endereço do app ou do que a /baixar guardou no celular (o Chrome e o app Android dividem o mesmo 7entidos.com.br).
+   Fica guardado ("7e_origem") e vai junto em App·Passos, App·Respostas e nos eventos das fases. Sem etiqueta = (direto). Só a etiqueta: nada da pessoa. */
+const ORIGEM=(function(){ const lim=v=>String(v||"").replace(/[^A-Za-z0-9_.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
+  let o=null;
+  try{ const q=new URLSearchParams(location.search), s=lim(q.get("utm_source")), m=lim(q.get("utm_medium")), c=lim(q.get("utm_campaign"));
+    if(s||c){ o={s,m,c}; localStorage.setItem("7e_origem",JSON.stringify({s,m,c,em:Date.now()})); }
+    else { const g=JSON.parse(localStorage.getItem("7e_origem")||"null"); if(g&&(g.s||g.c)) o={s:lim(g.s),m:lim(g.m),c:lim(g.c)}; } }catch(e){}
+  if(!o&&etiquetaApp) o={s:"",m:"",c:etiquetaApp};
+  o=o||{s:"",m:"",c:""};
+  return {s:o.s||"(direto)", m:o.m||"(direto)", c:o.c||"(direto)"}; })();
+const campanhaApp=()=>resp.local_campanha||etiquetaApp||ORIGEM.c;
 function registraPassoApp(evento, dados){
   if(!ENDPOINT || TESTE_PREVIA || RECARGA_TESTE) return;
   fetch(ENDPOINT, {
     method:"POST", mode:"no-cors", keepalive:true,
     headers:{"Content-Type":"text/plain"},
-    body:JSON.stringify({pesquisa:"app-passos", evento, versao:VERSAO, quando:new Date().toISOString(), ...dados})
+    body:JSON.stringify({pesquisa:"app-passos", evento, versao:VERSAO, quando:new Date().toISOString(), utm_source:ORIGEM.s, utm_medium:ORIGEM.m, utm_campaign:ORIGEM.c, ...dados, campanha:(dados&&dados.campanha)||campanhaApp()})
   }).catch(()=>{});
 }
 function envia(){ if(!ENDPOINT||!resp.consentiu||RECARGA_TESTE) return; try{ const r={...resp}; Object.keys(r).forEach(k=>{ if(/_t0$/.test(k)||/^local_/.test(k)) delete r[k]; }); /* nome e cheiros escritos ficam só no celular */
-  fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({pesquisa:"app-novo",versao:VERSAO,pessoa:PID,campanha:resp.local_campanha??etiquetaApp,quando:new Date().toISOString(),respostas:r})}).catch(()=>{}); }catch(e){} }
+  fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({pesquisa:"app-novo",versao:VERSAO,pessoa:PID,campanha:campanhaApp(),utm_source:ORIGEM.s,utm_medium:ORIGEM.m,utm_campaign:ORIGEM.c,quando:new Date().toISOString(),respostas:r})}).catch(()=>{}); }catch(e){} }
 
 /* ============ PAINEL DE VALIDAÇÃO (só na prévia) ============ */
 const jg=i=>R.findIndex(x=>x.t==="jogo"&&x.i===i);
@@ -3208,14 +3220,14 @@ function boasVindas(){ const r=R[pos]||{}, sx=r.i!=null?SENT[r.i]:null;
     <p class="sub">Vamos continuar de onde você parou.</p><p class="bvonde">Você parou em: <b>${esc(onde)}</b></p>${TESTE_PREVIA?bvFalta(r):""}
     <button class="btn" type="button" onclick="seguirDeOnde()">Continuar</button>
     <div style="margin-top:14px"><button class="btn sec" type="button" onclick="recomecarTudo()">Prefiro começar do zero</button></div><div style="margin-top:18px">${window.linkResgatar?linkResgatar():""}</div></div>`); const vb=document.getElementById("voltar"); if(vb) vb.hidden=true; }
-if(resp.inicio && resp.local_campanha==null) resp.local_campanha=etiquetaApp;
+if(resp.inicio && !resp.local_campanha) resp.local_campanha=etiquetaApp||ORIGEM.c;
 /* 03/12 · Sala 33, Bloco 2: quem termina o teste de 30 s do site chega com "?inicio=site" e entra DIRETO na Fase 1
    (sem a tela "Entrar" e sem o vídeo de abertura). O aviso de privacidade já apareceu no teste do site.
    Quem já tinha começado continua vendo o "Que bom te ver". */
 const DO_SITE=/[?&]inicio=site\b/.test(location.search);
 if(DO_SITE){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/([?&])inicio=site(&|$)/,(m,a,b)=>b?a:"").replace(/[?&]$/,"")+location.hash); }catch(e){} }
 if(voltou) boasVindas(); else if(DO_SITE){ entrou=true; document.getElementById("pularbtn").hidden=false; resp.local_veio_do_site=true; comecar(); } else desenha();
-registraPassoApp("app_abriu", {campanha:resp.local_campanha??etiquetaApp});
+registraPassoApp("app_abriu", {campanha:campanhaApp()});
 if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
@@ -3283,7 +3295,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
   }catch(e){}
 })();
 </script>
-<script src="medicao.js?v=8"></script>
+<script src="medicao.js?v=9"></script>
 <!-- 03/12 · ponte com o app Android: avisa o Firebase quando a Fase 1 começa e termina (só o nome do evento) -->
 <script src="ponte-app.js?v=3"></script>
 <script src="/js/consentimento.js?v=20261203"></script>

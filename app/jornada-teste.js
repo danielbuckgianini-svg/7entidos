@@ -23,7 +23,7 @@ if(recargaTeste){ try{ localStorage.setItem("7entidos-estatisticas-v2", "recusad
    (F1 a F7 + baú) fica liberado, sem esperar o dia e sem trava de Recarga, até ela responder a pesquisa do fim (vip.js).
    Depois de responder: ganha a Recarga de Natal (30 dias) e o app volta ao normal. */
 try{
-  var VIP_FICA = /^7e_(plano|planos_compra|play|play_passes|premium|pix_usados|passe_ligado|twa|pessoa|app_campanha|uso$|ia_uso|fila_envio|publico|musica|fundo|guia_ios|video_abertura|vip_recarga)/;
+  var VIP_FICA = /^7e_(origem|plano|planos_compra|play|play_passes|premium|pix_usados|passe_ligado|twa|pessoa|app_campanha|uso$|ia_uso|fila_envio|publico|musica|fundo|guia_ios|video_abertura|vip_recarga)/;
   if(/[?&]vip\b/.test(q) && !localStorage.getItem("7e_vip")){
     var tv = []; for(var iv = 0; iv < localStorage.length; iv++){ var kv = localStorage.key(iv); if(kv && kv.indexOf("7e_") === 0 && !VIP_FICA.test(kv)) tv.push(kv); }
     tv.forEach(function(k){ localStorage.removeItem(k); });

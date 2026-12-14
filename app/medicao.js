@@ -33,9 +33,16 @@
     if (uc && /^[A-Za-z0-9_-]{1,40}$/.test(uc)) localStorage.setItem("7e_link", uc);
     link = localStorage.getItem("7e_link") || "";
     if (localStorage.getItem("7e_oferta_depois")) link = (link || "sem_etiqueta") + "|oferta_depois"; } catch (e) {}
+  /* 14/12 · ordem-sala33-etiqueta-origem-no-app-0912: as 3 etiquetas de origem (guardadas pelo app ou pela /baixar em "7e_origem")
+     vão em todo evento, inclusive início e fim de cada fase. Sem etiqueta = (direto). */
+  var origem = { utm_source: "(direto)", utm_medium: "(direto)", utm_campaign: "(direto)" };
+  try { var og = JSON.parse(localStorage.getItem("7e_origem") || "null");
+    if (og && (og.s || og.c)) origem = { utm_source: og.s || "(direto)", utm_medium: og.m || "(direto)", utm_campaign: og.c || "(direto)" };
+    else if (uc) origem.utm_campaign = String(uc).slice(0, 60); } catch (e) {}
 
   function ev(nome, extra) {
     if (link) { extra = extra || {}; if (extra.link == null) extra.link = link; }
+    extra = extra || {}; for (var ko in origem) if (extra[ko] == null) extra[ko] = origem[ko];
     if (NA_PREVIA) { try { var l = JSON.parse(localStorage.getItem("7e_medicao_previa") || "[]"); var q = { e: nome, t: Date.now() };
       if (extra) for (var k2 in extra) q[k2] = extra[k2]; l.push(q); localStorage.setItem("7e_medicao_previa", JSON.stringify(l.slice(-80))); } catch (e) {} return; }
     try {

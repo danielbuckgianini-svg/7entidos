@@ -107,9 +107,14 @@ body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
     ref="utm_source="+semFonte+"&utm_medium="+semMeio+"&utm_campaign="+(campanha||"app");
   }
   var PLAY="https://play.google.com/store/apps/details?id=br.com.setentidos.app&referrer="+encodeURIComponent(ref);
+  /* 14/12 · ordem-sala33-etiqueta-origem-no-app-0912: guarda a mesma etiqueta no celular. O app (no Chrome, no atalho ou no app Android,
+     que usa o Chrome) lê "7e_origem" na 1ª abertura e manda junto em cada fase. Só a etiqueta: nada da pessoa. */
+  var og={}; ref.split("&").forEach(function(p){ var kv=p.split("="); og[kv[0]]=kv[1]||""; });
+  try{ localStorage.setItem("7e_origem", JSON.stringify({s:og.utm_source||"", m:og.utm_medium||"", c:og.utm_campaign||"", em:Date.now()})); }catch(e){}
   if(etiqueta) PLAY+="&utm_campaign="+etiqueta;
   var IPHONE="/app/?iphone=1&origem="+encodeURIComponent(anuncio?(fonte||"anuncio"):"qr");
   if(etiqueta) IPHONE+="&c="+etiqueta;
+  IPHONE+="&"+ref;   /* 14/12: o link do iPhone também leva as 3 etiquetas */
 
   /* os botões visíveis também passam a levar a origem certa */
   var bp=document.querySelector("a.p"), bi=document.querySelector("a.i");
