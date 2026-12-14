@@ -71,6 +71,8 @@
     ["Rever fotos antigas sozinha", "Rever a galeria do celular sozinha"],
     ["Rever fotos antigas", "Rever a galeria do celular"],
     ["Aprenda um ponto novo de tricô ou crochê.", "Aprenda um traço novo de desenho."],
+    /* Etapa 3 · Bento: o "Meu momento" vira coisa de postar */
+    ["⬇ Baixar minha imagem", "Postar nos stories"],
     /* F7 · ganchos e surpresas prontas */
     ["Antes da novela", "Antes de abrir as redes"],
     ["Na volta da igreja", "Na volta pra casa"],
