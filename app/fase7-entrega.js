@@ -224,6 +224,8 @@ function garanteCerteza(r, s, N){ var m = escolheCerteza(s); r.sugestoes = r.sug
   function fala(g){ var t = chaveS(g.texto); return raiz.length && raiz.every(function(w){ return t.indexOf(w) >= 0; }); }
   var i = -1; r.sugestoes.forEach(function(g, k){ if(i < 0 && g.tipo === "certeza") i = k; });
   if(i < 0) r.sugestoes.forEach(function(g, k){ if(i < 0 && fala(g)) i = k; });
+  /* 14/12 · pente fino item 1 (Ester, Bento): no dia do 10, a 1ª surpresa TEM que falar do 10 dela. Se a "certeza" da IA não fala, vale outra da IA que fale; senão, a do app com o 10 */
+  if(m.dez && i >= 0 && !fala(r.sugestoes[i])){ var i2 = -1; r.sugestoes.forEach(function(g, k){ if(i2 < 0 && fala(g)) i2 = k; }); i = i2; }
   var c; if(i >= 0){ c = r.sugestoes.splice(i, 1)[0]; }
   else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:textoCerteza(m.o_que, humor(dia(s)), m.frase, m.dez), fonte:"app" };
   if(i >= 0){ var hm0 = humor(dia(s)); if(hm0 !== "neutra" || m.frase) c = Object.assign({}, c, { texto:textoCerteza(m.o_que, hm0, m.frase, m.dez) }); }
@@ -318,7 +320,7 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
   return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
-    var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, origem:origemIA(g.de), fonte:"ia" }; });
+    var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, certeza:g.tipo === "certeza", origem:origemIA(g.de), fonte:"ia" }; });
     var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
     var resto = (r.sugestoes || []).filter(function(g){ return novas.every(function(n){ return n.id !== g.id; }); });
     var dour = (r.sugestoes || []).some(function(g){ return g.dourada; });

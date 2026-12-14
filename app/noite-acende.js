@@ -310,6 +310,9 @@ var FOTO_CENA = [
   [/manta|cobertor|pijama/i, "sit-cobertor.jpg"],
   [/sof[aá]/i, "tesouro-novela-ou-serie-no-sofa.png"],
   [/\bch[aá]\b/i, "regua-cha-de-canela.png"],
+  /* 14/12 · pente fino item 3 (Bento): "olhando pela janela" vinha com a foto do café no fogão */
+  [/janela|olh\w* (pra |para )?(longe|o horizonte)|ponto mais longe/i, "regua-respirar-fundo-na-janela.png"],
+  [/audiolivro|podcast|r[aá]dio/i, "regua-ouvir-o-radio-na-estacao-que-eu-gosto.png"],
   [/caf[eé].*(amiga|vizinha|dois)|(amiga|vizinha).*caf[eé]/i, "regua-tomar-um-cafe-com-a-vizinha.png"],
   [/regar|planta/i, "regua-cuidar-das-plantas-sem-pressa.png"],   /* 11/12 · Augusto: "Regar as plantas da varanda" caía na foto do café na varanda */
   [/caf[eé].*varanda|varanda/i, "teste-cafe-sozinha-na-varanda.jpg"],
@@ -321,17 +324,17 @@ var FOTO_CENA = [
   [/almo[cç]o|fam[ií]lia/i, "regua-almoco-de-domingo-com-a-familia-toda.png"],
   [/mensagem/i, "regua-receber-uma-mensagem-carinhosa.png"],
   [/liga[cç][aã]o|quem você ama|alguém querido|a dois/i, "regua-companhia-com-alguem-que-voce-ama.png"],
-  [/amiga|conversar/i, "regua-conversar-com-uma-amiga-no-portao.png"],
+  [/amiga|conversar|vizinha|port[aã]o/i, "regua-conversar-com-uma-amiga-no-portao.png"],
   [/trilha/i, "teste-trilha-num-lugar-desconhecido.jpg"],
   [/banco|sentar/i, "regua-sentar-na-praca-e-olhar-o-movimento.png"],
   [/bairro|pra[cç]a/i, "teste-passeio-na-praca-do-bairro.jpg"],
-  [/praia|\bmar\b/i, "movimento-caminhar-na-praia.png"],
+  [/praia|\bmar\b|areia|\bondas?\b|\borla\b/i, "movimento-caminhar-na-praia.png"],
   [/parque|verde|caminh|ar livre/i, "tesouro-caminhar-ao-ar-livre.png"],
   [/arrumar|faxina/i, "regua-arrumar-a-casa-do-meu-jeito.png"],
   [/respir/i, "corpo-respirar-fundo.png"],
   [/chuva/i, "tesouro-barulho-de-chuva-no-telhado.png"],
   [/banho/i, "tesouro-banho-quente-e-demorado.png"],
-  [/cozinh|bolo|receita/i, "tesouro-cozinhar-para-quem-eu-gosto.png"],
+  [/cozinhar|cozinhando|cozinhe\b|bolo|receita/i, "tesouro-cozinhar-para-quem-eu-gosto.png"],
   [/livro|\bler\b|leitura/i, "regua-cheiro-de-livro-novo.png"],
   [/p[oô]r do sol/i, "regua-ver-o-por-do-sol-de-frente-para-o-mar.png"],
   [/\bsol\b/i, "regua-sentir-o-sol-da-manha-na-pele.png"],
@@ -344,6 +347,9 @@ var FOTO_CENA = [
 window.NOITE_FOTO = function(t){ t = String(t || ""); for(var i = 0; i < FOTO_CENA.length; i++){ if(FOTO_CENA[i][0].test(t)) return FOTO_CENA[i][1]; } return null; };
 /* 11/12 · Elias 2 (F7): a foto pelo TEMA da frase = o assunto que aparece PRIMEIRO na frase ("pôr do sol na praia, com quem você ama" → pôr do sol) */
 window.NOITE_FOTO_TEMA = function(t){ t = String(t || "").replace(/^Você me (disse|contou)[^:]*?(que o seu 10 é|que ama|:)\s*/i, ""); var best = null, pos = 1e9;
+  /* 14/12 · pente fino item 3: "No café da manhã," / "Depois da igreja," só dizem QUANDO; a foto vem do que ela vai fazer (se o resto tiver tema) */
+  var semQuando = t.replace(/^\s*(no|na|nos|nas|depois d[aoe]s?|antes d[aoe]s?|ao|à|hoje|amanhã|domingo|sábado|quando|enquanto|logo|de manhã|à tarde|à noite)\b[^,:.]{0,45},\s*/i, "");
+  if(semQuando !== t && FOTO_CENA.some(function(r){ return r[0].test(semQuando); })) t = semQuando;
   FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } });
   /* 13/12 · Sala 33 B (Teste dos oito, Bento): carta de noite ("apagar as luzes e procurar estrelas") vinha com foto de dia.
      Frase que fala de noite ganha foto de noite em qualquer posição (sem gente: as fotos de noite com pessoas têm homem em destaque). */

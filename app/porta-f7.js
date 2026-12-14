@@ -185,6 +185,9 @@ function contextoPortoes(s){ var rei = js("7e_rei"), d = (s && s.dias && s.dias[
 /* de qual pista do Rei a sugestão nasce */
 function pistaDe(g, ctx){ var P = ctx.pistas; if(!P.length) return null;
   if(g.rei && g.rei.hip){ var a = P.filter(function(p){ return p.hip === g.rei.hip; })[0]; if(a) return a; }
+  /* 14/12 · pente fino item 2: a IA diz de qual pista nasceu ("Coringa Rei · calma") */
+  var oi = null; (g.origem || []).some(function(o){ var mo = /Coringa Rei\s*·\s*([a-zà-ú]+)/i.exec(String((o && o.texto) || "")); if(mo){ var h = sem(mo[1]); oi = P.filter(function(p){ return sem(p.hip) === h; })[0] || null; } return !!oi; });
+  if(oi) return oi;
   var pm = /^rei:([a-z]+)/.exec(String(g.ponte || "")); if(pm){ var b = P.filter(function(p){ return p.hip === pm[1]; })[0]; if(b) return b; }
   /* o tema, o sentido ou o motivo de onde a sugestão saiu (servidor-rei) viram as hipóteses da F6 (as mesmas tabelas da fase6-nova.js) */
   var H = [], mm = /^(motivo|dez):([a-z]+)/.exec(String(g.id || ""));
@@ -196,6 +199,8 @@ var SENT_HIP = { visao:["visao"], audicao:["audicao","musica"], tato:["tato"], o
 var MOT_HIP = { soc:["companhia","gente"], pau:["silencio","calma","sozinha"], sen:["tato"], con:["paladar"], jei:["criar"], des:["aprender","novidade"] };
 
 window.REI_PORTOES_F7 = function(g, ctx){ ctx = ctx || contextoPortoes(js("7e_f7e"));
+  /* 14/12 · pente fino item 1 (Ester, Bento): a 1ª surpresa nasce do 10 dela (a pista mais quente). O 10 é dela: nenhum portão derruba */
+  if(g.certeza) return { passa:true, pista:null, portoes:[{ portao:1, nome:"o 10 dela", ok:true, nota:"certeza: o que ela mais ama (passa direto)" }] };
   var P = [], pista = pistaDe(g, ctx), t = String(g.texto || "");
   /* 1 · pista 9/10 (ou 8 só se não houver 9/10) */
   var ok1 = !!pista && (pista.nota >= 9 || (ctx.so8 && pista.nota === 8));
@@ -251,6 +256,9 @@ var PISTA_SUG = {
 var FORMAS = ["filme", "livro", "passeio"];
 function emCidade(ctx){ var c = ctx.cidade; return c && c.nome ? " em " + c.nome : ""; }
 function sugDaPista(p, forma, ctx){ var L = PISTA_SUG[p.hip]; if(!L) return null; var k = FORMAS.indexOf(forma), t = L[k].replace("%C", k === 2 ? emCidade(ctx) : "");
+  /* 14/12 · pente fino item 2: a frase pronta nasce da pista dela (a leitura do Rei vem na frente); a cidade só diz onde */
+  var lt = typeof p.leitura === "string" ? p.leitura.trim().replace(/[.!…\s]+$/, "") : "";
+  if(lt && lt.length <= 120) t = lt.charAt(0).toUpperCase() + lt.slice(1) + ". " + t;
   return { id:"rei:" + p.hip + ":" + forma, texto:t, tipo:forma === "passeio" ? "longe" : "perto", fora:forma === "passeio", fonte:"rei-pista", forma:forma, ponte:"rei:" + p.hip,
     sentido:p.gc && p.gc[0] === "sentido" ? p.gc[1] : null, tema:p.gc && p.gc[0] === "tema" ? p.gc[1] : null, dourada:false,
     rei:{ hip:p.hip, nota:p.nota, origem:p.origem || [] },
@@ -268,7 +276,9 @@ window.F7_PORTOES = function(r, s, N){ r = r || { sugestoes:[] }; var ctx = cont
   L.forEach(function(g){ if(g && g.texto && ok.length < N) testa(g); });
   /* faltou: filme / livro / passeio da pista (pistas pela nota; a forma gira pelo dia) */
   var dia = hojeF7(s), gira = 0; for(var k = 0; k < dia.length; k++) gira += dia.charCodeAt(k);
-  ctx.pistas.slice().sort(function(a, b){ return b.nota - a.nota; }).forEach(function(p, i){ if(ok.length >= N) return;
+  /* 14/12 · pente fino item 2: primeiro as pistas que ainda não deram surpresa hoje (cada surpresa de uma pista diferente) */
+  function usada(p){ return ctx.hoje.some(function(h){ return h.hip === p.hip; }) ? 1 : 0; }
+  ctx.pistas.slice().sort(function(a, b){ return (usada(a) - usada(b)) || (b.nota - a.nota); }).forEach(function(p, i){ if(ok.length >= N) return;
     for(var f = 0; f < FORMAS.length && ok.length < N; f++){ var g = sugDaPista(p, FORMAS[(gira + i + f) % FORMAS.length], ctx); if(g && testa(g)) break; } });
   var dourada = L.some(function(g){ return g && g.dourada; });
   r.sugestoes = ok.slice(0, N).map(function(g){ return Object.assign({}, g, { dourada:false }); });
