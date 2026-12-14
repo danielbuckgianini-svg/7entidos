@@ -333,7 +333,7 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
     r.sugestoes = arruma(novas.concat(resto), s).slice(0, N).map(function(g){ var c = Object.assign({}, g); c.dourada = false; return c; });
     garanteCerteza(r, s, N);
     if(dour && r.sugestoes.length > 1) r.sugestoes[r.sugestoes.length - 1].dourada = true;
-    if(j.cartinha) r.cartinha = [{ texto:j.cartinha.texto, ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }), origem:origemIA(j.cartinha.de) }];
+    if(j.cartinha) r.cartinha = [{ texto:j.cartinha.texto, ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }).replace(/[\s.?!…]+$/, "") + ".", origem:origemIA(j.cartinha.de) }];
     r.ia = { usou:true, modelo:j.modelo, custo:j.custo_usd, ms:j.ms, jogadas:j.jogadas || [], daIA:novas.length }; return r; }); }
 function pedeAoRei0(s, ctx){
   if(REI_URL) return fetch(REI_URL + "/rei/sugestoes", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(ctx) })
@@ -501,9 +501,9 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       if(topoBau) topoBau = '<div class="f7e-bauP">' + window.BAU_IMG(7) + '</div>';   /* o baú pequeno: a carta aparece sem rolar (12/12 · Bento: 130 → 96 px) */
       html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe f7e-prim">' + cartaFoto(L[0], 0) + '</div>';
       /* 13/12 21h40 · Daniel (Elias): a cartinha da IA volta a aparecer (embaixo da 1ª surpresa; nunca a que repete o fim da F6) */
-      var ct = ((r && r.cartinha) || [])[0]; if(ct && ct.texto && !cartaCopiaF6(ct.texto)) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(ct.texto) + '</b>' + (ct.ideia ? '<p>Que tal: ' + e(ct.ideia.replace(/\?\s*$/, "")) + '?</p>' : '') + '</div>'; }
+      var ct = ((r && r.cartinha) || [])[0]; if(ct && ct.texto && !cartaCopiaF6(ct.texto)) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(ct.texto) + '</b>' + '</div>'; }   /* sem o 'Que tal': a 1ª tela fica com uma sugestão só (o cartão) */
     else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
-      var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && !ecoF6(t); });
+      var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && t.length > 3 && !ecoF6(t); });
       html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
     mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + html +
       '<button class="btn f7e-comeca" type="button" onclick="f7eManha()">Começar o meu dia</button>', function(cena){ fx("cartinha", 200); cabeAbertura(cena || document.querySelector("#palco .cena:not(.sai)")); }); }); };   /* Envelope Opening */
