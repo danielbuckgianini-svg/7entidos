@@ -24,3 +24,4 @@ html.amb-luzia #palco #rgmdica,html.amb-luzia #rgmdica{display:table!important;m
 
 /* "Meu momento": o botão de baixar vira "Postar nos stories", dourado e largo (Bento F2) */
 .amb-luzia .sabbaixa #baixar{width:100%;max-width:420px}
+.amb-luzia .lz-manda{text-align:center;font-size:18px;color:#F5C542;margin:-4px 0 12px;font-weight:700}

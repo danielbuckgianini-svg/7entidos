@@ -71,6 +71,19 @@
     ["Rever fotos antigas sozinha", "Rever a galeria do celular sozinha"],
     ["Rever fotos antigas", "Rever a galeria do celular"],
     ["Aprenda um ponto novo de tricô ou crochê.", "Aprenda um traço novo de desenho."],
+    /* 14/12 16h20 · o que faltava do Nizan (Daniel, voz 16h16) */
+    ["Ela cresce a cada fase e nunca murcha. Ela vai te acompanhar durante toda a jornada. Se tiver alguma dúvida, é só tocar nela.", "Ela cresce junto com você. Bateu uma dúvida? É só tocar nela."],
+    ["Tranquila(o)", "Tranquila"], ["Animada(o)", "Animada"], ["Grata(o)", "Grata"], ["Esperançosa(o)", "Esperançosa"],
+    ["Cansada(o)", "Cansada"], ["Preocupada(o)", "Preocupada"], ["Sobrecarregada(o)", "Sobrecarregada"], ["Entediada(o)", "Entediada"],
+    ["Almoço barulhento com a família", "Almoço com a família ou brunch com as amigas"],
+    ["escute uma música da sua juventude", "escute a música que mais tocou no seu ano"],
+    ["ligue o rádio numa estação que você não costuma ouvir", "ponha uma playlist nova, de um estilo que você não costuma ouvir"],
+    ["coloque para tocar um disco inteiro enquanto arruma a casa", "ponha um álbum inteiro, sem pular, enquanto arruma o quarto"],
+    ["olhe 3 fotos antigas antes de dormir", "olhe 3 fotos da sua galeria antes de dormir"],
+    ["puxe conversa com um vizinho ou com alguém da igreja ou do grupo", "puxe conversa com alguém do grupo"],
+    ["ensine a alguém um passo de dança antigo", "ensine uma dancinha para alguém"],
+    ["dance numa festa ou num baile do bairro", "dance numa festa com as amigas"],
+    ["marque o dia da feira do bairro na folhinha", "marque no celular o dia da feira"],
     /* Etapa 3 · Bento: o "Meu momento" vira coisa de postar */
     ["⬇ Baixar minha imagem", "Postar nos stories"],
     /* F7 · ganchos e surpresas prontas */
@@ -105,6 +118,9 @@
     if(el.nodeType !== 1) return;
     var a = el.getAttribute("src"); if(a && a.indexOf("fotos-canva/") >= 0){ var b = fotoTroca(a); if(b !== a) el.setAttribute("src", b); }
     var st = el.getAttribute("style"); if(st && st.indexOf("fotos-canva/") >= 0){ var t = fotoTroca(st); if(t !== st) el.setAttribute("style", t); } }
+  /* F2 · "Seus 7 sentidos hoje": 1 linha que puxa o compartilhar (Nizan F2, item 3) */
+  function extras(){ var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+    var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); } }
   function fotos(no){ if(no.nodeType !== 1) return; fotoEl(no);
     var l = no.querySelectorAll("img[src*='fotos-canva/'],[style*='fotos-canva/']"); for(var i = 0; i < l.length; i++) fotoEl(l[i]); }
 
@@ -123,7 +139,7 @@
     new MutationObserver(function(ms){ ms.forEach(function(m){
       if(m.type === "characterData") passa(m.target);
       else if(m.type === "attributes") fotoEl(m.target);
-      else for(var i = 0; i < m.addedNodes.length; i++){ passa(m.addedNodes[i]); fotos(m.addedNodes[i]); } }); })
+      else for(var i = 0; i < m.addedNodes.length; i++){ passa(m.addedNodes[i]); fotos(m.addedNodes[i]); } }); try{ extras(); }catch(e){} })
       .observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["src","style"] }); }
   if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
 })();
