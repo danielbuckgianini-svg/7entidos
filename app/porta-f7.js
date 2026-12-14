@@ -269,7 +269,11 @@ window.F7_PORTOES = function(r, s, N){ r = r || { sugestoes:[] }; var ctx = cont
   N = N || L.length || 1;
   if(!ctx.rei || !ctx.pistas.length){   /* sem o Rei (F6 antiga): deixa como antes, mas anota */
     r.reiPortoes = { em:Date.now(), semRei:true }; poe(KG, r.reiPortoes); return r; }
-  function testa(g){ var x = window.REI_PORTOES_F7(g, ctx); var g2 = Object.assign({}, g, { portoes:x.portoes });
+  var iaOk = !!(r.ia && r.ia.usou);
+  function testa(g){ var x = window.REI_PORTOES_F7(g, ctx);
+    /* 13/12 21h40 · Daniel (Elias): a IA respondeu → as surpresas da IA ficam (o Rei só completa o que faltar). Só não volta o que ela já viu. */
+    if(iaOk && g.fonte === "ia" && !x.passa){ var p3 = x.portoes.filter(function(q){ return q.portao === 3; })[0];
+      if(!p3 || p3.ok || /igual a outra de hoje/.test(p3.nota)) x = { passa:!(p3 && !p3.ok), pista:x.pista, portoes:x.portoes.map(function(q){ return q.portao === 3 ? q : Object.assign({}, q, { ok:true, nota:q.nota + " (IA respondeu: vale a da IA)" }); }) }; } var g2 = Object.assign({}, g, { portoes:x.portoes });
     if(x.pista) g2.rei = x.pista; if(x.passa){ ok.push(g2); ctx.hoje.push({ id:g2.id, texto:g2.texto, hip:x.pista && x.pista.hip, forma:g2.forma }); }
     else fora.push({ id:g.id, texto:g.texto, falhou:x.portoes.filter(function(p){ return !p.ok; }).map(function(p){ return p.portao + " (" + p.nota + ")"; }) });
     return x.passa; }
@@ -279,7 +283,9 @@ window.F7_PORTOES = function(r, s, N){ r = r || { sugestoes:[] }; var ctx = cont
   /* 14/12 · pente fino item 2: primeiro as pistas que ainda não deram surpresa hoje (cada surpresa de uma pista diferente) */
   function usada(p){ return ctx.hoje.some(function(h){ return h.hip === p.hip; }) ? 1 : 0; }
   ctx.pistas.slice().sort(function(a, b){ return (usada(a) - usada(b)) || (b.nota - a.nota); }).forEach(function(p, i){ if(ok.length >= N) return;
-    for(var f = 0; f < FORMAS.length && ok.length < N; f++){ var g = sugDaPista(p, FORMAS[(gira + i + f) % FORMAS.length], ctx); if(g && testa(g)) break; } });
+    for(var f = 0; f < FORMAS.length && ok.length < N; f++){ var fm = FORMAS[(gira + i + f) % FORMAS.length];
+      if(ok.some(function(h){ return h.forma === fm; })) continue;   /* 13/12 21h40 · Elias: as 3 do dia viravam "livro". No máximo 1 livro (1 filme, 1 passeio) por dia */
+      var g = sugDaPista(p, fm, ctx); if(g && testa(g)) break; } });
   var dourada = L.some(function(g){ return g && g.dourada; });
   r.sugestoes = ok.slice(0, N).map(function(g){ return Object.assign({}, g, { dourada:false }); });
   if(dourada && r.sugestoes.length > 1) r.sugestoes[r.sugestoes.length - 1].dourada = true;

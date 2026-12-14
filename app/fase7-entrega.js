@@ -225,6 +225,12 @@ function garanteCerteza(r, s, N){ var m = escolheCerteza(s); r.sugestoes = r.sug
   var i = -1; r.sugestoes.forEach(function(g, k){ if(i < 0 && g.tipo === "certeza") i = k; });
   if(i < 0) r.sugestoes.forEach(function(g, k){ if(i < 0 && fala(g)) i = k; });
   /* 14/12 · pente fino item 1 (Ester, Bento): no dia do 10, a 1ª surpresa TEM que falar do 10 dela. Se a "certeza" da IA não fala, vale outra da IA que fale; senão, a do app com o 10 */
+  /* 13/12 21h40 · Daniel (Elias): se a IA respondeu, o baú abre com a "certeza" DA IA, com o texto dela (o servidor já manda a nº 1 nascer do 10) */
+  var iIA = -1; r.sugestoes.forEach(function(g, k){ if(iIA < 0 && g.fonte === "ia" && g.tipo === "certeza") iIA = k; });
+  if(iIA >= 0){ var cIA = r.sugestoes.splice(iIA, 1)[0];
+    cIA = Object.assign({}, cIA, { tipo:"certeza", certeza:true, sinal:m.chave, origem:origemCerteza(m).concat((cIA.origem || []).filter(function(o){ return o.texto && o.texto.indexOf("Certeza") !== 0; })) });
+    r.sugestoes = [cIA].concat(r.sugestoes.map(function(g){ return g.certeza ? Object.assign({}, g, { certeza:false, tipo:"aposta" }) : g; })).slice(0, N);
+    r.certeza = { chave:m.chave, o_que:m.o_que, vezes:m.vezes, provas:m.provas }; return r; }
   if(m.dez && i >= 0 && !fala(r.sugestoes[i])){ var i2 = -1; r.sugestoes.forEach(function(g, k){ if(i2 < 0 && fala(g)) i2 = k; }); i = i2; }
   var c; if(i >= 0){ c = r.sugestoes.splice(i, 1)[0]; }
   else c = { id:"certeza:" + m.chave + ":" + hoje(s), texto:textoCerteza(m.o_que, humor(dia(s)), m.frase, m.dez), fonte:"app" };
@@ -493,7 +499,9 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       if(!d2.abertas){ d2.abertas = 1; d2.vendo = null; }
       grava(s2);
       if(topoBau) topoBau = '<div class="f7e-bauP">' + window.BAU_IMG(7) + '</div>';   /* o baú pequeno: a carta aparece sem rolar (12/12 · Bento: 130 → 96 px) */
-      html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe f7e-prim">' + cartaFoto(L[0], 0) + '</div>'; }
+      html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe f7e-prim">' + cartaFoto(L[0], 0) + '</div>';
+      /* 13/12 21h40 · Daniel (Elias): a cartinha da IA volta a aparecer (embaixo da 1ª surpresa; nunca a que repete o fim da F6) */
+      var ct = ((r && r.cartinha) || [])[0]; if(ct && ct.texto && !cartaCopiaF6(ct.texto)) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(ct.texto) + '</b>' + (ct.ideia ? '<p>Que tal: ' + e(ct.ideia.replace(/\?\s*$/, "")) + '?</p>' : '') + '</div>'; }
     else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
       var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && !ecoF6(t); });
       html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
@@ -525,7 +533,11 @@ function frasesF6(){ var L = ((js("7e_f6_fim") || {}).frases || []).slice();   /
 function ecoF6(t){ var rt = raizes(t); if(!rt.length) return false;
   return frasesF6().some(function(f){ var rf = raizes(f); if(!rf.length) return false; if(chaveS(f) === chaveS(t)) return true;
     var em = rf.filter(function(x){ return rt.indexOf(x) >= 0; }).length; return em >= 2 && em / rf.length >= 0.6; }); }
-window.F7_ECO_F6 = ecoF6;   /* para conferir no teste */
+window.F7_ECO_F6 = ecoF6;
+/* 13/12 21h40 · a cartinha da IA CRUZA o 10 com a F6 (é a regra dela): só sai se for quase uma cópia de uma frase do fim da F6 (7 em 10 palavras dela vêm de uma só frase) */
+function cartaCopiaF6(t){ var rt = raizes(t); if(!rt.length) return false;
+  return frasesF6().some(function(f){ var rf = raizes(f); if(!rf.length) return false; if(chaveS(f) === chaveS(t)) return true;
+    return rt.filter(function(x){ return rf.indexOf(x) >= 0; }).length / rt.length >= 0.7; }); }   /* para conferir no teste */
 /* guarda as surpresas do dia (uma vez por dia) e põe no histórico (não repete em 14 dias) */
 function guardaRei(r){ var s2 = ler(), d2 = dia(s2); if(d2.rei) return d2.rei;
   d2.rei = r || { sugestoes:[] }; d2.rei.sugestoes = d2.rei.sugestoes || []; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
