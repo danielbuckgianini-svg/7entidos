@@ -1627,8 +1627,14 @@ function nascAntigo(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc
 /* 13/12 · Sala 33 · decisão do Daniel (11h46): nome e ano na mesma tela. A frase de privacidade (antes na abertura) vem aqui,
    porque é aqui que ela começa. As telas antigas "nome" e "nasc" do roteiro continuam no lugar (para não perder o ponto de quem já
    estava no meio) e levam para esta. */
+/* 14/12 · Daniel (voz 12h38, apontamento do Nizan): cada versão mostra só os anos do seu grupo (idade = ano de hoje menos o ano).
+   Luzia (18 a 29) e Duda (30 a 44), que chegam pela etiqueta do anúncio (7e_publico). Sem etiqueta: lista inteira, como antes,
+   porque é o ano que escolhe o vídeo dela. */
+const ANOS_PUBLICO={ luzia:[18,29], duda:[30,44] };
+function faixaAnos(){ const h=new Date().getFullYear(); let p=""; try{ p=localStorage.getItem("7e_publico")||""; }catch(e){}
+  const f=ANOS_PUBLICO[p]; return f?[h-f[1],h-f[0]]:[h-100,h-18]; }
 function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true; }catch(e){} let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}")||{}; }catch(e){}
-  const anoMax=new Date().getFullYear()-18, anoMin=anoMax-82;
+  const [anoMin,anoMax]=faixaAnos();
   let anos=""; for(let a=anoMin;a<=anoMax;a++) anos+=`<button type="button" class="nasc-ano${+v.a===a?" on":""}" data-a="${a}" aria-pressed="${+v.a===a}">${a}</button>`;
   mostra(`<div class="nasc-tela"><div class="rot">Fase 1</div>
     <div class="nome"><label for="nm">Como posso te chamar?</label><input id="nm" maxlength="30" autocomplete="given-name" placeholder="Seu nome ou apelido" enterkeyhint="done" value="${esc(NOME())}" oninput="guardaNome(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
@@ -1640,14 +1646,14 @@ function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true;
     <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNomeAno()">Prefiro não dizer o ano</button></div>
     <p class="miud mini priv">Respostas anônimas, só para o estudo do 7entidos. Ao seguir, você concorda. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p></div>`, c=>{
     const box=c.querySelector("#nanos"); if(!box) return;
-    const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');
+    const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');   /* lista curta (Luzia, Duda): abre no 1º ano */
     if(alvo) requestAnimationFrame(()=>{ box.scrollTop=alvo.offsetTop-box.offsetTop-box.clientHeight/2+alvo.offsetHeight/2; });
     const marca=b=>{ if(!b) return; if(box.dataset.a!==b.dataset.a) click(); box.querySelectorAll(".nasc-ano").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); box.dataset.a=b.dataset.a; const er=document.getElementById("nerr"); if(er) er.textContent=""; };
     box.onclick=e=>marca(e.target.closest(".nasc-ano"));
     let t0=null; box.addEventListener("touchstart",e=>{ const t=e.touches[0]; t0=t?{x:t.clientX,y:t.clientY,h:Date.now()}:null; },{passive:true});
     box.addEventListener("touchend",e=>{ const t=e.changedTouches[0]; if(!t0||!t) return; const parado=Math.abs(t.clientX-t0.x)<10&&Math.abs(t.clientY-t0.y)<10&&Date.now()-t0.h<600; t0=null;
       if(parado) marca(document.elementFromPoint(t.clientX,t.clientY)?.closest?.(".nasc-ano")); },{passive:true});
-    if(v.a) box.dataset.a=v.a; }); }
+    if(v.a&&box.querySelector(".on")) box.dataset.a=v.a; }); }
 /* o que o "Começar" da abertura fazia (consentimento, início, nome) acontece aqui */
 function comecaDeVerdade(){ const i=document.getElementById("nm"); if(i) guardaNome(i.value);
   resp.consentiu=true;
