@@ -211,7 +211,7 @@ function monta(origem, extra, cn){
   o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div>' +
     '<button type="button" class="pl-x" data-acao="fecha" aria-label="Fechar">×</button>' +
     '<div class="pl-miolo"><header class="pl-cab"><h2 id="pl-tit">' + titulo(origem, extra) + '</h2><p class="pl-sub">' +
-        (cn === "procura" ? (soRecarga() ? "A Recarga está chegando aqui no app. Deixe um contato, e a gente te avisa quando liberar." : "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar.") : subtitulo(origem, extra)) + '</p></header>' +
+        (cn === "procura" ? (soRecarga() ? "A Recarga está chegando aqui no app. Deixe um contato, e a gente te avisa quando liberar." : "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar.") : subtitulo(origem, extra)) + '</p></header>' + (window.GRATIS_AVISO ? GRATIS_AVISO() : "") +
       (soRecarga() && !(extra && extra.soPremium) ? '<div class="pl-um">' + cartaoRecarga(cn) + '</div>' :
       '<div class="pl-um">' + cartao("premium", cn) + (cn === "procura" ? "" : confianca(cn)) + '</div>' +
       (extra && extra.soPremium ? '' : '<button type="button" class="pl-outros" data-acao="outros" aria-expanded="false">Ver outros planos</button>' +

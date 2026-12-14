@@ -72,7 +72,7 @@ function janela(){
   var o = document.createElement("div"); o.id = "premjan"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "premjan-t");
   o.innerHTML = '<div class="cx">' +
     '<div class="ft"><img src="' + img("fotos-canva/sentir-radiante.png") + '" alt=""></div>' +
-    '<h2 id="premjan-t">Recarga 7entidos</h2>' +
+    '<h2 id="premjan-t">Recarga 7entidos</h2>' + (window.GRATIS_AVISO ? GRATIS_AVISO() : "") +
     '<p class="sub">' + "O que a Recarga abre:" + '</p>' +
     '<ul>' + itens.map(function(i){ return '<li><i aria-hidden="true">' + ic7(i[0]) + '</i><span><b>' + i[1] + '</b><small>' + i[2] + '</small></span></li>'; }).join("") + '</ul>' +
     '<button type="button" class="btn" data-a="planos">' + "Ver a Recarga" + '</button>' +
