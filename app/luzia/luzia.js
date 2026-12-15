@@ -71,6 +71,22 @@
     ["Rever fotos antigas sozinha", "Rever a galeria do celular sozinha"],
     ["Rever fotos antigas", "Rever a galeria do celular"],
     ["Aprenda um ponto novo de tricô ou crochê.", "Aprenda um traço novo de desenho."],
+    /* 15/12 · Coringa 5 ("E se…"): saídas da Yara viram do dia a dia dela (a pista de cada saída continua a mesma) */
+    /* 15/12 · parte 4: deslizes de texto (fichas de 14/12) */
+    ["Pronto por agora. À noite eu te pergunto como foi.", "Pronto por agora. Depois eu te pergunto como foi."],
+    ["Começar o meu dia", "Seguir para o meu dia"],
+    ["vê novela ou série", "vê uma série"],
+    ["Metade feita! Mais 1 e pronto.", "Já passou da metade!"], ["Metade feita! Mais 2 e pronto.", "Já passou da metade!"],
+    ["Metade feita! Mais 3 e pronto.", "Já passou da metade!"], ["Metade feita! Mais 4 e pronto.", "Já passou da metade!"],
+    ["Fico em casa, quietinha", "Fico em casa vendo série"],
+    ["Crochê ou cerâmica", "Cerâmica ou desenho"],
+    ["Faço um bolo para a casa", "Testo uma receita nova"],
+    ["Livro e chá, em silêncio", "Um livro, em silêncio"],
+    ["Faço almoço para todo mundo", "Faço um almoço com a galera"],
+    ["Fico na rede, sem hora", "Fico de boa, sem hora"],
+    ["Faço um canteiro do meu jeito", "Arrumo as caixas do meu jeito"],
+    ["Ajudo e levo um café", "Ajudo e levo um lanche"],
+
     /* 14/12 16h20 · o que faltava do Nizan (Daniel, voz 16h16) */
     ["Ela cresce a cada fase e nunca murcha. Ela vai te acompanhar durante toda a jornada. Se tiver alguma dúvida, é só tocar nela.", "Ela cresce junto com você. Bateu uma dúvida? É só tocar nela."],
     ["Tranquila(o)", "Tranquila"], ["Animada(o)", "Animada"], ["Grata(o)", "Grata"], ["Esperançosa(o)", "Esperançosa"],
@@ -110,6 +126,23 @@
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
     return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : tudo; }); }
   window.LUZIA_FOTO = fotoTroca;
+  /* ---------- 15/12 · CORREÇÃO DA LUZIA, parte 3: fotos que contradiziam o texto ----------
+     F3 "Coloque na régua": o vizinho barulhento, o abraço e o ônibus cheio estavam com fotos que dizem o contrário
+     (moça curtindo fone, moça com roupa no varal, ioga em casa); e "bichinhos na comida" com moça comendo.
+     Essas 4 voltam para a foto do app, que mostra a cena certa (a troca por foto jovem fica para quando houver uma foto da cena). */
+  ["regua-coloque-audicao","regua-coloque-tato","regua-coloque-equilibrio","regua-ruim-bichinhos-na-comida"].forEach(function(n){ delete TEM[n]; });
+  /* F7 · as fotos das surpresas: só fotos com moça jovem (as da pasta da Luzia) ou paisagem sem gente.
+     Antes a foto vinha do banco inteiro e caía em mulher de 50 a 60+ ("no caminho da faculdade" com avó e criança). */
+  var F7_LIVRES = ["olhar-arco-iris.png","olhar-cachoeira.png","olhar-cidade-iluminada-a-noite.png","olhar-flores-coloridas.png","olhar-mar-azul.png"];
+  function f7Pode(f){ f = String(f || "").replace(/^.*\//, ""); return F7_LIVRES.indexOf(f) >= 0 || !!TEM[f.replace(/\.(png|jpe?g|webp)(\?.*)?$/i, "")]; }
+  function f7Luzia(){ try{
+      var L = window.F7_FOTOS; if(L && !L._lz){ for(var i = L.length - 1; i >= 0; i--) if(!f7Pode(L[i])) L.splice(i, 1); L._lz = 1; }
+      var NT = window.NOITE_FOTO_TEMA; if(NT && !NT._lz){ window.NOITE_FOTO_TEMA = function(){ var f = NT.apply(this, arguments); return f && f7Pode(f) ? f : null; }; window.NOITE_FOTO_TEMA._lz = 1; }
+      var NF = window.NOITE_FOTOS_NOITE; if(NF && NF.filter && !NF._lz){ var k = NF.filter(f7Pode); k._lz = 1; window.NOITE_FOTOS_NOITE = k; }
+    }catch(e){} }
+  f7Luzia();
+  document.addEventListener("DOMContentLoaded", f7Luzia);
+  addEventListener("load", f7Luzia);
   /* fotos criadas pelo código (new Image, canvas do "Meu momento") */
   try { var dS = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
     Object.defineProperty(HTMLImageElement.prototype, "src", { configurable:true, enumerable:dS.enumerable, get:dS.get,
@@ -125,6 +158,43 @@
         var url = typeof u === "string" ? u : (u && u.url) || "";
         if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "18 a 29"; o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
       }catch(e){} return fetch0.call(window, u, o); }; window.fetch._lz = 1; } }catch(e){}
+
+  /* ---------- 15/12 · CORREÇÃO DA LUZIA, parte 2 (North + Daniel 06h, fichas de Vera, Ester, Samuel e Vicente):
+     tirar da Luzia o que ainda era da Yara. Só muda o que APARECE para ela; as respostas guardadas e a análise continuam iguais. ---------- */
+  /* F1 · opções dos sentidos: saem as da Yara (foto antiga da família, feira de frutas, risada de criança, passarinhos de manhã, cheirinho de bebê);
+     entram opções do próprio app que já têm foto (cidade iluminada à noite, mar azul, fogos de Ano Novo, torcida no gol) */
+  var F1_LUZIA = {
+    visao: ["Pôr do sol na praia","Céu estrelado","Cidade iluminada à noite","Mar azul","Cachoeira","Arco-íris","Montanha com neblina","Flores coloridas"],
+    audicao: ["Barulho do mar","Roda de samba","Violão","Fogos de Ano Novo","Torcida no gol","Chuva no telhado","Vento nas folhas","Silêncio da madrugada"],
+    olfato: ["Café passando","Bolo no forno","Roupa limpa","Terra molhada","Grama cortada","Maresia","Perfume de quem você ama","Rosas","Pão quentinho","Pipoca"] };
+  try{ if(typeof F1_VISIVEIS === "object") Object.keys(F1_LUZIA).forEach(function(k){
+    var s = (typeof SENT !== "undefined") && SENT.find(function(x){ return x.id === k; }), ok = F1_LUZIA[k].filter(function(n){ return s && s.o && s.o.indexOf(n) >= 0; });
+    if(ok.length >= 6) F1_VISIVEIS[k] = ok; }); }catch(e){}
+  /* F4 · as situações da Yara (feira, café da tarde, plantas, loja, cantinho da casa, hidroginástica, fotos antigas, comida de vó)
+     não entram na lista da Luzia: a F4 já pula o que a pessoa "recusou"; aqui essas frases contam como recusadas, só no app dela */
+  var F4_FORA = ["vai à feira","ir à feira","toma um café da tarde","tomar um café da tarde","cuida das plantas","cuidar das plantas",
+    "passeia numa loja ou no shopping","passear numa loja ou no shopping","arruma um cantinho da casa","arrumar um cantinho da casa",
+    "faz hidroginástica","fazer hidroginástica","vê fotos antigas de família","come comida de vó"];
+  function f4Fora(){ try{ var F = window.FICHA; if(!F || !F.recusouTexto || F.recusouTexto._lz) return; var r0 = F.recusouTexto;
+      F.recusouTexto = function(t){ return F4_FORA.indexOf(String(t || "").trim()) >= 0 || r0.apply(this, arguments); }; F.recusouTexto._lz = 1; }catch(e){} }
+  f4Fora();
+  /* Coringas · as fotos da Yara (neta, crochê, livro e chá, rede, bolo, receita de família, horta, feira, cozinhar para a casa,
+     regar as flores, café na varanda, jardim) ficam por último: o Coringa só usa se não houver outra. A 27 (brisa do mar) também,
+     porque aparecia duas vezes no mesmo jogo, uma delas como "Ouvir" (Ester). No "E se…", situação com essas fotos vem sem foto. */
+  var CRG_FORA = ["10","14","37","06","32","08","30","03","11","23","25","02","38","27"];
+  try{ var kf = "7e_coringa_fotos_usadas", mf = JSON.parse(localStorage.getItem(kf) || "{}") || {}, mudou = false;
+    CRG_FORA.forEach(function(id){ if(mf[id] == null){ mf[id] = 0; mudou = true; } }); if(mudou) localStorage.setItem(kf, JSON.stringify(mf)); }catch(e){}
+  /* F6 · o baú sem os objetos da Yara (novelo de lã, receita escrita à mão, vaso com planta) */
+  function bauLuzia(){ try{ var B = window.F6_NOVA && window.F6_NOVA.bau; if(!B || B._lz) return;
+      for(var i = B.length - 1; i >= 0; i--) if(["novelo","receita","planta"].indexOf(B[i].id) >= 0) B.splice(i, 1); B._lz = 1; }catch(e){} }
+  bauLuzia();
+  document.addEventListener("DOMContentLoaded", function(){ f4Fora(); bauLuzia(); });
+  addEventListener("load", function(){ f4Fora(); bauLuzia(); });
+  /* 15/12 · F4 travava em "Preparando…" (Samuel e Vicente, situação da praia): a opção "Entrar no mar e furar as ondas" começa
+     com "Entrar", e a regra do "todo toque responde" achava que era um botão de seguir; depois de 0,7 s trocava o texto do
+     cartão por "Preparando…" e a marca de 1ª/2ª se perdia. Aqui: tocar numa OPÇÃO (de qualquer fase ou Coringa) já é a resposta. */
+  document.addEventListener("click", function(ev){ var b = ev.target && ev.target.closest && ev.target.closest(".rg-op, .rg-mot, .crg-ft, .crg-op, .rg-ops button, [data-m], [data-k]");
+    if(b && b.dataset && !/^(seguir|continuar|começar|comecar|vamos|pronto|próxim|proxim)\b/i.test((b.innerText || "").trim())) b.dataset.roRespondeu = "1"; }, true);
 
   /* Linha 3 Stories: barrinhas no topo, uma por fase (0 a 7); só mostram onde ela está, sem tempo correndo */
   function barras(){ var f = document.querySelector(".l2-fase"), m = f && /Fase\s*(\d)/.exec(f.textContent), n = m ? +m[1] : 0;
@@ -177,7 +247,29 @@
   try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++) for(var j = 0; j < ms[i].addedNodes.length; j++){ var nd = ms[i].addedNodes[j]; if(nd.id !== "lzcores" && (nd.nodeName === "STYLE" || (nd.nodeName === "LINK" && !/luzia\/luzia\.css/.test(nd.href || "")))){ lzDepois(); return; } } }).observe(document.documentElement, { childList:true, subtree:true }); }catch(e){}
   if(document.readyState !== "loading") lzDepois(); else document.addEventListener("DOMContentLoaded", lzDepois);
   addEventListener("load", function(){ lzDepois(); setTimeout(lzDepois, 2500); });
-  function extras(){ try{ if(document.body) barras(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+  /* ---------- 15/12 · CORREÇÃO DA LUZIA, parte 4: deslizes de tela e de texto (fichas de 14/12) ---------- */
+  /* frase igual repetida na mesma tela ("Sua régua está montada", "Pronto! Você terminou os testes", o texto do fim da F3):
+     fica só a primeira. E botão de passar de fase repetido ("Começar a Fase 2", "Seguir para a Fase 5"): fica só um.
+     A tela que está saindo (.cena.sai) não conta; se a primeira sumir, a escondida volta. */
+  function lzVisivel(e){ if(!e || e.hidden) return false; var r = e.getBoundingClientRect(); if(!r.width || !r.height) return false; var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden"; }
+  function lzTxt(e){ return (e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }
+  function lzRepetidos(){
+    var l = [].filter.call(document.querySelectorAll("#palco h2, #palco h3, #palco p"), function(el){ return !el.closest(".sai, button") && lzTxt(el).length >= 15; }), vistos = {};
+    l.forEach(function(el){ var t = lzTxt(el);
+      if(el.dataset.lzRep){ var outro = l.some(function(x){ return x !== el && !x.dataset.lzRep && lzTxt(x) === t && lzVisivel(x); }); if(!outro){ el.hidden = false; delete el.dataset.lzRep; } return; }
+      if(!lzVisivel(el)) return;
+      if(vistos[t]){ el.hidden = true; el.dataset.lzRep = "1"; } else vistos[t] = el; });
+    var bs = [].filter.call(document.querySelectorAll("button, .btn"), function(b){ return /^(Começar a Fase \d|Seguir para a Fase \d)/.test(lzTxt(b)) && !b.closest(".sai") && (lzVisivel(b) || b.dataset.lzRep); }), por = {};
+    bs.forEach(function(b){ var t = lzTxt(b); (por[t] = por[t] || []).push(b); });
+    Object.keys(por).forEach(function(t){ var g = por[t];
+      if(g.length < 2){ g.forEach(function(b){ if(b.dataset.lzRep){ b.style.removeProperty("display"); delete b.dataset.lzRep; } }); return; }
+      for(var k = 0; k < g.length - 1; k++) if(!g[k].dataset.lzRep){ g[k].style.setProperty("display", "none"); g[k].dataset.lzRep = "1"; } });
+    /* F2 · tempo: "Você achou 5. Foram 5. Pareceu mais?" quando ela acertou: a pergunta só fica se os números forem diferentes */
+    var rv = document.querySelectorAll("#palco p.revela2"); for(var j = 0; j < rv.length; j++){ var b2 = rv[j].querySelectorAll("b");
+      if(b2.length >= 2 && parseInt(b2[0].textContent, 10) === parseInt(b2[1].textContent, 10)){ var w = document.createTreeWalker(rv[j], NodeFilter.SHOW_TEXT), n;
+        while((n = w.nextNode())) if(n.nodeValue.indexOf("Pareceu mais?") >= 0) n.nodeValue = n.nodeValue.replace(/\s*Pareceu mais\? É que você estava inteira aqui\./, ""); } }
+  }
+  function extras(){ try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
     var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
     var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");
