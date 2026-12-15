@@ -15,6 +15,8 @@
 
   /* ---------- TABELA 1 · frases trocadas na tela (hoje → app da Luzia) ---------- */
   var TROCAS = [
+    /* 15/12 13h (Vera) · F7 à noite: "Obrigada por me contar do seu dia" aparecia sem ela ter contado nada */
+    ["Obrigada por me contar do seu dia.", "Chegou a noite. Que bom te ver aqui."],
     /* Entrada e F0 */
     ["Comece agora: são só poucos minutos.", "Leva uns 7 minutos. Dá pra fazer no ônibus."],
     ["Seus 7 sentidos estão esperando por você.", "Descubra o que te faz bem e ganhe um retrato seu."],
@@ -286,7 +288,10 @@
   function lzAcertou(){ var rv = document.querySelectorAll("#palco p.revela2"); for(var j = 0; j < rv.length; j++){ var ps = rv[j].nextElementSibling;
       if(!ps || !/acertou em cheio/i.test(ps.textContent || "")) continue; var w = document.createTreeWalker(rv[j], NodeFilter.SHOW_TEXT), n;
       while((n = w.nextNode())) if(n.nodeValue.indexOf("Pareceu mais?") >= 0) n.nodeValue = n.nodeValue.replace(/\s*Pareceu mais\? É que você estava inteira aqui\./, ""); } }
-  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+  /* 15/12 13h (Vera) · fim da F3: "Sua régua está montada." vinha em duas telas seguidas. Na tela do resumo da Brisa ela sai */
+  function lzRegua3(){ if(!document.querySelector('#palco .rsm[data-fase="3"]')) return;
+    [].forEach.call(document.querySelectorAll("#palco h2"), function(h){ if(/^Sua régua está montada\.?$/.test((h.textContent || "").trim())) h.style.display = "none"; }); }
+  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
     var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
     var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");
