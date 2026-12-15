@@ -61,6 +61,8 @@ function igual(a, b){ return a.c === b.c && a.t === b.t && a.n === b.n; }
 document.addEventListener("click", function(ev){
   var b = ev.target && ev.target.closest && ev.target.closest(".btn, button");
   if(!b || b.disabled || !AVANCA.test((b.innerText || "").trim()) || b.closest("#prevnav")) return;
+  /* 15/12 (ok do Daniel 07h01): opção de escolha que começa com "Entrar…", "Terminar…" ou "Ganhar…" (ex.: F4 "Entrar no mar e furar as ondas") não é botão de seguir: não vira "Preparando…" */
+  if(b.closest(".rg-op, .rg-mot, .crg-ft, .crg-op, .rg-ops button, [data-m], [data-k]") && !/^(seguir|continuar|começar|comecar|vamos|pronto|próxim|proxim)\b/i.test((b.innerText || "").trim())) return;
   var r0 = retrato();
   setTimeout(function(){
     if(b.dataset.roRespondeu){ delete b.dataset.roRespondeu; return; }   /* 11/12: o botão já respondeu do jeito dele (ex.: "Escolha mais 1" na Galeria) */
