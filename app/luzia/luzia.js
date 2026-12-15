@@ -181,6 +181,13 @@
   /* Coringas · as fotos da Yara (neta, crochê, livro e chá, rede, bolo, receita de família, horta, feira, cozinhar para a casa,
      regar as flores, café na varanda, jardim) ficam por último: o Coringa só usa se não houver outra. A 27 (brisa do mar) também,
      porque aparecia duas vezes no mesmo jogo, uma delas como "Ouvir" (Ester). No "E se…", situação com essas fotos vem sem foto. */
+  /* 15/12 10h (Vera) · Coringa 1: "Céu de estrelas" voltava nas 4 rodadas. Para quem disse não ao silêncio, era a única foto
+     de "silêncio" livre e entrava toda vez como a foto do contra. Na Luzia ela fica só como céu e natureza */
+  function crgLuzia(){ try{ var F = window.CORINGAS && window.CORINGAS.fotos; if(!F || !F["16"]) return;   /* sem marca no objeto: o Coringa lê todas as chaves dele */
+      F["16"].h = F["16"].h.filter(function(h){ return h !== "silencio"; }); }catch(e){} }
+  crgLuzia(); document.addEventListener("DOMContentLoaded", crgLuzia);
+  /* 15/12 10h (Rita) · o vento estava 8 dB abaixo dos outros sons: na Luzia toca vento-18.mp3 (-18 LUFS). A Yara continua com vento.mp3 */
+  try{ if(typeof SONS_ARQ !== "undefined" && SONS_ARQ.vento === "vento.mp3") SONS_ARQ.vento = "vento-18.mp3"; }catch(e){}
   var CRG_FORA = ["10","14","37","06","32","08","30","03","11","23","25","02","38","27"];
   try{ var kf = "7e_coringa_fotos_usadas", mf = JSON.parse(localStorage.getItem(kf) || "{}") || {}, mudou = false;
     CRG_FORA.forEach(function(id){ if(mf[id] == null){ mf[id] = 0; mudou = true; } }); if(mudou) localStorage.setItem(kf, JSON.stringify(mf)); }catch(e){}
@@ -271,7 +278,15 @@
       if(b2.length >= 2 && parseInt(b2[0].textContent, 10) === parseInt(b2[1].textContent, 10)){ var w = document.createTreeWalker(rv[j], NodeFilter.SHOW_TEXT), n;
         while((n = w.nextNode())) if(n.nodeValue.indexOf("Pareceu mais?") >= 0) n.nodeValue = n.nodeValue.replace(/\s*Pareceu mais\? É que você estava inteira aqui\./, ""); } }
   }
-  function extras(){ try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+  /* 15/12 10h (Daniel, Vera e Rita) · tela "Esta é a sua plantinha": a voz da Brisa (brisa-001.mp3) fala o texto da Yara.
+     Na Luzia o botão "Ouvir" sai (antes de tocar sozinho) e o texto novo fica aberto, até haver gravação com ele */
+  function lzPlanta(){ var v = document.getElementById("plganhouvoz"); if(!v) return; v.remove();
+    var l = document.getElementById("plganhouler"); if(l) l.remove(); var p = document.getElementById("plganhoutxt"); if(p) p.hidden = false; }
+  /* 15/12 10h (Vera) · F2: "Pareceu mais?" seguido de "Você acertou em cheio": quando ela acertou, a pergunta sai */
+  function lzAcertou(){ var rv = document.querySelectorAll("#palco p.revela2"); for(var j = 0; j < rv.length; j++){ var ps = rv[j].nextElementSibling;
+      if(!ps || !/acertou em cheio/i.test(ps.textContent || "")) continue; var w = document.createTreeWalker(rv[j], NodeFilter.SHOW_TEXT), n;
+      while((n = w.nextNode())) if(n.nodeValue.indexOf("Pareceu mais?") >= 0) n.nodeValue = n.nodeValue.replace(/\s*Pareceu mais\? É que você estava inteira aqui\./, ""); } }
+  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
     var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
     var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");
