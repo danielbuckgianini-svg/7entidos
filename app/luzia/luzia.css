@@ -59,3 +59,12 @@ html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .rg-esc button.sel{color:#121212!im
 .lz-barras i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
 .lz-barras i.on{background:#fff}
 .lz-barras i.agora{background:#B79CFF}
+/* 15/12 · F1 (fichas de 14/12): o "Ouvir" vira um círculo escuro de 56 px no canto da foto, sem cobrir o rosto nem o nome (Samuel) */
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .ouvir3{top:6px!important;right:6px!important;width:56px!important;min-width:56px!important;min-height:56px!important;height:56px!important;padding:0!important;justify-content:center!important;font-size:0!important;background:rgba(18,18,18,.72)!important;border:1px solid rgba(217,244,91,.75)!important;box-shadow:none!important;color:#D9F45B!important}
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .ouvir3 .ico{font-size:20px!important;color:#D9F45B!important}
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .ouvir3 .onda3{display:none!important}
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .ouvir3.tocando{background:#D9F45B!important}
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .ouvir3.tocando .ico{color:#121212!important}
+/* 15/12 · F1: o "Pular" vira uma faixa no pé da tela, e a tela ganha espaço no fim; assim ele não fica em cima de nenhuma opção (Ester "À noite", Samuel) */
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .pularbtn{display:block!important;max-width:none!important;margin:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;box-sizing:border-box;text-align:center;min-height:56px;padding:16px 14px calc(14px + env(safe-area-inset-bottom))!important;border-radius:0!important;background:rgba(18,18,18,.97)!important;border-top:1px solid rgba(255,255,255,.14);color:#BDBDBD!important;opacity:1!important}
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) body.tem-pular #palco{padding-bottom:96px!important}
