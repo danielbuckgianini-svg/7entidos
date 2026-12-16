@@ -68,7 +68,7 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "faixa-luzia-1412" }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "faixa-duda-1612" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
@@ -300,11 +300,17 @@ function rotulado(s) { return { quantas: s.quantas, "dia da semana": s.dia_seman
   naos: s.naos, ja_sugerido: s.ja_sugerido }; }
 /* 14/12 · Sala 33 (ACELERAR_LUZIA, Nizan F7 item IA): o app da Luzia manda "faixa":"18 a 29". Só esse valor é aceito;
    sem ele (app da Yara), a instrução fica exatamente como antes. */
-function faixaDe(d) { const f = d && (d.faixa || (d.suco && d.suco.faixa)); return f === "18 a 29" ? f : null; }
+/* 16/12 · Sala da Duda (pendencias/sala-duda-1612, P8): o app da Duda (/duda) manda "faixa":"30 a 44". Sem faixa (Yara), nada muda. */
+function faixaDe(d) { const f = d && (d.faixa || (d.suco && d.suco.faixa)); return (f === "18 a 29" || f === "30 a 44") ? f : null; }
 const JOVEM_18_29 = `
 
 (14/12) ESTA PESSOA TEM DE 18 A 29 ANOS. Escreva para uma mulher de 18 a 29 anos, como uma amiga da mesma idade (sem gíria forçada, sem diminutivo). Os momentos do dia dela são outros: "no caminho da faculdade", "na volta do trabalho", "antes de abrir as redes", "antes de dormir, com o celular". Nada de novela, igreja, rádio, netos, baile, folhinha nem "música da sua juventude". Palavras dela: série, playlist, amiga, galeria, festa, treino, faculdade.`;
-function instrucaoPara(base, d) { if (!faixaDe(d)) return base; return base.replace("(45 anos ou mais)", "(de 18 a 29 anos)") + JOVEM_18_29; }
+const DUDA_30_44 = `
+
+(16/12) ESTA PESSOA TEM DE 30 A 44 ANOS. Escreva para uma mulher de 30 a 44 anos, como uma amiga da mesma idade: muitas vezes é mãe de criança pequena, trabalha e carrega a casa na cabeça. Fale de um tempinho só dela, sem culpa, que cabe no dia de verdade. Os momentos do dia dela: "depois que a casa dorme", "na volta do trabalho", "depois de levar o filho à escola", "no intervalo do trabalho". Pode lembrar dos anos 2000 e dos seus 20 anos. Nada de novela, igreja, rádio, netos, baile, bordado, tricô, folhinha nem "música da sua juventude". Nunca diga que ela precisa se cuidar. Palavras dela: série, playlist, amiga, filho, filha, academia, caminhada, receita nova, café.`;
+function instrucaoPara(base, d) { const f = faixaDe(d); if (!f) return base;
+  if (f === "30 a 44") return base.replace("(45 anos ou mais)", "(de 30 a 44 anos)") + DUDA_30_44;
+  return base.replace("(45 anos ou mais)", "(de 18 a 29 anos)") + JOVEM_18_29; }
 async function f7(request, env, cors, origin) {
   if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response('{"erro":"Origem não autorizada"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
   let d; try { d = await request.json(); } catch { return responderUsarBanco(cors); }

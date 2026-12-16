@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7entidos · app da Duda</title>
+<meta name="robots" content="noindex">
+<script>
+/* AMBIENTES (Daniel 14/12 13h48): 1 = app da Yara (/app/, congelado) · 2 = app da Luzia (/luzia) · 3 = app da Duda (este link, aberto em 16/12, mulheres de 30 a 44).
+   Quem entra por 7entidos.com.br/duda fica no ambiente da Duda neste celular e segue para o app com a etiqueta do ambiente.
+   Etiqueta que já vem no link (anúncio, post) é mantida; sem etiqueta: utm_source=link · utm_medium=ambiente · utm_campaign=app_duda. */
+(function(){
+  try{ localStorage.setItem("7e_ambiente", "duda"); localStorage.setItem("7e_publico", "duda"); }catch(e){}
+  var q = new URLSearchParams(location.search);
+  if(!q.get("utm_source")) q.set("utm_source", "link");
+  if(!q.get("utm_medium")) q.set("utm_medium", "ambiente");
+  if(!q.get("utm_campaign")) q.set("utm_campaign", "app_duda");
+  q.set("amb", "duda");
+  location.replace("/app/?" + q.toString());
+})();
+</script>
+</head>
+<body style="background:#FBF4EA;color:#2B1D16;font:18px/1.5 'Nunito Sans',system-ui,sans-serif;text-align:center;padding:40px 20px">
+<p>Abrindo o 7entidos…</p>
+<p><a style="color:#B8512A" href="/app/?amb=duda&utm_source=link&utm_medium=ambiente&utm_campaign=app_duda">Se não abrir, toque aqui.</a></p>
+</body>
+</html>

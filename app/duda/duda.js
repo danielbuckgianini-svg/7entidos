@@ -1,0 +1,318 @@
+/* 16/12 · APP DA DUDA (ambiente 3, mulheres de 30 a 44) · Sala Duda (Claude Code).
+   Só carrega para quem entrou pelo link 7entidos.com.br/duda (ou /app/?amb=duda). O app da Yara e o da Luzia não leem este arquivo.
+   Base: plano-duda-1512 e sala-duda-1612 na Central. Feito no modelo do app da Luzia (app/luzia/luzia.js), já com as correções
+   que os testes da Luzia acharam. Quem é ela: Maria Eduarda (Duda), 37 anos, mãe da Alice (6), assistente administrativa,
+   São Paulo. A dor: a carga mental, "pensar em tudo sozinha". A virada: tempo só dela, sem culpa. Tom de amiga da mesma idade.
+   Os textos novos abaixo são provisórios até o Nizan revisar (pendência nizan-textos-ia-duda-1512): é só trocar o da direita. */
+(function(){
+  if(window.AMBIENTE !== "duda") return;
+  var raiz = document.documentElement;
+  raiz.classList.add("amb-duda");
+  try{ document.title = "7entidos · app da Duda"; }catch(e){}
+  try{ if(localStorage.getItem("7e_publico") !== "duda") localStorage.setItem("7e_publico", "duda"); }catch(e){}
+
+  /* Pergunta 5 (sala-duda-1612, resposta A): o vídeo de apresentação que existe mostra a Duda antiga. No app da Duda o link
+     "Ver o vídeo de apresentação" sai até o vídeo novo, com o rosto novo, ficar pronto (depois dos testes). */
+  try{ window.VX_APRESENTA = null; }catch(e){}
+
+  /* ---------- TABELA 1 · frases trocadas na tela (hoje → app da Duda) ----------
+     Do lado esquerdo, a frase do app da Yara; do direito, a da Duda. O que fica guardado nas respostas não muda. */
+  var TROCAS = [
+    /* correções que valem para a Duda como valeram para a Luzia (testes de 14 e 15/12) */
+    ["Obrigada por me contar do seu dia.", "Chegou a noite. Que bom te ver aqui."],
+    ["O 7entidos nunca pede senha, dinheiro nem dados do banco.", "O 7entidos nunca pede senha nem dados do banco."],
+    ["Pronto por agora. À noite eu te pergunto como foi.", "Pronto por agora. Depois eu te pergunto como foi."],
+    ["Metade feita! Mais 1 e pronto.", "Já passou da metade!"], ["Metade feita! Mais 2 e pronto.", "Já passou da metade!"],
+    ["Metade feita! Mais 3 e pronto.", "Já passou da metade!"], ["Metade feita! Mais 4 e pronto.", "Já passou da metade!"],
+    ["Tranquila(o)", "Tranquila"], ["Animada(o)", "Animada"], ["Grata(o)", "Grata"], ["Esperançosa(o)", "Esperançosa"],
+    ["Cansada(o)", "Cansada"], ["Preocupada(o)", "Preocupada"], ["Sobrecarregada(o)", "Sobrecarregada"], ["Entediada(o)", "Entediada"],
+    /* Entrada e F0 · ela tem pouco tempo: dizer quanto leva e que dá para fazer num intervalo */
+    ["Comece agora: são só poucos minutos.", "Leva uns 7 minutos. Cabe num intervalo do seu dia."],
+    ["Seus 7 sentidos estão esperando por você.", "Um tempinho só seu, sem culpa. E no fim, um retrato seu."],
+    ["Agora você vai ganhar a sua plantinha do crescimento.", "Aqui você ganha uma plantinha que cresce com você."],
+    ["Ela cresce a cada fase e nunca murcha. Ela vai te acompanhar durante toda a jornada. Se tiver alguma dúvida, é só tocar nela.", "Ela cresce junto com você e nunca murcha. Bateu uma dúvida? É só tocar nela."],
+    /* F1 · rotina e sentidos: sem novela, igreja e foto antiga fixas */
+    ["Fotos antigas de família", "Fotos de família no celular"],
+    ["Vejo novela ou série", "Vejo uma série"],
+    ["Vou à igreja", "Vou à igreja ou a um grupo"],
+    ["O que tem gosto de lembrança mexe com você.", "O que traz memória boa mexe com você."],
+    /* F3 · a régua */
+    ["Tomar um café com a vizinha", "Tomar um café com uma amiga"],
+    ["Ver novela comentando com alguém", "Ver uma série comentando com alguém"],
+    ["Dar bom-dia para o pessoal do bairro", "Mandar bom-dia no grupo da família"],
+    ["Ouvir o rádio na estação que eu gosto", "Ouvir a minha playlist"],
+    ["ouvir uma música antiga que marcou", "ouvir uma música dos anos 2000 que marcou"],
+    /* F4 · motivos */
+    ["Terminar aquele tricô ou crochê ouvindo a chuva", "Terminar aquela série ouvindo a chuva"],
+    ["Terminar aquele livro ou bordado", "Terminar aquele livro"],
+    ["Termino aquele livro ou bordado", "Termino aquele livro"],
+    ["Sentir o tempero de antigamente", "Sentir o tempero da casa da minha mãe"],
+    ["Sinto o tempero de antigamente", "Sinto o tempero da casa da minha mãe"],
+    ["Dançar com o par ou com a turma", "Dançar com as amigas"],
+    ["Danço com o par ou com a turma", "Danço com as amigas"],
+    ["Ter petisco gostoso no baile", "Ter um petisco gostoso na festa"],
+    ["No baile tem petisco gostoso", "Na festa tem um petisco gostoso"],
+    /* F5 · testes */
+    ["ver a novela preferida", "ver a série preferida"],
+    ["Ver a novela preferida", "Ver a série preferida"],
+    ["ajudar a vizinha com as sacolas", "ajudar uma amiga com as sacolas"],
+    ["Ajudar a vizinha com as sacolas", "Ajudar uma amiga com as sacolas"],
+    ["vê novela ou série", "vê uma série"],
+    /* F6, F7 e Coringas · a Duda é mãe, não avó; sem novela, igreja e almoço fixos */
+    ["Brincar com a neta", "Brincar com a minha filha ou filho"],
+    ["Almoço barulhento com a família", "Almoço com a família ou com as amigas"],
+    ["Ouvir a música de quando era jovem", "Ouvir as músicas dos anos 2000"],
+    ["Dançar música antiga na sala", "Dançar sozinha na sala"],
+    ["Aprenda um ponto novo de tricô ou crochê.", "Aprenda uma receita nova, só pra você."],
+    ["Reveja hoje um filme que marcou a sua juventude.", "Reveja hoje um filme que marcou os seus 20 anos."],
+    ["escute uma música da sua juventude", "escute uma música que tocava quando você tinha 20 anos"],
+    ["ligue o rádio numa estação que você não costuma ouvir", "ponha uma playlist de um estilo que você não costuma ouvir"],
+    ["puxe conversa com um vizinho ou com alguém da igreja ou do grupo", "puxe conversa com alguém do seu grupo"],
+    ["ensine a alguém um passo de dança antigo", "dance uma música com a sua filha ou filho"],
+    ["dance numa festa ou num baile do bairro", "dance numa festa com as amigas"],
+    ["marque o dia da feira do bairro na folhinha", "marque no celular o dia da feira"],
+    ["Fico na rede, sem hora", "Fico de boa, sem hora"],
+    ["Antes da novela", "Depois que a casa dorme"],
+    ["Na volta da igreja", "Na volta do trabalho"],
+    ["Depois da igreja,", "Na volta do trabalho,"],
+    ["música da sua juventude", "música dos seus 20 anos"],
+    ["filme que marcou a sua juventude", "filme que marcou os seus 20 anos"]
+  ];
+  /* ---------- TABELA 2 · rotina da F1: momentos e horas a mais, só no app da Duda (plano, ajuste 4: trabalho, escola, mercado) ----------
+     O app já lê esta tabela pelo nome LUZIA_ROTINA (gancho comum de fase1-rotina.js e fase7-entrega.js). */
+  window.LUZIA_ROTINA = {
+    momentos: [["escola","Levo meu filho ou filha à escola"], ["lancheira","Arrumo lanche e mochila"], ["celular","Mexo no celular depois que a casa dorme"], ["treino","Caminho ou faço academia"]],
+    horas: [["casadorme","Depois que a casa dorme"]]
+  };
+
+  /* ---------- TABELA 3 · fotos (pergunta 4 da sala-duda-1612, resposta A) ----------
+     As fotos do app foram feitas para mulheres de 45 anos ou mais. Na Duda, toda foto COM PESSOA vira um espaço reservado
+     (quadro creme, sem imagem nova) até chegar a foto dela do Depositphotos. Ficam as fotos sem pessoa (paisagem, prato, objeto,
+     a plantinha), conferidas uma a uma em 16/12 (lista FOTOS_SEM_PESSOA).
+     Quando chegar uma foto nova: salvar em app/duda/fotos/<mesmo nome da foto do app>.jpg e pôr o nome em FOTOS_DUDA. */
+  var FOTOS_DUDA = [];
+  var FOTOS_SEM_PESSOA = ["f6n-02-coringa-02","f6n-16-coringa-16","f6n-31-coringa-31","f6n-32-coringa-32","f6n-36-coringa-36","f6n-37-coringa-37","f6n-54-ajuste-som-silencio","f6n-60-bau-concha","f6n-61-bau-xicara","f6n-62-bau-fone","f6n-63-bau-livro","f6n-64-bau-ingresso","f6n-65-bau-tenis","f6n-66-bau-pincel","f6n-67-bau-novelo","f6n-68-bau-planta","f6n-69-bau-receita","f6n-70-bau-camera","f6n-71-bau-mapa","olhar-arco-iris","olhar-arvore-de-natal-acesa","olhar-bebe-sorrindo","olhar-cachoeira","olhar-cidade-iluminada-a-noite","olhar-feira-de-frutas-colorida","olhar-flores-coloridas","olhar-mar-azul","pele-grama-nos-pes","pele-mao-dada","pele-maos-dadas","plantinha-1-broto","plantinha-2-muda","plantinha-3-folhas","plantinha-4-botao-fechado","plantinha-5-abrindo","plantinha-6-flor","plantinha-7-flor-cheia","plantinha-8-flor-cheia-b","plantinha-traco-1","plantinha-traco-2","plantinha-traco-3","plantinha-traco-4","plantinha-traco-5","plantinha-traco-6","plantinha-traco-7","prato-arroz","prato-bife","prato-farofa","prato-feijao","prato-feijoada","prato-lasanha","prato-linguica","prato-mandioca","prato-ovo-frito","prato-pastel","prato-pure","prato-strogonoff","regua-coloque-olfato","regua-coloque-visao","regua-lugar-pertinho-de-casa","regua-mergulhar-no-mar","regua-motivo-jei","regua-olhar-as-estrelas-deitada","regua-pao-quentinho-com-manteiga","regua-pes-na-grama","regua-sentar-na-praca-e-olhar-o-movimento","regua-um-dia-nublado-sem-chuva","regua-ver-o-por-do-sol-de-frente-para-o-mar","sabor-acai","sabor-feijoada","sabor-fruta-gelada","sabor-lasanha","sabor-sonho-de-padaria","sit-feira","tesouro-ver-o-por-do-sol","teste-tipo-jardim","teste-tipo-lago-calmo","teste-tipo-mar-aberto","teste-tipo-raiz"];
+  var TEM = {}, LIVRE = {};
+  FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });
+  FOTOS_SEM_PESSOA.forEach(function(n){ LIVRE[n] = 1; });
+  var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/duda\.js.*$/, "") + "fotos/";
+  /* o espaço reservado: um quadro creme com uma folhinha sálvia no meio (desenho em código, não é foto) */
+  var RESERVA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#F1E6D6"/><path d="M200 112c-26 0-44 22-44 46 26 0 44-20 44-46zm0 0c26 0 44 22 44 46-26 0-44-20-44-46zm0 0v84" fill="none" stroke="#8FA98B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
+  function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
+    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : (LIVRE[nome] ? tudo : RESERVA); }); }
+  window.DUDA_FOTO = fotoTroca;
+  /* F7 · as fotos das surpresas: só as que não têm pessoa (ou as fotos novas da Duda); nada de espaço reservado como surpresa */
+  function f7Pode(f){ f = String(f || "").replace(/^.*\//, "").replace(/\.(png|jpe?g|webp)(\?.*)?$/i, ""); return !!LIVRE[f] || !!TEM[f]; }
+  function f7Duda(){ try{
+      var L = window.F7_FOTOS; if(L && !L._dd){ for(var i = L.length - 1; i >= 0; i--) if(!f7Pode(L[i])) L.splice(i, 1); L._dd = 1; }
+      var NT = window.NOITE_FOTO_TEMA; if(NT && !NT._dd){ window.NOITE_FOTO_TEMA = function(){ var f = NT.apply(this, arguments); return f && f7Pode(f) ? f : null; }; window.NOITE_FOTO_TEMA._dd = 1; }
+      var NF = window.NOITE_FOTOS_NOITE; if(NF && NF.filter && !NF._dd){ var k = NF.filter(f7Pode); k._dd = 1; window.NOITE_FOTOS_NOITE = k; }
+    }catch(e){} }
+  f7Duda();
+  document.addEventListener("DOMContentLoaded", f7Duda);
+  addEventListener("load", f7Duda);
+  /* fotos criadas pelo código (new Image, canvas do "Meu momento") */
+  try { var dS = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(HTMLImageElement.prototype, "src", { configurable:true, enumerable:dS.enumerable, get:dS.get,
+      set:function(v){ dS.set.call(this, fotoTroca(String(v))); } }); } catch(e){}
+  function fotoEl(el){
+    if(el.nodeType !== 1) return;
+    var a = el.getAttribute("src"); if(a && a.indexOf("fotos-canva/") >= 0){ var b = fotoTroca(a); if(b !== a) el.setAttribute("src", b); }
+    var sr = el.getAttribute("srcset"); if(sr && sr.indexOf("fotos-canva/") >= 0){ var c = fotoTroca(sr); if(c !== sr) el.setAttribute("srcset", c); }
+    var st = el.getAttribute("style"); if(st && st.indexOf("fotos-canva/") >= 0){ var t = fotoTroca(st); if(t !== st) el.setAttribute("style", t); } }
+
+  /* IA das Fases 6 e 7 (plano, ajuste 3): o app da Duda diz à IA a faixa dela ("30 a 44"). Só acrescenta esse campo no pedido;
+     a IA continua ligada e o pedido é o mesmo. Enquanto o servidor não tiver a versão que entende "30 a 44" (pergunta 8: o Daniel
+     troca uma vez, com passo a passo), o servidor ignora o campo e responde como sempre. */
+  try{ var fetch0 = window.fetch; if(fetch0 && !fetch0._dd){ window.fetch = function(u, o){ try{
+        var url = typeof u === "string" ? u : (u && u.url) || "";
+        if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "30 a 44"; o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
+      }catch(e){} return fetch0.call(window, u, o); }; window.fetch._dd = 1; } }catch(e){}
+
+  /* F1 · opções dos sentidos: saem as que eram só da Yara (foto antiga da família, passarinhos de manhã); a risada de criança fica,
+     porque a Duda é mãe. Só entram opções que o app já tem. */
+  var F1_DUDA = {
+    visao: ["Pôr do sol na praia","Céu estrelado","Cidade iluminada à noite","Mar azul","Cachoeira","Arco-íris","Montanha com neblina","Flores coloridas"],
+    audicao: ["Barulho do mar","Risada de criança","Roda de samba","Violão","Fogos de Ano Novo","Chuva no telhado","Vento nas folhas","Silêncio da madrugada"],
+    olfato: ["Café passando","Bolo no forno","Roupa limpa","Terra molhada","Grama cortada","Maresia","Perfume de quem você ama","Rosas","Pão quentinho","Pipoca"] };
+  try{ if(typeof F1_VISIVEIS === "object") Object.keys(F1_DUDA).forEach(function(k){
+    var s = (typeof SENT !== "undefined") && SENT.find(function(x){ return x.id === k; }), ok = F1_DUDA[k].filter(function(n){ return s && s.o && s.o.indexOf(n) >= 0; });
+    if(ok.length >= 6) F1_VISIVEIS[k] = ok; }); }catch(e){}
+  /* F4 · situações que são só da Yara (hidroginástica, fotos antigas de família, comida de vó) contam como recusadas, só no app dela.
+     Feira, café da tarde, plantas, loja e cantinho da casa ficam: fazem parte da vida de quem tem 30 a 44. */
+  var F4_FORA = ["faz hidroginástica","fazer hidroginástica","vê fotos antigas de família","come comida de vó"];
+  function f4Fora(){ try{ var F = window.FICHA; if(!F || !F.recusouTexto || F.recusouTexto._dd) return; var r0 = F.recusouTexto;
+      F.recusouTexto = function(t){ return F4_FORA.indexOf(String(t || "").trim()) >= 0 || r0.apply(this, arguments); }; F.recusouTexto._dd = 1; }catch(e){} }
+  f4Fora();
+  /* Coringas · igual à Luzia: "Céu de estrelas" não entra como foto do silêncio (voltava nas 4 rodadas) */
+  function crgDuda(){ try{ var F = window.CORINGAS && window.CORINGAS.fotos; if(!F || !F["16"]) return;
+      F["16"].h = F["16"].h.filter(function(h){ return h !== "silencio"; }); }catch(e){} }
+  crgDuda(); document.addEventListener("DOMContentLoaded", crgDuda);
+  /* Rita (16/12 12h12) · o vento da Luzia no volume certo (-18 LUFS) vale para a Duda também */
+  try{ if(typeof SONS_ARQ !== "undefined" && SONS_ARQ.vento === "vento.mp3") SONS_ARQ.vento = "vento-18.mp3"; }catch(e){}
+  /* Coringas · as fotos com tema só da Yara (neta, crochê, livro e chá, rede, horta...) ficam por último, como na Luzia */
+  var CRG_FORA = ["10","14","37","06","32","08","30","03","11","23","25","02","38","27"];
+  try{ var kf = "7e_coringa_fotos_usadas", mf = JSON.parse(localStorage.getItem(kf) || "{}") || {}, mudou = false;
+    CRG_FORA.forEach(function(id){ if(mf[id] == null){ mf[id] = 0; mudou = true; } }); if(mudou) localStorage.setItem(kf, JSON.stringify(mf)); }catch(e){}
+  /* F6 · o baú sem o novelo de lã (coisa da Yara). A receita e a planta ficam: cabem na vida dela. */
+  function bauDuda(){ try{ var B = window.F6_NOVA && window.F6_NOVA.bau; if(!B || B._dd) return;
+      for(var i = B.length - 1; i >= 0; i--) if(B[i].id === "novelo") B.splice(i, 1); B._dd = 1; }catch(e){} }
+  bauDuda();
+  document.addEventListener("DOMContentLoaded", function(){ f4Fora(); bauDuda(); });
+  addEventListener("load", function(){ f4Fora(); bauDuda(); });
+
+  /* ---------- VISUAL · linha "Cafuné de dia" (decisão do Daniel, 14/12 16h43; plano, etapa2_identidade) ----------
+     Creme #FBF4EA no fundo, café #2B1D16 na letra, terracota #B8512A só no botão, sálvia #8FA98B nos detalhes,
+     letras Fraunces (títulos) e DM Sans (texto). O app desenha tudo em azul-noite e dourado; aqui cada regra de cor ganha
+     uma cópia só para a Duda: azul-noite de fundo vira creme, letra clara vira café, dourado de fundo vira terracota (com letra
+     branca), dourado de letra ou borda vira terracota. O app da Yara e o da Luzia não carregam este arquivo. */
+  var DD_PRE = "html.amb-duda:not(#dd0):not(#dd1)";
+  var CREME = [251,244,234], CARTAO = [255,252,247], CARTAO2 = [243,231,214], CAFE = [43,29,22], CAFE2 = [107,90,78], TERRA = [184,81,42], SALVIA = [143,169,139];
+  function ehFundo(prop){ return /^background/.test(prop); }
+  function ddCor(v, prop){
+    var letra = prop === "color" || prop === "fill" || prop === "caret-color" || /decoration/.test(prop);
+    var fundo = ehFundo(prop);
+    return v.replace(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/g, function(m, r, g, b, a){
+      r = +r; g = +g; b = +b; var al = a == null ? 1 : +a, out = null;
+      var ouro = r >= 200 && g >= 150 && g <= 230 && b <= 140 && r - b > 110;           /* dourado (#f5c542, #ffe082, #dca52a...) */
+      var noite = r <= 60 && g <= 75 && b >= 35 && b <= 130 && b - r >= 20;             /* azul-noite (#0a1128, #111b3d, #203064, #1b2457...) */
+      var claro = r >= 200 && g >= 200 && b >= 180 && !ouro;                              /* creme e branco (#f4ecdc, #fff...) */
+      var azulado = r >= 120 && r < 200 && g >= 130 && b >= 170 && b - r >= 25;          /* azul suave das letras de apoio (#a9b3d1) */
+      if(ouro) out = TERRA;
+      else if(noite) out = letra ? CAFE : (fundo ? (b > 55 ? CARTAO2 : CREME) : CAFE);
+      else if(claro) out = fundo ? CARTAO : (letra ? CAFE : CAFE2);
+      else if(azulado) out = letra ? CAFE2 : (fundo ? CARTAO2 : SALVIA);
+      if(!out) return m;
+      return al >= 1 ? "rgb(" + out.join(", ") + ")" : "rgba(" + out.join(", ") + ", " + al + ")"; });
+  }
+  function ddOuroFundo(st){ var v = st.getPropertyValue("background-color") + " " + st.getPropertyValue("background-image") + " " + st.getPropertyValue("background");
+    var m, re = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/g; while((m = re.exec(v))){ var r = +m[1], g = +m[2], b = +m[3], al = m[4] == null ? 1 : +m[4];
+      if(al >= .6 && r >= 200 && g >= 150 && g <= 230 && b <= 140 && r - b > 110) return true; } return false; }
+  /* fundo escuro que NÃO é azul-noite (preto do selo da Google Play, vídeo, foto escurecida): a letra clara em cima dele fica como está */
+  function ddFundoEscuro(st){ var v = st.getPropertyValue("background-color") + " " + st.getPropertyValue("background-image") + " " + st.getPropertyValue("background");
+    var m, re = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/g; while((m = re.exec(hexRgb(v)))){ var r = +m[1], g = +m[2], b = +m[3], al = m[4] == null ? 1 : +m[4];
+      var noite = r <= 60 && g <= 75 && b >= 35 && b <= 130 && b - r >= 20; if(al >= .5 && !noite && r + g + b < 120) return true; } return false; }
+  function ddSel(sel){ return sel.split(/,(?![^(]*\))/).map(function(x){ x = x.trim(); if(!x) return x;
+      if(/^html(?=[.:#\[\s]|$)/.test(x)) return x.replace(/^html/, DD_PRE);
+      if(/^:root/.test(x)) return x.replace(/^:root/, DD_PRE);
+      return DD_PRE + " " + x; }).join(","); }
+  var PROPS = /^(color|background-color|background-image|border-(top|right|bottom|left)-color|box-shadow|text-shadow|outline-color|fill|stroke|caret-color|text-decoration-color)$/;
+  function ddDecl(st, d){ var escuro = ddFundoEscuro(st);
+    for(var k = 0; k < st.length; k++){ var pr = st[k]; var v = st.getPropertyValue(pr), imp = st.getPropertyPriority(pr) ? "!important" : "";
+      if(pr.indexOf("--") === 0) continue;
+      if(v && v.indexOf("var(") >= 0 && PROPS.test(pr)) v = semVar(v);
+      if(pr === "font-family" && v){ var f0 = v.split(",")[0], f = /fraunces|georgia|serif$/i.test(f0) && !/sans/i.test(f0) ? 'Fraunces,Georgia,serif' : (/mono/i.test(v) ? null : '"DM Sans",system-ui,sans-serif'); if(f) d.push("font-family:" + f + imp); continue; }
+      if(!v || !PROPS.test(pr)) continue;
+      if(escuro && !/^background/.test(pr)) continue;
+      d.push(pr + ":" + ddCor(v, pr) + imp); }
+    if(escuro && !st.getPropertyValue("color")) d.push("color:#FFF8EE" + (st.getPropertyPriority("background") || st.getPropertyPriority("background-color") ? "!important" : ""));   /* legenda escura em cima da foto: letra clara */
+    if(ddOuroFundo(st)) d.push("color:#fff" + (st.getPropertyPriority("background") || st.getPropertyPriority("background-color") ? "!important" : "")); }
+  /* cor que vem de variável (var(--creme)): pega o valor de :root para saber se é letra clara, fundo escuro etc. */
+  function semVar(v){ var cs = null; try{ cs = getComputedStyle(document.documentElement); }catch(e){}
+    return hexRgb(String(v).replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, function(m, n, alt){ var x = cs && cs.getPropertyValue(n).trim(); return x || (alt || "").trim() || m; })); }
+  function hexRgb(v){ return String(v).replace(/#([0-9a-f]{3}|[0-9a-f]{6})\b/gi, function(m, h){ if(h.length === 3) h = h.replace(/./g, "$&$&");
+      return "rgb(" + parseInt(h.slice(0,2),16) + ", " + parseInt(h.slice(2,4),16) + ", " + parseInt(h.slice(4,6),16) + ")"; }); }
+  var ddVistas = typeof WeakSet === "function" ? new WeakSet() : null;
+  function ddRegras(lista, out){
+    for(var i = 0; i < lista.length; i++){ var r = lista[i];
+      if(r.cssRules && !r.selectorText){ if(r.media){ var dentro = []; ddRegras(r.cssRules, dentro); if(dentro.length) out.push("@media " + r.media.mediaText + "{" + dentro.join("") + "}"); } continue; }
+      if(!r.style || !r.selectorText) continue; var d = []; ddDecl(r.style, d);
+      if(d.length) out.push(ddSel(r.selectorText) + "{" + d.join(";") + "}"); } }
+  function ddCores(){ try{
+      var el = document.getElementById("ddcores"), novas = [];
+      for(var i = 0; i < document.styleSheets.length; i++){ var sh = document.styleSheets[i], no = sh.ownerNode;
+        if(no && (no.id === "ddcores" || /duda\/duda\.css/.test(no.href || ""))) continue;
+        if(ddVistas && ddVistas.has(sh)) continue; var rs; try{ rs = sh.cssRules; }catch(e){ continue; }
+        if(ddVistas) ddVistas.add(sh); ddRegras(rs, novas); }
+      if(!novas.length) return;
+      if(!el){ el = document.createElement("style"); el.id = "ddcores"; }
+      el.textContent += novas.join("\n"); document.head.appendChild(el);
+    }catch(e){} }
+  /* as cores escritas direto no elemento (style="color:#f4ecdc"), que as folhas de estilo não alcançam */
+  function ddInline(el){ if(!el || el.nodeType !== 1) return; var s = el.getAttribute("style"); if(!s || s === el._ddst) return;
+    if(!/rgba?\(|#[0-9a-f]{3}/i.test(s)){ el._ddst = s; return; }
+    var st = el.style, mud = false, d = [];
+    var escuro = ddFundoEscuro(st); for(var k = 0; k < st.length; k++){ var pr = st[k]; if(!PROPS.test(pr)) continue; if(escuro && !/^background/.test(pr)) continue; if(pr.indexOf("--") === 0) continue; var v = st.getPropertyValue(pr), n = ddCor(semVar(v), pr);
+      if(n !== v) d.push([pr, n, st.getPropertyPriority(pr)]); }
+    var ouro = ddOuroFundo(st); if(escuro && !st.getPropertyValue("color")){ st.setProperty("color", "#FFF8EE"); }
+    d.forEach(function(x){ st.setProperty(x[0], x[1], x[2]); mud = true; });
+    if(ouro && !/color\s*:\s*(#fff|rgb\(255, 255, 255\)|white)/i.test(el.getAttribute("style"))){ st.setProperty("color", "#fff"); mud = true; }
+    el._ddst = el.getAttribute("style"); }
+  function ddInlineTudo(no){ if(!no || no.nodeType !== 1) return; ddInline(no); var l = no.querySelectorAll("[style]"); for(var i = 0; i < l.length; i++) ddInline(l[i]); }
+  function letrasPorUltimo(){ try{ var k = document.querySelector('link[href*="duda/duda.css"]'); if(k) document.head.appendChild(k); }catch(e){} }
+  var ddT = 0; function ddDepois(){ clearTimeout(ddT); ddT = setTimeout(function(){ ddCores(); letrasPorUltimo(); }, 60); }
+  try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++) for(var j = 0; j < ms[i].addedNodes.length; j++){ var nd = ms[i].addedNodes[j]; if(nd.id !== "ddcores" && (nd.nodeName === "STYLE" || (nd.nodeName === "LINK" && !/duda\/duda\.css/.test(nd.href || "")))){ ddDepois(); return; } } }).observe(document.head, { childList:true }); }catch(e){}
+  if(document.readyState !== "loading") ddDepois(); else document.addEventListener("DOMContentLoaded", ddDepois);
+  addEventListener("load", function(){ ddDepois(); setTimeout(ddDepois, 2500); });
+
+  /* 15/12 · F4 travava em "Preparando…" (Samuel e Vicente, situação da praia): a opção "Entrar no mar e furar as ondas" começa
+     com "Entrar", e a regra do "todo toque responde" achava que era um botão de seguir; depois de 0,7 s trocava o texto do
+     cartão por "Preparando…" e a marca de 1ª/2ª se perdia. Aqui: tocar numa OPÇÃO (de qualquer fase ou Coringa) já é a resposta. */
+  document.addEventListener("click", function(ev){ var b = ev.target && ev.target.closest && ev.target.closest(".rg-op, .rg-mot, .crg-ft, .crg-op, .rg-ops button, [data-m], [data-k]");
+    if(b && b.dataset && !/^(seguir|continuar|começar|comecar|vamos|pronto|próxim|proxim)\b/i.test((b.innerText || "").trim())) b.dataset.roRespondeu = "1"; }, true);
+
+  /* ---------- 15/12 · CORREÇÕES QUE VIERAM DA LUZIA (parte 4): deslizes de tela e de texto (fichas de 14/12) ---------- */
+  /* frase igual repetida na mesma tela ("Sua régua está montada", "Pronto! Você terminou os testes", o texto do fim da F3):
+     fica só a primeira. E botão de passar de fase repetido ("Começar a Fase 2", "Seguir para a Fase 5"): fica só um.
+     A tela que está saindo (.cena.sai) não conta; se a primeira sumir, a escondida volta. */
+  function lzVisivel(e){ if(!e || e.hidden) return false; var r = e.getBoundingClientRect(); if(!r.width || !r.height) return false; var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden"; }
+  function lzTxt(e){ return (e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }
+  function lzRepetidos(){
+    var l = [].filter.call(document.querySelectorAll("#palco h2, #palco h3, #palco p"), function(el){ return !el.closest(".sai, button") && lzTxt(el).length >= 15; }), vistos = {};
+    l.forEach(function(el){ var t = lzTxt(el);
+      if(el.dataset.lzRep){ var outro = l.some(function(x){ return x !== el && !x.dataset.lzRep && lzTxt(x) === t && lzVisivel(x); }); if(!outro){ el.hidden = false; delete el.dataset.lzRep; } return; }
+      if(!lzVisivel(el)) return;
+      if(vistos[t]){ el.hidden = true; el.dataset.lzRep = "1"; } else vistos[t] = el; });
+    var bs = [].filter.call(document.querySelectorAll("button, .btn"), function(b){ return /^(Começar a Fase \d|Seguir para a Fase \d)/.test(lzTxt(b)) && !b.closest(".sai") && (lzVisivel(b) || b.dataset.lzRep); }), por = {};
+    bs.forEach(function(b){ var t = lzTxt(b); (por[t] = por[t] || []).push(b); });
+    Object.keys(por).forEach(function(t){ var g = por[t];
+      if(g.length < 2){ g.forEach(function(b){ if(b.dataset.lzRep){ b.style.removeProperty("display"); delete b.dataset.lzRep; } }); return; }
+      for(var k = 0; k < g.length - 1; k++) if(!g[k].dataset.lzRep){ g[k].style.setProperty("display", "none"); g[k].dataset.lzRep = "1"; } });
+    /* 15/12 · F1: no fim da fase, "Começar a Fase 2" aparecia duas vezes seguidas (no resumo e depois do aviso). No resumo o botão vira "Seguir"; o "Começar a Fase 2" fica só no último passo */
+    if(/você concluiu a Fase 1\b/i.test(lzTxt(document.getElementById("palco") || document.body))){ [].forEach.call(document.querySelectorAll("#palco button, #palco .btn"), function(b){ if(/^Começar a Fase \d$/.test(lzTxt(b)) && !b.dataset.lzSeg){ b.dataset.lzSeg = "1"; b.textContent = "Seguir"; } }); }
+    /* F2 · tempo: "Você achou 5. Foram 5. Pareceu mais?" quando ela acertou: a pergunta só fica se os números forem diferentes */
+    var rv = document.querySelectorAll("#palco p.revela2"); for(var j = 0; j < rv.length; j++){ var b2 = rv[j].querySelectorAll("b");
+      if(b2.length >= 2 && parseInt(b2[0].textContent, 10) === parseInt(b2[1].textContent, 10)){ var w = document.createTreeWalker(rv[j], NodeFilter.SHOW_TEXT), n;
+        while((n = w.nextNode())) if(n.nodeValue.indexOf("Pareceu mais?") >= 0) n.nodeValue = n.nodeValue.replace(/\s*Pareceu mais\? É que você estava inteira aqui\./, ""); } }
+  }
+  /* 15/12 10h (Daniel, Vera e Rita) · tela "Esta é a sua plantinha": a voz da Brisa (brisa-001.mp3) fala o texto da Yara.
+     Na Duda (como na Luzia) o botão "Ouvir" sai (antes de tocar sozinho) e o texto novo fica aberto, até haver gravação com ele */
+  function lzPlanta(){ var v = document.getElementById("plganhouvoz"); if(!v) return; v.remove();
+    var l = document.getElementById("plganhouler"); if(l) l.remove(); var p = document.getElementById("plganhoutxt"); if(p) p.hidden = false; }
+  /* 15/12 10h (Vera) · F2: "Pareceu mais?" seguido de "Você acertou em cheio": quando ela acertou, a pergunta sai */
+  function lzAcertou(){ var rv = document.querySelectorAll("#palco p.revela2"); for(var j = 0; j < rv.length; j++){ var ps = rv[j].nextElementSibling;
+      if(!ps || !/acertou em cheio/i.test(ps.textContent || "")) continue; var w = document.createTreeWalker(rv[j], NodeFilter.SHOW_TEXT), n;
+      while((n = w.nextNode())) if(n.nodeValue.indexOf("Pareceu mais?") >= 0) n.nodeValue = n.nodeValue.replace(/\s*Pareceu mais\? É que você estava inteira aqui\./, ""); } }
+  /* 15/12 13h (Vera) · fim da F3: "Sua régua está montada." vinha em duas telas seguidas. Na tela do resumo da Brisa ela sai */
+  function lzRegua3(){ if(!document.querySelector('#palco .rsm[data-fase="3"]')) return;
+    [].forEach.call(document.querySelectorAll("#palco h2"), function(h){ if(/^Sua régua está montada\.?$/.test((h.textContent || "").trim())) h.style.display = "none"; }); }
+  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
+    var t = document.querySelector("#palco .infotit"); if(t && t.nextElementSibling && !t.nextElementSibling.classList.contains("dd-manda")){
+    var p = document.createElement("p"); p.className = "dd-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
+    /* Bento parte B (14/12, Luzia): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
+    var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");
+    if(f && f.nextElementSibling && f.nextElementSibling.classList.contains("rg-sit")){ f.parentNode.insertBefore(f.nextElementSibling, f); f.classList.add("dd-grande"); } }
+  function fotos(no){ if(no.nodeType !== 1) return; fotoEl(no);
+    var l = no.querySelectorAll("img[src*='fotos-canva/'],img[srcset*='fotos-canva/'],source[srcset*='fotos-canva/'],[style*='fotos-canva/']"); for(var i = 0; i < l.length; i++) fotoEl(l[i]); }
+
+  TROCAS.sort(function(a, b){ return b[0].length - a[0].length; });   /* a frase mais longa primeiro */
+  function troca(t){ if(!t || t.length < 4) return t; var s = t;
+    for(var i = 0; i < TROCAS.length; i++){ if(s.indexOf(TROCAS[i][0]) >= 0) s = s.split(TROCAS[i][0]).join(TROCAS[i][1]); }
+    return s; }
+  var PULA = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, NOSCRIPT:1 };
+  function passa(no){
+    if(no.nodeType === 3){ var v = no.nodeValue; if(v === no._dd) return; var n = troca(v); no._dd = n; if(n !== v) no.nodeValue = n; return; }   /* _dd: já trocado (não troca duas vezes) */
+    if(no.nodeType !== 1 || PULA[no.nodeName]) return;
+    for(var f = no.firstChild; f; f = f.nextSibling) passa(f); }
+  window.DUDA_TROCA = troca;
+  function liga(){
+    passa(document.body); fotos(document.body); ddInlineTudo(document.body);
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if(m.type === "characterData") passa(m.target);
+      else if(m.type === "attributes"){ fotoEl(m.target); ddInline(m.target); }
+      else for(var i = 0; i < m.addedNodes.length; i++){ passa(m.addedNodes[i]); fotos(m.addedNodes[i]); ddInlineTudo(m.addedNodes[i]); } }); try{ extras(); }catch(e){} })
+      .observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["src","srcset","style"] }); }
+  if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
+})();
+

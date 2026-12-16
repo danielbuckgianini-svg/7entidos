@@ -1,0 +1,451 @@
+# App da Duda · fotos para trocar, lote por lote
+
+16/12 · Sala da Duda (pendência 4 da sala-duda-1612: espaço reservado agora, compra lote por lote).
+
+Hoje o app da Duda mostra um espaço reservado (fundo creme com um broto verde) no lugar de toda foto que tem gente de 45 anos ou mais.
+Quando a foto nova chegar, ela entra nesta pasta (`app/duda/fotos/`) com o MESMO nome da lista (terminando em .jpg), e quem montar põe o nome na lista FOTOS_DUDA do `app/duda/duda.js`. A partir daí ela aparece no app da Duda.
+
+Regras para escolher no Depositphotos:
+- Foto real (nada de desenho ou foto feita por IA).
+- Mulher brasileira de 30 a 44 anos; pode ter criança pequena, marido ou amigas da mesma idade. Nada de idosos.
+- Mesma cena da foto atual (o nome diz a cena).
+- O Daniel vê e aprova cada foto antes de comprar. Nenhum gasto sem o ok dele.
+
+Total: 422 fotos. As 79 fotos sem gente (paisagem, comida, objetos, mãos) continuam as mesmas.
+
+## Lote 1 · Fase 1 (o primeiro contato: sentidos e tesouro) · 111 fotos
+
+- [ ] `cheiro-bolo-no-forno` · cheiro bolo no forno
+- [ ] `cheiro-cheirinho-de-bebe` · cheiro cheirinho de bebe
+- [ ] `cheiro-churrasco` · cheiro churrasco
+- [ ] `cheiro-grama-cortada` · cheiro grama cortada
+- [ ] `cheiro-maresia` · cheiro maresia
+- [ ] `cheiro-pipoca` · cheiro pipoca
+- [ ] `cheiro-rosas` · cheiro rosas
+- [ ] `cheiro-roupa-limpa` · cheiro roupa limpa
+- [ ] `corpo-banho-quente-relaxando` · corpo banho quente relaxando
+- [ ] `corpo-cansaco-bom-depois-de-exercicio` · corpo cansaco bom depois de exercicio
+- [ ] `corpo-cochilo-da-tarde` · corpo cochilo da tarde
+- [ ] `corpo-coracao-acelerado-de-alegria` · corpo coracao acelerado de alegria
+- [ ] `corpo-deitar-na-rede` · corpo deitar na rede
+- [ ] `corpo-espreguicar-ao-acordar` · corpo espreguicar ao acordar
+- [ ] `corpo-jogo-carinho-braco` · corpo jogo carinho braco
+- [ ] `corpo-jogo-coracao` · corpo jogo coracao
+- [ ] `corpo-jogo-dedos-polegar` · corpo jogo dedos polegar
+- [ ] `corpo-jogo-maos-aperta` · corpo jogo maos aperta
+- [ ] `corpo-jogo-maos-solta` · corpo jogo maos solta
+- [ ] `corpo-jogo-massagem-dedos` · corpo jogo massagem dedos
+- [ ] `corpo-jogo-massagem-esfrega` · corpo jogo massagem esfrega
+- [ ] `corpo-jogo-massagem-palma` · corpo jogo massagem palma
+- [ ] `corpo-jogo-ombros-aperta` · corpo jogo ombros aperta
+- [ ] `corpo-jogo-ombros-solta` · corpo jogo ombros solta
+- [ ] `corpo-jogo-quentinhas-bochechas` · corpo jogo quentinhas bochechas
+- [ ] `corpo-jogo-quentinhas-esfrega` · corpo jogo quentinhas esfrega
+- [ ] `corpo-massagem` · corpo massagem
+- [ ] `corpo-ombros-soltando` · corpo ombros soltando
+- [ ] `corpo-pes-para-cima-no-fim-do-dia` · corpo pes para cima no fim do dia
+- [ ] `corpo-respirar-fundo` · corpo respirar fundo
+- [ ] `movimento-brincar-com-crianca` · movimento brincar com crianca
+- [ ] `movimento-caminhar-na-praia` · movimento caminhar na praia
+- [ ] `movimento-dancar-forro` · movimento dancar forro
+- [ ] `movimento-hidroginastica` · movimento hidroginastica
+- [ ] `movimento-nadar-no-mar` · movimento nadar no mar
+- [ ] `movimento-parque-de-diversoes` · movimento parque de diversoes
+- [ ] `movimento-pular-ondas` · movimento pular ondas
+- [ ] `movimento-subir-uma-trilha` · movimento subir uma trilha
+- [ ] `ouvir-fogos-de-ano-novo` · ouvir fogos de ano novo
+- [ ] `ouvir-gato-ronronando` · ouvir gato ronronando
+- [ ] `ouvir-passarinhos-de-manha` · ouvir passarinhos de manha
+- [ ] `ouvir-risada-de-crianca` · ouvir risada de crianca
+- [ ] `ouvir-roda-de-samba` · ouvir roda de samba
+- [ ] `ouvir-silencio-da-madrugada` · ouvir silencio da madrugada
+- [ ] `ouvir-torcida-no-gol` · ouvir torcida no gol
+- [ ] `ouvir-vento-nas-folhas` · ouvir vento nas folhas
+- [ ] `ouvir-voz-de-quem-voce-ama` · ouvir voz de quem voce ama
+- [ ] `pele-banho-morno` · pele banho morno
+- [ ] `pele-brisa-no-rosto` · pele brisa no rosto
+- [ ] `pele-cafune` · pele cafune
+- [ ] `pele-lencol-limpo` · pele lencol limpo
+- [ ] `pele-massagem-nos-ombros` · pele massagem nos ombros
+- [ ] `pele-pelo-do-cachorro-ou-gato` · pele pelo do cachorro ou gato
+- [ ] `pele-toalha-quentinha` · pele toalha quentinha
+- [ ] `sentir-abatida` · sentir abatida
+- [ ] `sentir-animada` · sentir animada
+- [ ] `sentir-ansiosa` · sentir ansiosa
+- [ ] `sentir-bem` · sentir bem
+- [ ] `sentir-calma` · sentir calma
+- [ ] `sentir-cansada` · sentir cansada
+- [ ] `sentir-chateada` · sentir chateada
+- [ ] `sentir-chateada-demais` · sentir chateada demais
+- [ ] `sentir-com-raiva` · sentir com raiva
+- [ ] `sentir-com-saudade` · sentir com saudade
+- [ ] `sentir-confortavel` · sentir confortavel
+- [ ] `sentir-de-boa` · sentir de boa
+- [ ] `sentir-desanimada` · sentir desanimada
+- [ ] `sentir-disposta` · sentir disposta
+- [ ] `sentir-distraida` · sentir distraida
+- [ ] `sentir-em-paz` · sentir em paz
+- [ ] `sentir-encantada` · sentir encantada
+- [ ] `sentir-entediada` · sentir entediada
+- [ ] `sentir-esperancosa` · sentir esperancosa
+- [ ] `sentir-feliz` · sentir feliz
+- [ ] `sentir-grata` · sentir grata
+- [ ] `sentir-grata-f3` · sentir grata f3
+- [ ] `sentir-impaciente` · sentir impaciente
+- [ ] `sentir-incomodada` · sentir incomodada
+- [ ] `sentir-livre` · sentir livre
+- [ ] `sentir-medo` · sentir medo
+- [ ] `sentir-nervosa` · sentir nervosa
+- [ ] `sentir-normal` · sentir normal
+- [ ] `sentir-pensativa` · sentir pensativa
+- [ ] `sentir-preocupada` · sentir preocupada
+- [ ] `sentir-radiante` · sentir radiante
+- [ ] `sentir-satisfeita` · sentir satisfeita
+- [ ] `sentir-sem-energia` · sentir sem energia
+- [ ] `sentir-sem-graca` · sentir sem graca
+- [ ] `sentir-sobrecarregada` · sentir sobrecarregada
+- [ ] `sentir-sorridente` · sentir sorridente
+- [ ] `sentir-tranquila` · sentir tranquila
+- [ ] `sentir-triste` · sentir triste
+- [ ] `tesouro-abraco-apertado` · tesouro abraco apertado
+- [ ] `tesouro-banho-quente-e-demorado` · tesouro banho quente e demorado
+- [ ] `tesouro-barulho-de-chuva-no-telhado` · tesouro barulho de chuva no telhado
+- [ ] `tesouro-bater-papo-com-alguem-querido` · tesouro bater papo com alguem querido
+- [ ] `tesouro-cafe-passado-na-hora` · tesouro cafe passado na hora
+- [ ] `tesouro-caminhar-ao-ar-livre` · tesouro caminhar ao ar livre
+- [ ] `tesouro-casa-arrumada-e-cheirosa` · tesouro casa arrumada e cheirosa
+- [ ] `tesouro-cheiro-de-roupa-limpa` · tesouro cheiro de roupa limpa
+- [ ] `tesouro-cochilo-depois-do-almoco` · tesouro cochilo depois do almoco
+- [ ] `tesouro-cozinhar-para-quem-eu-gosto` · tesouro cozinhar para quem eu gosto
+- [ ] `tesouro-cuidar-de-plantas` · tesouro cuidar de plantas
+- [ ] `tesouro-dancar-em-casa-do-meu-jeito` · tesouro dancar em casa do meu jeito
+- [ ] `tesouro-lencol-limpinho-na-cama` · tesouro lencol limpinho na cama
+- [ ] `tesouro-musica-tocando-enquanto-faco-as-coisas` · tesouro musica tocando enquanto faco as coisas
+- [ ] `tesouro-novela-ou-serie-no-sofa` · tesouro novela ou serie no sofa
+- [ ] `tesouro-pao-quentinho-da-padaria` · tesouro pao quentinho da padaria
+- [ ] `tesouro-passear-na-feira` · tesouro passear na feira
+- [ ] `tesouro-um-momento-de-silencio-so-meu` · tesouro um momento de silencio so meu
+- [ ] `tesouro-ver-fotos-antigas` · tesouro ver fotos antigas
+
+## Lote 2 · Fase 3 (o teste) · 44 fotos
+
+- [ ] `teste-abraco-de-reconciliacao` · teste abraco de reconciliacao
+- [ ] `teste-agenda-colorida-e-organizada` · teste agenda colorida e organizada
+- [ ] `teste-ajudar-a-vizinha-com-as-sacolas` · teste ajudar a vizinha com as sacolas
+- [ ] `teste-almoco-de-familia-com-mesa-grande` · teste almoco de familia com mesa grande
+- [ ] `teste-aprender-a-pintar-com-tinta` · teste aprender a pintar com tinta
+- [ ] `teste-armario-arrumado-por-cores` · teste armario arrumado por cores
+- [ ] `teste-cafe-sozinha-na-varanda` · teste cafe sozinha na varanda
+- [ ] `teste-caminhada-no-caminho-de-sempre` · teste caminhada no caminho de sempre
+- [ ] `teste-chorando-de-emocao-num-filme` · teste chorando de emocao num filme
+- [ ] `teste-cozinhar-para-os-outros` · teste cozinhar para os outros
+- [ ] `teste-cuidar-das-plantas` · teste cuidar das plantas
+- [ ] `teste-de-olhos-fechados-ouvindo-o-mar` · teste de olhos fechados ouvindo o mar
+- [ ] `teste-defender-sua-opiniao-numa-reuniao` · teste defender sua opiniao numa reuniao
+- [ ] `teste-dia-livre-sem-planos` · teste dia livre sem planos
+- [ ] `teste-dizer-nao-com-firmeza` · teste dizer nao com firmeza
+- [ ] `teste-escolher-no-mercado-na-hora` · teste escolher no mercado na hora
+- [ ] `teste-festa-com-amigos-dancando` · teste festa com amigos dancando
+- [ ] `teste-fila-longa-sem-pressa` · teste fila longa sem pressa
+- [ ] `teste-ganhar-um-jogo-de-tabuleiro` · teste ganhar um jogo de tabuleiro
+- [ ] `teste-gritando-na-montanha-russa` · teste gritando na montanha russa
+- [ ] `teste-gritando-no-gol-do-time` · teste gritando no gol do time
+- [ ] `teste-jantar-a-dois-a-luz-de-velas` · teste jantar a dois a luz de velas
+- [ ] `teste-lendo-calma-no-aviao` · teste lendo calma no aviao
+- [ ] `teste-lista-de-compras-pronta` · teste lista de compras pronta
+- [ ] `teste-meditando-numa-pedra-a-beira-mar` · teste meditando numa pedra a beira mar
+- [ ] `teste-mochila-pronta-sem-destino` · teste mochila pronta sem destino
+- [ ] `teste-museu-de-arte-moderna` · teste museu de arte moderna
+- [ ] `teste-musica-baixinha-no-fone-em-casa` · teste musica baixinha no fone em casa
+- [ ] `teste-olhando-o-relogio-na-fila` · teste olhando o relogio na fila
+- [ ] `teste-passeio-na-praca-do-bairro` · teste passeio na praca do bairro
+- [ ] `teste-praia-cheia-num-domingo-de-sol` · teste praia cheia num domingo de sol
+- [ ] `teste-praia-vazia-de-manha-cedo` · teste praia vazia de manha cedo
+- [ ] `teste-prato-favorito-de-sempre` · teste prato favorito de sempre
+- [ ] `teste-prato-que-nunca-provou` · teste prato que nunca provou
+- [ ] `teste-pulando-ondas-no-mar` · teste pulando ondas no mar
+- [ ] `teste-roda-de-samba-ao-vivo` · teste roda de samba ao vivo
+- [ ] `teste-roupas-para-dobrar-depois` · teste roupas para dobrar depois
+- [ ] `teste-segurando-a-mao-de-alguem-no-aviao` · teste segurando a mao de alguem no aviao
+- [ ] `teste-ser-servida-num-restaurante` · teste ser servida num restaurante
+- [ ] `teste-tipo-sol-de-verao` · teste tipo sol de verao
+- [ ] `teste-tranquila-olhando-a-chuva-forte` · teste tranquila olhando a chuva forte
+- [ ] `teste-trilha-num-lugar-desconhecido` · teste trilha num lugar desconhecido
+- [ ] `teste-ver-a-novela-preferida` · teste ver a novela preferida
+- [ ] `teste-viagem-com-roteiro` · teste viagem com roteiro
+
+## Lote 3 · Situações do dia (sit) · 31 fotos
+
+- [ ] `sit-abraco` · sit abraco
+- [ ] `sit-agua` · sit agua
+- [ ] `sit-alongar` · sit alongar
+- [ ] `sit-arte` · sit arte
+- [ ] `sit-bike` · sit bike
+- [ ] `sit-cafe` · sit cafe
+- [ ] `sit-ceu` · sit ceu
+- [ ] `sit-chuva` · sit chuva
+- [ ] `sit-cobertor` · sit cobertor
+- [ ] `sit-comidavo` · sit comidavo
+- [ ] `sit-compras` · sit compras
+- [ ] `sit-correr` · sit correr
+- [ ] `sit-cozinhar` · sit cozinhar
+- [ ] `sit-danca` · sit danca
+- [ ] `sit-decorar` · sit decorar
+- [ ] `sit-fotos` · sit fotos
+- [ ] `sit-hidro` · sit hidro
+- [ ] `sit-mar` · sit mar
+- [ ] `sit-novela` · sit novela
+- [ ] `sit-orla` · sit orla
+- [ ] `sit-padaria` · sit padaria
+- [ ] `sit-perfume` · sit perfume
+- [ ] `sit-plantas` · sit plantas
+- [ ] `sit-praia` · sit praia
+- [ ] `sit-prancha` · sit prancha
+- [ ] `sit-rede` · sit rede
+- [ ] `sit-respirar` · sit respirar
+- [ ] `sit-salao` · sit salao
+- [ ] `sit-samba` · sit samba
+- [ ] `sit-silencio` · sit silencio
+- [ ] `sit-viagem` · sit viagem
+
+## Lote 4 · Fase 6 e Coringas · 52 fotos
+
+- [ ] `f6n-01-coringa-01` · f6n 01 coringa 01
+- [ ] `f6n-03-coringa-03` · f6n 03 coringa 03
+- [ ] `f6n-04-coringa-04` · f6n 04 coringa 04
+- [ ] `f6n-05-coringa-05` · f6n 05 coringa 05
+- [ ] `f6n-06-coringa-06` · f6n 06 coringa 06
+- [ ] `f6n-07-coringa-07` · f6n 07 coringa 07
+- [ ] `f6n-08-coringa-08` · f6n 08 coringa 08
+- [ ] `f6n-09-coringa-09` · f6n 09 coringa 09
+- [ ] `f6n-10-coringa-10` · f6n 10 coringa 10
+- [ ] `f6n-11-coringa-11` · f6n 11 coringa 11
+- [ ] `f6n-12-coringa-12` · f6n 12 coringa 12
+- [ ] `f6n-13-coringa-13` · f6n 13 coringa 13
+- [ ] `f6n-14-coringa-14` · f6n 14 coringa 14
+- [ ] `f6n-15-coringa-15` · f6n 15 coringa 15
+- [ ] `f6n-17-coringa-17` · f6n 17 coringa 17
+- [ ] `f6n-18-coringa-18` · f6n 18 coringa 18
+- [ ] `f6n-19-coringa-19` · f6n 19 coringa 19
+- [ ] `f6n-20-coringa-20` · f6n 20 coringa 20
+- [ ] `f6n-21-coringa-21` · f6n 21 coringa 21
+- [ ] `f6n-22-coringa-22` · f6n 22 coringa 22
+- [ ] `f6n-23-coringa-23` · f6n 23 coringa 23
+- [ ] `f6n-24-coringa-24` · f6n 24 coringa 24
+- [ ] `f6n-25-coringa-25` · f6n 25 coringa 25
+- [ ] `f6n-26-coringa-26` · f6n 26 coringa 26
+- [ ] `f6n-27-coringa-27` · f6n 27 coringa 27
+- [ ] `f6n-28-coringa-28` · f6n 28 coringa 28
+- [ ] `f6n-29-coringa-29` · f6n 29 coringa 29
+- [ ] `f6n-30-coringa-30` · f6n 30 coringa 30
+- [ ] `f6n-33-coringa-33` · f6n 33 coringa 33
+- [ ] `f6n-34-coringa-34` · f6n 34 coringa 34
+- [ ] `f6n-35-coringa-35` · f6n 35 coringa 35
+- [ ] `f6n-38-coringa-38` · f6n 38 coringa 38
+- [ ] `f6n-39-domingo-mar-sozinha` · f6n 39 domingo mar sozinha
+- [ ] `f6n-40-domingo-almoco-familia` · f6n 40 domingo almoco familia
+- [ ] `f6n-41-domingo-trilha-amigas` · f6n 41 domingo trilha amigas
+- [ ] `f6n-42-domingo-leitura-cha` · f6n 42 domingo leitura cha
+- [ ] `f6n-43-domingo-feira-artesanato` · f6n 43 domingo feira artesanato
+- [ ] `f6n-44-domingo-ceramica` · f6n 44 domingo ceramica
+- [ ] `f6n-45-domingo-jantar-a-dois` · f6n 45 domingo jantar a dois
+- [ ] `f6n-46-domingo-show-ao-ar-livre` · f6n 46 domingo show ao ar livre
+- [ ] `f6n-47-retrato-silencio-agua` · f6n 47 retrato silencio agua
+- [ ] `f6n-48-retrato-roda-rindo` · f6n 48 retrato roda rindo
+- [ ] `f6n-49-retrato-planejar` · f6n 49 retrato planejar
+- [ ] `f6n-50-retrato-deixar-acontecer` · f6n 50 retrato deixar acontecer
+- [ ] `f6n-51-ajuste-gente-sozinha` · f6n 51 ajuste gente sozinha
+- [ ] `f6n-52-ajuste-gente-amiga` · f6n 52 ajuste gente amiga
+- [ ] `f6n-53-ajuste-gente-roda` · f6n 53 ajuste gente roda
+- [ ] `f6n-55-ajuste-som-baixinha` · f6n 55 ajuste som baixinha
+- [ ] `f6n-56-ajuste-som-festa` · f6n 56 ajuste som festa
+- [ ] `f6n-57-ajuste-mov-sentada` · f6n 57 ajuste mov sentada
+- [ ] `f6n-58-ajuste-mov-caminhando` · f6n 58 ajuste mov caminhando
+- [ ] `f6n-59-ajuste-mov-dancando` · f6n 59 ajuste mov dancando
+
+## Lote 5 · Régua (as fotos de comparar, Fases 4 e 5) · 184 fotos
+
+- [ ] `regua-5-arrumar-a-cama-de-manha` · regua 5 arrumar a cama de manha
+- [ ] `regua-5-cheiro-de-sabao-em-po` · regua 5 cheiro de sabao em po
+- [ ] `regua-5-dobrar-as-roupas-do-varal` · regua 5 dobrar as roupas do varal
+- [ ] `regua-5-esperar-na-fila-do-mercado` · regua 5 esperar na fila do mercado
+- [ ] `regua-5-esperar-o-elevador-chegar` · regua 5 esperar o elevador chegar
+- [ ] `regua-5-lavar-a-louca-do-almoco` · regua 5 lavar a louca do almoco
+- [ ] `regua-5-ouvir-o-barulho-da-geladeira` · regua 5 ouvir o barulho da geladeira
+- [ ] `regua-5-pegar-o-onibus-de-sempre` · regua 5 pegar o onibus de sempre
+- [ ] `regua-5-tomar-um-copo-d-agua` · regua 5 tomar um copo d agua
+- [ ] `regua-5-um-dia-nublado-sem-chuva` · regua 5 um dia nublado sem chuva
+- [ ] `regua-abracar-alguem-que-eu-amo-depois-de-muito-tempo` · regua abracar alguem que eu amo depois de muito tempo
+- [ ] `regua-achar-uma-coisa-que-eu-tinha-perdido` · regua achar uma coisa que eu tinha perdido
+- [ ] `regua-achar-uma-promocao-boa-na-feira` · regua achar uma promocao boa na feira
+- [ ] `regua-almoco-de-domingo-com-a-familia-toda` · regua almoco de domingo com a familia toda
+- [ ] `regua-alongar-o-corpo-devagar` · regua alongar o corpo devagar
+- [ ] `regua-andar-de-bicicleta` · regua andar de bicicleta
+- [ ] `regua-arrumar-a-cama-de-manha` · regua arrumar a cama de manha
+- [ ] `regua-arrumar-a-casa-do-meu-jeito` · regua arrumar a casa do meu jeito
+- [ ] `regua-balancar-na-rede` · regua balancar na rede
+- [ ] `regua-banho-morno-demorado` · regua banho morno demorado
+- [ ] `regua-boiar-no-mar` · regua boiar no mar
+- [ ] `regua-cafe-coado-na-hora` · regua cafe coado na hora
+- [ ] `regua-caminhar-descalca-na-areia` · regua caminhar descalca na areia
+- [ ] `regua-caminhar-no-meu-ritmo` · regua caminhar no meu ritmo
+- [ ] `regua-carinho-no-cabelo` · regua carinho no cabelo
+- [ ] `regua-cha-de-canela` · regua cha de canela
+- [ ] `regua-cheiro-de-bolo-saindo-do-forno` · regua cheiro de bolo saindo do forno
+- [ ] `regua-cheiro-de-livro-novo` · regua cheiro de livro novo
+- [ ] `regua-cheiro-de-roupa-limpa` · regua cheiro de roupa limpa
+- [ ] `regua-cheiro-de-terra-molhada` · regua cheiro de terra molhada
+- [ ] `regua-chocolate-derretendo-devagar-na-boca` · regua chocolate derretendo devagar na boca
+- [ ] `regua-cochilar-a-tarde` · regua cochilar a tarde
+- [ ] `regua-coloque-audicao` · regua coloque audicao
+- [ ] `regua-coloque-corpo` · regua coloque corpo
+- [ ] `regua-coloque-equilibrio` · regua coloque equilibrio
+- [ ] `regua-coloque-paladar` · regua coloque paladar
+- [ ] `regua-coloque-tato` · regua coloque tato
+- [ ] `regua-comer-num-restaurante-especial` · regua comer num restaurante especial
+- [ ] `regua-comer-uma-fruta-docinha` · regua comer uma fruta docinha
+- [ ] `regua-companhia-com-alguem-que-voce-ama` · regua companhia com alguem que voce ama
+- [ ] `regua-companhia-com-amigos` · regua companhia com amigos
+- [ ] `regua-companhia-em-familia` · regua companhia em familia
+- [ ] `regua-companhia-sozinha` · regua companhia sozinha
+- [ ] `regua-conhecer-um-lugar-novo-do-meu-jeito` · regua conhecer um lugar novo do meu jeito
+- [ ] `regua-conversar-com-uma-amiga-no-portao` · regua conversar com uma amiga no portao
+- [ ] `regua-cuidar-das-plantas-sem-pressa` · regua cuidar das plantas sem pressa
+- [ ] `regua-cumprimentar-alguem-no-elevador` · regua cumprimentar alguem no elevador
+- [ ] `regua-dancar-sozinha-na-sala` · regua dancar sozinha na sala
+- [ ] `regua-dancar-uma-musica-que-eu-gosto` · regua dancar uma musica que eu gosto
+- [ ] `regua-dar-bom-dia-para-o-pessoal-do-bairro` · regua dar bom dia para o pessoal do bairro
+- [ ] `regua-deitar-na-grama-e-olhar-o-ceu` · regua deitar na grama e olhar o ceu
+- [ ] `regua-escolher-a-roupa-do-dia-com-calma` · regua escolher a roupa do dia com calma
+- [ ] `regua-escolher-entre-dois-pacotes-de-arroz-iguais` · regua escolher entre dois pacotes de arroz iguais
+- [ ] `regua-esperar-na-fila-do-mercado` · regua esperar na fila do mercado
+- [ ] `regua-esperar-o-onibus-chegar` · regua esperar o onibus chegar
+- [ ] `regua-estado-com-uma-lembranca-boa-junto` · regua estado com uma lembranca boa junto
+- [ ] `regua-estado-de-surpresa` · regua estado de surpresa
+- [ ] `regua-estado-depois-de-um-dia-cheio` · regua estado depois de um dia cheio
+- [ ] `regua-estado-ja-tranquila` · regua estado ja tranquila
+- [ ] `regua-fazer-um-lanche-gostoso` · regua fazer um lanche gostoso
+- [ ] `regua-fechar-os-olhos-uns-minutinhos` · regua fechar os olhos uns minutinhos
+- [ ] `regua-ferias-longe-de-tudo` · regua ferias longe de tudo
+- [ ] `regua-flor-de-laranjeira` · regua flor de laranjeira
+- [ ] `regua-ganhar-um-presente-bonito` · regua ganhar um presente bonito
+- [ ] `regua-ganhar-uma-surpresa-que-eu-queria-muito` · regua ganhar uma surpresa que eu queria muito
+- [ ] `regua-hora-a-noite` · regua hora a noite
+- [ ] `regua-hora-de-manha-cedo` · regua hora de manha cedo
+- [ ] `regua-hora-no-fim-da-tarde` · regua hora no fim da tarde
+- [ ] `regua-hora-sem-hora-para-acabar` · regua hora sem hora para acabar
+- [ ] `regua-lavar-a-louca-do-almoco` · regua lavar a louca do almoco
+- [ ] `regua-lencol-que-secou-no-sol` · regua lencol que secou no sol
+- [ ] `regua-lugar-num-lugar-conhecido` · regua lugar num lugar conhecido
+- [ ] `regua-lugar-num-lugar-novo` · regua lugar num lugar novo
+- [ ] `regua-lugar-viajando` · regua lugar viajando
+- [ ] `regua-manga-bem-madura` · regua manga bem madura
+- [ ] `regua-maos-na-massa-de-pao` · regua maos na massa de pao
+- [ ] `regua-massagem-nos-pes` · regua massagem nos pes
+- [ ] `regua-minha-comida-preferida-feita-com-carinho` · regua minha comida preferida feita com carinho
+- [ ] `regua-motivo-con` · regua motivo con
+- [ ] `regua-motivo-des` · regua motivo des
+- [ ] `regua-motivo-pau` · regua motivo pau
+- [ ] `regua-motivo-sen` · regua motivo sen
+- [ ] `regua-motivo-soc` · regua motivo soc
+- [ ] `regua-mudar-um-movel-de-lugar` · regua mudar um movel de lugar
+- [ ] `regua-ouvir-a-chuva-no-telhado` · regua ouvir a chuva no telhado
+- [ ] `regua-ouvir-a-minha-musica-preferida-ao-vivo` · regua ouvir a minha musica preferida ao vivo
+- [ ] `regua-ouvir-o-barulho-da-geladeira` · regua ouvir o barulho da geladeira
+- [ ] `regua-ouvir-o-mar-de-olhos-fechados` · regua ouvir o mar de olhos fechados
+- [ ] `regua-ouvir-o-radio-na-estacao-que-eu-gosto` · regua ouvir o radio na estacao que eu gosto
+- [ ] `regua-ouvir-passarinhos-de-manha` · regua ouvir passarinhos de manha
+- [ ] `regua-ouvir-uma-musica-antiga-que-marcou` · regua ouvir uma musica antiga que marcou
+- [ ] `regua-pao-quentinho-no-cafe-da-manha` · regua pao quentinho no cafe da manha
+- [ ] `regua-pegar-a-correspondencia` · regua pegar a correspondencia
+- [ ] `regua-realizar-um-sonho-antigo` · regua realizar um sonho antigo
+- [ ] `regua-receber-uma-mensagem-carinhosa` · regua receber uma mensagem carinhosa
+- [ ] `regua-respirar-fundo-na-janela` · regua respirar fundo na janela
+- [ ] `regua-responder-uma-mensagem-do-grupo` · regua responder uma mensagem do grupo
+- [ ] `regua-rir-ate-a-barriga-doer` · regua rir ate a barriga doer
+- [ ] `regua-rir-muito-com-as-amigas` · regua rir muito com as amigas
+- [ ] `regua-ruim-alarme-tocando-a-noite-toda` · regua ruim alarme tocando a noite toda
+- [ ] `regua-ruim-alguem-mastigando-de-boca-aberta` · regua ruim alguem mastigando de boca aberta
+- [ ] `regua-ruim-ar-condicionado-gelado-sem-casaco` · regua ruim ar condicionado gelado sem casaco
+- [ ] `regua-ruim-banco-apertado-de-aviao` · regua ruim banco apertado de aviao
+- [ ] `regua-ruim-banco-de-tras-em-estrada-de-curvas` · regua ruim banco de tras em estrada de curvas
+- [ ] `regua-ruim-barco-balancando` · regua ruim barco balancando
+- [ ] `regua-ruim-barco-em-mar-agitado` · regua ruim barco em mar agitado
+- [ ] `regua-ruim-bichinhos-na-comida` · regua ruim bichinhos na comida
+- [ ] `regua-ruim-briga-feia-com-a-familia` · regua ruim briga feia com a familia
+- [ ] `regua-ruim-cafe-amargo-e-frio` · regua ruim cafe amargo e frio
+- [ ] `regua-ruim-calcada-esburacada` · regua ruim calcada esburacada
+- [ ] `regua-ruim-casa-baguncada` · regua ruim casa baguncada
+- [ ] `regua-ruim-casa-com-cheiro-de-fechado` · regua ruim casa com cheiro de fechado
+- [ ] `regua-ruim-cheiro-de-cigarro-na-roupa` · regua ruim cheiro de cigarro na roupa
+- [ ] `regua-ruim-chule` · regua ruim chule
+- [ ] `regua-ruim-comer-algo-que-da-nojo` · regua ruim comer algo que da nojo
+- [ ] `regua-ruim-contas-atrasadas` · regua ruim contas atrasadas
+- [ ] `regua-ruim-enjoo-no-onibus-de-serra` · regua ruim enjoo no onibus de serra
+- [ ] `regua-ruim-esgoto-entrando-em-casa` · regua ruim esgoto entrando em casa
+- [ ] `regua-ruim-faca-raspando-na-garrafa` · regua ruim faca raspando na garrafa
+- [ ] `regua-ruim-ficar-presa-no-elevador` · regua ruim ficar presa no elevador
+- [ ] `regua-ruim-fruta-azeda` · regua ruim fruta azeda
+- [ ] `regua-ruim-furadeira-do-vizinho-as-7h` · regua ruim furadeira do vizinho as 7h
+- [ ] `regua-ruim-gosto-amargo-que-nao-sai-da-boca` · regua ruim gosto amargo que nao sai da boca
+- [ ] `regua-ruim-lixo-no-calor` · regua ruim lixo no calor
+- [ ] `regua-ruim-mao-melada` · regua ruim mao melada
+- [ ] `regua-ruim-meia-molhada` · regua ruim meia molhada
+- [ ] `regua-ruim-muito-tempo-sentada-na-mesma-posicao` · regua ruim muito tempo sentada na mesma posicao
+- [ ] `regua-ruim-musica-de-elevador` · regua ruim musica de elevador
+- [ ] `regua-ruim-onibus-lotado-e-abafado` · regua ruim onibus lotado e abafado
+- [ ] `regua-ruim-pia-cheia-de-louca-suja` · regua ruim pia cheia de louca suja
+- [ ] `regua-ruim-pisar-em-algo-gosmento` · regua ruim pisar em algo gosmento
+- [ ] `regua-ruim-roupa-que-pinica` · regua ruim roupa que pinica
+- [ ] `regua-ruim-sapato-apertado-o-dia-inteiro` · regua ruim sapato apertado o dia inteiro
+- [ ] `regua-ruim-sentir-se-sozinha-num-domingo-a-noite` · regua ruim sentir se sozinha num domingo a noite
+- [ ] `regua-ruim-um-dia-cinza` · regua ruim um dia cinza
+- [ ] `regua-sentar-um-pouco-depois-de-andar` · regua sentar um pouco depois de andar
+- [ ] `regua-sentir-o-sol-da-manha-na-pele` · regua sentir o sol da manha na pele
+- [ ] `regua-sorvete-num-dia-de-calor` · regua sorvete num dia de calor
+- [ ] `regua-terminar-algo-que-eu-fiz-com-as-minhas-maos` · regua terminar algo que eu fiz com as minhas maos
+- [ ] `regua-tomar-um-cafe-com-a-vizinha` · regua tomar um cafe com a vizinha
+- [ ] `regua-ultimo-aprendendo-algo-novo` · regua ultimo aprendendo algo novo
+- [ ] `regua-ultimo-batendo-uma-meta-minha` · regua ultimo batendo uma meta minha
+- [ ] `regua-ultimo-com-algo-pronto-no-fim` · regua ultimo com algo pronto no fim
+- [ ] `regua-ultimo-com-alguem-para-conversar` · regua ultimo com alguem para conversar
+- [ ] `regua-ultimo-com-gente-nova-para-conhecer` · regua ultimo com gente nova para conhecer
+- [ ] `regua-ultimo-com-meu-bichinho-por-perto` · regua ultimo com meu bichinho por perto
+- [ ] `regua-ultimo-com-uma-comida-gostosa` · regua ultimo com uma comida gostosa
+- [ ] `regua-ultimo-com-uma-foto-para-guardar` · regua ultimo com uma foto para guardar
+- [ ] `regua-ultimo-com-uma-lembranca-para-mostrar` · regua ultimo com uma lembranca para mostrar
+- [ ] `regua-ultimo-decidindo-tudo-sozinha` · regua ultimo decidindo tudo sozinha
+- [ ] `regua-ultimo-do-jeito-que-eu-inventei` · regua ultimo do jeito que eu inventei
+- [ ] `regua-ultimo-em-silencio` · regua ultimo em silencio
+- [ ] `regua-ultimo-fazendo-algo-que-eu-nunca-tinha-feito` · regua ultimo fazendo algo que eu nunca tinha feito
+- [ ] `regua-ultimo-ganhando-um-presentinho` · regua ultimo ganhando um presentinho
+- [ ] `regua-ultimo-indo-um-pouco-alem-do-meu-limite` · regua ultimo indo um pouco alem do meu limite
+- [ ] `regua-ultimo-levando-algo-para-casa` · regua ultimo levando algo para casa
+- [ ] `regua-ultimo-longe-do-celular` · regua ultimo longe do celular
+- [ ] `regua-ultimo-na-hora-que-eu-escolho` · regua ultimo na hora que eu escolho
+- [ ] `regua-ultimo-no-lugar-que-eu-escolhi` · regua ultimo no lugar que eu escolhi
+- [ ] `regua-ultimo-no-meu-ritmo` · regua ultimo no meu ritmo
+- [ ] `regua-ultimo-num-dia-de-folga` · regua ultimo num dia de folga
+- [ ] `regua-ultimo-pelo-cheiro` · regua ultimo pelo cheiro
+- [ ] `regua-ultimo-pelo-movimento-do-corpo` · regua ultimo pelo movimento do corpo
+- [ ] `regua-ultimo-pelo-que-eu-vejo` · regua ultimo pelo que eu vejo
+- [ ] `regua-ultimo-pelo-sabor` · regua ultimo pelo sabor
+- [ ] `regua-ultimo-pelo-som` · regua ultimo pelo som
+- [ ] `regua-ultimo-pelo-toque-na-pele` · regua ultimo pelo toque na pele
+- [ ] `regua-ultimo-sem-desistir-quando-fica-dificil` · regua ultimo sem desistir quando fica dificil
+- [ ] `regua-ultimo-sem-ninguem-dar-palpite` · regua ultimo sem ninguem dar palpite
+- [ ] `regua-ultimo-sem-ninguem-me-chamar` · regua ultimo sem ninguem me chamar
+- [ ] `regua-ultimo-vendo-que-eu-dou-conta` · regua ultimo vendo que eu dou conta
+- [ ] `regua-um-banho-de-mar-num-dia-quente` · regua um banho de mar num dia quente
+- [ ] `regua-um-banho-demorado-depois-do-trabalho` · regua um banho demorado depois do trabalho
+- [ ] `regua-um-copo-d-agua-gelada-no-calor` · regua um copo d agua gelada no calor
+- [ ] `regua-um-dia-inteiro-sem-compromisso-nenhum` · regua um dia inteiro sem compromisso nenhum
+- [ ] `regua-um-fim-de-semana-sem-pressa` · regua um fim de semana sem pressa
+- [ ] `regua-um-vento-fresquinho-na-janela` · regua um vento fresquinho na janela
+- [ ] `regua-uma-conversa-rapida-na-fila` · regua uma conversa rapida na fila
+- [ ] `regua-uma-festa-com-as-pessoas-que-eu-mais-amo` · regua uma festa com as pessoas que eu mais amo
+- [ ] `regua-uma-tarde-inteira-na-rede` · regua uma tarde inteira na rede
+- [ ] `regua-uma-viagem-planejada-do-meu-jeito` · regua uma viagem planejada do meu jeito
+- [ ] `regua-ver-a-casa-limpinha-no-fim-do-dia` · regua ver a casa limpinha no fim do dia
+- [ ] `regua-ver-novela-comentando-com-alguem` · regua ver novela comentando com alguem
+- [ ] `regua-ver-o-nascer-do-sol` · regua ver o nascer do sol
