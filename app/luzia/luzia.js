@@ -65,6 +65,9 @@
     /* F5 · testes */
     ["ver a novela preferida", "ver a série preferida"],
     ["ajudar a vizinha com as sacolas", "ajudar uma amiga numa mudança"],
+    /* 16/12 (Vera) · na F5 a legenda vem com a 1ª letra maiúscula e a troca acima não pegava: "Ajudar a vizinha com as sacolas" aparecia na Luzia */
+    ["Ajudar a vizinha com as sacolas", "Ajudar uma amiga com as sacolas"],
+    ["Ver a novela preferida", "Ver a série preferida"],
     /* F6 e Coringas */
     ["E se uma vizinha pedisse ajuda no jardim?", "E se uma amiga pedisse ajuda numa mudança?"],
     ["Ouvir a música de quando era jovem", "Ouvir a música que marcou o meu ano"],
