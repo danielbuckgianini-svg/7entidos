@@ -29,6 +29,12 @@ body.v2 main > small{order:5}
 .preco{font-size:19px;line-height:1.45;max-width:340px;margin:4px auto 6px}
 .preco b{color:#f5c542;font-weight:800;white-space:nowrap}
 body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
+/* 16/12 · troca de idioma (Português / Español): leva junto as etiquetas do link (utm) */
+.idioma{position:absolute;top:14px;right:14px;z-index:30;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(10,17,40,.7);border:1px solid rgba(245,197,66,.45);font:600 16px system-ui,sans-serif}
+.idioma a,.idioma span{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;color:#f6efe2;text-decoration:none}
+.idioma span[aria-current]{background:#f5c542;color:#111;font-weight:800}
+.idioma a:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+html.lz .idioma{top:46px}
 </style>
 <link rel="stylesheet" href="/css/noite.css?v=1112b">
 <link rel="stylesheet" href="/css/luzia-stories.css?v=3">
@@ -38,6 +44,7 @@ body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
 <script>document.documentElement.classList.add("na")</script>
 </head>
 <body class="baixar">
+<nav class="idioma" aria-label="Idioma"><span aria-current="true">Português</span><a id="trocaIdioma" href="/es/baixar/" hreflang="es-MX" lang="es-MX">Español</a></nav>
 <section class="lz-story" aria-label="Baixe o app 7entidos">
   <img class="lz-foto" src="/app/luzia/fotos/teste-mochila-pronta-sem-destino.jpg" alt="Jovem de chapéu de palha e mochila, sorrindo na praia">
   <div class="lz-sombra" aria-hidden="true"></div>
@@ -135,6 +142,8 @@ body.v2 .pulo{order:0;font-size:18px;color:#a9b3d1;margin:8px 0 0}
   if(etiqueta) IPHONE+="&c="+etiqueta;
   IPHONE+="&"+ref;   /* 14/12: o link do iPhone também leva as 3 etiquetas */
 
+  /* 16/12 · o botão "Español" leva as mesmas etiquetas (utm) do link */
+  var ti=document.getElementById("trocaIdioma"); if(ti) ti.href="/es/baixar/"+(location.search||"");
   /* os botões visíveis também passam a levar a origem certa */
   var bp=document.querySelector("a.p"), bi=document.querySelector("a.i");
   if(bp) bp.href=PLAY;

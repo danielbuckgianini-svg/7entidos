@@ -10,6 +10,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://7entidos.com.br/">
+<link rel="alternate" hreflang="pt-BR" href="https://7entidos.com.br/">
+<link rel="alternate" hreflang="es-MX" href="https://7entidos.com.br/es/">
+<link rel="alternate" hreflang="x-default" href="https://7entidos.com.br/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="7entidos é um aplicativo em desenvolvimento para explorar sentidos, memórias positivas e experiências que fazem bem a você.">
@@ -511,6 +514,14 @@ body.sem-selos .selo{display:none}
 .etq{letter-spacing:.08em}
 .lab>*{min-width:0}.painel{min-width:0}.ciencia :not(svg):not(svg *){overflow-wrap:anywhere}
 .corte-1212,.fases .fo-cien{display:none!important} /* Daniel 12/12 21h24: 1ª página só com o essencial; site só do app */
+/* 16/12 · troca de idioma (Português / Español) */
+.topo-dir{display:flex;align-items:center;gap:12px}
+.idioma{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(10,17,40,.6);border:1px solid rgba(245,197,66,.45);font:600 16px var(--sans)}
+.idioma a,.idioma span{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;color:var(--creme);text-decoration:none}
+.idioma span[aria-current]{background:var(--ouro);color:#17120a;font-weight:800}
+.idioma a:hover{background:rgba(245,197,66,.15)}
+.idioma a:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+@media (max-width:520px){.topo .topo-dir .btn{display:none}}
 </style>
 <link rel="stylesheet" href="/css/noite.css?v=1112b">
 <script>document.documentElement.classList.add("na")</script>
@@ -520,7 +531,10 @@ body.sem-selos .selo{display:none}
 
 <header class="topo" id="topo">
   <a class="marca" href="/" aria-label="7entidos — Um tempo seu, todo dia."><img src="assets/home/mandala-96.webp?v=2" alt="" width="40" height="40"><span><em>7</em>entidos</span></a>
-  <a class="btn" href="#teste" data-abre-teste="barra_topo">Começar grátis</a>
+  <div class="topo-dir">
+    <nav class="idioma" aria-label="Idioma"><span aria-current="true">Português</span><a href="/es/" hreflang="es-MX" lang="es-MX" data-idioma="es">Español</a></nav>
+    <a class="btn" href="#teste" data-abre-teste="barra_topo">Começar grátis</a>
+  </div>
 </header>
 
 <!-- ================= BLOCO 1 ================= -->

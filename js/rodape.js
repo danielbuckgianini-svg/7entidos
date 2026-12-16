@@ -34,11 +34,27 @@
     wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>'
   };
 
+  /* 16/12 · páginas em espanhol do México (/es): mesmo rodapé, textos em espanhol */
+  var ES = /^es/i.test(document.documentElement.lang || "");
+  var T = ES ? {
+    msgWa: "¡Hola! Tengo una duda sobre 7entidos.", assunto: "Duda sobre 7entidos",
+    wa: "¿Dudas? Escríbenos por WhatsApp", fale: "¿Dudas? Escríbenos",
+    redes: "7entidos en redes", yt: "Canal de 7entidos en YouTube @7Entidos", ig: "Instagram de la app @app.7entidos", fb: "Facebook de 7entidos", li: "LinkedIn de 7entidos",
+    igTxt: "Instagram de la app:", docs: "Documentos", quem: "Quiénes somos", ciencia: "La ciencia", priv: "Aviso de privacidad (en portugués)", termos: "Términos de uso (en portugués)",
+    pref: "Preferencias de estadísticas", projeto: "es un proyecto de", cidade: "Santos, Brasil"
+  } : {
+    msgWa: "Olá! Tenho uma dúvida sobre o 7entidos.", assunto: "Dúvida sobre o 7entidos",
+    wa: "Dúvidas? Fale no WhatsApp", fale: "Dúvidas? Fale com a gente",
+    redes: "7entidos nas redes", yt: "Canal do 7entidos no YouTube @7Entidos", ig: "Instagram do app @app.7entidos", fb: "Facebook do 7entidos", li: "LinkedIn do 7entidos",
+    igTxt: "Instagram do app:", docs: "Documentos", quem: "Quem somos", ciencia: "A ciência", priv: "Política de Privacidade", termos: "Termos de Uso",
+    pref: "Preferências de estatísticas", projeto: "é um projeto da", cidade: DADOS.cidade
+  };
+
   var temWa = /^\d{12,13}$/.test(DADOS.whatsapp);
   var waHref = temWa
-    ? "https://wa.me/" + DADOS.whatsapp + "?text=" + encodeURIComponent("Olá! Tenho uma dúvida sobre o 7entidos.")
-    : "mailto:" + DADOS.email + "?subject=" + encodeURIComponent("Dúvida sobre o 7entidos");
-  var waTxt = temWa ? "Dúvidas? Fale no WhatsApp" : "Dúvidas? Fale com a gente";
+    ? "https://wa.me/" + DADOS.whatsapp + "?text=" + encodeURIComponent(T.msgWa)
+    : "mailto:" + DADOS.email + "?subject=" + encodeURIComponent(T.assunto);
+  var waTxt = temWa ? T.wa : T.fale;
 
   var temConsent = !!document.querySelector('script[src*="consentimento"]');
 
@@ -66,23 +82,23 @@
   var html =
     '<div class="r7-in">' +
       '<a class="r7-wa" href="' + waHref + '" target="_blank" rel="noopener">' + ic.wa + '<span>' + waTxt + '</span></a>' +
-      '<div class="r7-redes" aria-label="7entidos nas redes">' +
-        '<a href="' + DADOS.youtube + '" target="_blank" rel="noopener" aria-label="Canal do 7entidos no YouTube @7Entidos" title="YouTube @7Entidos">' + ic.yt + '</a>' +
-        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram do app @app.7entidos" title="Instagram do app @app.7entidos">' + ic.ig + '</a>' +
-        '<a href="' + DADOS.facebook + '" target="_blank" rel="noopener" aria-label="Facebook do 7entidos" title="Facebook">' + ic.fb + '</a>' +
+      '<div class="r7-redes" aria-label="' + T.redes + '">' +
+        '<a href="' + DADOS.youtube + '" target="_blank" rel="noopener" aria-label="' + T.yt + '" title="YouTube @7Entidos">' + ic.yt + '</a>' +
+        '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="' + T.ig + '" title="' + T.ig + '">' + ic.ig + '</a>' +
+        '<a href="' + DADOS.facebook + '" target="_blank" rel="noopener" aria-label="' + T.fb + '" title="Facebook">' + ic.fb + '</a>' +
         '<a href="' + DADOS.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok @7entidos" title="TikTok @7entidos">' + ic.tt + '</a>' +
-        '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn do 7entidos" title="LinkedIn">' + ic.li + '</a>' +
+        '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="' + T.li + '" title="LinkedIn">' + ic.li + '</a>' +
       '</div>' +
-      '<p class="r7-ig"><span>Instagram do app: <a href="' + DADOS.instagram + '" target="_blank" rel="noopener">@app.7entidos</a></span></p>' +
-      '<nav class="r7-links" aria-label="Documentos">' +
-        '<a href="' + raiz + 'sobre/">Quem somos</a>' +
-        '<a href="' + raiz + 'ciencia/">A ciência</a>' +
-        '<a href="' + raiz + 'privacidade.html">Política de Privacidade</a>' +
-        '<a href="' + raiz + 'termos.html">Termos de Uso</a>' +
-        (temConsent ? '<a href="#" data-preferencias-estatisticas>Preferências de estatísticas</a>' : '') +
+      '<p class="r7-ig"><span>' + T.igTxt + ' <a href="' + DADOS.instagram + '" target="_blank" rel="noopener">@app.7entidos</a></span></p>' +
+      '<nav class="r7-links" aria-label="' + T.docs + '">' +
+        '<a href="' + raiz + 'sobre/">' + T.quem + '</a>' +
+        '<a href="' + raiz + 'ciencia/">' + T.ciencia + '</a>' +
+        '<a href="' + raiz + 'privacidade.html">' + T.priv + '</a>' +
+        '<a href="' + raiz + 'termos.html">' + T.termos + '</a>' +
+        (temConsent ? '<a href="#" data-preferencias-estatisticas>' + T.pref + '</a>' : '') +
       '</nav>' +
-      '<a class="r7-ra" href="' + DADOS.reclameAqui + '" target="_blank" rel="noopener" aria-label="Nossa página no Reclame Aqui">Estamos no <b>Reclame Aqui</b></a>' +
-      '<p class="r7-emp"><b>7entidos</b> é um projeto da ' + DADOS.empresa + ' · CNPJ ' + DADOS.cnpj + ' · ' + DADOS.cidade + '</p>' +
+      (ES ? '' : '<a class="r7-ra" href="' + DADOS.reclameAqui + '" target="_blank" rel="noopener" aria-label="Nossa página no Reclame Aqui">Estamos no <b>Reclame Aqui</b></a>') +
+      '<p class="r7-emp"><b>7entidos</b> ' + T.projeto + ' ' + DADOS.empresa + ' · CNPJ ' + DADOS.cnpj + ' · ' + T.cidade + '</p>' +
     '</div>';
 
   function montar() {
