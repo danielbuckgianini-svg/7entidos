@@ -399,8 +399,10 @@
     v.addEventListener("ended", function(){ setTimeout(function(){ if(b.isConnected && v.isConnected) b.click(); }, 1200); }, { once:true }); }
   /* item 7 · F3: "Você completou a sua régua" com a barra em 60%. A barra contava 11 números; a régua da prévia tem 6. Agora ela enche até o fim */
   function lzBarraF3(){ var is = document.querySelectorAll("#palco .rg-barra i"); if(!is.length) return;
-    try{ if(typeof RG === "undefined" || !RG || !RG.feitos || typeof JOGAVEIS === "undefined") return;
-      var f = JOGAVEIS.filter(function(n){ return RG.feitos[n] != null; }).length, p = f >= JOGAVEIS.length ? 100 : (2 + f) / (2 + JOGAVEIS.length) * 100, w = p.toFixed(1) + "%";
+    /* 17/12: o RG da Fase 3 fica fechado dentro do fase3-regua.js; aqui a gente lê o que ele guarda no celular (mesma chave) */
+    try{ var R = JSON.parse(localStorage.getItem(window.RG_TESTE ? "7e_regua_teste" : "7e_regua") || "null"); if(!R || !R.feitos) return;
+      var J = (typeof PREVIA !== "undefined" && PREVIA) ? [10,1,9,7,5,3] : [10,1,9,8,7,6,5,4,3,2,0];   /* = JOGAVEIS (REGUA6 = PREVIA) */
+      var f = J.filter(function(n){ return R.feitos[n] != null; }).length, p = f >= J.length ? 100 : (2 + f) / (2 + J.length) * 100, w = p.toFixed(1) + "%";
       for(var k = 0; k < is.length; k++) if(is[k].style.width !== w) is[k].style.width = w; }catch(e){} }
   /* item 9 · F6: as bolinhas do topo não andavam dentro de um jogo ("Rodada 1 de 2", "1 de 3"). A bolinha do jogo de agora enche aos poucos */
   function lzF6Bol(){ var b = document.querySelector("#palco .n6-bol"); if(!b || b.dataset.lz) return; b.dataset.lz = "1";
