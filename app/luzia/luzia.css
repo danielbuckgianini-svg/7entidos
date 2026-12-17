@@ -79,3 +79,5 @@ html.amb-luzia .n6-bol i.lz-agora{box-shadow:0 0 0 2px #F4ECDC}
 html.amb-luzia .nasc-tela .priv.lz-priv{margin:10px auto 8px!important}
 /* cardápio jovem: o açaí e a fruta gelada são fotos inteiras (não recortadas); ficam redondas no prato e nos botões */
 html.amb-luzia .ingr button img.lz-redonda,html.amb-luzia .mesa .ing img.lz-redonda{object-fit:cover;border-radius:50%}
+/* v14: bolinhas do nível da audição acendem de verdade */
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .aud-bol i.on{background:var(--nv,#f5c542)!important;border-color:var(--nv,#f5c542)!important;opacity:1!important}
