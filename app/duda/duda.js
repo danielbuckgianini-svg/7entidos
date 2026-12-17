@@ -179,7 +179,9 @@
       var noite = r <= 60 && g <= 75 && b >= 35 && b <= 130 && b - r >= 20;             /* azul-noite (#0a1128, #111b3d, #203064, #1b2457...) */
       var claro = r >= 200 && g >= 200 && b >= 180 && !ouro;                              /* creme e branco (#f4ecdc, #fff...) */
       var azulado = r >= 120 && r < 200 && g >= 130 && b >= 170 && b - r >= 25;          /* azul suave das letras de apoio (#a9b3d1) */
+      var verde = r >= 60 && r <= 130 && g >= 180 && b >= 100 && b <= 170;                /* verde claro de destaque (#5ccf8a): no creme vira verde escuro (17/12) */
       if(ouro) out = TERRA;
+      else if(verde && letra) out = [62, 122, 82];
       else if(noite) out = letra ? CAFE : (fundo ? (b > 55 ? CARTAO2 : CREME) : CAFE);
       else if(claro) out = fundo ? CARTAO : (letra ? CAFE : CAFE2);
       else if(azulado) out = letra ? CAFE2 : (fundo ? CARTAO2 : SALVIA);

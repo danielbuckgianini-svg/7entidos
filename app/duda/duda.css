@@ -72,3 +72,8 @@ html.amb-duda #gccor .gr button:not(.tt-g):before{background:#B8512A!important}
 html.amb-duda #gccor .tt-g{background:#B8512A!important;border-color:#B8512A!important;color:#fff!important}
 html.amb-duda #gccor .pula{color:#6B5A4E!important}
 html.amb-duda #gccor .tt-demo{color:#B8512A!important}
+
+/* 17/12 · cartões que usam as variáveis de luz (Galeria da Fase 5, texturas da Fase 2, régua com foto, eco do vídeo):
+   no app da Duda o cartão é creme e a letra é café (antes: cartão azul-escuro com letra escura, sem leitura) */
+html.amb-duda:not(#dd0){--luz-cartao:#F3E7D6!important;--luz-borda:rgba(43,29,22,.18)!important;--luz-texto:#2B1D16!important}
+html.amb-duda:not(#dd0) .ti-gal small{color:#2B1D16!important}
