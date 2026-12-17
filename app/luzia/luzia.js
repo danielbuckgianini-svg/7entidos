@@ -398,7 +398,7 @@
     var b = [].filter.call(document.querySelectorAll("#palco .btn"), function(x){ return /Vamos começar/.test(x.textContent || ""); })[0]; if(!b) return; v.dataset.lzf3 = "1";
     v.addEventListener("ended", function(){ setTimeout(function(){ if(b.isConnected && v.isConnected) b.click(); }, 1200); }, { once:true }); }
   /* item 7 · F3: "Você completou a sua régua" com a barra em 60%. A barra contava 11 números; a régua da prévia tem 6. Agora ela enche até o fim */
-  function lzBarraF3(){ var is = document.querySelectorAll("#palco .rg-barra i"); if(!is.length) return;
+  function lzBarraF3(){ var is = document.querySelectorAll("#palco .rg-barra i"); if(/lzdbg/.test(location.search)) document.title = "DBG n=" + is.length + " RG=" + (typeof RG) + " J=" + (typeof JOGAVEIS) + " f=" + (typeof RG!=="undefined"&&RG&&RG.feitos?Object.keys(RG.feitos).join(","):"-") + " w=" + (is[0]?is[0].style.width:"-"); if(!is.length) return;
     try{ if(typeof RG === "undefined" || !RG || !RG.feitos || typeof JOGAVEIS === "undefined") return;
       var f = JOGAVEIS.filter(function(n){ return RG.feitos[n] != null; }).length, p = f >= JOGAVEIS.length ? 100 : (2 + f) / (2 + JOGAVEIS.length) * 100, w = p.toFixed(1) + "%";
       for(var k = 0; k < is.length; k++) if(is[k].style.width !== w) is[k].style.width = w; }catch(e){} }
