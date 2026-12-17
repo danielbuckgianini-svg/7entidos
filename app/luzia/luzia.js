@@ -17,6 +17,10 @@
   var TROCAS = [
     /* 15/12 13h (Vera) · F7 à noite: "Obrigada por me contar do seu dia" aparecia sem ela ter contado nada */
     ["Obrigada por me contar do seu dia.", "Chegou a noite. Que bom te ver aqui."],
+    /* 16/12 20h30 (Daniel, escolha f) · F1, tela da plantinha: "Esta é a sua plantinha!" (título) e "Essa é a sua plantinha." (Brisa) juntas. Fica só o título */
+    ["Vamos plantar? Esta é a sua plantinha.", "Vamos plantar?"],
+    ["Vamos plantar? Essa é a sua plantinha.", "Vamos plantar?"],
+    ["Vamos plantar juntas(os)? Esta é a sua plantinha.", "Vamos plantar juntas?"],
     /* Entrada e F0 */
     ["Comece agora: são só poucos minutos.", "Leva uns 7 minutos. Dá pra fazer no ônibus."],
     ["Seus 7 sentidos estão esperando por você.", "Descubra o que te faz bem e ganhe um retrato seu."],
@@ -193,7 +197,22 @@
   crgLuzia(); document.addEventListener("DOMContentLoaded", crgLuzia);
   /* 15/12 10h (Rita) · o vento estava 8 dB abaixo dos outros sons: na Luzia toca vento-18.mp3 (-18 LUFS). A Yara continua com vento.mp3 */
   try{ if(typeof SONS_ARQ !== "undefined" && SONS_ARQ.vento === "vento.mp3") SONS_ARQ.vento = "vento-18.mp3"; }catch(e){}
-  var CRG_FORA = ["10","14","37","06","32","08","30","03","11","23","25","02","38","27"];
+  /* 16/12 20h30 (Daniel, escolha j; Rita) · os fogos começavam com um estouro alto: na Luzia toca fogos-luzia.mp3 (entrada suave de 0,5 s) */
+  try{ if(typeof SONS_ARQ !== "undefined" && SONS_ARQ.fogos === "fogos.mp3") SONS_ARQ.fogos = "fogos-luzia.mp3"; }catch(e){}
+  /* 16/12 20h30 (Daniel, escolha e) · Coringa 3: "Feira na rua" (foto da Yara) sai. O Coringa põe no lugar outra cena da mesma pista que já existe no app */
+  function crgFeira(){ try{ var F = window.CORINGAS && window.CORINGAS.fotos; if(F && F["20"]) F["20"].h = [];
+      var C = window.CORINGAS && window.CORINGAS.cenaC4; if(C && C["20"]) delete C["20"]; }catch(e){} }
+  crgFeira(); document.addEventListener("DOMContentLoaded", crgFeira);
+  /* 16/12 20h30 (Daniel, escolha k) · Recarga: na Luzia, igual à Yara, tudo grátis até domingo 20/12. Quem chegou depois da 100ª vaga
+     ficava com a trava "As Fases 3 a 7 abrem com a Recarga" no fim da F2. Na Luzia a vaga "cheia" não trava até 20/12 (sem preço novo, sem gasto) */
+  var LZ_GRATIS_ATE = Date.UTC(2026, 11, 21, 3, 0, 0);
+  function lzVagaOk(v){ try{ var o = typeof v === "string" ? JSON.parse(v) : v; if(o && o.status === "cheio"){ o.status = "ok"; o.luzia = 1; return JSON.stringify(o); } }catch(e){} return v; }
+  try{ if(Date.now() < LZ_GRATIS_ATE){
+    var vg = localStorage.getItem("7e_vaga"); if(vg){ var vg2 = lzVagaOk(vg); if(vg2 !== vg) localStorage.setItem("7e_vaga", vg2); }
+    var lzSet = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){ if(this === window.localStorage && k === "7e_vaga" && Date.now() < LZ_GRATIS_ATE) v = lzVagaOk(v); return lzSet.call(this, k, v); };
+  } }catch(e){}
+  var CRG_FORA = ["10","14","37","06","32","08","30","03","11","23","25","02","38","27","20"];
   try{ var kf = "7e_coringa_fotos_usadas", mf = JSON.parse(localStorage.getItem(kf) || "{}") || {}, mudou = false;
     CRG_FORA.forEach(function(id){ if(mf[id] == null){ mf[id] = 0; mudou = true; } }); if(mudou) localStorage.setItem(kf, JSON.stringify(mf)); }catch(e){}
   /* F6 · o baú sem os objetos da Yara (novelo de lã, receita escrita à mão, vaso com planta) */
@@ -294,7 +313,54 @@
   /* 15/12 13h (Vera) · fim da F3: "Sua régua está montada." vinha em duas telas seguidas. Na tela do resumo da Brisa ela sai */
   function lzRegua3(){ if(!document.querySelector('#palco .rsm[data-fase="3"]')) return;
     [].forEach.call(document.querySelectorAll("#palco h2"), function(h){ if(/^Sua régua está montada\.?$/.test((h.textContent || "").trim())) h.style.display = "none"; }); }
-  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+  /* 16/12 20h30 (Daniel, escolha c) · F2 "Você reconhece esse bicho?": sai "Flor" (não é bicho). Entra outro bicho que voa
+     (a lista fica dentro do jogo; a troca é no botão, antes de ela ver a pergunta. A resposta certa continua "Borboleta") */
+  function lzBicho(){ var bs = document.querySelectorAll("#palco .f2j-escop"); for(var k = 0; k < bs.length; k++) if((bs[k].textContent || "").trim() === "Flor") bs[k].textContent = "Libélula"; }
+  /* 16/12 20h30 (Daniel, escolha a) · Entrada: a lista de anos (1997 a 2008) abre rolada em 2002, sem marcar o ano por ela */
+  function lzAnos(){ var box = document.getElementById("nanos"); if(!box || box.dataset.lz || box.querySelector(".on")) return;
+    var alvo = box.querySelector('[data-a="2002"]'); if(!alvo) return; box.dataset.lz = "1";
+    requestAnimationFrame(function(){ box.scrollTop = alvo.offsetTop - box.offsetTop - box.clientHeight / 2 + alvo.offsetHeight / 2; }); }
+  /* 16/12 20h30 (Daniel, escolha b) · F2 "Bolinha no ritmo": na Luzia começa no "segurar a bolinha" (o botão passa a oferecer "só tocar"),
+     e um toque fora da bolinha não acaba mais o jogo: as 2 primeiras escapadas viram "Quase! Tente de novo." */
+  var lzErros = 0;
+  function lzBolinha(){ var st = document.getElementById("sotoque"), tr = document.getElementById("tr"); if(!st || !tr || tr.dataset.lz) return;
+    tr.dataset.lz = "1"; lzErros = 0; if(/segurar/i.test(st.textContent || "")) st.click();
+    tr.addEventListener("pointerdown", function(e){ var b = document.getElementById("b2"); if(!b) return; var r = tr.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var bx = rb.left + rb.width / 2, so = /segurar/i.test((document.getElementById("sotoque") || {}).textContent || "");
+      if(Math.abs(e.clientX - bx) <= Math.max(so ? 44 : 30, r.width * (so ? .1 : .07))) return;
+      if(lzErros >= 2) return; lzErros++; e.stopImmediatePropagation(); e.preventDefault();
+      var res = document.getElementById("res"); if(res) res.innerHTML = '<span class="bom">Quase! Tente de novo.</span>'; }, true); }
+  /* 16/12 20h30 (Daniel, escolha d) · F3 "Você lembra de um momento real assim?": a ideia ("Foi numa viagem"…) não avança mais sozinha.
+     Ela abre o campo de escrever já com o começo da frase, para ela completar */
+  var lzSug = null;
+  var lzSugOrig = window.rgMomentoSug;
+  try{ if(typeof window.rgMomentoConta === "function") window.rgMomentoSug = function(i){ var bs = document.querySelectorAll("#palco .rg-sugs button"), b = bs[i];
+      lzSug = { i:i, t:(b ? (b.innerText || b.textContent || "") : "").replace(/\s+/g, " ").trim(), em:Date.now() }; window.rgMomentoConta(false); lzMomento(); }; }catch(e){}
+  /* no aviso "Antes de escrever", se ela tocar "Prefiro só escolher", a ideia que ela tocou fica guardada (como antes) */
+  document.addEventListener("click", function(e){ var b = e.target && e.target.closest && e.target.closest("button"); if(!b || !lzSug || typeof lzSugOrig !== "function") return;
+    if(!/^Prefiro só escolher$/.test(lzTxt(b))) return; var i = lzSug.i; lzSug = null; setTimeout(function(){ try{ if(document.querySelector("#palco .rg-sugs")) lzSugOrig(i); }catch(x){} }, 400); }, true);
+  function lzMomento(){ if(!lzSug) return; if(Date.now() - lzSug.em > 120000){ lzSug = null; return; }
+    var t = document.getElementById("rgtxt"); if(!t || t.value) return; t.value = lzSug.t + " "; lzSug = null;
+    try{ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }catch(e){} try{ t.dispatchEvent(new Event("input", { bubbles:true })); }catch(e){} }
+  /* 16/12 20h30 (Daniel, escolha h) · F7: a IA escreve as surpresas de manhã e à noite a carta dizia "antes de seguir o dia".
+     Na Luzia o texto acompanha a hora do celular */
+  var LZ_HORA = [[/antes de (seguir|começar|encarar) o dia/gi, "antes de encerrar o dia"], [/para (seguir|começar) o dia/gi, "para encerrar o dia"], [/(começar|seguir) o dia/gi, "fechar o dia"]];
+  function lzF7Hora(){ var h = new Date().getHours(); if(h >= 5 && h < 17) return;
+    var cs = document.querySelectorAll("#palco .f7e-carta b, #palco .f7c-palco, #palco .f7e-carta p"); for(var k = 0; k < cs.length; k++){
+      var w = document.createTreeWalker(cs[k], NodeFilter.SHOW_TEXT), n; while((n = w.nextNode())){ var v = n.nodeValue, v2 = v;
+        LZ_HORA.forEach(function(x){ v2 = v2.replace(x[0], function(m){ return m.charAt(0) !== m.charAt(0).toLowerCase() ? x[1].charAt(0).toUpperCase() + x[1].slice(1) : x[1]; }); }); if(v2 !== v) n.nodeValue = v2; } } }
+  /* 16/12 20h30 (Daniel, escolha i; Rita) · vídeo de abertura da Luzia com o som em -16 LUFS (mesma imagem) */
+  function lzVideo(){ var v = document.querySelector('video[src*="video-abertura-luzia-v1.mp4"]'); if(!v) return;
+    v.setAttribute("src", v.getAttribute("src").replace("video-abertura-luzia-v1.mp4", "video-abertura-luzia-v1-16.mp4")); try{ v.load(); }catch(e){} }
+  /* 16/12 20h30 (Daniel, escolha g) · F7: com a surpresa aberta (tela do baú), a tela de baixo aparecia junto ao rolar:
+     "Ouvir/Continuar", "Acertei?" e "Quero viver hoje" ao mesmo tempo, e o "Tem mais uma esperando" ficava coberto.
+     Na Luzia, enquanto o baú está aberto, só ele aparece (um caminho só: Continuar). Depois vêm a carta, o "Tem mais uma" e as escolhas */
+  (function(){ try{ var st = document.createElement("style"); st.id = "lzf7cov";
+    st.textContent = "body:has(#f7cov) #palco,body:has(#f7cov) .lz-barras{visibility:hidden!important}body:has(#f7cov){overflow:hidden!important}" +
+      "#f7cov{position:fixed!important;inset:0!important;min-height:100vh;min-height:100dvh}" +
+      "#palco .f7e-mais{position:relative;z-index:3;margin:14px auto 18px!important}";
+    (document.head || document.documentElement).appendChild(st); }catch(e){} })();
+  function extras(){ try{ lzVideo(); }catch(e){} try{ lzAnos(); }catch(e){} try{ lzBolinha(); }catch(e){} try{ lzBicho(); }catch(e){} try{ lzMomento(); }catch(e){} try{ lzF7Hora(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
     var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
     var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");
