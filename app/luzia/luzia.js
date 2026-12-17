@@ -34,6 +34,10 @@
     ["O que tem gosto de lembrança mexe com você.", "O que traz memória boa mexe com você."],
     /* F2 */
     ["Uma estante de livros antigos", "Uma livraria ou um sebo"],
+    /* 17/12 · Sala da Luzia, item 4 (Vicente): o fim do "Qual som é mais fino" dizia "Chegou até o último." junto com "Nível 2" */
+    ["Chegou até o último.", "Você chegou ao fim do jogo."],
+    /* 17/12 · Sala da Luzia, item 8: a Fase 4 se chama "Motivos" no topo e aparecia "Seus porquês" na tela */
+    ["Seus porquês", "Seus motivos"],
     /* F3 · a régua */
     ["Tomar um café com a vizinha", "Tomar um café com uma amiga"],
     ["Sentar na praça e olhar o movimento", "Sentar num café e ver o movimento"],
@@ -360,7 +364,73 @@
       "#f7cov{position:fixed!important;inset:0!important;min-height:100vh;min-height:100dvh}" +
       "#palco .f7e-mais{position:relative;z-index:3;margin:14px auto 18px!important}";
     (document.head || document.documentElement).appendChild(st); }catch(e){} })();
-  function extras(){ try{ lzVideo(); }catch(e){} try{ lzAnos(); }catch(e){} try{ lzBolinha(); }catch(e){} try{ lzBicho(); }catch(e){} try{ lzMomento(); }catch(e){} try{ lzF7Hora(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
+  /* ===== 17/12 · SALA DA LUZIA (Daniel, voz: "Pode corrigir aqui nessa conta da Luzia para a gente deixar tudo redondo") =====
+     Os 10 erros das testadoras (Vicente, Samuel, Ester, Vera). Tudo só na Luzia; o app da Yara não lê este arquivo.
+     A mecânica comum (semana grátis, Recarga, espera da F4) não muda. */
+  /* item 2 · fim da F2, "Seus 7 sentidos": o ✓ aparece só em jogo feito de verdade; a bolinha que escapou (nível 0) vira "tentou" */
+  function lzFimF2(){ if(typeof SENT === "undefined" || typeof resp === "undefined") return; var rs = document.querySelectorAll("#palco .infog .rotulo");
+    for(var k = 0; k < rs.length && k < SENT.length; k++){ var s = SENT[k], em = rs[k].querySelector("em"); if(!em || em.dataset.lz) continue; em.dataset.lz = "1";
+      var j = resp["jogo_" + s.id];
+      if(j === "completou" && resp[s.id + "_nivel"] === 0) em.textContent = "tentou";
+      else if(j !== "completou" && j !== "pulado" && em.textContent === "✓") em.textContent = "—"; } }
+  /* item 3 · F2 "Momento do cheiro": um toque logo no começo encerrava o momento ("o tempo acabou na hora").
+     Na Luzia, nos primeiros 15 segundos o toque só marca "Sentiu ✓" e o momento continua; depois disso, o toque encerra como antes */
+  var LZ_CHEIRO_MIN = 15000;
+  function lzCheiro(){ var m = document.getElementById("momento"), h = document.querySelector("#palco h2.jtit");
+    if(!m || m.dataset.lzt || !h || !/cheiro/i.test(h.textContent || "")) return; m.dataset.lzt = String(Date.now()); }
+  document.addEventListener("pointerdown", function(e){ var m = document.getElementById("momento"); if(!m || !m.dataset.lzt || !m.parentNode) return;
+    var t = e.target; if(!t || !m.parentNode.contains(t) || (t.closest && t.closest("button"))) return;
+    if(Date.now() - (+m.dataset.lzt) >= LZ_CHEIRO_MIN) return;
+    e.stopImmediatePropagation();
+    var tq = document.getElementById("tqs"); if(tq){ tq.textContent = "Sentiu ✓ Fique mais um pouquinho."; tq.classList.add("ok"); clearTimeout(tq._lz);
+      tq._lz = setTimeout(function(){ if(tq.isConnected){ tq.textContent = "Toque na tela quando sentir."; tq.classList.remove("ok"); } }, 1600); } }, true);
+  /* item 4 · F2 "Qual som é mais fino": a tela do nível 2 parecia igual à do 1. Uma linha fixa diz o que mudou */
+  function lzAudicao(){ var nb = document.querySelector("#palco .aud-nv"); if(!nb) return; var m = /Nível\s*(\d)/.exec(nb.textContent || ""); if(!m || +m[1] < 2) return;
+    var nx = nb.nextElementSibling; if(nx && nx.classList.contains("lz-audica")) return;
+    var p = document.createElement("p"); p.className = "lz-audica"; p.textContent = +m[1] === 2 ? "Nível 2: agora os dois sons estão mais perto um do outro." : "Último nível: os dois sons estão quase iguais.";
+    nb.parentNode.insertBefore(p, nb.nextSibling); }
+  /* item 6 · F3, a tela "Vamos começar" depois do vídeo da Brisa: quando o vídeo acaba, a régua abre sozinha (o botão continua para quem não quer esperar) */
+  function lzF3Abre(){ var rot = document.querySelector("#palco .rot"); if(!rot || !/Fase 3/.test(rot.textContent || "")) return;
+    var v = document.querySelector("#palco video"); if(!v || v.dataset.lzf3) return;
+    var b = [].filter.call(document.querySelectorAll("#palco .btn"), function(x){ return /Vamos começar/.test(x.textContent || ""); })[0]; if(!b) return; v.dataset.lzf3 = "1";
+    v.addEventListener("ended", function(){ setTimeout(function(){ if(b.isConnected && v.isConnected) b.click(); }, 1200); }, { once:true }); }
+  /* item 7 · F3: "Você completou a sua régua" com a barra em 60%. A barra contava 11 números; a régua da prévia tem 6. Agora ela enche até o fim */
+  function lzBarraF3(){ var is = document.querySelectorAll("#palco .rg-barra i"); if(!is.length) return;
+    try{ if(typeof RG === "undefined" || !RG || !RG.feitos || typeof JOGAVEIS === "undefined") return;
+      var f = JOGAVEIS.filter(function(n){ return RG.feitos[n] != null; }).length, p = f >= JOGAVEIS.length ? 100 : (2 + f) / (2 + JOGAVEIS.length) * 100, w = p.toFixed(1) + "%";
+      for(var k = 0; k < is.length; k++) if(is[k].style.width !== w) is[k].style.width = w; }catch(e){} }
+  /* item 9 · F6: as bolinhas do topo não andavam dentro de um jogo ("Rodada 1 de 2", "1 de 3"). A bolinha do jogo de agora enche aos poucos */
+  function lzF6Bol(){ var b = document.querySelector("#palco .n6-bol"); if(!b || b.dataset.lz) return; b.dataset.lz = "1";
+    var i = b.querySelector("i:not(.on)"); if(!i) return; var mi = document.querySelector("#palco .n6-mini"), m = mi && /(\d+)\s*de\s*(\d+)/.exec(mi.textContent || "");
+    var p = m ? Math.round(+m[1] / (+m[2] + 1) * 100) : 50;
+    i.classList.add("lz-agora"); i.style.background = "linear-gradient(90deg,#F4ECDC " + p + "%,rgba(244,236,220,.22) " + p + "%)"; }
+  /* item 10 · Entrada: "Ao seguir, você concorda" ficava lá embaixo, longe do botão. Agora fica logo acima do "Seguir" */
+  function lzPriv(){ var t = document.querySelector("#palco .nasc-tela"); if(!t) return; var p = t.querySelector(".priv");
+    var b = [].filter.call(t.querySelectorAll("button.btn"), function(x){ return /seguirNomeAno/.test(x.getAttribute("onclick") || ""); })[0];
+    if(!p || !b || p.dataset.lz) return; p.dataset.lz = "1"; p.classList.add("lz-priv"); b.parentNode.insertBefore(p, b); }
+  /* 17/12 · Daniel, pergunta 6 da sala ("O do açaí, a comida nova"): F2 "Monte o seu prato" com cardápio jovem.
+     Só fotos que já estão no app (nenhuma foto nova). Mesmo jogo: 21 comidas em 3 grupos de 7, escolhe 4, e segue. */
+  (function(){ try{ if(typeof JOGOS === "undefined" || !JOGOS.paladar) return; var orig = JOGOS.paladar;
+    var G = [["Base", [["arroz","Arroz","prato-arroz.png",1],["feijao","Feijão","prato-feijao.png",1],["macarrao","Macarrão","comida-massa.webp",0],["salada","Salada","comida-salada.webp",0],["mandioca","Mandioca","prato-mandioca.png",1],["ovo-frito","Ovo frito","prato-ovo-frito.png",1],["frutas","Frutas","comida-frutas.webp",0]]],
+      ["Principal", [["frango","Frango","comida-frango.webp",0],["bife","Bife","prato-bife.png",1],["peixe","Peixe","comida-peixe.webp",0],["strogonoff","Strogonoff","prato-strogonoff.png",1],["pizza","Pizza","comida-pizza.webp",0],["sushi","Sushi","comida-japonesa.webp",0],["lasanha","Lasanha","prato-lasanha.png",1]]],
+      ["Especial", [["acai","Açaí","sabor-acai.png",1],["pastel","Pastel","prato-pastel.png",1],["pao-de-queijo","Pão de queijo","comida-pao-queijo.webp",0],["sorvete","Sorvete","comida-sorvete.webp",0],["chocolate","Chocolate","comida-chocolate.webp",0],["fruta-gelada","Fruta gelada","sabor-fruta-gelada.png",1],["churrasco","Churrasco","comida-carne.webp",0]]]];
+    var I = []; G.forEach(function(g){ g[1].forEach(function(x){ I.push(x); }); });
+    var achar = function(k){ for(var n = 0; n < I.length; n++) if(I[n][0] === k) return I[n]; return null; };
+    var vis = function(x){ return '<img src="' + (x[3] ? CANVA_F : IMG) + x[2] + '" alt=""' + (x[0] === "acai" || x[0] === "fruta-gelada" ? ' class="lz-redonda"' : "") + ">"; };
+    function pratoLuzia(s, fim){ var sel = [], NPR = 4, LUG = [["12%","12%"],["54%","10%"],["14%","50%"],["54%","48%"]];
+      mostra(cab(s, "Monte um prato com 4 comidas.") + '<div class="mesa" id="mesa"></div><div class="pratonome" id="pn">0 de 4</div>' +
+        G.map(function(g){ return '<div class="grupoc">' + g[0] + '</div><div class="ingr">' + g[1].map(function(x){ return '<button data-k="' + x[0] + '">' + vis(x) + x[1] + "</button>"; }).join("") + "</div>"; }).join(""), function(c){
+        var mesa = c.querySelector("#mesa"), pn = c.querySelector("#pn");
+        var pinta = function(){ mesa.innerHTML = sel.map(function(k, j){ return '<span class="ing" style="left:' + LUG[j][0] + ";top:" + LUG[j][1] + '">' + vis(achar(k)) + "</span>"; }).join("");
+          pn.textContent = sel.length === NPR ? "Seu prato: " + sel.map(function(k){ return achar(k)[1].toLowerCase(); }).join(", ").replace(/, ([^,]*)$/, " e $1") + "." : sel.length + " de " + NPR; };
+        c.querySelectorAll(".ingr button").forEach(function(b){ b.onclick = function(){ if(sel.length === NPR) return; var k = b.dataset.k, p = sel.indexOf(k); somJogo();
+          if(p >= 0){ sel.splice(p, 1); b.classList.remove("sel"); } else { sel.push(k); b.classList.add("sel"); }
+          pinta(); if(sel.length === NPR){ resp.paladar_prato = sel.map(function(k){ return achar(k)[1]; }); resp.paladar_cardapio = "luzia";
+            mesa.classList.add("pronto"); c.querySelectorAll(".ingr button").forEach(function(x){ if(!x.classList.contains("sel")) x.disabled = true; });
+            setTimeout(function(){ if(aindaNoJogo(s)){ resp.paladar_viagem = "curta"; fim(true); } }, 1800); } }; }); }); }
+    JOGOS.paladar = pratoLuzia;
+    if(window.F2J && window.F2J.paladar === orig) window.F2J.paladar = pratoLuzia; }catch(e){ try{ console.warn("prato da Luzia", e); }catch(x){} } })();
+  function extras(){ try{ lzVideo(); }catch(e){} try{ lzAnos(); }catch(e){} try{ lzBolinha(); }catch(e){} try{ lzBicho(); }catch(e){} try{ lzMomento(); }catch(e){} try{ lzF7Hora(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ if(document.body) barras(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ lzFimF2(); }catch(e){} try{ lzCheiro(); }catch(e){} try{ lzAudicao(); }catch(e){} try{ lzF3Abre(); }catch(e){} try{ lzBarraF3(); }catch(e){} try{ lzF6Bol(); }catch(e){} try{ lzPriv(); }catch(e){} var t = document.querySelector("#palco .infotit"); if(t && !t.nextElementSibling.classList.contains("lz-manda")){
     var p = document.createElement("p"); p.className = "lz-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
     var f = document.querySelector("#palco .rg-colfoto:not(.rg-f4curta)");

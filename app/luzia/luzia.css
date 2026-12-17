@@ -68,3 +68,14 @@ html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .ouvir3.tocando .ico{color:#121212!
 /* 15/12 · F1: o "Pular" vira uma faixa no pé da tela, e a tela ganha espaço no fim; assim ele não fica em cima de nenhuma opção (Ester "À noite", Samuel) */
 html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) body:not(.emjogo):not(:has(.cena:not(.sai) .g6)):not(:has(.cena:not(.sai) #vpula)):not(:has(.cena:not(.sai) .ts-pula)) .pularbtn:not([hidden]){display:block!important;max-width:none!important;margin:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;box-sizing:border-box;text-align:center;min-height:56px;padding:16px 14px calc(14px + env(safe-area-inset-bottom))!important;border-radius:0!important;background:rgba(18,18,18,.97)!important;border-top:1px solid rgba(255,255,255,.14);color:#BDBDBD!important;opacity:1!important}
 html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) body.tem-pular:not(.emjogo) #palco{padding-bottom:96px!important}
+/* 17/12 · Sala da Luzia, item 5 (Vicente, Samuel): dentro de um jogo da F2, o "Pular este jogo" grudava no pé da tela e cobria opções
+   ("Nenhuma dessas" nas Texturas, a última linha do "Monte o prato", "Dois rostos", "Estou sem som"). Na Luzia ele fica no fim da tela, depois de tudo */
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) body.emjogo #pularbtn:not(#x0):not(#x1){position:relative!important;bottom:auto!important;top:auto!important}
+/* item 4 · linha fixa do nível no "Qual som é mais fino" */
+html.amb-luzia .lz-audica{margin:2px auto 10px;max-width:420px;font-size:17px;font-weight:700;color:#D9F45B;text-align:center}
+/* item 9 · F6: a bolinha do jogo de agora fica com um anel */
+html.amb-luzia .n6-bol i.lz-agora{box-shadow:0 0 0 2px #F4ECDC}
+/* item 10 · Entrada: a frase do aceite logo acima do "Seguir" */
+html.amb-luzia .nasc-tela .priv.lz-priv{margin:10px auto 8px!important}
+/* cardápio jovem: o açaí e a fruta gelada são fotos inteiras (não recortadas); ficam redondas no prato e nos botões */
+html.amb-luzia .ingr button img.lz-redonda,html.amb-luzia .mesa .ing img.lz-redonda{object-fit:cover;border-radius:50%}
