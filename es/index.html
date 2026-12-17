@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7entidos · Un tiempo tuyo, cada día</title>
+<meta name="description" content="7entidos es una app para descubrir, con tus 7 sentidos, lo que te hace bien. Cada día, una sorpresa hecha solo para ti.">
+<meta property="og:title" content="7entidos · Un tiempo tuyo, cada día">
+<meta property="og:description" content="Descubre, con tus 7 sentidos, lo que te hace bien. Cada día, una sorpresa hecha solo para ti.">
+<meta property="og:image" content="https://7entidos.com.br/assets/compartilhar.jpg">
+<meta property="og:url" content="https://7entidos.com.br/es/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_419">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="pt-BR" href="https://7entidos.com.br/">
+<link rel="alternate" hreflang="es-419" href="https://7entidos.com.br/es/">
+<link rel="alternate" hreflang="x-default" href="https://7entidos.com.br/">
+<link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#0a1128;--noite2:#111b3d;--ouro:#f5c542;--creme:#f4ecdc;--azul:#a9b3d1;--linha:rgba(169,179,209,.18);--verde:#5ccf8a;
+  --serif:Fraunces,Georgia,serif;--sans:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noite);color:var(--creme);font-family:var(--sans);font-size:19px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{width:min(1080px,100% - 40px);margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.08}
+h1 em,h2 em{font-style:italic;color:var(--ouro)}
+h2{font-size:clamp(32px,5vw,52px)}
+p{margin:0}
+.etq{font:600 17px var(--sans);color:var(--ouro)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 32px;border-radius:999px;background:var(--ouro);color:#17120a;font:800 20px var(--sans);text-decoration:none;box-shadow:0 8px 0 #b8902a,0 18px 40px -14px rgba(245,197,66,.7)}
+.btn:active{transform:translateY(3px);box-shadow:0 5px 0 #b8902a}
+/* topo */
+.topo{position:sticky;top:0;z-index:20;background:rgba(10,17,40,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+.marca img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 14px rgba(245,197,66,.35)}
+.marca span{font-family:var(--serif);font-size:24px}
+.marca span em{font-style:normal;color:var(--ouro)}
+.idioma{display:flex;gap:8px}
+.idioma a{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;border-radius:999px;border:1px solid var(--linha);text-decoration:none;font:700 17px var(--sans);color:var(--azul)}
+.idioma a[aria-current="page"]{background:var(--ouro);color:#17120a;border-color:var(--ouro)}
+/* abertura */
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;padding:120px 0 56px}
+.hero .foto{position:absolute;inset:0}
+.hero .foto img{width:100%;height:100%;object-fit:cover}
+.hero .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,17,40,.15) 0%,rgba(10,17,40,.55) 45%,var(--noite) 92%)}
+.hero .conteudo{position:relative}
+.hero h1{font-size:clamp(42px,7vw,78px);margin-top:12px;max-width:14ch}
+.frase-mae{font:600 24px/1.3 var(--serif);color:var(--ouro);margin-top:12px}
+.promessa{font-size:21px;margin-top:8px;max-width:34ch}
+.hero .btn{margin-top:26px}
+.aviso-idioma{margin-top:22px;max-width:44ch;font-size:18px;color:var(--creme);background:rgba(17,27,61,.85);border:1px solid var(--linha);border-left:4px solid var(--ouro);border-radius:14px;padding:14px 18px}
+/* secciones */
+.sec{padding:72px 0}
+.sec .intro{max-width:40ch;margin-top:14px;color:var(--azul);font-size:20px}
+.fases{display:grid;gap:14px;margin-top:34px;padding:0;list-style:none}
+.fases li{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start;background:var(--noite2);border:1px solid var(--linha);border-radius:18px;padding:18px 20px;box-shadow:0 22px 40px -24px rgba(0,0,0,.8);border-top:1px solid rgba(245,197,66,.35)}
+.fases .num{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ouro);color:#17120a;font:700 22px var(--serif)}
+.fases b{display:block;font-size:20px}
+.fases small{display:block;color:var(--azul);font-size:17px;margin-top:2px}
+.planta{display:grid;gap:30px;align-items:center}
+@media(min-width:860px){.planta{grid-template-columns:320px 1fr}}
+.planta figure{margin:0;text-align:center;color:var(--azul);font-size:17px}
+.planta figure img{margin:0 auto 10px;max-width:260px}
+.sentidos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:30px}
+.sentidos figure{margin:0;background:var(--noite2);border-radius:16px;overflow:hidden;border:1px solid var(--linha);box-shadow:0 22px 40px -24px rgba(0,0,0,.8)}
+.sentidos img{aspect-ratio:1/1;object-fit:cover;width:100%}
+.sentidos figcaption{padding:12px 14px;font-size:17px}
+.sentidos figcaption b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;color:var(--ouro)}
+.ciencia{background:var(--creme);color:#1b1f33}
+.ciencia h2 em{color:#9a6b00}
+.ciencia .intro{color:#3a4060}
+.ciencia ul{margin:24px 0 0;padding-left:22px;max-width:60ch}
+.ciencia li{margin-bottom:10px}
+.ciencia .fuente{margin-top:20px;font-size:17px;color:#3a4060;max-width:60ch}
+.baixar{text-align:center}
+.baixar .intro{margin:14px auto 0}
+.baixar .btn{margin-top:28px}
+.baixar .nota{margin:18px auto 0;max-width:46ch;font-size:18px;color:var(--azul)}
+.yt{margin-top:26px;font-size:19px}
+.yt a{color:var(--ouro);font-weight:700}
+footer{border-top:1px solid var(--linha);padding:40px 0 56px;color:var(--azul);font-size:17px}
+footer .wrap{display:grid;gap:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+footer nav a{color:var(--creme)}
+footer .legal{font-size:16px}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/es/" aria-label="7entidos · Un tiempo tuyo, cada día"><img src="/assets/home/mandala-96.webp?v=2" alt="" width="40" height="40"><span><em>7</em>entidos</span></a>
+    <nav class="idioma" aria-label="Idioma">
+      <a href="/" hreflang="pt-BR" lang="pt-BR">PT</a>
+      <a href="/es/" hreflang="es-419" aria-current="page">ES</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Apertura">
+  <div class="foto"><img src="/assets/home/topo-abraco.jpg" alt="Dos mujeres se abrazan, sonriendo, en un jardín con flores"></div>
+  <div class="wrap conteudo">
+    <p class="etq">La app ya está disponible en Android</p>
+    <h1>¿Sabes lo que te hace <em>bien</em>?</h1>
+    <p class="frase-mae">Un tiempo tuyo, cada día.</p>
+    <p class="promessa">Cada día, una sorpresa hecha solo para ti.</p>
+    <a class="btn" href="/baixar?utm_source=site_es&amp;utm_medium=botao&amp;utm_campaign=app">Descargar la app <span aria-hidden="true">→</span></a>
+    <p class="aviso-idioma">Por ahora, la app está en portugués. La versión en español está en camino.</p>
+  </div>
+</section>
+
+<section class="sec" id="fases" aria-labelledby="fasesTit">
+  <div class="wrap planta">
+    <figure><img src="/assets/home/girassol.webp" alt="La plantita de la app 7entidos, en una maceta de barro" width="480" height="595" loading="lazy">En la app, la plantita crece con cada fase.</figure>
+    <div>
+      <p class="etq">Las 7 fases</p>
+      <h2 id="fasesTit">Cada fase es una hoja de tu <em>plantita</em>.</h2>
+      <p class="intro">En 7 fases, la app descubre lo que te hace bien y empieza a sugerirte sensaciones para tu día.</p>
+      <ol class="fases">
+        <li><span class="num">1</span><div><b>Muestras lo que te gusta</b><small>Fase 1 · Elecciones</small></div></li>
+        <li><span class="num">2</span><div><b>Juegas con tus sentidos</b><small>Fase 2 · Desafíos de los sentidos</small></div></li>
+        <li><span class="num">3</span><div><b>Le pones nota a lo que sientes, de 0 a 10</b><small>Fase 3 · Escala de 0 a 10</small></div></li>
+        <li><span class="num">4</span><div><b>Descubres por qué algo te hace bien</b><small>Fase 4 · Motivos</small></div></li>
+        <li><span class="num">5</span><div><b>Duelo de sensaciones: entre dos fotos, la que tiene más que ver contigo</b><small>Fase 5 · Pruebas</small></div></li>
+        <li><span class="num">6</span><div><b>Confirmas lo que la app notó</b><small>Fase 6 · Validación</small></div></li>
+        <li><span class="num">7</span><div><b>Una sorpresa tuya, cada día</b><small>Fase 7 · Sensaciones del día</small></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sentidos" aria-labelledby="sentidosTit">
+  <div class="wrap">
+    <p class="etq">Los 7 sentidos</p>
+    <h2 id="sentidosTit">Todo pasa por tus <em>sentidos</em>.</h2>
+    <div class="sentidos">
+      <figure><img src="/assets/home/opcoes/visao-1.jpg" alt="" loading="lazy"><figcaption><b>Vista</b>lo que te hace bien mirar</figcaption></figure>
+      <figure><img src="/assets/home/opcoes/audicao-1.jpg" alt="" loading="lazy"><figcaption><b>Oído</b>los sonidos que te calman</figcaption></figure>
+      <figure><img src="/assets/home/opcoes/tato-1.jpg" alt="" loading="lazy"><figcaption><b>Tacto</b>las texturas que te reconfortan</figcaption></figure>
+      <figure><img src="/assets/home/opcoes/paladar-1.jpg" alt="" loading="lazy"><figcaption><b>Gusto</b>los sabores que traen recuerdos</figcaption></figure>
+      <figure><img src="/assets/home/opcoes/olfato-1.jpg" alt="" loading="lazy"><figcaption><b>Olfato</b>los aromas que te llevan lejos</figcaption></figure>
+      <figure><img src="/assets/home/opcoes/equilibrio-1.jpg" alt="" loading="lazy"><figcaption><b>Equilibrio</b>el movimiento que te suelta</figcaption></figure>
+      <figure><img src="/assets/home/opcoes/corpo-1.jpg" alt="" loading="lazy"><figcaption><b>Cuerpo</b>la noción de tu propio cuerpo</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec ciencia" id="ciencia" aria-labelledby="cienciaTit">
+  <div class="wrap">
+    <p class="etq" style="color:#9a6b00">La ciencia detrás</p>
+    <h2 id="cienciaTit">El <em>Flow</em>: cuando el desafío se encuentra con lo que sabes hacer.</h2>
+    <p class="intro">La app se basa en el Flow, de Mihaly Csikszentmihalyi, uno de los nombres de la psicología positiva.</p>
+    <ul>
+      <li>No todo el mundo siente Flow con las mismas cosas: cada persona tiene sus propios caminos.</li>
+      <li>El Flow tiene una receta de 3 pasos: un objetivo claro, una respuesta al instante y un desafío a la medida. Cada desafío de la app sigue esa receta.</li>
+      <li>Lo que creemos no siempre es lo que sentimos. Por eso la app pone a prueba lo que eliges.</li>
+    </ul>
+    <p class="fuente">Fuente: Mihaly Csikszentmihalyi, <i>Flow</i> (1990) y <i>Finding Flow</i> (1997).</p>
+  </div>
+</section>
+
+<section class="sec baixar" id="descargar" aria-labelledby="descargarTit">
+  <div class="wrap">
+    <p class="etq">Ya disponible en Android</p>
+    <h2 id="descargarTit">Descubre, junto con la app, <em>lo que te hace bien</em>.</h2>
+    <p class="intro">Las Fases 1 y 2 son gratis.</p>
+    <a class="btn" href="/baixar?utm_source=site_es&amp;utm_medium=botao&amp;utm_campaign=app">Descargar en Google Play <span aria-hidden="true">→</span></a>
+    <p class="nota">Por ahora, la app está en portugués. La versión en español está en camino.</p>
+    <p class="yt">¿Quieres ver más? Visita nuestro canal: <a href="https://www.youtube.com/@7Entidos" target="_blank" rel="noopener">youtube.com/@7Entidos</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>7entidos no es terapia ni tratamiento.</p>
+    <nav aria-label="Documentos">
+      <a href="mailto:contato@7entidos.com.br?subject=Duda%20sobre%207entidos">¿Dudas? Escríbenos</a>
+      <a href="https://www.instagram.com/app.7entidos/" target="_blank" rel="noopener">Instagram @app.7entidos</a>
+      <a href="https://www.youtube.com/@7Entidos" target="_blank" rel="noopener">YouTube @7Entidos</a>
+      <a href="/privacidade.html" hreflang="pt-BR">Política de privacidad (en portugués)</a>
+      <a href="/termos.html" hreflang="pt-BR">Términos de uso (en portugués)</a>
+    </nav>
+    <p class="legal">7entidos es un proyecto de DBGIANINI MARKETING LTDA · CNPJ 64.849.647/0001-75 · Santos, Brasil</p>
+  </div>
+</footer>
+</body>
+</html>
