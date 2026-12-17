@@ -60,3 +60,15 @@ html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ouvir3.tocando .ico{color:#FBF4EA!i
 /* 15/12 · F1: o "Pular" vira uma faixa no pé da tela, e a tela ganha espaço no fim; assim ele não fica em cima de nenhuma opção (Ester "À noite", Samuel) */
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) body:not(.emjogo):not(:has(.cena:not(.sai) .g6)):not(:has(.cena:not(.sai) #vpula)):not(:has(.cena:not(.sai) .ts-pula)) .pularbtn:not([hidden]){display:block!important;max-width:none!important;margin:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;box-sizing:border-box;text-align:center;min-height:56px;padding:16px 14px calc(14px + env(safe-area-inset-bottom))!important;border-radius:0!important;background:rgba(251,244,234,.97)!important;border-top:1px solid rgba(43,29,22,.14);color:#6B5A4E!important;opacity:1!important}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) body.tem-pular:not(.emjogo) #palco{padding-bottom:96px!important}
+
+/* 17/12 · Tira-Teima (janela #gccor) no app da Duda: a caixa fica creme, então a letra é café (antes ficava clara e não dava para ler) */
+html.amb-duda #gccor{background:rgba(43,29,22,.55)!important;color:#2B1D16!important}
+html.amb-duda #gccor .cx, html.amb-duda #gccor .tt{background:#FBF4EA!important;border-color:#B8512A!important;color:#2B1D16!important}
+html.amb-duda #gccor h2, html.amb-duda #gccor .ct, html.amb-duda #gccor .tt .ct, html.amb-duda #gccor .tt-t{color:#2B1D16!important}
+html.amb-duda #gccor .sub, html.amb-duda #gccor .tt-f{color:#6B5A4E!important}
+html.amb-duda #gccor .cena1{background:#F3E7D6!important;color:#2B1D16!important}
+html.amb-duda #gccor .gr button:not(.tt-g){background:#F3E7D6!important;color:#2B1D16!important;border:2px solid rgba(43,29,22,.18)!important}
+html.amb-duda #gccor .gr button:not(.tt-g):before{background:#B8512A!important}
+html.amb-duda #gccor .tt-g{background:#B8512A!important;border-color:#B8512A!important;color:#fff!important}
+html.amb-duda #gccor .pula{color:#6B5A4E!important}
+html.amb-duda #gccor .tt-demo{color:#B8512A!important}
