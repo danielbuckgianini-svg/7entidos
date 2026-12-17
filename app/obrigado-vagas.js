@@ -21,12 +21,17 @@ var K_VISTO = "7e_obrigado100", K_ENVIOU = "7e_contato_enviado", K_F2 = "7e_cont
 var FIM_CAMPANHA = Date.UTC(2026, 11, 21, 3, 0, 0);   /* 21/12 00h00 em Brasília = fim do domingo 20/12 (igual ao liberacao.js) */
 /* mesmo robô de pesquisa/config.js; usado aqui só no link de teste, porque o config.js só liga a planilha no site oficial */
 var PLANILHA_TESTE = "https://script.google.com/macros/s/AKfycbzyFvE9Z2YT4L_JvgZNkI3MawQImnZBMysKvtxd6FxxhnTYrZvphnY76SxGkLnUsRQp/exec";
-var TESTE = /[?&]obrigado-teste\b/.test(location.search || "");
+var TESTE = /[?&](obrigado-teste|vagas-teste|esgotado-teste)\b/.test(location.search || "");
+var T_OBRIGADO = /[?&]obrigado-teste\b/.test(location.search || ""), T_ESGOTADO = /[?&]esgotado-teste\b/.test(location.search || "");
+var T_VAGAS = (function(){ var m = /[?&]vagas-teste=(\d{1,3})\b/.exec(location.search || ""); return m ? +m[1] : null; })();
+var VAGA_URL = "https://7entidos-ia-previa.buck-0ab.workers.dev/vaga";
 
 function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function grava(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function time(){ try{ return localStorage.getItem("7e_time") === "1"; }catch(e){ return false; } }
 function temVaga(){ var v = ler("7e_vaga"); return !!(v && v.status === "ok"); }
+function dasPrimeiras(){ var v = ler("7e_vaga"); return !!(v && v.status === "ok" && !(v.n > 100)); }   /* o presente é das 100 primeiras */
+function semVaga(){ var v = ler("7e_vaga"); return !!(v && v.status === "cheio"); }
 function jaEnviou(){ return !!ler(K_ENVIOU); }
 function destino(){ return window.PESQUISA_URL || (TESTE ? PLANILHA_TESTE : ""); }
 function dataBR(ms){ var d = new Date(ms - 1000); return d.toLocaleDateString("pt-BR", { day:"numeric", month:"long", timeZone:"America/Sao_Paulo" }); }
@@ -69,22 +74,27 @@ function css(){
     "#ob7 .ob7-ok{background:#F5C542;color:#0A1128;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}" +
     "#ob7 .ob7-ok:disabled{opacity:.45;cursor:default}" +
     "#ob7 .ob7-nao{background:transparent;color:#F4ECDC;border:1.5px solid rgba(244,236,220,.4)}" +
-    "#ob7 .ob7-feito{color:#5CCF8A;font-weight:800}";
+    "#ob7 .ob7-feito{color:#5CCF8A;font-weight:800}" +
+    "#ob7 .ob7-conta{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:6px 0 14px;padding:12px;border-radius:16px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.6)}" +
+    "#ob7 .ob7-conta b{font:800 44px/1 Fraunces,Georgia,serif;color:#F5C542}#ob7 .ob7-conta span{font-weight:800;color:#F4ECDC}";
   (document.head || document.documentElement).appendChild(s);
 }
 
 /* ---------- o pedido de contato (opcional) ---------- */
-function formulario(origem){
+var ROTULO = { "vagas-100-obrigado":"Embaixadores · recado das 100 primeiras", "fim-fase2":"Embaixadores · fim da Fase 2",
+  "vagas-novas":"Embaixadores · novas 100 vagas", "lista-espera-vagas":"Lista de espera · vagas esgotadas" };
+function formulario(origem, txt){
+  txt = txt || {};
   var f = document.createElement("form"); f.className = "ob7-f"; f.noValidate = true;
   f.innerHTML =
-    '<h3>Quer fazer parte dos Embaixadores do 7entidos?</h3>' +
-    '<p class="ob7-sub">São as pessoas que ajudam a construir o app. Não precisa saber de tecnologia: a gente só quer saber o que você sente. Se quiser, deixe um contato. É opcional.</p>' +
+    '<h3>' + (txt.titulo || 'Quer fazer parte dos Embaixadores do 7entidos?') + '</h3>' +
+    '<p class="ob7-sub">' + (txt.sub || 'São as pessoas que ajudam a construir o app. Não precisa saber de tecnologia: a gente só quer saber o que você sente. Se quiser, deixe um contato. É opcional.') + '</p>' +
     '<label class="ob7-l" for="ob7-nome">Seu nome</label><input type="text" id="ob7-nome" autocomplete="given-name" maxlength="60">' +
     '<label class="ob7-l" for="ob7-whats">WhatsApp com DDD</label><input type="tel" id="ob7-whats" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(13) 99999-9999">' +
     '<label class="ob7-l" for="ob7-email">Ou e-mail</label><input type="email" id="ob7-email" autocomplete="email" inputmode="email" maxlength="120">' +
     '<label class="ob7-lgpd"><input type="checkbox" id="ob7-lgpd"><span>Concordo que o 7entidos guarde este contato só para falar comigo sobre o app. Posso pedir para apagar quando quiser.</span></label>' +
     '<p class="ob7-erro" role="alert"></p>' +
-    '<button type="submit" class="ob7-b ob7-ok" disabled>Quero participar</button>';
+    '<button type="submit" class="ob7-b ob7-ok" disabled>' + (txt.botao || 'Quero participar') + '</button>';
   var nome = f.querySelector("#ob7-nome"), wz = f.querySelector("#ob7-whats"), em = f.querySelector("#ob7-email"),
       lg = f.querySelector("#ob7-lgpd"), bt = f.querySelector(".ob7-ok"), erro = f.querySelector(".ob7-erro");
   function digitos(){ return (wz.value || "").replace(/\D/g, ""); }
@@ -100,16 +110,17 @@ function formulario(origem){
     if(!url){ erro.textContent = "Não foi possível enviar agora. Tente de novo mais tarde."; return; }
     bt.disabled = true; bt.textContent = "Enviando...";
     var corpo = { evento:"contato", pesquisa:"app", origem:(TESTE ? "teste-" : "") + origem,
-      nome:(TESTE ? "[TESTE] " : "") + (nome.value || "").trim().slice(0, 60),
+      /* a planilha grava o nome, o e-mail e o telefone (aba Reality · Lista de espera); o rótulo vai junto do nome para separar de onde veio */
+      nome:(TESTE ? "[TESTE] " : "") + ((nome.value || "").trim().slice(0, 60) || "Sem nome") + " · " + (ROTULO[origem] || origem),
       telefone: wzOk() ? digitos() : "", email: emOk() ? em.value.trim().slice(0, 120) : "",
       plano:"embaixadores", de:"app", lgpd:true, quando:new Date().toISOString() };
     fetch(url, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(corpo) })
       .then(function(){
         grava(K_ENVIOU, { em:Date.now(), origem:origem });
-        f.innerHTML = '<p class="ob7-feito">Recebemos! Obrigado. A gente vai falar com você em breve.</p>';
+        f.innerHTML = '<p class="ob7-feito">' + (txt.feito || 'Recebemos! Obrigado. A gente vai falar com você em breve.') + '</p>';
         try{ document.dispatchEvent(new CustomEvent("7e-contato-enviado", { detail:{ origem:origem } })); }catch(e){}
       })
-      .catch(function(){ bt.disabled = false; bt.textContent = "Quero participar"; erro.textContent = "Não foi possível enviar agora. Confira a internet e tente de novo."; });
+      .catch(function(){ bt.disabled = false; bt.textContent = txt.botao || "Quero participar"; erro.textContent = "Não foi possível enviar agora. Confira a internet e tente de novo."; });
   });
   return f;
 }
@@ -140,8 +151,8 @@ function quandoLivre(fn, espera){
 
 /* 1) recado para as 100 primeiras */
 function recado(){
-  if(!TESTE && (time() || !temVaga())) return false;
-  var visto = ler(K_VISTO); if(visto && !TESTE) return false;
+  if(!T_OBRIGADO && (time() || !dasPrimeiras())) return false;
+  var visto = ler(K_VISTO); if(visto && !T_OBRIGADO) return false;
   var ate = daPresente();
   grava(K_VISTO, { em:Date.now(), ate:ate });
   abre(function(c){
@@ -169,18 +180,71 @@ function conviteF2(){
   p.visto = true; grava(K_F2, p);
 }
 
-/* ao abrir o app: recado (se for o caso) ou convite da Fase 2 que ficou pendente. A vaga chega do servidor alguns segundos depois. */
+/* ---------- 17/12 · mais 100 vagas: contador (servidor GET /vaga) ---------- */
+var K_NOVAS = "7e_vagas_novas_visto", K_ESG = "7e_vagas_esgotado_visto", INFO = null;
+function info(cb){
+  if(T_VAGAS != null){ INFO = { total:200 - T_VAGAS, max:200, restam:T_VAGAS }; return cb(INFO); }
+  if(T_ESGOTADO){ INFO = { total:200, max:200, restam:0 }; return cb(INFO); }
+  if(Date.now() >= FIM_CAMPANHA) return cb(null);
+  fetch(VAGA_URL, { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ INFO = j && j.max ? j : null; cb(INFO); }).catch(function(){ cb(null); });
+}
+function abertasNovas(){ return !!(INFO && INFO.max > 100 && Date.now() < FIM_CAMPANHA); }
+function contador(n){ return '<div class="ob7-conta" aria-live="polite"><b>' + n + '</b><span>' + (n === 1 ? 'vaga restante' : 'vagas restantes') + '</span></div>'; }
+/* a frase do aviso: proposta do Nizan, espera o ok do Daniel */
+var FRASE = { titulo:"Deu tão certo que abrimos mais 100 vagas!",
+  texto:"As 100 primeiras vagas acabaram rápido. Por isso, abrimos mais 100, com o app inteiro grátis até domingo, 20/12." };
+
+/* aviso das vagas novas (uma vez por celular) */
+function avisoNovas(){
+  if(!(abertasNovas() && INFO.restam > 0)) return false;
+  if(!TESTE && (time() || ler(K_NOVAS) || dasPrimeiras())) return false;
+  var v = ler("7e_vaga"), sua = v && v.status === "ok";
+  if(!abre(function(c){
+    c.insertAdjacentHTML("beforeend", '<h2>' + FRASE.titulo + '</h2><p>' + FRASE.texto + '</p>' + contador(INFO.restam) +
+      (sua ? '<p class="ob7-feito">A sua vaga está garantida.</p>' : ''));
+    if(!jaEnviou()) c.appendChild(formulario("vagas-novas"));
+  }, "Mais 100 vagas")) return false;
+  grava(K_NOVAS, { em:Date.now() }); return true;
+}
+/* vagas esgotadas: pede o contato para avisar quando abrir vaga nova (uma vez por dia) */
+function avisoEsgotado(){
+  var cheio = T_ESGOTADO || (semVaga() && !(abertasNovas() && INFO.restam > 0));
+  if(!cheio || jaEnviou()) return false;
+  if(!TESTE && (time() || ler(K_ESG) === new Date().toDateString())) return false;
+  if(!abre(function(c){
+    c.insertAdjacentHTML("beforeend", '<h2>As vagas grátis acabaram por agora</h2>');
+    c.appendChild(formulario("lista-espera-vagas", { titulo:"Quer ser avisada quando abrir vaga nova?",
+      sub:"Deixe seu WhatsApp ou e-mail. Assim que abrir vaga, a gente avisa você primeiro.", botao:"Quero ser avisada",
+      feito:"Pronto! Assim que abrir vaga nova, a gente avisa você." }));
+  }, "Vagas esgotadas")) return false;
+  grava(K_ESG, new Date().toDateString()); return true;
+}
+/* o aviso do "Tudo grátis até domingo" (liberacao.js) passa a mostrar as vagas novas e o contador */
+var avisoOriginal = window.GRATIS_AVISO;
+if(typeof avisoOriginal === "function") window.GRATIS_AVISO = function(){
+  var h = avisoOriginal.apply(this, arguments) || "";
+  if(!h || !abertasNovas()) return h;
+  return h.replace("para as <b>100 primeiras convidadas</b>.", "para as <b>200 primeiras convidadas</b>. " + FRASE.titulo)
+          .replace('<span class="gd-conta">', '<span class="gd-conta">' + (INFO.restam > 0 ? 'Restam ' + INFO.restam + ' vagas · ' : 'Vagas esgotadas · '));
+};
+
+/* ao abrir o app: recado (100 primeiras) ou aviso das vagas novas ou vagas esgotadas ou convite da Fase 2 que ficou pendente.
+   A vaga chega do servidor alguns segundos depois. */
 function inicio(){
   var tentativas = 0;
   (function olha(){
     tentativas++;
     if(document.getElementById("ob7")) return;
-    if((TESTE || (!time() && temVaga())) && (!ler(K_VISTO) || TESTE)){ return quandoLivre(recado); }
+    if(T_OBRIGADO || (!time() && dasPrimeiras() && !ler(K_VISTO))){ return quandoLivre(recado); }
+    if(T_VAGAS != null || T_ESGOTADO || (!time() && (ler("7e_vaga") || tentativas >= 3))){
+      return info(function(){ quandoLivre(function(){ avisoNovas() || avisoEsgotado() || conviteF2(); }); });
+    }
     var p = ler(K_F2); if(p && !p.visto && !jaEnviou()){ return quandoLivre(conviteF2); }
     if(tentativas < 10) setTimeout(olha, 2000);   /* espera a resposta do servidor das vagas */
   })();
 }
-window.OBRIGADO7E = { recado:recado, conviteF2:conviteF2, presente:daPresente };
+window.OBRIGADO7E = { recado:recado, conviteF2:conviteF2, presente:daPresente, info:info };
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(inicio, 2500); });
 else setTimeout(inicio, 2500);
 })();
