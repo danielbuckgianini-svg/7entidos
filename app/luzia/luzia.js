@@ -267,6 +267,9 @@
         /* as cores entram todas (as que mudam e as que não mudam), com a mesma força da regra original: assim a ordem entre as regras fica igual à da Yara */
         if(!v || !/^(color|background-color|background-image|border-(top|right|bottom|left)-color|box-shadow|text-shadow|outline-color|fill|stroke)$/.test(pr)) continue;
         d.push(pr + ":" + lzCor(v, pr) + imp); }
+      /* 17/12 · v14: regra com cor por variável num atalho ("background:var(--k)") volta vazia nas partes, e a cópia sumia.
+         Aí a cópia da regra cinza ganhava e as bolinhas "acesas" (audição, Coloque na régua) ficavam apagadas. Agora a cor por variável entra como está */
+      ["background","border","border-top","border-right","border-bottom","border-left","border-color","outline"].forEach(function(sh){ var v = r.style.getPropertyValue(sh); if(v && v.indexOf("var(") >= 0) d.push(sh + ":" + v + (r.style.getPropertyPriority(sh) ? "!important" : "")); });
       if(d.length) out.push(lzSel(r.selectorText) + "{" + d.join(";") + "}"); } }
   function lzCores(){ try{
       var el = document.getElementById("lzcores"), novas = [];

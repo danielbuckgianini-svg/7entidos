@@ -3413,7 +3413,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>/* 14/12 · AMBIENTES (Daniel 13h48): 1 = app da Yara (este, congelado) · 2 = app da Luzia (link 7entidos.com.br/luzia) · 3 = app da Duda (link 7entidos.com.br/duda).
    Só quem está no ambiente da Luzia carrega os arquivos dela (app/luzia/); idem a Duda (app/duda/). Para o time voltar ao app da Yara neste celular: /app/?amb=yara */
 (function(){ var a=""; try{ var m=/[?&]amb=(luzia|duda|yara)\b/.exec(location.search); if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
-  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=12"><script src="'+P+'luzia.js?v=14"><\/script>'); }
+  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=12"><script src="'+P+'luzia.js?v=15"><\/script>'); }
   /* 16/12 · app da Duda (ambiente 3, 30 a 44) · Sala Duda: só quem entrou por 7entidos.com.br/duda carrega app/duda/. A Yara e a Luzia não mudam. */
   if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=2"><script src="'+D+'duda.js?v=2"><\/script>'); } })();</script>
 </body>
