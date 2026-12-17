@@ -319,7 +319,8 @@ function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","
   setTimeout(function(){ if(troca()) t = setInterval(troca, 6000); }, 2500); }
 /* 12/12 · Sala 33 · porta da F7 (SÓ NA PRÉVIA, window.NOVA_F6): antes de cada sugestão, os 5 portões do Coringa Rei (porta-f7.js).
    No oficial (sem NOVA_F6) nada muda: segue a lista de antes. */
-function pedeAoRei(s){ var p = pedeAoReiSemPortoes(s);
+function pedeAoRei(s){ return pedeAoRei1(s).then(function(r){ try{ return comPessoas(r, s); }catch(x){ return r; } }); }   /* 17/12 · Sala da Yara: as pessoas dela */
+function pedeAoRei1(s){ var p = pedeAoReiSemPortoes(s);
   if(!window.NOVA_F6 || typeof window.F7_PORTOES !== "function") return p;
   return p.then(function(r){ try{ return window.F7_PORTOES(r, s, quantas()); }catch(x){ return r; } }); }
 function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
@@ -411,10 +412,10 @@ function revela(g, i){ var bau = img("bau/bau-4" + (typeof NOITE_ACENDE !== "und
     '<div class="f7c-bts"><button class="f7c-ouvir" type="button" id="f7couvir">▶ Ouvir de novo</button><button class="btn" type="button" id="f7cseg">Continuar</button></div>';
   document.body.appendChild(ov); setTimeout(function(){ mexe(ov.querySelector(".f7c-palco")); }, CALMO ? 0 : 1750);
   var bt = ov.querySelector("#f7couvir"); if(window.BRISA_SEM_ROBO) bt.hidden = true;   /* 10/12: sem gravação, sem voz do celular */
-  bt.onclick = function(){ if(window.brisaFala) window.brisaFala(g.texto, bt); };
+  bt.onclick = function(){ if(window.brisaFala) window.brisaFala(ver(g), bt); };
   ov.querySelector("#f7cseg").onclick = function(){ tq(); try{ window.brisaPara && window.brisaPara(); }catch(x){} ov.remove(); try{ scrollTo(0, 0); }catch(x){} };
   /* a companhia lê a frase sozinha quando a carta para reta (regra: já entra falando) */
-  setTimeout(function(){ if(bt.isConnected && window.brisaFala){ bt.dataset.auto = "1"; window.brisaFala(g.texto, bt); } }, CALMO ? 300 : 1700); }
+  setTimeout(function(){ if(bt.isConnected && window.brisaFala){ bt.dataset.auto = "1"; window.brisaFala(ver(g), bt); } }, CALMO ? 300 : 1700); }
 /* BLOCO 3 · a carta mexe de leve com o dedo e quando ela inclina o celular (cartão de verdade). Menos movimento no celular: carta parada e reta. */
 var MAX_INC = 9;
 function mexe(palco){ if(!palco || CALMO || palco.dataset.mexe) return; palco.dataset.mexe = "1"; var carta = palco.querySelector(".f7c");
@@ -431,12 +432,12 @@ function mexe(palco){ if(!palco || CALMO || palco.dataset.mexe) return; palco.da
     if(!base) base = { b:ev.beta, g:ev.gamma }; if(palco.classList.contains("mexendo")) return; poe((ev.gamma - base.g) / 25, (ev.beta - base.b) / 25, false); }
   addEventListener("deviceorientation", gira); }
 window.F7_MEXE = mexe;
-window.f7eOuvir = function(i, bt){ var d = dia(ler()), g = ((d.rei || {}).sugestoes || [])[i]; if(!g || !window.brisaFala) return; window.brisaFala(g.texto, bt); };
-window.f7eOuvir = function(i, bt){ var d = dia(ler()), g = ((d.rei || {}).sugestoes || [])[i]; if(!g || !window.brisaFala) return; window.brisaFala(g.texto, bt); };
+window.f7eOuvir = function(i, bt){ var d = dia(ler()), g = ((d.rei || {}).sugestoes || [])[i]; if(!g || !window.brisaFala) return; window.brisaFala(ver(g), bt); };
+window.f7eOuvir = function(i, bt){ var d = dia(ler()), g = ((d.rei || {}).sugestoes || [])[i]; if(!g || !window.brisaFala) return; window.brisaFala(ver(g), bt); };
 function cartaFoto(g, i){ var fita = g.dourada ? "Surpresa dourada" : g.ritual ? "O ritual da semana" : g.certeza ? "" : "";
   return '<div class="f7c-palco"><div class="f7c' + (g.dourada ? " dourada" : "") + '" id="f7c">' + (fita ? '<span class="f7c-fita">' + fita + '</span>' : '') +
     '<div class="f7c-foto"><img src="' + fotoDe(g) + '" alt="" decoding="async" data-como="' + e(g.fotoComo || "") + '"></div>' +
-    '<p class="f7c-frase' + (String(g.texto || "").length > 110 ? " longa" : "") + '">' + e(g.texto) + '</p>' +
+    '<p class="f7c-frase' + (String(ver(g)).length > 110 ? " longa" : "") + '">' + e(ver(g)) + '</p>' +
     '<div class="f7c-linha"></div><img class="f7c-mandala" src="' + mandala() + '" alt="7entidos"></div></div>'; }
 /* =================== A CHAVE =================== */
 window.f7Chave = function(){
@@ -550,7 +551,7 @@ function cartaCopiaF6(t){ var rt = raizes(t); if(!rt.length) return false;
     return rt.filter(function(x){ return rf.indexOf(x) >= 0; }).length / rt.length >= 0.7; }); }   /* para conferir no teste */
 /* guarda as surpresas do dia (uma vez por dia) e põe no histórico (não repete em 14 dias) */
 function guardaRei(r){ var s2 = ler(), d2 = dia(s2); if(d2.rei) return d2.rei;
-  d2.rei = r || { sugestoes:[] }; d2.rei.sugestoes = d2.rei.sugestoes || []; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave;
+  d2.rei = r || { sugestoes:[] }; d2.rei.sugestoes = d2.rei.sugestoes || []; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave; if(d2.rei.pessoa) d2.pessoa = d2.rei.pessoa;
   d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
   grava(s2); return d2.rei; }
 
@@ -600,7 +601,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + (grande ? " grande" : "");
     var rot = g.dourada ? "Surpresa dourada" : g.ritual ? "O ritual da semana" : "Surpresa " + (i + 1);
     if(g.soAcoes) h += '<div class="f7e-carta' + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + '" style="background:#f6efe2;box-shadow:none">' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
-    else h += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(g.texto) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
+    else h += '<div class="' + cls + '"><small>' + rot + '</small><b>' + e(ver(g)) + '</b>' + (g.link ? '<a href="' + e(g.link) + '" target="_blank" rel="noopener">Ver o evento</a>' : '') + deOnde(g.origem);
     if(rr.feito && rr.nota == null) h += '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i);
     else if(rr.feito) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>';
     else if(rr.hoje) h += '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>';
@@ -695,7 +696,7 @@ window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s
   var r = d.rei, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · As de hoje</div>' + companhia(ab < N ? "Estas você já abriu. Ainda tem presente fechado esperando." : "As surpresas de hoje.");
   /* só as que ela já abriu */
   var resp = d.resp || {};
-  r.sugestoes.slice(0, ab).forEach(function(g, i){ var rr = resp[g.id] || {}; html += '<div class="f7e-carta' + (g.dourada ? " dourada" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + '"><small>' + (g.dourada ? "Surpresa dourada" : "Surpresa " + (i + 1)) + '</small><b>' + e(g.texto) + '</b>' +
+  r.sugestoes.slice(0, ab).forEach(function(g, i){ var rr = resp[g.id] || {}; html += '<div class="f7e-carta' + (g.dourada ? " dourada" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + '"><small>' + (g.dourada ? "Surpresa dourada" : "Surpresa " + (i + 1)) + '</small><b>' + e(ver(g)) + '</b>' +
     (rr.feito && rr.nota == null ? '<p style="margin:8px 0 0;font-weight:800;font-size:18px">De 0 a 10, quanto foi bom?</p>' + notasHtml("f7eNota", i) : rr.feito ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Feito · nota ' + rr.nota + '</p>' : rr.hoje ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p>' : rr.naoQuero ? '<p style="margin:6px 0 0;font-weight:800;font-size:18px">Combinado. Não volta mais.</p>' :
       escolhaHtml(rr, i)) + '</div>'; });
   html += ab < N && ab < livres(d) ? '<button class="btn" type="button" onclick="f7eProximo()">Abrir o próximo presente</button>' : '<button class="btn" type="button" onclick="f7eProximo()">Voltar</button>';
@@ -720,7 +721,7 @@ function meuDia(d){ var L = escolhidas(d); if(!L.length) return '';
   var segue = pend ? '<div class="f7e-segue"><p style="margin:14px 0 8px;font-weight:800;font-size:20px;text-align:center">Pronto por agora. À noite eu te pergunto como foi.</p>' +
       '<p style="margin:0 0 10px;font-size:18px;text-align:center">É só abrir o 7entidos de novo: eu guardo tudo aqui.</p>' +
       (window.NOITE_CAMINHO ? '<button class="btn" type="button" onclick="NOITE_CAMINHO()">Ver o meu caminho</button>' : '') + '</div>' : '';
-  return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(x.g.texto) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>' + segue; }
+  return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(ver(x.g)) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>' + segue; }
 window.f7eQuero = function(i){ tq(); var s = ler(), d = dia(s), g = d.rei.sugestoes[i], rr = (d.resp || {})[g.id] || {};
   var x = registra(i, { quero:!rr.quero, hojeNaoManha:false }); if(!rr.quero) fx("fiz");
   if(!rr.quero) return segueDepois(i); volta(); };
@@ -876,6 +877,7 @@ function arruma(L, s){ L = (L || []).filter(function(g){ return g && (g.certeza 
     var j = jeitoDe(g), curta = R_CURTA.test(String(g.texto || ""));
     if(hm === "cansada"){ if(curta) p -= 12; if(j === "fora" || j === "gente") p += 12; if(!cabeHoje(g.texto) && !g.certeza) p += 300; }   /* item 10: o que não cabe num dia cansado vai para o fim */
     if(hm === "animada" && j === "gente") p -= 12;
+    if(!g.certeza && !cabeNaHora(g.texto)) p += 300;   /* 17/12 · Sala da Yara: de noite, o que só existe de dia vai para o fim */
     if(J[j] != null){ if(J[j] >= 8) p -= 6; else if(J[j] <= 4) p += 6; }
     return { g:g, p:p }; });
   nota.sort(function(a, b){ return a.p - b.p; });
@@ -891,6 +893,114 @@ function periodo(){ var h = horaReal(); return h >= 5 && h < 12 ? "Manhã" : h >
 function saudacao(){ var h = horaReal(); return h >= 5 && h < 12 ? "Bom dia!" : h >= 12 && h < 18 ? "Boa tarde!" : "Boa noite!"; }
 function horaAgora(){ var t = Date.now(); try{ t = LIB.agora(); }catch(x){} return new Date(t).getHours(); }
 function livres(d){ var n = 1 + (d.volta ? 1 : 0), h = horaAgora(); return (h >= 12 || h < 5) ? 99 : n; }
+/* =====================================================================
+   17/12 · SALA DA YARA (escolha 1 do Daniel, cadeado aberto só para isto): a F7 da Yara errava a hora e esquecia as pessoas dela.
+   (Ester, Vicente e Vera, 14/12: "hoje à tarde" de noite; as amigas, a mãe e os netos que ela escreveu não apareciam.)
+   1) HORA CERTA: a frase da surpresa segue a hora do celular NA HORA EM QUE ELA ABRE (a surpresa nasce de manhã e pode ser aberta de noite).
+      O que já passou hoje ("hoje à tarde" às 21h, "ao acordar" às 15h, "no almoço" de noite) vira a parte do dia de agora.
+      O que só existe de dia (pôr do sol, tomar sol) não é escolhido de noite; se já estava guardado, vira "Amanhã, …".
+   2) AS PESSOAS DELA: quem ela escreveu antes no jogo (as frases dela, que ficam só no celular, e as escolhas das listas: "com as amigas")
+      entra em pelo menos uma surpresa do dia: primeiro troca o "alguém" de uma surpresa pela pessoa dela; se não há "alguém",
+      a última surpresa (nunca a certeza) vira um convite com essa pessoa. Com uma surpresa só, a certeza ganha uma frase curta com ela.
+      Pessoa que aparece junto de perda ou briga ("minha mãe faleceu", "saudade") nunca é citada.
+   Só o app da Yara (sem window.AMBIENTE). Luzia e Duda não mudam.
+   ===================================================================== */
+function soYara(){ return !window.AMBIENTE; }
+function parteDia(h){ return h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite"; }
+/* palavra inteira com acento (o \b do JavaScript não enxerga "ã" nem "à") */
+var LETRA = "A-Za-z0-9\u00C0-\u00FF";
+function palavra(nucleo, fl){ return new RegExp("(^|[^" + LETRA + "])(" + nucleo + ")(?![" + LETRA + "])", fl || "i"); }
+var HORA_TROCA = [
+  /* [o que a frase diz, de que parte do dia é, como fica de tarde, como fica de noite] */
+  ["(?:hoje\\s+)?(?:de|pela|nesta|esta|essa|nessa)\\s+manh[aã]|hoje\\s+cedo|logo\\s+cedo", "manha", "hoje à tarde", "hoje à noite"],
+  ["ao\\s+acordar|logo\\s+que\\s+acordar|assim\\s+que\\s+acordar|antes\\s+de\\s+levantar|antes\\s+de\\s+sair\\s+da\\s+cama", "manha", "agora à tarde", "antes de dormir"],
+  ["caf[eé]\\s+da\\s+manh[aã]", "manha", "café da tarde", "lanche da noite"],
+  ["(?:no\\s+)?fim\\s+da\\s+tarde", "tarde", null, "hoje à noite"],
+  ["(?:hoje\\s+)?(?:[àa]|de|nesta|esta|essa|nessa|pela)\\s+tarde(?!\\s+(?:toda|inteira))", "tarde", null, "hoje à noite"],
+  ["(?:na\\s+hora\\s+do|no)\\s+almo[cç]o", "tarde", null, "no jantar"],
+  ["depois\\s+do\\s+almo[cç]o", "tarde", null, "depois do jantar"],
+  ["antes\\s+do\\s+almo[cç]o", "tarde", null, "antes do jantar"],
+  ["bom\\s+dia", "manha", "boa tarde", "boa noite"]
+].map(function(x){ return [palavra(x[0], "gi"), x[1], x[2], x[3]]; });
+var SO_DE_DIA = /(p[oô]r\s+do\s+sol|tomar\s+(?:um\s+)?sol|ao\s+sol\b|sol\s+da\s+manh|luz\s+do\s+dia|passarinhos\s+de\s+manh)/i;
+var COMECA_HORA = /^(?:amanh[aã]|hoje|agora|de\s+noite|[àa]\s+noite|antes\s+de\s+dormir)(?![A-Za-z\u00C0-\u00FF])/i;
+function maiuscula(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+function noiteFunda(h){ return h >= 19 || h < 5; }
+/* a frase do jeito que ela vê AGORA (o que ficou guardado não muda) */
+function naHora(t, h){ t = String(t == null ? "" : t); if(!t || !soYara()) return t;
+  var hh = h == null ? horaAgora() : h, p = parteDia(hh); if(p === "manha") return t;
+  if(noiteFunda(hh) && SO_DE_DIA.test(t)){   /* pôr do sol, sol: de noite não dá; vira amanhã (sem "hoje" no meio) */
+    if(COMECA_HORA.test(t)) return t;
+    return "Amanhã, " + t.replace(palavra("hoje", "gi"), "$1").replace(/\s{2,}/g, " ").replace(/^\s*,?\s*/, "").replace(/^./, function(c){ return c.toLowerCase(); }); }
+  HORA_TROCA.forEach(function(x){ var novo = p === "tarde" ? x[2] : x[3]; if(!novo) return;
+    t = t.replace(x[0], function(m, pre, nucleo, pos){ var ini = pos + pre.length;
+      if(/amanh[aã]\s*$/i.test(t.slice(Math.max(0, ini - 9), ini))) return m;   /* "amanhã à tarde" ainda vai acontecer */
+      return pre + (ini === 0 || /[.!?…]\s*$/.test(t.slice(0, ini)) ? maiuscula(novo) : novo); }); });
+  return t.replace(/hoje à noite,?\s+hoje à noite/gi, "hoje à noite").replace(/(hoje à (?:noite|tarde)),?\s+hoje(?![A-Za-z\u00C0-\u00FF])/gi, "$1"); }
+function ver(g){ return naHora(g && g.texto); }
+window.F7_NA_HORA = naHora;   /* para o teste: F7_NA_HORA("Hoje à tarde, …", 21) */
+/* o que só existe de dia não é escolhido quando ela vai abrir de noite */
+function cabeNaHora(t){ if(!soYara()) return true; return !(noiteFunda(horaAgora()) && SO_DE_DIA.test(String(t || ""))); }
+
+/* ---------- as pessoas dela ---------- */
+var PESSOAS = [
+  ["mae", "m[aã]e|mam[aã]e|mainha", "a sua mãe"], ["pai", "pai|papai|painho", "o seu pai"],
+  ["netas", "netas", "as suas netas"], ["netos", "netos", "os seus netos"], ["neta", "neta", "a sua neta"], ["neto", "neto", "o seu neto"],
+  ["filhas", "filhas", "as suas filhas"], ["filhos", "filhos", "os seus filhos"], ["filha", "filha", "a sua filha"], ["filho", "filho", "o seu filho"],
+  ["amigas", "amigas", "as suas amigas"], ["amiga", "amiga", "a sua amiga"], ["amigos", "amigos", "os seus amigos"], ["amigo", "amigo", "o seu amigo"],
+  ["marido", "marido|esposo|companheiro|namorado", "o seu marido"], ["esposa", "esposa|companheira|namorada", "a sua companheira"],
+  ["irmas", "irm[aã]s", "as suas irmãs"], ["irma", "irm[aã]", "a sua irmã"], ["irmaos", "irm[aã]os", "os seus irmãos"], ["irmao", "irm[aã]o", "o seu irmão"],
+  ["sobrinhos", "sobrinh[oa]s?", "os seus sobrinhos"], ["afilhados", "afilhad[oa]s?", "os seus afilhados"],
+  ["comadre", "comadres?", "a sua comadre"], ["vizinha", "vizinh[oa]s?", "a sua vizinha"], ["primos", "prim[oa]s?", "os seus primos"],
+  ["familia", "fam[ií]lia", "a sua família"]
+].map(function(p){ return { chave:p[0], re:palavra(p[1]), quem:p[2] }; });
+var DENTRO = { amiga:"amigas", neto:"netos", neta:"netas", filho:"filhos", filha:"filhas", irma:"irmas", irmao:"irmaos", amigo:"amigos" };
+/* perda, briga ou distância: aí a pessoa nunca entra numa surpresa */
+var DOI = /(falec|morreu|morte|perdi|perda|saudade|luto|partiu|se foi|briga|brigad|n[aã]o fal(o|a) mais|separ|longe|doente|hospital|n[aã]o tenho)/i;
+function pessoasDela(){ var L = [], vistos = {}, fora = {};
+  function poe(t, de){ t = String(t || ""); if(!t) return; var doi = DOI.test(t);
+    PESSOAS.forEach(function(p){ if(!p.re.test(t)) return; if(doi){ fora[p.chave] = 1; return; }
+      if(vistos[p.chave] || (DENTRO[p.chave] && vistos[DENTRO[p.chave]])) return;
+      vistos[p.chave] = 1; L.push({ chave:p.chave, quem:p.quem, re:p.re, de:de }); }); }
+  try{ (FICHA.frases.lista() || []).slice(0, 120).forEach(function(fr){ if(fr && fr.texto) poe(fr.texto, "Fase " + (fr.fase || "?") + " · você escreveu"); }); }catch(x){}
+  try{ var F = fios(); if(F.dez && F.dez.porque) poe(F.dez.porque, "Fase 3 · o seu 10"); if(F.dez && F.dez.rotulo) poe(F.dez.rotulo, "Fase 3 · o seu 10"); }catch(x){}
+  try{ var f = FICHA.carrega(); Object.keys(f.gavetas || {}).forEach(function(g){ if(g === "naos" || g === "correcoes") return;
+    (f.gavetas[g] || []).forEach(function(p){ if(p && !/demo|teste/i.test(String(p.id) + " " + String(p.fonte || ""))){ poe(p.rotulo, "você escolheu"); poe(p.item, "você escolheu"); } }); }); }catch(x){}
+  try{ var t = tesouro() || {}, T = window.TESOURO_NOMES || {}; (t.amaSempre || []).concat((t.amaJa || []).map(function(id){ return T[id] || id; })).forEach(function(n){ poe(n, "Fase 1 · tesouro"); }); }catch(x){}
+  L = L.filter(function(p){ return !fora[p.chave]; });
+  return L.filter(function(p){ return p.chave !== "familia"; }).concat(L.filter(function(p){ return p.chave === "familia"; })); }
+window.F7_PESSOAS = function(){ return pessoasDela().map(function(p){ return { quem:p.quem, de:p.de }; }); };
+function citaPessoa(t, P){ t = String(t || ""); return P.some(function(p){ return p.re.test(t); }); }
+var ALGUEM = palavra("algu[eé]m\\s+(?:que\\s+voc[eê]\\s+(?:ama|gosta)|querid[oa]|especial|de\\s+quem\\s+voc[eê]\\s+gosta|da\\s+fam[ií]lia)|algu[eé]m|quem\\s+voc[eê]\\s+(?:ama|gosta)");
+function poePessoa(t, quem){ t = String(t || "").replace(ALGUEM, "$1" + quem);
+  return t.replace(/\bde (a|o|as|os) (sua|seu|suas|seus) /gi, function(m, a){ return "d" + a.toLowerCase() + " " + m.split(" ")[2] + " "; })
+    .replace(/\bem (a|o|as|os) (sua|seu|suas|seus) /gi, function(m, a){ return "n" + a.toLowerCase() + " " + m.split(" ")[2] + " "; })
+    .replace(/(^|[^A-Za-z\u00C0-\u00FF])a a (sua|suas) /g, "$1à $2 "); }
+var CONVITE_PESSOA = [
+  "Manda uma mensagem para {quem} contando uma coisa boa do seu dia.",
+  "Liga para {quem} só para ouvir a voz, uns cinco minutinhos, sem assunto marcado.",
+  "Escolhe uma foto com {quem} e manda junto com um recado curto.",
+  "Combina um café com {quem}, nem que seja rapidinho, nesta semana."
+];
+function convitePessoa(p, d){ return CONVITE_PESSOA[hashT(d + p.chave) % CONVITE_PESSOA.length].replace("{quem}", p.quem); }
+/* garante que pelo menos uma surpresa do dia fala de uma pessoa dela (gira a pessoa: não repete a de ontem) */
+function comPessoas(r, s){ if(!r || !soYara()) return r; var L = (r.sugestoes || []).slice(); if(!L.length) return r;
+  var P = pessoasDela(); if(!P.length) return r;
+  if(L.some(function(g){ return citaPessoa(g.texto, P); })) return r;
+  var ontem = (s.dias[soma(hoje(s), -1)] || {}).pessoa, d = hoje(s);
+  var p = P.filter(function(x){ return x.chave !== ontem; })[0] || P[0];
+  var orig = [{ texto:"Pessoas · " + p.quem.replace(/^(a|o|as|os) (sua|seu|suas|seus) /, "") + " · " + p.de }];
+  function marca(g, txt){ return Object.assign({}, g, { texto:txt, id:idDe(txt), pessoa:p.chave, origem:orig.concat(g.origem || []) }); }
+  /* 1) troca o "alguém" de uma surpresa (da última para a primeira; a certeza por último) pela pessoa dela */
+  var ordem = L.map(function(g, i){ return i; }).sort(function(a, b){ return ((L[a].certeza ? 1 : 0) - (L[b].certeza ? 1 : 0)) || (b - a); });
+  for(var k = 0; k < ordem.length; k++){ var i = ordem[k], g = L[i]; if(ALGUEM.test(String(g.texto || ""))){
+    L[i] = marca(g, poePessoa(g.texto, p.quem)); r.sugestoes = L; r.pessoa = p.chave; return r; } }
+  /* 2) a última que não é a certeza vira um convite com a pessoa dela */
+  var j = -1; for(var m = L.length - 1; m >= 0; m--){ if(!L[m].certeza){ j = m; break; } }
+  if(j >= 0) L[j] = marca(Object.assign({}, L[j], { tipo:"pessoa", tema:"pessoas", sinal:null, foto:null, fotoV:null, fotoComo:null }), convitePessoa(p, d));
+  else { var t0 = String(L[0].texto || "").replace(/\s+$/, ""); if(t0.length > 150) return r; L[0] = marca(L[0], t0 + " Se der, conta para " + p.quem + " como foi."); }
+  r.sugestoes = L; r.pessoa = p.chave; return r; }
+window.F7_COM_PESSOAS_TESTE = function(textos){ var r = { sugestoes:textos.map(function(t, i){ return { id:"t" + i, texto:t, certeza:i === 0 }; }) }; return comPessoas(r, ler()).sugestoes.map(function(g){ return g.texto; }); };
 /* --- Íris 6: sem culpa quando falta (teto: "guardei duas", mesmo depois de 10 dias) --- */
 function faltou(s){ var h = hoje(s), ult = null;
   Object.keys(s.dias).forEach(function(k){ var x = s.dias[k]; if(k < h && x && (x.manha || x.abertas) && (!ult || k > ult)) ult = k; });
@@ -938,8 +1048,8 @@ function cartaImagem(g){ return new Promise(function(ok){ var W = 1080, H = 1350
     x.fillStyle = "#F4ECDC"; rr(70, 70, W - 140, H - 140, 44); x.fill(); x.lineWidth = 4; x.strokeStyle = "#c9a24a"; rr(92, 92, W - 184, H - 184, 34); x.stroke();
     var fx0 = 120, fy0 = 120, fw = W - 240, fh = 640;
     if(a[0]){ x.save(); rr(fx0, fy0, fw, fh, 26); x.clip(); var im = a[0], k = Math.max(fw / im.width, fh / im.height), iw = im.width * k, ih = im.height * k; x.drawImage(im, fx0 + (fw - iw) / 2, fy0 + (fh - ih) / 2, iw, ih); x.restore(); }
-    x.fillStyle = "#1b2340"; x.textAlign = "center"; var tam = String(g.texto || "").length > 110 ? 46 : 54; x.font = "600 " + tam + "px Fraunces, Georgia, serif";
-    var pal = String(g.texto || "").split(/\s+/), linhas = [], ln = "";
+    x.fillStyle = "#1b2340"; x.textAlign = "center"; var tam = String(ver(g)).length > 110 ? 46 : 54; x.font = "600 " + tam + "px Fraunces, Georgia, serif";
+    var pal = String(ver(g)).split(/\s+/), linhas = [], ln = "";
     pal.forEach(function(w){ var t = ln ? ln + " " + w : w; if(x.measureText(t).width > W - 300 && ln){ linhas.push(ln); ln = w; } else ln = t; }); if(ln) linhas.push(ln);
     linhas = linhas.slice(0, 6); var y0 = 840, lh = tam * 1.28; linhas.forEach(function(t, j){ x.fillText(t, W / 2, y0 + j * lh); });
     if(a[1]){ x.save(); x.beginPath(); x.arc(W / 2, H - 175, 46, 0, Math.PI * 2); x.clip(); x.drawImage(a[1], W / 2 - 46, H - 221, 92, 92); x.restore(); }
