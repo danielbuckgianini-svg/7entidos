@@ -127,7 +127,7 @@
      troca uma vez, com passo a passo), o servidor ignora o campo e responde como sempre. */
   try{ var fetch0 = window.fetch; if(fetch0 && !fetch0._dd){ window.fetch = function(u, o){ try{
         var url = typeof u === "string" ? u : (u && u.url) || "";
-        if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "30 a 44"; o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
+        if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "30 a 44"; if(/\/f7(\?|$)/.test(url)) ddHumorNoPedido(b); o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
       }catch(e){} return fetch0.call(window, u, o); }; window.fetch._dd = 1; } }catch(e){}
 
   /* F1 · opções dos sentidos: saem as que eram só da Yara (foto antiga da família, passarinhos de manhã); a risada de criança fica,
@@ -289,7 +289,36 @@
   /* 15/12 13h (Vera) · fim da F3: "Sua régua está montada." vinha em duas telas seguidas. Na tela do resumo da Brisa ela sai */
   function lzRegua3(){ if(!document.querySelector('#palco .rsm[data-fase="3"]')) return;
     [].forEach.call(document.querySelectorAll("#palco h2"), function(h){ if(/^Sua régua está montada\.?$/.test((h.textContent || "").trim())) h.style.display = "none"; }); }
-  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
+  /* ===== 17/12 · Sala Duda (teste de Ester, Vera e Rita, BLOCO 3), puxada para esta conta ===== */
+  /* (1) F7: a resposta do "Como você está?" muda a carta. Cansada, Preocupada ou Triste = surpresas leves e curtas
+     (no teste, "Cansada" trouxe cantar e mandar áudio). Duas travas, as duas só no app da Duda:
+     a) o pedido à IA leva o humor com o aviso "hoje só coisas leves, curtas e paradas" (no campo que a IA já lê, "como acordou hoje");
+     b) antes de guardar o dia, sai o que pede esforço ou exposição (cantar, dançar, gravar, mandar áudio, ligar, sair, arrumar)
+        e cada surpresa fica com no máximo 2 frases. A certeza (a nº 1) fica sempre. */
+  var DD_PESADO = /^(Cansada|Preocupada|Triste)/;
+  var DD_ESFORCO = /(cant[ae]|cantar|cantando|dan[cç][ae]|dan[cç]ar|grav[ae]|gravar|[áa]udio|lig(ue|ar) para|v[íi]deo-?chamada|sai[ar]? de casa|caminh(e|ar|ada)|corr(a|er|ida)|arrum(e|ar)|faxina|cozinh(e|ar)|convid(e|ar)|visit(e|ar)|festa|academia|exerc[íi]cio)/i;
+  function ddHumorHoje(){ try{ var h = JSON.parse(localStorage.getItem("dd_humor") || "null"); return h && h.dia === new Date().toDateString() ? h.p : ""; }catch(e){ return ""; } }
+  document.addEventListener("click", function(e){ var b = e.target && e.target.closest && e.target.closest("#f7epal button"); if(!b) return;
+    try{ localStorage.setItem("dd_humor", JSON.stringify({ p:b.getAttribute("data-p") || "", dia:new Date().toDateString() })); }catch(x){} }, true);
+  function ddHumorNoPedido(b){ var p = String(b.como_acordou || "") || ddHumorHoje(); if(!DD_PESADO.test(p)) return;
+    b.como_acordou = (p.split(",")[0] + " · hoje só surpresas leves, curtas e paradas").slice(0, 80); }
+  function ddDuasFrases(t){ var m = String(t || "").match(/[^.!?…]+[.!?…]+/g); return m && m.length > 2 ? m.slice(0, 2).join("").trim() : t; }
+  window.F7_ANTES_DE_GUARDAR = function(rei){ if(!DD_PESADO.test(ddHumorHoje())) return; var L = (rei && rei.sugestoes) || []; if(!L.length) return;
+    var fica = L.filter(function(g, i){ return i === 0 || g.certeza || g.tipo === "certeza" || !DD_ESFORCO.test(g.texto || ""); });
+    if(fica.length) rei.sugestoes = fica;
+    rei.sugestoes.forEach(function(g){ if(g.texto) g.texto = ddDuasFrases(g.texto); }); rei.ddLeve = true; };
+  /* (3) mapa da Fase 3: o círculo da plantinha ("Folhas novas · toque para ver") aparecia vazio. No app da Duda ele mostra
+     sempre a foto da plantinha da etapa (a mesma foto, sem pessoa), em fundo azul-noite, mesmo se a foto falhar ou virar desenho em traço */
+  var DD_PLANTA = ["plantinha-1-broto","plantinha-2-muda","plantinha-3-folhas","plantinha-4-botao-fechado"];
+  function ddPlanta(){ var bs = document.querySelectorAll("#palco .rg-planta"); for(var i = 0; i < bs.length; i++){ var b = bs[i];
+      var f = +((/(?:^|\s)f([1-4])(?:\s|$)/.exec(b.className) || [])[1] || 1), certo = (window.RG_CANVA || "") + DD_PLANTA[f - 1] + ".jpg";
+      var im = b.querySelector("img"); if(!im){ im = document.createElement("img"); im.alt = ""; b.insertBefore(im, b.firstChild); var ph = b.querySelector(".ph-canva"); if(ph) ph.remove(); }
+      var src = im.getAttribute("src") || ""; if(src.indexOf(DD_PLANTA[f - 1]) < 0){ im.setAttribute("src", certo); im.removeAttribute("data-semfoto"); } } }
+  /* (4) barra da prévia: "Atualizado 11/12 · Noite que acende" estava velha. No app da Duda ela mostra a data do último envio do app */
+  function ddSelo(){ var el = document.getElementById("seloPrev"); if(!el) return;
+    var d = new Date(document.lastModified), ok = !isNaN(d) && d.getFullYear() >= 2026, z = function(v){ return (v < 10 ? "0" : "") + v; };
+    var t = "Atualizado " + (ok ? z(d.getDate()) + "/" + z(d.getMonth() + 1) : "17/12") + " · app da Duda"; if(el.textContent !== t) el.textContent = t; }
+  function extras(){ try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
     var t = document.querySelector("#palco .infotit"); if(t && t.nextElementSibling && !t.nextElementSibling.classList.contains("dd-manda")){
     var p = document.createElement("p"); p.className = "dd-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12, Luzia): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
