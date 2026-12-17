@@ -5,6 +5,7 @@
 
   var DADOS = {
     empresa: "DBGIANINI MARKETING LTDA",
+    desenvolvedora: "BS Gianini",   /* 17/12: assinatura pedida pelo Daniel */
     cnpj: "64.849.647/0001-75",
     cidade: "Santos/SP",
     /* Número do WhatsApp de dúvidas: só números, com 55 + DDD. Ex.: "5513999999999".
@@ -83,6 +84,7 @@
       '</nav>' +
       '<a class="r7-ra" href="' + DADOS.reclameAqui + '" target="_blank" rel="noopener" aria-label="Nossa página no Reclame Aqui">Estamos no <b>Reclame Aqui</b></a>' +
       '<p class="r7-emp"><b>7entidos</b> é um projeto da ' + DADOS.empresa + ' · CNPJ ' + DADOS.cnpj + ' · ' + DADOS.cidade + '</p>' +
+      '<p class="r7-emp">Desenvolvido por <b>' + DADOS.desenvolvedora + '</b></p>' +
     '</div>';
 
   function montar() {
