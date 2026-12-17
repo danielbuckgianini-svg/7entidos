@@ -35,7 +35,9 @@ function dataBR(ms){ var d = new Date(ms - 1000); return d.toLocaleDateString("p
 function daPresente(){
   var o = window.PLANO7E ? PLANO7E.origens() : {};
   if(o.vaga100 && o.vaga100.ate) return Date.parse(o.vaga100.ate);
-  var ate = Math.max(Date.now(), FIM_CAMPANHA) + 30 * DIA;
+  var base = new Date(Math.max(Date.now(), FIM_CAMPANHA)), dia = base.getUTCDate();   /* 1 mês de calendário: 21/12 00h vira 21/01 00h (Brasília) */
+  base.setUTCMonth(base.getUTCMonth() + 1); if(base.getUTCDate() < dia) base.setUTCDate(0);
+  var ate = base.getTime();
   if(window.PLANO7E) PLANO7E.grava("vaga100", { tipo:"pro", ate:new Date(ate).toISOString() });
   else grava("7e_plano", { tipo:"pro", ate:new Date(ate).toISOString(), origem:"vaga100" });
   return ate;
