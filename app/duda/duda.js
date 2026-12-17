@@ -91,6 +91,11 @@
      a plantinha), conferidas uma a uma em 16/12 (lista FOTOS_SEM_PESSOA).
      Quando chegar uma foto nova: salvar em app/duda/fotos/<mesmo nome da foto do app>.jpg e pôr o nome em FOTOS_DUDA. */
   var FOTOS_DUDA = [];
+  /* 17/12 · TESTE (Daniel, voz 01h00): fotos grátis do Pexels direto no app da Duda, lote por lote; o Nizan joga, valida e trocamos.
+     Só neste ramo de teste, nada no ar. Cada nome do app aponta para a foto escolhida no Pexels (licença grátis para uso comercial).
+     A lista vem de fotos/pexels-lote1.js (window.DUDA_PEXELS = { nome: id }). */
+  var PEXELS = window.DUDA_PEXELS || {};
+  function urlPexels(id){ return "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=900"; }
   var FOTOS_SEM_PESSOA = ["f6n-02-coringa-02","f6n-16-coringa-16","f6n-31-coringa-31","f6n-32-coringa-32","f6n-36-coringa-36","f6n-37-coringa-37","f6n-54-ajuste-som-silencio","f6n-60-bau-concha","f6n-61-bau-xicara","f6n-62-bau-fone","f6n-63-bau-livro","f6n-64-bau-ingresso","f6n-65-bau-tenis","f6n-66-bau-pincel","f6n-67-bau-novelo","f6n-68-bau-planta","f6n-69-bau-receita","f6n-70-bau-camera","f6n-71-bau-mapa","olhar-arco-iris","olhar-arvore-de-natal-acesa","olhar-bebe-sorrindo","olhar-cachoeira","olhar-cidade-iluminada-a-noite","olhar-feira-de-frutas-colorida","olhar-flores-coloridas","olhar-mar-azul","pele-grama-nos-pes","pele-mao-dada","pele-maos-dadas","plantinha-1-broto","plantinha-2-muda","plantinha-3-folhas","plantinha-4-botao-fechado","plantinha-5-abrindo","plantinha-6-flor","plantinha-7-flor-cheia","plantinha-8-flor-cheia-b","plantinha-traco-1","plantinha-traco-2","plantinha-traco-3","plantinha-traco-4","plantinha-traco-5","plantinha-traco-6","plantinha-traco-7","prato-arroz","prato-bife","prato-farofa","prato-feijao","prato-feijoada","prato-lasanha","prato-linguica","prato-mandioca","prato-ovo-frito","prato-pastel","prato-pure","prato-strogonoff","regua-coloque-olfato","regua-coloque-visao","regua-lugar-pertinho-de-casa","regua-mergulhar-no-mar","regua-motivo-jei","regua-olhar-as-estrelas-deitada","regua-pao-quentinho-com-manteiga","regua-pes-na-grama","regua-sentar-na-praca-e-olhar-o-movimento","regua-um-dia-nublado-sem-chuva","regua-ver-o-por-do-sol-de-frente-para-o-mar","sabor-acai","sabor-feijoada","sabor-fruta-gelada","sabor-lasanha","sabor-sonho-de-padaria","sit-feira","tesouro-ver-o-por-do-sol","teste-tipo-jardim","teste-tipo-lago-calmo","teste-tipo-mar-aberto","teste-tipo-raiz"];
   var TEM = {}, LIVRE = {};
   FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });
@@ -100,10 +105,10 @@
   var RESERVA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#F1E6D6"/><path d="M200 112c-26 0-44 22-44 46 26 0 44-20 44-46zm0 0c26 0 44 22 44 46-26 0-44-20-44-46zm0 0v84" fill="none" stroke="#8FA98B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
-    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : (LIVRE[nome] ? tudo : RESERVA); }); }
+    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : (PEXELS[nome] ? urlPexels(PEXELS[nome]) : (LIVRE[nome] ? tudo : RESERVA)); }); }
   window.DUDA_FOTO = fotoTroca;
   /* F7 · as fotos das surpresas: só as que não têm pessoa (ou as fotos novas da Duda); nada de espaço reservado como surpresa */
-  function f7Pode(f){ f = String(f || "").replace(/^.*\//, "").replace(/\.(png|jpe?g|webp)(\?.*)?$/i, ""); return !!LIVRE[f] || !!TEM[f]; }
+  function f7Pode(f){ f = String(f || "").replace(/^.*\//, "").replace(/\.(png|jpe?g|webp)(\?.*)?$/i, ""); return !!LIVRE[f] || !!TEM[f] || !!PEXELS[f]; }
   function f7Duda(){ try{
       var L = window.F7_FOTOS; if(L && !L._dd){ for(var i = L.length - 1; i >= 0; i--) if(!f7Pode(L[i])) L.splice(i, 1); L._dd = 1; }
       var NT = window.NOITE_FOTO_TEMA; if(NT && !NT._dd){ window.NOITE_FOTO_TEMA = function(){ var f = NT.apply(this, arguments); return f && f7Pode(f) ? f : null; }; window.NOITE_FOTO_TEMA._dd = 1; }
