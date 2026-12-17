@@ -48,14 +48,15 @@
   var ANON = { app_aberto: 1, fase1_iniciada: 1, fase1_concluida: 1, fase2_iniciada: 1, fase2_concluida: 1,
     fase3_iniciada: 1, fase3_concluida: 1, fase4_iniciada: 1, fase4_concluida: 1, fase5_iniciada: 1, fase5_concluida: 1,
     fase6_iniciada: 1, fase6_concluida: 1, fase7_iniciada: 1, f7_primeira_surpresa: 1, porta_vista: 1, tocou_pagar: 1,
-    voltou_d1: 1, voltou_d7: 1, compartilhar_aberto: 1, convite_aberto: 1 };
+    voltou_d1: 1, voltou_d7: 1, compartilhar_aberto: 1, convite_aberto: 1,
+    saiu_do_app: 1 };   /* 17/12 · conserto da contagem: "saiu do app" também vai para a App·Passos, só com o nome da última tela */
   /* o link do vídeo de apresentação já conta sozinho, sem cookies (video-abertura.js → App·Passos "video_apresentacao_<acao>"): não entra aqui, para não contar 2 vezes */
   function anon(nome, extra) {
     if (!ANON[nome] || NA_PREVIA) return;
     try {
       if (typeof registraPassoApp !== "function") return;
       var d = { contagem: "anonima", plataforma: plataforma };
-      ["fase", "origem", "plano", "acao"].forEach(function (k) { if (extra && extra[k] != null) d[k] = String(extra[k]).slice(0, 40); });
+      ["fase", "origem", "plano", "acao", "onde"].forEach(function (k) { if (extra && extra[k] != null) d[k] = String(extra[k]).slice(0, 40); });
       registraPassoApp("anon_" + nome, d);
     } catch (e) {}
   }
