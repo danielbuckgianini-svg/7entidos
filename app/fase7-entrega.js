@@ -930,13 +930,19 @@ function noiteFunda(h){ return h >= 19 || h < 5; }
 function naHora(t, h){ t = String(t == null ? "" : t); if(!t || !soYara()) return t;
   var hh = h == null ? horaAgora() : h, p = parteDia(hh); if(p === "manha") return t;
   if(noiteFunda(hh) && SO_DE_DIA.test(t)){   /* pôr do sol, sol: de noite não dá; vira amanhã (sem "hoje" no meio) */
+    if(/^hoje(?![A-Za-z\u00C0-\u00FF])/i.test(t)) return "Amanhã" + t.slice(4).replace(palavra("hoje", "gi"), "$1").replace(/\s{2,}/g, " ");   /* 17/12 · "Hoje é dia de passarinhos de manhã" às 21h */
     if(COMECA_HORA.test(t)) return t;
     return "Amanhã, " + t.replace(palavra("hoje", "gi"), "$1").replace(/\s{2,}/g, " ").replace(/^\s*,?\s*/, "").replace(/^./, function(c){ return c.toLowerCase(); }); }
   HORA_TROCA.forEach(function(x){ var novo = p === "tarde" ? x[2] : x[3]; if(!novo) return;
     t = t.replace(x[0], function(m, pre, nucleo, pos){ var ini = pos + pre.length;
       if(/amanh[aã]\s*$/i.test(t.slice(Math.max(0, ini - 9), ini))) return m;   /* "amanhã à tarde" ainda vai acontecer */
       return pre + (ini === 0 || /[.!?…]\s*$/.test(t.slice(0, ini)) ? maiuscula(novo) : novo); }); });
-  return t.replace(/hoje à noite,?\s+hoje à noite/gi, "hoje à noite").replace(/(hoje à (?:noite|tarde)),?\s+hoje(?![A-Za-z\u00C0-\u00FF])/gi, "$1"); }
+  t = t.replace(/hoje à noite,?\s+hoje à noite/gi, "hoje à noite").replace(/(hoje à (?:noite|tarde)),?\s+hoje(?![A-Za-z\u00C0-\u00FF])/gi, "$1");
+  /* 17/12 · 2ª volta: "Hoje é dia de passarinhos hoje à tarde" (Vera). Com "hoje" duas vezes, o segundo sai: "… à tarde". */
+  var HJ = palavra("hoje", "gi"), n = (t.match(HJ) || []).length;
+  if(n > 1){ var visto = 0; t = t.replace(HJ, function(m, pre){ visto++; return visto === 1 ? m : pre; })
+    .replace(/\s{2,}/g, " ").replace(/\s+([,.!?])/g, "$1"); }
+  return t; }
 function ver(g){ return naHora(g && g.texto); }
 window.F7_NA_HORA = naHora;   /* para o teste: F7_NA_HORA("Hoje à tarde, …", 21) */
 /* o que só existe de dia não é escolhido quando ela vai abrir de noite */
@@ -983,23 +989,31 @@ var CONVITE_PESSOA = [
   "Combina um café com {quem}, nem que seja rapidinho, nesta semana."
 ];
 function convitePessoa(p, d){ return CONVITE_PESSOA[hashT(d + p.chave) % CONVITE_PESSOA.length].replace("{quem}", p.quem); }
-/* garante que pelo menos uma surpresa do dia fala de uma pessoa dela (gira a pessoa: não repete a de ontem) */
+/* garante que pelo menos uma surpresa do dia fala de uma pessoa dela (gira a pessoa: não repete a de ontem)
+   17/12 · 2ª volta (Vera, Vicente, Ester): "família" sozinha (a do botão "família reunida") contava como pessoa e a mãe, os netos e a irmã
+   que ela ESCREVEU na Fase 3 nunca entravam. Agora a pessoa do dia é uma pessoa de verdade (mãe, netos, irmã, amigas…), primeiro a que ela
+   escreveu; "família" só vale quando não há nenhuma outra. Uma surpresa que já fala de outra pessoa dela não é trocada. */
 function comPessoas(r, s){ if(!r || !soYara()) return r; var L = (r.sugestoes || []).slice(); if(!L.length) return r;
-  var P = pessoasDela(); if(!P.length) return r;
-  if(L.some(function(g){ return citaPessoa(g.texto, P); })) return r;
+  var P = pessoasDela(), esp = P.filter(function(x){ return x.chave !== "familia"; }), Q = esp.length ? esp : P; if(!Q.length) return r;
   var ontem = (s.dias[soma(hoje(s), -1)] || {}).pessoa, d = hoje(s);
-  var p = P.filter(function(x){ return x.chave !== ontem; })[0] || P[0];
-  var orig = [{ texto:"Pessoas · " + p.quem.replace(/^(a|o|as|os) (sua|seu|suas|seus) /, "") + " · " + p.de }];
-  function marca(g, txt){ return Object.assign({}, g, { texto:txt, id:idDe(txt), pessoa:p.chave, origem:orig.concat(g.origem || []) }); }
-  /* 1) troca o "alguém" de uma surpresa (da última para a primeira; a certeza por último) pela pessoa dela */
-  var ordem = L.map(function(g, i){ return i; }).sort(function(a, b){ return ((L[a].certeza ? 1 : 0) - (L[b].certeza ? 1 : 0)) || (b - a); });
-  for(var k = 0; k < ordem.length; k++){ var i = ordem[k], g = L[i]; if(ALGUEM.test(String(g.texto || ""))){
-    L[i] = marca(g, poePessoa(g.texto, p.quem)); r.sugestoes = L; r.pessoa = p.chave; return r; } }
-  /* 2) a última que não é a certeza vira um convite com a pessoa dela */
-  var j = -1; for(var m = L.length - 1; m >= 0; m--){ if(!L[m].certeza){ j = m; break; } }
-  if(j >= 0) L[j] = marca(Object.assign({}, L[j], { tipo:"pessoa", tema:"pessoas", sinal:null, foto:null, fotoV:null, fotoComo:null }), convitePessoa(p, d));
-  else { var t0 = String(L[0].texto || "").replace(/\s+$/, ""); if(t0.length > 150) return r; L[0] = marca(L[0], t0 + " Se der, conta para " + p.quem + " como foi."); }
-  r.sugestoes = L; r.pessoa = p.chave; return r; }
+  var fila = Q.filter(function(x){ return x.chave !== ontem; }).concat(Q.filter(function(x){ return x.chave === ontem; }));
+  function cita(g, x){ return x.re.test(String(g.texto || "")); }
+  function protegida(g){ return esp.some(function(x){ return cita(g, x); }); }
+  var alvo = L.length >= 3 ? 2 : 1, ja = fila.filter(function(x){ return L.some(function(g){ return cita(g, x); }); }), feitas = ja.length, pessoa = ja.length ? ja[0].chave : null, convites = 0;
+  function insere(p){ var orig = [{ texto:"Pessoas · " + p.quem.replace(/^(a|o|as|os) (sua|seu|suas|seus) /, "") + " · " + p.de }];
+    function marca(g, txt){ return Object.assign({}, g, { texto:txt, id:idDe(txt), pessoa:p.chave, origem:orig.concat(g.origem || []) }); }
+    /* 1) troca o "alguém" de uma surpresa (da última para a primeira; a certeza por último) pela pessoa dela */
+    var ordem = L.map(function(g, i){ return i; }).sort(function(a, b){ return ((L[a].certeza ? 1 : 0) - (L[b].certeza ? 1 : 0)) || (b - a); });
+    for(var k = 0; k < ordem.length; k++){ var i = ordem[k], g = L[i]; if(!protegida(g) && ALGUEM.test(String(g.texto || ""))){ L[i] = marca(g, poePessoa(g.texto, p.quem)); return true; } }
+    /* 2) a última que não é a certeza (e não fala de outra pessoa dela) vira um convite com a pessoa dela (no máximo uma por dia: as outras surpresas ficam) */
+    for(var m = L.length - 1; m >= 0 && !convites; m--){ if(!L[m].certeza && !protegida(L[m])){ convites++;
+      L[m] = marca(Object.assign({}, L[m], { tipo:"pessoa", tema:"pessoas", sinal:null, foto:null, fotoV:null, fotoComo:null }), convitePessoa(p, d)); return true; } }
+    /* 3) a certeza ganha uma frase curta com a pessoa (se ela ainda não fala de outra pessoa dela) */
+    var c = 0; for(var q = 0; q < L.length; q++){ if(L[q].certeza){ c = q; break; } } if(protegida(L[c])) return false;
+    var t0 = String(L[c].texto || "").replace(/\s+$/, ""); if(t0.length > 150) return false; L[c] = marca(L[c], t0 + " Se der, conta para " + p.quem + " como foi."); return true; }
+  for(var f = 0; f < fila.length && feitas < alvo; f++){ var p = fila[f]; if(L.some(function(g){ return cita(g, p); })) continue;
+    if(!insere(p)) break; feitas++; if(!pessoa) pessoa = p.chave; }
+  r.sugestoes = L; if(pessoa) r.pessoa = pessoa; return r; }
 window.F7_COM_PESSOAS_TESTE = function(textos){ var r = { sugestoes:textos.map(function(t, i){ return { id:"t" + i, texto:t, certeza:i === 0 }; }) }; return comPessoas(r, ler()).sugestoes.map(function(g){ return g.texto; }); };
 /* --- Íris 6: sem culpa quando falta (teto: "guardei duas", mesmo depois de 10 dias) --- */
 function faltou(s){ var h = hoje(s), ult = null;
