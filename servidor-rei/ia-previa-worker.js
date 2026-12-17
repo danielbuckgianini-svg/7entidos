@@ -72,6 +72,11 @@ export default {
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
+    if (url.pathname === "/vaga" && request.method === "GET") {   /* 17/12 · contador de vagas para o app (só lê; não gasta vaga) */
+      const total = Number((await env.MEMORIA.get("vagas:total")) || "0"), max = vagasMax(env);
+      return new Response(JSON.stringify({ total, max, restam: Math.max(0, max - total), acabou: Date.now() >= VAGAS_FIM }),
+        { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
+    }
     if (url.pathname === "/teste-modelos" && request.method === "POST") return testeModelos(request, env);
     if (url.pathname === "/f7" && request.method === "POST") return f7(request, env, cors, origin);
     if (url.pathname === "/f6" && request.method === "POST") return f6(request, env, cors, origin);
@@ -459,18 +464,22 @@ async function f6(request, env, cors, origin) {
    O app manda só um número aleatório do celular (nada da pessoa). As 100 primeiras ganham vaga; da 101ª em diante, a trava volta.
    Depois do domingo 20/12 (23h59 de Brasília) a campanha acaba para todas (isso o app confere sozinho). */
 const VAGAS_MAX = 100, VAGAS_FIM = Date.UTC(2026, 11, 21, 3, 0, 0);
+/* 17/12 · Daniel: "subir para 200 desde que a gente pegue o contato das pessoas". O limite passa a vir da variável VAGAS_MAX
+   do painel da Cloudflare (ex.: 200), sem mexer no código. Sem a variável, continua 100. */
+const vagasMax = (env) => { const n = Number(env && env.VAGAS_MAX); return Number.isFinite(n) && n > 0 ? Math.floor(n) : VAGAS_MAX; };
 async function vaga(request, env, cors, origin) {
   if (!origin || !ORIGENS_PERMITIDAS.includes(origin)) return new Response('{"erro":"Origem não autorizada"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } });
   let d; try { d = await request.json(); } catch { d = {}; }
   const id = typeof d.id === "string" && /^[a-z0-9]{12,40}$/.test(d.id) ? d.id : null;
   const total = Number((await env.MEMORIA.get("vagas:total")) || "0");
-  if (Date.now() >= VAGAS_FIM) return new Response(JSON.stringify({ status: "acabou", total }), { status: 200, headers: cors });
+  const max = vagasMax(env);
+  if (Date.now() >= VAGAS_FIM) return new Response(JSON.stringify({ status: "acabou", total, max }), { status: 200, headers: cors });
   if (!id) return new Response('{"status":"erro"}', { status: 400, headers: cors });
   const ja = await env.MEMORIA.get("vagas:id:" + id);
-  if (ja) return new Response(JSON.stringify({ status: "ok", n: Number(ja), total }), { status: 200, headers: cors });
-  if (total >= VAGAS_MAX) return new Response(JSON.stringify({ status: "cheio", total }), { status: 200, headers: cors });
+  if (ja) return new Response(JSON.stringify({ status: "ok", n: Number(ja), total, max, restam: Math.max(0, max - total) }), { status: 200, headers: cors });
+  if (total >= max) return new Response(JSON.stringify({ status: "cheio", total, max, restam: 0 }), { status: 200, headers: cors });
   const n = total + 1;
   await env.MEMORIA.put("vagas:total", String(n));
   await env.MEMORIA.put("vagas:id:" + id, String(n), { expirationTtl: 40 * 86400 });
-  return new Response(JSON.stringify({ status: "ok", n, total: n }), { status: 200, headers: cors });
+  return new Response(JSON.stringify({ status: "ok", n, total: n, max, restam: Math.max(0, max - n) }), { status: 200, headers: cors });
 }
