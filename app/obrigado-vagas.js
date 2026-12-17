@@ -113,7 +113,10 @@ function formulario(origem, txt){
       /* a planilha grava o nome, o e-mail e o telefone (aba Reality · Lista de espera); o rótulo vai junto do nome para separar de onde veio */
       nome:(TESTE ? "[TESTE] " : "") + ((nome.value || "").trim().slice(0, 60) || "Sem nome") + " · " + (ROTULO[origem] || origem),
       telefone: wzOk() ? digitos() : "", email: emOk() ? em.value.trim().slice(0, 120) : "",
-      plano:"embaixadores", de:"app", lgpd:true, quando:new Date().toISOString() };
+      plano:"embaixadores", de:"app", lgpd:true, quando:new Date().toISOString(),
+      /* 17/12 · campanha única: de qual app (Yara, Luzia ou Duda) e de qual campanha veio, para a aba "App · Contatos" */
+      ambiente:(function(){ try{ return localStorage.getItem("7e_rota_ano") || window.AMBIENTE || "yara"; }catch(e){ return window.AMBIENTE || "yara"; } })(),
+      campanha:(function(){ try{ return campanhaApp(); }catch(e){ return ""; } })() };
     fetch(url, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(corpo) })
       .then(function(){
         grava(K_ENVIOU, { em:Date.now(), origem:origem });

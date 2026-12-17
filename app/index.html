@@ -1658,15 +1658,30 @@ function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true;
 /* o que o "Começar" da abertura fazia (consentimento, início, nome) acontece aqui */
 function comecaDeVerdade(){ const i=document.getElementById("nm"); if(i) guardaNome(i.value);
   resp.consentiu=true;
-  if(!resp.inicio){ inicio=Date.now(); resp.inicio=new Date().toISOString(); resp.local_campanha=etiquetaApp||ORIGEM.c; registraPassoApp("app_comecou", {pessoa:PID, campanha:resp.local_campanha}); }
+  if(!resp.inicio){ inicio=Date.now(); resp.inicio=new Date().toISOString(); resp.local_campanha=(etiquetaApp||ORIGEM.c)+(ROTA()?"|"+ROTA():""); registraPassoApp("app_comecou", {pessoa:PID, campanha:resp.local_campanha}); }
   if(resp.local_nome==null){ const n=NOME(); if(n) resp.local_nome=n; }
   acendeLuz0(); }
 /* depois do ano (e do "Vamos juntas?", que o video-abertura.js põe no meio), segue para a 1ª jogada: pos 2 = a antiga tela do ano */
 function depoisNomeAno(){ pos=2; ocupado=false; avanca(); }
 function seguirNomeAno(){ if(ocupado) return; const box=document.getElementById("nanos");
   if(!(box&&+box.dataset.a)){ document.getElementById("nerr").textContent="Toque no ano em que você nasceu."; return; }
+  if(rotaPorAno(+box.dataset.a)) return;
   comecaDeVerdade(); seguirNasc(); }
-function pularNomeAno(){ if(ocupado) return; comecaDeVerdade(); pularNasc(); }
+function pularNomeAno(){ if(ocupado) return; rotaPorAno(0); comecaDeVerdade(); pularNasc(); }
+/* 17/12 · campanha única (Daniel, voz 14h54): "já entrar no app certo". Quem chega sem link de app (anúncio único das três)
+   vai pelo ano de nascimento: 18 a 29 = app da Luzia, 30 a 44 = app da Duda, o resto (ou quem pula) = app da Yara.
+   Uma vez por celular. Link de app (?amb=, /luzia, /duda) ou etiqueta do anúncio sempre manda. A campanha ganha "|luzia", "|duda" ou "|yara". */
+const ROTA_FAIXAS=[[18,29,"luzia"],[30,44,"duda"]];
+function rotaPorAno(a){ try{ if(window.AMB_ESCOLHIDO||localStorage.getItem("7e_rota_ano")) return false;
+  const id=a?new Date().getFullYear()-a:0; let amb="yara"; ROTA_FAIXAS.forEach(f=>{ if(id>=f[0]&&id<=f[1]) amb=f[2]; });
+  localStorage.setItem("7e_rota_ano",amb); if(amb==="yara") return false;
+  const i=document.getElementById("nm"); if(i) guardaNome(i.value);
+  let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}")||{}; }catch(e){}
+  localStorage.setItem("7e_nasc",JSON.stringify(Object.assign(v,{a})));
+  localStorage.setItem("7e_ambiente",amb); localStorage.setItem("7e_publico",amb);
+  sessionStorage.setItem("7e_rota_segue",amb);
+  location.replace(location.pathname+location.search); return true; }catch(e){ return false; } }
+const ROTA=()=>{ try{ return localStorage.getItem("7e_rota_ano")||""; }catch(e){ return ""; } };
 function seguirNasc(){ const box=document.getElementById("nanos"), a=+(box&&box.dataset.a||0);
   if(!a){ document.getElementById("nerr").textContent="Toque no ano em que você nasceu."; return; }
   click();
@@ -3167,7 +3182,7 @@ const ORIGEM=(function(){ const lim=v=>String(v||"").replace(/[^A-Za-z0-9_.-]+/g
   if(!o&&etiquetaApp) o={s:"",m:"",c:etiquetaApp};
   o=o||{s:"",m:"",c:""};
   return {s:o.s||"(direto)", m:o.m||"(direto)", c:o.c||"(direto)"}; })();
-const campanhaApp=()=>resp.local_campanha||etiquetaApp||ORIGEM.c;
+const campanhaApp=()=>resp.local_campanha||((etiquetaApp||ORIGEM.c)+(ROTA()?"|"+ROTA():""));
 function registraPassoApp(evento, dados){
   if(!ENDPOINT || TESTE_PREVIA || RECARGA_TESTE) return;
   fetch(ENDPOINT, {
@@ -3355,7 +3370,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planos.js?v=25"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'botao-premium.js?v=10"><\/script>')</script>
 <!-- 17/12 · Daniel: recado de obrigado às 100 primeiras (1 mês de Recarga de presente) + contato opcional dos Embaixadores (recado e fim da Fase 2) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'obrigado-vagas.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'obrigado-vagas.js?v=4"><\/script>')</script>
 <!-- 02/12 · trilha de cada fase, baixinho no fundo, com botão "Música" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=9"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
@@ -3414,9 +3429,14 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 </script>
 <script>/* 14/12 · AMBIENTES (Daniel 13h48): 1 = app da Yara (este, congelado) · 2 = app da Luzia (link 7entidos.com.br/luzia) · 3 = app da Duda (link 7entidos.com.br/duda).
    Só quem está no ambiente da Luzia carrega os arquivos dela (app/luzia/); idem a Duda (app/duda/). Para o time voltar ao app da Yara neste celular: /app/?amb=yara */
-(function(){ var a=""; try{ var m=/[?&]amb=(luzia|duda|yara)\b/.exec(location.search); if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
+(function(){ var a=""; try{ var m=/[?&]amb=(luzia|duda|yara)\b/.exec(location.search); var pb0=localStorage.getItem("7e_publico"); window.AMB_ESCOLHIDO=!!m||!!localStorage.getItem("7e_ambiente")||pb0==="luzia"||pb0==="duda"; if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
   if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=12"><script src="'+P+'luzia.js?v=16"><\/script>'); }
   /* 16/12 · app da Duda (ambiente 3, 30 a 44) · Sala Duda: só quem entrou por 7entidos.com.br/duda carrega app/duda/. A Yara e a Luzia não mudam. */
   if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=2"><script src="'+D+'duda.js?v=2"><\/script>'); } })();</script>
+<script>/* 17/12 · campanha única: depois da troca de app pelo ano, ela não refaz a entrada. O app novo abre e segue sozinho com o nome e o ano que ela já deu. */
+(function(){ var s=""; try{ s=sessionStorage.getItem("7e_rota_segue")||""; if(s) sessionStorage.removeItem("7e_rota_segue"); }catch(e){} if(!s) return;
+  function vai(){ try{ if(typeof entrou!=="undefined"&&!entrou) entrar(); }catch(e){} var n=0;
+    (function tenta(){ var b=document.getElementById("nanos"); if(b&&+b.dataset.a){ try{ seguirNomeAno(); }catch(e){} return; } if(++n<40) setTimeout(tenta,150); })(); }
+  if(document.readyState==="complete") setTimeout(vai,50); else window.addEventListener("load",function(){ setTimeout(vai,50); }); })();</script>
 </body>
 </html>
