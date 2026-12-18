@@ -1631,8 +1631,22 @@ function nascAntigo(){ let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc
    Luzia (18 a 29) e Duda (30 a 44), que chegam pela etiqueta do anúncio (7e_publico). Sem etiqueta: lista inteira, como antes,
    porque é o ano que escolhe o vídeo dela. */
 const ANOS_PUBLICO={ luzia:[18,29], duda:[30,44] };
-function faixaAnos(){ const h=new Date().getFullYear(); let p=""; try{ p=localStorage.getItem("7e_publico")||""; }catch(e){}
-  const f=ANOS_PUBLICO[p]; return f?[h-f[1],h-f[0]]:[h-100,h-18]; }
+/* 18/12 · TRAVA DA IDADE (Daniel, voz 14h40, "Sim, libero"): agora é o ANO que escolhe o app. A lista volta a ser inteira nos três apps
+   (antes a Luzia e a Duda só mostravam os anos do grupo, e quem tinha outra idade não conseguia dizer o ano certo).
+   Faixas (as mesmas de ANOS_PUBLICO): 18 a 29 = Luzia · 30 a 44 = Duda · o resto = Yara. "Prefiro não dizer" não troca nada. */
+function faixaAnos(){ const h=new Date().getFullYear(); return [h-100,h-18]; }
+function ambienteDaIdade(a){ const id=new Date().getFullYear()-a; for(const k in ANOS_PUBLICO){ const f=ANOS_PUBLICO[k]; if(id>=f[0]&&id<=f[1]) return k; } return "yara"; }
+/* se ela está no app de outra idade: guarda o ponto (a tela seguinte ao ano), troca o ambiente e reabre o app certo,
+   com a mesma etiqueta do link (utm), para o mapeamento de quem baixa não se perder. Ao reabrir, segue direto (sem "Que bom te ver"). */
+function trocaPelaIdade(a){ let atual="yara"; try{ atual=window.AMBIENTE||localStorage.getItem("7e_ambiente")||"yara"; }catch(e){}
+  const alvo=ambienteDaIdade(a); if(alvo===atual) return false;
+  try{ registraPassoApp("ambiente_pela_idade",{de:atual,para:alvo,faixa:resp.faixa_idade}); }catch(e){}
+  pos=2; if(pos<R.length-1) pos++; salvaLocal(); ocupado=true;
+  try{ localStorage.setItem("7e_troca_idade","1");
+    if(alvo==="yara"){ localStorage.removeItem("7e_ambiente"); localStorage.removeItem("7e_publico"); }
+    else { localStorage.setItem("7e_ambiente",alvo); localStorage.setItem("7e_publico",alvo); } }catch(e){}
+  const q=new URLSearchParams(location.search); q.set("amb",alvo); q.delete("inicio"); q.delete("video");
+  setTimeout(()=>location.replace(location.pathname+"?"+q.toString()+location.hash),150); return true; }
 function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true; }catch(e){} let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}")||{}; }catch(e){}
   const [anoMin,anoMax]=faixaAnos();
   let anos=""; for(let a=anoMin;a<=anoMax;a++) anos+=`<button type="button" class="nasc-ano${+v.a===a?" on":""}" data-a="${a}" aria-pressed="${+v.a===a}">${a}</button>`;
@@ -1673,6 +1687,7 @@ function seguirNasc(){ const box=document.getElementById("nanos"), a=+(box&&box.
   let v={}; try{ v=JSON.parse(localStorage.getItem("7e_nasc")||"{}")||{}; }catch(e){}
   try{ localStorage.setItem("7e_nasc",JSON.stringify(Object.assign(v,{a}))); localStorage.setItem("7e_nasc_ok","1"); }catch(e){}
   resp.local_nasc={a}; resp.faixa_idade=(()=>{ const id=new Date().getFullYear()-a; return id<25?"18-24":id<35?"25-34":id<45?"35-44":id<55?"45-54":id<65?"55-64":"65+"; })();
+  if(trocaPelaIdade(a)) return;   /* 18/12 · trava da idade: ano de outro grupo reabre no app certo */
   depoisNomeAno(); }   /* 13/12 · a plantinha agora vem depois da 1ª jogada */
 /* 30/11 · Sala 30: a plantinha aparece logo depois da data de nascimento */
 function ganhouPlanta(){ if(!window.plantaHTML) return avanca();
@@ -3240,7 +3255,9 @@ if(resp.inicio && !resp.local_campanha) resp.local_campanha=etiquetaApp||ORIGEM.
    Quem já tinha começado continua vendo o "Que bom te ver". */
 const DO_SITE=/[?&]inicio=site\b/.test(location.search);
 if(DO_SITE){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/([?&])inicio=site(&|$)/,(m,a,b)=>b?a:"").replace(/[?&]$/,"")+location.hash); }catch(e){} }
-if(voltou) boasVindas(); else if(DO_SITE){ entrou=true; document.getElementById("pularbtn").hidden=false; resp.local_veio_do_site=true; comecar(); } else desenha();
+/* 18/12 · trava da idade: quem acabou de ser trocado de app pela idade segue direto, sem a tela "Que bom te ver" */
+const TROCA_IDADE=(()=>{ try{ const t=localStorage.getItem("7e_troca_idade"); localStorage.removeItem("7e_troca_idade"); return t==="1"; }catch(e){ return false; } })();
+if(voltou && TROCA_IDADE && !f3Ativa){ entrou=true; desenha(); } else if(voltou) boasVindas(); else if(DO_SITE){ entrou=true; document.getElementById("pularbtn").hidden=false; resp.local_veio_do_site=true; comecar(); } else desenha();
 registraPassoApp("app_abriu", {campanha:campanhaApp()});
 if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(!db) return; VDOC=db.doc("validacao/app-novo-b4"); return VDOC.get().then(sn=>{ const d=sn&&(sn.data?sn.data():sn); if(d&&d.itens&&!Object.keys(val).length){ d.itens.forEach(x=>{ if(x.situacao||x.escolha){ const k=x.escolha?FRASES_AB.indexOf(x.escolha):-1; val[x.id]={s:x.situacao||undefined,o:x.revisar||undefined,e:k>=0?k:undefined}; if(k>=0){ try{ localStorage.setItem("7e_frase_abertura",String(k)); }catch(e){} } } }); if(!entrou&&pos===0) desenha(); } }); }).catch(()=>{}); }
 </script>
