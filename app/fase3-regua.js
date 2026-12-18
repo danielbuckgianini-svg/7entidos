@@ -550,8 +550,7 @@ function rgMandala(nova){ rgAberto=null; return rgBarra11({nova: nova&&RG&&RG.ul
 /* 18/12 · Sala 33 (Daniel, voz: "Pede para corrigir, então"): a barra contava sempre de 13 (11 números + 2). Na régua da prévia são 6 números,
    então ela parava em 61% no fim. Agora conta só os números da régua de verdade (JOGAVEIS) e enche até 100% quando todos estão prontos,
    a mesma regra já no ar na Luzia desde 17/12. A Duda fica como estava até a sala dela decidir. */
-const RG_BARRA_DUDA = typeof window!=="undefined" && window.AMBIENTE==="duda";
-function rgBarraPct(){ if(RG_BARRA_DUDA) return (2+rgFeitos().length)/13*100;
+function rgBarraPct(){ if(window.AMBIENTE==="duda") return (2+rgFeitos().length)/13*100;
   const f=JOGAVEIS.filter(n=>RG.feitos[n]!=null).length; return f>=JOGAVEIS.length ? 100 : (2+f)/(2+JOGAVEIS.length)*100; }
 function rgBarra(){ const p=rgBarraPct(); return `<div class="rg-barra" aria-label="Progresso da Fase 3"><i style="width:${p.toFixed(1)}%"></i></div>`; }
 /* estrelinha: 11 tamanhos, um a cada número fechado */
