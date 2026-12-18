@@ -91,6 +91,9 @@
      a plantinha), conferidas uma a uma em 16/12 (lista FOTOS_SEM_PESSOA).
      Quando chegar uma foto nova: salvar em app/duda/fotos/<mesmo nome da foto do app>.jpg e pôr o nome em FOTOS_DUDA. */
   var FOTOS_DUDA = [];
+  /* 18/12 · TESTE (Daniel, voz: "pode completar o app da Duda"): 28 das 54 fotos fracas já trocadas pelas do Depositphotos (plano do Daniel, nada pago a mais),
+     tiradas do Drive dele e reduzidas para 900 px. As outras 26 seguem com a foto grátis do Pexels até chegarem ao Drive (4 passam de 10 MB) ou ganharem outra escolha. */
+  FOTOS_DUDA = ["corpo-banho-quente-relaxando","f6n-05-coringa-05","f6n-08-coringa-08","f6n-40-domingo-almoco-familia","f6n-43-domingo-feira-artesanato","regua-almoco-de-domingo-com-a-familia-toda","regua-coloque-equilibrio","regua-esperar-na-fila-do-mercado","regua-massagem-nos-pes","regua-ouvir-o-mar-de-olhos-fechados","regua-pegar-a-correspondencia","regua-ruim-alguem-mastigando-de-boca-aberta","regua-ruim-barco-balancando","regua-ruim-barco-em-mar-agitado","regua-ruim-bichinhos-na-comida","regua-ruim-calcada-esburacada","regua-ruim-casa-com-cheiro-de-fechado","regua-ruim-cheiro-de-cigarro-na-roupa","regua-ruim-comer-algo-que-da-nojo","regua-ruim-enjoo-no-onibus-de-serra","regua-ruim-faca-raspando-na-garrafa","regua-ruim-ficar-presa-no-elevador","regua-ruim-mao-melada","regua-ruim-meia-molhada","regua-ruim-musica-de-elevador","regua-ruim-pisar-em-algo-gosmento","regua-ultimo-com-algo-pronto-no-fim","sit-perfume"];
   /* 17/12 · TESTE (Daniel, voz 01h00): fotos grátis do Pexels direto no app da Duda, lote por lote; o Nizan joga, valida e trocamos.
      Só neste ramo de teste, nada no ar. Cada nome do app aponta para a foto escolhida no Pexels (licença grátis para uso comercial).
      A lista vem de fotos/pexels-lote1.js (window.DUDA_PEXELS = { nome: id }). */
@@ -323,7 +326,13 @@
   function ddSelo(){ var el = document.getElementById("seloPrev"); if(!el) return;
     var d = new Date(document.lastModified), ok = !isNaN(d) && d.getFullYear() >= 2026, z = function(v){ return (v < 10 ? "0" : "") + v; };
     var t = "Atualizado " + (ok ? z(d.getDate()) + "/" + z(d.getMonth() + 1) : "17/12") + " · app da Duda"; if(el.textContent !== t) el.textContent = t; }
-  function extras(){ try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
+  /* 18/12 · tarjinha do Daniel ("deixa sempre uma tarjinha para a gente saber o que é provisório"): enquanto houver foto grátis do Pexels no app da Duda,
+     aparece no canto de cima "Fotos trocar". Não pega toque (o dedo passa por ela). Some sozinha quando a lista DUDA_PEXELS ficar vazia. */
+  function ddTarja(){ if(!Object.keys(PEXELS).length || document.getElementById("ddTarja") || !document.body) return;
+    var t = document.createElement("div"); t.id = "ddTarja"; t.setAttribute("aria-hidden", "true"); t.textContent = "\uD83C\uDFF7\uFE0F Fotos trocar";
+    t.style.cssText = "position:fixed;top:8px;right:8px;z-index:2147483000;pointer-events:none;background:#F5C542;color:#0A1128;font:700 18px/1.2 'Nunito Sans',sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.92";
+    document.body.appendChild(t); }
+  function extras(){ try{ ddTarja(); }catch(e){} try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
     var t = document.querySelector("#palco .infotit"); if(t && t.nextElementSibling && !t.nextElementSibling.classList.contains("dd-manda")){
     var p = document.createElement("p"); p.className = "dd-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12, Luzia): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
