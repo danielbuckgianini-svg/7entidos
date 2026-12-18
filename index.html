@@ -518,6 +518,9 @@ body.sem-selos .selo{display:none}
 </style>
 <link rel="stylesheet" href="/css/noite.css?v=1112b">
 <script>document.documentElement.classList.add("na")</script>
+<!-- 18/12 · Daniel (voz 13h06): "até domingo, tira isso". Esconde as linhas de preço (Grátis Fases 1 e 2 / Recarga Fases 3 a 7) até domingo 20/12 23h59 de Brasília; na segunda elas voltam sozinhas. -->
+<script>if(Date.now()<Date.UTC(2026,11,21,3,0,0))document.documentElement.classList.add("ate-domingo")</script>
+<style>.ate-domingo [data-preco-antigo]{display:none!important}</style>
 </head>
 <body>
 
@@ -553,7 +556,7 @@ body.sem-selos .selo{display:none}
       <p class="prova corte-1212">Baseado no <b>Flow</b>, de Mihaly Csikszentmihalyi · psicologia positiva</p>
     </div>
     <!-- 03/12 · Sala 34, item 18: em quantos dias as sensações começam, por plano -->
-    <ul class="ritmo rev" style="--dl:.55s" aria-label="Quando as suas sensações começam">
+    <ul data-preco-antigo class="ritmo rev" style="--dl:.55s" aria-label="Quando as suas sensações começam">
       <li><b>Grátis</b> Fases 1 e 2</li>
       <li><b>Recarga</b> Fases 3 a 7 · R$ 19,90 por 30 dias</li>
     </ul>
@@ -587,7 +590,7 @@ body.sem-selos .selo{display:none}
       <div class="b-mandala rev" aria-hidden="true"><img src="assets/home/mandala-7.webp" alt="" width="720" height="720" loading="lazy"></div>
       <span class="etq rev">Já disponível · Android e iPhone</span>
       <h2 class="rev">O 7entidos já chegou. <em>Comece grátis.</em></h2>
-      <p class="b-sub rev">As Fases 1 e 2 são grátis. Com a Recarga de R$ 19,90 por 30 dias, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver a Recarga</a></p>
+      <p data-preco-antigo class="b-sub rev">As Fases 1 e 2 são grátis. Com a Recarga de R$ 19,90 por 30 dias, as Fases 3 a 7 abrem. <a href="/planos/" style="color:var(--ouro)">Ver a Recarga</a></p>
       <p class="b-sub rev">Baixe agora e descubra, junto com o app, o que te faz bem.</p>
       <div class="b-botoes rev">
         <a class="b-loja b-play" href="https://7entidos.com.br/baixar?utm_source=site&utm_medium=botao&utm_campaign=app" target="_blank" rel="noopener" data-baixar="google_play" aria-label="Disponível no Google Play">
@@ -695,7 +698,7 @@ body.sem-selos .selo{display:none}
 </section>
 
 <!-- Sala 33 · Bloco 3: os 3 planos (preços de js/planos-dados.js, o mesmo arquivo da página /planos) -->
-<section class="sec planos-sec rel" id="planos" aria-labelledby="planosTit">
+<section data-preco-antigo class="sec planos-sec rel" id="planos" aria-labelledby="planosTit">
   <div class="wrap">
     <div class="cab rev">
       <span class="etq">Planos</span>

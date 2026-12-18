@@ -30,6 +30,9 @@
 .re-m span{color:#A9B3D1;font-size:16.5px}
 .re-s{display:inline-flex!important;align-items:center;gap:6px;font-family:"Space Mono",monospace;color:#F5C542!important;font-size:16px!important}
 </style>
+<!-- 18/12 · Daniel (voz 13h06): "até domingo, tira isso". Esconde as linhas de preço (Grátis Fases 1 e 2 / Recarga Fases 3 a 7) até domingo 20/12 23h59 de Brasília; na segunda elas voltam sozinhas. -->
+<script>if(Date.now()<Date.UTC(2026,11,21,3,0,0))document.documentElement.classList.add("ate-domingo")</script>
+<style>.ate-domingo [data-preco-antigo]{display:none!important}</style>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -65,7 +68,7 @@
       <p>Responda 3 perguntas e descubra com qual morador você mais combina.</p>
       <div class="ci-botoes"><a class="ci-cta2" href="/">Fazer o teste de 30 segundos</a></div>
     </section>
-    <section class="ci-cartao">
+    <section data-preco-antigo class="ci-cartao">
       <span class="ci-num">Nº 05 — Os planos do app</span>
       <p>As Fases 1 e 2 são grátis. Com a Recarga de R$ 19,90 por 30 dias, as Fases 3 a 7 abrem.</p>
       <div class="ci-botoes"><a class="ci-cta2" href="/planos/">Ver os planos</a></div>
