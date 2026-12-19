@@ -552,6 +552,8 @@ function cartaCopiaF6(t){ var rt = raizes(t); if(!rt.length) return false;
 /* guarda as surpresas do dia (uma vez por dia) e põe no histórico (não repete em 14 dias) */
 function guardaRei(r){ var s2 = ler(), d2 = dia(s2); if(d2.rei) return d2.rei;
   d2.rei = r || { sugestoes:[] }; d2.rei.sugestoes = d2.rei.sugestoes || []; if(d2.rei.certeza) d2.certeza = d2.rei.certeza.chave; if(d2.rei.pessoa) d2.pessoa = d2.rei.pessoa;
+  /* 17/12 · Sala Yara (item 1): gancho para o app da Yara (app/yara/yara.js) ajustar as surpresas antes de guardar. Na Luzia e na Duda ele não existe: nada muda. */
+  if(typeof window.F7_ANTES_DE_GUARDAR === "function"){ try{ window.F7_ANTES_DE_GUARDAR(d2.rei); }catch(x){} }
   d2.rei.sugestoes.forEach(function(g){ s2.historico.push({ id:g.id, quando:hoje(s2), mostrado:true, sentido:g.sentido, tema:g.tema, degrau:g.degrau, fonte:g.fonte, ponte:g.ponte, texto:g.texto, sinal:g.sinal || null, de:(g.origem || []).map(function(o){ return o.texto || o.resposta || ""; }).join(" + ").slice(0, 300) }); });
   grava(s2); return d2.rei; }
 

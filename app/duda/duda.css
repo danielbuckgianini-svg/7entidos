@@ -77,3 +77,11 @@ html.amb-duda #gccor .tt-demo{color:#B8512A!important}
    no app da Duda o cartão é creme e a letra é café (antes: cartão azul-escuro com letra escura, sem leitura) */
 html.amb-duda:not(#dd0){--luz-cartao:#F3E7D6!important;--luz-borda:rgba(43,29,22,.18)!important;--luz-texto:#2B1D16!important}
 html.amb-duda:not(#dd0) .ti-gal small{color:#2B1D16!important}
+
+/* 17/12 · Sala Duda, BLOCO 3 (2): Duelo das sensações em 390 px. O nome de cada opção ficava no pé da carta, abaixo da dobra.
+   No app da Duda o nome vem em cima da foto e, enquanto as fotos dela não chegam, o quadro reservado fica mais baixo */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ti-par .rg-opf{display:flex!important;flex-direction:column!important}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ti-par .rg-opf .rg-cap{order:-1;position:static!important;background:none!important;padding:10px 10px 8px!important;color:#2B1D16!important;text-shadow:none!important}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ti-par .rg-opf .rg-ft:has(img[src^="data:image/svg+xml"]){aspect-ratio:4/3!important}
+/* (3) a plantinha no mapa da Fase 3: fundo azul-noite atrás da foto (nunca um círculo creme vazio) */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-planta img{background:#0A1128!important;object-fit:cover!important;display:block!important}

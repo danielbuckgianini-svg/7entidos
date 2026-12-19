@@ -91,6 +91,14 @@
      a plantinha), conferidas uma a uma em 16/12 (lista FOTOS_SEM_PESSOA).
      Quando chegar uma foto nova: salvar em app/duda/fotos/<mesmo nome da foto do app>.jpg e pôr o nome em FOTOS_DUDA. */
   var FOTOS_DUDA = [];
+  /* 18/12 · TESTE (Daniel, voz: "pode completar o app da Duda"): 54 das 54 fotos fracas já trocadas (9 a mais às 12h30, 3 às 13h, 9 às 13h15, 5 às 13h30) pelas do Depositphotos (plano do Daniel, nada pago a mais),
+     reduzidas para 900 px. As 4 que faltavam (passeio na praça, mão no avião, servida no restaurante, dar bom dia) foram baixadas de novo em L às 13h30, e o coringa 20 (feira na rua) ganhou outra foto, de uma mulher de uns 35 anos numa feira (887692046), no lugar da senhora grisalha. A tarja "Fotos trocar" continua, porque o resto do app ainda usa fotos grátis. */
+  FOTOS_DUDA = ["corpo-banho-quente-relaxando","corpo-jogo-ombros-aperta","corpo-jogo-ombros-solta","movimento-dancar-forro","movimento-hidroginastica","ouvir-roda-de-samba","sentir-encantada","tesouro-novela-ou-serie-no-sofa","tesouro-pao-quentinho-da-padaria","tesouro-passear-na-feira","f6n-05-coringa-05","f6n-08-coringa-08","f6n-40-domingo-almoco-familia","f6n-43-domingo-feira-artesanato","regua-almoco-de-domingo-com-a-familia-toda","regua-coloque-equilibrio","regua-esperar-na-fila-do-mercado","regua-massagem-nos-pes","regua-ouvir-o-mar-de-olhos-fechados","regua-pegar-a-correspondencia","regua-ruim-alguem-mastigando-de-boca-aberta","regua-ruim-barco-balancando","regua-ruim-barco-em-mar-agitado","regua-ruim-bichinhos-na-comida","regua-ruim-calcada-esburacada","regua-ruim-casa-com-cheiro-de-fechado","regua-ruim-cheiro-de-cigarro-na-roupa","regua-ruim-comer-algo-que-da-nojo","regua-ruim-enjoo-no-onibus-de-serra","regua-ruim-faca-raspando-na-garrafa","regua-ruim-ficar-presa-no-elevador","regua-ruim-mao-melada","regua-ruim-meia-molhada","regua-ruim-musica-de-elevador","regua-ruim-pisar-em-algo-gosmento","regua-ultimo-com-algo-pronto-no-fim","sit-perfume","sit-fotos","sit-hidro","sit-samba","ouvir-torcida-no-gol","teste-roda-de-samba-ao-vivo","teste-praia-vazia-de-manha-cedo","teste-gritando-no-gol-do-time","teste-almoco-de-familia-com-mesa-grande","regua-uma-conversa-rapida-na-fila","regua-ultimo-aprendendo-algo-novo","regua-ruim-gosto-amargo-que-nao-sai-da-boca","regua-ruim-esgoto-entrando-em-casa","teste-passeio-na-praca-do-bairro","teste-segurando-a-mao-de-alguem-no-aviao","teste-ser-servida-num-restaurante","regua-dar-bom-dia-para-o-pessoal-do-bairro","f6n-20-coringa-20"];
+  /* 17/12 · TESTE (Daniel, voz 01h00): fotos grátis do Pexels direto no app da Duda, lote por lote; o Nizan joga, valida e trocamos.
+     Só neste ramo de teste, nada no ar. Cada nome do app aponta para a foto escolhida no Pexels (licença grátis para uso comercial).
+     A lista vem de fotos/pexels-lote1.js (window.DUDA_PEXELS = { nome: id }). */
+  var PEXELS = window.DUDA_PEXELS || {};
+  function urlPexels(id){ return "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=900"; }
   var FOTOS_SEM_PESSOA = ["f6n-02-coringa-02","f6n-16-coringa-16","f6n-31-coringa-31","f6n-32-coringa-32","f6n-36-coringa-36","f6n-37-coringa-37","f6n-54-ajuste-som-silencio","f6n-60-bau-concha","f6n-61-bau-xicara","f6n-62-bau-fone","f6n-63-bau-livro","f6n-64-bau-ingresso","f6n-65-bau-tenis","f6n-66-bau-pincel","f6n-67-bau-novelo","f6n-68-bau-planta","f6n-69-bau-receita","f6n-70-bau-camera","f6n-71-bau-mapa","olhar-arco-iris","olhar-arvore-de-natal-acesa","olhar-bebe-sorrindo","olhar-cachoeira","olhar-cidade-iluminada-a-noite","olhar-feira-de-frutas-colorida","olhar-flores-coloridas","olhar-mar-azul","pele-grama-nos-pes","pele-mao-dada","pele-maos-dadas","plantinha-1-broto","plantinha-2-muda","plantinha-3-folhas","plantinha-4-botao-fechado","plantinha-5-abrindo","plantinha-6-flor","plantinha-7-flor-cheia","plantinha-8-flor-cheia-b","plantinha-traco-1","plantinha-traco-2","plantinha-traco-3","plantinha-traco-4","plantinha-traco-5","plantinha-traco-6","plantinha-traco-7","prato-arroz","prato-bife","prato-farofa","prato-feijao","prato-feijoada","prato-lasanha","prato-linguica","prato-mandioca","prato-ovo-frito","prato-pastel","prato-pure","prato-strogonoff","regua-coloque-olfato","regua-coloque-visao","regua-lugar-pertinho-de-casa","regua-mergulhar-no-mar","regua-motivo-jei","regua-olhar-as-estrelas-deitada","regua-pao-quentinho-com-manteiga","regua-pes-na-grama","regua-sentar-na-praca-e-olhar-o-movimento","regua-um-dia-nublado-sem-chuva","regua-ver-o-por-do-sol-de-frente-para-o-mar","sabor-acai","sabor-feijoada","sabor-fruta-gelada","sabor-lasanha","sabor-sonho-de-padaria","sit-feira","tesouro-ver-o-por-do-sol","teste-tipo-jardim","teste-tipo-lago-calmo","teste-tipo-mar-aberto","teste-tipo-raiz"];
   var TEM = {}, LIVRE = {};
   FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });
@@ -100,10 +108,10 @@
   var RESERVA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#F1E6D6"/><path d="M200 112c-26 0-44 22-44 46 26 0 44-20 44-46zm0 0c26 0 44 22 44 46-26 0-44-20-44-46zm0 0v84" fill="none" stroke="#8FA98B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
-    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : (LIVRE[nome] ? tudo : RESERVA); }); }
+    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : (PEXELS[nome] ? urlPexels(PEXELS[nome]) : (LIVRE[nome] ? tudo : RESERVA)); }); }
   window.DUDA_FOTO = fotoTroca;
   /* F7 · as fotos das surpresas: só as que não têm pessoa (ou as fotos novas da Duda); nada de espaço reservado como surpresa */
-  function f7Pode(f){ f = String(f || "").replace(/^.*\//, "").replace(/\.(png|jpe?g|webp)(\?.*)?$/i, ""); return !!LIVRE[f] || !!TEM[f]; }
+  function f7Pode(f){ f = String(f || "").replace(/^.*\//, "").replace(/\.(png|jpe?g|webp)(\?.*)?$/i, ""); return !!LIVRE[f] || !!TEM[f] || !!PEXELS[f]; }
   function f7Duda(){ try{
       var L = window.F7_FOTOS; if(L && !L._dd){ for(var i = L.length - 1; i >= 0; i--) if(!f7Pode(L[i])) L.splice(i, 1); L._dd = 1; }
       var NT = window.NOITE_FOTO_TEMA; if(NT && !NT._dd){ window.NOITE_FOTO_TEMA = function(){ var f = NT.apply(this, arguments); return f && f7Pode(f) ? f : null; }; window.NOITE_FOTO_TEMA._dd = 1; }
@@ -127,7 +135,7 @@
      troca uma vez, com passo a passo), o servidor ignora o campo e responde como sempre. */
   try{ var fetch0 = window.fetch; if(fetch0 && !fetch0._dd){ window.fetch = function(u, o){ try{
         var url = typeof u === "string" ? u : (u && u.url) || "";
-        if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "30 a 44"; o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
+        if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "30 a 44"; if(/\/f7(\?|$)/.test(url)) ddHumorNoPedido(b); o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
       }catch(e){} return fetch0.call(window, u, o); }; window.fetch._dd = 1; } }catch(e){}
 
   /* F1 · opções dos sentidos: saem as que eram só da Yara (foto antiga da família, passarinhos de manhã); a risada de criança fica,
@@ -289,7 +297,42 @@
   /* 15/12 13h (Vera) · fim da F3: "Sua régua está montada." vinha em duas telas seguidas. Na tela do resumo da Brisa ela sai */
   function lzRegua3(){ if(!document.querySelector('#palco .rsm[data-fase="3"]')) return;
     [].forEach.call(document.querySelectorAll("#palco h2"), function(h){ if(/^Sua régua está montada\.?$/.test((h.textContent || "").trim())) h.style.display = "none"; }); }
-  function extras(){ try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
+  /* ===== 17/12 · Sala Duda (teste de Ester, Vera e Rita, BLOCO 3), puxada para esta conta ===== */
+  /* (1) F7: a resposta do "Como você está?" muda a carta. Cansada, Preocupada ou Triste = surpresas leves e curtas
+     (no teste, "Cansada" trouxe cantar e mandar áudio). Duas travas, as duas só no app da Duda:
+     a) o pedido à IA leva o humor com o aviso "hoje só coisas leves, curtas e paradas" (no campo que a IA já lê, "como acordou hoje");
+     b) antes de guardar o dia, sai o que pede esforço ou exposição (cantar, dançar, gravar, mandar áudio, ligar, sair, arrumar)
+        e cada surpresa fica com no máximo 2 frases. A certeza (a nº 1) fica sempre. */
+  var DD_PESADO = /^(Cansada|Preocupada|Triste)/;
+  var DD_ESFORCO = /(cant[ae]|cantar|cantando|dan[cç][ae]|dan[cç]ar|grav[ae]|gravar|[áa]udio|lig(ue|ar) para|v[íi]deo-?chamada|sai[ar]? de casa|caminh(e|ar|ada)|corr(a|er|ida)|arrum(e|ar)|faxina|cozinh(e|ar)|convid(e|ar)|visit(e|ar)|festa|academia|exerc[íi]cio)/i;
+  function ddHumorHoje(){ try{ var h = JSON.parse(localStorage.getItem("dd_humor") || "null"); return h && h.dia === new Date().toDateString() ? h.p : ""; }catch(e){ return ""; } }
+  document.addEventListener("click", function(e){ var b = e.target && e.target.closest && e.target.closest("#f7epal button"); if(!b) return;
+    try{ localStorage.setItem("dd_humor", JSON.stringify({ p:b.getAttribute("data-p") || "", dia:new Date().toDateString() })); }catch(x){} }, true);
+  function ddHumorNoPedido(b){ var p = String(b.como_acordou || "") || ddHumorHoje(); if(!DD_PESADO.test(p)) return;
+    b.como_acordou = (p.split(",")[0] + " · hoje só surpresas leves, curtas e paradas").slice(0, 80); }
+  function ddDuasFrases(t){ var m = String(t || "").match(/[^.!?…]+[.!?…]+/g); return m && m.length > 2 ? m.slice(0, 2).join("").trim() : t; }
+  window.F7_ANTES_DE_GUARDAR = function(rei){ if(!DD_PESADO.test(ddHumorHoje())) return; var L = (rei && rei.sugestoes) || []; if(!L.length) return;
+    var fica = L.filter(function(g, i){ return i === 0 || g.certeza || g.tipo === "certeza" || !DD_ESFORCO.test(g.texto || ""); });
+    if(fica.length) rei.sugestoes = fica;
+    rei.sugestoes.forEach(function(g){ if(g.texto) g.texto = ddDuasFrases(g.texto); }); rei.ddLeve = true; };
+  /* (3) mapa da Fase 3: o círculo da plantinha ("Folhas novas · toque para ver") aparecia vazio. No app da Duda ele mostra
+     sempre a foto da plantinha da etapa (a mesma foto, sem pessoa), em fundo azul-noite, mesmo se a foto falhar ou virar desenho em traço */
+  var DD_PLANTA = ["plantinha-1-broto","plantinha-2-muda","plantinha-3-folhas","plantinha-4-botao-fechado"];
+  function ddPlanta(){ var bs = document.querySelectorAll("#palco .rg-planta"); for(var i = 0; i < bs.length; i++){ var b = bs[i];
+      var f = +((/(?:^|\s)f([1-4])(?:\s|$)/.exec(b.className) || [])[1] || 1), certo = (window.RG_CANVA || "") + DD_PLANTA[f - 1] + ".jpg";
+      var im = b.querySelector("img"); if(!im){ im = document.createElement("img"); im.alt = ""; b.insertBefore(im, b.firstChild); var ph = b.querySelector(".ph-canva"); if(ph) ph.remove(); }
+      var src = im.getAttribute("src") || ""; if(src.indexOf(DD_PLANTA[f - 1]) < 0){ im.setAttribute("src", certo); im.removeAttribute("data-semfoto"); } } }
+  /* (4) barra da prévia: "Atualizado 11/12 · Noite que acende" estava velha. No app da Duda ela mostra a data do último envio do app */
+  function ddSelo(){ var el = document.getElementById("seloPrev"); if(!el) return;
+    var d = new Date(document.lastModified), ok = !isNaN(d) && d.getFullYear() >= 2026, z = function(v){ return (v < 10 ? "0" : "") + v; };
+    var t = "Atualizado " + (ok ? z(d.getDate()) + "/" + z(d.getMonth() + 1) : "17/12") + " · app da Duda"; if(el.textContent !== t) el.textContent = t; }
+  /* 18/12 · tarjinha do Daniel ("deixa sempre uma tarjinha para a gente saber o que é provisório"): enquanto houver foto grátis do Pexels no app da Duda,
+     aparece no canto de cima "Fotos trocar". Não pega toque (o dedo passa por ela). Some sozinha quando a lista DUDA_PEXELS ficar vazia. */
+  function ddTarja(){ if(!Object.keys(PEXELS).length || document.getElementById("ddTarja") || !document.body) return;
+    var t = document.createElement("div"); t.id = "ddTarja"; t.setAttribute("aria-hidden", "true"); t.textContent = "\uD83C\uDFF7\uFE0F Fotos trocar";
+    t.style.cssText = "position:fixed;top:8px;right:8px;z-index:2147483000;pointer-events:none;background:#F5C542;color:#0A1128;font:700 18px/1.2 'Nunito Sans',sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.92";
+    document.body.appendChild(t); }
+  function extras(){ try{ ddTarja(); }catch(e){} try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
     var t = document.querySelector("#palco .infotit"); if(t && t.nextElementSibling && !t.nextElementSibling.classList.contains("dd-manda")){
     var p = document.createElement("p"); p.className = "dd-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12, Luzia): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */
