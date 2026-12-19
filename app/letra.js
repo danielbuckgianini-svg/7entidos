@@ -72,6 +72,7 @@ function topo(){
   if (typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) { MIN[2] = 8; MIN[3] = 7; MIN[6] = 3; }   /* 11/12 · encurtar: F2 sem 2 momentos de 1 min; F3 ~6-7 min (análise do Vicente) */
   if (window.NOVA_F6) MIN[6] = 3;   /* 13/12 · teste Ester/Daniel: a F6 nova (4 jogos, 19 toques) leva ~2,5 min; antes dizia 8 */
   if (typeof CORR !== "undefined" && CORR && !(typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA)) MIN[5] = 4;   /* 13/12 · Sala 33 · F5 curta: 10 duplas, ~4 min */   /* 12/12 · a nova Fase 6 (só na prévia): ~8 min */
+  if(n === 6 && !window.AMBIENTE && window.NOVA_F6 && typeof window.f6nConta === "function"){ var c6 = window.f6nConta(); if(c6) conta = c6; }   /* 19/12 · rejogo da Yara: a F6 conta os jogos, não "uns 3 min" */
   conta = conta || ("uns " + MIN[n] + " min");   /* 13/12 · Teste dos oito (5): "uns 8 min · 3 de 7 jogos" quebrava em 2 linhas no celular; na Fase 2 fica só "3 de 7 jogos" */
   var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && proprio) return;

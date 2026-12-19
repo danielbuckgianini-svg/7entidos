@@ -383,7 +383,24 @@ var SENT_PRE = { visao:"olhar", audicao:"ouvir", olfato:"cheiro", paladar:"sabor
    só vale foto com pelo menos uma palavra forte em comum (palavra de sentido sozinha, como "som", não escolhe foto);
    sem tema em comum, uma foto calma que não contradiz a frase (antes: uma foto qualquer do sentido, ou o mar por padrão) */
 var NEUTRAS = ["olhar-flores-coloridas.png","ouvir-passarinhos-de-manha.png","corpo-respirar-fundo.png","olhar-arco-iris.png","corpo-pes-para-cima-no-fim-do-dia.png"];
+/* 19/12 · rejogo da Yara (Daniel): as fotos não batiam com o texto (a frase fala das amigas e a foto mostra ela sozinha na praia; "na hora do café, cante"
+   vinha com a foto da louça; passarinhos vinha com a taça de vinho do almoço; "ligue para a sua irmã" vinha com uma foto qualquer).
+   Só no app da Yara: quem a frase cita (amigas, netos, irmã, mãe, filha) e o assunto principal escolhem a foto antes do tema. */
+var FOTO_YARA = [
+  [/passarinh|p[aá]ssaros?\b/i, "ouvir-passarinhos-de-manha.png"],
+  [/caf[eé].*(amiga|vizinha)|(amiga|vizinha).*caf[eé]/i, "regua-tomar-um-cafe-com-a-vizinha.png"],
+  [/\bamigas?\b/i, "regua-rir-muito-com-as-amigas.png"],
+  [/\bnet[oa]s?\b/i, "ouvir-risada-de-crianca.png"],
+  [/(lig(ue|ar|a)|mensagem|telefone).*\b(irm[ãa]|m[ãa]e|filh[ao]s?|prima|tia)(?![a-zà-ú])|\b(irm[ãa]|m[ãa]e|filh[ao]s?|prima|tia)(?![a-zà-ú]).*(lig(ue|ar|a)|mensagem|telefone)/i, "regua-receber-uma-mensagem-carinhosa.png"],
+  [/\b(irm[ãa]|m[ãa]e|filh[ao]s?|prima|tia)(?![a-zà-ú])/i, "tesouro-bater-papo-com-alguem-querido.png"],
+  [/caf[eé].*(cant|m[uú]sica)|(cant|m[uú]sica).*caf[eé]/i, "tesouro-cafe-passado-na-hora.png"]
+];
+function FOTO_VER(){ return window.AMBIENTE ? 2 : 3; }   /* 19/12: na Yara, as fotos guardadas antes da regra nova são escolhidas de novo uma vez */
+function fotoYara(g, usadas){ if(window.AMBIENTE) return null; var t = String(g.texto || ""), L = window.F7_FOTOS || [];
+  for(var i = 0; i < FOTO_YARA.length; i++){ var f = FOTO_YARA[i][1]; if(FOTO_YARA[i][0].test(t) && !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0) return { f:f, como:"quem e o que a frase diz (Yara)" }; }
+  return null; }
 function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
+  { var fy = fotoYara(g, usadas); if(fy) return fy; }
   if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA){ var ft = NOITE_FOTO_TEMA(g.texto); if(ft && COM_HOMEM[ft]) ft = TROCA_TEMA[ft] || null; if(ft && !usadas[ft]) return { f:ft, como:"tema da frase" };
     /* 13/12 · Sala 33 C: carta de noite com a foto de noite já usada no dia → a outra foto de noite, nunca uma de dia */
     if(window.NOITE_EH_NOITE && NOITE_EH_NOITE(g.texto)){ var fn = (window.NOITE_FOTOS_NOITE || []).filter(function(f){ return !usadas[f]; })[0]; if(fn) return { f:fn, como:"noite" }; } }   /* 11/12 · Elias 2 */
@@ -403,7 +420,7 @@ function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return nu
   if(!L.length) L = I.fotos.filter(function(f){ return !usadas[f.f]; });
   return L.length ? { f:L[hashT(String(g.id || g.texto)) % L.length].f, como:pre ? "sentido" : "geral" } : null; }
 /* as fotos do dia: em ordem, sem repetir */
-function fotosDoDia(L){ var usadas = {}; (L || []).forEach(function(g){ if(g.foto && g.fotoV === 2 && !COM_HOMEM[g.foto]){ usadas[g.foto] = 1; return; } var r = escolheFoto(g, usadas); if(r){ g.foto = r.f; g.fotoComo = r.como; g.fotoV = 2; usadas[r.f] = 1; } }); }
+function fotosDoDia(L){ var usadas = {}; (L || []).forEach(function(g){ if(g.foto && g.fotoV === FOTO_VER() && !COM_HOMEM[g.foto]){ usadas[g.foto] = 1; return; } var r = escolheFoto(g, usadas); if(r){ g.foto = r.f; g.fotoComo = r.como; g.fotoV = FOTO_VER(); usadas[r.f] = 1; } }); }
 window.F7_FOTO_TESTE = function(textos){ return textos.map(function(t, i){ var r = escolheFoto({ id:"t" + i, texto:t }, {}) || {}; return { texto:t, foto:r.f, como:r.como }; }); };
 function fotoDe(g){ return img("fotos-canva/" + (g.foto && !COM_HOMEM[g.foto] ? g.foto : "olhar-flores-coloridas.png")); }   /* item 11: sem foto, uma calma (antes o mar: nem todo mundo mora na praia) */
 /* BLOCO 2 · o momento da revelação: uma tela inteira, por cima de tudo (o topo do app não tampa a carta), com o baú aberto embaixo */
@@ -496,7 +513,7 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
   (d0.rei ? Promise.resolve(d0.rei) : pedeAoRei(s).then(guardaRei)).then(function(r){
     var s2 = ler(), d2 = dia(s2), L = ((d2.rei || {}).sugestoes) || [], i0 = -1, html;
     L.forEach(function(g, k){ if(i0 < 0 && g && g.texto && !ecoF6(g.texto)) i0 = k; });
-    if(i0 >= 0){ if(L.some(function(g){ return g.fotoV !== 2 || COM_HOMEM[g.foto]; })) fotosDoDia(L);
+    if(i0 >= 0){ if(L.some(function(g){ return g.fotoV !== FOTO_VER() || COM_HOMEM[g.foto]; })) fotosDoDia(L);
       if(i0 > 0){ var g0 = L.splice(i0, 1)[0]; L.unshift(g0); }   /* a que não repete a F6 vai na frente */
       if(!d2.abertas){ d2.abertas = 1; d2.vendo = null; }
       grava(s2);
@@ -597,7 +614,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!d.rei){ mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia("Preparando a sua carta…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
     return pedeAoRei(s).then(function(r){ guardaRei(r); f7eManha(); }); }   /* 12/12 · erro22: o mesmo guardar da abertura do baú (guardaRei) */
   var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · ' + periodo() + '</div>';
-  if(r.sugestoes.some(function(g){ return g.fotoV !== 2 || COM_HOMEM[g.foto]; })){ fotosDoDia(r.sugestoes); grava(s); }   /* BLOCO 4: a foto de cada surpresa fica guardada com ela */
+  if(r.sugestoes.some(function(g){ return g.fotoV !== FOTO_VER() || COM_HOMEM[g.foto]; })){ fotosDoDia(r.sugestoes); grava(s); }   /* BLOCO 4: a foto de cada surpresa fica guardada com ela */
   var bauTopo = window.BAU_IMG ? '<div style="max-width:150px;margin:0 auto">' + window.BAU_IMG(7) + '</div>' : '';
   function cartaHtml(g, i, grande){ var rr = resp[g.id] || {}, h = '';
     var cls = "f7e-carta" + (g.dourada ? " dourada" : g.tipo === "longe" ? " longe" : "") + (rr.feito || rr.hoje || rr.naoQuero ? " feita" : "") + (grande ? " grande" : "");
