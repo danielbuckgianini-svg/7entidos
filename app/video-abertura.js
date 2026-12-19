@@ -61,7 +61,7 @@ var PUB = (function(){ var q = location.search, k = "7e_publico", v = "";
 var LUZ = PUB === "luzia";
 var VID, CAPA, CARTA;
 function usaPub(p){ LUZ = p === "luzia"; var DUDA = p === "duda";
-  VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : DUDA ? "video-abertura-duda-v2.mp4" : "video-abertura-v10-16.mp4");   /* 17/12 · Sala da Yara (escolha 5): a Yara usa a cópia com o som em -16 LUFS (a v10 estava em -13,9; imagem igual) */ CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : DUDA ? "video-abertura-capa-duda.jpg" : "video-abertura-capa.jpg"); CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg"); }
+  VID = PASTA + (LUZ ? "video-abertura-luzia-v1.mp4" : DUDA ? "video-abertura-duda-v2.mp4" : "video-abertura-v11-caminho-16.mp4");   /* 19/12 · Daniel por voz 14h10 ("ok, liberado"): a Yara usa o vídeo com o caminho novo das 7 fases (imagens aprovadas 19/12 10h02), -16 LUFS */   /* 17/12 · Sala da Yara (escolha 5): a Yara usa a cópia com o som em -16 LUFS (a v10 estava em -13,9; imagem igual) */ CAPA = PASTA + (LUZ ? "video-abertura-capa-luzia.jpg" : DUDA ? "video-abertura-capa-duda.jpg" : "video-abertura-capa.jpg"); CARTA = PASTA + (LUZ ? "eco-fase7-carta-luzia.jpg" : "eco-fase7-carta.jpg"); }
 usaPub(PUB);
 /* 11/12 14h30 · Daniel (URGENTE_1423): o vídeo vem PELA IDADE. Ela toca no ano em que nasceu e logo depois vê o vídeo do grupo dela.
    Tabela fácil de trocar: cada faixa de idade → vídeo. Fora da tabela (ou "Prefiro não dizer"): Yara.
