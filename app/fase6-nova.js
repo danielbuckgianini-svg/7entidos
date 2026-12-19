@@ -408,6 +408,8 @@ function passo(){ var s = ler(); if(!s) return window.f6Validacao(); topo();
   if(p === "retratos") return retratos(s);
   return porta(s); }
 window.f6nPasso = passo;
+/* 19/12 · rejogo da Yara (Daniel): o topo dizia "uns 3 min" o tempo todo e a fase demora mais. No app da Yara o topo conta os jogos ("2 de 4 jogos"), como na Fase 2. */
+window.f6nConta = function(){ try{ var s = ler(); if(!s) return ""; var tot = PASSOS.length - 1, k = Math.min(tot, (s.passo || 0) + 1); return k + " de " + tot + " jogos"; }catch(x){ return ""; } };
 
 /* ---------- a) Dois domingos ---------- */
 function domingos(s){ var C = chances(s), resto = DOMINGOS.filter(function(d){ return s.dom.vistas.indexOf(d.id) < 0; });

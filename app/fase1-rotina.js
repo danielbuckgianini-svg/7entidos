@@ -75,6 +75,10 @@ const css2 = document.createElement("style"); css2.textContent = `
 .rt-chips.rt-2 button{justify-content:center;text-align:center;padding:10px 10px;line-height:1.2}`;
 document.head.appendChild(css2);
 const NA_RT = typeof NOITE_ACENDE !== "undefined" && !!NOITE_ACENDE;
-window.tela_rotina = function(){ NA_RT ? telaUnica() : tela1(); };
+/* 19/12 · rejogo da Yara (Daniel): o "Pular" fixo cobria "Vou à igreja". Só no app da Yara, nesta tela ele desce para depois do "Seguir", fora de cima das opções. */
+const css3 = document.createElement("style"); css3.textContent = `
+html body.rt-yara:has(#rtc) #pularbtn:not(#x0):not(#x1):not(#x2):not([hidden]){position:static!important;transform:none!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;display:flex!important;width:fit-content!important;margin:8px auto calc(28px + env(safe-area-inset-bottom))!important}`;
+document.head.appendChild(css3);
+window.tela_rotina = function(){ try{ document.body.classList.toggle("rt-yara", !window.AMBIENTE); }catch(e){} NA_RT ? telaUnica() : tela1(); };
 if(typeof PULAVEIS!=="undefined" && !PULAVEIS.includes("rotina")) PULAVEIS.push("rotina");
 })();
