@@ -2077,7 +2077,7 @@ function viagem(c,id,s,depois,titulo){ const L=trechos(id), LG=LEGV[id]; let i=0
     const bx=document.createElement("div"); bx.className="vtempo"; bx.innerHTML='<div class="vbarra" aria-hidden="true"><i></i></div><p class="vfalta" aria-live="off"></p>'; area.insertBefore(bx,area.querySelector("#vpula"));
     const ini0=AUDIO_INICIO[id]||0, total=(AUDIO_VIAGEM[id]&&LG&&LG.length)?Math.max(5,LG[LG.length-1][1]-ini0+.7):L.reduce((a,x)=>a+Math.max(2.5,x.t.split(/\s+/).length*.45)+x.p,0);
     const bi=bx.querySelector("i"), fa=bx.querySelector(".vfalta");
-    { const ol=area.querySelector(".olhos"); if(ol){ const mn=Math.max(1,Math.round(total/60)); ol.insertAdjacentHTML("beforebegin",`<p class="vleva">Isso leva ${total<45?"uns "+(Math.round(total/5)*5)+" segundos":total<90?"1 minuto":"uns "+mn+" minutos"}.</p>`); } }   /* 10/12 · hackathon, trava 4: ela sabe quanto dura antes de fechar os olhos. 12/12: menos de 45 s diz os segundos (o limão dizia "1 minuto" e dura uns 20 s) */
+    { const ol=area.querySelector(".olhos"); if(ol){ const mn=Math.max(1,Math.round(total/60)); ol.insertAdjacentHTML("beforebegin",`<p class="vleva">Isso leva ${(!window.AMBIENTE?total<57.5:total<45)?"uns "+(Math.round(total/5)*5)+" segundos":total<90?"1 minuto":"uns "+mn+" minutos"}.</p>`); } }   /* 10/12 · hackathon, trava 4: ela sabe quanto dura antes de fechar os olhos. 12/12: menos de 45 s diz os segundos (o limão dizia "1 minuto" e dura uns 20 s) */
     const pinta=()=>{ if(acabou||!document.body.contains(bx)) return clearInterval(vt); const pass=(au&&tocou)?Math.max(0,au.currentTime-ini0):(Date.now()-t0)/1000, f=Math.min(1,pass/total);
       bi.style.width=(f*100).toFixed(1)+"%"; const falta=Math.max(0,Math.ceil(total-pass)); fa.textContent=falta>0?"Faltam "+falta+" s":"Quase lá"; };
     const vt=setInterval(pinta,500); pinta(); }
@@ -3337,7 +3337,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=17"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=6"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=16"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=16"><\/script>')</script>
@@ -3358,10 +3358,10 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 08/12 · SÓ NA PRÉVIA: a Fase 6 jeito Akinator (fora da prévia continua a fase6.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-akinator.js?v=37"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a nova Fase 6 e o Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=10"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=11"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=50"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=51"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=6"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
@@ -3375,12 +3375,12 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'trilhas.js?v=9"><\/script>')</script>
 <!-- 08/12 · efeitos sonoros escolhidos pelo Daniel (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'sons-efeitos.js?v=8"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=2"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'conversa.js?v=3"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'limpa-teste.js?v=3"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 1 (SÓ NA PRÉVIA): três luzes pelo relógio do celular (manhã, tarde, noite). Conferir com ?previa&luz=manha|tarde|noite -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'luzes.js?v=4"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 2 (SÓ NA PRÉVIA): letra (Fraunces + Atkinson), Voltar e Pular em texto, topo "Fase N · nome" + plantinha -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=9"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'letra.js?v=10"><\/script>')</script>
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 3 (SÓ NA PRÉVIA): telas de escolha com fotos grandes, nome embaixo, linha dos 7 sentidos, pergunta com o nome -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'identidade3.js?v=1"><\/script>')</script>
 <!-- 10/12 · VÍDEO DE ABERTURA + ECO NA PORTA DA FASE 3 (SÓ NA PRÉVIA): pendência video-app-v2-encanto-1012 -->

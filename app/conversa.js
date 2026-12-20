@@ -89,11 +89,12 @@ function abre(campo){
   document.body.appendChild(d);
   aberto = { campo:campo, conf:c, d:d };
   var ta = d.querySelector("textarea"), bt = d.querySelector(".cv-bt");
+  if(!window.AMBIENTE) ta.setAttribute("enterkeyhint", "send");
   ta.value = campo.value || "";
   function ajusta(){ ta.style.height = "auto"; ta.style.height = Math.min(180, ta.scrollHeight) + "px"; modo(); }
   function modo(){ var tem = ta.value.trim().length > 0 || !FALA; bt.innerHTML = tem ? ENVIA : MIC; bt.setAttribute("aria-label", tem ? "Enviar" : "Segure para falar"); bt.dataset.m = tem ? "envia" : "mic"; }
   ta.addEventListener("input", ajusta); ajusta();
-  ta.addEventListener("keydown", function(ev){ if(ev.key === "Enter" && !ev.shiftKey && c.curto){ ev.preventDefault(); envia(ta.value); } });
+  ta.addEventListener("keydown", function(ev){ if(ev.key === "Enter" && !ev.shiftKey && (c.curto || (!window.AMBIENTE && ta.value.trim()))){ /* 19/12 · rejogo da Yara: no app da Yara o Enter envia (Shift+Enter pula linha) */ ev.preventDefault(); envia(ta.value); } });
   d.querySelector(".cv-volta").addEventListener("click", function(){ fecha(); });
   /* o botão: com texto, envia; sem texto, é o microfone de segurar e soltar */
   bt.addEventListener("click", function(){ if(bt.dataset.m === "envia") envia(ta.value); else if(!aberto.rec) dica(); });
