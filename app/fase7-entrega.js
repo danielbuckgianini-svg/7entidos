@@ -614,6 +614,12 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!d.manha) return perguntaSente("manha");
   if(cartaMesPendente(s)) return f7eCartaMes();   /* 10/12 · Íris 8: a carta do mês no 30º dia DELA */
   if(!d.rei && d.volta == null){ d.volta = faltou(s) >= 1; grava(s); }   /* 10/12 · Íris 6 */
+  /* 21/12 16h04 · Daniel (trava depois da 1ª surpresa): pagou a Recarga depois da surpresa grátis do dia → as outras de hoje chegam já.
+     A que ela já viu fica em 1º lugar; o Rei prepara as que faltam. */
+  if(d.rei && !d.reiRecarga && quantas() > 1 && (d.rei.sugestoes || []).length < quantas()){ d.reiRecarga = { primeira:(d.rei.sugestoes || [])[0] || null, abertas:d.abertas || 0 }; d.rei = null; grava(s); }
+  if(d.rei && d.reiRecarga && !d.reiRecarga.ok){ var p0 = d.reiRecarga.primeira;
+    if(p0) d.rei.sugestoes = [p0].concat((d.rei.sugestoes || []).filter(function(g){ return g && g.id !== p0.id; })).slice(0, quantas());
+    d.abertas = Math.max(d.abertas || 0, d.reiRecarga.abertas); d.reiRecarga.ok = 1; grava(s); }
   if(!d.rei){ mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia("Preparando a sua carta…") + '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" id="f7eesp" aria-live="polite"></p>'); esperaViva("f7eesp");
     return pedeAoRei(s).then(function(r){ guardaRei(r); f7eManha(); }); }   /* 12/12 · erro22: o mesmo guardar da abertura do baú (guardaRei) */
   var r = d.rei, resp = d.resp || {}, N = r.sugestoes.length, ab = Math.min(d.abertas || 0, N), html = '<div class="rot">Fase 7 · ' + periodo() + '</div>';
@@ -1123,4 +1129,31 @@ window.f7eDemoRitual = function(){ var s = ler(), d = dia(s); s.cartinha = null;
   if(!s.chave) return window.f7Chave(); window.f7eGira(); };
 /* a entrada da Fase 7 na prévia */
 window.f7Home = function(){ var s = ler(); if(!s.chave) return window.f7Chave(); if(!s.cartinha) return window.f7eCartinha(); return window.f7eManha(); };
+/* 21/12 16h04 · Daniel: "vamos manter a trava depois da primeira surpresa".
+   Sem Recarga, depois da surpresa do dia (a tela "Amanhã tem mais guardado pra você"), a tela da Recarga abre sozinha UMA vez por dia,
+   com "Agora não". Na tela fica um botão "Receber mais surpresas" para quem quiser depois. Sem Recarga: 1 surpresa por dia, de graça.
+   No app da Google Play, a tela é a da loja (planos.js decide o canal; nada de Pix lá dentro). */
+(function(){
+  var K = "7e_trava_surpresa", tm = null;
+  function gratis(){ try{ return !!window.LIB && LIB.plano().tipo === "gratis"; }catch(x){ return false; } }
+  function confere(){
+    if(!gratis() || !window.PLANOS || !PLANOS.abre) return;
+    var c = document.querySelector("#palco .cena:not(.sai)") || document.getElementById("palco"); if(!c) return;
+    if(!/Amanhã tem mais guardado/.test(c.textContent || "")) return;
+    if(!c.querySelector(".f7e-recarga")){ var bts = c.querySelectorAll("button"), ult = bts.length ? bts[bts.length - 1] : null;
+      var b = document.createElement("button"); b.type = "button"; b.className = "f7e-mais f7e-recarga"; b.textContent = "Receber mais surpresas";
+      b.onclick = function(){ tq(); PLANOS.abre("surpresa"); };
+      if(ult && ult.parentNode) ult.parentNode.insertBefore(b, ult.nextSibling); else c.appendChild(b); }
+    if(document.getElementById("pl-tela")) return;
+    var v = {}; try{ v = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(x){}
+    var h = hoje(ler()); if(v.dia === h) return;
+    v.dia = h; v.vezes = (v.vezes || 0) + 1; try{ localStorage.setItem(K, JSON.stringify(v)); }catch(x){}
+    setTimeout(function(){ if(!document.getElementById("pl-tela") && gratis()) PLANOS.abre("surpresa"); }, 1500);
+  }
+  function liga(){ var pal = document.getElementById("palco"); if(!pal) return setTimeout(liga, 500);
+    new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(confere, 250); }).observe(pal, { childList:true, subtree:true }); confere(); }
+  liga();
+  /* pagou com a tela da surpresa aberta: volta para a Fase 7, que já prepara as outras de hoje */
+  window.addEventListener("7e-plano", function(){ setTimeout(function(){ try{ if(!gratis() && document.querySelector("#palco .f7e-recarga") && !document.getElementById("pl-tela")) window.f7eManha(); }catch(x){} }, 400); });
+})();
 })();

@@ -138,17 +138,17 @@ function cartaoRecarga(cn){
   var NA = typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE;
   /* 11/12 · tela 15 na Noite que acende (correção do Bloco 6): 2 linhas com um ponto dourado no lugar do emoji; o "Não renova sozinha" fica logo acima do botão, sem a frase repetida (preço e pagamento iguais) */
   var lista = '<ul class="pl-itens pl-ganha' + (NA ? ' pl-na' : '') + '">' + [
-      ["✦", "As 5 fases que faltam (Fases 3 a 7)"] ].concat(NA
-        ? [["☀", "O baú e uma surpresa sua, todo dia"]]
+      ["✦", "3 surpresas por dia, todo dia"] ].concat(NA   /* 21/12 16h04 · Daniel: as fases são grátis; a Recarga é para as próximas surpresas */
+        ? [["☀", "Tudo o que você fez fica com você"]]
         : [["☀", "A companhia do dia, na Fase 7"], ["♥", "Tudo o que você fez fica com você"]]).map(function(x){
     return '<li class="on"><i aria-hidden="true">' + (NA ? '<span class="pl-pt"></span>' : ic7(x[0])) + '</i><span><b>' + x[1] + '</b></span></li>'; }).join("") + '</ul>';
   if(cn === "procura") return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' + lista +
     '<button type="button" class="pl-bt" data-acao="procura">Quero a Recarga</button></article>';
-  var como = cn === "play" ? "Pagamento pelo Google Play, em 1 toque. As fases abrem na hora." : "Pagamento por Pix. Assim que o Pix cair, as fases abrem.";
+  var como = cn === "play" ? "Pagamento pelo Google Play, em 1 toque. A Recarga liga na hora." : "Pagamento por Pix. Assim que o Pix cair, a Recarga liga.";   /* 21/12 16h04: as fases já são grátis */
   return '<article class="pl-c pl-recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
     '<div class="pl-valor"><div class="pl-preco pl-preco-r' + (cn === "play" && !g ? " pl-carrega" : "") + '"><b>' + preco + '</b></div><p class="pl-por">por 30 dias</p></div>' +
     lista + (NA ? '<p class="pl-conf pl-na-conf">↺ Não renova sozinha. Sem susto.</p>' : '<p class="pl-conf">Paga uma vez, vale 30 dias. Sem renovação automática.</p>') +
-    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !g ? " disabled" : "") + '>Abrir as fases</button>' +
+    '<button type="button" class="pl-bt" data-acao="compra"' + (cn === "play" && !g ? " disabled" : "") + '>Quero a Recarga</button>' +
     '<p class="pl-como">' + como + '</p>' +
     '<p class="pl-erro" role="status" aria-live="polite"></p></article>';
 }
@@ -157,13 +157,16 @@ function cartaoRecarga(cn){
 var NOME_FASE = ["","Escolhas","Jogos","A sua régua","Motivos","Testes","Validação","Sensações do dia"];
 function titulo(origem, extra){
   if(origem === "hall"){ var n = extra || 0; return n === 1 ? "Você já tem 1 sensação esperando no seu Hall." : "Você já tem " + n + " sensações esperando no seu Hall."; }
-  if(soRecarga() && (origem === "fimF2" || origem === "porta" || origem === "hall")) return "Gostou? As Fases 3 a 7 te esperam.";
+  if(soRecarga() && (origem === "surpresa" || origem === "fimF2" || origem === "porta" || origem === "hall")) return "Para receber as próximas surpresas";   /* 21/12 16h04 · Daniel */
   if(origem === "fimF2") return "Imagine com as 7 fases.";
   if(origem === "porta") return "A Fase " + extra + " está esperando por você.";
   if(origem === "botao_premium") return extra && extra.soPremium ? "Do Pro para o Premium." : "Escolha o seu ritmo.";
   return "Escolha o seu ritmo.";
 }
-function subtitulo(origem, extra){
+function subtitulo(origem, extra, cn){
+  /* 21/12 16h04 · Daniel: a trava fica logo depois da 1ª surpresa. No navegador o preço e o Pix; no app da Google Play, o preço vem da loja (nada de Pix lá). */
+  if(soRecarga() && !(origem === "botao_premium" && extra && extra.soPremium))
+    return (cn === "web" ? "Recarga " + RECARGA_PIX + " por 30 dias, no Pix." : "Recarga de 30 dias.") + " Sem Recarga, você continua com 1 surpresa por dia, de graça.";
   if(soRecarga() && !(origem === "botao_premium" && extra && extra.soPremium)){
     if(origem === "hall") return "Com a Recarga, o Hall abre cheio, com tudo o que você guardou.";
     if(origem === "fimF2") return "Você fez as Fases 1 e 2. Com a Recarga, as Fases 3 a 7 abrem e as sensações chegam todo dia.";
@@ -211,7 +214,7 @@ function monta(origem, extra, cn){
   o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div>' +
     '<button type="button" class="pl-x" data-acao="fecha" aria-label="Fechar">×</button>' +
     '<div class="pl-miolo"><header class="pl-cab"><h2 id="pl-tit">' + titulo(origem, extra) + '</h2><p class="pl-sub">' +
-        (cn === "procura" ? (soRecarga() ? "A Recarga está chegando aqui no app. Deixe um contato, e a gente te avisa quando liberar." : "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar.") : subtitulo(origem, extra)) + '</p></header>' + (window.GRATIS_AVISO ? GRATIS_AVISO() : "") +
+        (cn === "procura" ? (soRecarga() ? "A Recarga está chegando aqui no app. Deixe um contato, e a gente te avisa quando liberar." : "Os planos Pro e Premium estão chegando aqui no app. Escolha o que você quer, e a gente te avisa quando liberar.") : subtitulo(origem, extra, cn)) + '</p></header>' + (window.GRATIS_AVISO ? GRATIS_AVISO() : "") +
       (soRecarga() && !(extra && extra.soPremium) ? '<div class="pl-um">' + cartaoRecarga(cn) + '</div>' :
       '<div class="pl-um">' + cartao("premium", cn) + (cn === "procura" ? "" : confianca(cn)) + '</div>' +
       (extra && extra.soPremium ? '' : '<button type="button" class="pl-outros" data-acao="outros" aria-expanded="false">Ver outros planos</button>' +
@@ -238,19 +241,27 @@ function monta(origem, extra, cn){
     if(b.dataset.acao === "procura" && qual){ tq(); return procura(qual, o); }
   });
   setTimeout(function(){ var x = o.querySelector(".pl-x"); if(x) x.focus({ preventScroll:true }); }, 50);
-  try{ if(typeof gtag === "function") gtag("event", "planos_aberta", { origem:origem, canal:cn }); }catch(e){}
+  try{ if(typeof gtag === "function") gtag("event", "planos_aberta", { origem:origem, canal:cn, app:appAmb() }); }catch(e){}
+  mede("trava_vista", { origem:origem, canal:cn });
 }
 
+/* 21/12 16h04 · Daniel: medir por etiqueta (Yara, Luzia, Duda): viu a trava, tocou em pagar, gerou Pix, pagou.
+   Aqui: trava_vista e trava_pagar (e o pagamento pelo Google). Gerou e pagou o Pix: na página /planos (plano_pix_gerado e plano_pix_pago, com o mesmo app). */
+function appAmb(){ try{ return window.AMBIENTE || localStorage.getItem("7e_ambiente") || "yara"; }catch(e){ return "yara"; } }
+function mede(ev, extra){ extra = extra || {}; extra.app = appAmb();
+  try{ if(typeof gtag === "function") gtag("event", ev, extra); }catch(e){}
+  try{ if(typeof registraPassoApp === "function") registraPassoApp(ev, extra); }catch(e){} }
 var MSG = { rede:"Sem conexão agora. Confira a internet e tente de novo.", pendente:"O Google ainda está confirmando o pagamento. Assim que confirmar, a Recarga liga sozinha.",
   outro:"Não deu certo agora. Tente de novo daqui a pouco.", sem_play:"A compra não está disponível nesta versão do app." };
 function compra(p, c, cn, origem, cx){
+  mede("trava_pagar", { origem:origem, canal:cn });
   if(cn === "play"){
     if(!playDisponivel()) return;
     var bt = cx.querySelector("[data-acao=compra]"), er = cx.querySelector(".pl-erro"), txt = bt.textContent;
     bt.disabled = true; bt.textContent = "Abrindo o Google Play…"; er.textContent = "";
     return PLANOS_PLAY.comprar(SKU[p][c]).then(function(r){
       bt.disabled = false; bt.textContent = txt;
-      if(r && r.ok){ try{ window.PREMIUM_BTN && PREMIUM_BTN.comprou(origem, r.tipo || p); }catch(x){} fecha(); obrigado(r.tipo || p, r.ate); return; }
+      if(r && r.ok){ try{ window.PREMIUM_BTN && PREMIUM_BTN.comprou(origem, r.tipo || p); }catch(x){} mede("trava_pago_play", { origem:origem }); fecha(); obrigado(r.tipo || p, r.ate); return; }
       if(r && r.erro !== "desistiu") er.textContent = MSG[r.erro] || MSG.outro;   /* desistiu: volta sem mensagem, sem insistir */
     });
   }
@@ -261,7 +272,7 @@ function compra(p, c, cn, origem, cx){
 }
 function obrigado(p, ate){
   var d = document.createElement("div"); d.id = "pl-tela"; d.className = "pl-ok";
-  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo">' + (soRecarga() ? '<img class="pl-medalhao" src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + 'assets/medalhao-96.webp" alt="" width="96" height="96"><h2>Pronto! A Fase 3 já abriu.</h2>' : '<h2>Pronto! Seu ' + NOME[p] + ' está ativo.</h2>') +
+  d.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo">' + (soRecarga() ? '<img class="pl-medalhao" src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + 'assets/medalhao-96.webp" alt="" width="96" height="96"><h2>Pronto! Sua Recarga está ligada.</h2>' : '<h2>Pronto! Seu ' + NOME[p] + ' está ativo.</h2>') +
     (ate ? '<p class="pl-seu">' + (soRecarga() ? 'Sua Recarga vale até <b>' : 'Seu plano: <b>' + NOME[p] + ' até ') + dataCurta(Date.parse(ate)) + '</b></p>' : linhaPlano()) +
     '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button></div>';
   d.addEventListener("click", function(e){ if(e.target.closest("[data-acao=fecha]")){ tq(); d.remove(); document.body.classList.remove("pl-aberta"); try{ if(typeof window.jfSegue === "function") jfSegue(); }catch(x){} } });

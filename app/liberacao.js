@@ -189,7 +189,10 @@ function androidApp(){
 }
 function regraNova(){
   var pv = previa(); if(pv.regra === "nova") return true; if(pv.regra === "antiga") return false;   /* só na prévia */
-  return true;   /* 02/12 (Daniel, última decisão): em todo lugar, já hoje. No Android sem a compra do Google, a porta mostra o teste de procura. */
+  /* 21/12 16h04 · Daniel ("vamos manter a trava depois da primeira surpresa"): a trava do fim da Fase 2 SAI para todo mundo
+     (também para quem já tinha ficado travada na F2). As Fases 1 a 7 são grátis, na régua do Grátis, e a 1ª surpresa do baú também.
+     A Recarga aparece logo DEPOIS da 1ª surpresa da Fase 7 (trava-surpresa.js). Sem Recarga: 1 surpresa por dia (fase7-entrega.js). */
+  return false;
 }
 function comecouFase(n){ var c = ler("7e_liberacao_comecou") || {}; return c[n] != null; }
 /* 02/12 (Daniel): "quem já fez a Fase 3 fica de graça": conta também quem já tem respostas da régua ou dos motivos guardadas no celular */

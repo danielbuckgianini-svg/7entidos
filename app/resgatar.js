@@ -172,8 +172,8 @@
     fecha(); var pl = document.getElementById("pl-tela"); if(pl){ pl.remove(); document.body.classList.remove("pl-aberta"); }
     var o = document.createElement("div"); o.id = "rsg"; o.className = "rsg-fundo";
     o.innerHTML = '<div class="rsg-caixa" role="dialog" aria-modal="true" aria-labelledby="rsg-tit"><div class="rsg-estrela" aria-hidden="true">✦</div><h2 id="rsg-tit">Sua Recarga chegou!</h2>' +
-      '<p class="rsg-sub">Seu pagamento caiu. Sua Recarga está ativa até <b>' + dataBR(r.ate) + '</b>. A Fase 3 já está aberta para você.</p>' +
-      '<button class="btn" type="button" id="rsg-fim">Ir para a Fase 3</button></div>';
+      '<p class="rsg-sub">Seu pagamento caiu. Sua Recarga está ativa até <b>' + dataBR(r.ate) + '</b>. As próximas surpresas já chegam para você.</p>' +
+      '<button class="btn" type="button" id="rsg-fim">Continuar</button></div>';
     document.body.appendChild(o);
     o.querySelector("#rsg-fim").onclick = function(){ if(typeof click === "function") try{ click(); }catch(e){} fecha(); atualizaLinhas(); segueFase(); };
     if(typeof vibra === "function") try{ vibra(30); }catch(e){}
@@ -228,7 +228,7 @@
     var f = faseAgora(), seg = f > 3;
     var o = telaCodigo('<img class="rsg-cf-med" src="' + MEDALHAO + '" alt="" width="120" height="120"><h2>Pronto! Sua Recarga está ativa.</h2>' +
       '<p class="rsg-cf-vale">Vale até <b>' + (ate ? dataBR(ate) : "") + '</b></p>' +
-      '<button class="btn" type="button" id="rsg-cf-ir">' + (seg ? "Continuar de onde parei" : "Ir para a Fase 3") + '</button>');
+      '<button class="btn" type="button" id="rsg-cf-ir">' + (seg ? "Continuar de onde parei" : "Continuar") + '</button>');
     o.querySelector("#rsg-cf-ir").onclick = function(){ if(typeof click === "function") try{ click(); }catch(e){} fechaCodigo(); fecha(); atualizaLinhas(); if(!seg) segueFase(); };
     if(typeof vibra === "function") try{ vibra(30); }catch(e){}
   }

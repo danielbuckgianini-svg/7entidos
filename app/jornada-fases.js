@@ -107,7 +107,8 @@ window.jfConfere = function(bt){ tq(); if(LIB.plano().tipo !== "gratis") return 
 };
 /* 02/12 · teste de procura (app Android sem a compra do Google, régua do Grátis de 01/12): na espera da Fase 3,
    o botão "Ver planos" (sem preço) e, no fim da Fase 2, a tela abre sozinha UMA vez. Depois ela segue a régua normal. */
-function procuraAqui(n){ return n === 3 && window.PLANOS && LIB.androidApp && LIB.androidApp() && !LIB.regraNova() && LIB.plano().tipo === "gratis"; }
+/* 21/12 16h04 · Daniel: nenhuma oferta no fim da Fase 2 (nem no Android). A Recarga só aparece depois da 1ª surpresa da Fase 7. */
+function procuraAqui(n){ return false && n === 3 && window.PLANOS && LIB.androidApp && LIB.androidApp() && !LIB.regraNova() && LIB.plano().tipo === "gratis"; }
 function procuraHTML(n){ if(!procuraAqui(n)) return ""; return PLANOS.blocoTela(amostraHTML(3) ? "fimF2" : "espera3", 3); }
 function procuraAbre(n){
   if(!procuraAqui(n) || !amostraHTML(3)) return;
