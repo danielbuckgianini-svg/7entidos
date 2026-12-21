@@ -330,6 +330,14 @@ function jaDisse(s){ var t = ""; try{ var sc = Object.assign({}, suco(s)); delet
 function inventa(texto, disse){ var t = semAcento(texto); return GENTE_INVENTADA.some(function(w){ var re = new RegExp("\\b" + w + "\\b"); return re.test(t) && !re.test(disse); }); }
 function portugues(t){ return String(t || "").replace(/\b([Pp])ra a /g, "$1ra ").replace(/\b([Pp])ra o /g, "$1ro "); }
 window.F7_INVENTA = inventa; window.F7_JADISSE = jaDisse;
+/* 21/12 · Sala 33 (pedido do Daniel, depois do teste da Vera): a IA da F6 também não inventa gente que ela nunca citou (netos, filho, marido...).
+   Tira as cenas e rivais que inventam; ponte cuja leitura inventa sai inteira; fecho e retrato que inventam somem (o app usa o texto dele). */
+window.F7_LIMPA_IA6 = function(r){ if(!r || r.status !== "ok") return r; var disse = ""; try{ disse = jaDisse(ler()); }catch(x){ try{ disse = semAcento(JSON.stringify(window.resp || {}) + (localStorage.getItem("7e_respostas") || "")); }catch(y){} }
+  function ok(t){ return !t || !inventa(String(t), disse); }
+  function lista(L){ return (L || []).filter(function(t){ return ok(t); }).map(portugues); }
+  r.pontes = (r.pontes || []).filter(function(q){ return q && ok(q.leitura); }).map(function(q){ q.leitura = q.leitura ? portugues(q.leitura) : q.leitura; q.cenas = lista(q.cenas); q.rivais = lista(q.rivais); if(!ok(q.fecho)) delete q.fecho; else if(q.fecho) q.fecho = portugues(q.fecho); return q; });
+  if(!ok(r.retrato)) delete r.retrato; else if(r.retrato) r.retrato = portugues(r.retrato);
+  return r; };
 function pedeAoRei(s){ return pedeAoRei1(s).then(function(r){ try{ return comPessoas(r, s); }catch(x){ return r; } }); }   /* 17/12 · Sala da Yara: as pessoas dela */
 function pedeAoRei1(s){ var p = pedeAoReiSemPortoes(s);
   if(!window.NOVA_F6 || typeof window.F7_PORTOES !== "function") return p;

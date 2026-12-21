@@ -535,7 +535,7 @@ function pedeIA6n(s){ if(pedidoIA6n) return pedidoIA6n;
   var sc = {}; try{ sc = window.F7_SUCO ? window.F7_SUCO() : {}; }catch(x){}
   sc = { fortes:sc.fortes, jeito:sc.jeito, seu_10:sc.seu_10, ama_e_quase_nunca_faz:sc.ama_e_quase_nunca_faz, o_que_atrapalha:sc.o_que_atrapalha, ama_e_faz:sc.ama_e_faz, rotina:sc.rotina, naos:sc.naos };
   var C = candidatasIA((s && s.reiAntes) || js("7e_rei_antes")), t0 = Date.now();
-  function guarda(r){ var ia = { em:Date.now(), ms:Date.now() - t0, cands:C, r:r }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); }
+  function guarda(r){ if(typeof window.F7_LIMPA_IA6 === "function"){ try{ r = window.F7_LIMPA_IA6(r); }catch(x){} } var ia = { em:Date.now(), ms:Date.now() - t0, cands:C, r:r }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); }
     try{ localStorage.setItem("7e_f6_ia", JSON.stringify(ia)); }catch(x){} return ia; }
   if(typeof window.iaPode === "function" && !window.iaPode()) return (pedidoIA6n = Promise.resolve(guarda({ status:"usar_banco", motivo:"ia desligada ou limite do dia" })));
   var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(x){} }, IA6N_LIMITE);
@@ -545,7 +545,8 @@ function pedeIA6n(s){ if(pedidoIA6n) return pedidoIA6n;
   return pedidoIA6n; }
 window.F6_IA = function(){ var s = ler(); return (s && s.ia) || js("7e_f6_ia"); };
 /* a frase da IA para a porta: o retrato (junta as 2 leituras mais fortes); sem retrato, o fecho ou a leitura da 1ª ponte */
-function fraseIA(ia){ var r = ia && ia.r; if(!r || r.status !== "ok") return ""; var p = (r.pontes || [])[0] || {};
+function fraseIA(ia){ var r = ia && ia.r; if(!r || r.status !== "ok") return ""; if(typeof window.F7_LIMPA_IA6 === "function"){ try{ r = window.F7_LIMPA_IA6(JSON.parse(JSON.stringify(r))); }catch(x){} }   /* 21/12 · sem gente inventada */
+  var p = (r.pontes || [])[0] || {};
   return String(r.retrato || p.fecho || p.leitura || "").trim(); }
 
 window.f6Validacao = function(){

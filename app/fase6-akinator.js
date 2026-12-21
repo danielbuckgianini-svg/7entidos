@@ -86,7 +86,7 @@ function pedeIA6(){ if(pedido6) return pedido6; var s0 = ler(); if(s0 && s0.ia) 
     return (pedido6 = Promise.resolve({ em:Date.now(), ms:0, suco:sc, cands:C, r:{ status:"usar_banco", motivo:"ia desligada ou limite do dia" } })); }
   pedido6 = fetch(IA6_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ suco:sc, candidatas:C.map(function(x){ return x.c; }) }), signal:ctrl ? ctrl.signal : undefined })
     .then(function(r){ return r.json(); }).catch(function(){ return { status:"usar_banco", motivo:"sem internet ou demorou" }; })
-    .then(function(j){ clearTimeout(tm); var ia = { em:Date.now(), ms:Date.now() - pedido6em, suco:sc, cands:C, r:j }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); } return ia; });
+    .then(function(j){ clearTimeout(tm); if(typeof window.F7_LIMPA_IA6 === "function"){ try{ j = window.F7_LIMPA_IA6(j); }catch(x){} } var ia = { em:Date.now(), ms:Date.now() - pedido6em, suco:sc, cands:C, r:j }; var s2 = ler(); if(s2){ s2.ia = ia; grava(s2); } return ia; });
   return pedido6; }
 function sorteia(L, sal){ return L.map(function(x, i){ var h = 0, t = sal + "|" + i + "|" + JSON.stringify(x); for(var k = 0; k < t.length; k++){ h = (h * 31 + t.charCodeAt(k)) | 0; } return [h, x]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }); }
 function cap(t){ t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
@@ -185,6 +185,7 @@ function sinalForte(s, H){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACE
 function montaPontes(s){ if(s.pontes) return; var E = G().entrega(), usados = {};
   s.pontes = [];
   var ia = s.ia && s.ia.r && s.ia.r.status === "ok" ? s.ia : null;
+  if(ia && typeof window.F7_LIMPA_IA6 === "function"){ try{ ia.r = window.F7_LIMPA_IA6(ia.r); }catch(x){} }   /* 21/12 · sem gente inventada */
   if(ia){ (ia.r.pontes || []).forEach(function(q){ var c = ia.cands[q.ref]; if(!c || s.pontes.length >= N_PONTES) return; var k = c.dims.join("+"); if(usados[k]) return; usados[k] = 1;
       var tm = c.ids && c.ids.tema; if(tm && usados["tema:" + tm]) return; if(tm) usados["tema:" + tm] = 1;   /* 1 ponte por tema */
       var h = E.hipoteses.filter(function(x){ return x.dims.join("+") === k; })[0] || { dims:c.dims, ids:c.ids, placar:0 };
