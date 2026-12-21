@@ -240,7 +240,9 @@
     lembrarPresente(); atualizarMeuMesNaLista();
     var link = linkDoPresente(), para = limpo(m.para_nome), de = limpo(m.de_nome);
     // Mensagem curta e carinhosa, sem "ele/ela".
-    var msg = para + ", tenho um presente de Natal pra você 🎁 Agora é a sua vez. É só tocar aqui: " + link + (de ? "\nCom carinho, " + de : "");
+    // 21/12 (Daniel/Diego) · o link que vai pelo WhatsApp leva a etiqueta do presente; o código continua depois do #
+    var linkZap = "https://7entidos.com.br/p/?utm_source=whatsapp&utm_medium=presente&utm_campaign=natal_presente#" + m.token;
+    var msg = para + ", tenho um presente de Natal pra você 🎁 Agora é a sua vez. É só tocar aqui: " + linkZap + (de ? "\nCom carinho, " + de : "");
     $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     $("aviso-natal").hidden = m.quando !== "natal";
     $("comp-valor").textContent = valorCheio();
@@ -335,7 +337,9 @@
     var f = v.querySelector(".continuar"); if (f) f.focus();
   }
   $("salvar-comprovante").addEventListener("click", salvarComprovante);
-  $("whatsapp").addEventListener("click", function () {
+  $("whatsapp").addEventListener("click", function (e) {
+    if (!m.token) { e.preventDefault(); return; }   // sem presente pago ainda, o botão não abre nada
+    mede("presente_enviou_whatsapp", { relacao: m.para });
     // Anota no servidor que foi enviado (não guarda nada novo; se falhar, não atrapalha).
     try { fetch(SERVIDOR + "/natal/enviado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: m.token }), keepalive: true }).catch(function () {}); } catch (e) {}
   });
