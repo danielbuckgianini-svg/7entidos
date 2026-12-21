@@ -170,6 +170,9 @@
   try{ var fetch0 = window.fetch; if(fetch0 && !fetch0._dd){ window.fetch = function(u, o){ try{
         var url = typeof u === "string" ? u : (u && u.url) || "";
         if(o && typeof o.body === "string" && /\/f[67](\?|$)/.test(url)){ var b = JSON.parse(o.body); if(b && typeof b === "object" && !b.faixa){ b.faixa = "30 a 44"; if(/\/f7(\?|$)/.test(url)) ddHumorNoPedido(b); o = Object.assign({}, o, { body: JSON.stringify(b) }); } }
+        /* 21/12 · plano-duda-1512 (etapa1_textos_ia): a dúvida da Brisa (planta.js) pede "adultos de 45+"; no app da Duda vira 30 a 44.
+           Hoje essa IA da dúvida está desligada no app (IA_DUVIDA.usar = false); isto só vale se um dia for ligada. */
+        if(o && typeof o.body === "string" && /\/pergunta(\?|$)/.test(url) && /45\+/.test(o.body)) o = Object.assign({}, o, { body: o.body.replace(/adultos de 45\+/g, "mulheres de 30 a 44 anos") });
       }catch(e){} return fetch0.call(window, u, o); }; window.fetch._dd = 1; } }catch(e){}
 
   /* F1 · opções dos sentidos: saem as que eram só da Yara (foto antiga da família, passarinhos de manhã); a risada de criança fica,
