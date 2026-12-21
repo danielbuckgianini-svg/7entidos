@@ -76,7 +76,7 @@
     ["dance numa festa ou num baile do bairro", "dance numa festa com as amigas"],
     ["ensine a alguém um passo de dança antigo", "dance uma música com quem estiver em casa"],
     ["Fico na rede, sem hora", "Fico à toa, sem hora"],
-    ["Brincar com a neta", "Brincar com o meu filho ou filha"],
+    ["Brincar com a neta", "Brincar com uma criança querida"],   /* 21/12 · Vera (Sala 33, item 1): não supor que ela tem filho */
     ["Almoço barulhento com a família", "Almoço com a família ou com as amigas"],
     /* novas (no app da Luzia já estavam trocadas; na Duda ainda saía o texto da Yara) */
     ["Vamos plantar? Esta é a sua plantinha.", "Vamos plantar?"],

@@ -27,6 +27,11 @@ try{ const t=SENT.find(x=>x.id==="tato"), v=SENT.find(x=>x.id==="visao");
   v.jogo="Jogo do olhar"; v.missao="O que você viu primeiro?"; }catch(e){}
 
 const dados = () => resp.f2j || (resp.f2j = {});
+/* 21/12 · Vera (Sala 33, item 3): o mapa "Seus 7 sentidos" marcava ✓ em sentido com os jogos pulados (Visão) e "pulado" em sentido jogado (Tato).
+   Agora a situação de Tato e Visão vem do que ela fez em cada jogo: algum jogo feito = "feito"; todos pulados = "pulado"; nenhum = null (vale o de antes). */
+window.F2J_SIT = function(id){ try{ const L=SEQ[id]; if(!L) return null; const d=dados(); let viu=0, fez=0;
+  L.forEach(x=>{ const v=d[x[0]]; if(v){ viu++; if(v.fim!=="pulou") fez++; } });
+  return fez ? "feito" : viu ? "pulado" : null; }catch(e){ return null; } };
 const guarda = (k,o) => { dados()[k] = Object.assign({quando:new Date().toISOString()}, o); try{ salvaLocal(); }catch(e){} };
 const IMGF = (typeof NO_SITE!=="undefined"&&NO_SITE) ? "/app/fotos-canva/" : "fotos-canva/";
 
@@ -350,11 +355,12 @@ function descobertas2(){ const d=dados(), L=[];
 function cartaoDesc(x){ return `<div class="f2f-c">${x.img?`<img src="${x.img}" alt="">`:x.svg?`<div class="f2f-svg">${x.svg}</div>`:`<div class="f2f-ic" aria-hidden="true">${x.num?`<b>${esc(x.num)}</b>`:x.ic}</div>`}<span><em>${esc(x.rot)}</em>${esc(x.v)}</span></div>`; }
 window.F2J_DESC = descobertas2;   /* a carta do fim da Fase 2 (carta-fase.js) mostra estas descobertas */
 window.F2J_FIM = function(){
-  const feito=s=>resp["jogo_"+s.id]==="completou", pul=s=>resp["jogo_"+s.id]==="pulado";
-  const v=SENT.map(s=>feito(s)||JOGOS_FORA.includes(s.id)?2:0);
+  const sit=s=>window.F2J_SIT?F2J_SIT(s.id):null;
+  const feito=s=>sit(s)?sit(s)==="feito":resp["jogo_"+s.id]==="completou", pul=s=>sit(s)?sit(s)==="pulado":resp["jogo_"+s.id]==="pulado";
+  const v=SENT.map(s=>feito(s)||(!sit(s)&&JOGOS_FORA.includes(s.id))?2:0);
   const W=Math.min(370,window.innerWidth*.94), TM=Math.round(W*.52), RL=W*.415;
   const rot=SENT.map((s,k)=>{ const ang=MC[k][2], x=50+Math.cos(ang)*RL/W*100, y=50+Math.sin(ang)*RL/W*100;
-    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":feito(s)||JOGOS_FORA.includes(s.id)?"<em>✓</em>":"<em>—</em>"}</div>`; }).join("");
+    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${pul(s)?"<em>pulado</em>":feito(s)||(!sit(s)&&JOGOS_FORA.includes(s.id))?"<em>✓</em>":"<em>—</em>"}</div>`; }).join("");
   const D=descobertas2();
   mostra(`<div class="rot">Fase 2 completa</div>
     <div class="f2f-brisa"><img src="${BRISA}" alt="Brisa"><p>${esc(D.length?FIM2_FRASE:FIM2_SEM)}</p></div>

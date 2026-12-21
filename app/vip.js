@@ -45,6 +45,7 @@ css.textContent =
   "#vipx .vp-ops{display:grid;gap:10px;grid-template-columns:1fr 1fr}#vipx .vp-ops.um{grid-template-columns:1fr}#vipx .vp-ops.n11{grid-template-columns:repeat(6,1fr);gap:6px}#vipx .vp-ops.n5{grid-template-columns:repeat(5,1fr);gap:6px}" +
   "#vipx .vp-ops button{font:inherit;font-size:19px;font-weight:700;min-height:56px;border-radius:16px;border:1.5px solid rgba(169,179,209,.45);background:rgba(255,255,255,.05);color:inherit;padding:6px 8px;cursor:pointer}" +
   "#vipx .vp-ops button.on{background:#f5c542;color:#15110a;border-color:#f5c542}" +
+  "#vipx .vp-depois{display:block;width:100%;min-height:56px;margin:12px 0 0;border:2px solid rgba(244,236,220,.55);border-radius:18px;background:transparent;color:inherit;font:inherit;font-size:19px;font-weight:700;cursor:pointer}" +
   "#vipx .vp-go{display:block;width:100%;min-height:60px;margin:26px 0 0;border:0;border-radius:18px;background:#f5c542;color:#15110a;font:inherit;font-size:20px;font-weight:800;cursor:pointer}" +
   "#vipx .vp-go[disabled]{opacity:.4}#vipx .vp-err{color:#ffb4a8;min-height:24px;font-size:18px}" +
   "#vipbt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147482500;min-height:56px;padding:0 22px;border-radius:30px;border:2px solid #15110a;background:#f5c542;color:#15110a;font:inherit;font-size:19px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}";
@@ -81,8 +82,11 @@ function fim(){
     '<h3>Em que momento você quase desistiu?</h3>' + bts("quase", ["Em nenhum"].concat(FASES)) +
     '<h3>Indicaria o 7entidos para uma amiga?</h3>' + bts("indicaria", ["Sim","Talvez","Não"], "um") +
     '<h3>Por último: de 0 a 10, quanto a Fase 7 te surpreendeu?</h3>' + bts("estrelas", ["0","1","2","3","4","5","6","7","8","9","10"], "n11") +
-    '<p class="vp-err" role="status"></p><button type="button" class="vp-go">Enviar e ganhar o meu mês de presente</button>');
+    '<p class="vp-err" role="status"></p><button type="button" class="vp-go">Enviar e ganhar o meu mês de presente</button>' +
+    '<button type="button" class="vp-depois">Depois</button>');
   var r = ler();
+  /* 21/12 · Vera (item 2): dá para responder depois; o botão 'Responder a pesquisa' continua na tela */
+  d.querySelector(".vp-depois").onclick = function(){ try{ click(); }catch(x){} d.remove(); botaoFim(); };
   liga(d, function(q, v){ r[q] = (q === "nota" || q === "estrelas") ? +v : v; d.querySelector(".vp-err").textContent = ""; });
   d.querySelector(".vp-go").onclick = function(){
     var falta = ["preco_depois","nota","estrelas","fase_gostou","quase","indicaria"].filter(function(k){ return r[k] == null || r[k] === ""; });
@@ -101,7 +105,14 @@ function fim(){
 }
 window.VIP_FIM = fim;
 var agendou = false;
-function depoisDaSurpresa(){ try{ localStorage.setItem("7e_vip_f7", "1"); }catch(x){} if(agendou || localStorage.getItem("7e_vip_fim")) return; agendou = true; setTimeout(fim, 2500); }
+/* 21/12 · Vera (Sala 33, item 2): a pesquisa abria sozinha no meio da F7 (depois do 'Acertei? Sim' ou do 'Tem mais uma esperando') e cobria a surpresa seguinte.
+   Agora ela só abre sozinha quando a F7 do dia termina ('Por hoje é tudo' / 'Amanhã tem mais guardado'); antes disso fica só o botão 'Responder a pesquisa'. */
+var FIM_DIA = /Por hoje é tudo|Amanhã tem mais guardado/i;
+function fimDoDia(){ var p = document.getElementById("palco") || document.body; return FIM_DIA.test(p.innerText || ""); }
+function depoisDaSurpresa(){ try{ localStorage.setItem("7e_vip_f7", "1"); }catch(x){} if(agendou || localStorage.getItem("7e_vip_fim")) return; agendou = true;
+  setTimeout(botaoFim, 600);
+  var n = 0, t = setInterval(function(){ n++; if(localStorage.getItem("7e_vip_fim") || document.getElementById("vipx")){ clearInterval(t); return; }
+    if(fimDoDia()){ clearInterval(t); setTimeout(fim, 2500); } else if(n > 900) clearInterval(t); }, 2000); }
 /* 12/12 · Paola D: a pesquisa aparecia no fim da F6, ANTES da Fase 7, e pedia a nota da F7. Agora o botão só aparece depois que ela abriu a surpresa da F7 */
 function botaoFim(){ if(document.getElementById("vipbt") || localStorage.getItem("7e_vip_fim") || localStorage.getItem("7e_vip_f7") !== "1") return;
   var b = document.createElement("button"); b.id = "vipbt"; b.type = "button"; b.textContent = "Responder a pesquisa"; b.onclick = function(){ try{ click(); }catch(x){} fim(); }; document.body.appendChild(b); }

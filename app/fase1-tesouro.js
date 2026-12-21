@@ -83,9 +83,11 @@ const foto = (k,alt) => `<span class="ts-foto"><img src="${CANVA_F+arqFoto(k)}" 
 /* 10/12 · Vicente 1.1 (só na prévia): o retrato do fim da Fase 1 abre com o Tesouro (ama e quase nunca faz; senão, o que ela ama) */
 /* 10/12 · Bloco F 2: a carta de amostra antes da porta usa o que ela disse com todas as letras (ama e quase nunca faz). */
 window.tesouroQuaseNunca = function(){ try{ return amaQuaseNunca().map(k=>CARTOES[k]); }catch(e){ return []; } };
-window.tesouroRetrato = function(){ try{ let T=amaQuaseNunca(), quase=true; if(!T.length){ T=amados().slice(0,3); quase=false; } if(!T.length) return "";
+window.tesouroRetrato = function(){ try{ let T=amaQuaseNunca(), quase=true; if(!T.length){ T=amados(); quase=false; } if(!T.length) return "";
+  /* 21/12 · Vera (Sala 33, item 3): mostrava só 3 do que ela ama (cortava o 4º). Agora mostra tudo o que ela marcou como "Amo"; com 4, em 2 colunas. */
+  const col = T.length===4 ? 2 : Math.min(T.length,3);
   return `<div class="rt-tesouro"><p class="rt-ts-tit">${quase?"Você ama e quase nunca faz:":"Você ama:"}</p>
-    <div class="ts-trio" style="grid-template-columns:repeat(${T.length},1fr)">${T.map(k=>`<span>${foto(k,false)}${esc(CARTOES[k])}</span>`).join("")}</div></div>`; }catch(e){ return ""; } };
+    <div class="ts-trio" style="grid-template-columns:repeat(${col},1fr)">${T.map(k=>`<span>${foto(k,false)}${esc(CARTOES[k])}</span>`).join("")}</div></div>`; }catch(e){ return ""; } };
 
 /* ---------- 10/12 · Bloco F 3 do Vicente: presentinho no fim da 1ª parte (as 7 perguntas de gosto, uns 5 min) ----------
    Um retrato curto feito SÓ com o que ela escolheu (até 3 coisas). Texto provisório até o Elias revisar. */

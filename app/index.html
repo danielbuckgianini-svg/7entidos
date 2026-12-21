@@ -2478,13 +2478,16 @@ function grafico(){
   /* 18/11 · uma página só: a mandala de 7 no meio (cada círculo acende pelo quanto a pessoa curtiu o jogo daquele sentido)
      e os 7 sentidos em volta, cada um com 1 a 3 luzes. Pouco texto. (Substitui os 3 cartões e o anel de bolinhas.) */
   /* 01/12: sem o "quanto curtiu": cada sentido mostra o nível do jogo (ou "feito"/"pulado"); todos os jogos feitos acendem na mandala */
-  const pul=s=>resp["jogo_"+s.id]==="pulado", feito=s=>resp["jogo_"+s.id]==="completou";
-  const v=SENT.map(s=>feito(s)||JOGOS_FORA.includes(s.id)?2:0);
+  /* 21/12 · Vera (Sala 33, item 3): Tato e Visão seguem o que ela fez em cada jogo (F2J_SIT): ✓ só se jogou, "pulado" se pulou todos */
+  const sit=s=>window.F2J_SIT?F2J_SIT(s.id):null;
+  const pul=s=>sit(s)?sit(s)==="pulado":resp["jogo_"+s.id]==="pulado", feito=s=>sit(s)?sit(s)==="feito":resp["jogo_"+s.id]==="completou";
+  const fora=s=>!sit(s)&&JOGOS_FORA.includes(s.id);
+  const v=SENT.map(s=>feito(s)||fora(s)?2:0);
   const NIVEL_MAX={visao:typeof DIF!=="undefined"?DIF.length:null};
   const nivelTxt=s=>{ const n=resp[s.id+"_nivel"]; return n!=null&&n!==""?"Nível "+n:"feito ✓"; };
   const W=Math.min(370,window.innerWidth*.94), TM=Math.round(W*.52), RL=W*.415;
   const rot=SENT.map((s,k)=>{ const ang=MC[k][2], x=50+Math.cos(ang)*RL/W*100, y=50+Math.sin(ang)*RL/W*100;
-    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${JOGOS_FORA.includes(s.id)?"<em>na Fase 1</em>":pul(s)?"<em>pulado</em>":feito(s)?`<span class="nvres">${nivelTxt(s)}</span>`:"<em>—</em>"}</div>`; }).join("");
+    return `<div class="rotulo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${claro(s.cor)}"><b>${s.s.replace("Noção do corpo","Noção<br>do corpo")}</b>${fora(s)?"<em>na Fase 1</em>":pul(s)?"<em>pulado</em>":feito(s)?`<span class="nvres">${nivelTxt(s)}</span>`:"<em>—</em>"}</div>`; }).join("");
   const cd=resp.carta_dourada, sd=cd&&SENT.find(x=>x.s===cd.sentido);
   mostra(`<div class="rot">Fase 2 completa</div>${resumoBrisa(2,destFase2(),"Sua Fase 2 em 3 momentos")}${cartaoJeito()}<h2 class="infotit">${comNome("{n}, seus 7 sentidos hoje","Seus 7 sentidos hoje")}</h2>
     <div class="infog">${mandala(TM,"minfo")}${rot}</div>
@@ -3336,9 +3339,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=17"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=18"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=6"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=16"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=17"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=16"><\/script>')</script>
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
@@ -3361,7 +3364,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=11"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=53"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=54"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=6"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
@@ -3388,7 +3391,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-indice.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=14"><\/script>')</script>
-<script>if(window.VIP) document.write('<script src="'+(NO_SITE?"/app/":"")+'vip.js?v=4"><\/script>')</script>
+<script>if(window.VIP) document.write('<script src="'+(NO_SITE?"/app/":"")+'vip.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=5"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=5"><\/script>')</script>
@@ -3410,7 +3413,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 11/12 · Faixa 6 (só na prévia): foto real em cima das telas só de texto das Fases 1 e 2 (Tesouro, Aperta e solta, tempo) -->
 <script>if(NOITE_ACENDE) document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-f12.js?v=2"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): os Coringas 1 a 5 (um jogo de ~1 min no fim de cada fase, antes da fase seguinte). No oficial nem é carregado. Fica por último: envolve a entrada de cada fase -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=12"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=13"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;
@@ -3429,9 +3432,19 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 </script>
 <script>/* 14/12 · AMBIENTES (Daniel 13h48): 1 = app da Yara (este, congelado) · 2 = app da Luzia (link 7entidos.com.br/luzia) · 3 = app da Duda (link 7entidos.com.br/duda).
    Só quem está no ambiente da Luzia carrega os arquivos dela (app/luzia/); idem a Duda (app/duda/). Para o time voltar ao app da Yara neste celular: /app/?amb=yara */
-(function(){ var a=""; try{ var m=/[?&]amb=(luzia|duda|yara)\b/.exec(location.search); if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
+(function(){ var a=""; try{ var m=/[?&]amb=(luzia|duda|yara)\b/.exec(location.search);
+  /* 21/12 · Vera (Sala 33, item 4): com o progresso da Luzia no celular, 7entidos.com.br/app abria como app da Luzia. Cada link abre o seu público
+     (mapeamento das campanhas): quem CHEGA DE FORA em /app sem a etiqueta do público (amb=, publico=) abre a Yara. Quem já está navegando dentro
+     do site (veio de uma página do 7entidos, ou já abriu nesta aba) e o app instalado na tela do celular continuam no app de antes. */
+  if(!m && NO_SITE && !/[?&]publico=/.test(location.search)){ var deFora=true;
+    try{ if(sessionStorage.getItem("7e_amb_aba")) deFora=false; }catch(e){}
+    try{ if(document.referrer && new URL(document.referrer).hostname===location.hostname) deFora=false; }catch(e){}
+    try{ if(window.matchMedia && matchMedia("(display-mode: standalone)").matches && !/[?&]twa\b/.test(location.search)) deFora=false; }catch(e){}
+    if(deFora && (localStorage.getItem("7e_ambiente")==="luzia"||localStorage.getItem("7e_ambiente")==="duda")) m=[0,"yara"]; }
+  try{ sessionStorage.setItem("7e_amb_aba","1"); }catch(e){}
+  if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
   if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=12"><script src="'+P+'luzia.js?v=27"><\/script>'); }
   /* 16/12 · app da Duda (ambiente 3, 30 a 44) · Sala Duda: só quem entrou por 7entidos.com.br/duda carrega app/duda/. A Yara e a Luzia não mudam. */
-  if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=4"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=11"><\/script>'); } })();</script>
+  if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=4"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=12"><\/script>'); } })();</script>
 </body>
 </html>

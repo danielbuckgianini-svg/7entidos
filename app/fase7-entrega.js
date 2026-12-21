@@ -319,6 +319,17 @@ function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","
   setTimeout(function(){ if(troca()) t = setInterval(troca, 6000); }, 2500); }
 /* 12/12 · Sala 33 · porta da F7 (SÓ NA PRÉVIA, window.NOVA_F6): antes de cada sugestão, os 5 portões do Coringa Rei (porta-f7.js).
    No oficial (sem NOVA_F6) nada muda: segue a lista de antes. */
+/* 21/12 · Vera (Sala 33, item 1): a IA às vezes inventava gente que ela nunca citou ('Depois de levar seu filho à escola', 'a sua vizinha que está nela').
+   Regra: surpresa só usa o que ela respondeu no app. Surpresa da IA que fala de alguém da família, vizinho ou bicho que NÃO aparece nas respostas dela sai
+   (no lugar entra outra, da IA ou da lista do app). E 'pra a' vira 'pra'. */
+var GENTE_INVENTADA = ["filho","filha","filhos","filhas","neto","neta","netos","netas","marido","esposa","esposo","namorado","namorada","noivo","noiva",
+  "vizinho","vizinha","vizinhos","vizinhas","sogra","sogro","genro","nora","sobrinho","sobrinha","afilhado","afilhada","enteado","enteada","cachorro","cachorrinho","gato","gatinho","pet"];
+function semAcento(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function jaDisse(s){ var t = ""; try{ var sc = Object.assign({}, suco(s)); delete sc.ja_sugerido; delete sc.naos; t += JSON.stringify(sc); }catch(x){} try{ t += JSON.stringify(window.resp || {}); }catch(x){}
+  try{ t += localStorage.getItem("7e_respostas") || ""; }catch(x){} return semAcento(t); }
+function inventa(texto, disse){ var t = semAcento(texto); return GENTE_INVENTADA.some(function(w){ var re = new RegExp("\\b" + w + "\\b"); return re.test(t) && !re.test(disse); }); }
+function portugues(t){ return String(t || "").replace(/\b([Pp])ra a /g, "$1ra ").replace(/\b([Pp])ra o /g, "$1ro "); }
+window.F7_INVENTA = inventa; window.F7_JADISSE = jaDisse;
 function pedeAoRei(s){ return pedeAoRei1(s).then(function(r){ try{ return comPessoas(r, s); }catch(x){ return r; } }); }   /* 17/12 · Sala da Yara: as pessoas dela */
 function pedeAoRei1(s){ var p = pedeAoReiSemPortoes(s);
   if(!window.NOVA_F6 || typeof window.F7_PORTOES !== "function") return p;
@@ -327,7 +338,8 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
   return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
-    var N = quantas(), novas = (j.surpresas || []).map(function(g){ return { id:idDe(g.texto), texto:g.texto, tipo:g.tipo, certeza:g.tipo === "certeza", origem:origemIA(g.de), fonte:"ia" }; });
+    var N = quantas(), disse = jaDisse(s), novas = (j.surpresas || []).filter(function(g){ return g && g.texto && !inventa(g.texto, disse); })
+      .map(function(g){ var t = portugues(g.texto); return { id:idDe(t), texto:t, tipo:g.tipo, certeza:g.tipo === "certeza", origem:origemIA(g.de), fonte:"ia" }; });
     var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
     novas = semComecoRepetido(novas);
     var resto = (r.sugestoes || []).filter(function(g){ return novas.every(function(n){ return n.id !== g.id; }); });
@@ -335,7 +347,7 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
     r.sugestoes = arruma(novas.concat(resto), s).slice(0, N).map(function(g){ var c = Object.assign({}, g); c.dourada = false; return c; });
     garanteCerteza(r, s, N);
     if(dour && r.sugestoes.length > 1) r.sugestoes[r.sugestoes.length - 1].dourada = true;
-    if(j.cartinha) r.cartinha = [{ texto:j.cartinha.texto, ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }).replace(/[\s.?!…]+$/, "") + ".", origem:origemIA(j.cartinha.de) }];
+    if(j.cartinha && !inventa(j.cartinha.texto + " " + (j.cartinha.que_tal || ""), disse)) r.cartinha = [{ texto:portugues(j.cartinha.texto), ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }).replace(/[\s.?!…]+$/, "") + ".", origem:origemIA(j.cartinha.de) }];
     r.ia = { usou:true, modelo:j.modelo, custo:j.custo_usd, ms:j.ms, jogadas:j.jogadas || [], daIA:novas.length }; return r; }); }
 function pedeAoRei0(s, ctx){
   if(REI_URL) return fetch(REI_URL + "/rei/sugestoes", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(ctx) })

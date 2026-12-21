@@ -65,7 +65,7 @@ var FT = {
   "07":{ t:"Dançar com as amigas",     h:["movimento","agito","gente"] },
   "08":{ t:"Bolo saindo do forno",     h:["paladar","olfato","cuidar"] },
   "09":{ t:"Cachoeira no verde",       h:["natureza","novidade","viagem","visao"] },
-  "10":{ t:"Brincar com a neta",       h:["familia","companhia","cuidar"] },
+  "10":{ t:"Brincar com uma criança querida",   /* 21/12 · Vera (Sala 33, item 1): não supor que ela tem neta */ h:["familia","companhia","cuidar"] },
   "11":{ t:"Feira de frutas",          h:["paladar","visao","gente"] },
   "12":{ t:"Museu de arte",            h:["visao","aprender","novidade"] },
   "13":{ t:"Entrar no mar",            h:["mar","tato","movimento"] },
