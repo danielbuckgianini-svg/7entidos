@@ -22,7 +22,11 @@
   // 21/12 (Daniel) · Convite da Paola: o link traz, depois do presente, um código de 3 meses de Recarga
   // (/p/#TOKEN.CODIGO). A caixa abre igual e o "Começar" leva ao app pelo resgate, com o cadastro normal.
   var resgate = /^[23456789A-Z]{8}$/.test(bruto.slice(12, 20)) ? bruto.slice(12, 16) + "-" + bruto.slice(16, 20) : "";
-  function linkApp() { return "/app/?resgatar=" + resgate + "&utm_source=convite&utm_medium=mensagem&utm_campaign=paola_amigas"; }
+  function linkApp() {
+    var pub = ""; try { pub = localStorage.getItem("7e_publico") || ""; } catch (e) {}
+    var amb = /^(luzia|duda|yara)$/.test(pub) ? "&amb=" + pub : "";
+    return "/app/?resgatar=" + resgate + amb + "&utm_source=convite&utm_medium=mensagem&utm_campaign=paola_amigas";
+  }
   var GUARDA = "presente7_recebido:" + token;
   var visao = null, recebido = null, acesas = 0, abrindo = false, timerContagem = null;
 

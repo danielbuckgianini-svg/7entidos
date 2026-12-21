@@ -163,7 +163,11 @@
   <p class="rodape-idade">Pensado especialmente para pessoas a partir de 18 anos.</p>
 </main>
 <script src="/js/premium.js?v=3"></script>
-<script src="/p/receber.js?v=4"></script>
+<script src="/p/receber.js?v=5"></script>
+<script>/* 21/12 (Daniel): o convite da Paola passa primeiro pela trava da idade (Luzia, Duda ou Yara). País: Brasil. */
+(function(){ var h=(location.hash||"").replace(/[^A-Za-z0-9]/g,""); if(h.length<20) return;
+  try{ if(!localStorage.getItem("7e_pais")) localStorage.setItem("7e_pais","br"); }catch(e){}
+  var s=document.createElement("script"); s.src="/js/trava-idade.js?v=20261221b"; document.body.appendChild(s); })();</script>
 <script src="/js/rodape.js?v=20261217"></script>
 </body>
 </html>
