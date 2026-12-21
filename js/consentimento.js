@@ -39,7 +39,12 @@
     d.className = "aviso-estatisticas";
     d.setAttribute("role", "dialog");
     d.setAttribute("aria-label", "Estatísticas de visitas");
-    d.innerHTML =
+    /* 21/12 · em espanhol nas páginas com lang="es..." (site do México) */
+    var ES = /^es/i.test(document.documentElement.lang || "");
+    if (ES) d.setAttribute("aria-label", "Estadísticas de visitas");
+    d.innerHTML = ES ?
+      '<p><strong>¿Podemos contar las visitas?</strong> <span class="ae-extra">Solo números, sin saber quién eres.</span> <a href="/privacidade.html">Más información</a></p>' +
+      '<div class="botoes"><button type="button" data-escolha="recusado">No</button><button type="button" class="aceitar" data-escolha="aceito">OK</button></div>' :
       '<p><strong>Podemos contar as visitas?</strong> <span class="ae-extra">Só números, sem saber quem você é.</span> <a href="/privacidade.html">Saiba mais</a></p>' +
       '<div class="botoes"><button type="button" data-escolha="recusado">Não</button><button type="button" class="aceitar" data-escolha="aceito">OK</button></div>';
     document.body.appendChild(d);
