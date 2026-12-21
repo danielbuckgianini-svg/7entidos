@@ -17,7 +17,12 @@
   var NATAL = Date.parse("2026-12-25T00:00:00-03:00");
   var TELAS = ["r-carregando", "r-erro", "r-dono", "r-inicio", "r-luzes", "r-mes", "r-fase1", "r-revela", "r-volta", "r-enviado", "r-fim", "r-ja"];
   var $ = function (id) { return document.getElementById(id); };
-  var token = (location.hash || "").replace("#", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var bruto = (location.hash || "").replace("#", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var token = bruto.slice(0, 12);
+  // 21/12 (Daniel) · Convite da Paola: o link traz, depois do presente, um código de 3 meses de Recarga
+  // (/p/#TOKEN.CODIGO). A caixa abre igual e o "Começar" leva ao app pelo resgate, com o cadastro normal.
+  var resgate = /^[23456789A-Z]{8}$/.test(bruto.slice(12, 20)) ? bruto.slice(12, 16) + "-" + bruto.slice(16, 20) : "";
+  function linkApp() { return "/app/?resgatar=" + resgate + "&utm_source=convite&utm_medium=mensagem&utm_campaign=paola_amigas"; }
   var GUARDA = "presente7_recebido:" + token;
   var visao = null, recebido = null, acesas = 0, abrindo = false, timerContagem = null;
 
@@ -147,6 +152,7 @@
       .catch(function () { abrindo = false; erro("Sem internet agora", "Seu presente continua guardado. Abra o link de novo."); });
   }
   function jaAberto(d) {
+    if (resgate) { location.href = linkApp(); return; }
     $("ja-texto").textContent = "O presente foi aberto em outro celular." + (d.fim_premium ? " O mês de Recarga vai até " + data(d.fim_premium) + "." : "");
     ver("r-ja");
   }
@@ -167,6 +173,12 @@
     $("premium-ate").textContent = recebido.fim_premium ? "Recarga ligada neste celular até " + data(recebido.fim_premium) + "." : "";
     $("recado").textContent = c.recado || "";
     $("cartao-recado").hidden = !c.recado;
+    if (resgate) {
+      $("r-mes").querySelector("h1").textContent = "3 meses de um tempo só seu";
+      $("premium-ate").textContent = "São 3 meses de Recarga, só seus. Toque em Começar para entrar no app.";
+      $("agora-nao").hidden = true;
+      var fim = $("r-fim").querySelector("a.continuar"); if (fim) fim.href = linkApp();
+    }
     ver("r-mes");
   }
   function data(iso) { return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }); }
@@ -181,6 +193,7 @@
       window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(texto), "_blank", "noopener");
       $("meu-zap").value = "";
     }
+    if (resgate) { location.href = linkApp(); return; }
     mostrarFase1();
   });
   $("agora-nao").addEventListener("click", function () { $("meu-zap").value = ""; mostrarFase1(); });
