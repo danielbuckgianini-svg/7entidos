@@ -103,7 +103,11 @@
     /* guarda só neste aparelho (o app pode ler depois); nada vai para servidor */
     try{localStorage.setItem("7e_teste_site",JSON.stringify({r:r.map(function(i,q){return PERGUNTAS[q].o[i][1];}),quando:new Date().toISOString()}));}catch(e){}
     ev("teste_30s_terminou",{transport_type:"beacon"});
-    if(android) location.href=PLAY; else location.href=APP;
+    /* 21/12 · trava da idade: leva o público escolhido (Luzia, Duda ou Yara) para a loja e para o app */
+    var pub=""; try{pub=localStorage.getItem("7e_publico")||"";}catch(e){}
+    var ok=/^(luzia|duda|yara)$/.test(pub);
+    if(android) location.href=ok?PLAY.replace("utm_campaign=app","utm_campaign=app_"+pub):PLAY;
+    else location.href=(ok&&pub!=="yara")?APP+"&amb="+pub:APP;
   }
 
   document.addEventListener("click",function(e){
