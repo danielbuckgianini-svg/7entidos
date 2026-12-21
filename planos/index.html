@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Recarga 7entidos · R$ 19,90 por 30 dias</title>
-<meta name="description" content="Recarga 7entidos: R$ 19,90 por 30 dias, pelo Pix. Abre as Fases 3 a 7. Paga uma vez, vale 30 dias. Sem renovação automática.">
+<meta name="description" content="Recarga 7entidos: R$ 19,90 por 30 dias, pelo Pix. Para receber as próximas surpresas. Paga uma vez, vale 30 dias. Sem renovação automática.">
 <link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/app/icones/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,7 +107,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     <span class="teste" id="marca-teste" hidden>Modo teste · Pix de R$ 1,00</span>
     <h1>Uma Recarga. Todas as fases.</h1>
     <p class="frase-mae">Um tempo seu, todo dia.</p>
-    <p class="sub">As Fases 1 e 2 são grátis. Com a Recarga, as Fases 3 a 7 abrem e as sensações chegam todo dia.</p>
+    <p class="sub">O app inteiro grátis até a 1ª surpresa. Para receber as próximas: Recarga R$ 19,90 por 30 dias.</p>
     <div id="cartao-recarga"></div>
     <p class="conf">A gente te avisa 2 dias antes de acabar.</p>
     <p class="regra">Mudou de ideia em até 7 dias? A gente devolve. Escreva para <a href="mailto:contato@7entidos.com.br" style="color:var(--ouro)">contato@7entidos.com.br</a>.</p>
@@ -168,7 +168,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
       <li>1. Copie o código</li>
       <li>2. Abra o app 7entidos</li>
       <li>3. Toque em <b>Resgatar código</b> e cole</li>
-      <li>4. Pronto: as Fases 3 a 7 abrem</li>
+      <li>4. Pronto: as próximas surpresas chegam</li>
     </ol>
     <a class="bt pc-bt" id="ativar-aqui" href="/app/">Abrir o app</a>
     <p class="pc-duv">Dúvida? <a href="mailto:contato@7entidos.com.br">contato@7entidos.com.br</a>. A gente responde em até 24 horas.</p>
@@ -186,7 +186,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
     <p>Assista aos episódios no nosso canal: <a href="https://www.youtube.com/@7Entidos">youtube.com/@7Entidos</a></p>
   </footer>
 </main>
-<script src="/js/planos-dados.js?v=20261210"></script>
+<script src="/js/planos-dados.js?v=20261221"></script>
 <script>
 (function(){
   var SERVIDOR = "https://7entidos-pagamentos.buck-0ab.workers.dev";
@@ -216,7 +216,7 @@ footer{margin-top:36px;color:var(--azul);font-size:17px}footer a{color:var(--our
 
   /* 09/12 · preço opção A: um cartão só, a Recarga (no servidor é o Pro de 1 mês, "pro-mensal", R$ 19,90) */
   var R = D.RECARGA;
-  function itensHTML(){ return '<ul class="itens">' + [{ ic:"✦", t:"Abre", v:"As Fases 3 a 7" }].concat(ITENS.filter(function(it){ return it.pro; }).map(function(it){ return { ic:it.ic, t:it.t, v:it.pro }; }))
+  function itensHTML(){ return '<ul class="itens">' + [{ ic:"✦", t:"Recebe", v:"As próximas surpresas" }].concat(ITENS.filter(function(it){ return it.pro; }).map(function(it){ return { ic:it.ic, t:it.t, v:it.pro }; }))
       .concat([{ ic:"↻", t:"Vale", v:"30 dias, sem renovação" }]).map(function(it){ return '<li class="on"><i aria-hidden="true">' + it.ic + '</i><span><small>' + it.t + '</small><b>' + it.v + '</b></span></li>'; }).join("") + '</ul>'; }
   $("cartao-recarga").innerHTML = '<article class="c premium recarga" data-p="pro"><h3>Recarga 7entidos</h3>' +
     '<div class="valor"><div class="preco"><b>' + R.txt + '</b><span>/' + R.por + '</span></div></div>' +
