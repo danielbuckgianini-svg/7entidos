@@ -540,7 +540,10 @@ function cabeAbertura(cena){ if(!cena) return;
     b.classList.remove("ro-pe");   /* na prévia, regras-ouro.js prende no pé o botão que ficaria abaixo da tela (e ele cobria a frase): mede no lugar dele de verdade */
     if(sobra() <= 0) return;
     if(bau && sobra() > f.offsetHeight - 96){ bau.style.display = "none"; }   /* muito apertado: o baú pequeno sai (a carta já saiu dele) */
-    var x = sobra(); if(x > 0){ var h0 = f.offsetHeight; f.style.aspectRatio = "auto"; f.style.height = Math.max(96, h0 - x) + "px"; } }catch(er){} }
+    /* 21/12 (Ester, nos 3 apps; Daniel 14h05): encolhida até 96 px, a foto virava uma faixa (só pescoço e taça, ou só o topo das cabeças).
+       Agora ela nunca fica mais baixa que 60% da largura; se ainda faltar lugar, a tela rola até o botão. */
+    var x = sobra(); if(x > 0){ var h0 = f.offsetHeight, hm = Math.max(180, Math.round(f.offsetWidth * .6)); if(h0 - x < hm) x = Math.max(0, h0 - hm);
+      if(x > 0){ f.style.aspectRatio = "auto"; f.style.height = (h0 - x) + "px"; } } }catch(er){} }
   ajusta(); try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta); }catch(x){} setTimeout(ajusta, 400); setTimeout(ajusta, 1200);
   cena.querySelectorAll("img").forEach(function(im){ if(!im.complete) im.addEventListener("load", ajusta, { once:true }); });
   window.F7_CABE_ABERTURA = ajusta; }

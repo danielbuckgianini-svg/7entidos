@@ -107,8 +107,11 @@
   /* o espaço reservado: um quadro creme com uma folhinha sálvia no meio (desenho em código, não é foto) */
   var RESERVA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#F1E6D6"/><path d="M200 112c-26 0-44 22-44 46 26 0 44-20 44-46zm0 0c26 0 44 22 44 46-26 0-44-20-44-46zm0 0v84" fill="none" stroke="#8FA98B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
+  /* 21/12 (Ester, erro 2 da Duda; Daniel 14h05) · F3: a 1ª cena ("céu cor-de-rosa no fim da tarde") mostrava o casal de cabelo branco.
+     Na Duda ela usa a foto do fim da tarde que o app da Duda já tem */
+  var DD_IGUAL = { "regua-coloque-visao":"regua-hora-no-fim-da-tarde" };
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
-    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=1" : (PEXELS[nome] ? urlPexels(PEXELS[nome]) : (LIVRE[nome] ? tudo : RESERVA)); }); }
+    return u.replace(RE_F, function(tudo, nome){ if(DD_IGUAL[nome]){ var q = DD_IGUAL[nome]; if(TEM[q]) return BASE + q + ".jpg?v=1"; if(PEXELS[q]) return urlPexels(PEXELS[q]); } return TEM[nome] ? BASE + nome + ".jpg?v=1" : (PEXELS[nome] ? urlPexels(PEXELS[nome]) : (LIVRE[nome] ? tudo : RESERVA)); }); }
   window.DUDA_FOTO = fotoTroca;
   /* F7 · as fotos das surpresas: só as que não têm pessoa (ou as fotos novas da Duda); nada de espaço reservado como surpresa */
   function f7Pode(f){ f = String(f || "").replace(/^.*\//, "").replace(/\.(png|jpe?g|webp)(\?.*)?$/i, ""); return !!LIVRE[f] || !!TEM[f] || !!PEXELS[f]; }
@@ -328,11 +331,27 @@
     var t = "Atualizado " + (ok ? z(d.getDate()) + "/" + z(d.getMonth() + 1) : "17/12") + " · app da Duda"; if(el.textContent !== t) el.textContent = t; }
   /* 18/12 · tarjinha do Daniel ("deixa sempre uma tarjinha para a gente saber o que é provisório"): enquanto houver foto grátis do Pexels no app da Duda,
      aparece no canto de cima "Fotos trocar". Não pega toque (o dedo passa por ela). Some sozinha quando a lista DUDA_PEXELS ficar vazia. */
-  function ddTarja(){ if(!Object.keys(PEXELS).length || document.getElementById("ddTarja") || !document.body) return;
+  /* 21/12 (Ester, erro 1 da Duda; pedido do Daniel em 19/12): a tarja não aparece mais no app no ar, só no link da prévia */
+  function ddTarja(){ if(!(typeof PREVIA_SITE !== "undefined" && PREVIA_SITE)){ var v = document.getElementById("ddTarja"); if(v) v.remove(); return; }
+    if(!Object.keys(PEXELS).length || document.getElementById("ddTarja") || !document.body) return;
     var t = document.createElement("div"); t.id = "ddTarja"; t.setAttribute("aria-hidden", "true"); t.textContent = "\uD83C\uDFF7\uFE0F Fotos trocar";
     t.style.cssText = "position:fixed;top:8px;right:8px;z-index:2147483000;pointer-events:none;background:#F5C542;color:#0A1128;font:700 18px/1.2 'Nunito Sans',sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.92";
     document.body.appendChild(t); }
-  function extras(){ try{ ddTarja(); }catch(e){} try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
+  /* 21/12 (Ester, erro 4 da Duda; Daniel 14h05) · o caminho antigo ("Fase 3 · Me conta mais?", "Por trás das perguntas", "Fase 4 · Pense no seu 10",
+     "Fase 5 · Para agora", "Fase 6 · Hall da Fama") apareceu depois do atalho de teste. Só o desenho antigo chama essas telas; a jornada nova não usa nenhuma.
+     Na Duda elas ficam fechadas: se algo tentar abrir uma delas, ela volta para a fase de agora da jornada nova */
+  (function(){ var VELHAS = ["f3Tela","f3Intro","f3PorTras","f4Pense","f5Q1","f6Hall"], indo = 0;
+    function volta(){ var t = Date.now(); if(t - indo < 1500) return; indo = t; try{ localStorage.setItem("7e_fase3_ativa", "1"); }catch(e){}
+      if(typeof window.jfSegue === "function") return window.jfSegue(); }
+    VELHAS.forEach(function(nm){ try{ if(typeof window[nm] === "function") window[nm] = volta; }catch(e){} }); })();
+  /* 21/12 (Ester, erro 3 da Duda; Daniel 14h05) · F7: o cartão dizia "Campinas não tem mar" com uma foto de mar
+     (a foto é escolhida pelas palavras da frase, e "mar" estava nela). Quando a frase diz que NÃO tem mar, a foto de mar sai */
+  var DD_SEM_MAR = /n[ãa]o\s+(tem|h[áa])\s+(mar|praia)|longe\s+d[oa]\s+(mar|praia)|sem\s+(mar|praia)/i;
+  function ddF7Mar(){ var cs = document.querySelectorAll(".f7c"); for(var k = 0; k < cs.length; k++){ var fr = cs[k].querySelector(".f7c-frase"), im = cs[k].querySelector(".f7c-foto img");
+      if(!fr || !im || !DD_SEM_MAR.test(fr.textContent || "")) continue; var src = im.getAttribute("src") || "";
+      if(/olhar-flores-coloridas/.test(src)) continue;   /* a foto pode já ter virado foto do Pexels (sem nome): quando a frase diz "não tem mar", troca sempre */
+      im.setAttribute("src", (typeof NO_SITE !== "undefined" && NO_SITE ? "/app/" : "") + "fotos-canva/olhar-flores-coloridas.png"); im.setAttribute("data-como", "sem mar (Duda)"); } }
+  function extras(){ try{ ddTarja(); }catch(e){} try{ ddF7Mar(); }catch(e){} try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
     var t = document.querySelector("#palco .infotit"); if(t && t.nextElementSibling && !t.nextElementSibling.classList.contains("dd-manda")){
     var p = document.createElement("p"); p.className = "dd-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12, Luzia): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */

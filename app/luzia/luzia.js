@@ -136,8 +136,11 @@
   var TEM = {}; FOTOS_LUZIA.forEach(function(n){ TEM[n] = 1; });
   var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/luzia\.js.*$/, "") + "fotos/";
   var RE_F = /[^"'()\s]*fotos-canva\/(?:[^\/"'()\s]+\/)*?([^\/"'()\s?]+)\.(?:png|jpe?g|webp)(?:\?[^"'()\s]*)?/g;
+  /* 21/12 (Ester, erro 2; Daniel 14h05) · F3: a 1ª cena ("céu cor-de-rosa no fim da tarde") mostrava um casal de cabelo branco
+     e o resumo "Tomar um café com uma amiga" mostrava duas senhoras. Na Luzia vão para fotos jovens que já estão na pasta dela */
+  var LZ_IGUAL = { "regua-coloque-visao":"regua-hora-no-fim-da-tarde", "regua-tomar-um-cafe-com-a-vizinha":"regua-rir-muito-com-as-amigas" };
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
-    return u.replace(RE_F, function(tudo, nome){ return TEM[nome] ? BASE + nome + ".jpg?v=3" : tudo; }); }
+    return u.replace(RE_F, function(tudo, nome){ if(LZ_IGUAL[nome]) return BASE + LZ_IGUAL[nome] + ".jpg?v=3"; return TEM[nome] ? BASE + nome + ".jpg?v=3" : tudo; }); }
   window.LUZIA_FOTO = fotoTroca;
   /* ---------- 15/12 · CORREÇÃO DA LUZIA, parte 3: fotos que contradiziam o texto ----------
      F3 "Coloque na régua": o vizinho barulhento, o abraço e o ônibus cheio estavam com fotos que dizem o contrário
@@ -204,8 +207,11 @@
   /* 16/12 20h30 (Daniel, escolha j; Rita) · os fogos começavam com um estouro alto: na Luzia toca fogos-luzia.mp3 (entrada suave de 0,5 s) */
   try{ if(typeof SONS_ARQ !== "undefined" && SONS_ARQ.fogos === "fogos.mp3") SONS_ARQ.fogos = "fogos-luzia.mp3"; }catch(e){}
   /* 16/12 20h30 (Daniel, escolha e) · Coringa 3: "Feira na rua" (foto da Yara) sai. O Coringa põe no lugar outra cena da mesma pista que já existe no app */
-  function crgFeira(){ try{ var F = window.CORINGAS && window.CORINGAS.fotos; if(F && F["20"]) F["20"].h = [];
-      var C = window.CORINGAS && window.CORINGAS.cenaC4; if(C && C["20"]) delete C["20"]; }catch(e){} }
+  /* 21/12 (Ester, erro 1; Daniel 14h05) · o Coringa entre a F3 e a F4 ainda trazia "Brincar com a neta" e "Bolo saindo do forno".
+     Na Luzia essas cenas da Yara (neta, bolo, crochê, receita de família) saem de vez: o Coringa usa outra cena da mesma pista */
+  var CRG_YARA = ["20","10","08","14","30"];
+  function crgFeira(){ try{ var F = window.CORINGAS && window.CORINGAS.fotos, C = window.CORINGAS && window.CORINGAS.cenaC4;
+      CRG_YARA.forEach(function(id){ if(F && F[id]) F[id].h = []; if(C && C[id]) delete C[id]; }); }catch(e){} }
   crgFeira(); document.addEventListener("DOMContentLoaded", crgFeira);
   /* 16/12 20h30 (Daniel, escolha k) · Recarga: na Luzia, igual à Yara, tudo grátis até domingo 20/12. Quem chegou depois da 100ª vaga
      ficava com a trava "As Fases 3 a 7 abrem com a Recarga" no fim da F2. Na Luzia a vaga "cheia" não trava até 20/12 (sem preço novo, sem gasto) */
@@ -341,11 +347,14 @@
      Ela abre o campo de escrever já com o começo da frase, para ela completar */
   var lzSug = null;
   var lzSugOrig = window.rgMomentoSug;
-  try{ if(typeof window.rgMomentoConta === "function") window.rgMomentoSug = function(i){ var bs = document.querySelectorAll("#palco .rg-sugs button"), b = bs[i];
+  /* 21/12 (Ester, erro 3; Daniel 14h05) · a ideia não abre mais o aviso "Antes de escrever".
+     Se ela já aceitou escrever antes, a ideia abre o campo com o começo da frase. Se ainda não aceitou, a ideia fica guardada
+     como resposta dela e o jogo segue (como era antes): nada se perde */
+  function lzPodeEscrever(){ try{ var k = ["7e_regua_teste", "7e_regua"]; for(var x = 0; x < k.length; x++){ var r = JSON.parse(localStorage.getItem(k[x]) || "null"); if(r && r.texto === true && r.atual) return true; } }catch(e){} return false; }
+  try{ if(typeof window.rgMomentoConta === "function" && typeof lzSugOrig === "function") window.rgMomentoSug = function(i){
+      if(!lzPodeEscrever()) return lzSugOrig(i);
+      var bs = document.querySelectorAll("#palco .rg-sugs button"), b = bs[i];
       lzSug = { i:i, t:(b ? (b.innerText || b.textContent || "") : "").replace(/\s+/g, " ").trim(), em:Date.now() }; window.rgMomentoConta(false); lzMomento(); }; }catch(e){}
-  /* no aviso "Antes de escrever", se ela tocar "Prefiro só escolher", a ideia que ela tocou fica guardada (como antes) */
-  document.addEventListener("click", function(e){ var b = e.target && e.target.closest && e.target.closest("button"); if(!b || !lzSug || typeof lzSugOrig !== "function") return;
-    if(!/^Prefiro só escolher$/.test(lzTxt(b))) return; var i = lzSug.i; lzSug = null; setTimeout(function(){ try{ if(document.querySelector("#palco .rg-sugs")) lzSugOrig(i); }catch(x){} }, 400); }, true);
   function lzMomento(){ if(!lzSug) return; if(Date.now() - lzSug.em > 120000){ lzSug = null; return; }
     var t = document.getElementById("rgtxt"); if(!t || t.value) return; t.value = lzSug.t + " "; lzSug = null;
     try{ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }catch(e){} try{ t.dispatchEvent(new Event("input", { bubbles:true })); }catch(e){} }
