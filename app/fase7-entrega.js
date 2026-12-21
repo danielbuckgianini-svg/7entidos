@@ -325,7 +325,7 @@ function esperaViva(id){ var L = ["Escolhendo o que mais combina com você…","
 var GENTE_INVENTADA = ["filho","filha","filhos","filhas","neto","neta","netos","netas","marido","esposa","esposo","namorado","namorada","noivo","noiva",
   "vizinho","vizinha","vizinhos","vizinhas","sogra","sogro","genro","nora","sobrinho","sobrinha","afilhado","afilhada","enteado","enteada","cachorro","cachorrinho","gato","gatinho","pet"];
 function semAcento(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-function jaDisse(s){ var t = ""; try{ var sc = Object.assign({}, suco(s)); delete sc.ja_sugerido; delete sc.naos; t += JSON.stringify(sc); }catch(x){} try{ t += JSON.stringify(window.resp || {}); }catch(x){}
+function jaDisse(s){ var t = ""; try{ var sc = Object.assign({}, suco(s)); delete sc.ja_sugerido; delete sc.naos; delete sc.f6_frase; delete sc.f6_leituras; delete sc.rei_pistas; delete sc.gostou_de_fazer; t += JSON.stringify(sc); }catch(x){} try{ t += JSON.stringify(window.resp || {}); }catch(x){}
   try{ t += localStorage.getItem("7e_respostas") || ""; }catch(x){} return semAcento(t); }
 function inventa(texto, disse){ var t = semAcento(texto); return GENTE_INVENTADA.some(function(w){ var re = new RegExp("\\b" + w + "\\b"); return re.test(t) && !re.test(disse); }); }
 function portugues(t){ return String(t || "").replace(/\b([Pp])ra a /g, "$1ra ").replace(/\b([Pp])ra o /g, "$1ro "); }
