@@ -428,13 +428,15 @@ var FOTO_YARA = [
   [/\b(irm[ãa]|m[ãa]e|filh[ao]s?|prima|tia)(?![a-zà-ú])/i, "tesouro-bater-papo-com-alguem-querido.png"],
   [/caf[eé].*(cant|m[uú]sica)|(cant|m[uú]sica).*caf[eé]/i, "tesouro-cafe-passado-na-hora.png"]
 ];
-function FOTO_VER(){ return window.AMBIENTE === "luzia" ? 4 : window.AMBIENTE ? 2 : 3; }   /* 22/12 · Luzia 7.2: na Luzia, as fotos guardadas são escolhidas de novo uma vez */   /* 19/12: na Yara, as fotos guardadas antes da regra nova são escolhidas de novo uma vez */
+function FOTO_VER(){ return window.AMBIENTE === "luzia" ? 4 : window.AMBIENTE ? 2 : 4; }   /* 22/12 16h30: na Yara, 4 = escolhe de novo uma vez (foto de dança) */   /* 22/12 · Luzia 7.2: na Luzia, as fotos guardadas são escolhidas de novo uma vez */   /* 19/12: na Yara, as fotos guardadas antes da regra nova são escolhidas de novo uma vez */
 function fotoYara(g, usadas){ if(window.AMBIENTE) return null; var t = String(g.texto || ""), L = window.F7_FOTOS || [];
   for(var i = 0; i < FOTO_YARA.length; i++){ var f = FOTO_YARA[i][1]; if(FOTO_YARA[i][0].test(t) && !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0) return { f:f, como:"quem e o que a frase diz (Yara)" }; }
   return null; }
 /* 22/12 · 6 testadores (D): a foto tem que mostrar o ASSUNTO da frase (banho morno vinha com amigas bebendo; sushi com a cidade à noite;
    lençol com café; mudança de móvel com passeio). Vale nos 3 apps: o assunto que aparece primeiro na frase escolhe a foto, antes de quem ela cita. */
 var FOTO_ASSUNTO = [
+  /* 22/12 16h30 · Ester (Yara, F7 2ª surpresa): "dançar na sala com música" vinha com a foto de uma mulher enxugando pratos. Só na Yara */
+  [/dan[cç](ar|e|a|ando|inha)\b/i, ["regua-dancar-sozinha-na-sala.png","tesouro-dancar-em-casa-do-meu-jeito.png","regua-dancar-uma-musica-que-eu-gosto.png","sit-danca.jpg"], "yara"],
   [/banho\s+de\s+mar/i, ["regua-um-banho-de-mar-num-dia-quente.png"]],
   [/\bbanho\b|banheira|chuveiro/i, ["regua-banho-morno-demorado.png","pele-banho-morno.png","tesouro-banho-quente-e-demorado.png","corpo-banho-quente-relaxando.png"]],
   [/len[cç](ol|[oó]is)|roupa\s+de\s+cama/i, ["tesouro-lencol-limpinho-na-cama.png","pele-lencol-limpo.png","regua-lencol-que-secou-no-sol.png"]],
@@ -443,7 +445,7 @@ var FOTO_ASSUNTO = [
   [/\bcaf[eé]\b(?!\s+da\s+manh)/i, ["tesouro-cafe-passado-na-hora.png","regua-cafe-coado-na-hora.png","sit-cafe.jpg"]]
 ];
 function fotoAssunto(g, usadas){ var t = String(g.texto || ""), L = window.F7_FOTOS || [], melhor = null;
-  FOTO_ASSUNTO.forEach(function(x){ var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
+  FOTO_ASSUNTO.forEach(function(x){ if(x[2] === "yara" && window.AMBIENTE) return; var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
     var f = x[1].filter(function(f){ return !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0; })[0]; if(f) melhor = { i:m.index, f:f }; });
   return melhor ? { f:melhor.f, como:"assunto da frase" } : null; }
 window.F7_FOTO_ASSUNTO = fotoAssunto;

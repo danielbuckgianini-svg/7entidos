@@ -46,6 +46,8 @@ function prendeBotao(){
   if(r.top + r.height / 2 <= H - 8) return;        /* já está à vista: nada muda */
   /* 12/12 · erro 10.5 (Vera, Samuel, Ester): no "O seu dia a dia" (toque em quantas quiser) o Seguir preso no pé cobria as opções. Ali ele fica depois delas */
   if(p.querySelector(".cena:not(.sai) .rt-chips")) return;
+  /* 22/12 16h30 · Ester (Yara): no fim da Fase 2 o "Continuar" preso no pé cobria "O tempo" e "No corpo"; na abertura da Fase 7 o "Seguir para a minha tarde" (2 linhas) cobria "Olha o que eu já sei de você". Ali o botão fica depois do texto. Só na Yara */
+  if(!window.AMBIENTE && p.querySelector(".cena:not(.sai) .f2f-grade, .cena:not(.sai) .f7e-comeca")) return;
   document.documentElement.style.setProperty("--ro-pe-b", folgaPe() + "px");
   b.classList.add("ro-pe");
 }
