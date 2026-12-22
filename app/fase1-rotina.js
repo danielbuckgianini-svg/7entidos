@@ -61,10 +61,12 @@ function telaUnica(){
     c.querySelectorAll("#rtc button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(8); }catch(e){}
       const k=b.dataset.k, i=r.momentos.indexOf(k); if(i>=0) r.momentos.splice(i,1); else r.momentos.push(k); b.classList.toggle("sel",i<0); });
     c.querySelectorAll("#rth button").forEach(b=>b.onclick=()=>{ try{ click(); vibra(10); }catch(e){}
-      r.hora=b.dataset.k; c.querySelectorAll("#rth button").forEach(x=>x.classList.toggle("sel",x===b)); });
-    c.querySelector("#rtok").onclick=()=>{ if(ocupado) return; if(!r.hora){ const h=c.querySelector("#rth"); try{ h.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} h.classList.remove("rt-pisca"); void h.offsetWidth; h.classList.add("rt-pisca"); return; } try{ click(); }catch(e){} guarda(); resp.rotina_completa=true; avanca(); }; });
+      r.hora=b.dataset.k; c.querySelectorAll("#rth button").forEach(x=>x.classList.toggle("sel",x===b)); const av=c.querySelector("#rtfalta"); if(av) av.remove(); });
+    c.querySelector("#rtok").onclick=()=>{ if(ocupado) return; if(!r.hora){ const h=c.querySelector("#rth"); const ok=c.querySelector("#rtok"); if(ok) ok.dataset.roRespondeu="1";   /* 22/12 · 6 testadores (B): não fica em "Preparando…"; diz o que falta */
+      let av=c.querySelector("#rtfalta"); if(!av){ av=document.createElement("p"); av.id="rtfalta"; av.className="rt-falta"; av.setAttribute("role","alert"); av.textContent="Falta escolher quando você tem um tempinho só seu."; h.parentNode.insertBefore(av,h); } try{ h.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} h.classList.remove("rt-pisca"); void h.offsetWidth; h.classList.add("rt-pisca"); return; } try{ click(); }catch(e){} guarda(); resp.rotina_completa=true; avanca(); }; });
   window.VOLTA_SUB = null; }
 const css2 = document.createElement("style"); css2.textContent = `
+.rt-falta{margin:4px 0 10px;color:#ffd38a;font-size:19px;font-weight:700}
 .rt-foto{position:relative;margin:6px auto 14px;max-width:460px;aspect-ratio:5/2;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .rt-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
 .rt-foto span{position:absolute;left:12px;bottom:12px;background:rgba(10,17,40,.78);color:#f4ecdc;font:600 18px "Nunito Sans",system-ui,sans-serif;padding:6px 14px;border-radius:999px}

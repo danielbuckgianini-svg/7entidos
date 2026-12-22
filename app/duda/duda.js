@@ -131,6 +131,10 @@
   var PEXELS = window.DUDA_PEXELS || {};
   function urlPexels(id){ return "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=900"; }
   var FOTOS_SEM_PESSOA = ["f6n-02-coringa-02","f6n-16-coringa-16","f6n-31-coringa-31","f6n-32-coringa-32","f6n-36-coringa-36","f6n-37-coringa-37","f6n-54-ajuste-som-silencio","f6n-60-bau-concha","f6n-61-bau-xicara","f6n-62-bau-fone","f6n-63-bau-livro","f6n-64-bau-ingresso","f6n-65-bau-tenis","f6n-66-bau-pincel","f6n-67-bau-novelo","f6n-68-bau-planta","f6n-69-bau-receita","f6n-70-bau-camera","f6n-71-bau-mapa","olhar-arco-iris","olhar-arvore-de-natal-acesa","olhar-bebe-sorrindo","olhar-cachoeira","olhar-cidade-iluminada-a-noite","olhar-feira-de-frutas-colorida","olhar-flores-coloridas","olhar-mar-azul","pele-grama-nos-pes","pele-mao-dada","pele-maos-dadas","plantinha-1-broto","plantinha-2-muda","plantinha-3-folhas","plantinha-4-botao-fechado","plantinha-5-abrindo","plantinha-6-flor","plantinha-7-flor-cheia","plantinha-8-flor-cheia-b","plantinha-traco-1","plantinha-traco-2","plantinha-traco-3","plantinha-traco-4","plantinha-traco-5","plantinha-traco-6","plantinha-traco-7","prato-arroz","prato-bife","prato-farofa","prato-feijao","prato-feijoada","prato-lasanha","prato-linguica","prato-mandioca","prato-ovo-frito","prato-pastel","prato-pure","prato-strogonoff","regua-coloque-olfato","regua-coloque-visao","regua-lugar-pertinho-de-casa","regua-mergulhar-no-mar","regua-motivo-jei","regua-olhar-as-estrelas-deitada","regua-pao-quentinho-com-manteiga","regua-pes-na-grama","regua-sentar-na-praca-e-olhar-o-movimento","regua-um-dia-nublado-sem-chuva","regua-ver-o-por-do-sol-de-frente-para-o-mar","sabor-acai","sabor-feijoada","sabor-fruta-gelada","sabor-lasanha","sabor-sonho-de-padaria","sit-feira","tesouro-ver-o-por-do-sol","teste-tipo-jardim","teste-tipo-lago-calmo","teste-tipo-mar-aberto","teste-tipo-raiz"];
+  /* 22/12 · 6 testadores (Q, R): o Coringa "Olhe o céu cheio de estrelas" (16) mostrava a foto da Yara (mulher 45+): ganha a foto do céu
+     com estrelas que já estava no banco (pasta da Luzia, gente de longe). "Bolo no forno" (F1, Olfato) mostrava uma mulher diante de uma máquina
+     preta: vai para a foto do Pexels que já estava na lista da Duda, do bolo saindo do forno (6957766). */
+  FOTOS_DUDA.push("f6n-16-coringa-16"); if(window.DUDA_PEXELS) window.DUDA_PEXELS["cheiro-bolo-no-forno"] = 6957766;
   var TEM = {}, LIVRE = {};
   FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });
   FOTOS_SEM_PESSOA.forEach(function(n){ LIVRE[n] = 1; });
@@ -277,7 +281,8 @@
       el.textContent += novas.join("\n"); document.head.appendChild(el);
     }catch(e){} }
   /* as cores escritas direto no elemento (style="color:#f4ecdc"), que as folhas de estilo não alcançam */
-  function ddInline(el){ if(!el || el.nodeType !== 1) return; var s = el.getAttribute("style"); if(!s || s === el._ddst) return;
+  function ddInline(el){ if(!el || el.nodeType !== 1 || el.hasAttribute("data-dd-contraste")) return; var s = el.getAttribute("style");   /* 22/12 (N): o texto que o contraste já acertou não é trocado de novo */
+    if(!s || s === el._ddst) return;
     if(!/rgba?\(|#[0-9a-f]{3}/i.test(s)){ el._ddst = s; return; }
     var st = el.style, mud = false, d = [];
     var escuro = ddFundoEscuro(st); for(var k = 0; k < st.length; k++){ var pr = st[k]; if(!PROPS.test(pr)) continue; if(escuro && !/^background/.test(pr)) continue; if(pr.indexOf("--") === 0) continue; var v = st.getPropertyValue(pr), n = ddCor(semVar(v), pr);
@@ -414,3 +419,42 @@
   if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
 })();
 
+
+/* 22/12 · Sala 33 · 6 testadores (item N, só no app da Duda): textos quase invisíveis (contraste 1,1 a 1,3; meta 4,5).
+   F2 "Texturas", "Nível 1", "Quase! Vamos ouvir de novo", "Você jogou do seu jeito", "Acertou até o último!", "Meu momento"; F3 "Nenhuma combina?" e "0-1";
+   F7 "Ouvir de novo", "Tem mais uma esperando", "Surpresa dourada", "Ver de novo a carta de hoje", "Olha o que eu já sei de você".
+   Em vez de caçar tela por tela, o app mede: todo texto da tela com contraste abaixo de 4,5 contra o fundo de verdade dele
+   ganha a cor escura da Duda (fundo claro) ou o creme (fundo escuro). Não muda texto, tamanho nem lugar. */
+(function(){
+  if(window.AMBIENTE !== "duda" || window.DD_CONTRASTE) return; window.DD_CONTRASTE = 1;
+  var ESCURO = "#2B1D16", CLARO = "#F4ECDC", tm = null;
+  function cor(s){ var m = /rgba?\(([^)]+)\)/.exec(s || ""); if(!m) return null; var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+  function lum(c){ var a = [c[0], c[1], c[2]].map(function(v){ v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
+  function contraste(a, b){ var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mistura(cima, baixo){ var a = cima[3]; return [cima[0] * a + baixo[0] * (1 - a), cima[1] * a + baixo[1] * (1 - a), cima[2] * a + baixo[2] * (1 - a), 1]; }
+  function fundo(el){ var pilha = [], x = el;
+    while(x && x.nodeType === 1){ var cs = getComputedStyle(x);
+      if(cs.backgroundImage && /gradient/.test(cs.backgroundImage)){ var L = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(cor).filter(Boolean);
+        if(L.length){ var m = [0, 0, 0]; L.forEach(function(c){ m[0] += c[0]; m[1] += c[1]; m[2] += c[2]; }); pilha.push([m[0] / L.length, m[1] / L.length, m[2] / L.length, 1]); break; } }
+      else if(cs.backgroundImage && /url\(/.test(cs.backgroundImage)) return null;   /* texto em cima de foto: não mexe */
+      var b = cor(cs.backgroundColor); if(b && b[3] > 0.02){ pilha.push(b); if(b[3] >= 0.98) break; }
+      x = x.parentElement; }
+    var base = [255, 255, 255, 1]; for(var i = pilha.length - 1; i >= 0; i--) base = mistura(pilha[i], base); return base; }
+  function confere(){ tm = null;
+    var raiz = document.querySelectorAll("#palco, #crg, #rgmodal, #vipx, .rg-aviso"); 
+    for(var r = 0; r < raiz.length; r++){ var L = raiz[r].querySelectorAll("*");
+      for(var i = 0; i < L.length; i++){ var e = L[i];
+        if(/^(IMG|SVG|PATH|VIDEO|INPUT|SELECT|TEXTAREA|BR|I)$/i.test(e.tagName)) continue;
+        var temTexto = false; for(var k = 0; k < e.childNodes.length; k++){ var n = e.childNodes[k]; if(n.nodeType === 3 && n.nodeValue.trim().length > 0){ temTexto = true; break; } }
+        if(!temTexto || !e.getClientRects().length) continue;
+        var cs = getComputedStyle(e); if(cs.visibility === "hidden" || +cs.opacity < 0.2) continue;
+        var c = cor(cs.color); if(!c) continue; var bg = fundo(e); if(!bg) continue;
+        var txt = mistura(c, bg);
+        if(contraste(txt, bg) >= 4.5) continue;
+        var kE = contraste([43, 29, 22, 1], bg), kC = contraste([244, 236, 220, 1], bg), novo = kE >= kC ? ESCURO : CLARO;   /* a que mais aparece neste fundo (e confere de novo a cada mudança) */
+        e.style.setProperty("color", novo, "important"); e.setAttribute("data-dd-contraste", "1"); } } }
+  function agenda(){ if(!tm) tm = setTimeout(confere, 180); }
+  function liga(){ new MutationObserver(agenda).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["class"] }); agenda();
+    document.addEventListener("transitionend", agenda, true); document.addEventListener("animationend", agenda, true); }   /* fundos que mudam devagar (transição) são conferidos de novo no fim */
+  if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
+})();

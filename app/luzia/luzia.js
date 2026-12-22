@@ -140,6 +140,13 @@
   /* 21/12 (Ester, erro 2; Daniel 14h05) · F3: a 1ª cena ("céu cor-de-rosa no fim da tarde") mostrava um casal de cabelo branco
      e o resumo "Tomar um café com uma amiga" mostrava duas senhoras. Na Luzia vão para fotos jovens que já estão na pasta dela */
   var LZ_IGUAL = { "regua-coloque-visao":"regua-hora-no-fim-da-tarde" };
+  /* 22/12 · 6 testadores (G): os Coringas da F1 a F4 mostravam mulheres de 45 anos ou mais. Na Luzia, cada cena vai para uma foto jovem da pasta dela,
+     com o mesmo assunto. Sem foto jovem da cena no banco: fica a de antes ("Brincar com uma criança querida", 10). */
+  var LZ_CORINGA = { "f6n-03-coringa-03":"sit-plantas", "f6n-04-coringa-04":"regua-companhia-com-amigos", "f6n-05-coringa-05":"sit-samba", "f6n-06-coringa-06":"regua-balancar-na-rede", "f6n-07-coringa-07":"teste-festa-com-amigos-dancando", "f6n-08-coringa-08":"regua-cheiro-de-bolo-saindo-do-forno", "f6n-09-coringa-09":"teste-trilha-num-lugar-desconhecido", "f6n-11-coringa-11":"regua-achar-uma-promocao-boa-na-feira", "f6n-12-coringa-12":"teste-museu-de-arte-moderna", "f6n-13-coringa-13":"movimento-nadar-no-mar", "f6n-14-coringa-14":"teste-aprender-a-pintar-com-tinta", "f6n-15-coringa-15":"regua-companhia-com-alguem-que-voce-ama", "f6n-17-coringa-17":"movimento-subir-uma-trilha", "f6n-18-coringa-18":"regua-rir-muito-com-as-amigas", "f6n-19-coringa-19":"movimento-caminhar-na-praia", "f6n-20-coringa-20":"teste-passeio-na-praca-do-bairro", "f6n-21-coringa-21":"cheiro-pipoca", "f6n-22-coringa-22":"regua-ouvir-a-minha-musica-preferida-ao-vivo", "f6n-23-coringa-23":"teste-cozinhar-para-os-outros", "f6n-24-coringa-24":"pele-massagem-nos-ombros", "f6n-25-coringa-25":"teste-cuidar-das-plantas", "f6n-26-coringa-26":"teste-praia-cheia-num-domingo-de-sol", "f6n-27-coringa-27":"pele-brisa-no-rosto", "f6n-28-coringa-28":"sit-cafe", "f6n-29-coringa-29":"regua-caminhar-no-meu-ritmo", "f6n-30-coringa-30":"regua-minha-comida-preferida-feita-com-carinho", "f6n-33-coringa-33":"teste-mochila-pronta-sem-destino", "f6n-35-coringa-35":"ouvir-roda-de-samba", "f6n-38-coringa-38":"cheiro-rosas" };
+  Object.keys(LZ_CORINGA).forEach(function(k){ LZ_IGUAL[k] = LZ_CORINGA[k]; });
+  /* 22/12 · 6 testadores (H, I, J): F5 "Ajudar uma amiga (mudança)" mostrava um casal mais velho; F2 "Aperta e solta" as mãos de uma senhora (sai);
+     F2 "Quanto tempo passou" uma mulher de 45+ de costas. Vão para fotos jovens da pasta da Luzia */
+  LZ_IGUAL["teste-ajudar-a-vizinha-com-as-sacolas"] = "regua-mudar-um-movel-de-lugar";   /* "Aperta e solta": não há foto jovem de mãos no banco; a foto das mãos apertadas sai (luzia.css) até o Daniel decidir */ LZ_IGUAL["tesouro-ver-o-por-do-sol"] = "regua-hora-no-fim-da-tarde";
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
     return u.replace(RE_F, function(tudo, nome){ if(LZ_IGUAL[nome]) return BASE + LZ_IGUAL[nome] + ".jpg?v=3"; return TEM[nome] ? BASE + nome + ".jpg?v=3" : tudo; }); }
   window.LUZIA_FOTO = fotoTroca;
@@ -470,5 +477,23 @@
       else if(m.type === "attributes") fotoEl(m.target);
       else for(var i = 0; i < m.addedNodes.length; i++){ passa(m.addedNodes[i]); fotos(m.addedNodes[i]); } }); try{ extras(); }catch(e){} })
       .observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["src","style"] }); }
+  if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
+})();
+
+/* 22/12 · Sala 33 · 6 testadores (K, só no app da Luzia): o azul da Yara aparecia no preto da Luzia
+   (botões dos minutos, "Pular" da F2, base das fotos do Duelo). O app olha a cor de fundo de cada coisa da tela:
+   fundo azul-noite vira o cinza-escuro da Luzia, com a borda lilás fina. Não mexe em foto, texto nem lugar. */
+(function(){
+  if(window.AMBIENTE !== "luzia" || window.LZ_SEM_AZUL) return; window.LZ_SEM_AZUL = 1;
+  var tm = null;
+  function cor(s){ var m = /rgba?\(([^)]+)\)/.exec(s || ""); if(!m) return null; var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+  function azul(c){ return c && c[3] > 0.15 && c[2] - c[0] >= 22 && c[2] >= c[1] + 8 && c[2] < 175; }
+  function troca(){ tm = null; var L = document.querySelectorAll("#palco *, #crg *, .rg-pular, #f2pular, .f2-pular");
+    for(var i = 0; i < L.length; i++){ var e = L[i]; if(e.dataset.lzAzul || !e.getClientRects().length) continue; var cs = getComputedStyle(e);
+      if(azul(cor(cs.backgroundColor))){ e.style.setProperty("background-color", "#262626", "important"); if(parseFloat(cs.borderTopWidth) > 0) e.style.setProperty("border-color", "rgba(183,156,255,.6)", "important"); e.dataset.lzAzul = "1"; }
+      else if(/gradient/.test(cs.backgroundImage) && (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(cor).some(azul)){
+        e.style.setProperty("background-image", cs.backgroundImage.replace(/rgba?\([^)]+\)/g, function(x){ var c = cor(x); return azul(c) ? "rgba(38,38,38," + c[3] + ")" : x; }), "important"); e.dataset.lzAzul = "1"; } } }
+  function agenda(){ if(!tm) tm = setTimeout(troca, 160); }
+  function liga(){ new MutationObserver(agenda).observe(document.body, { childList:true, subtree:true }); agenda(); }
   if(document.body) liga(); else document.addEventListener("DOMContentLoaded", liga);
 })();

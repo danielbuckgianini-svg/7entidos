@@ -83,6 +83,8 @@ function tiTipo(){ let best=TRACOS[0]; TRACOS.forEach(t=>{ if(TI.pontos[t]>TI.po
 const css=document.createElement("style"); css.textContent=`
 .ti-par{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 10px}
 .ti-par .rg-opf .rg-ft{aspect-ratio:3/4}
+/* 22/12 · 6 testadores (E): com a fala da Brisa em cima, as duas fotos (1/2, bem altas) empurravam os nomes para fora da tela. Com a fala, ficam mais baixas */
+html #palco .rg-reforco ~ .ti-par .rg-opf .rg-ft{aspect-ratio:auto!important;height:clamp(170px,calc(100svh - 500px),340px)!important}
 .ti-vs{font:800 16px "Space Mono",monospace;color:var(--azul);margin:-2px 0 6px}
 .ti-pontos{display:flex;gap:8px;justify-content:center;margin:4px 0 6px}
 .ti-pontos i{width:12px;height:12px;border-radius:50%;background:rgba(169,179,209,.25)}

@@ -2456,7 +2456,8 @@ function abreFlow(){ if(document.getElementById("flowov")) return; click(); resp
 function fraseFlow(){
   const real=(resp.tempo_real_seg||0)/60, ch=resp.chute_min;
   if(ch==null) return "Você estava presente.";
-  if(Math.abs(ch-real)<1) return "Você acertou em cheio.";
+  const mostra=real<1?(ch<=1?ch:-1):Math.round(real);   /* 22/12 · 6 testadores (J): compara com o número que a tela mostra ("Foram 3"), não com 2,6 */
+  if(ch===mostra) return "Você acertou em cheio.";
   return ch<real ? "O tempo voou." : "O tempo passou devagar.";
 }
 const txtMin=seg=>{ const m=Math.round(seg/60); return seg<60?"menos de 1 minuto":m===1?"1 minuto":m+" minutos"; };
@@ -3274,9 +3275,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=92"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=94"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=38"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=39"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=41"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
@@ -3335,12 +3336,12 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script src="/js/consentimento.js?v=20261203"></script>
 <!-- 27/11 · V4: usabilidade do app inteiro (só na prévia; carregado por último) -->
 <link rel="stylesheet" href="acessivel.css?v=5" id="acessivelcss">
-<script src="acessivel.js?v=10"></script>
+<script src="acessivel.js?v=11"></script>
 <!-- 28/11 · barra para pular entre as fases (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'previa-nav.js?v=10"><\/script>')</script>
 <!-- 30/11 · Fase 1 · Tesouro escondido (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-tesouro.js?v=18"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=6"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-rotina.js?v=7"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase2-jogos.js?v=17"><\/script>')</script>
 <!-- 30/11 · Fase 1 · retrato rápido sem foto da Brisa e com as 3 hipóteses (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase1-retrato.js?v=16"><\/script>')</script>
@@ -3364,7 +3365,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=12"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=55"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=56"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=6"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
@@ -3396,7 +3397,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=5"><\/script>')</script>
 <!-- 10/12 · Sala 33 · AS 3 REGRAS DE OURO (SÓ NA PRÉVIA): botão principal sempre à vista no pé e "Preparando…" quando o toque demora -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=5"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'regras-ouro.js?v=6"><\/script>')</script>
+<!-- 22/12 · Sala 33 · 6 testadores (A, C, E): folga no pé da tela do tamanho do que fica preso lá (nada fica escondido atrás do botão) -->
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'folga-pe.js?v=1"><\/script>')</script>
 <!-- 13/12 · Sala 33 · Teste dos oito (6): o toque nas escolhas da F3/F4 sempre conta -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'telas-1312.js?v=2"><\/script>')</script>
 <!-- 10/12 · Sala 33 · correções do hackathon (pendência sala33-hackathon-1012), branch hackathon-1012 -->
@@ -3413,7 +3416,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 11/12 · Faixa 6 (só na prévia): foto real em cima das telas só de texto das Fases 1 e 2 (Tesouro, Aperta e solta, tempo) -->
 <script>if(NOITE_ACENDE) document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-f12.js?v=2"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): os Coringas 1 a 5 (um jogo de ~1 min no fim de cada fase, antes da fase seguinte). No oficial nem é carregado. Fica por último: envolve a entrada de cada fase -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=13"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'coringas.js?v=14"><\/script>')</script>
 <script>
 /* 10/12 · Bento (só na prévia): selo colorido da fase no cabeçalho + um botão ouro por tela */
 (function(){ if(!window.BENTO) return;
@@ -3443,8 +3446,8 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
     if(deFora && (localStorage.getItem("7e_ambiente")==="luzia"||localStorage.getItem("7e_ambiente")==="duda")) m=[0,"yara"]; }
   try{ sessionStorage.setItem("7e_amb_aba","1"); }catch(e){}
   if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
-  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=12"><script src="'+P+'luzia.js?v=27"><\/script>'); }
+  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=13"><script src="'+P+'luzia.js?v=28"><\/script>'); }
   /* 16/12 · app da Duda (ambiente 3, 30 a 44) · Sala Duda: só quem entrou por 7entidos.com.br/duda carrega app/duda/. A Yara e a Luzia não mudam. */
-  if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=4"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=12"><\/script>'); } })();</script>
+  if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=5"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=17"><\/script>'); } })();</script>
 </body>
 </html>

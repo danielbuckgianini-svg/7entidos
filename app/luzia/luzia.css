@@ -81,3 +81,16 @@ html.amb-luzia .nasc-tela .priv.lz-priv{margin:10px auto 8px!important}
 html.amb-luzia .ingr button img.lz-redonda,html.amb-luzia .mesa .ing img.lz-redonda{object-fit:cover;border-radius:50%}
 /* v14: bolinhas do nível da audição acendem de verdade */
 html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .aud-bol i.on{background:var(--nv,#f5c542)!important;border-color:var(--nv,#f5c542)!important;opacity:1!important}
+
+/* 22/12 · 6 testadores (M): F4 "salão de beleza" mostrava só as luzes desfocadas do alto da foto. A foto desce até o rosto dela */
+html.amb-luzia img[src*="sit-salao"]{object-position:50% 62%!important}
+html.amb-luzia [style*="sit-salao"]{background-position:50% 62%!important}
+/* 22/12 · 6 testadores (I): "Aperta e solta" mostrava as mãos de uma senhora. Não há foto jovem de mãos no banco da Luzia:
+   a foto das mãos apertadas sai (o jogo segue com a contagem e a voz). Pedido de foto nova anotado para o Daniel na Central. */
+html.amb-luzia .f12-foto:has(img[src*="corpo-jogo-maos-aperta"]),html.amb-luzia .cj-foto:has(img[src*="corpo-jogo-maos-aperta"]){display:none!important}
+
+/* 22/12 · 6 testadores (K, O): o azul-noite da Yara aparecia no preto da Luzia: a faixa atrás do botão do pé ("Seguir para a Fase 5"),
+   o "Pular este jogo" da F2 e o fundo da carta da fase. Aqui viram o preto da Luzia */
+html.amb-luzia{--luz-fundo2:#121212}
+html.amb-luzia #palco .ro-pe{box-shadow:0 0 0 6px rgba(18,18,18,.55),0 -18px 36px 14px rgba(18,18,18,.82)!important}
+html.amb-luzia body.emjogo #pularbtn:not(#x0):not(#x1):not(#x2){background:#1F1F1F!important;border-color:rgba(183,156,255,.6)!important}

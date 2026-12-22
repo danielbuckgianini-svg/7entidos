@@ -173,7 +173,7 @@ css.textContent =
 ".crg-g4{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
 ".crg-ft{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;border-radius:18px;overflow:hidden;background:#111B3D;border-top:1px solid rgba(255,255,255,.4);box-shadow:0 2px 3px rgba(0,0,0,.45),0 18px 28px -12px rgba(0,0,0,.85);transition:transform .12s,opacity .2s,box-shadow .15s;min-height:56px}" +
 ".crg-ft img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;background:#0A1128}" +
-".crg-ft.lg img{aspect-ratio:16/9}.crg-ft.pt img{aspect-ratio:12/5}" +
+".crg-ft.lg img{aspect-ratio:16/9}.crg-ft.pt img{aspect-ratio:2/1;object-position:50% 25%}" +
 ".crg-ft .pil{position:absolute;left:8px;right:8px;bottom:8px;display:flex;pointer-events:none}.crg-ft .pil b{background:rgba(5,8,26,.88);color:#fff;font:800 18px/1.2 'Nunito Sans',system-ui,sans-serif;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}" +
 ".crg-ft:active{transform:scale(.98)}" +
 /* 12/12 · Vicente: nenhuma opção pode parecer já escolhida. Sem anel de foco no toque; anel só para teclado (focus-visible), diferente do dourado da escolha */
@@ -354,14 +354,16 @@ function portaDe(st, h, sem){ var ids = Object.keys(SENT[h].f).filter(function(i
   var temas = st.temas || [], comTema = ids.filter(function(id){ return temAlgum(id, temas); }); if(comTema.length) ids = comTema;
   return ids[Math.floor(Math.random() * ids.length)]; }
 function jogadaC2(st, a, depois){
-  var fa = portaDe(st, a.h); if(!fa) return false;
+  /* 22/12 · 6 testadores (F): dentro do mesmo "Quer mais uma?" a mesma cena não volta ("Chuva na janela", "Prove o pão quentinho" repetiam) */
+  var jaSaiu = (st.usadas || []).slice();
+  var fa = portaDe(st, a.h, jaSaiu); if(!fa) return false;
   var alvosH = st.alvos.map(function(x){ return x.h; }), cands = embaralha(Object.keys(SENT).filter(function(h){ return h !== a.h && h !== PAR_SENT[a.h]; }));
   cands.sort(function(x, y){ return (alvosH.indexOf(y) >= 0) - (alvosH.indexOf(x) >= 0); });   /* as outras portas também testam o que está em jogo */
   var portas = [{ h:a.h, id:fa }];
   /* as outras portas: primeiro os sentidos que ainda têm foto nova (para nenhuma foto repetir) */
-  var vez = cands.map(function(h, i){ var id = portaDe(st, h, [fa]); return { h:h, i:i, p:id == null ? 999 : peso(st, id) }; });
+  var vez = cands.map(function(h, i){ var id = portaDe(st, h, [fa].concat(jaSaiu)); return { h:h, i:i, p:id == null ? 999 : peso(st, id) }; });
   vez.sort(function(x, y){ return (x.p >= 100) - (y.p >= 100) || x.i - y.i; }); cands = vez.map(function(x){ return x.h; });
-  for(var i = 0; i < cands.length && portas.length < 3; i++){ var h = cands[i]; if(portas.some(function(p){ return p.h === h || PAR_SENT[p.h] === h; })) continue; var id = portaDe(st, h, portas.map(function(p){ return p.id; })); if(id) portas.push({ h:h, id:id }); }
+  for(var i = 0; i < cands.length && portas.length < 3; i++){ var h = cands[i]; if(portas.some(function(p){ return p.h === h || PAR_SENT[p.h] === h; })) continue; var id = portaDe(st, h, portas.map(function(p){ return p.id; }).concat(jaSaiu)); if(id) portas.push({ h:h, id:id }); }
   if(portas.length < 3) return false;
   marca(st, portas.map(function(p){ return p.id; })); portas = embaralha(portas);
   tela(st, '<h2 class="crg-q">Quer mais uma?</h2><div class="crg-col">' + portas.map(function(p, k){ return '<button type="button" class="crg-ft pt" data-k="' + k + '">' + img(p.id) + '<span class="pil"><b>' + e(SENT[p.h].t) + "</b></span></button>"; }).join("") + "</div>" +

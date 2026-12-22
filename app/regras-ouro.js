@@ -55,9 +55,11 @@ function prendeBotao(){
 function retrato(){
   var p = document.getElementById("palco"), c = p && (p.querySelector(".cena") || p.firstElementChild);
   var t = p && p.querySelector("h1,h2,h3");
-  return { c: c, t: t ? t.textContent : "", n: document.body.childElementCount, s: scrollY };
+  return { c: c, t: t ? t.textContent : "", n: document.body.childElementCount, s: scrollY, a: avisos() };
 }
-function igual(a, b){ return a.c === b.c && a.t === b.t && a.n === b.n; }
+/* 22/12 · 6 testadores (B): um aviso na tela ("Escreva ou fale alguma coisa", "Falta escolher...") também é resposta: o botão não vira "Preparando…" */
+function avisos(){ var L = document.querySelectorAll('.rg-aviso, [role="alert"], [role="status"]'), t = ""; for(var i = 0; i < L.length; i++){ if(visivel(L[i])) t += "|" + (L[i].textContent || "").trim(); } return t + "#" + (window.__roAviso || 0); }
+function igual(a, b){ return a.c === b.c && a.t === b.t && a.n === b.n && a.a === b.a; }
 document.addEventListener("click", function(ev){
   var b = ev.target && ev.target.closest && ev.target.closest(".btn, button");
   if(!b || b.disabled || !AVANCA.test((b.innerText || "").trim()) || b.closest("#prevnav")) return;

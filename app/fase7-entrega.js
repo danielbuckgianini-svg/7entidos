@@ -328,6 +328,16 @@ function semAcento(t){ return String(t || "").toLowerCase().normalize("NFD").rep
 function jaDisse(s){ var t = ""; try{ var sc = Object.assign({}, suco(s)); delete sc.ja_sugerido; delete sc.naos; delete sc.f6_frase; delete sc.f6_leituras; delete sc.rei_pistas; delete sc.gostou_de_fazer; t += JSON.stringify(sc); }catch(x){} try{ t += JSON.stringify(window.resp || {}); }catch(x){}
   try{ t += localStorage.getItem("7e_respostas") || ""; }catch(x){} return semAcento(t); }
 function inventa(texto, disse){ var t = semAcento(texto); return GENTE_INVENTADA.some(function(w){ var re = new RegExp("\\b" + w + "\\b"); return re.test(t) && !re.test(disse); }); }
+/* 22/12 · 6 testadores (D): a surpresa e a carta não falam "Fase 6" nem "o app" por dentro */
+function falaDoApp(t){ return /\bfase\s*\d|\b(?:o|do|no|pelo|neste|nesse|deste|desse)\s+app\b|aplicativo|7entidos/i.test(String(t || "")); }
+window.F7_FALA_DO_APP = falaDoApp;
+/* antes de jogar fora, tenta dizer do jeito certo: "o app descobriu" vira "eu descobri"; "na Fase 6," sai */
+var VERBO1 = { descobriu:"descobri", percebeu:"percebi", viu:"vi", notou:"notei", aprendeu:"aprendi", sabe:"sei", guardou:"guardei", mostrou:"mostrei", achou:"achei" };
+function limpaApp(t){ t = String(t || "");
+  t = t.replace(/\b(?:o app|o 7entidos|o aplicativo)\s+(descobriu|percebeu|viu|notou|aprendeu|sabe|guardou|mostrou|achou)\b/gi, function(m, v){ return "eu " + VERBO1[v.toLowerCase()]; });
+  t = t.replace(/,\s*(?:n|d)a\s+fase\s*\d\s*,/gi, " ").replace(/\b(?:n|d)a\s+fase\s*\d\b\s*,?\s*/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([,.!?])/g, "$1").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1); }
+window.F7_LIMPA_APP = limpaApp;
 function portugues(t){ return String(t || "").replace(/\b([Pp])ra a /g, "$1ra ").replace(/\b([Pp])ra o /g, "$1ro "); }
 window.F7_INVENTA = inventa; window.F7_JADISSE = jaDisse;
 /* 21/12 · Sala 33 (pedido do Daniel, depois do teste da Vera): a IA da F6 também não inventa gente que ela nunca citou (netos, filho, marido...).
@@ -346,7 +356,7 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
   if(!IA_URL) return pedeAoRei0(s, ctx).then(function(r){ r = r || { sugestoes:[] }; r.sugestoes = arruma(r.sugestoes || [], s); return garanteCerteza(r, s, quantas()); });
   return Promise.all([pedeAoRei0(s, ctx), iaComPrazo(s)]).then(function(x){ var r = x[0] || { sugestoes:[] }, ia = x[1] || {}, j = ia.r || {};
     if(j.status !== "ok") { r.ia = { usou:false, motivo:j.motivo || "a IA não respondeu" }; r.sugestoes = arruma(r.sugestoes || [], s); garanteCerteza(r, s, quantas()); return r; }
-    var N = quantas(), disse = jaDisse(s), novas = (j.surpresas || []).filter(function(g){ return g && g.texto && !inventa(g.texto, disse); })
+    var N = quantas(), disse = jaDisse(s), novas = (j.surpresas || []).map(function(g){ return g && g.texto ? Object.assign({}, g, { texto:limpaApp(g.texto) }) : g; }).filter(function(g){ return g && g.texto && !inventa(g.texto, disse) && !falaDoApp(g.texto); })
       .map(function(g){ var t = portugues(g.texto); return { id:idDe(t), texto:t, tipo:g.tipo, certeza:g.tipo === "certeza", origem:origemIA(g.de), fonte:"ia" }; });
     var cert = novas.filter(function(g){ return g.tipo === "certeza"; }); novas = cert.slice(0, 1).concat(novas.filter(function(g){ return g !== cert[0]; }));   /* a certeza vai na frente */
     novas = semComecoRepetido(novas);
@@ -355,7 +365,8 @@ function pedeAoReiSemPortoes(s){ var ctx = contexto(s);
     r.sugestoes = arruma(novas.concat(resto), s).slice(0, N).map(function(g){ var c = Object.assign({}, g); c.dourada = false; return c; });
     garanteCerteza(r, s, N);
     if(dour && r.sugestoes.length > 1) r.sugestoes[r.sugestoes.length - 1].dourada = true;
-    if(j.cartinha && !inventa(j.cartinha.texto + " " + (j.cartinha.que_tal || ""), disse)) r.cartinha = [{ texto:portugues(j.cartinha.texto), ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }).replace(/[\s.?!…]+$/, "") + ".", origem:origemIA(j.cartinha.de) }];
+    if(j.cartinha){ j.cartinha.texto = limpaApp(j.cartinha.texto); if(j.cartinha.que_tal) j.cartinha.que_tal = limpaApp(j.cartinha.que_tal); }
+    if(j.cartinha && !inventa(j.cartinha.texto + " " + (j.cartinha.que_tal || ""), disse) && !falaDoApp(j.cartinha.texto + " " + (j.cartinha.que_tal || ""))) r.cartinha = [{ texto:portugues(j.cartinha.texto), ideia:j.cartinha.que_tal.replace(/^que tal\s*/i, "").replace(/^\w/, function(c){ return c.toUpperCase(); }).replace(/[\s.?!…]+$/, "") + ".", origem:origemIA(j.cartinha.de) }];
     r.ia = { usou:true, modelo:j.modelo, custo:j.custo_usd, ms:j.ms, jogadas:j.jogadas || [], daIA:novas.length }; return r; }); }
 function pedeAoRei0(s, ctx){
   if(REI_URL) return fetch(REI_URL + "/rei/sugestoes", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(ctx) })
@@ -419,7 +430,23 @@ function FOTO_VER(){ return window.AMBIENTE ? 2 : 3; }   /* 19/12: na Yara, as f
 function fotoYara(g, usadas){ if(window.AMBIENTE) return null; var t = String(g.texto || ""), L = window.F7_FOTOS || [];
   for(var i = 0; i < FOTO_YARA.length; i++){ var f = FOTO_YARA[i][1]; if(FOTO_YARA[i][0].test(t) && !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0) return { f:f, como:"quem e o que a frase diz (Yara)" }; }
   return null; }
+/* 22/12 · 6 testadores (D): a foto tem que mostrar o ASSUNTO da frase (banho morno vinha com amigas bebendo; sushi com a cidade à noite;
+   lençol com café; mudança de móvel com passeio). Vale nos 3 apps: o assunto que aparece primeiro na frase escolhe a foto, antes de quem ela cita. */
+var FOTO_ASSUNTO = [
+  [/banho\s+de\s+mar/i, ["regua-um-banho-de-mar-num-dia-quente.png"]],
+  [/\bbanho\b|banheira|chuveiro/i, ["regua-banho-morno-demorado.png","pele-banho-morno.png","tesouro-banho-quente-e-demorado.png","corpo-banho-quente-relaxando.png"]],
+  [/len[cç](ol|[oó]is)|roupa\s+de\s+cama/i, ["tesouro-lencol-limpinho-na-cama.png","pele-lencol-limpo.png","regua-lencol-que-secou-no-sol.png"]],
+  [/m[oó]ve(l|is)|mudan[cç]a\s+(na|no|em)\s+(sala|quarto|casa|cozinha)|mud(ar|e|a)\s+(as\s+coisas|a\s+sala|o\s+quarto)/i, ["regua-mudar-um-movel-de-lugar.png","regua-arrumar-a-casa-do-meu-jeito.png"]],
+  [/sushi|comida|prato|receita|jantar|almo[cç]o|cozinh|panela|feijoada|lasanha|pizza|macarr/i, ["regua-minha-comida-preferida-feita-com-carinho.png","regua-ultimo-com-uma-comida-gostosa.png","sit-comidavo.jpg"]],
+  [/\bcaf[eé]\b(?!\s+da\s+manh)/i, ["tesouro-cafe-passado-na-hora.png","regua-cafe-coado-na-hora.png","sit-cafe.jpg"]]
+];
+function fotoAssunto(g, usadas){ var t = String(g.texto || ""), L = window.F7_FOTOS || [], melhor = null;
+  FOTO_ASSUNTO.forEach(function(x){ var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
+    var f = x[1].filter(function(f){ return !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0; })[0]; if(f) melhor = { i:m.index, f:f }; });
+  return melhor ? { f:melhor.f, como:"assunto da frase" } : null; }
+window.F7_FOTO_ASSUNTO = fotoAssunto;
 function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
+  { var fa = fotoAssunto(g, usadas); if(fa) return fa; }
   { var fy = fotoYara(g, usadas); if(fy) return fy; }
   if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE && window.NOITE_FOTO_TEMA){ var ft = NOITE_FOTO_TEMA(g.texto); if(ft && COM_HOMEM[ft]) ft = TROCA_TEMA[ft] || null; if(ft && !usadas[ft]) return { f:ft, como:"tema da frase" };
     /* 13/12 · Sala 33 C: carta de noite com a foto de noite já usada no dia → a outra foto de noite, nunca uma de dia */
@@ -540,7 +567,8 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       if(topoBau) topoBau = '<div class="f7e-bauP">' + window.BAU_IMG(7) + '</div>';   /* o baú pequeno: a carta aparece sem rolar (12/12 · Bento: 130 → 96 px) */
       html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe f7e-prim">' + cartaFoto(L[0], 0) + '</div>';
       /* 13/12 21h40 · Daniel (Elias): a cartinha da IA volta a aparecer (embaixo da 1ª surpresa; nunca a que repete o fim da F6) */
-      var ct = ((r && r.cartinha) || [])[0]; if(ct && ct.texto && !cartaCopiaF6(ct.texto)) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(ct.texto) + '</b>' + '</div>'; }   /* sem o 'Que tal': a 1ª tela fica com uma sugestão só (o cartão) */
+      var ct = ((r && r.cartinha) || [])[0]; if(ct && ct.texto && !cartaCopiaF6(ct.texto)) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(ct.texto) + '</b>' + '</div>';
+      else { var cr = cartaReserva(s); if(cr) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(cr) + '</b>' + '</div>'; } }   /* 22/12 · 6 testadores (P): sem a carta da IA, o cartão vem do 10 dela (nunca some) */   /* sem o 'Que tal': a 1ª tela fica com uma sugestão só (o cartão) */
     else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
       var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && t.length > 3 && !ecoF6(t); });
       html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
@@ -586,6 +614,9 @@ function semComecoRepetido(L){ var vistos = [];
     if(m && vistos.indexOf(ini) >= 0){ var resto = m[2].charAt(0).toUpperCase() + m[2].slice(1); vistos.push(norm(resto.split(/\s+/).slice(0, 3).join(" ")));
       return Object.assign({}, g, { texto:resto, id:idDe(resto) }); }
     vistos.push(ini); return g; }); }
+/* 22/12 · 6 testadores (P): o cartão "Olha o que eu já sei de você" quando a IA não mandou carta: vem do 10 dela, com as palavras do app */
+function cartaReserva(s){ try{ var dz = (suco(s) || {}).seu_10 || {}, o = String(dz.o_que || "").trim(); if(!o) return "";
+  o = o.charAt(0).toLowerCase() + o.slice(1); return "Eu sei que o seu 10 é " + o.replace(/[.!…\s]+$/, "") + ". Hoje eu trouxe uma coisa que conversa com isso."; }catch(x){ return ""; } }
 function cartaCopiaF6(t){ var rt = raizes(t); if(!rt.length) return false;
   return frasesF6().some(function(f){ var rf = raizes(f); if(!rf.length) return false; if(chaveS(f) === chaveS(t)) return true;
     return rt.filter(function(x){ return rf.indexOf(x) >= 0; }).length / rt.length >= 0.7; }); }   /* para conferir no teste */
@@ -753,8 +784,10 @@ window.f7eTodas = function(sem){ if(sem !== true) tq(); var s = ler(), d = dia(s
    Manhã: em cada surpresa aberta, "Quero viver hoje" (e um "Hoje não" discreto, para o app aprender). Nada de Fiz / Não quero na hora.
    As escolhidas ficam em "Meu dia". Noite: a Brisa volta só com as escolhidas, uma a uma: "Vivi" (e a nota de 0 a 10) ou "Não deu hoje". */
 /* 13/12 · teste Daniel (itens 2 e 3): "Hoje não" vira botão de verdade ("Não, hoje não"); os botões da carta têm cor fixa (não ficam brancos ao tocar de novo) */
+/* 22/12 · 6 testadores (D): de noite não diz "À noite eu te pergunto" */
+function pergunto(){ var h = horaAgora(); return (h >= 18 || h < 5) ? "Antes de dormir, eu te pergunto como foi." : "À noite eu te pergunto como foi."; }
 function escolhaHtml(rr, i){
-  if(rr.quero) return '<div class="f7e-escolha"><button class="btn" type="button" onclick="f7eQuero(' + i + ')" aria-pressed="true">✓ Vou viver hoje</button><p class="f7e-nota" style="margin:6px 0 0;text-align:center;color:#5a4a20">Está no Meu dia. À noite eu te pergunto como foi.</p></div>';
+  if(rr.quero) return '<div class="f7e-escolha"><button class="btn" type="button" onclick="f7eQuero(' + i + ')" aria-pressed="true">✓ Vou viver hoje</button><p class="f7e-nota" style="margin:6px 0 0;text-align:center;color:#5a4a20">Está no Meu dia. ' + pergunto() + '</p></div>';
   if(rr.hojeNaoManha) return '<div class="f7e-escolha"><p style="margin:6px 0 0;font-weight:800;font-size:18px">Fica para outro dia.</p><button class="btn sec" type="button" onclick="f7eQuero(' + i + ')">Mudei de ideia: quero viver hoje</button></div>';
   return '<div class="f7e-escolha"><button class="btn" type="button" onclick="f7eQuero(' + i + ')">Quero viver hoje</button><button class="btn sec" type="button" onclick="f7eHojeNaoManha(' + i + ')">Não, hoje não</button></div>'; }
 (function(){ var c = document.createElement("style"), B = "html #palco .f7e-escolha .btn:not(#x0)", S = "html #palco .f7e-escolha .btn.sec:not(#x0)", P = "html #palco .f7e-escolha .btn[aria-pressed=true]:not(#x0)";
@@ -766,7 +799,7 @@ function escolhidas(d){ var resp = d.resp || {}; return ((d.rei || {}).sugestoes
 function meuDia(d){ var L = escolhidas(d); if(!L.length) return '';
   /* 12/12 · Paola C, Ester, Samuel, Vera, Vicente, Rita: depois de "Vou viver hoje" a tela acabava sem botão. Agora diz o que vem e como seguir. */
   var pend = L.some(function(x){ return !x.rr.feito && !x.rr.hoje; });
-  var segue = pend ? '<div class="f7e-segue"><p style="margin:14px 0 8px;font-weight:800;font-size:20px;text-align:center">Pronto por agora. À noite eu te pergunto como foi.</p>' +
+  var segue = pend ? '<div class="f7e-segue"><p style="margin:14px 0 8px;font-weight:800;font-size:20px;text-align:center">Pronto por agora. ' + pergunto() + '</p>' +
       '<p style="margin:0 0 10px;font-size:18px;text-align:center">É só abrir o 7entidos de novo: eu guardo tudo aqui.</p>' +
       (window.NOITE_CAMINHO ? '<button class="btn" type="button" onclick="NOITE_CAMINHO()">Ver o meu caminho</button>' : '') + '</div>' : '';
   return '<div class="f7e-meudia"><b>Meu dia</b>' + L.map(function(x){ var r = x.rr; return '<p>' + (r.feito ? '✓ ' : r.hoje ? '· ' : '○ ') + e(ver(x.g)) + (r.feito && r.nota != null ? ' <small>(nota ' + r.nota + ')</small>' : r.hoje ? ' <small>(não deu)</small>' : '') + '</p>'; }).join("") + '</div>' + segue; }
@@ -963,6 +996,7 @@ var HORA_TROCA = [
   ["(?:hoje\\s+)?(?:de|pela|nesta|esta|essa|nessa)\\s+manh[aã]|hoje\\s+cedo|logo\\s+cedo", "manha", "hoje à tarde", "hoje à noite"],
   ["ao\\s+acordar|logo\\s+que\\s+acordar|assim\\s+que\\s+acordar|antes\\s+de\\s+levantar|antes\\s+de\\s+sair\\s+da\\s+cama", "manha", "agora à tarde", "antes de dormir"],
   ["caf[eé]\\s+da\\s+manh[aã]", "manha", "café da tarde", "lanche da noite"],
+  ["caf[eé]\\s+de\\s+hoje", "manha", "café da tarde", "chá antes de dormir"],   /* 22/12 · 6 testadores: "café de hoje" às 21h */
   ["(?:no\\s+)?fim\\s+da\\s+tarde", "tarde", null, "hoje à noite"],
   ["(?:hoje\\s+)?(?:[àa]|de|nesta|esta|essa|nessa|pela)\\s+tarde(?!\\s+(?:toda|inteira))", "tarde", null, "hoje à noite"],
   ["(?:na\\s+hora\\s+do|no)\\s+almo[cç]o", "tarde", null, "no jantar"],
@@ -975,7 +1009,7 @@ var COMECA_HORA = /^(?:amanh[aã]|hoje|agora|de\s+noite|[àa]\s+noite|antes\s+de
 function maiuscula(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
 function noiteFunda(h){ return h >= 19 || h < 5; }
 /* a frase do jeito que ela vê AGORA (o que ficou guardado não muda) */
-function naHora(t, h){ t = String(t == null ? "" : t); if(!t || !soYara()) return t;
+function naHora(t, h){ t = String(t == null ? "" : t); if(!t) return t;   /* 22/12 · 6 testadores (D): vale nos 3 apps (antes só na Yara) */
   var hh = h == null ? horaAgora() : h, p = parteDia(hh); if(p === "manha") return t;
   if(noiteFunda(hh) && SO_DE_DIA.test(t)){   /* pôr do sol, sol: de noite não dá; vira amanhã (sem "hoje" no meio) */
     if(/^hoje(?![A-Za-z\u00C0-\u00FF])/i.test(t)) return "Amanhã" + t.slice(4).replace(palavra("hoje", "gi"), "$1").replace(/\s{2,}/g, " ");   /* 17/12 · "Hoje é dia de passarinhos de manhã" às 21h */
@@ -994,7 +1028,7 @@ function naHora(t, h){ t = String(t == null ? "" : t); if(!t || !soYara()) retur
 function ver(g){ return naHora(g && g.texto); }
 window.F7_NA_HORA = naHora;   /* para o teste: F7_NA_HORA("Hoje à tarde, …", 21) */
 /* o que só existe de dia não é escolhido quando ela vai abrir de noite */
-function cabeNaHora(t){ if(!soYara()) return true; return !(noiteFunda(horaAgora()) && SO_DE_DIA.test(String(t || ""))); }
+function cabeNaHora(t){ return !(noiteFunda(horaAgora()) && SO_DE_DIA.test(String(t || ""))); }
 
 /* ---------- as pessoas dela ---------- */
 var PESSOAS = [
@@ -1010,10 +1044,13 @@ var PESSOAS = [
 ].map(function(p){ return { chave:p[0], re:palavra(p[1]), quem:p[2] }; });
 var DENTRO = { amiga:"amigas", neto:"netos", neta:"netas", filho:"filhos", filha:"filhas", irma:"irmas", irmao:"irmaos", amigo:"amigos" };
 /* perda, briga ou distância: aí a pessoa nunca entra numa surpresa */
-var DOI = /(falec|morreu|morte|perdi|perda|saudade|luto|partiu|se foi|briga|brigad|n[aã]o fal(o|a) mais|separ|longe|doente|hospital|n[aã]o tenho)/i;
+var DOI = /(falec|morreu|morte|perdi|perda|saudade|luto|partiu|se foi|briga|brigad|n[aã]o fal(o|a) mais|separ|longe|doente|hospital|n[aã]o tenho|barulh|m[uú]sica alta|reclam|incomod|chat[oa]|fofoc)/i;
+/* 22/12 · 6 testadores (D): a vizinha vinha de uma frase da régua ("Ouvir a música alta do vizinho tarde da noite") e virava "a sua vizinha" para todo mundo.
+   Vizinha, comadre e primos só entram quando ELA escreveu; o que é incômodo (barulho, reclamação) nunca vira pessoa dela. */
+var SO_ESCRITO = { vizinha:1, comadre:1, primos:1 };
 function pessoasDela(){ var L = [], vistos = {}, fora = {};
   function poe(t, de){ t = String(t || ""); if(!t) return; var doi = DOI.test(t);
-    PESSOAS.forEach(function(p){ if(!p.re.test(t)) return; if(doi){ fora[p.chave] = 1; return; }
+    PESSOAS.forEach(function(p){ if(!p.re.test(t)) return; if(doi){ fora[p.chave] = 1; return; } if(SO_ESCRITO[p.chave] && !/escreveu/.test(de)) return;
       if(vistos[p.chave] || (DENTRO[p.chave] && vistos[DENTRO[p.chave]])) return;
       vistos[p.chave] = 1; L.push({ chave:p.chave, quem:p.quem, re:p.re, de:de }); }); }
   try{ (FICHA.frases.lista() || []).slice(0, 120).forEach(function(fr){ if(fr && fr.texto) poe(fr.texto, "Fase " + (fr.fase || "?") + " · você escreveu"); }); }catch(x){}
@@ -1025,7 +1062,8 @@ function pessoasDela(){ var L = [], vistos = {}, fora = {};
   return L.filter(function(p){ return p.chave !== "familia"; }).concat(L.filter(function(p){ return p.chave === "familia"; })); }
 window.F7_PESSOAS = function(){ return pessoasDela().map(function(p){ return { quem:p.quem, de:p.de }; }); };
 function citaPessoa(t, P){ t = String(t || ""); return P.some(function(p){ return p.re.test(t); }); }
-var ALGUEM = palavra("algu[eé]m\\s+(?:que\\s+voc[eê]\\s+(?:ama|gosta)|querid[oa]|especial|de\\s+quem\\s+voc[eê]\\s+gosta|da\\s+fam[ií]lia)|algu[eé]m|quem\\s+voc[eê]\\s+(?:ama|gosta)");
+/* 22/12 · 6 testadores (T): "alguém que você ainda não conhece" não vira "as suas amigas" */
+var ALGUEM = palavra("algu[eé]m\\s+(?:mais\\s+(?:velh|nov)[oa]s?|que\\s+voc[eê]\\s+(?:ama|gosta)|querid[oa]|especial|de\\s+quem\\s+voc[eê]\\s+gosta|da\\s+fam[ií]lia)|algu[eé]m(?!\\s+(?:que\\s+(?:voc[eê]\\s+)?(?:ainda\\s+)?n[aã]o|nov[oa]|diferente|desconhecid|de\\s+fora))|quem\\s+voc[eê]\\s+(?:ama|gosta)");
 function poePessoa(t, quem){ t = String(t || "").replace(ALGUEM, "$1" + quem);
   return t.replace(/\bde (a|o|as|os) (sua|seu|suas|seus) /gi, function(m, a){ return "d" + a.toLowerCase() + " " + m.split(" ")[2] + " "; })
     .replace(/\bem (a|o|as|os) (sua|seu|suas|seus) /gi, function(m, a){ return "n" + a.toLowerCase() + " " + m.split(" ")[2] + " "; })
@@ -1036,7 +1074,9 @@ var CONVITE_PESSOA = [
   "Escolhe uma foto com {quem} e manda junto com um recado curto.",
   "Combina um café com {quem}, nem que seja rapidinho, nesta semana."
 ];
-function convitePessoa(p, d){ return CONVITE_PESSOA[hashT(d + p.chave) % CONVITE_PESSOA.length].replace("{quem}", p.quem); }
+/* 22/12 · 6 testadores (D): o convite saía igual para todo mundo no mesmo dia (só dependia do dia e da pessoa). Agora cada celular tem o seu sorteio. */
+function salF7(){ try{ var v = localStorage.getItem("7e_f7_sal"); if(!v){ v = Math.random().toString(36).slice(2, 10); localStorage.setItem("7e_f7_sal", v); } return v; }catch(x){ return ""; } }
+function convitePessoa(p, d){ return CONVITE_PESSOA[hashT(d + p.chave + salF7()) % CONVITE_PESSOA.length].replace("{quem}", p.quem); }
 /* garante que pelo menos uma surpresa do dia fala de uma pessoa dela (gira a pessoa: não repete a de ontem)
    17/12 · 2ª volta (Vera, Vicente, Ester): "família" sozinha (a do botão "família reunida") contava como pessoa e a mãe, os netos e a irmã
    que ela ESCREVEU na Fase 3 nunca entravam. Agora a pessoa do dia é uma pessoa de verdade (mãe, netos, irmã, amigas…), primeiro a que ela

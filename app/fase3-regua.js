@@ -391,6 +391,7 @@ html.luz-manha .rg-q b.menos,html.luz-tarde .rg-q b.menos{color:#1d5f8a}html.luz
 .rg-b11.seis .rg-b.ok i{background:linear-gradient(90deg,var(--k2,var(--k)),var(--k))}
 .rg-b11.seis .rg-b.ab i{transform:scale(1.08)}
 .rg-bal>b span{min-width:40px;width:auto!important;padding:0 8px;border-radius:20px!important}
+.rg-bal>b span{flex:none;white-space:nowrap}   /* 22/12 · 6 testadores (N): com título longo ("Péssimo ou insuportável") o "0-1" quebrava em duas linhas */
 .rg-bal{text-align:left;padding:14px 16px;border-radius:20px;background:rgba(17,27,61,.9);border:2px solid var(--k);position:relative}
 .rg-bal>b{display:flex;align-items:center;gap:10px;font-size:22px}
 .rg-bal>b span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--k);color:#0a1128;font-size:20px}
@@ -483,7 +484,7 @@ body.rgteste main#palco{padding-bottom:110px}
   pc.addEventListener("click",e=>{ if(document.body.classList.contains("emf3") && e.target.closest && e.target.closest(".cena.sai")){ e.stopPropagation(); e.preventDefault(); } },true); })();
 /* ---------- peças pequenas ---------- */
 /* V4 (Bloco 9): a mensagem não some sozinha; fica até a pessoa tocar em "Ok" */
-function rgAviso(t){ document.querySelectorAll(".rg-aviso").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="rg-aviso"; d.setAttribute("role","status");
+function rgAviso(t){ window.__roAviso=(window.__roAviso||0)+1; document.querySelectorAll(".rg-aviso").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="rg-aviso"; d.setAttribute("role","status");
   d.innerHTML=`<p>${esc(t)}</p><button class="btn" type="button">Ok</button>`; d.querySelector("button").onclick=()=>{ click(); d.remove(); }; document.body.appendChild(d); }
 function rgModal(html){ rgFechaModal(); const d=document.createElement("div"); d.id="rgmodal"; d.innerHTML=`<div class="cx">${html}</div>`; d.onclick=e=>{ if(e.target===d) rgFechaModal(); }; document.body.appendChild(d); return d; }
 function rgFechaModal(){ const d=document.getElementById("rgmodal"); if(d) d.remove(); if(window._rgRec){ try{ window._rgRec.stop(); }catch(e){} window._rgRec=null; } }
