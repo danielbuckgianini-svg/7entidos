@@ -177,6 +177,12 @@ window.jfVoltaAnterior = function(a){ tq(); var f = VOLTA[a]; if(f && !EH_TESTE 
 window.jfSegueDaCarta = function(n){ var m = n + 1; if(!(m >= 2 && m <= 7)) return;
   if(m === 2){ try{ if(typeof comecar2 === "function" && R[pos] && R[pos].f === 1) return comecar2(); entrou = true; var i = R.findIndex(function(x){ return x.t === "abre2"; }); if(i >= 0) return ir(i); }catch(x){} return; }
   if(m === 3 && document.body.classList.contains("emf3")) return;   /* já está na Fase 3 (a carta da Fase 2 abre na porta dela) */
+  /* 22/12 · Daniel ("pode buscar o coringa"): quem tocava em "Seguir para a Fase 3" na carta da Fase 2 (antes do "Continuar") pulava o Coringa 2.
+     Agora a carta também passa pelo Coringa 2, se ele ainda não foi jogado e a Fase 3 ainda não começou; depois abre a Fase 3 */
+  if(m === 3 && window.NOVA_F6 && !window.CORINGAS_DESLIGA && window.CORINGAS && typeof window.CORINGAS.abre === "function"){
+    var c2 = null, rgx = {}; try{ c2 = window.CORINGAS.ler(2); rgx = JSON.parse(localStorage.getItem("7e_regua") || "{}") || {}; }catch(x){}
+    if(!(c2 && c2.fim) && !rgx.intro && !document.getElementById("crg")){ var foi = false;
+      try{ window.CORINGAS.abre(2, function(){ if(foi) return; foi = true; if(typeof window.rgComeca === "function") window.rgComeca(); }); return; }catch(x){ console.warn(x); } } }
   var nome = { 3:"rgComeca", 4:"f4Motivos", 5:"tiAbre", 6:"f6Abre", 7:"f7Abre" }[m];
   if(m === 5 && typeof window.rgSaiF4 === "function"){ try{ window.rgSaiF4(); }catch(x){} }
   if(typeof window[nome] === "function") return window[nome]();

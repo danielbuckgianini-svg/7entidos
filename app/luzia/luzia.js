@@ -146,7 +146,9 @@
   Object.keys(LZ_CORINGA).forEach(function(k){ LZ_IGUAL[k] = LZ_CORINGA[k]; });
   /* 22/12 · 6 testadores (H, I, J): F5 "Ajudar uma amiga (mudança)" mostrava um casal mais velho; F2 "Aperta e solta" as mãos de uma senhora (sai);
      F2 "Quanto tempo passou" uma mulher de 45+ de costas. Vão para fotos jovens da pasta da Luzia */
-  LZ_IGUAL["teste-ajudar-a-vizinha-com-as-sacolas"] = "regua-mudar-um-movel-de-lugar";   /* "Aperta e solta": não há foto jovem de mãos no banco; a foto das mãos apertadas sai (luzia.css) até o Daniel decidir */ LZ_IGUAL["tesouro-ver-o-por-do-sol"] = "regua-hora-no-fim-da-tarde";
+  LZ_IGUAL["teste-ajudar-a-vizinha-com-as-sacolas"] = "regua-mudar-um-movel-de-lugar";
+  /* 22/12 · Daniel ("pode buscar a foto"): "Aperta e solta" com mãos jovens, fotos grátis do Pexels (9017005 mãos fechadas, 20805380 mãos soltas) */
+  LZ_IGUAL["corpo-jogo-maos-aperta"] = "corpo-jogo-maos-aperta-jovem"; LZ_IGUAL["corpo-jogo-maos-solta"] = "corpo-jogo-maos-solta-jovem"; LZ_IGUAL["tesouro-ver-o-por-do-sol"] = "regua-hora-no-fim-da-tarde";
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
     return u.replace(RE_F, function(tudo, nome){ if(LZ_IGUAL[nome]) return BASE + LZ_IGUAL[nome] + ".jpg?v=3"; return TEM[nome] ? BASE + nome + ".jpg?v=3" : tudo; }); }
   window.LUZIA_FOTO = fotoTroca;
