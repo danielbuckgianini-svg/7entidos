@@ -26,13 +26,15 @@ const avisoPct = (env) => { const n = Number(env && env.AVISO_PCT); return Numbe
 const horaBrasilia = (d) => d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 async function avisar(env, agora, tipo, nivel, usado, limite) {
   try {
-    const periodo = tipo === "mes" ? agora.toISOString().slice(0, 7) : agora.toISOString().slice(0, 10);
+    const periodo = tipo === "mes" ? agora.toISOString().slice(0, 7) : tipo === "saldo" ? "saldo-" + Number(limite) : agora.toISOString().slice(0, 10);
     const chave = `aviso:${periodo}:${tipo}:${nivel}`;
     if (await env.MEMORIA.get(chave)) return;
     await env.MEMORIA.put(chave, "1", { expirationTtl: tipo === "mes" ? 40 * 86400 : 2 * 86400 });
-    const qual = tipo === "mes" ? "teto de gasto do mês" : "limite do dia de uma internet (vale até 21h de Brasília)";
-    const uso = tipo === "mes" ? `US$ ${Number(usado).toFixed(2)} de US$ ${Number(limite).toFixed(2)}` : `${usado} de ${limite} pedidos`;
-    const decidir = tipo === "mes"
+    const qual = tipo === "credito" ? "crédito da Anthropic" : tipo === "saldo" ? "crédito da IA (saldo que você informou)" : tipo === "mes" ? "teto de gasto do mês" : "limite do dia de uma internet (vale até 21h de Brasília)";
+    const uso = tipo === "credito" ? "a Anthropic recusou por falta de crédito" : tipo === "saldo" ? `sobram uns US$ ${Number(usado).toFixed(2)} de US$ ${Number(limite).toFixed(2)} informados` : tipo === "mes" ? `US$ ${Number(usado).toFixed(2)} de US$ ${Number(limite).toFixed(2)}` : `${usado} de ${limite} pedidos`;
+    const decidir = tipo === "credito" ? "A IA parou e o app segue sem ela. Decida: pôr crédito no Console da Anthropic (Faturamento) e depois atualizar SALDO_USD e SALDO_EM no painel da Cloudflare."
+      : tipo === "saldo" ? (nivel === "travou" ? "A IA parou e o app segue sem ela. Decida: pôr crédito no Console da Anthropic e atualizar SALDO_USD e SALDO_EM no painel da Cloudflare." : "Decida antes de acabar: pôr crédito no Console da Anthropic (é gasto) e atualizar SALDO_USD e SALDO_EM, ou deixar acabar.")
+      : tipo === "mes"
       ? (nivel === "travou" ? "A IA parou para todo mundo até o mês virar e o app usa as frases prontas. Decida: subir o LIMITE_MENSAL_USD no painel da Cloudflare (é gasto) ou deixar parado." : "Decida antes de travar: subir o LIMITE_MENSAL_USD no painel da Cloudflare (é gasto) ou deixar travar quando chegar.")
       : (nivel === "travou" ? "A IA parou para essa internet até 21h e ela recebe as frases prontas. Decida: subir o LIMITE_DIA no painel da Cloudflare ou esperar 21h." : "Decida antes de travar: subir o LIMITE_DIA no painel da Cloudflare (se for teste) ou deixar travar quando chegar.");
     const aviso = { quando: horaBrasilia(agora) + " (Brasília)", iso: agora.toISOString(), nivel, limite: qual, usado: uso,
@@ -44,9 +46,29 @@ async function avisar(env, agora, tipo, nivel, usado, limite) {
 async function avisosPerto(env, agora, pedidos, registroMes) {
   const pct = avisoPct(env) / 100, ld = limiteDia(env), lm = Number(env.LIMITE_MENSAL_USD || "15");
   if (pedidos >= Math.ceil(ld * pct) && pedidos < ld) await avisar(env, agora, "dia", "perto", pedidos, ld);
+  const sd = await saldoAgora(env);
+  if (sd) { if (sd.restante <= sd.aviso && sd.restante > sd.reserva) await avisar(env, agora, "saldo", "perto", sd.restante, sd.valor); return; }   /* com saldo informado, o teto do mês não avisa nem trava */
   if (registroMes.custo_usd >= lm * pct && registroMes.custo_usd < lm) await avisar(env, agora, "mes", "perto", registroMes.custo_usd, lm);
 }
 
+/* ===== 22/12 · Sala 33 (Daniel, voz 19h41): "tinha que abrir até acabar o crédito" e "antes de acabar o crédito, devia avisar" =====
+   O servidor não vê o saldo da Anthropic: o Daniel informa no painel da Cloudflare (variáveis SALDO_USD e SALDO_EM).
+   Com SALDO_USD preenchido: o teto do mês (LIMITE_MENSAL_USD) deixa de travar; a IA só para quando o crédito informado acaba
+   (sobra SALDO_RESERVA_USD, padrão 0,30) e avisa antes, quando sobra AVISO_SALDO_USD (padrão 3) ou menos.
+   O gasto conta a partir da hora em que o servidor vê o saldo novo pela primeira vez (o que gastou entre ler o saldo e colar fica de fora: é pouco).
+   Sem SALDO_USD: tudo como antes (teto do mês). E se a Anthropic recusar por falta de crédito, sai o aviso "TRAVOU: crédito acabou". */
+const num = (x, d) => { if (x == null || String(x).trim() === "") return d; const n = Number(String(x).replace(",", ".")); return Number.isFinite(n) ? n : d; };
+function saldoConfig(env) { const v = num(env && env.SALDO_USD, NaN); if (!Number.isFinite(v) || v <= 0) return null;
+  return { valor: v, em: String((env && env.SALDO_EM) || "").slice(0, 10) || "sem data", reserva: num(env && env.SALDO_RESERVA_USD, 0.3), aviso: num(env && env.AVISO_SALDO_USD, 3) }; }
+async function saldoAgora(env) { const c = saldoConfig(env); if (!c) return null;
+  const total = num(await env.MEMORIA.get("gasto:total"), 0), chave = "saldo:base:" + c.em + ":" + c.valor;
+  let base = num(await env.MEMORIA.get(chave), NaN); if (!Number.isFinite(base)) { base = total; await env.MEMORIA.put(chave, String(total)); }
+  const gasto = Math.max(0, total - base); return Object.assign({}, c, { gasto_desde: Number(gasto.toFixed(4)), restante: Number((c.valor - gasto).toFixed(4)) }); }
+/* devolve o motivo de travar (ou null): crédito informado acabando; sem saldo informado, o teto do mês como antes */
+async function travaGasto(env, agora, registroMes) { const sd = await saldoAgora(env);
+  if (sd) { if (sd.restante <= sd.reserva) { await avisar(env, agora, "saldo", "travou", sd.restante, sd.valor); return "crédito informado acabou"; } return null; }
+  const lm = Number(env.LIMITE_MENSAL_USD || "15"); if (registroMes.custo_usd >= lm) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, lm); return "limite do mês"; } return null; }
+async function avisaSemCredito(env, texto) { try { if (/credit|saldo|billing|balance/i.test(texto || "")) await avisar(env, new Date(), "credito", "travou", 0, 0); } catch {} }
 function montarCorsHeaders(origin) {
   const h = { "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Content-Type": "application/json; charset=utf-8" };
   if (origin && ORIGENS_PERMITIDAS.includes(origin)) h["Access-Control-Allow-Origin"] = origin;
@@ -68,7 +90,7 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "pista-cidade-2212" }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15"), teto_vale: !saldoConfig(env) }, saldo: await saldoAgora(env), limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "pista-cidade-credito-2212" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
@@ -109,7 +131,7 @@ export default {
     if (pedidosHoje >= limiteDia(env)) { await avisar(env, agora, "dia", "travou", pedidosHoje, limiteDia(env)); return responderUsarBanco(cors, tarefa === "escolher" && MOSTRAR_MOTIVO_DA_FALHA_ESCOLHER ? { motivo_falha: "limite do dia" } : {}); }
     const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
     const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
-    if (registroMes.custo_usd >= limiteMensal) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, limiteMensal); return responderUsarBanco(cors); }
+    { const trava = await travaGasto(env, agora, registroMes); if (trava) return responderUsarBanco(cors, { motivo: trava }); }
 
     const principal = PRECOS[env.MODELO_PRINCIPAL] ? env.MODELO_PRINCIPAL : MODELO_RESERVA;
     const r = await perguntaComReserva(env, principal, instrucao, mensagem, null);
@@ -126,6 +148,7 @@ async function registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, regi
   registroMes.pedidos += 1; registroMes.tokens_entrada += tIn; registroMes.tokens_saida += tOut;
   registroMes.custo_usd = Number((registroMes.custo_usd + custo).toFixed(6));
   await env.MEMORIA.put(chaveMes, JSON.stringify(registroMes));
+  try { const tot = num(await env.MEMORIA.get("gasto:total"), 0); await env.MEMORIA.put("gasto:total", String(Number((tot + custo).toFixed(6)))); } catch {}   /* 22/12: para contar o crédito */
   await avisosPerto(env, agora, pedidosHoje + 1, registroMes);
   console.log(JSON.stringify({ data: agora.toISOString(), etapa, tokens_entrada: tIn, tokens_saida: tOut, custo_usd: Number(custo.toFixed(6)) }));
 }
@@ -360,7 +383,7 @@ async function f7(request, env, cors, origin) {
   if (pedidosHoje >= limiteDia(env)) { await avisar(env, agora, "dia", "travou", pedidosHoje, limiteDia(env)); return responderUsarBanco(cors, { motivo: "limite do dia" }); }
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
   const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
-  if (registroMes.custo_usd >= limiteMensal) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, limiteMensal); return responderUsarBanco(cors, { motivo: "limite do mês" }); }
+  { const trava = await travaGasto(env, agora, registroMes); if (trava) return responderUsarBanco(cors, { motivo: trava }); }
   const t0 = Date.now(), ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), F7_TEMPO_MS);
   let res, modelo = F7_MODELO;
   try {
@@ -370,7 +393,7 @@ async function f7(request, env, cors, origin) {
         output_config: { effort: "low", format: { type: "json_schema", schema: F7_SCHEMA } },
         messages: [{ role: "user", content: "Suco de hoje:\n" + JSON.stringify(rotulado(suco)) }] }) });
     clearTimeout(tm);
-    if (!r.ok) return responderUsarBanco(cors, { motivo: "ia status " + r.status, detalhe: (await r.text()).slice(0, 200) });
+    if (!r.ok) { const tx = (await r.text()).slice(0, 200); await avisaSemCredito(env, tx); return responderUsarBanco(cors, { motivo: "ia status " + r.status, detalhe: tx }); }
     res = await r.json(); modelo = res.model || modelo;
   } catch (e) { clearTimeout(tm); return responderUsarBanco(cors, { motivo: "ia demorou ou caiu" }); }
   if (res.stop_reason === "refusal") return responderUsarBanco(cors, { motivo: "ia recusou" });
@@ -475,7 +498,7 @@ async function f6(request, env, cors, origin) {
   if (pedidosHoje >= limiteDia(env)) { await avisar(env, agora, "dia", "travou", pedidosHoje, limiteDia(env)); return responderUsarBanco(cors, { motivo: "limite do dia" }); }
   const limiteMensal = Number(env.LIMITE_MENSAL_USD || "15"), chaveMes = `gasto:${mesAtual}`;
   const registroMes = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
-  if (registroMes.custo_usd >= limiteMensal) { await avisar(env, agora, "mes", "travou", registroMes.custo_usd, limiteMensal); return responderUsarBanco(cors, { motivo: "limite do mês" }); }
+  { const trava = await travaGasto(env, agora, registroMes); if (trava) return responderUsarBanco(cors, { motivo: trava }); }
   const { quantas, ja_sugerido, como_acordou, dia_semana, ...resto } = suco;
   const entrada = { "o que o app sabe dela": rotulado({ ...resto }), "pontes candidatas": cands };
   delete entrada["o que o app sabe dela"].quantas; delete entrada["o que o app sabe dela"].ja_sugerido; delete entrada["o que o app sabe dela"]["dia da semana"]; delete entrada["o que o app sabe dela"]["como acordou hoje"];
@@ -488,7 +511,7 @@ async function f6(request, env, cors, origin) {
         output_config: { effort: "low", format: { type: "json_schema", schema: F6_SCHEMA } },
         messages: [{ role: "user", content: JSON.stringify(entrada) }] }) });
     clearTimeout(tm);
-    if (!r.ok) return responderUsarBanco(cors, { motivo: "ia status " + r.status, detalhe: (await r.text()).slice(0, 200) });
+    if (!r.ok) { const tx = (await r.text()).slice(0, 200); await avisaSemCredito(env, tx); return responderUsarBanco(cors, { motivo: "ia status " + r.status, detalhe: tx }); }
     res = await r.json(); modelo = res.model || modelo;
   } catch (e) { clearTimeout(tm); return responderUsarBanco(cors, { motivo: "ia demorou ou caiu" }); }
   if (res.stop_reason === "refusal") return responderUsarBanco(cors, { motivo: "ia recusou" });
