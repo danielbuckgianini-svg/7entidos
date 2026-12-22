@@ -106,3 +106,10 @@ html.amb-duda .saborear .fundo::after{background:rgba(251,244,234,.9)!important}
 html.amb-duda .saborear .frasebela,html.amb-duda .saborear .seg{color:#2B1D16!important;text-shadow:none!important}
 /* a sombra das bordas (#vinheta) foi feita para o fundo azul-noite; no creme ela fica cinza. Na Duda ela sai */
 html.amb-duda #vinheta{display:none!important}
+
+/* 22/12 17h · Ester (Duda): o "0-1" que cresce na régua sumia (creme no creme); "Ouvir de novo" amarelo claro no creme */
+html.amb-duda .rg-b11 .rg-b i{color:#2B1D16!important}
+html.amb-duda .rg-b11 .rg-b.ok i{background:#FFFFFF!important;box-shadow:0 0 0 2px var(--k),0 0 12px color-mix(in srgb,var(--k) 50%,transparent)!important}
+html.amb-duda .f7c-ouvir{color:#7A3E12!important;border-color:rgba(122,62,18,.55)!important;background:#FFF8EE!important}
+/* 22/12 17h · Ester (Duda F2 "Monte o seu prato"): o "Pular este jogo" preso no pé cobria Farofa, Mandioca, Salada... Na Duda ele fica no fim da tela, depois das opções */
+html.amb-duda body.emjogo #pularbtn:not(#x0):not(#x1):not(#x2){position:relative!important;bottom:auto!important;left:auto!important;transform:none!important;width:fit-content!important;margin:18px auto calc(20px + env(safe-area-inset-bottom))!important}

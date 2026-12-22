@@ -121,7 +121,7 @@ function depoisDaSurpresa(){ try{ localStorage.setItem("7e_vip_f7", "1"); }catch
 function botaoFim(){ if(document.getElementById("vipbt") || localStorage.getItem("7e_vip_fim") || localStorage.getItem("7e_vip_f7") !== "1") return;
   var b = document.createElement("button"); b.id = "vipbt"; b.type = "button"; b.textContent = "Responder a pesquisa"; b.onclick = function(){ try{ click(); }catch(x){} fim(); };
   /* 22/12 · Vera (Yara 4.1, Luzia 7.1): na Yara e na Luzia o botão entra no fim da página, depois do conteúdo, sem ficar preso por cima de "Ouvir de novo" e "Continuar". A Duda não muda. */
-  if(window.AMBIENTE !== "duda"){ b.className = "vp-fluxo"; var pl = document.getElementById("palco"), pb = document.getElementById("pularbtn"); var ref = pb && pl && pl.nextElementSibling === pb ? pb : pl;
+  if(true){ /* 22/12 17h · Ester: na Duda também */ b.className = "vp-fluxo"; var pl = document.getElementById("palco"), pb = document.getElementById("pularbtn"); var ref = pb && pl && pl.nextElementSibling === pb ? pb : pl;
     if(ref && ref.parentNode){ ref.parentNode.insertBefore(b, ref.nextSibling); return; } }
   document.body.appendChild(b); }
 

@@ -53,9 +53,12 @@
 
   /* Y1.5 · L4.3 */
   var FIM = /^(continuar|jogar de novo)\b/i;
+  var FIM_TXT = /(Você conseguiu sentir|Seu prato:|Acertou até o último|Você jogou do seu jeito|Você jogou e|De volta\.)/;
   function fimJogo(){ var b = document.body; if(!b) return; var on = false;
     if(b.classList.contains("emjogo")){ var c = document.querySelectorAll("#palco .cena:not(.sai) button, #palco .cena:not(.sai) .btn");
       for(var i = 0; i < c.length; i++){ var x = c[i]; if(x.hidden || !x.getClientRects().length) continue; if(FIM.test((x.textContent || "").trim())){ on = true; break; } } }
+    /* 22/12 17h · North (Luzia F2): entre o fim do jogo e o "Continuar" o "Pular" ficava à vista e convidava a pular. Com a mensagem de fim na tela, ele já some */
+    if(!on && b.classList.contains("emjogo")){ var cn = document.querySelector("#palco .cena:not(.sai)"); if(cn && FIM_TXT.test(cn.innerText || "")) on = true; }
     b.classList.toggle("f9-fimjogo", on); }
   /* Y5.1: a flor nasce no fim da Fase 1, depois da plantinha do topo já existir: ela ganha a flor sem recarregar */
   function florTopo(){ var pl = document.querySelector("#const .l2-pl"); if(!pl || pl.querySelector(".pl-flor")) return;

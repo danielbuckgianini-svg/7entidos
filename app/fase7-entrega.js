@@ -435,6 +435,8 @@ function fotoYara(g, usadas){ if(window.AMBIENTE) return null; var t = String(g.
 /* 22/12 · 6 testadores (D): a foto tem que mostrar o ASSUNTO da frase (banho morno vinha com amigas bebendo; sushi com a cidade à noite;
    lençol com café; mudança de móvel com passeio). Vale nos 3 apps: o assunto que aparece primeiro na frase escolhe a foto, antes de quem ela cita. */
 var FOTO_ASSUNTO = [
+  /* 22/12 17h · Ester (Luzia F7): "pulseira de miçangas" vinha com a foto de um arco-íris. Artesanato pega foto de mãos fazendo arte. Só na Luzia */
+  [/mi[cç]anga|pulseir|bijuteri|artesanat|croch[eê]|bordad|tricot|tric[oô]|pintar|pintura|aquarela|cer[aâ]mica|argila|desenh/i, ["teste-aprender-a-pintar-com-tinta.jpg"], "luzia"],
   /* 22/12 16h30 · Ester (Yara, F7 2ª surpresa): "dançar na sala com música" vinha com a foto de uma mulher enxugando pratos. Só na Yara */
   [/dan[cç](ar|e|a|ando|inha)\b/i, ["regua-dancar-sozinha-na-sala.png","tesouro-dancar-em-casa-do-meu-jeito.png","regua-dancar-uma-musica-que-eu-gosto.png","sit-danca.jpg"], "yara"],
   [/banho\s+de\s+mar/i, ["regua-um-banho-de-mar-num-dia-quente.png"]],
@@ -445,7 +447,7 @@ var FOTO_ASSUNTO = [
   [/\bcaf[eé]\b(?!\s+da\s+manh)/i, ["tesouro-cafe-passado-na-hora.png","regua-cafe-coado-na-hora.png","sit-cafe.jpg"]]
 ];
 function fotoAssunto(g, usadas){ var t = String(g.texto || ""), L = window.F7_FOTOS || [], melhor = null;
-  FOTO_ASSUNTO.forEach(function(x){ if(x[2] === "yara" && window.AMBIENTE) return; var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
+  FOTO_ASSUNTO.forEach(function(x){ if(x[2] === "yara" && window.AMBIENTE) return; if(x[2] === "luzia" && window.AMBIENTE !== "luzia") return; var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
     var f = x[1].filter(function(f){ return !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0; })[0]; if(f) melhor = { i:m.index, f:f }; });
   return melhor ? { f:melhor.f, como:"assunto da frase" } : null; }
 window.F7_FOTO_ASSUNTO = fotoAssunto;
@@ -580,7 +582,7 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       html = brisa("A sua primeira surpresa saiu do baú.") + '<div class="f7e-sobe f7e-prim">' + cartaFoto(L[0], 0) + '</div>';
       /* 13/12 21h40 · Daniel (Elias): a cartinha da IA volta a aparecer (embaixo da 1ª surpresa; nunca a que repete o fim da F6) */
       var ct = ((r && r.cartinha) || [])[0]; if(ct && ct.texto && !cartaCopiaF6(ct.texto)) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(ct.texto) + '</b>' + '</div>';
-      else { var cr = cartaReserva(s); if(cr) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(cr) + '</b>' + '</div>'; } }   /* 22/12 · 6 testadores (P): sem a carta da IA, o cartão vem do 10 dela (nunca some) */   /* sem o 'Que tal': a 1ª tela fica com uma sugestão só (o cartão) */
+      else { var cr = cartaReserva(s, L[0] && L[0].texto); if(cr) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(cr) + '</b>' + '</div>'; } }   /* 22/12 · 6 testadores (P): sem a carta da IA, o cartão vem do 10 dela (nunca some) */   /* sem o 'Que tal': a 1ª tela fica com uma sugestão só (o cartão) */
     else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
       var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && t.length > 3 && !ecoF6(t); });
       html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
@@ -627,8 +629,11 @@ function semComecoRepetido(L){ var vistos = [];
       return Object.assign({}, g, { texto:resto, id:idDe(resto) }); }
     vistos.push(ini); return g; }); }
 /* 22/12 · 6 testadores (P): o cartão "Olha o que eu já sei de você" quando a IA não mandou carta: vem do 10 dela, com as palavras do app */
-function cartaReserva(s){ try{ var dz = (suco(s) || {}).seu_10 || {}, o = String(dz.o_que || "").trim(); if(!o) return "";
-  o = o.charAt(0).toLowerCase() + o.slice(1); return "Eu sei que o seu 10 é " + o.replace(/[.!…\s]+$/, "") + ". Hoje eu trouxe uma coisa que conversa com isso."; }catch(x){ return ""; } }
+function cartaReserva(s, sup){ try{ var dz = (suco(s) || {}).seu_10 || {}, o = String(dz.o_que || "").trim(); if(!o) return "";
+  o = o.charAt(0).toLowerCase() + o.slice(1); var base = "Eu sei que o seu 10 é " + o.replace(/[.!…\s]+$/, "") + ".";
+  /* 22/12 17h · Ester (Luzia): dizia "trouxe uma coisa que conversa com isso" com a surpresa falando de outra coisa (pizza × pulseira de miçangas). Só diz quando a surpresa fala do 10 dela */
+  var conversa = false; try{ var r10 = raizes(o), rs = raizes(sup || ""); conversa = r10.some(function(x){ return rs.indexOf(x) >= 0; }); }catch(y){}
+  return base + (conversa ? " Hoje eu trouxe uma coisa que conversa com isso." : " Guardei isso comigo, junto com tudo o que você me contou."); }catch(x){ return ""; } }
 function cartaCopiaF6(t){ var rt = raizes(t); if(!rt.length) return false;
   return frasesF6().some(function(f){ var rf = raizes(f); if(!rf.length) return false; if(chaveS(f) === chaveS(t)) return true;
     return rt.filter(function(x){ return rf.indexOf(x) >= 0; }).length / rt.length >= 0.7; }); }   /* para conferir no teste */

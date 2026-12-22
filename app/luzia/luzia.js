@@ -206,7 +206,8 @@
   var F7_LIVRES = ["olhar-arco-iris.png","olhar-cachoeira.png","olhar-cidade-iluminada-a-noite.png","olhar-flores-coloridas.png","olhar-mar-azul.png"];
   function f7Pode(f){ f = String(f || "").replace(/^.*\//, ""); return F7_LIVRES.indexOf(f) >= 0 || !!TEM[f.replace(/\.(png|jpe?g|webp)(\?.*)?$/i, "")]; }
   function f7Luzia(){ try{
-      var L = window.F7_FOTOS; if(L && !L._lz){ for(var i = L.length - 1; i >= 0; i--) if(!f7Pode(L[i])) L.splice(i, 1); L._lz = 1; }
+      var L = window.F7_FOTOS; if(L && !L._lz){ for(var i = L.length - 1; i >= 0; i--) if(!f7Pode(L[i])) L.splice(i, 1); L._lz = 1;
+        ["teste-aprender-a-pintar-com-tinta.jpg"].forEach(function(f){ if(L.indexOf(f) < 0) L.push(f); }); }   /* 22/12 17h: fotos jovens de artesanato para as surpresas da Luzia */
       var NT = window.NOITE_FOTO_TEMA; if(NT && !NT._lz){ window.NOITE_FOTO_TEMA = function(){ var f = NT.apply(this, arguments); return f && f7Pode(f) ? f : null; }; window.NOITE_FOTO_TEMA._lz = 1; }
       var NF = window.NOITE_FOTOS_NOITE; if(NF && NF.filter && !NF._lz){ var k = NF.filter(f7Pode); k._lz = 1; window.NOITE_FOTOS_NOITE = k; }
     }catch(e){} }

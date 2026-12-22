@@ -462,7 +462,9 @@
   function fundo(el){ var pilha = [], x = el;
     while(x && x.nodeType === 1){ var cs = getComputedStyle(x);
       if(cs.backgroundImage && /gradient/.test(cs.backgroundImage)){ var L = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(cor).filter(Boolean);
-        if(L.length){ var m = [0, 0, 0]; L.forEach(function(c){ m[0] += c[0]; m[1] += c[1]; m[2] += c[2]; }); pilha.push([m[0] / L.length, m[1] / L.length, m[2] / L.length, 1]); break; } }
+        if(L.length){ var m = [0, 0, 0, 0]; L.forEach(function(c){ var al = c[3] == null ? 1 : c[3]; m[0] += c[0] * al; m[1] += c[1] * al; m[2] += c[2] * al; m[3] += al; });
+          /* 22/12 17h · Ester (Duda F7): os pontinhos quase transparentes do cartão contavam como fundo escuro e a letra virava creme no branco. Agora a transparência entra na conta */
+          var aM = m[3] / L.length; if(m[3] > 0){ var g = [m[0] / m[3], m[1] / m[3], m[2] / m[3], aM]; if(aM > 0.02) pilha.push(g); if(aM >= 0.98) break; } } }
       else if(cs.backgroundImage && /url\(/.test(cs.backgroundImage)) return null;   /* texto em cima de foto: não mexe */
       var b = cor(cs.backgroundColor); if(b && b[3] > 0.02){ pilha.push(b); if(b[3] >= 0.98) break; }
       x = x.parentElement; }
@@ -472,6 +474,7 @@
     for(var r = 0; r < raiz.length; r++){ var L = raiz[r].querySelectorAll("*");
       for(var i = 0; i < L.length; i++){ var e = L[i];
         if(/^(IMG|SVG|PATH|VIDEO|INPUT|SELECT|TEXTAREA|BR|I)$/i.test(e.tagName)) continue;
+        if(e.closest(".rg-b11, .f7c-ouvir")) continue;   /* 22/12 17h · Ester: a régua e o "Ouvir de novo" têm cor fixa no duda.css (medidos no meio da animação, ficavam creme no creme) */
         var temTexto = false; for(var k = 0; k < e.childNodes.length; k++){ var n = e.childNodes[k]; if(n.nodeType === 3 && n.nodeValue.trim().length > 0){ temTexto = true; break; } }
         if(!temTexto || !e.getClientRects().length) continue;
         var cs = getComputedStyle(e); if(cs.visibility === "hidden" || +cs.opacity < 0.2) continue;
