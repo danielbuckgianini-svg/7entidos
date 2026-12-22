@@ -91,3 +91,16 @@ html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-planta img{background:#0A
 html.amb-duda{--luz-fundo2:#FBF4EA}
 html.amb-duda #palco .ro-pe{box-shadow:0 0 0 6px rgba(251,244,234,.55),0 -18px 36px 14px rgba(251,244,234,.85)!important}
 html.amb-duda body.emjogo #pularbtn:not(#x0):not(#x1):not(#x2){background:#FBF4EA!important}
+
+/* 22/12 · Sala 33 (Duda 1.5): a carta do eco apontava para a da Yara; na Duda ela nunca aparece */
+html.amb-duda .vx-eco{display:none!important}
+/* 22/12 · Sala 33 (Duda 4.1): Fase 6, as bolinhas de progresso eram creme em cima de creme */
+html.amb-duda .n6-bol i{background:rgba(43,29,22,.24)!important}
+html.amb-duda .n6-bol i.on{background:#B8512A!important}
+/* 22/12 · Sala 33 (Duda 4.3): nos jogos da Fase 2 o fundo aparecia cinza, com faixas. Na Duda ele fica creme liso */
+html.amb-duda body.emjogo{background:#FBF4EA!important}
+html.amb-duda body.emjogo .fundo{background:#FBF4EA!important}
+html.amb-duda body.emjogo::before,html.amb-duda body.emjogo::after{display:none!important}
+/* 22/12 · Sala 33 (Duda 4.2): "Meu momento" fica fora do #palco; a letra café sumia em cima de foto escura. Véu creme e letra escura, sem sombra */
+html.amb-duda .saborear .fundo::after{background:rgba(251,244,234,.9)!important}
+html.amb-duda .saborear .frasebela,html.amb-duda .saborear .seg{color:#2B1D16!important;text-shadow:none!important}

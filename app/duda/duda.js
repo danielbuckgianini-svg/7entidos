@@ -11,12 +11,12 @@
   try{ document.title = "7entidos · app da Duda"; }catch(e){}
   try{ if(localStorage.getItem("7e_publico") !== "duda") localStorage.setItem("7e_publico", "duda"); }catch(e){}
 
-  /* Pergunta 5 (sala-duda-1612, resposta A): o vídeo de apresentação que existe mostra a Duda antiga. No app da Duda o link
-     "Ver o vídeo de apresentação" sai até o vídeo novo, com o rosto novo, ficar pronto (depois dos testes). */
-  try{ window.VX_APRESENTA = null; }catch(e){}
+  /* 22/12 · Daniel 13h39 (Duda 1.2): o vídeo da Duda volta (refeito com "Duda?" e som em -16 LUFS). O link "▶ Ver o vídeo de apresentação" volta na tela do nome; o vídeo não abre sozinho. */
 
   /* ---------- TABELA 1 · frases trocadas na tela (hoje → app da Duda) ----------
      Do lado esquerdo, a frase do app da Yara; do direito, a da Duda. O que fica guardado nas respostas não muda. */
+  /* 22/12 · Sala 33 (Duda 2.2): em "Como você está?" entram as duas palavras que ela mais usa (continuam 8 cartões) */
+  try{ var iE = SENTIR_VIS.indexOf("entediada"), iS = SENTIR_VIS.indexOf("com-saudade"); if(iE >= 0) SENTIR_VIS[iE] = "cansada"; if(iS >= 0) SENTIR_VIS[iS] = "sobrecarregada"; }catch(e){}
   var TROCAS = [
     /* correções que valem para a Duda como valeram para a Luzia (testes de 14 e 15/12) */
     ["Obrigada por me contar do seu dia.", "Chegou a noite. Que bom te ver aqui."],
@@ -66,9 +66,10 @@
     ["ligue o rádio numa estação que você não costuma ouvir", "ponha uma playlist de um estilo que você não costuma ouvir"],
     ["puxe conversa com um vizinho ou com alguém da igreja ou do grupo", "puxe conversa com alguém do seu grupo"],
     ["marque o dia da feira do bairro na folhinha", "marque no celular o dia da feira"],
-    ["Antes da novela", "Depois que a casa dorme"],
-    ["Na volta da igreja", "Na volta do trabalho"],
-    ["Depois da igreja,", "Na volta do trabalho,"],
+    /* 22/12 · Duda 3.5: quem marcou "Vou à igreja ou a um grupo" recebia "Na volta do trabalho" */
+    ["Antes da novela", "Na hora da série"],
+    ["Na volta da igreja", "Na volta da igreja ou do grupo"],
+    ["Depois da igreja,", "Depois da igreja ou do grupo,"],
     ["música da sua juventude", "música dos seus 20 anos"],
     ["filme que marcou a sua juventude", "filme que marcou os seus 20 anos"],
     /* NIZAN · 21/12 · textos finais da Duda (30 a 44). Acrescentar no fim da TABELA 1 (TROCAS) de app/duda/duda.js; as 6 primeiras SUBSTITUEM as provisórias de mesmo lado esquerdo */
@@ -107,7 +108,25 @@
     ["Faço um canteiro do meu jeito", "Arrumo a casa do meu jeito"],
     ["coloque para tocar um disco inteiro enquanto arruma a casa", "ponha um álbum inteiro, sem pular, enquanto arruma a casa"],
     ["olhe 3 fotos antigas antes de dormir", "olhe 3 fotos antigas no celular antes de dormir"],
-    ["Pega uma foto antiga e conta a história dela para alguém.", "Manda uma foto de um dia bom pra quem estava nele."]
+    ["Pega uma foto antiga e conta a história dela para alguém.", "Manda uma foto de um dia bom pra quem estava nele."],
+    /* 22/12 · Sala 33 (Duda, blocos 2 a 4) */
+    ["Cada dia é diferente", "Quase nunca, é quando dá"],
+    ["Conversar com uma amiga no portão", "Conversar com uma amiga sem pressa"],
+    ["Ver a casa limpinha no fim do dia", "Ver a casa arrumada no fim do dia"],
+    ["Conversar e dar risada com as moças", "Bater papo e dar risada no salão"],
+    ["Comentar os capítulos com alguém", "Comentar os episódios com alguém"],
+    ["Você cuida de quem está em volta, e o carinho é o seu jeito de sentir.", "O carinho é o seu jeito de sentir, e ele também pode voltar pra você."],
+    ["cuidar é o seu jeito de estar bem", "cuidar te faz bem, e ser cuidada também"],
+    ["Cuidar é o seu jeito de estar bem", "Cuidar te faz bem, e ser cuidada também"],
+    ["Pra ficar quietinha um pouco", "Pra ficar no meu canto um pouco"],
+    ["deixe um rádio tocando baixinho num canto da casa", "deixe uma playlist tocando baixinho num canto da casa"],
+    ["Deixe um rádio tocando baixinho num canto da casa", "Deixe uma playlist tocando baixinho num canto da casa"],
+    ["coloque a rádio e dance uma música na cozinha", "ponha uma música e dance na cozinha"],
+    ["Coloque a rádio e dance uma música na cozinha", "Ponha uma música e dance na cozinha"],
+    ["deixe o rádio perto da pia para lembrar", "deixe o celular perto da pia para lembrar"],
+    ["Deixe o rádio perto da pia para lembrar", "Deixe o celular perto da pia para lembrar"],
+    ["deite 10 minutos sem televisão e sem rádio, só descansando a cabeça", "deite 10 minutos sem nenhuma tela, só descansando a cabeça"],
+    ["Deite 10 minutos sem televisão e sem rádio, só descansando a cabeça", "Deite 10 minutos sem nenhuma tela, só descansando a cabeça"]
   ];
   /* ---------- TABELA 2 · rotina da F1: momentos e horas a mais, só no app da Duda (plano, ajuste 4: trabalho, escola, mercado) ----------
      O app já lê esta tabela pelo nome LUZIA_ROTINA (gancho comum de fase1-rotina.js e fase7-entrega.js). */
@@ -390,7 +409,15 @@
       if(!fr || !im || !DD_SEM_MAR.test(fr.textContent || "")) continue; var src = im.getAttribute("src") || "";
       if(/olhar-flores-coloridas/.test(src)) continue;   /* a foto pode já ter virado foto do Pexels (sem nome): quando a frase diz "não tem mar", troca sempre */
       im.setAttribute("src", (typeof NO_SITE !== "undefined" && NO_SITE ? "/app/" : "") + "fotos-canva/olhar-flores-coloridas.png"); im.setAttribute("data-como", "sem mar (Duda)"); } }
-  function extras(){ try{ ddTarja(); }catch(e){} try{ ddF7Mar(); }catch(e){} try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
+  /* 22/12 · Sala 33 (Duda 2.1): a lista de anos abria em 1975, fora da faixa dela (1982 a 1996). Ela abre rolada até 1989; nenhum ano fica marcado */
+  function ddAnos(){ var box = document.getElementById("nanos"); if(!box || box.dataset.dd || box.querySelector(".on")) return;
+    var alvo = box.querySelector('[data-a="1989"]'); if(!alvo) return; box.dataset.dd = "1";
+    requestAnimationFrame(function(){ box.scrollTop = alvo.offsetTop - box.offsetTop - box.clientHeight / 2 + alvo.offsetHeight / 2; }); }
+  /* 22/12 · Sala 33 (Duda 4.4): "Crochê sem pressa" (foto 14) sai do Coringa da Duda, como a Luzia fez com as cenas da Yara */
+  function ddCrg(){ try{ var F = window.CORINGAS && window.CORINGAS.fotos, C = window.CORINGAS && window.CORINGAS.cenaC4;
+      ["14"].forEach(function(id){ if(F && F[id]) F[id].h = []; if(C && C[id]) delete C[id]; }); }catch(e){} }
+  ddCrg(); document.addEventListener("DOMContentLoaded", ddCrg);
+  function extras(){ try{ ddAnos(); }catch(e){} try{ ddTarja(); }catch(e){} try{ ddF7Mar(); }catch(e){} try{ ddPlanta(); }catch(e){} try{ ddSelo(); }catch(e){} try{ lzPlanta(); }catch(e){} try{ lzAcertou(); }catch(e){} try{ lzRegua3(); }catch(e){} try{ lzRepetidos(); }catch(e){} try{ if(document.body) ddInlineTudo(document.getElementById("palco") || document.body); }catch(e){}
     var t = document.querySelector("#palco .infotit"); if(t && t.nextElementSibling && !t.nextElementSibling.classList.contains("dd-manda")){
     var p = document.createElement("p"); p.className = "dd-manda"; p.textContent = "Salva e manda pra quem te conhece."; t.parentNode.insertBefore(p, t.nextSibling); }
     /* Bento parte B (14/12, Luzia): na F3 "coloque na régua", a pergunta vem em cima e a foto grande logo abaixo */

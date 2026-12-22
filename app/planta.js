@@ -129,9 +129,15 @@ window.plantaFlorFim1 = function(){ try{ const f=I.carrega(); let fl=f.planta.fl
 const FRASE_FOLHA = () => { const n=nomeP(); return n ? "Cresci mais uma folha, "+n+"!" : "Cresci mais uma folha!"; };
 window.plantaBalao = function(texto){ try{ const velho=document.getElementById("plbalao"); if(velho) velho.remove();
     const b=document.createElement("div"); b.id="plbalao"; b.className="pl-balao"; b.setAttribute("role","status"); b.textContent=texto||FRASE_FOLHA();
-    const alvo=document.getElementById("plmini")||document.querySelector(".pl-planta");
+    /* 22/12 · Vera (Yara 5.3, Luzia 3.2): o balão medía o #plmini, que fica escondido, e saía no canto em cima do "Voltar". Na Yara e na Luzia ele mede a plantinha
+       que está à vista (a do topo), fica logo abaixo dela e o biquinho aponta para ela. A Duda não muda. */
+    const vis=el=>{ if(!el) return false; const r=el.getBoundingClientRect(); return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=="hidden"; };
+    const alvo=window.AMBIENTE!=="duda" ? ([document.querySelector("#const .l2-pl"),document.getElementById("plmini"),document.querySelector(".pl-planta")].find(vis)||null) : (document.getElementById("plmini")||document.querySelector(".pl-planta"));
     document.body.appendChild(b);
-    if(alvo){ const r=alvo.getBoundingClientRect(); b.style.top=Math.max(8,r.bottom+10)+"px"; b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+"px"; b.classList.add("pl-balao-cima"); }
+    if(alvo){ const r=alvo.getBoundingClientRect(); b.style.top=Math.max(8,r.bottom+10)+"px";
+      if(window.AMBIENTE!=="duda"){ const L=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left+r.width/2-b.offsetWidth/2)); b.style.left=L+"px"; b.style.setProperty("--bico",Math.max(14,Math.min(b.offsetWidth-34,r.left+r.width/2-L-10))+"px"); }
+      else b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+"px";
+      b.classList.add("pl-balao-cima"); }
     else b.classList.add("pl-balao-meio");
     if(alvo) alvo.classList.add("pl-pula"); setTimeout(()=>{ if(alvo) alvo.classList.remove("pl-pula"); },900);
     try{ vibra([10,40,10]); }catch(e){} try{ window.SFX&&SFX("folhinha"); }catch(e){}   /* 08/12 · som da folhinha nova (prévia): Fairy Sparkle */
@@ -329,6 +335,8 @@ window.brisaTemAudio = function(arq){ if(BRISA_MUDOS.has(arq)) return Promise.re
 /* a fala da tela "Esta é a sua plantinha!" (brisa-001.mp3, número 1 da lista das falas) */
 const FALA_GANHOU = {arq:"brisa-001.mp3", t:"Sua plantinha acabou de nascer. Vamos plantar? Essa é a sua plantinha. Ela cresce a cada fase e nunca murcha. Ela vai te acompanhar durante toda a jornada. Se tiver alguma dúvida, é só tocar nela."};
 window.plantaGanhouHTML = function(){
+  /* 22/12 · Vera (Luzia 3.1): na Luzia, uma frase curta, escrita, sem pressa */
+  if(window.AMBIENTE==="luzia") return `<div class="pl-ganhou-voz"><p class="pl-dito" id="plganhoutxt">Ela cresce junto com você. Vamos começar?</p></div>`;
   return `<div class="pl-ganhou-voz"><button class="btn sec pl-ouvirbrisa" type="button" id="plganhouvoz" onclick="brisaFala(window.FALA_GANHOU.t,this,window.FALA_GANHOU.arq)">▶ Ouvir a Brisa</button>
     <button class="pl-ler" type="button" id="plganhouler" hidden onclick="plantaLer(this)">Ler o que ela disse</button>
     <p class="pl-dito" id="plganhoutxt">${esc(FALA_GANHOU.t)}</p></div>`; };
@@ -516,7 +524,7 @@ body.emf3 #plmini{display:none}
 .pl-florfim p{margin:0;font:600 18px/1.4 Manrope,system-ui,sans-serif;color:#f4ecdc}.pl-florfim b{display:block;color:#f5c542;font-size:19px;margin-bottom:2px}
 .pl-balao{position:fixed;z-index:9500;max-width:min(320px,calc(100vw - 16px));padding:12px 16px;border-radius:18px;background:#f4ecdc;color:#0a1128;
   font:800 19px/1.3 Manrope,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;animation:plBalao .45s cubic-bezier(.2,1.4,.4,1) both}
-.pl-balao-cima::before{content:"";position:absolute;left:24px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:#f4ecdc}
+.pl-balao-cima::before{content:"";position:absolute;left:var(--bico,24px);top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:#f4ecdc}
 .pl-balao-meio{left:50%;top:18px;transform:translateX(-50%)}
 .pl-balao-sai{opacity:0;transition:opacity .4s}
 @keyframes plBalao{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}

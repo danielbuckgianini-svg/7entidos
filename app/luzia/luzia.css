@@ -46,6 +46,8 @@ html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .rg-esc button.seis{border-radius:9
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:200 900;font-display:swap;src:url(/app/fontes/inter-wght.woff2) format("woff2")}
 @font-face{font-family:"Space Mono";font-weight:200 900;font-display:swap;src:url(/app/fontes/inter-wght.woff2) format("woff2")}
 html.amb-luzia:not(#lz0):not(#lz1):not(#lz2){--noite:#121212;--noite2:#1F1F1F;--ouro:#B79CFF;--creme:#FFFFFF;--azul:#BDBDBD;--linha:rgba(255,255,255,.14);background:#121212!important}
+/* 22/12 · Vera (Luzia 2.1): o azul-marinho e o dourado da Yara vinham das variáveis --luz-* (luzes.js), que a troca de cores pulava */
+html.amb-luzia:not(#lz0):not(#lz1):not(#lz2){--luz-fundo1:#121212!important;--luz-fundo2:#121212!important;--luz-cartao:#1F1F1F!important;--luz-borda:rgba(255,255,255,.18)!important;--luz-texto:#FFFFFF!important;--luz-acao:#D9F45B!important;--luz-acao-texto:#121212!important;--luz-destaque:#B79CFF!important}
 html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) body{background:#121212!important;color:#fff}
 html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) h1,html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) h2,html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .jtit,html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .rg-sit,html.amb-luzia:not(#lz0):not(#lz1):not(#lz2) .rg-q{letter-spacing:-.01em;font-weight:700}
 /* botões: as cores vêm da troca automática do luzia.js (dourado de fundo vira lima, com a mesma letra escura) */
@@ -91,3 +93,35 @@ html.amb-luzia [style*="sit-salao"]{background-position:50% 62%!important}
 html.amb-luzia{--luz-fundo2:#121212}
 html.amb-luzia #palco .ro-pe{box-shadow:0 0 0 6px rgba(18,18,18,.55),0 -18px 36px 14px rgba(18,18,18,.82)!important}
 html.amb-luzia body.emjogo #pularbtn:not(#x0):not(#x1):not(#x2){background:#1F1F1F!important;border-color:rgba(183,156,255,.6)!important}
+/* 22/12 · Vera (Luzia 2.2): na Fase 4 a foto deitada (16 por 9) perdia o assunto. Na Luzia ela fica 4 por 3, com o recorte de cada foto */
+html.amb-luzia #palco .rg-colfoto.rg-f4curta{width:min(280px,72%)!important;aspect-ratio:4/3!important}
+html.amb-luzia #palco .rg-colfoto.rg-f4curta img{object-position:50% 40%!important}
+html.amb-luzia #palco .rg-colfoto.rg-f4curta img[src*="sit-salao"]{object-position:50% 55%!important}
+html.amb-luzia #palco .rg-colfoto.rg-f4curta img[src*="sit-bike"]{object-position:50% 45%!important}
+html.amb-luzia #palco .rg-colfoto.rg-f4curta img[src*="sit-novela"]{object-position:50% 60%!important}
+/* 22/12 · Vera (Luzia 2.4): Fase 6, fotos em pé sem cortar a cabeça */
+html.amb-luzia img[src*="f6n-56-"]{object-position:50% 15%!important}
+html.amb-luzia img[src*="f6n-58-"]{object-position:50% 10%!important}
+html.amb-luzia img[src*="f6n-41-"]{object-position:30% 40%!important}
+html.amb-luzia img[src*="f6n-40-"]{object-position:50% 20%!important}
+html.amb-luzia img[src*="f6n-44-"]{object-position:50% 30%!important}
+/* 22/12 · Vera (Luzia 2.5): Fase 5, 1ª dupla. A foto fica mais baixa (cabem foto, nome inteiro e a fala da Brisa em 390 x 844);
+   a foto pode inclinar, o nome fica reto */
+html.amb-luzia #palco .rg-reforco ~ .ti-par .rg-opf .rg-ft{height:clamp(150px,calc(100svh - 600px),260px)!important}
+html.amb-luzia.noiteA .ti-par>.rg-opf:not(#lz0){transform:none!important}
+html.amb-luzia.noiteA .ti-par>.rg-opf:first-child .rg-ft{transform:perspective(900px) rotateY(9deg);transform-origin:100% 50%}
+html.amb-luzia.noiteA .ti-par>.rg-opf:nth-child(2) .rg-ft{transform:perspective(900px) rotateY(-9deg);transform-origin:0 50%}
+html.amb-luzia .ti-par .rg-cap{transform:none!important}
+@media (prefers-reduced-motion:reduce){html.amb-luzia .ti-par .rg-ft{transform:none!important}}
+/* 22/12 · Vera (Luzia 3.5): no link VIP, a tela "Você é VIP" é 100% opaca (as letras de trás apareciam) */
+html.amb-luzia #vipx{background:#121212!important}
+/* 22/12 · Vera (Luzia 6.3): os objetos do baú (f6n-60 a f6n-71) têm o fundo azul-marinho dentro da imagem.
+   Sem refazer a imagem: menos cor e bordas que se apagam no #121212; o objeto continua inteiro */
+html.amb-luzia img[src*="-bau-"][src*="f6n-"]{filter:saturate(.55) brightness(.9);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 78%);mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 78%);background:#121212!important}
+html.amb-luzia .n6-foto.obj,html.amb-luzia .f9-bau img{background:#121212!important}
+/* 22/12 · Vera (Luzia 6.1): no Coringa 5 a pergunta fica em texto solto, sem a caixa que parecia botão */
+html.amb-luzia #crg .crg-card{background:none!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;color:#fff!important;font-size:22px}
+/* 22/12 · Vera (Luzia 3.1): em "Esta é a sua plantinha!" o nome dela fica embaixo do vaso, sem cobrir */
+html.amb-luzia .pl-ganhou .pl-placa{position:static!important;transform:none!important;display:block;width:fit-content;margin:6px auto 0}
+/* 22/12 · Vera (Luzia 5.1): a mãozinha animada fica ao lado da frase, não por cima dela */
+html.amb-luzia #palco .dica-toque{text-align:left;padding-right:76px}

@@ -123,9 +123,9 @@ window.mostraCartaoFase = function(n){
   var d = document.createElement("div"); d.id = "cfx"; if(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE) d.className = "noite"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Carta do fim da Fase " + n);
   d.innerHTML = '<div class="cf-carta"><img class="cf-med" src="' + MEDALHAO + '" alt="7entidos">' +
     '<p class="cf-fase">Fase ' + n + ' · ' + e(NOME_FASE[n]) + '</p><h2>' + e(titulo()) + '</h2>' +
-    (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img || x.svg ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt="">' : x.svg ? '<div class="cf-svg">' + x.svg + '</div>' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
+    (L.length ? '<div class="cf-esc' + (L.length === 1 ? " um" : L.length === 2 ? " dois" : "") + '">' + L.map(function(x){ return '<div class="' + (x.img || x.svg ? "" : "semfoto") + '">' + (x.img ? '<img src="' + x.img + '" alt=""' + (x.pos ? ' style="object-position:' + x.pos + '"' : "") + '>' : x.svg ? '<div class="cf-svg">' + x.svg + '</div>' : "") + '<span>' + e(x.t) + '</span></div>'; }).join("") + '</div>' : "") +
     '<div class="cf-planta"><img src="' + PASTA + "fotos-canva/" + antes + '" alt=""><img class="nova" src="' + PASTA + "fotos-canva/" + depois + '" alt="Sua plantinha"></div>' +
-    '<p class="cf-cresce">Sua plantinha cresceu.</p></div>' +
+    '<p class="cf-cresce">' + (antes === depois && window.AMBIENTE !== "duda" ? "Sua plantinha está com você." : "Sua plantinha cresceu.") + '</p></div>' +   /* 22/12 · Luzia 5.4 e Yara: o desenho não mudou, a frase não diz que cresceu */
     /* 10/12 · hackathon (trava 2 e conflito 2): "Seguir" é SEMPRE o botão principal, preso no pé e visível sem rolar;
        "Mandar para uma amiga" fica como texto, embaixo, e só nos fechos da Fase 5 e da Fase 7 */
     '<div class="cf-bts"><button type="button" class="cf-segue">' + (n < 7 ? "Seguir para a Fase " + (n + 1) + " →" : "Continuar →") + '</button>' +
@@ -162,7 +162,10 @@ function faseAgora(){ var m = /^#fase(\d)$/.exec(location.hash || ""); var h = m
   var t = document.getElementById("xde7"), tm = t && /Fase\s*(\d)/i.exec(t.textContent || "");
   var cs = document.querySelectorAll("#palco .cena:not(.sai) .rot"), r = cs.length && /^\s*Fase\s*(\d)\b/i.exec(cs[cs.length - 1].textContent || "");
   return Math.max(h, k ? +k[1] : 0, tm ? +tm[1] : 0, r ? +r[1] : 0, document.body.classList.contains("emf3") ? 3 : 0); }
-function cartaRepete(n){ return (n === 1 || n === 5 || n === 6) && typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE; }
+/* 22/12 · Vera (Yara 1.3, Luzia 4.2): a carta abria sozinha por cima do resumo da Fase 2 e repetia o que já estava na tela.
+   Na Yara e na Luzia ela fica guardada também na Fase 2 (e na Luzia nas Fases 3 e 4); o "Continuar" do resumo leva ao Coringa e à fase seguinte. A Duda não muda. */
+function cartaRepete(n){ if(!(typeof NOITE_ACENDE !== "undefined" && NOITE_ACENDE)) return false; if(n === 1 || n === 5 || n === 6) return true;
+  var a = window.AMBIENTE || ""; if(n === 2 && a !== "duda") return true; if((n === 3 || n === 4) && a === "luzia") return true; return false; }
 if(!window.BENTO) document.addEventListener("7e-fase-terminou", function(ev){ var n = ev && ev.detail && ev.detail.fase; if(!(n >= 1 && n <= 7)) return; if(cartaRepete(n)) return;
   var vezes = 0, tenta = function(){ vezes++; var ocupada = !!document.querySelector(".ct-ver") || ["gccor","pl-tela","rgmodal","f7cov","vx"].some(function(id){ var m = document.getElementById(id); return m && m.getClientRects().length > 0; });
     /* 11/12 19h15 · Ester bug 4: a carta da F1 cobria a pergunta "Qual dessas tem mais a ver com você?". Enquanto a pergunta não for respondida, a carta espera. */

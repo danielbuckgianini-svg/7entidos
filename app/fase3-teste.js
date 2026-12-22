@@ -423,11 +423,12 @@ function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g
   return Promise.all([fontes,carrega(CANVA+"teste-tipo-"+slug(T.n)+".jpg"),carrega(MANDALA)]).then(([_,foto0,mand0])=>{
    /* se alguma imagem não puder ir para o cartão (segurança do navegador), refaz o cartão sem ela */
    const desenha=(foto,mand)=>{ cv=document.createElement("canvas"); cv.width=W; cv.height=H; g=cv.getContext("2d");
-    const f=g.createLinearGradient(0,0,0,H); f.addColorStop(0,"#0a1128"); f.addColorStop(1,"#141a45"); g.fillStyle=f; g.fillRect(0,0,W,H);
+    const f=g.createLinearGradient(0,0,0,H); const LZc=window.AMBIENTE==="luzia";   /* 22/12 · Luzia 2.1: o cartão "Meu tipo" da Luzia no preto dela, sem o azul-marinho e o dourado da Yara */
+    f.addColorStop(0,LZc?"#121212":"#0a1128"); f.addColorStop(1,LZc?"#1F1F1F":"#141a45"); g.fillStyle=f; g.fillRect(0,0,W,H);
     const rg=g.createRadialGradient(W/2,420,40,W/2,420,620); rg.addColorStop(0,T.cor+"55"); rg.addColorStop(1,"transparent"); g.fillStyle=rg; g.fillRect(0,0,W,H);
     if(foto){ const fw=840, fh=470, x=(W-fw)/2, y=170; g.save(); g.beginPath(); g.roundRect?g.roundRect(x,y,fw,fh,40):g.rect(x,y,fw,fh); g.clip();
       const r=Math.max(fw/foto.width,fh/foto.height); g.drawImage(foto,x+(fw-foto.width*r)/2,y+(fh-foto.height*r)/2,foto.width*r,foto.height*r); g.restore(); }
-    g.textAlign="center"; g.fillStyle="#f5c542"; g.font="700 34px 'Space Mono', monospace"; g.fillText("MEU TIPO NO 7ENTIDOS",W/2,120);
+    g.textAlign="center"; g.fillStyle=LZc?"#D9F45B":"#f5c542"; g.font="700 34px 'Space Mono', monospace"; g.fillText("MEU TIPO NO 7ENTIDOS",W/2,120);
     const y0=foto?720:430; g.font="150px serif"; g.fillText(T.e,W/2,y0+40);
     g.fillStyle=T.cor; g.font="800 108px Fraunces, Georgia, serif"; if(!SEM_NOME) g.fillText(T.n,W/2,y0+190);
     g.fillStyle="#f3ecd8"; g.font="500 46px Inter, system-ui, sans-serif";

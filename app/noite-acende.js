@@ -265,7 +265,8 @@ function caminhoHTML(){
     '<div class="ncbar"><b>Seu caminho</b><span>' + feitasTxt + '</span><button class="ncx" type="button" aria-label="Fechar" onclick="NOITE_CAMINHO_FECHA()">✕</button></div>' +
     (a >= 7 ? '<button class="ncbau" type="button" style="all:unset;position:relative;display:grid;place-items:center;width:100%;height:156px;margin-top:16px;cursor:pointer;-webkit-tap-highlight-color:transparent" aria-label="Abrir o baú: ver a surpresa de hoje" onclick="NOITE_CAMINHO_BAU()"><img src="' + bauDe(k) + '" alt=""></button>'   /* 13/12 · teste Daniel (item 5): na Fase 7, tocar no baú abre a surpresa */
       : '<div class="ncbau"><img src="' + bauDe(k) + '" alt="' + (k >= 7 ? "O baú aberto" : "O baú de guardados") + '"></div>') +
-    '<div class="nccap">7 · Sua surpresa · ' + (k >= 7 ? "o baú já abriu" : "ele só abre na Fase 7") + '</div>' +
+    /* 22/12 · Vera (Yara 4.2): o texto olhava as fases terminadas (k) e o resto da tela a fase atual (a); na Yara e na Luzia usa a fase atual. A Duda não muda. */
+    '<div class="nccap">7 · Sua surpresa · ' + (window.AMBIENTE !== "duda" ? (a >= 7 ? "o seu baú está aberto" : "ele só abre na Fase 7") : (k >= 7 ? "o baú já abriu" : "ele só abre na Fase 7")) + '</div>' +
     '<div class="nctri">' + svg + st + '</div>' +
     '<button class="ncbt" type="button" onclick="NOITE_CAMINHO_FECHA(1)">' + (a >= 7 ? "Continuar" : "Continuar a Fase " + a) + ' →</button></div>';
 }
@@ -353,7 +354,7 @@ window.NOITE_FOTO_TEMA = function(t){ t = String(t || "").replace(/^Você me (di
   FOTO_CENA.forEach(function(r){ var m = r[0].exec(t); if(m && m.index < pos){ pos = m.index; best = r[1]; } });
   /* 13/12 · Sala 33 B (Teste dos oito, Bento): carta de noite ("apagar as luzes e procurar estrelas") vinha com foto de dia.
      Frase que fala de noite ganha foto de noite em qualquer posição (sem gente: as fotos de noite com pessoas têm homem em destaque). */
-  if(window.NOITE_EH_NOITE(t)) best = NOITE_FOTOS_NOITE[0];
+  if(window.NOITE_EH_NOITE(t) && !(window.AMBIENTE === "luzia" && best)) best = NOITE_FOTOS_NOITE[0];   /* 22/12 · Luzia 7.2: na Luzia, a foto de noite só quando a frase não tem outro assunto */
   return best; };
 /* 13/12 · Sala 33 C (fotos): o que conta como "frase de noite" e as fotos de noite SEM homem em destaque, na ordem de uso
    (a 2ª carta de noite do mesmo dia não cai mais numa foto de dia) */

@@ -349,7 +349,7 @@ function descobertas2(){ const d=dados(), L=[];
   if(tx) L.push({ic:"✋",rot:"Na pele",v:tx[1].toLowerCase(),img:tx[3]});
   const vs=d.vaso&&d.vaso.r;
   if(vs) L.push({ic:"👁",rot:"O olhar vê primeiro",v:vs==="vaso"?"o vaso":"os rostos",svg:vasoSVG()});
-  if(resp.flow && resp.chute_min!=null) L.push({ic:"⏳",rot:"O tempo",v:String(resp.flow).replace(/^O tempo /,"").replace(/\.$/,""),num:resp.chute_min+" → "+Math.max(1,Math.round((resp.tempo_real_seg||0)/60))+" min"});
+  if(resp.flow && resp.chute_min!=null) L.push({ic:"⏳",rot:"O tempo",v:String(resp.flow).replace(/^O tempo /,"").replace(/\.$/,""),num:(window.AMBIENTE==="luzia"?(function(c,r){ return "Você achou "+c+(c===1?" minuto":" minutos")+", "+(r===1?"foi 1":"foram "+r); })(resp.chute_min,Math.max(1,Math.round((resp.tempo_real_seg||0)/60))):resp.chute_min+" → "+Math.max(1,Math.round((resp.tempo_real_seg||0)/60))+" min")});   /* 22/12 · Vera (Luzia 4.4): frase inteira em vez de "3 → 5 min" */
   if(resp.corpo_agora) L.push({ic:window.IC7?IC7("✦","brilho"):"✦",rot:"No corpo",v:resp.corpo_agora==="Igual"?"ficou igual":String(resp.corpo_agora).toLowerCase()});
   return L.slice(0,4); }
 function cartaoDesc(x){ return `<div class="f2f-c">${x.img?`<img src="${x.img}" alt="">`:x.svg?`<div class="f2f-svg">${x.svg}</div>`:`<div class="f2f-ic" aria-hidden="true">${x.num?`<b>${esc(x.num)}</b>`:x.ic}</div>`}<span><em>${esc(x.rot)}</em>${esc(x.v)}</span></div>`; }

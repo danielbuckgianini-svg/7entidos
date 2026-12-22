@@ -96,7 +96,7 @@ window.compartilhaRetrato = function(){ tq(); try{ resp.retrato_compartilhou = (
     texto:"Este é o meu retrato no 7entidos. Faça o seu também: " + LINK_WHATS }); };
 function amanhaHTML(){
   return '<div class="vd-amanha"><img src="' + PASTA + plantaArq() + '" alt="Sua plantinha"><p>' + FOLHA +
-    'Amanhã sua plantinha cresce e tem uma carta nova esperando.</p></div>';
+    (window.AMBIENTE === "luzia" ? 'Sua plantinha cresce a cada fase.' : 'Amanhã sua plantinha cresce e tem uma carta nova esperando.') + '</p></div>';   /* 22/12 · Luzia 3.3 */
 }
 function enfeitaFim1(c){
   var rot = c.querySelector(".rot"); if(rot && !c.querySelector(".vd-parabens")){ var p = document.createElement("p"); p.className = "vd-parabens"; p.textContent = "Parabéns, você concluiu a Fase 1!"; rot.replaceWith(p); }

@@ -95,7 +95,11 @@ function poeMao(c){ tiraMao(); if(!c) return; const v=maosVistas();
       let px=x-4, py=y; const dc=mesmaLinha&&c.querySelector(".dica-toque");   /* com a frase "Toque na que mais te faz bem.": a mãozinha fica ao lado dela */
       if(dc){ const rd=dc.getBoundingClientRect(), rg=document.createRange(); rg.selectNodeContents(dc); const rt=rg.getBoundingClientRect();
         px=Math.min(rt.right+6, window.innerWidth-66); py=rd.top-24; }
-      px=Math.max(4, Math.min(px, window.innerWidth-74));   /* 22/12 · 6 testadores (I): a mãozinha (62 px + o passeio) passava da borda direita e a tela ficava 12 px mais larga */
+      px=Math.max(4, Math.min(px, window.innerWidth-74));
+      /* 22/12 · Vera (Luzia 5.1): na Luzia a mãozinha não passa por cima de nenhum texto (título ou frase logo acima das opções) */
+      if(window.AMBIENTE==="luzia"){ let fundo=-1; c.querySelectorAll("h1,h2,h3,p,.rg-q,.rot,.rg-tit,.rg-faltam").forEach(t=>{ if(!t.offsetParent) return; const q=t.getBoundingClientRect();
+          if(q.bottom<=r.top+4 && q.bottom>py-4 && q.right>px && q.left<px+62) fundo=Math.max(fundo,q.bottom); });
+        if(fundo>=0) py=fundo+4; }   /* 22/12 · 6 testadores (I): a mãozinha (62 px + o passeio) passava da borda direita e a tela ficava 12 px mais larga */
       m.classList.add("neutra"); m.style.left=(px+window.scrollX)+"px"; m.style.top=(py+window.scrollY)+"px"; }
     else { m.style.left=(r.left+window.scrollX+r.width*.55)+"px"; m.style.top=(r.top+window.scrollY+r.height*.45)+"px"; }
     document.body.appendChild(m);

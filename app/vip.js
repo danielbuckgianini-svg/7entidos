@@ -48,7 +48,8 @@ css.textContent =
   "#vipx .vp-depois{display:block;width:100%;min-height:56px;margin:12px 0 0;border:2px solid rgba(244,236,220,.55);border-radius:18px;background:transparent;color:inherit;font:inherit;font-size:19px;font-weight:700;cursor:pointer}" +
   "#vipx .vp-go{display:block;width:100%;min-height:60px;margin:26px 0 0;border:0;border-radius:18px;background:#f5c542;color:#15110a;font:inherit;font-size:20px;font-weight:800;cursor:pointer}" +
   "#vipx .vp-go[disabled]{opacity:.4}#vipx .vp-err{color:#ffb4a8;min-height:24px;font-size:18px}" +
-  "#vipbt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147482500;min-height:56px;padding:0 22px;border-radius:30px;border:2px solid #15110a;background:#f5c542;color:#15110a;font:inherit;font-size:19px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}";
+  "#vipbt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147482500;min-height:56px;padding:0 22px;border-radius:30px;border:2px solid #15110a;background:#f5c542;color:#15110a;font:inherit;font-size:19px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}" +
+  "#vipbt.vp-fluxo{position:relative;left:auto;bottom:auto;transform:none;display:block;margin:22px auto calc(28px + env(safe-area-inset-bottom));z-index:2}";
 document.head.appendChild(css);
 
 var PRECOS = ["R$ 14,90", "R$ 24,90", "R$ 34,90", "Não pagaria"];
@@ -108,14 +109,21 @@ var agendou = false;
 /* 21/12 · Vera (Sala 33, item 2): a pesquisa abria sozinha no meio da F7 (depois do 'Acertei? Sim' ou do 'Tem mais uma esperando') e cobria a surpresa seguinte.
    Agora ela só abre sozinha quando a F7 do dia termina ('Por hoje é tudo' / 'Amanhã tem mais guardado'); antes disso fica só o botão 'Responder a pesquisa'. */
 var FIM_DIA = /Por hoje é tudo|Amanhã tem mais guardado/i;
-function fimDoDia(){ var p = document.getElementById("palco") || document.body; return FIM_DIA.test(p.innerText || ""); }
+function fimDoDia(){ var p = document.getElementById("palco") || document.body; if(!FIM_DIA.test(p.innerText || "")) return false;
+  /* 22/12 · Vera (Yara 4.1, Luzia 7.1): na Yara e na Luzia a pesquisa só abre sozinha com a surpresa fechada (#f7cov) e nenhuma surpresa do dia sem resposta. A Duda não muda. */
+  if(window.AMBIENTE !== "duda"){ var cov = document.getElementById("f7cov"); if(cov && cov.getClientRects().length) return false; }
+  return true; }
 function depoisDaSurpresa(){ try{ localStorage.setItem("7e_vip_f7", "1"); }catch(x){} if(agendou || localStorage.getItem("7e_vip_fim")) return; agendou = true;
   setTimeout(botaoFim, 600);
   var n = 0, t = setInterval(function(){ n++; if(localStorage.getItem("7e_vip_fim") || document.getElementById("vipx")){ clearInterval(t); return; }
     if(fimDoDia()){ clearInterval(t); setTimeout(fim, 2500); } else if(n > 900) clearInterval(t); }, 2000); }
 /* 12/12 · Paola D: a pesquisa aparecia no fim da F6, ANTES da Fase 7, e pedia a nota da F7. Agora o botão só aparece depois que ela abriu a surpresa da F7 */
 function botaoFim(){ if(document.getElementById("vipbt") || localStorage.getItem("7e_vip_fim") || localStorage.getItem("7e_vip_f7") !== "1") return;
-  var b = document.createElement("button"); b.id = "vipbt"; b.type = "button"; b.textContent = "Responder a pesquisa"; b.onclick = function(){ try{ click(); }catch(x){} fim(); }; document.body.appendChild(b); }
+  var b = document.createElement("button"); b.id = "vipbt"; b.type = "button"; b.textContent = "Responder a pesquisa"; b.onclick = function(){ try{ click(); }catch(x){} fim(); };
+  /* 22/12 · Vera (Yara 4.1, Luzia 7.1): na Yara e na Luzia o botão entra no fim da página, depois do conteúdo, sem ficar preso por cima de "Ouvir de novo" e "Continuar". A Duda não muda. */
+  if(window.AMBIENTE !== "duda"){ b.className = "vp-fluxo"; var pl = document.getElementById("palco"), pb = document.getElementById("pularbtn"); var ref = pb && pl && pl.nextElementSibling === pb ? pb : pl;
+    if(ref && ref.parentNode){ ref.parentNode.insertBefore(b, ref.nextSibling); return; } }
+  document.body.appendChild(b); }
 
 function liga7(){ ["f7eAcertei","f7eQuero","f7eHojeNao","f7eHojeNaoManha"].forEach(function(n){ var f = window[n]; if(typeof f !== "function" || f.__vip) return;
   var g = function(){ var x = f.apply(this, arguments); depoisDaSurpresa(); return x; }; g.__vip = true; window[n] = g; }); }

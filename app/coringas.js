@@ -96,8 +96,12 @@ var FT = {
 function arq(id){ return "f6n-" + id + "-coringa-" + id; }
 function orig(id){ return PASTA + "fotos-canva/nova-f6/" + arq(id) + ".jpg"; }
 var FOCO = { "37":"50% 78%", "01":"30% 50%", "02":"40% 60%", "16":"50% 70%", "32":"50% 60%" };   /* o que fica à vista quando a foto é cortada */
+/* 22/12 · Vera (Yara 2.5): na Yara, o recorte de cada foto conferido no formato 16:9 (as fotos da Luzia e da Duda são outras e ficam como estão) */
+var FOCO_YARA = { "03":"50% 0%", "13":"50% 0%", "17":"50% 0%", "23":"50% 0%", "29":"50% 0%", "33":"50% 0%", "25":"50% 5%",
+  "15":"50% 8%", "19":"50% 8%", "21":"50% 8%", "30":"50% 8%", "08":"50% 10%", "11":"50% 10%", "14":"50% 10%", "06":"50% 15%", "07":"50% 15%", "26":"50% 15%", "05":"50% 20%" };
+function foco(id){ return FOCO[id] || (!window.AMBIENTE && FOCO_YARA[id]) || ""; }
 function img(id, cls){ var o = orig(id), s = LEVE ? PASTA + "fotos-canva/nova-f6/leve/" + arq(id) + ".webp" : o;
-  return '<img' + (cls ? ' class="' + cls + '"' : "") + (FOCO[id] ? ' style="object-position:' + FOCO[id] + '"' : "") + ' src="' + s + '" data-orig="' + o + '" alt="' + e(FT[id] ? FT[id].t : "") + '" onerror="if(this.dataset.orig&&this.src.indexOf(this.dataset.orig)<0)this.src=this.dataset.orig">'; }
+  return '<img' + (cls ? ' class="' + cls + '"' : "") + (foco(id) ? ' style="object-position:' + foco(id) + '"' : "") + ' src="' + s + '" data-orig="' + o + '" alt="' + e(FT[id] ? FT[id].t : "") + '" onerror="if(this.dataset.orig&&this.src.indexOf(this.dataset.orig)<0)this.src=this.dataset.orig">'; }
 function fotosDe(h){ return Object.keys(FT).filter(function(id){ return FT[id].h.indexOf(h) >= 0; }); }
 /* 12/12 · Bento: a MESMA foto (a do crochê) aparecia no C1, no C4 e no C5. Agora cada foto mostrada fica marcada em
    "7e_coringa_fotos_usadas" = { "14":1, "05":1, … } (foto → o Coringa que a mostrou primeiro). Na hora de escolher, o peso de cada foto:
@@ -117,9 +121,10 @@ function marca(st, ids){ st.vezes = st.vezes || {}; st.juntos = st.juntos || {};
   (ids || []).forEach(function(id){ if(id) st.vezes[id] = (st.vezes[id] || 0) + 1; });
   (ids || []).forEach(function(a, i){ (ids || []).slice(i + 1).forEach(function(b){ if(a && b) st.juntos[chavePar(a, b)] = 1; }); });
   var m = fotosVistas(); (ids || []).forEach(function(id){ if(!id) return; if(st.usadas.indexOf(id) < 0){ st.usadas.push(id); if(!st.vistas || st.vistas[id] == null || st.vistas[id] === st.n) st.novas = (st.novas || 0) + 1; } if(m[id] == null) m[id] = st.n; }); poe(KF, m); }
+/* 22/12 · Vera (Luzia 5.5): no Coringa 1 a foto que já saiu nele só volta se não houver nenhuma outra (nem as de outros Coringas). Yara 3.5, Luzia 5.5: no Coringa 4 a foto do próprio jogo não volta (custa 110, como no Coringa 3); antes voltava sempre e parecia travado. A Duda não muda. */
 function peso(st, id){ var m = st.vistas || {}, p = 0;
   if(m[id] != null && m[id] !== st.n) p += 100;
-  if(st.usadas.indexOf(id) >= 0) p += (st.n >= 4 ? 30 : st.n === 3 ? 110 : st.n === 1 ? 60 : 10) + ((st.vezes || {})[id] >= 2 ? 50 : 0);   /* 14/12 · Daniel (COMANDO_UNICO itens 2b e 4): no C1 e no C3 a foto que já saiu não volta enquanto houver foto nova (mesmo passada a cota); no C3, antes de repetir uma foto dele mesmo, usa uma que outro Coringa já mostrou */   /* 14/12 · item 4: a 3ª vez da mesma foto só se não houver outra */   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
+  if(st.usadas.indexOf(id) >= 0) p += (st.n === 1 && window.AMBIENTE !== "duda" ? 160 : st.n === 4 && window.AMBIENTE !== "duda" ? 110 : st.n >= 4 ? 30 : st.n === 3 ? 110 : st.n === 1 ? 60 : 10) + ((st.vezes || {})[id] >= 2 ? 50 : 0);   /* 14/12 · Daniel (COMANDO_UNICO itens 2b e 4): no C1 e no C3 a foto que já saiu não volta enquanto houver foto nova (mesmo passada a cota); no C3, antes de repetir uma foto dele mesmo, usa uma que outro Coringa já mostrou */   /* 14/12 · item 4: a 3ª vez da mesma foto só se não houver outra */   /* no C4 e no C5 a foto é a cena inteira: repetir dentro dele pesa mais */
   else if(p < 100 && (st.novas || 0) >= (COTA[st.n] || 99)) p += 20;
   if(st.n < 5 && p < 100 && RESERVA_C5.indexOf(id) >= 0 && st.usadas.indexOf(id) < 0) p += 25;
   return p; }
@@ -390,7 +395,7 @@ var DOM_C3 = function(h){ return fotosDe(h).length >= 2; };
 function cenaDe(st, h, sem, fora){ return melhor(st, fotosDe(h).filter(function(id){ return (!fora || fora.indexOf(id) < 0) && !(sem || []).some(function(x){ return FT[id].h.indexOf(x) >= 0; }); })); }
 function par(st, A, B, meta, depois){   /* A e B = { h, id } */
   marca(st, [A.id, B.id]); var dois = embaralha([A, B]);
-  tela(st, '<h2 class="crg-q">Qual vale mais o seu sábado?</h2>' +
+  tela(st, '<h2 class="crg-q">' + (window.AMBIENTE !== "duda" ? "Qual deixaria o seu sábado mais gostoso?" : "Qual vale mais o seu sábado?") + '</h2>' +
     '<button type="button" class="crg-ft lg" data-k="0">' + img(dois[0].id) + '<span class="pil"><b>' + e(FT[dois[0].id].t) + "</b></span></button>" +
     '<div class="crg-ou" aria-hidden="true">ou</div>' +
     '<button type="button" class="crg-ft lg" data-k="1">' + img(dois[1].id) + '<span class="pil"><b>' + e(FT[dois[1].id].t) + "</b></span></button>",
@@ -554,13 +559,16 @@ function jogadaC5(st, a, depois){ st.sitUsadas = st.sitUsadas || [];
   cand.sort(function(x, y){ return (peso(st, fotoSit(st, x)) >= 100) - (peso(st, fotoSit(st, y)) >= 100); });   /* a situação com foto ainda não vista vem antes */
   cand.sort(function(x, y){ return (st.sitUsadas.indexOf(x.id) >= 0) - (st.sitUsadas.indexOf(y.id) >= 0); });
   var s = cand[0], sf = fotoSit(st, s); st.sitUsadas.push(s.id);
-  if(sf && peso(st, sf) >= 100) sf = null;   /* a foto desta situação já saiu num Coringa anterior: a situação vem só com o cartão, sem repetir foto */
+  /* 22/12 · Vera (Yara 6.5, Luzia 6.1): sem foto, meia tela ficava vazia. Na Yara e na Luzia, se todas as fotos da situação já saíram, entra a que saiu há mais tempo
+     (sem repetir dentro do Coringa 5). A Duda não muda: lá a situação continua só com o cartão. */
+  if(sf && peso(st, sf) >= 100){ if(window.AMBIENTE !== "duda"){ var vv = st.vistas || {}, alt = (SIT_ALT[s.id] || [s.f]).filter(function(id){ return FT[id] && st.usadas.indexOf(id) < 0; });
+      alt.sort(function(x, y){ return (vv[x] == null ? 99 : vv[x]) - (vv[y] == null ? 99 : vv[y]); }); sf = alt[0] || null; } else sf = null; }
   if(sf) marca(st, [sf]);
   var alvo = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) >= 0; }))[0];
   var opp = OPOSTO[a.h] || [], resto = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) < 0; }));
   resto.sort(function(x, y){ return temAlgum2(y.h, opp) - temAlgum2(x.h, opp); });   /* uma saída do lado oposto, quando houver */
   var ops = embaralha([alvo, resto[0], resto[1]]);
-  tela(st, (sf ? '<div class="crg-foto">' + img(sf) + '</div>' : '') + '<div class="crg-card">' + e(s.q) + '</div><div class="crg-col">' +
+  tela(st, (sf ? '<div class="crg-foto' + (sf === "33" && !window.AMBIENTE ? ' f9-mala' : '') + '">' + img(sf) + '</div>' : '') + '<div class="crg-card">' + e(s.q) + '</div><div class="crg-col">' +
     ops.map(function(o, k){ return '<button type="button" class="crg-op" data-k="' + k + '"><span>' + e(o.t) + "</span></button>"; }).join("") + "</div>",
     function(c){ c.querySelectorAll(".crg-op").forEach(function(b){ b.onclick = function(){ if(trava) return; trava = true; tq(); vb(8); b.classList.add("amo"); respondeu(c);
       var o = ops[+b.dataset.k], ms = Date.now() - t0;

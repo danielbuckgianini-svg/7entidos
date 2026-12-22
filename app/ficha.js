@@ -422,14 +422,21 @@ FICHA.destaques = function(fase){ const L=(le(fase)[DA_FASE[fase]]||[]).filter(p
   if(fase===2){ const g=FICHA.destaques(1).length?(le(2).gostos||[]):[];
     return SENT.map((s,i)=>{ const p=L.find(x=>x.id==="f2:jogo:"+s.id); return {s,i,v:p&&p.extra&&p.extra.curtiu?+p.extra.curtiu:0}; }).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i).slice(0,3)
       .map(x=>{ const gp=g.find(y=>y.id==="f1:gosto:"+x.s.id), j=gp?x.s.o.indexOf(gp.rotulo):-1; return {t:x.s.jogo, img:j>=0?foto(x.s.id,j):""}; }); }
-  if(fase===3) return L.filter(p=>p.tipo==="regua"&&p.rotulo&&p.extra&&p.extra.numero>=5).sort((a,b)=>b.extra.numero-a.extra.numero).slice(0,3)
-      .map(p=>{ const s=SENT.find(x=>(p.pecas.sentidos||[])[0]===x.id), j=s?s.o.indexOf(p.rotulo):-1; return {t:p.extra.numero+" · "+p.rotulo, img:j>=0?foto(s.id,j):""}; });
+  if(fase===3){
+    /* 22/12 · Vera (Yara 2.3, Luzia 5.2): o rótulo é o mesmo da tela ("8 ou 9", "6 ou 7"), e a cena que ela marcou como "não chega lá" nunca vira destaque. A Duda não muda. */
+    const novo=window.AMBIENTE!=="duda", par=typeof REGUA6!=="undefined"&&REGUA6;
+    const rot=n=>{ if(!novo||!par||n>=10) return String(n); const a=n%2?n-1:n; return a+" ou "+(a+1); };
+    const sl=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+    const naoChega=new Set(novo?L.filter(p=>p.tipo==="regua"&&p.extra&&p.extra.menos).map(p=>sl(p.extra.menos)):[]);
+    return L.filter(p=>p.tipo==="regua"&&p.rotulo&&p.extra&&p.extra.numero>=5&&!naoChega.has(sl(p.rotulo))).sort((a,b)=>b.extra.numero-a.extra.numero).slice(0,3)
+      .map(p=>{ const s=SENT.find(x=>(p.pecas.sentidos||[])[0]===x.id), j=s?s.o.indexOf(p.rotulo):-1; return {t:rot(p.extra.numero)+" · "+p.rotulo, img:j>=0?foto(s.id,j):""}; }); }
   return []; };
 /* 4. a frase da "primeira visão" */
 FICHA.FRASE_PRIMEIRA_VISAO = "Esta é uma primeira visão, ainda em construção. Quanto mais você preencher, mais o app vai te surpreender.";
 /* nas Fases 1 e 2 a frase fica PRONTA e DESLIGADA: as telas das Fases 1 e 2 não podem mudar sem o Daniel dizer (ver relatório) */
 FICHA.PRIMEIRA_VISAO_NAS_FASES_1_E_2 = false;
-FICHA.htmlPrimeiraVisao = () => `<p class="rsm-visao">${esc(FICHA.FRASE_PRIMEIRA_VISAO)}</p>`;
+/* 22/12 · Vera (Yara 2.3): na Yara e na Luzia a frase fala na voz da plantinha, sem "o app". A Duda não muda (o ambiente só é conhecido depois, por isso a conta é na hora). */
+FICHA.htmlPrimeiraVisao = () => `<p class="rsm-visao">${esc(window.AMBIENTE!=="duda"?"Esta é uma primeira visão, ainda em construção. Quanto mais você me contar, mais eu vou te surpreender.":FICHA.FRASE_PRIMEIRA_VISAO)}</p>`;
 const cssV=document.createElement("style"); cssV.textContent=`.rsm-visao{font-size:18px;line-height:1.45;color:#fff3c4;margin:10px auto 4px;max-width:30em;padding:10px 14px;border-radius:16px;border:1.5px dashed rgba(245,197,66,.55);background:rgba(17,27,61,.6)}`; document.head.appendChild(cssV);
 
 /* as telas do fim das Fases 1 e 2 passam a pegar os destaques da ficha (o que aparece é exatamente o mesmo) */

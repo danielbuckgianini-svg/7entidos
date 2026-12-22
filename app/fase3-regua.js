@@ -738,7 +738,7 @@ function rgEscolhe(nova,depoisColoque){
     ${rgEstrela(nova)}${rgBarra()}
     ${nota?`<p class="rg-nota">${esc(nota)}</p>`:""}
     <h2>${depoisColoque?"Pronto! Agora, o seu 10.":pendentes.length>1?"Qual número você quer fazer hoje?":"O número de hoje"}</h2>
-    <p class="rg-legmand">Toque numa bolinha para ver o que ela quer dizer.</p>
+    <p class="rg-legmand">${window.AMBIENTE!=="duda"?"Toque num número para ver o que ele quer dizer.":"Toque numa bolinha para ver o que ela quer dizer."}</p>
     ${rgBarra11({acao:true,nova:nova?RG.ultimo:null})}
     <div style="margin-top:14px"><button class="btn sec" type="button" onclick="click();f3Mapa3()">Ver o mapa da Fase 3</button></div>
     ${!LIVRE&&b<BLOCOS.length-1?`<p class="rg-bloco">Depois: ${BLOCOS.slice(b+1).map(x=>x.join(", ")).join("  →  ")}</p>`:""}
@@ -831,8 +831,12 @@ function rgEmbaralha(lista,sal){ let h=2166136261; for(const ch of ((typeof PID!
 /* degrau 1 */
 function rgOpcoesD1(A){ const n=A.num;
   /* 27/11 · do 4 ao 0: o banco do Péssimo (BANCO_RUIM), em grupos de 5 */
-  if(n<=4 && BANCO_RUIM[n]&&BANCO_RUIM[n].length){ const l=BANCO_RUIM[n], grupos=[]; for(let i=0;i<l.length;i+=5) grupos.push(l.slice(i,i+5));
-    if(grupos.length>1 && grupos[grupos.length-1].length<5) grupos[grupos.length-1]=grupos[grupos.length-1].concat(l.slice(0,5-grupos[grupos.length-1].length));
+  if(n<=4 && BANCO_RUIM[n]&&BANCO_RUIM[n].length){ let l=BANCO_RUIM[n]; const grupos=[];
+    /* 22/12 · Vera (Yara 2.1): na tela que junta dois números ("2 ou 3", "0 ou 1") entram os dois bancos; o 2º grupo não repete o 1º. A Duda não muda. */
+    const junta=window.AMBIENTE!=="duda" && REGUA6 && PAR6[n]!=null && BANCO_RUIM[PAR6[n]];
+    if(junta){ const vistos=new Set(); l=l.concat(BANCO_RUIM[PAR6[n]]).filter(([t])=>{ const k=slug(t); if(vistos.has(k)) return false; vistos.add(k); return true; }); }
+    for(let i=0;i<l.length;i+=5) grupos.push(l.slice(i,i+5));
+    if(grupos.length>1 && grupos[grupos.length-1].length<5) grupos[grupos.length-1]=grupos[grupos.length-1].concat(junta&&grupos.length>2?l.slice(5,5+5-grupos[grupos.length-1].length):l.slice(0,5-grupos[grupos.length-1].length));
     /* V5 · Bloco 3: nada que ela escolheu como bom (Fases 1 e 2, e do 6 ao 10) aparece do 4 ao 0 */
     const boas=rgBoasDela(); let it=grupos[A.set%grupos.length].filter(([t])=>!boas.has(slug(t))).map(([t,s])=>({t:cap(t),s,o:"ruim",m:null}));
     /* V5 · Bloco 5: os "nãos" alimentam as opções de baixo. No 4 (Sem graça), 1 das 5 pode ser uma novidade que ela recusou
@@ -905,7 +909,7 @@ const OPOSTO = n => n>=6 ? "nota mais baixa" : n<=4 ? "nota mais alta" : "mais l
 const NAO_CHEGA = n => (typeof PREVIA!=="undefined" && PREVIA && n>=6);
 const PERGUNTA = (A,op,parte) => { const n=A.num;
   if(op.tipo==="mm" && parte==="menos" && NAO_CHEGA(n)) return `E qual destas <b class="menos">não chega a ${LABP(n)}</b>?`;
-  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas <b class="menos">não é tanto faz</b> para você?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${LAB(n)}</b>?`;
+  if(op.tipo==="mm") return parte==="menos" ? (n===5 ? `E qual destas <b class="menos">não é tanto faz</b> para você?` : `E qual destas é a que você daria a <b class="menos">${OPOSTO(n)}</b>?`) : `Qual destas você <b>daria nota ${window.AMBIENTE==="duda"?LAB(n):LABP(n)}</b>?`;   /* 22/12 · Vera (Luzia 5.1): "nota 6 ou 7" (antes "6 e 7"); a Duda não muda */
   if(op.tipo==="ultimo" && A.foco) return `O que deixa <b>${esc(rgDela(A,minus1(A.foco.t)))}</b> com nota ${LABP(n)} para você?`;   /* 10/12 · hackathon, trava 11: frase inteira (antes "… é um 10 para você quando é…", cortada) */
   if(op.tipo==="leve") return `Sem pressa: qual destas é o seu 0?`;
   if(op.tipo==="duelo") return `Entre essas duas, qual <b>pesa mais</b>?`;
@@ -1014,7 +1018,10 @@ function rgFaltamNum(A){ if(!A) return 0; const n=A.num, op=A.op, cur=op&&op.tip
   if(n===10 && !A.momentoFeito) k++;
   if(!A.palavraFeita && !(NA3 && !NA3_PONTA(n))) k++;
   return k; }
-function rgFaltamHTML(A){ if(!CORR) return ""; const k=rgFaltamNum(A); if(!k) return "";
+function rgFaltamHTML(A,ultima){ if(!CORR) return "";
+  /* 22/12 · Vera (Yara 2.2): a conta errava (contava perguntas que depois eram puladas). Na Yara e na Luzia só aparece "Última pergunta deste número", e só na última (a da palavra). */
+  if(window.AMBIENTE!=="duda") return ultima?`<p class="rg-faltam">Última pergunta deste número</p>`:"";
+  const k=rgFaltamNum(A); if(!k) return "";
   /* 13/12 · teste Ester/Daniel: no 0-1 dizia "Faltam 2 perguntas" quando, depois da tela atual, só faltava 1 (o k conta a atual).
      Agora o número diz o que falta DEPOIS desta tela; na última continua "Última pergunta deste número". */
   return `<p class="rg-faltam">${k===1?"Última pergunta deste número":k===2?"Depois desta, falta 1 pergunta neste número":"Depois desta, faltam "+(k-1)+" perguntas neste número"}</p>`; }
@@ -1240,7 +1247,7 @@ window.rgMomentoSug = function(i){ click(); vibra(10); if(window.rgAntes) rgAnte
 window.rgMomentoPula = function(){ click(); if(window.rgAntes) rgAntes(); const A=RG.atual; A.momentoFeito=true; rgSalva(); rgTela(); };
 function rgPalavra(){ const A=RG.atual, n=A.num, k=corNum(n); rgTopo(LABT(n)+" · "+NOM(n));
   mostra(`<div class="rg-tit pq">${LABT(n)}<small>${NOM(n)}</small></div>
-    ${rgFaltamHTML(A)}
+    ${rgFaltamHTML(A,true)}
     <h2 class="rg-q">Quando algo é ${REGUA6&&PAR6[n]!=null?"nota "+LABP(n):"o seu "+LAB(n)}, você fica…</h2>
     <div class="rg-palavras${palavrasDe(n).every(w=>PALAVRA_FOTO.has(slugP(w)))?" comfoto":""}" style="--k:${k}">${palavrasDe(n).map((w,i)=>`<button type="button" onclick="rgPalavraEsc(this,${i})">${PALAVRA_FOTO.has(slugP(w))?`<img src="${fotoPalavra(w)}" alt="" onerror="this.remove()">`:""}<span>${w}</span></button>`).join("")}</div>
     <button class="rg-volta" type="button" onclick="rgPalavraEsc(null,-1)">Seguir sem escolher</button>`); }
@@ -1252,6 +1259,11 @@ function rgFechaNumero(){ const A=RG.atual, n=A.num;
   const om=ordemP(A.P||P0());
   RG.reg[n]={base:A.foco?A.foco.t:null, sit:A.foco&&A.foco.sit||null, sentido:A.foco&&A.foco.s||null, porque:A.porque?A.porque.t:null, motivo:A.motivo||om[0], certeza:+((A.P||P0())[A.motivo||om[0]]).toFixed(2), P:Object.fromEntries(MOTS.map(m=>[m,+((A.P||P0())[m]).toFixed(3)])), final:A.final||null, menos:A.menos||null, palavra:A.palavra||null, momento:A.momento||null, pistas:A.pistas||[], hist:A.hist, rodadas:A.rodadas, pulou:!!A.pulou, quando:rgHoje()};
   RG.atual=null; RG.ultimo=n; if(!A.pulou) rgMotDepoisDe(n); rgSalva(); vibra([12,40,20]); rgSomFaixa(n); rgAberto=n;   /* 08/12 · prévia: Level win curto ao fechar um número */
+  /* 22/12 · Vera (Luzia 5.3): na Luzia, a tela "Mais um número" só aparece no 1º e no último número; nos outros, a barra da régua acende e segue sozinha */
+  if(window.AMBIENTE==="luzia" && !A.pulou && !rgReguaPronta() && Object.keys(RG.feitos).length>1){ rgTopo();
+    try{ if(window.plantaFolhaHTML){ if(NA3&&![10,5,1].includes(n)) FICHA.folha("f3:"+n); else plantaFolhaHTML("f3:"+n); } }catch(e){}
+    mostra(`<div class="rot" id="lzacende">Mais um número na sua régua</div>${rgBarra()}${(rgAberto=null,rgBarra11({nova:n}))}<h2 style="margin-top:10px">${REGUA6&&PAR6[n]!=null?"A nota "+LABP(n)+" está na sua régua.":"Seu "+LAB(n)+" está na régua."}</h2>`);
+    setTimeout(()=>{ if(document.getElementById("lzacende")) rgTela(); },1800); return; }
   rgTopo();
   mostra(`<div class="rot">Mais um número na sua régua</div>
     <div class="rg-tit" style="font-size:44px;margin-top:8px;color:${COR_NUM[n]}">${LABT(n)}<small>${NOM(n)}</small></div>
@@ -1285,6 +1297,9 @@ function rgReforco(n,A){ const pulou=A&&A.pulou, conta=!pulou&&A&&A.pistas&&A.pi
   const arq = pulou ? "brisa-036.mp3" : conta ? "brisa-037.mp3" : (REFORCO[n]!=null ? "brisa-0"+(35-n)+".mp3" : "");
   /* 04/12 noite (Daniel, itens 10 e 24): só a voz da Brisa, que entra sozinha. Sem a foto dela e sem a frase escrita.
      No fim da fala aparece o "Ouvir a Brisa de novo". A frase fica escondida só para leitores de tela. */
+  /* 22/12 · Vera (Yara 2.2, Luzia 5.3): só a voz deixava um buraco na tela. Na Yara e na Luzia a frase da Brisa aparece escrita, com som ou sem som,
+     e o "Ouvir a Brisa de novo" fica dentro do mesmo cartão, sem empurrar a tela. A Duda não muda. */
+  if(window.AMBIENTE!=="duda" && t) return `<div class="rg-reforco f9-brisa"><img src="${BRISA}" alt="Brisa"><div><p><small>Brisa</small>${esc(t)}</p>${arq&&window.botaoBrisa?botaoBrisa(arq,t):""}</div></div>`;
   return arq&&window.botaoBrisa ? botaoBrisa(arq,t) : `<p class="rg-dica">${esc(t)}</p>`; }
 
 /* =================== BLOCO 10 (V4) · RECOMPENSA SEM COMPETIÇÃO: IMAGEM PARA MANDAR NO WHATSAPP ===================
@@ -1535,7 +1550,7 @@ const OPCOES_MOT = {   /* 01/12: 6ª frase de cada situação = Desafio (aprovad
 /* 08/12 · pendência icones-fluent-fase4-0712 (SÓ NA PRÉVIA): cada opção ganha um ícone Microsoft Fluent grande à esquerda
    e a palavra com artigo em cima da frase (ex.: "A pausa" / "Ninguém me pedir nada por umas horas"). */
 const F4_PAL = {soc:["people","Gente querida"], pau:["pause_circle","Um respiro"], sen:["sparkle","O gostinho"], con:["gift","Um agrado"], jei:["compass_northwest","Do meu jeito"], des:["trophy","Superar um pouco"]};   /* 10/12 · hackathon F4: rótulos calorosos (antes "A recompensa", "O desafio") */
-const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; return x ? `<span class="rg-mic">${FLUENT(x[0])}</span><b class="rg-mpal">${x[1]}</b>` : ""; }) : null;
+const F4_IC = PREVIA && window.FLUENT ? (m => { const x=F4_PAL[m]; if(m==="des"&&x&&window.AMBIENTE!=="duda") x[1]="Um desafio gostoso"; return x ? `<span class="rg-mic">${FLUENT(x[0])}</span><b class="rg-mpal">${x[1]}</b>` : ""; }) : null;
 /* 11/12 · Sala 33, faixa 9 (SÓ NA PRÉVIA, PREVIA_SITE): cada foto da Fase 4 mostra o que a pergunta e a pílula dizem.
    1) A foto de cima só repete a foto da Fase 1 quando ela mostra a própria situação da pergunta
       (ex.: "Cidade iluminada à noite" levava a "passeia numa loja ou no shopping"; "Banho morno" a "água bem fresquinha").
@@ -1552,7 +1567,8 @@ const F4_F1_CASA = {praia:["Pôr do sol na praia","Areia nos pés","Nadar no mar
   bike:["Andar de bicicleta"], prancha:["Ficar de pé numa prancha"], alongar:["Alongar","Alongamento"], correr:["Correr"], hidro:["Nadar","Hidroginástica"],
   respirar:["Deitar e respirar fundo","Respirar fundo","Deitar na grama"], orla:["Caminhar na praia"], cozinhar:["Bolo no forno"]};
 window.F4_SEM_FOTO_MOT = true;   /* 12/12 · Sala 33 B, erro 13 (Daniel 14h01-14h03): as fotos dos cartões da F4 não combinavam com a cena */
-const f4F1Casa = (id,nome) => !F4_PREV || (F4_F1_CASA[id]||[]).includes(nome);
+/* 22/12 · Vera (Yara 3.1): "Vai à padaria de manhã" vinha com o prato de pão de queijo da Fase 1. Na Yara e na Luzia entra sempre a foto da padaria (sit-padaria). A Duda não muda. */
+const f4F1Casa = (id,nome) => { if(id==="padaria" && window.AMBIENTE!=="duda") return false; return !F4_PREV || (F4_F1_CASA[id]||[]).includes(nome); };
 if(F4_PREV){ const F4_FOTO_MOT = {sen:["regua-chocolate-derretendo-devagar-na-boca.png","50% 45%"], jei:["regua-arrumar-a-casa-do-meu-jeito.png","50% 12%"]};   /* [foto, ponto do recorte: o rosto e as mãos à vista] */
   const trocaMot = () => document.querySelectorAll("#palco .na-motfotos .rg-mot[data-m] .na-mft img:not([data-f4])").forEach(im=>{
     const f=F4_FOTO_MOT[im.closest(".rg-mot").dataset.m]; im.dataset.f4="1"; if(f){ im.style.objectPosition=f[1]; im.setAttribute("src",CANVA+f[0]); } });
@@ -1585,7 +1601,7 @@ window.rgMotToca = function(b){ click(); vibra(10); const m=b.dataset.m;
   rgMotPinta();
   /* 10/12 · Vicente 4.2 (só na prévia): na 2ª escolha, passa sozinho (sem "Seguir"); se ela tocar de novo antes, cancela */
   { clearTimeout(window.rgMotAuto); if(rgMSel.a&&rgMSel.b){ const d=document.getElementById("rgmdica"); if(d) d.textContent="Pronto.";
-    window.rgMotAuto=setTimeout(()=>{ if(rgMSel.a&&rgMSel.b&&document.getElementById("rgmseguir")) rgMotSeguir(); },1500); } } };   /* 10/12 · oficial (3 oks); Samuel: 'Pronto.' fica 1,5 s na tela */
+    window.rgMotAuto=setTimeout(()=>{ if(rgMSel.a&&rgMSel.b&&document.getElementById("rgmseguir")) rgMotSeguir(); },window.AMBIENTE==="luzia"?2000:1500); }   /* 22/12 · Vera (Luzia 5.5): 2 s para dar tempo de corrigir */ } };   /* 10/12 · oficial (3 oks); Samuel: 'Pronto.' fica 1,5 s na tela */
 function rgMotGuarda(v){ if(window.rgAntes) rgAntes(); const F=rgF3(), id=RG.motFila.shift();
   if(RG.modo==="f4") RG.f4Rodada=(RG.f4Rodada||[]).filter(x=>x!==id).concat(id);   /* 04/12: situações respondidas nesta rodada da Fase 4 */
   F.r[id]=v; F.seq=F.seq.filter(x=>x!==id).concat(id); F.atual=null; f3Salva(); rgContaRodada();
@@ -1595,7 +1611,12 @@ function rgMotGuarda(v){ if(window.rgAntes) rgAntes(); const F=rgF3(), id=RG.mot
   rgSalva(); }
 window.rgMotSeguir = function(){ if(!rgMSel.a||!rgMSel.b||ocupado) return; ocupado=true; click(); if(window.rgReage) rgReage({m:rgMSel.a});
   rgMotGuarda({a:rgMSel.a,b:rgMSel.b||null}); setTimeout(()=>{ ocupado=false; rgTela(); },350); };
-window.rgMotNenhuma = function(){ if(ocupado) return; click(); rgMotGuarda({n:true}); rgTela(); };
+/* 22/12 · Vera (Yara 3.3): "Nenhuma dessas" pulava sem dizer nada. Na Yara e na Luzia aparece "Tudo bem, essa não conta." por 1 s. A Duda não muda. */
+window.rgMotNenhuma = function(){ if(ocupado) return; click();
+  if(window.AMBIENTE!=="duda"){ ocupado=true; const d=document.getElementById("rgmdica"); if(d){ d.textContent="Tudo bem, essa não conta."; d.classList.add("f9-aviso"); }
+    palco.querySelectorAll(".rg-tres button, .rg-mot button, button[onclick^='rgMotToca']").forEach(b=>b.disabled=true);
+    return setTimeout(()=>{ ocupado=false; rgMotGuarda({n:true}); rgTela(); },1000); }
+  rgMotGuarda({n:true}); rgTela(); };
 
 /* =================== BLOCO 5 (27/11) · O MAPA DA FASE 3: RITMO E ORDEM =================== */
 /* Ordem: abertura (vídeo 3 da Brisa) → dia 1 "Coloque na régua" (e a régua) → régua e teste de imagens em DIAS ALTERNADOS,
@@ -1654,7 +1675,7 @@ window.f3Mapa3 = function(){ { const vb=document.getElementById("rgvoltaf3"); if
   const fimOk = FASES_SEPARADAS ? rOk : rOk && t.pronto && (mOk||MOTIVOS_SEPARADOS);
   mostra(`${rgPlantaHTML()}<div class="rot">Fase 3 · hoje</div>
     <h2>O mapa da Fase 3</h2>
-    <p class="sub">${LIVRE?"Escolha por onde seguir.":"Uma atividade por dia. A de hoje está marcada."}</p>
+    <p class="sub">${FASES_SEPARADAS&&window.AMBIENTE!=="duda"?"Continue de onde você parou.":LIVRE?"Escolha por onde seguir.":"Uma atividade por dia. A de hoje está marcada."}</p>
     ${LIVRE&&(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA)?`<p class="rg-nota">Só na prévia: travas desligadas, tudo liberado para teste.</p>`:""}
     ${CURINGA_LIGADA?`<div class="f3m-cur"><small>Pergunta curinga do dia</small><b>${esc(cur.q)}</b></div>`:""}
     <div class="f3m">
@@ -1750,7 +1771,16 @@ function rgF4Dela(){ const L=[], temas=new Set();
   const poe=id=>{ if(!id||!SIT[id]||L.includes(id)||!rgTemFotoSit(id)) return; const t=SIT_TEMA[id]; if(t&&temas.has(t)) return; if(t) temas.add(t); L.push(id); };
   rgGostos().forEach(g=>poe(g&&SIT_FASE1[g])); [10,9,8,7,6].forEach(n=>poe(rgSitDe(n))); return L.filter(id=>!f4Recusou(id)); }   /* 13/12 · teste Ester/Daniel: só os números bons (6 a 10) da régua; o 0-1/2-3/4-5 dela ("Roda de samba" no 0-1) não volta como "o que te faz bem" */
 /* 13/12 · teste Ester/Daniel: o que ela recusou (gaveta dos "nãos" ou régua de 0 a 3) não entra na Fase 4, igual ao teste da F5 (tiRecusou) */
-const f4Recusou = id => { try{ return !!(PREVIA && window.FICHA && FICHA.recusouTexto && FICHA.recusouTexto(VOCE[id]||(SIT[id]&&SIT[id].txt)||"")); }catch(e){ return false; } };
+/* 22/12 · Vera (Yara 3.2): também não volta o que ela marcou como o que MENOS quer nos Coringas 1 a 3 (roda de samba). A Duda não muda. */
+const f4MenosCoringa = () => { if(window.AMBIENTE==="duda") return []; const L=[], FT=(window.CORINGAS&&CORINGAS.fotos)||{}, leg=id=>FT[id]&&FT[id].t;
+  [1,2,3].forEach(n=>{ let c=null; try{ c=JSON.parse(localStorage.getItem("7e_coringa_c"+n)||"null"); }catch(e){} (c&&c.jogadas||[]).forEach(j=>{ const e=j&&j.escolha||{};
+    if(e.menos!=null && leg(e.menos)) L.push(leg(e.menos));   /* C1: ✕ na que menos quer */
+    if(n===3 && e.venceu && Array.isArray(j.opcoes)) j.opcoes.forEach(o=>{ const id=String(o).split(":")[1]; if(id && id!==e.foto && leg(id)) L.push(leg(id)); });   /* C3: a que perdeu o duelo */ }); });
+  return L; };
+const f4Sl = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const f4NoMenos = id => { const L=f4MenosCoringa(); if(!L.length) return false; const t=f4Sl(VOCE[id]||(SIT[id]&&SIT[id].txt)||""); if(!t) return false;
+  return L.some(m=>{ const x=f4Sl(m.t||m.texto||m.leg||m); return x && (x===t || (x.length>6 && (t.indexOf(x)>=0 || x.indexOf(t)>=0))); }); };
+const f4Recusou = id => { try{ if(f4NoMenos(id)) return true; return !!(PREVIA && window.FICHA && FICHA.recusouTexto && FICHA.recusouTexto(VOCE[id]||(SIT[id]&&SIT[id].txt)||"")); }catch(e){ return false; } };
 /* 13/12 · Central qtdF4 (Elias viu 5, Augusto 6, Vicente 7): a Fase 4 tem SEMPRE o mesmo número de situações para todas (F4_QTD).
    Primeiro as dela (fotos da F1 e régua); se faltar, completa com outras situações com foto (tema novo primeiro); se sobrar, corta. */
 const F4_QTD = 6;
@@ -1798,16 +1828,20 @@ window.rgF4Isso = function(sim){ click(); RG.f4Confirmou=sim?"sim":"nao"; rgSalv
 const MOT_BUSCA_P = {soc:"estar com gente querida",pau:"ter um respiro",sen:"sentir o gostinho das coisas",con:"ganhar um agrado",jei:"fazer do seu jeito",des:"superar um pouco"};
 const MOT_F7_P = {soc:"mais momentos com gente querida",pau:"mais respiros no seu dia",sen:"mais cheiros, sabores e toques",con:"mais agrados pequenos",jei:"mais coisas do seu jeito",des:"mais desafios gostosos"};
 /* 12/12 · erro 14: a carta do fim da F4 (carta-fase.js) mostra os motivos que ELA escolheu na F4, com a foto de cada um (não "O seu 10") */
-window.F4_CARTA = function(){ try{ const pasta=(typeof NO_SITE!=="undefined"&&NO_SITE)?"/app/":""; return rgF4Dois().map(k=>({ t:"Você busca "+MOT_BUSCA_P[k], img:pasta+"fotos-canva/regua-motivo-"+k+".png" })); }catch(e){ return []; } };
-function rgF4FimHK(n){ const D=rgF4Dois(), ok=RG.f4Confirmou; const BUSCA=F4_PREV?MOT_BUSCA_P:MOT_BUSCA, F7=F4_PREV?MOT_F7_P:MOT_F7;
+/* 22/12 · Vera (Yara 3.4): "Superar um pouco" vira "Um desafio gostoso"; no fim da fase e na carta, a foto é a mesma das opções e o recorte mostra o rosto. A Duda não muda. */
+const F4_FOTO9 = {sen:["regua-chocolate-derretendo-devagar-na-boca","50% 45%"], jei:["regua-arrumar-a-casa-do-meu-jeito","50% 12%"], soc:[null,"50% 35%"], pau:[null,"50% 5%"], con:[null,"50% 10%"], des:[null,"50% 25%"]};
+function f4Nove(){ if(window.AMBIENTE==="duda") return false; MOT_BUSCA_P.des="um desafio gostoso"; if(F4_PAL.des) F4_PAL.des[1]="Um desafio gostoso"; return true; }
+function f4FotoMot(k){ const pasta=(typeof NO_SITE!=="undefined"&&NO_SITE)?"/app/":"", x=f4Nove()&&F4_FOTO9[k]; return { src:pasta+"fotos-canva/"+(x&&x[0]||"regua-motivo-"+k)+".png", pos:x?x[1]:"50% 50%" }; }
+window.F4_CARTA = function(){ try{ f4Nove(); return rgF4Dois().map(k=>{ const f=f4FotoMot(k); return { t:"Você busca "+MOT_BUSCA_P[k], img:f.src, pos:f.pos }; }); }catch(e){ return []; } };
+function rgF4FimHK(n){ f4Nove(); const D=rgF4Dois(), ok=RG.f4Confirmou; const BUSCA=F4_PREV?MOT_BUSCA_P:MOT_BUSCA, F7=F4_PREV?MOT_F7_P:MOT_F7;
   const nomes=D.map(k=>MOT_CURTO[k]), junta=a=>a.length>1?a[0]+" e "+a[1]:a[0]||"";
   let meio="";
   /* 12/12 · erro 14 (Daniel 14h03/14h07): o fim da F4 mostra o que ELA contou NA F4 (o motivo que mais pesou, ou a mistura dos 2),
      com a FOTO do motivo em cima e 1 linha. Sai o "Isso é você? / Sim, sou eu" (não devolve a escolha para ela confirmar).
      O link da prévia de teste continua com o formato antigo, para comparar. */
   const F4_NOVO = !(typeof TESTE_PREVIA!=="undefined"&&TESTE_PREVIA);
-  if(F4_NOVO && D.length){ const pasta=(typeof NO_SITE!=="undefined"&&NO_SITE)?"/app/":"";
-    meio=`<div class="f4-fimfoto"><img src="${pasta}fotos-canva/regua-motivo-${D[0]}.png" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block;box-shadow:0 14px 34px rgba(0,0,0,.45)"></div>
+  if(F4_NOVO && D.length){ const f0=f4FotoMot(D[0]);
+    meio=`<div class="f4-fimfoto"><img src="${f0.src}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;object-position:${f0.pos};border-radius:20px;display:block;box-shadow:0 14px 34px rgba(0,0,0,.45)"></div>
       <h2 style="margin-top:16px">O que mais te move: ${esc(junta(D.map(k=>MOT_BUSCA_P[k])))}.</h2>
       <p class="sub" style="font-size:20px">Nas suas surpresas da Fase 7, vou trazer ${esc(junta(D.map(k=>MOT_F7_P[k])))}.</p>`; }
   else if(!D.length) meio=`<h2>${n?"Você respondeu "+n+(n===1?" situação":" situações")+".":"Pronto por aqui."}</h2>`;

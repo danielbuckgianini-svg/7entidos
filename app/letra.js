@@ -73,7 +73,13 @@ function topo(){
   if (window.NOVA_F6) MIN[6] = 3;   /* 13/12 · teste Ester/Daniel: a F6 nova (4 jogos, 19 toques) leva ~2,5 min; antes dizia 8 */
   if (typeof CORR !== "undefined" && CORR && !(typeof TESTE_PREVIA !== "undefined" && TESTE_PREVIA)) MIN[5] = 4;   /* 13/12 · Sala 33 · F5 curta: 10 duplas, ~4 min */   /* 12/12 · a nova Fase 6 (só na prévia): ~8 min */
   if(n === 6 && !window.AMBIENTE && window.NOVA_F6 && typeof window.f6nConta === "function"){ var c6 = window.f6nConta(); if(c6) conta = c6; }   /* 19/12 · rejogo da Yara: a F6 conta os jogos, não "uns 3 min" */
+  /* 22/12 · Vera (Yara 5.5): o topo dizia "uns 7 min" do começo ao fim, até em "Fase 1 completa". Na Yara o tempo aparece só na 1ª tela da fase;
+     depois o topo mostra "Fase N de 7", sem tempo. As Fases 2 e 6 seguem com a conta de jogos. Luzia e Duda não mudam. */
+  if(!window.AMBIENTE && !conta){ var cz = document.querySelector("#palco .cena:not(.sai)") || document.getElementById("palco"), T9 = window.__f9Tempo = window.__f9Tempo || {};
+    if(T9.n !== n){ T9.n = n; T9.cena = cz; T9.foi = false; } else if(cz && T9.cena && cz !== T9.cena) T9.foi = true;
+    if(T9.foi) conta = "\u200b"; }
   conta = conta || ("uns " + MIN[n] + " min");   /* 13/12 · Teste dos oito (5): "uns 8 min · 3 de 7 jogos" quebrava em 2 linhas no celular; na Fase 2 fica só "3 de 7 jogos" */
+  if(conta === "\u200b") conta = "";
   var chave = "f" + n + "|" + conta;
   if(x.dataset.l2 === chave && proprio) return;
   x.dataset.l2 = chave;   /* 13/12 · teste Daniel (item 13): o " de 7" vai num pedaço próprio, que some no topo estreito (topo2.js) */

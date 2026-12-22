@@ -220,6 +220,13 @@ function anota(s, j){ j.em = Date.now(); s.jogadas.push(j); }
 
 /* as fontes de cada pista: cada Fase 1 a 5 (o pacote dela, uma fonte por fase) + cada jogo da Fase 6 (só se s vier) */
 var JOGO_NOME = { domingos:"Dois domingos", ajuste:"Ajuste a cena", bau:"Encher o baú", retratos:"Dois retratos" };
+/* 22/12 · Vera (Yara 6.1 a 6.4): "Dois domingos" mostrava três domingos; perguntas que explicam o jogo; o baú mostra o que ela guardou; o fim diz o que vem.
+   Yara e Luzia; a Duda não muda (o ambiente só é conhecido depois que este arquivo carrega, por isso a troca é feita na hora). */
+function nove(){ if(window.AMBIENTE === "duda") return false;
+  if(!nove.ok){ nove.ok = 1; NOME_JOGO.domingos = "Fase 6 · Os seus domingos"; JOGO_NOME.domingos = "Os seus domingos";
+    AJUSTE.forEach(function(c){ if(c.id === "som") c.q = "Qual som combina com esse momento?"; if(c.id === "mov") c.q = "E você, como está nessa cena?"; });
+    BAU_OPS.forEach(function(b){ if(b[0] === "vai") b[1] = "Guardar no baú"; }); }
+  return true; }
 function fontes(s, soFases){ var M = {}, ordem = { contra:3, forte:2, fraca:1 };
   function poe(h, fonte, nivel, org){ var m = M[h] = M[h] || {}; var x = m[fonte] = m[fonte] || { nivel:null, origem:[] };
     if(!x.nivel || ordem[nivel] > ordem[x.nivel]) x.nivel = nivel; if(org) x.origem.push(org); }
@@ -420,7 +427,7 @@ function domingos(s){ var C = chances(s), resto = DOMINGOS.filter(function(d){ r
     return best ? embaralhaF6(best) : melhorTrio(L, C); };
   var ops = s.dom.atual ? s.dom.atual.map(function(id){ return DOMINGOS.filter(function(d){ return d.id === id; })[0]; }) : (s.dom.r === 0 ? comFam(resto) : melhorTrio(resto, C));
   if(!s.dom.atual){ s.dom.atual = ops.map(function(o){ return o.id; }); grava(s); }
-  tela(cab(s, "Dois domingos") + '<p class="n6-mini">Rodada ' + (s.dom.r + 1) + " de 2</p>" + '<h2 class="n6-q">Qual domingo é o seu?</h2>' +
+  tela(cab(s, nove() ? "Os seus domingos" : "Dois domingos") + '<p class="n6-mini">Rodada ' + (s.dom.r + 1) + " de 2</p>" + '<h2 class="n6-q">Qual domingo é o seu?</h2>' +
     '<div class="n6-cenas">' + ops.map(function(o, i){ return '<button type="button" class="n6-cena" data-i="' + i + '"><img ' + fsrc("domingo-" + o.id) + foco("domingo-" + o.id) + ' alt=""><span><b>' + e(o.t) + "</b></span></button>"; }).join("") + "</div>",
     function(c){ c.querySelectorAll(".n6-cena").forEach(function(b){ b.onclick = function(){ if(ocupado) return; ocupado = true; tq(); b.classList.add("on");
       var s2 = ler(), o = ops[+b.dataset.i], ms = Date.now() - t0;
@@ -433,7 +440,7 @@ function domingos(s){ var C = chances(s), resto = DOMINGOS.filter(function(d){ r
       grava(s2); setTimeout(function(){ ocupado = false; passo(); }, 380); }; }); }); }
 
 /* ---------- b) Ajuste a cena ---------- */
-function ajuste(s){ var C = chances(s);
+function ajuste(s){ nove(); var C = chances(s);
   if(!s.ajuste.ordem){ s.ajuste.ordem = AJUSTE.slice().sort(function(a, b){ return somaDuvida(b.ops.reduce(function(x, o){ return x.concat(o.h); }, []), C) - somaDuvida(a.ops.reduce(function(x, o){ return x.concat(o.h); }, []), C); }).map(function(c){ return c.id; }); grava(s); }
   var ctl = AJUSTE.filter(function(c){ return c.id === s.ajuste.ordem[s.ajuste.i]; })[0], esc = null, trocas = 0, tPrimeiro = 0;
   tela(cab(s, "Ajuste a cena") + '<p class="n6-mini">' + e(ctl.rot) + " · " + (s.ajuste.i + 1) + " de 3</p>" + '<h2 class="n6-q">' + e(ctl.q) + "</h2>" +
@@ -459,7 +466,7 @@ function nivelBau(n){ return n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0; }
 function bau(s){ var o = proximoObjeto(s); if(!o) return segue(s);
   var feitos = Object.keys(s.bau.feitos).length, noBau = Object.keys(s.bau.feitos).filter(function(k){ return s.bau.feitos[k] === "vai"; }).length;
   tela(cab(s, "Encher o baú") + '<div class="n6-bauc"><img src="' + PASTA + "bau/bau-" + nivelBau(noBau) + '-r.webp" alt=""><span>' + (feitos + 1) + " de " + BAU.length + "</span></div>" +
-    '<h2 class="n6-q">Para onde vai?</h2>' +
+    '<h2 class="n6-q">' + (nove() ? "Isso vai para o seu baú?" : "Para onde vai?") + '</h2>' +
     '<div class="n6-foto obj"><img ' + fsrc("bau-" + o.id) + ' alt=""><span class="pil">' + e(o.t) + "</span></div>" +
     '<div class="n6-ops">' + BAU_OPS.map(function(b){ return '<button type="button" class="n6-op" data-r="' + b[0] + '">' + e(b[1]) + "</button>"; }).join("") + "</div>",
     function(c){ c.querySelectorAll(".n6-op").forEach(function(b){ b.onclick = function(){ if(ocupado) return; ocupado = true; tq(); b.classList.add("on");
@@ -467,8 +474,15 @@ function bau(s){ var o = proximoObjeto(s); if(!o) return segue(s);
       marca(s2, "bau", o.h, r === "vai" ? "f" : r === "nao" ? "c" : "m"); if(r !== "talvez") copos("bau", r === "vai" ? o.h : [], r === "nao" ? o.h : []);
       anota(s2, { jogo:"bau", objeto:o.id, metodo:"Q-sort por toque (Vai pro baú · Talvez · Não é meu)", hip:o.h, resultado:{ grupo:r }, ms:ms });
       if(r === "vai") try{ vibra(12); }catch(x){}
-      if(!proximoObjeto(s2)) return segue(s2, 260);
+      if(!proximoObjeto(s2)){ if(nove()){ grava(s2); return setTimeout(function(){ ocupado = false; noBauTem(s2); }, 260); } return segue(s2, 260); }
       grava(s2); setTimeout(function(){ ocupado = false; passo(); }, 260); }; }); }); }
+
+/* 22/12 · Vera (Yara 6.3): depois de guardar, ela vê o que guardou (até 6 fotos) e segue; se não guardou nada, pula */
+function noBauTem(s){ var L = BAU.filter(function(o){ return s.bau.feitos[o.id] === "vai"; }).slice(0, 6); if(!L.length) return segue(s);
+  tela(cab(s, "Encher o baú") + '<h2 class="n6-q">No seu baú tem:</h2>' +
+    '<div class="f9-bau">' + L.map(function(o){ return '<figure><img ' + fsrc("bau-" + o.id) + ' alt=""><figcaption>' + e(o.t) + '</figcaption></figure>'; }).join("") + '</div>' +
+    '<button type="button" class="btn" id="f9bauseg">Seguir</button>',
+    function(c){ c.querySelector("#f9bauseg").onclick = function(){ if(ocupado) return; tq(); segue(ler() || s, 120); }; }); }
 
 /* ---------- d) Dois retratos ---------- */
 function retratos(s){ var C = chances(s);
@@ -491,7 +505,7 @@ function porta(s){
   var luz = ""; for(var k = 0; k < 14; k++) luz += '<i style="left:' + (12 + (k * 53) % 76) + "%;top:" + (40 + (k * 29) % 45) + "%;animation-delay:" + (k * 0.09).toFixed(2) + 's"></i>';
   tela(cab(s, "") + '<div class="n6-porta" aria-hidden="true"><img class="n6-b aberto" src="' + foto("porta-bau-aberto") + '" alt=""><img class="n6-b fechado" src="' + foto("porta-bau-fechado") + '" alt="">' +
     '<div class="luz">' + luz + '</div><div class="fl e"></div><div class="fl d"></div></div>' +
-    '<div class="n6-fim"><div id="n6ia">' + (fraseIA(s.ia || js("7e_f6_ia")) ? brisa(e(fraseIA(s.ia || js("7e_f6_ia")))) : "") + '</div><h2 class="n6-q">A porta da Fase 7 se abriu.</h2><button type="button" class="btn" id="n6entra">Entrar na Fase 7</button></div>',
+    '<div class="n6-fim"><div id="n6ia">' + (fraseIA(s.ia || js("7e_f6_ia")) ? brisa(e(fraseIA(s.ia || js("7e_f6_ia")))) : "") + '</div><h2 class="n6-q">' + (nove() ? "O seu baú está pronto. Vamos abrir?" : "A porta da Fase 7 se abriu.") + '</h2><button type="button" class="btn" id="n6entra">Entrar na Fase 7</button>' + (window.AMBIENTE === "luzia" ? '<p class="sub" style="text-align:center;margin-top:10px">Lá dentro, uma surpresa feita com o que você me contou.</p>' : '') + '</div>',   /* 22/12 · Luzia 6.5 */
     function(c){ var bx = c.querySelector("#n6ia");   /* 13/12 · a frase da IA: se ainda não chegou, entra quando chegar */
       /* 13/12 · Teste dos oito (7): enquanto a IA pensa, a mandala gira no lugar da frase (sem tela parada sem aviso) */
       if(bx && !bx.innerHTML) try{ bx.innerHTML = '<div class="f6k-esp" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub" aria-live="polite" style="text-align:center">Estou escrevendo uma coisa pra você…</p>'; bx.dataset.esp = "1";
