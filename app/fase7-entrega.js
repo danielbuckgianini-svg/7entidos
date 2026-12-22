@@ -284,6 +284,7 @@ function suco(s){ var F = fios(), d = dia(s), t = F.tesouro || {}, h14 = soma(ho
   var reiP = []; try{ var rj = js("7e_rei"); reiP = ((rj && rj.pistas) || []).filter(function(p){ return p && p.nota >= 8 && p.nota <= 10; })
     .map(function(p){ return { tema:String(p.hip || p.hipotese || "").slice(0, 30), nota:p.nota, leitura:typeof p.leitura === "string" ? p.leitura.slice(0, 160) : null }; })
     .filter(function(p){ return p.tema && p.leitura; }).slice(0, 6); }catch(x){ reiP = []; }
+  try{ pistasExtra().forEach(function(p){ if(reiP.length < 6) reiP.push({ tema:String(p.tema).slice(0, 30), nota:9, leitura:String(p.leitura).slice(0, 160) }); }); }catch(x){}   /* 22/12: a resposta da pergunta rápida da Brisa */
   var naosF7 = s.historico.filter(function(x){ return x.naoQuero; }).map(function(x){ return x.texto; });
   return { quantas:quantas(), rei_pistas:reiP, dia_semana:DIAS_SEM[new Date(hoje(s) + "T12:00:00").getDay()],
     como_acordou:d.manha && d.manha.palavra ? listaFixa(d.manha.palavra, PALAVRAS) + (d.manha.nota != null ? ", nota " + d.manha.nota : "") : null,
@@ -350,7 +351,59 @@ window.F7_LIMPA_IA6 = function(r){ if(!r || r.status !== "ok") return r; var dis
   r.pontes = (r.pontes || []).filter(function(q){ return q && ok(q.leitura); }).map(function(q){ q.leitura = q.leitura ? portugues(q.leitura) : q.leitura; q.cenas = lista(q.cenas); q.rivais = lista(q.rivais); if(!ok(q.fecho)) delete q.fecho; else if(q.fecho) q.fecho = portugues(q.fecho); return q; });
   if(!ok(r.retrato)) delete r.retrato; else if(r.retrato) r.retrato = portugues(r.retrato);
   return r; };
-function pedeAoRei(s){ return pedeAoRei1(s).then(function(r){ try{ return comPessoas(r, s); }catch(x){ return r; } }); }   /* 17/12 · Sala da Yara: as pessoas dela */
+/* ===== 22/12 19h · Daniel (f7-surpresa-e-cidade-tres-apps-2212): PISTA OBRIGATÓRIA e CIDADE (os 3 apps) =====
+   1) Toda surpresa nasce de uma pista 8, 9 ou 10 dela (o 10, as pistas do Coringa Rei, o que ela mais ama, o tesouro, o que fez e deu nota alta)
+      e o TEXTO mostra essa ligação. Frase que serviria para qualquer uma sai (venha da IA ou da lista do app).
+   2) Sem pista para uma surpresa: ela não aparece. No lugar, a Brisa diz "Ainda estou te conhecendo nisso" e faz UMA pergunta rápida; a resposta vira pista.
+   3) Cidade sem mar: a surpresa que leva a um lugar de mar (praia, orla...) sai; a certeza do 10 de praia leva a sensação (o som das ondas no fone). */
+var PISTA_TEMA = { silencio:"silencio quieto quietinho calma pausa sossego", calma:"calma devagar pressa pausa sossego respira", mar:"praia ondas agua maresia areia",
+  agua:"agua banho chuva rio cachoeira", paladar:"sabor gosto comida prato receita fruta tempero doce", tato:"toque maos pele macio abraco textura coberta",
+  audicao:"som musica ouvir playlist cancao", musica:"musica playlist cancao samba danca", visao:"olhar cores luz ceu foto paisagem", olfato:"cheiro perfume aroma cheirinho",
+  companhia:"amiga amigas familia irma mae mensagem ligar junto", familia:"familia mae irma prima mesa almoco", amigas:"amiga amigas junto mensagem", gente:"amiga amigas familia junto roda",
+  aprender:"aprender curso novo livro aula descobrir", natureza:"planta jardim arvore parque verde flores", corpo:"corpo caminhada alongar danca movimento", equilibrio:"equilibrio corpo alongar respira",
+  danca:"danca dancar musica", cozinhar:"cozinhar receita panela comida", leitura:"livro ler leitura cronica", arte:"pintar desenho arte cores" };
+var PISTA_EXP = [[/praia|mar\b|onda|litoral/, "praia ondas agua maresia areia"], [/por do sol|entardecer|ceu/, "entardecer tarde janela laranja horizonte"],
+  [/cafe/, "xicara coado cheiro"], [/musica|samba|show|cantar/, "musica playlist cancao danca"], [/danc/, "danca dancar musica"], [/comida|cozinh|receita|prato|bolo/, "sabor receita panela tempero"],
+  [/amig/, "amiga amigas"], [/famil|mae|filh/, "familia mesa"], [/plant|jardim|flor/, "planta flores verde jardim"], [/livro|ler|leitura/, "livro pagina leitura"],
+  [/cachoeira|rio\b|agua/, "agua correnteza banho"], [/chuva/, "chuva janela gotas"], [/abraco|toque|macio|textura/, "abraco toque maos macio"]];
+var PARE7 = { para:1, com:1, voce:1, uma:1, que:1, seu:1, sua:1, dos:1, das:1, por:1, mais:1, hoje:1, hora:1, antes:1, depois:1, minutos:1, alguns:1,
+  minuto:1, minutinho:1, minutinhos:1, cinco:1, dois:1, tres:1, quem:1, alguem:1, querido:1, querida:1, isso:1, esse:1, essa:1, este:1, esta:1, tempo:1, tempinho:1, coisa:1, algo:1, dia:1 };
+function n7(t){ return semAcento(t).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
+function raiz7(t){ var o = {}; n7(t).split(" ").forEach(function(w){ if(w.length >= 4 && !PARE7[w]) o[w.slice(0, 5)] = 1; }); return o; }
+function exp7(t){ var n = n7(t); return PISTA_EXP.filter(function(x){ return x[0].test(n); }).map(function(x){ return x[1]; }).join(" "); }
+function pistasExtra(){ try{ return (JSON.parse(localStorage.getItem("7e_f7_pistas_extra") || "[]") || []).filter(function(p){ return p && p.tema; }).slice(-6); }catch(x){ return []; } }
+function pistasF7(s){ var sc = {}; try{ sc = suco(s) || {}; }catch(x){} var P = [];
+  function add(nome, extra){ if(!nome) return; nome = String(nome); P.push({ nome:nome, r:raiz7(nome + " " + (extra || "") + " " + exp7(nome)) }); }
+  if(sc.seu_10) add(sc.seu_10.o_que, sc.seu_10.quando || "");
+  (sc.rei_pistas || []).concat(pistasExtra()).forEach(function(p){ add(p.tema, (PISTA_TEMA[n7(p.tema)] || "") + " " + (p.leitura || "")); });
+  (sc.mais_ama || []).forEach(function(m){ add(m.o_que); });
+  (sc.ama_e_faz || []).concat(sc.ama_e_quase_nunca_faz || [], sc.gostou_de_fazer || []).forEach(function(x){ add(x); });
+  return P; }
+function pistaDe7(t, P){ var A = raiz7(t), melhor = null, n = 0; P.forEach(function(p){ var c = 0; for(var w in p.r) if(A[w]) c++; if(c > n){ n = c; melhor = p.nome; } }); return n ? melhor : null; }
+var SEM_MAR7 = /\b(sao paulo|belo horizonte|brasilia|goiania|curitiba|campo grande|cuiaba|porto velho|rio branco|manaus|boa vista|palmas|teresina|porto alegre|campinas|ribeirao preto|sorocaba|uberlandia|londrina|juiz de fora|anapolis|aparecida de goiania)\b/;
+var LUGAR_MAR7 = /\b(praia|praias|orla|beira mar|calcadao|quiosque|mergulh\w*|na areia|pe na areia|entr\w* no mar|ir ao mar|banho de mar)\b/;
+function cidadeSemMar7(){ try{ var c = js("7e_cidade"); return !!(c && c.nome && SEM_MAR7.test(n7(c.nome))); }catch(x){ return false; } }
+function sensacaoMar(){ var c = ""; try{ c = (js("7e_cidade") || {}).nome || ""; }catch(x){}
+  return "O seu 10 tem mar, e " + (c ? "em " + c : "aí") + " o mar fica longe. Então hoje eu trouxe a sensação: quando o sol baixar, coloque o som das ondas no fone e olhe o céu mudar de cor de uma janela. Se puder, chame quem você ama para ver junto, nem que seja por mensagem."; }
+function soComPista(r, s, N){ if(!r) return r; r.sugestoes = r.sugestoes || []; var P = pistasF7(s), sem = cidadeSemMar7(), usadas = {}, fora = [];
+  var distintas = {}; P.forEach(function(p){ distintas[p.nome] = 1; }); var nDist = Object.keys(distintas).length;
+  r.sugestoes = r.sugestoes.filter(function(g){ if(!g || !g.texto) return false;
+    if(sem && LUGAR_MAR7.test(n7(g.texto))){ if(g.certeza || g.tipo === "certeza"){ g.texto = sensacaoMar(); g.id = idDe(g.texto); g.cidade = "sensação, a cidade não tem mar"; } else { fora.push({ texto:g.texto, motivo:"lugar que a cidade dela não tem" }); return false; } }
+    var p = pistaDe7(g.texto, P);
+    if(!p){ fora.push({ texto:g.texto, motivo:"genérica: não mostra de qual pista dela veio" }); return false; }
+    if(usadas[p] && nDist >= N){ fora.push({ texto:g.texto, motivo:"mesma pista de outra de hoje" }); return false; }
+    usadas[p] = 1; g.pista = p; return true; });
+  r.conhecendo = Math.max(0, N - r.sugestoes.length); r.foraPista = fora; return r; }
+window.F7_PISTA_TESTE = function(textos){ var s = ler(), P = pistasF7(s); return (textos || []).map(function(t){ return { texto:t, pista:pistaDe7(t, P), lugarMar:cidadeSemMar7() && LUGAR_MAR7.test(n7(t)) }; }); };
+/* a pergunta rápida da Brisa quando falta pista (a resposta vira pista, nota 9, e vai para a IA e para o app a partir de amanhã) */
+var PERGUNTA_PISTA = [["musica","Ouvir música"],["agua","Ficar perto da água"],["amigas","Estar com as amigas"],["paladar","Comer algo gostoso"],["silencio","Um tempo em silêncio"],["natureza","Ficar ao ar livre"]];
+function conhecendoHtml(r, d){ if(!r || !(r.conhecendo > 0) && (r.sugestoes || []).length) return "";
+  if(d.perguntaPista) return companhia("Anotei: " + ((PERGUNTA_PISTA.filter(function(x){ return x[0] === d.perguntaPista; })[0] || [0, "isso"])[1]).toLowerCase() + ". A próxima surpresa nasce daí.");
+  return companhia("Ainda estou te conhecendo nisso. Me conta uma coisa rápida?") + '<p class="sub" style="font-weight:800;margin:6px 0 10px">O que mais te fez bem nesta semana?</p>' +
+    '<div class="f7e-pq">' + PERGUNTA_PISTA.map(function(x, i){ return '<button type="button" class="btn sec" style="margin:6px 0;width:100%" onclick="f7ePista(' + i + ')">' + e(x[1]) + '</button>'; }).join("") + '</div>'; }
+window.f7ePista = function(i){ tq(); var x = PERGUNTA_PISTA[i]; if(!x) return; var L = pistasExtra(); L.push({ tema:x[0], nota:9, leitura:"você contou que " + x[1].toLowerCase() + " te fez bem nesta semana", em:Date.now() });
+  try{ localStorage.setItem("7e_f7_pistas_extra", JSON.stringify(L.slice(-6))); }catch(y){} var s = ler(), d = dia(s); d.perguntaPista = x[0]; grava(s); f7eManha(); };
+function pedeAoRei(s){ return pedeAoRei1(s).then(function(r){ try{ return soComPista(r, s, quantas()); }catch(x){ return r; } }).then(function(r){ try{ return comPessoas(r, s); }catch(x){ return r; } }); }   /* 17/12 · Sala da Yara: as pessoas dela */
 function pedeAoRei1(s){ var p = pedeAoReiSemPortoes(s);
   if(!window.NOVA_F6 || typeof window.F7_PORTOES !== "function") return p;
   return p.then(function(r){ try{ return window.F7_PORTOES(r, s, quantas()); }catch(x){ return r; } }); }
@@ -585,7 +638,10 @@ window.f7eCartinha = function(doBau){ if(doBau !== true) tq(); noFim(); topo();
       else { var cr = cartaReserva(s, L[0] && L[0].texto); if(cr) html += '<div class="f7e-carta f7e-cartaIA"><small>Olha o que eu já sei de você</small><b>' + e(cr) + '</b>' + '</div>'; } }   /* 22/12 · 6 testadores (P): sem a carta da IA, o cartão vem do 10 dela (nunca some) */   /* sem o 'Que tal': a 1ª tela fica com uma sugestão só (o cartão) */
     else {   /* sem surpresa do Rei: a ideia da IA ("que tal…") ou uma frase pronta, nunca a frase do fim da F6 */
       var C = ((r && r.cartinha) || []).map(function(c){ return c.ideia; }).filter(function(t){ return t && t.length > 3 && !ecoF6(t); });
-      html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0] || "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa.") + '</b></div></div>'; }
+      /* 22/12 · Daniel: sem frase genérica. A ideia da IA só entra se mostra de qual pista dela veio; sem isso, a pergunta rápida da Brisa */
+      var P7 = pistasF7(s2); C = C.filter(function(t){ return pistaDe7(t, P7) && !(cidadeSemMar7() && LUGAR_MAR7.test(n7(t))); });
+      if(C[0]) html = '<div class="f7e-sobe"><div class="f7e-carta"><small>A sua primeira surpresa</small><b>' + e(C[0]) + '</b></div></div>';
+      else html = conhecendoHtml({ conhecendo:1, sugestoes:[] }, d2); }
     mostra('<div class="rot">Fase 7 · Sensações do dia</div>' + topoBau + html +
       '<button class="btn f7e-comeca" type="button" onclick="f7eManha()">' + f9Comeca() + '</button>', function(cena){ fx("cartinha", 200); cabeAbertura(cena || document.querySelector("#palco .cena:not(.sai)")); }); }); };   /* Envelope Opening */
 /* 12/12 · Bento: se ainda assim o botão ficar abaixo da tela (frase longa, tela baixa), a FOTO encolhe (até 96 px) — a frase nunca é cortada.
@@ -689,7 +745,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
   if(!d.rei && d.volta == null){ d.volta = faltou(s) >= 1; grava(s); }   /* 10/12 · Íris 6 */
   /* 21/12 16h04 · Daniel (trava depois da 1ª surpresa): pagou a Recarga depois da surpresa grátis do dia → as outras de hoje chegam já.
      A que ela já viu fica em 1º lugar; o Rei prepara as que faltam. */
-  if(d.rei && !d.reiRecarga && quantas() > 1 && (d.rei.sugestoes || []).length < quantas()){ d.reiRecarga = { primeira:(d.rei.sugestoes || [])[0] || null, abertas:d.abertas || 0 }; d.rei = null; grava(s); }
+  if(d.rei && !d.reiRecarga && !(d.rei.conhecendo > 0) && quantas() > 1 && (d.rei.sugestoes || []).length < quantas()){ d.reiRecarga = { primeira:(d.rei.sugestoes || [])[0] || null, abertas:d.abertas || 0 }; d.rei = null; grava(s); }
   if(d.rei && d.reiRecarga && !d.reiRecarga.ok){ var p0 = d.reiRecarga.primeira;
     if(p0) d.rei.sugestoes = [p0].concat((d.rei.sugestoes || []).filter(function(g){ return g && g.id !== p0.id; })).slice(0, quantas());
     d.abertas = Math.max(d.abertas || 0, d.reiRecarga.abertas); d.reiRecarga.ok = 1; grava(s); }
@@ -713,7 +769,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
     if(s.hall.length) h += '<p class="f7e-nota">Os seus momentos nota 10: ' + s.hall.slice(-3).map(e).join(" · ") + '</p>';
     return h + painelIA(s) + '<button class="f7e-prev" type="button" onclick="f7eNoite()">Pular para a noite (só no teste)</button>' +
       '<button class="f7e-prev" type="button" onclick="f7eCartaMes(true)">Ver a carta do mês (só no teste)</button>'; }
-  if(!N){ mostra(html + companhia("Hoje eu ainda estou te conhecendo.") + rodape()); return; }
+  if(!N){ r.conhecendo = r.conhecendo || 1; mostra(html + conhecendoHtml(r, d) + rodape()); return; }
   /* 1) acabou de abrir um presente: ele aparece sozinho, grande, com a revelação */
   if(d.vendo != null && d.vendo < ab){ var gv = r.sugestoes[d.vendo];
     var primeira = d.som !== d.vendo;
@@ -725,14 +781,14 @@ window.f7eManha = function(){ tq(); noFim(); topo();
         '<div class="f7c-acoes hk-f7acoes">' + acerteiHtml(gv, resp[gv.id] || {}, d.vendo) + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>' +
         (window.BRISA_SEM_ROBO ? '' : '<button class="f7e-prev" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir a carta</button>');
       if(ab < N && ab >= livres(d)) html += maisHK;
-      else if(ab >= N) html += companhia(f9Fim(r, resp, N)) + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '') +
+      else if(ab >= N) html += companhia(f9Fim(r, resp, N)) + conhecendoHtml(r, d) + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : '') +
         '<button class="f7e-prev" type="button" onclick="f7eMandaAmiga(' + d.vendo + ')">Mandar para uma amiga</button>';
     } else {
     html += cartaFoto(gv, d.vendo) + (window.BRISA_SEM_ROBO ? '' : '<button class="f7c-ouvir" type="button" onclick="f7eOuvir(' + d.vendo + ', this)">▶ Ouvir</button>') +
       '<button class="f7c-ouvir" type="button" onclick="f7eManda(' + d.vendo + ')">Mandar no WhatsApp</button>' + '<div class="f7c-acoes">' + acerteiHtml(gv, resp[gv.id] || {}, d.vendo) + cartaHtml(Object.assign({}, gv, { soAcoes:true }), d.vendo, false) + '</div>';
     if(ab < N && ab >= livres(d)) html += companhia(GUARDADA) + '<p class="f7e-nota" style="text-align:center">A outra abre ao meio-dia. Pode fechar o app: ela fica guardada aqui.</p>';   /* 10/12 · Íris 5: uma de manhã + uma guardada (acabou o dia, acabou) */
     else if(ab < N) html += '<button class="f7e-mais" type="button" onclick="f7eProximo()">Tem mais uma esperando</button>';
-    else html += companhia(f9Fim(r, resp, N)) + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : ''); }
+    else html += companhia(f9Fim(r, resp, N)) + conhecendoHtml(r, d) + (N > 1 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as de hoje</button>' : ''); }
     mostra(html + rodape(), function(){ try{ mexe(document.querySelector("#palco .cena:not(.sai) .f7c-palco")); }catch(x){} if(primeira){ var s3 = ler(), d3 = dia(s3); d3.som = d.vendo; grava(s3); somAbre(!!gv.dourada); revela(gv, d.vendo); } }); return; }
   /* 2) ainda tem presente fechado: o embrulho (nunca a lista) */
   if(ab < N && ab >= livres(d)){   /* 10/12 · Íris 5: a guardada abre a partir do meio-dia */
@@ -750,7 +806,7 @@ window.f7eManha = function(){ tq(); noFim(); topo();
       (ab > 0 ? '<button class="f7e-prev" type="button" onclick="f7eTodas()">Ver as que você já abriu</button>' : '');
     mostra(html + rodape()); return; }
   /* 3) todas abertas: despedida e as de hoje (para marcar Fiz / Hoje não depois) */
-  html += companhia(f9Nove() ? f9Fim(r, resp, 2) : "Por hoje é tudo. Amanhã tem mais guardado pra você.");
+  html += companhia(f9Nove() ? f9Fim(r, resp, 2) : "Por hoje é tudo. Amanhã tem mais guardado pra você."); html += conhecendoHtml(r, d);
   if(r.termometro != null) html += '<p class="sub" style="margin:0">A sua semana: ' + String(r.termometro).replace(".", ",") + ' de 10</p><div class="f7e-barra"><i style="width:' + Math.round(r.termometro * 10) + '%"></i></div>';
   (r.extras || []).forEach(function(x){ if(f9Nove() && /natal|fim de ano|ano novo|réveillon|reveillon|esta época|nesta época/i.test(x.texto || "")) html += '<div class="f7e-carta f9-ideia"><small>Uma ideia para esta época</small><b>' + e(x.texto) + '</b></div>'; else html += '<p class="f7e-nota">' + e(x.texto) + '</p>'; }); if(r.memoria) html += '<p class="f7e-nota">' + e(r.memoria.texto) + '</p>';
   if(r.serie && !f9Nove()) html += '<p class="f7e-nota">' + e(r.serie.nome) + ': capítulo ' + r.serie.capitulo + '.</p>';

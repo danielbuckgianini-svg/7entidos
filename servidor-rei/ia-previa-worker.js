@@ -68,7 +68,7 @@ export default {
     if (url.pathname === "/avisos" && request.method === "GET") {
       const lista = JSON.parse((await env.MEMORIA.get("avisos")) || "[]");
       const mes = JSON.parse((await env.MEMORIA.get(`gasto:${new Date().toISOString().slice(0, 7)}`)) || '{"custo_usd":0}');
-      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "faixa-duda-1612" }),
+      return new Response(JSON.stringify({ avisos: lista, mes: { gasto_usd: mes.custo_usd, teto_usd: Number(env.LIMITE_MENSAL_USD || "15") }, limite_dia: limiteDia(env), aviso_pct: avisoPct(env), versao: "pista-cidade-2212" }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/vaga" && request.method === "POST") return vaga(request, env, cors, origin);
@@ -249,12 +249,50 @@ NUNCA
 - Usar letras maiúsculas para gritar.
 
 Em "de", diga de onde veio cada coisa, com as fases do suco (ex.: "Fase 1 · tesouro: Cozinhar para quem eu gosto", "Fase 3 · o seu 10: Céu estrelado").
+
+(22/12, Daniel) PISTA OBRIGATÓRIA
+- Toda surpresa nasce de UMA pista forte dela (nota 8, 9 ou 10): "o seu 10", uma das "pistas mais fortes" do Coringa Rei, um item de "mais_ama", "ama e já faz", "ama e quase nunca faz" ou "o que ela fez e deu nota alta".
+- Em "pista", escreva só o nome dessa pista, como veio no suco (ex.: "Pôr do sol na praia", "silencio", "Cozinhar para quem eu gosto").
+- O TEXTO da surpresa fala dessa coisa com palavras que mostram a ligação (o mar, o sabor, o silêncio, as amigas): quem lê sabe de onde veio.
+- Frase que serviria para qualquer pessoa é proibida (ex.: "Um som bom muda o seu dia", "mande uma foto de algo bonito", "tome um café com calma"). Se não houver pista para uma surpresa, devolva MENOS surpresas: nunca complete com frase genérica.
+
+(22/12, Daniel) A CIDADE
+- Só cite lugar ou coisa que EXISTE na cidade dela ("cidade" no suco). Ex.: praia, mar e orla só em cidade com mar (Santos, Rio, Salvador, Recife, Fortaleza, Florianópolis, Aracaju...); São Paulo, Belo Horizonte, Brasília, Goiânia, Curitiba e outras sem mar NÃO têm praia.
+- Se a pista é algo que a cidade não tem, leve a SENSAÇÃO e não o lugar (ama praia e mora em São Paulo: o som do mar no fone, a água no pé numa bacia, o céu do fim da tarde de uma janela), sem fingir que existe ali.
+- Na dúvida sobre o que existe na cidade, escreva a surpresa sem lugar da cidade.
 Responda só com o JSON pedido.`;
 const F7_SCHEMA = { type: "object", additionalProperties: false, required: ["cartinha", "surpresas"], properties: {
   cartinha: { type: "object", additionalProperties: false, required: ["texto", "que_tal", "de"], properties: {
     texto: { type: "string" }, que_tal: { type: "string" }, de: { type: "array", items: { type: "string" } } } },
-  surpresas: { type: "array", items: { type: "object", additionalProperties: false, required: ["texto", "tipo", "de"], properties: {
-    texto: { type: "string" }, tipo: { type: "string", enum: ["certeza", "aposta", "surpresa"] }, de: { type: "array", items: { type: "string" } } } } } } };
+  surpresas: { type: "array", items: { type: "object", additionalProperties: false, required: ["texto", "tipo", "de", "pista"], properties: {
+    texto: { type: "string" }, tipo: { type: "string", enum: ["certeza", "aposta", "surpresa"] }, de: { type: "array", items: { type: "string" } }, pista: { type: "string" } } } } } };
+/* 22/12 · Sala 33 (Daniel 19h19, f7-surpresa-e-cidade-tres-apps-2212): a surpresa só sai se nasce de uma pista 8, 9 ou 10 dela
+   e o texto mostra essa ligação; a cidade só entra se aquilo existe lá. */
+const PISTA_PALAVRAS = { silencio: "silencio quieto quietinho calma pausa sossego", calma: "calma devagar pressa pausa sossego respira", mar: "praia onda ondas agua maresia areia",
+  agua: "agua banho chuva mar rio cachoeira", paladar: "sabor gosto comida prato receita fruta tempero doce", tato: "toque maos pele macio abraco textura coberta",
+  audicao: "som musica ouvir playlist cancao canta", musica: "musica som playlist cancao samba danca", visao: "olhar cores luz ceu foto paisagem", olfato: "cheiro perfume aroma cheirinho",
+  companhia: "amiga amigas familia irma mae mensagem ligar junto", familia: "familia mae irma prima mesa almoco", amigas: "amiga amigas junto mensagem", gente: "amiga amigas familia junto roda",
+  aprender: "aprender curso novo livro aula descobrir", natureza: "planta jardim arvore parque verde flores", corpo: "corpo caminhada alongar danca movimento", equilibrio: "equilibrio corpo alongar respira",
+  danca: "danca dancar musica", cozinhar: "cozinhar receita panela comida", leitura: "livro ler leitura cronica", fe: "oracao silencio", arte: "pintar desenho arte cores" };
+const SEM_MAR = /\b(sao paulo|belo horizonte|brasilia|goiania|curitiba|campo grande|cuiaba|porto velho|rio branco|manaus|boa vista|palmas|teresina|porto alegre|campinas|ribeirao preto|sorocaba|uberlandia|londrina|juiz de fora|anapolis|aparecida de goiania)\b/;
+const LUGAR_MAR = /\b(praia|praias|orla|beira mar|calcadao|quiosque|mergulh\w*|na areia|pe na areia|entr\w* no mar|ir ao mar|banho de mar)\b/;   /* o LUGAR; o som do mar no fone e a maresia de lembrança podem */
+/* o que a pista quer dizer, em outras palavras (para a ligação aparecer mesmo quando a surpresa leva a sensação e não o lugar) */
+const EXPANDE = [[/praia|mar\b|onda|litoral/, "praia ondas agua maresia areia"], [/por do sol|entardecer|ceu/, "entardecer tarde janela laranja horizonte"],
+  [/cafe/, "xicara coado cheiro"], [/musica|samba|show|cantar/, "musica playlist cancao danca"], [/danc/, "danca dancar musica"], [/comida|cozinh|receita|prato|bolo/, "sabor receita panela tempero"],
+  [/amig/, "amiga amigas"], [/famil|mae|filh/, "familia mesa"], [/plant|jardim|flor/, "planta flores verde jardim"], [/livro|ler|leitura/, "livro pagina leitura"],
+  [/cachoeira|rio\b|agua/, "agua correnteza banho"], [/chuva/, "chuva janela gotas"], [/abraco|toque|macio|textura/, "abraco toque maos macio"]];
+function expande(nome) { const n = norm(nome); return EXPANDE.filter((x) => x[0].test(n)).map((x) => x[1]).join(" "); }
+function cidadeSemMar(c) { return !!c && SEM_MAR.test(norm(c)); }
+function pistasDe(suco) { const P = [];
+  const add = (nome, extra) => { if (nome) P.push({ nome: String(nome), raiz: palavrasF7(String(nome) + " " + (extra || "") + " " + expande(nome)) }); };
+  if (suco.seu_10) add(suco.seu_10.o_que, suco.seu_10.quando || "");
+  (suco.rei_pistas || []).forEach((p) => add(p.tema, (PISTA_PALAVRAS[norm(p.tema)] || "") + " " + p.leitura));
+  (suco.mais_ama || []).forEach((m) => add(m.o_que));
+  (suco.ama_e_faz || []).forEach((x) => add(x)); (suco.ama_e_quase_nunca_faz || []).forEach((x) => add(x)); (suco.gostou_de_fazer || []).forEach((x) => add(x));
+  return P; }
+/* devolve o nome da pista que o TEXTO mostra (pelo menos uma palavra em comum), ou null: frase que serve para qualquer uma */
+function pistaDoTexto(t, P) { const A = palavrasF7(t); let melhor = null, n = 0;
+  P.forEach((p) => { let c = 0; p.raiz.forEach((w) => { if (A.has(w)) c++; }); if (c > n) { n = c; melhor = p.nome; } }); return n ? melhor : null; }
 
 function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
 function palavrasF7(t) { const PARE = { para: 1, com: 1, voce: 1, uma: 1, que: 1, seu: 1, sua: 1, dos: 1, das: 1, por: 1, mais: 1, hoje: 1, hora: 1, antes: 1, depois: 1, minutos: 1, alguns: 1,
@@ -341,18 +379,40 @@ async function f7(request, env, cors, origin) {
   const tIn = Number(res.usage?.input_tokens || 0), tOut = Number(res.usage?.output_tokens || 0), p = PRECOS[modelo] || PRECOS[F7_MODELO];
   const custo = (tIn / 1e6) * p[0] + (tOut / 1e6) * p[1];
   await registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje, registroMes, 7, tIn, tOut, custo);
-  /* confere cada surpresa: fora o que repete, o que é "não" dela e as palavras proibidas */
-  const jogadas = [], boas = [];
+  /* confere cada surpresa: fora o que repete, o que é "não" dela, as palavras proibidas,
+     (22/12) a que não mostra de qual pista 8 a 10 veio (genérica) e a que fala de mar numa cidade sem mar */
+  const jogadas = [], boas = [], P = pistasDe(suco), semMar = cidadeSemMar(suco.cidade), distintas = new Set(P.map((x) => x.nome)).size;
   let jaTemCerteza = false;
-  (j.surpresas || []).forEach((g) => { const t = String(g.texto || "").trim(), cert = g.tipo === "certeza" && !jaTemCerteza;
-    const ruim = textoOk(t, suco, cert) || (boas.some((b) => parecido(b.texto, t)) ? "parecida com outra de hoje" : null);
+  function confere(lista) { (lista || []).forEach((g) => { const t = String(g.texto || "").trim(), cert = g.tipo === "certeza" && !jaTemCerteza;
+    const pista = pistaDoTexto(t, P);
+    const ruim = textoOk(t, suco, cert) || (boas.some((b) => parecido(b.texto, t)) ? "parecida com outra de hoje" : null)
+      || (!pista ? "genérica: não mostra de qual pista dela veio" : null) || (semMar && LUGAR_MAR.test(norm(t)) ? "lugar que a cidade dela não tem" : null)
+      || (pista && distintas >= suco.quantas && boas.some((b) => b.pista === pista) ? "mesma pista de outra de hoje" : null);
     if (ruim) jogadas.push({ texto: t, motivo: ruim });
-    else { if (cert) jaTemCerteza = true; boas.push({ texto: t, tipo: cert ? "certeza" : g.tipo === "surpresa" ? "surpresa" : "aposta", de: (g.de || []).filter((x) => typeof x === "string").slice(0, 4) }); } });
+    else { if (cert) jaTemCerteza = true; boas.push({ texto: t, tipo: cert ? "certeza" : g.tipo === "surpresa" ? "surpresa" : "aposta", pista, de: (g.de || []).filter((x) => typeof x === "string").slice(0, 4) }); } }); }
+  confere(j.surpresas);
+  /* (22/12) faltou surpresa: a IA tenta de novo UMA vez, escondido, sabendo o que foi recusado e por quê (só se ainda há tempo) */
+  let tentativas = 1;
+  if (boas.length < suco.quantas && jogadas.length && Date.now() - t0 < F7_TEMPO_MS / 2) {
+    try { const ctrl2 = new AbortController(), tm2 = setTimeout(() => ctrl2.abort(), F7_TEMPO_MS - (Date.now() - t0));
+      const pede = "Suco de hoje:\n" + JSON.stringify(rotulado(suco)) + "\n\nEstas surpresas foram RECUSADAS (não repita nem parecido): " + JSON.stringify(jogadas.map((x) => x.texto + " (" + x.motivo + ")"))
+        + "\nJá aceitas (não repita): " + JSON.stringify(boas.map((b) => b.texto)) + "\nEscreva só as " + (suco.quantas - boas.length) + " que faltam, cada uma presa a uma pista forte dela.";
+      const r2 = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctrl2.signal,
+        headers: { "x-api-key": env.ANTHROPIC_API_KEY || "", "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: F7_MODELO, max_tokens: 4000, fallbacks: "default", system: instrucaoPara(F7_INSTRUCAO, d),
+          output_config: { effort: "low", format: { type: "json_schema", schema: F7_SCHEMA } }, messages: [{ role: "user", content: pede }] }) });
+      clearTimeout(tm2);
+      if (r2.ok) { const res2 = await r2.json(); const j2 = extrairJsonObjeto((res2.content || []).filter((b) => b.type === "text").map((b) => b.text).join(""));
+        const i2 = Number(res2.usage?.input_tokens || 0), o2 = Number(res2.usage?.output_tokens || 0), c2 = (i2 / 1e6) * p[0] + (o2 / 1e6) * p[1];
+        const reg2 = JSON.parse((await env.MEMORIA.get(chaveMes)) || '{"pedidos":0,"tokens_entrada":0,"tokens_saida":0,"custo_usd":0}');
+        await registrarUso(env, agora, chaveDiaria, chaveMes, pedidosHoje + 1, reg2, 7, i2, o2, c2); tentativas = 2;
+        if (j2) confere(j2.surpresas); }
+    } catch (e) { /* sem segunda tentativa: segue com as que passaram (o app completa com a pergunta da Brisa) */ } }
   boas.sort((a, b) => (b.tipo === "certeza") - (a.tipo === "certeza"));   /* a certeza sempre na frente */
   let cartinha = null; const c = j.cartinha || {};
   if (c.texto && c.que_tal && !textoOk(c.que_tal, suco) && !temProibida(c.texto))
     cartinha = { texto: String(c.texto).slice(0, 400), que_tal: String(c.que_tal).slice(0, 240), de: (c.de || []).filter((x) => typeof x === "string").slice(0, 4) };
-  return new Response(JSON.stringify({ status: "ok", cartinha, surpresas: boas.slice(0, suco.quantas), jogadas, modelo, ms: Date.now() - t0,
+  return new Response(JSON.stringify({ status: "ok", cartinha, surpresas: boas.slice(0, suco.quantas), jogadas, tentativas, modelo, ms: Date.now() - t0,
     uso: { entrada: tIn, saida: tOut }, custo_usd: Number(custo.toFixed(5)) }), { status: 200, headers: cors });
 }
 
