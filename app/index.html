@@ -361,7 +361,7 @@ body.foco #vinheta{opacity:.55}
 .grade4 button.aqui{box-shadow:0 0 0 4px #f5c542,0 0 18px rgba(245,197,66,.6)}
 .res .olha{color:#f5c542;font-weight:800}.res .neutro{color:#f4ecdc}
 /* 01/12: no fim do jogo o "Pular" do canto não cobre o "Jogar de novo" (ali já tem "Continuar") */
-body:has(.curtiu-in) #pularbtn{display:none!important}
+html body:has(.curtiu-in) #pularbtn:not(#x0):not(#x1):not(#x2):not(#x3):not(#x4){display:none!important}   /* 22/12: a regra "html body.emjogo #pularbtn" era mais forte e o Pular voltava no fim do jogo */
 .curtiu-in{display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:24px}
 .curtiu-in .btn{width:min(420px,100%)}
 .rotulo .nvres{display:block;font-size:13px;font-weight:800;color:var(--c);margin-top:2px}

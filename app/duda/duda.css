@@ -104,3 +104,5 @@ html.amb-duda body.emjogo::before,html.amb-duda body.emjogo::after{display:none!
 /* 22/12 · Sala 33 (Duda 4.2): "Meu momento" fica fora do #palco; a letra café sumia em cima de foto escura. Véu creme e letra escura, sem sombra */
 html.amb-duda .saborear .fundo::after{background:rgba(251,244,234,.9)!important}
 html.amb-duda .saborear .frasebela,html.amb-duda .saborear .seg{color:#2B1D16!important;text-shadow:none!important}
+/* a sombra das bordas (#vinheta) foi feita para o fundo azul-noite; no creme ela fica cinza. Na Duda ela sai */
+html.amb-duda #vinheta{display:none!important}
