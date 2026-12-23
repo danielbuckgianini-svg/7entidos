@@ -67,7 +67,7 @@ function espera(n){
       '<button class="btn" type="button" onclick="jfAbre(' + n + ')">' + (n === 7 ? "Ver as minhas sensações" : "Começar a Fase " + n) + '</button>'); }
   var q = LIB.quando(i.abreEm);
   var h2 = n === 7 ? "Quase lá." : "A Fase " + n + " abre " + q + ".";
-  var sub = n === 7 ? "" : '<p class="jf-quando">' + (typeof PREVIA !== "undefined" && PREVIA ? "Volte aqui e a sua plantinha te espera. " : "") + 'Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>';   /* 10/12 · item 2: tela clara, sem botão que não faz nada */
+  var sub = n === 7 ? "" : '<p class="jf-quando">' + (typeof PREVIA !== "undefined" && PREVIA ? "Volte aqui e a sua plantinha te espera. " : "") + 'Ela leva poucos minutos, e dá para pausar quando quiser.</p>';   /* 10/12 · item 2: tela clara, sem botão que não faz nada */
   mostra(planta() + '<div data-jf-espera="' + n + '"></div><div class="rot">Fase ' + n + ' · ' + NOME[n] + '</div>' +
     brisa(n === 7 ? "Estou preparando as suas sensações. Ficam prontas " + q + "." : "Você terminou mais uma fase. Até lá!", n === 7 ? "" : "brisa-049.mp3") +
     '<h2>' + h2 + '</h2>' + cronometroHTML(i.abreEm) + sub + extrasEspera(n) + procuraHTML(n), function(c){ ligaCronometro(n); return ligaNota(c); });

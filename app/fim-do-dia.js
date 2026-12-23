@@ -59,7 +59,7 @@ function tela(){
       '<div class="fd-cores">' + ORDEM.map(function(k){ var c = CORES[k];
         return '<button type="button" class="fd-cor' + (F.cor === k ? " on" : "") + '" style="--c:' + c.c + '" onclick="fdCor(\'' + k + '\')" aria-pressed="' + (F.cor === k) + '">' +
           '<i></i><span><b>' + c.n + '</b><small>' + c.s + '</small></span></button>'; }).join("") + '</div>' +
-      '<p class="fd-obs">A cor e a nota são obrigatórias.</p>';
+      '<p class="fd-obs">Escolha a cor e a nota para guardar o seu dia.</p>';
   } else if(p === "nota"){
     html = cab(i) + selo() + '<h2 class="fd-h">Que nota você dá para ' + (F.dia === LIB.hoje() ? "hoje" : nomeDia(F.dia)) + '?</h2><p class="fd-sub">De 0 a 10, do seu jeito.</p>' +
       '<div class="fd-notas">' + [0,1,2,3,4,5,6,7,8,9,10].map(function(k){

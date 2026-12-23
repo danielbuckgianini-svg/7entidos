@@ -58,7 +58,7 @@ function espera(){
   var brisa = '<div class="rg-reforco"><img src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/app/" : "") + 'brisa-nova.jpg" alt="Brisa"><p><small>Brisa</small>Você terminou mais uma fase. Até lá!</p></div>' +
     (window.botaoBrisa ? window.botaoBrisa("brisa-049.mp3", "Você terminou mais uma fase. Até lá!") : "");
   mostra(planta + '<div data-f3a-espera></div><div class="rot">Fase 3 · A sua régua</div>' + brisa +
-    '<h2>A Fase 3 abre ' + quando(t) + '.</h2><p class="f3a-quando">Ela leva uns 10 minutos, e dá para pausar quando quiser.</p>');
+    '<h2>A Fase 3 abre ' + quando(t) + '.</h2><p class="f3a-quando">Ela leva poucos minutos, e dá para pausar quando quiser.</p>');
   clearInterval(relogio);
   relogio = setInterval(function(){
     if(!document.querySelector("[data-f3a-espera]")) return clearInterval(relogio);

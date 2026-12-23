@@ -1043,7 +1043,7 @@ function rgRodada(){
   const parte = op.tipo==="mm"&&sel.mais!=null ? "menos" : "mais";
   const cima = op.tipo!=="mm" && op.tipo!=="leve" && op.tipo!=="deslizar" && A.foco;
   const card=(x,i)=>{ const c=sel.mais===i?" mais":sel.menos===i?" menos":sel.um===i?" sel":"";
-    const selo=sel.mais===i?`<span class="selo">Nota ${LABP(n)}</span>`:sel.menos===i?`<span class="selo">${NAO_CHEGA(A.num)?"Não chega a "+LABP(n):A.num===5?"MAIS LONGE":A.num>=6?"MAIS BAIXA":"MAIS ALTA"}</span>`:"";
+    const selo=sel.mais===i?`<span class="selo">Nota ${LABP(n)}</span>`:sel.menos===i?`<span class="selo">${NAO_CHEGA(A.num)?"Não chega a "+LABP(n):A.num===5?"Mais longe":A.num>=6?"Mais baixa":"Mais alta"}</span>`:"";
     const f=rgArqFoto(x), ft=f?rgFotoHTML(f.src,f.arq):`<span class="rg-ft rg-eu"><span>Você contou</span></span>`;
     if(op.fmt==="lista") return `<button class="rg-op rg-opl${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-lt">${esc(cap(x.t))}</span></button>`;
     return `<button class="rg-op rg-opf${c}" type="button" onclick="rgToca(${i})">${selo}${ft}<span class="rg-cap">${esc(cap(x.t))}</span></button>`; };

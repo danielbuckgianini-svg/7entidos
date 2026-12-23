@@ -272,7 +272,7 @@ function tiQuiz(){ const c=TI.emCurso; c.qi=c.qi||0; c.qn=c.qn||0; let Q=QUIZ[c.
   while(qOps(Q).length<2 && volta++<QUIZ.length){ c.qi++; Q=QUIZ[c.qi%QUIZ.length]; }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   const pontos=`<div class="ti-pontos">${[0,1,2].map(k=>`<i class="${k<c.qn?"on":""}"></i>`).join("")}</div>`;
-  mostra(`<div class="rot${TI_TOPO}">Quiz · Qual sensação é você?</div>
+  mostra(`<div class="rot${TI_TOPO}">Adivinha · Qual sensação é você?</div>
     ${SO_PREVIA?"":pontos}
     <h2 class="rg-q">${esc(Q.q)}</h2>${SO_PREVIA?pontos:""}
     <div class="ti-quiz">${qOps(Q).map((t,k)=>`<button class="rg-op rg-opf" type="button" onclick="tiQuizResp(this,${k})">${fotoDe(t)}<span class="rg-cap">${esc(tiCapQ(t,Q.q))}</span></button>`).join("")}</div>
@@ -428,7 +428,7 @@ function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g
     const rg=g.createRadialGradient(W/2,420,40,W/2,420,620); rg.addColorStop(0,T.cor+"55"); rg.addColorStop(1,"transparent"); g.fillStyle=rg; g.fillRect(0,0,W,H);
     if(foto){ const fw=840, fh=470, x=(W-fw)/2, y=170; g.save(); g.beginPath(); g.roundRect?g.roundRect(x,y,fw,fh,40):g.rect(x,y,fw,fh); g.clip();
       const r=Math.max(fw/foto.width,fh/foto.height); g.drawImage(foto,x+(fw-foto.width*r)/2,y+(fh-foto.height*r)/2,foto.width*r,foto.height*r); g.restore(); }
-    g.textAlign="center"; g.fillStyle=LZc?"#D9F45B":"#f5c542"; g.font="700 34px 'Space Mono', monospace"; g.fillText("MEU TIPO NO 7ENTIDOS",W/2,120);
+    g.textAlign="center"; g.fillStyle=LZc?"#D9F45B":"#f5c542"; g.font="700 34px 'Space Mono', monospace"; g.fillText("Meu tipo no 7entidos",W/2,120);
     const y0=foto?720:430; g.font="150px serif"; g.fillText(T.e,W/2,y0+40);
     g.fillStyle=T.cor; g.font="800 108px Fraunces, Georgia, serif"; if(!SEM_NOME) g.fillText(T.n,W/2,y0+190);
     g.fillStyle="#f3ecd8"; g.font="500 46px Inter, system-ui, sans-serif";
@@ -440,7 +440,7 @@ function tiCartao(){ const T=TIPOS[TI.tipo||tiTipo()], W=1080, H=1350; let cv, g
    };
     const gera=()=>new Promise((ok,er)=>{ try{ cv.toBlob(b=>b?ok(b):er(),"image/png"); }catch(e){ er(e); } });
     desenha(foto0,mand0); return gera().catch(()=>{ desenha(null,null); return gera(); }); }); }
-const textoShare = () => { const T=TIPOS[TI.tipo||tiTipo()]; return SEM_NOME ? `Fiz o teste de imagens do 7entidos. ${T.f} Descubra o seu. Assista aos episódios no nosso canal: ${YT}` : `Fiz o teste de imagens do 7entidos e deu: ${T.e} ${T.n}! ${T.f} Descubra o seu. Assista aos episódios no nosso canal: ${YT}`; };
+const textoShare = () => { const T=TIPOS[TI.tipo||tiTipo()]; return SEM_NOME ? `Fiz o teste de imagens do 7entidos. ${T.f} Descubra o seu. Tem mais no canal do 7entidos no YouTube: ${YT}` : `Fiz o teste de imagens do 7entidos e deu: ${T.e} ${T.n}! ${T.f} Descubra o seu. Tem mais no canal do 7entidos no YouTube: ${YT}`; };
 /* 01/12 (Paola): abre o cartão na tela primeiro e manda a imagem certa com o link do 7entidos (compartilhar.js) */
 window.tiCompartilha = function(){ click(); tiCarrega(); if(window.cartaoMostra) return cartaoMostra({ titulo:"Meu tipo", gerar:tiCartao, nome:"Meu-tipo-7entidos.png", texto:textoShare() }); };
 

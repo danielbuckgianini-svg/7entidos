@@ -511,7 +511,16 @@ var LZ_ASSUNTO = [[/dan[cç]/i, "regua-dancar-sozinha-na-sala.png"], [/viol[aã]
 function fotoLuzia(g, usadas){ var t = String(g.texto || ""), m = null;
   LZ_ASSUNTO.forEach(function(x){ var r = x[0].exec(t); if(r && (!m || r.index < m.i)) m = { i:r.index, f:x[1] }; });
   return m ? (usadas[m.f] ? { f:null, como:"assunto da frase (foto já usada hoje: sem foto)" } : { f:m.f, como:"assunto da frase" }) : null; }
-function escolheFoto(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
+/* 23/12 · Vera 21/12 (3 apps): texto de noite nunca com foto de dia. Se a foto escolhida não é de noite, vai uma de noite do banco; sem nenhuma livre, fica sem foto. */
+var NOITE_RE7 = /estrela|\bnoite|noitinha|anoitec|madrugada|\blua\b|luar|\bescuro\b|apagar as luzes|luzes apagadas|antes de dormir|na cama/i;
+var FOTO_NOITE7 = /noite|estrela|\blua\b|velas|novela|serie|dormir|deitada/i;
+var NOITE_BANCO7 = ["regua-olhar-as-estrelas-deitada.png", "olhar-cidade-iluminada-a-noite.png", "regua-hora-a-noite.png", "tesouro-novela-ou-serie-no-sofa.png", "teste-ver-a-novela-preferida.jpg", "teste-jantar-a-dois-a-luz-de-velas.jpg"];
+function escolheFoto(g, usadas){ var r = escolheFoto0(g, usadas);
+  if(!NOITE_RE7.test(String(g.texto || "")) || (r && r.f && (FOTO_NOITE7.test(r.f) || /^assunto/.test(r.como || "")))) return r;   /* o assunto da frase (dança, violão) continua mandando */
+  var L = window.F7_FOTOS || [], n = NOITE_BANCO7.filter(function(f){ return !usadas[f] && !COM_HOMEM[f] && (window.AMBIENTE === "luzia" ? /estrelas|cidade-iluminada/.test(f) : L.indexOf(f) >= 0); })[0];
+  if(window.AMBIENTE === "duda" && n && window.DUDA_FOTO && /data:image/.test(window.DUDA_FOTO("fotos-canva/" + n))) n = null;
+  return n ? { f:n, como:"noite (texto de noite)" } : null; }
+function escolheFoto0(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
   if(window.AMBIENTE === "luzia"){ var fl = fotoLuzia(g, usadas); if(fl) return fl.f ? fl : null; }
   { var fa = fotoAssunto(g, usadas); if(fa) return fa; }
   { var fy = fotoYara(g, usadas); if(fy) return fy; }
@@ -585,12 +594,12 @@ window.f7eGira = function(){ tq(); try{ window.SFX && SFX("chave"); }catch(x){} 
       (NA7 ? '<p class="na-dica7">Pode tocar. Ele é seu.</p>' : '') +
       '<button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">' + (NA7 ? "Abrir o meu baú" : "Abrir o baú") + '</button>' +
       (PV7 ? "" : companhia("Desde a Fase 1 eu venho guardando isso pra você…") +   /* 10/12 · Vicente (Bloco E, SÓ NA PRÉVIA): saem os 2 balões da entrada */
-      brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.")),
+      brisa("A partir de agora, quase não tem mais teste. Todo dia eu te faço umas surpresas com o que te faz bem.")),
       function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });
     return; }
   mostra('<div class="rot">Fase 7 aberta</div><div class="f7e-chave" aria-hidden="true">🔑</div>' +
     '<h2>Você chegou.</h2>' +
-    brisa("A partir de agora, eu paro de perguntar. Todo dia eu te faço umas surpresas com o que te faz bem.") +
+    brisa("A partir de agora, quase não tem mais teste. Todo dia eu te faço umas surpresas com o que te faz bem.") +
     (window.BAU_IMG ? '<div class="f7e-bau1">' + window.BAU_IMG(6) + '</div><button class="btn f7e-abrebau" type="button" onclick="f7eAbreBau()">Abrir o baú</button>' + companhia("Desde a Fase 1 eu venho guardando isso pra você…")   /* 10/12 · Vicente 7.1: o botão logo abaixo do baú, visível sem rolar */
       : '<button class="btn" type="button" onclick="f7eCartinha()">Abrir</button>'),
     function(){ try{ vibra([10,40,10,40,10]); if(window.SFX) SFX.depois("voce-chegou", 900); else if(typeof somVitoria === "function") somVitoria(); }catch(x){} });   /* 08/12 · 'Você chegou.': Clean Logo Reveal, depois do clique da chave */
@@ -711,7 +720,7 @@ function guardaRei(r){ var s2 = ler(), d2 = dia(s2); if(d2.rei) return d2.rei;
    sem a nota de 0 a 10 e sem perguntar de novo à noite. A palavra continua mudando a surpresa (7.2: Cansada, Preocupada, Triste = leve). */
 var PV7 = typeof PREVIA !== "undefined" && !!PREVIA;
 function perguntaUma(){ var s = ler();
-  mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia(saudacao() + " Agora, só uma perguntinha por dia.") +
+  mostra('<div class="rot">Fase 7 · ' + periodo() + '</div>' + companhia(saudacaoComeco() + " Agora, só uma perguntinha por dia.") +
     '<h2>Como você está?</h2><div class="f7e-pal" id="f7epal">' + PALAVRAS.map(function(p){ return '<button type="button" data-p="' + p + '">' + p + '</button>'; }).join("") + '</div>',
     function(c){ fx("bom-dia", 150);
       (c || document).querySelectorAll("#f7epal button").forEach(function(b){ b.onclick = function(){ tq(); b.classList.add("on"); setTimeout(function(){ f7eGuardaSente("manha"); }, 350); }; }); }); }
@@ -720,8 +729,8 @@ function perguntaSente(quando){
   var s = ler(), d = dia(s), ant = s.dias[soma(hoje(s), -1)] || {};
   var ref = quando === "noite" ? (d.manha ? "De manhã você estava " + minus(d.manha.palavra || "") + (d.manha.nota != null ? ", nota " + d.manha.nota : "") + "." : "")
     : (ant.noite ? "Ontem à noite você estava " + minus(ant.noite.palavra || "") + (ant.noite.nota != null ? ", nota " + ant.noite.nota : "") + "." : "");
-  mostra('<div class="rot">Fase 7 · ' + (quando === "noite" ? "Noite" : "Manhã") + '</div>' +
-    companhia((quando === "noite" ? "Boa noite!" : saudacao()) + " Como você se sente agora?") +
+  mostra('<div class="rot">Fase 7 · ' + (quando === "noite" ? "Noite" : periodo()) + '</div>' +
+    companhia((quando === "noite" ? "Boa noite!" : saudacaoComeco()) + " Como você se sente agora?") +
     (ref ? '<p class="f7e-nota">' + e(ref) + '</p>' : '') +
     '<div class="f7e-pal" id="f7epal">' + PALAVRAS.map(function(p){ return '<button type="button" data-p="' + p + '">' + p + '</button>'; }).join("") + '</div>' +
     '<p class="sub">E de 0 a 10?</p><div class="f7e-notas" id="f7enotas">' + [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div>' +
@@ -936,7 +945,7 @@ function fechaNoite(s, d){
   var a = d.manha && d.manha.nota, b = d.noite && d.noite.nota, fala;
   if(a != null && b != null) fala = b > a ? "De manhã " + a + ", agora " + b + ". Que bom." : b < a ? "De manhã " + a + ", agora " + b + ". Obrigada por me contar." : "De manhã e agora, " + b + ".";
   else fala = "Obrigada por me contar do seu dia.";
-  if(escolhidas(d).some(function(x){ return !x.rr.feito && DEITAR.test(x.g.texto || ""); })) fala += " A de antes de dormir fica com você.";   /* 10/12 · trava dos novos */
+  if(escolhidas(d).some(function(x){ return !x.rr.feito && DEITAR.test(x.g.texto || ""); })) fala += " A surpresa de antes de dormir ainda está te esperando.";   /* 10/12 · trava dos novos */
   mostra('<div class="rot">Fase 7 · Noite</div>' + companhia(e(fala)) +
     '<p class="sub">3 coisas boas de hoje (se quiser)</p>' + atalhosBoas() + '<input class="f7e-in" maxlength="80" aria-label="Coisa boa 1"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 2"><input class="f7e-in" maxlength="80" aria-label="Coisa boa 3">' +
     '<button class="btn" type="button" onclick="f7eBoaNoite()">Boa noite</button>');
@@ -946,7 +955,7 @@ window.f7eBoaNoite = function(){ tq(); fx("boa-noite"); var s = ler(), d = dia(s
   d.boas = boas.length; grava(s);
   try{ boas.forEach(function(t){ FICHA.frases.guarda(t, { onde:"f7-coisa-boa", fase:7 }); }); }catch(x){}   /* 10/12 · fica só no celular; vira prova nas próximas cartas */
   var pr = promete(s, d);
-  mostra('<div class="rot">Fase 7 · Noite</div>' + companhia("Amanhã cedo tem uma coisa que eu venho guardando pra você.") +
+  mostra('<div class="rot">Fase 7 · Noite</div>' + companhia("Amanhã cedo tem uma surpresa que eu escolhi pra você.") +
     (pr ? pistaHTML(pr) : '') +
     '<button class="f7e-prev" type="button" onclick="f7eAmanha()">Passar para amanhã (só no teste)</button>' +
     '<button class="f7e-prev" type="button" onclick="f7eManha()">Voltar para a manhã (só no teste)</button>'); };
@@ -999,7 +1008,7 @@ function textoCerteza(oque, h, frase, dez){
   if(!oque || String(oque).trim().length < 3 || ROTULO_TECNICO.test(String(oque).trim())){   /* 11/12 · erro F7: nunca molde pela metade */
     var F0 = null; try{ F0 = fios().dez; }catch(x){}
     if(F0 && F0.rotulo && !ROTULO_TECNICO.test(F0.rotulo)){ oque = F0.rotulo; dez = true; }
-    else return h === "cansada" ? "Hoje eu separei uma coisa pequena: dois minutinhos de silêncio, só seus, com um café ou uma música que você gosta."
+    else return h === "cansada" ? "Hoje eu separei uma coisa pequena: dois minutinhos só seus, com um café ou uma música de que você gosta."
       : "Hoje eu separei um momento só seu: escolha uma coisa que te faz bem e dê a ela dez minutinhos, sem pressa."; }
   var x = String(oque || "").charAt(0).toLowerCase() + String(oque || "").slice(1);
   if(dez){ var F1 = null; try{ F1 = fios().dez; }catch(x2){} var q = F1 && F1.quando && x.indexOf(" · ") < 0 ? " · " + F1.quando : "";
@@ -1060,6 +1069,8 @@ var DEITAR = /(antes de dormir|antes de deitar|hora de deitar|ao deitar|na cama|
 function horaReal(){ return new Date().getHours(); }
 function periodo(){ var h = horaReal(); return h >= 5 && h < 12 ? "Manhã" : h >= 12 && h < 18 ? "Tarde" : "Noite"; }
 function saudacao(){ var h = horaReal(); return h >= 5 && h < 12 ? "Bom dia!" : h >= 12 && h < 18 ? "Boa tarde!" : "Boa noite!"; }
+/* 23/12 · Vera (Duda e Yara 7): o botão "Começar o meu dia" não leva mais a um "Boa noite!". À noite, quem tocou em "Começar o meu dia" (Luzia e Duda) recebe "Oi!"; na Yara o botão já diz "Seguir para a minha noite". */
+function saudacaoComeco(){ var sd = saudacao(); return (sd === "Boa noite!" && f9Comeca() === "Começar o meu dia") ? "Oi!" : sd; }
 function horaAgora(){ var t = Date.now(); try{ t = LIB.agora(); }catch(x){} return new Date(t).getHours(); }
 function livres(d){ var n = 1 + (d.volta ? 1 : 0), h = horaAgora(); return (h >= 12 || h < 5) ? 99 : n; }
 /* =====================================================================

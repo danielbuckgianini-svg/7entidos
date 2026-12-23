@@ -153,6 +153,8 @@
   /* 22/12 · 6 testadores (Q, R): o Coringa "Olhe o céu cheio de estrelas" (16) mostrava a foto da Yara (mulher 45+): ganha a foto do céu
      com estrelas que já estava no banco (pasta da Luzia, gente de longe). "Bolo no forno" (F1, Olfato) mostrava uma mulher diante de uma máquina
      preta: vai para a foto do Pexels que já estava na lista da Duda, do bolo saindo do forno (6957766). */
+  /* 23/12 · Vera 21/12 (Duda F3 'chulé' = pés com BYE/HI; F5 'jogo de tabuleiro' = pôquer e uísque): as duas fotos da Luzia que já estavam no banco */
+  FOTOS_DUDA.push("regua-ruim-chule", "teste-ganhar-um-jogo-de-tabuleiro");
   FOTOS_DUDA.push("f6n-16-coringa-16"); if(window.DUDA_PEXELS) window.DUDA_PEXELS["cheiro-bolo-no-forno"] = 6957766;
   var TEM = {}, LIVRE = {};
   FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });

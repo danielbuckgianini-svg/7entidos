@@ -79,7 +79,7 @@ function fim(){
   var d = tela('<h2>Agora, a sua opinião</h2><p>São 6 perguntinhas. No fim, o seu mês de presente fica ativo.</p>' +
     '<h3>Agora que você conheceu: quanto pagaria no app?</h3>' + bts("preco_depois", PRECOS) +
     '<h3>Que nota você dá para o app, de 0 a 10?</h3>' + bts("nota", ["0","1","2","3","4","5","6","7","8","9","10"], "n11") +
-    '<h3>Qual fase você mais gostou?</h3>' + bts("fase_gostou", FASES) +
+    '<h3>De qual fase você mais gostou?</h3>' + bts("fase_gostou", FASES) +
     '<h3>Em que momento você quase desistiu?</h3>' + bts("quase", ["Em nenhum"].concat(FASES)) +
     '<h3>Indicaria o 7entidos para uma amiga?</h3>' + bts("indicaria", ["Sim","Talvez","Não"], "um") +
     '<h3>Por último: de 0 a 10, quanto a Fase 7 te surpreendeu?</h3>' + bts("estrelas", ["0","1","2","3","4","5","6","7","8","9","10"], "n11") +

@@ -1659,7 +1659,7 @@ function nomeAno(){ pos=0; try{ document.getElementById("pularbtn").hidden=true;
     <button class="btn" type="button" onclick="seguirNomeAno()">Seguir</button>
     <div><button class="slink" type="button" style="margin-top:10px" onclick="pularNomeAno()">Prefiro não dizer o ano</button></div>
     ${window.VX_APRESENTA?`<div><button class="slink nasc-video" type="button" onclick="click();VX_APRESENTA()">▶ Ver o vídeo de apresentação</button></div>`:""}
-    <p class="miud mini priv">Respostas anônimas, só para o estudo do 7entidos. Ao seguir, você concorda. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p></div>`, c=>{
+    <p class="miud mini priv">Suas respostas vão sem o seu nome, só para o estudo do 7entidos. Ao seguir, você concorda com isso. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p></div>`, c=>{
     const box=c.querySelector("#nanos"); if(!box) return;
     const alvo=box.querySelector(".on")||box.querySelector('[data-a="1975"]');   /* lista curta (Luzia, Duda): abre no 1º ano */
     if(alvo) requestAnimationFrame(()=>{ box.scrollTop=alvo.offsetTop-box.offsetTop-box.clientHeight/2+alvo.offsetHeight/2; });
@@ -2412,7 +2412,7 @@ const JOGOS_GUARDADOS={
       function passo2(){ pararSom(); if(!aindaNoJogo(s)) return; fundo(s);
         const desenha2=()=>{ c.innerHTML=`${cab(s,"Marque 3 cheiros.")}<div class="conta">${sel.length} de 3</div>
           <div class="chips">${[...new Set([...SUG,...sel])].map(t=>`<button type="button" class="${sel.includes(t)?"sel":""}" ${!sel.includes(t)&&sel.length>=3?"disabled":""} data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-          <div class="outro"><input id="out" maxlength="30" placeholder="Escrever outro cheiro" ${sel.length>=3?"disabled":""}><button type="button" id="add">Pôr</button></div>
+          <div class="outro"><input id="out" maxlength="30" placeholder="Escrever outro cheiro" ${sel.length>=3?"disabled":""}><button type="button" id="add">Juntar</button></div>
           <button class="btn" id="ok" ${sel.length===3?"":"disabled"}>Pronto</button>`;
           c.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{ const t=b.dataset.t; somJogo(); sel=sel.includes(t)?sel.filter(x=>x!==t):sel.length<3?[...sel,t]:sel; desenha2(); });
           const add=()=>{ const v=c.querySelector("#out").value.trim().replace(/\s+/g," "); if(!v||sel.length>=3||sel.includes(v)) return; somJogo(); const t=v.charAt(0).toUpperCase()+v.slice(1); if(!SUG.includes(t)) ESCR.add(t); sel.push(t); desenha2(); };
@@ -3272,16 +3272,16 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 27/11 · V5: a ficha única (o "guarda-chuva"), por trás de todas as fases. Só roda na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'ficha.js?v=11"><\/script>')</script>
 <!-- 01/12 · compartilhar um cartão: abre na tela primeiro e manda a imagem certa com o link (retrato, jeito de sentir, tipo) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=8"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'compartilhar.js?v=9"><\/script>')</script>
 <!-- 10/12 · cartão dourado no fim de cada fase (Nizan) · SÓ NA PRÉVIA -->
 <script>if(window.BENTO) document.write('<script src="'+(NO_SITE?"/app/":"")+'cartao-fase.js?v=1"><\/script>')</script>
 <!-- 26/11 · Fase 3 nova: a régua pessoal (arquivo separado; só abre onde a Fase 3 está aberta, hoje só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-banco.js?v=5"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-7e.js?v=2"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=95"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=96"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=40"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=41"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=42"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
@@ -3352,9 +3352,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 05/12 · voltar no dia seguinte: comemoração da Fase 1, compartilhar com link, carta do dia, aviso no celular (para todos desde 07/12) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'volta-diaria.js?v=8"><\/script>')</script>
 <!-- 01/12 · liberação das fases: cada fase abre no dia certo, tela de espera, Fase 6 (estrutura) e a entrada da Fase 7. Carregado por último. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=29"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'jornada-fases.js?v=30"><\/script>')</script>
 <!-- 02/12 · Fim do dia: cor, nota, uma coisa boa, uma coisa que pesou + o mês (só no celular; sem lembretes ainda) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=3"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim-do-dia.js?v=4"><\/script>')</script>
 <!-- 01/12 · Bloco 4: a Fase 7 (Sensações do dia), o "Pedir mais", "Refazer uma fase" e a Rodada do Coringa, com os limites de cada plano -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7.js?v=14"><\/script>')</script>
 <!-- 01/12 · Bloco B: a Fase 6 (Validação) com as 6 mecânicas da Sala 23, feita de uma vez -->
@@ -3369,9 +3369,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'fase6-nova.js?v=13"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: a Chave e a Fase 7 que devolve o suco (fora da prévia continua a fase7.js) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-fotos.js?v=1"><\/script>')</script>
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=60"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase7-entrega.js?v=61"><\/script>')</script>
 <!-- 12/12 · SÓ NA PRÉVIA (window.NOVA_F6): a porta da Fase 7 (a cidade pelo GPS, um toque) e os 5 portões do Coringa Rei; no oficial nem é carregado -->
-<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=6"><\/script>')</script>
+<script>if(window.NOVA_F6) document.write('<script src="'+(NO_SITE?"/app/":"")+'porta-f7.js?v=7"><\/script>')</script>
 <!-- 08/12 · SÓ NA PRÉVIA: perfis de teste (atalho escondido ?previa&perfis). Fora da prévia não faz nada. -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'perfis-teste.js?v=14"><\/script>')</script>
 <!-- 01/12 · Bloco 5, item 1: aviso 2 dias antes do fim do Pro/Premium (só texto e "Fechar"; sem preço, compra ou link) -->
@@ -3396,7 +3396,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <!-- 10/12 · IDENTIDADE NOVA, Bloco 4 (SÓ NA PRÉVIA): carta creme do fim de cada fase, com "Mandar para uma amiga" -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fotos-indice.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'carta-fase.js?v=15"><\/script>')</script>
-<script>if(window.VIP) document.write('<script src="'+(NO_SITE?"/app/":"")+'vip.js?v=7"><\/script>')</script>
+<script>if(window.VIP) document.write('<script src="'+(NO_SITE?"/app/":"")+'vip.js?v=8"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fim1-calmo.js?v=5"><\/script>')</script>
 <!-- 10/12 · Sala 33 · Bloco 2: topo numa linha só, de ~72 px (só na prévia) -->
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'topo2.js?v=5"><\/script>')</script>
@@ -3452,7 +3452,7 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
   if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
   if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=15"><script src="'+P+'luzia.js?v=31"><\/script>'); }
   /* 16/12 · app da Duda (ambiente 3, 30 a 44) · Sala Duda: só quem entrou por 7entidos.com.br/duda carrega app/duda/. A Yara e a Luzia não mudam. */
-  if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=7"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=19"><\/script>'); } })();</script>
+  if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=7"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=20"><\/script>'); } })();</script>
 <script>/* 22/12 · Sala 33 · fases a 9 (Yara e Luzia; a Duda não muda) */ document.write('<script src="'+(NO_SITE?"/app/":"")+'fases9.js?v=3"><\/script>')</script>
 </body>
 </html>
