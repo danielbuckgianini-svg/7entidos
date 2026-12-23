@@ -184,18 +184,20 @@ function tiPasso(){ const c=TI.emCurso; if(!c) return tiAbre();
   return tiFimDia(); }
 
 /* ---------- 1 · o duelo ---------- */
+/* 23/12 · Ester e Vera (Yara F5, dupla 1): com a fala da Brisa em cima, os nomes das fotos saíam cortados no pé da tela. Na Yara e na Duda, a dupla 1 fica sem as 2 linhas repetidas (a Brisa já diz "Toque na que tem mais a ver com você"); a Luzia não muda. */
+const DUPLA1_CURTA = c => window.AMBIENTE!=="luzia" && c.dia===1 && c.i===0;
 function tiDuelo(){ const c=TI.emCurso, L=duplasDoDia(c.dia), d=L[c.i];
   if(!d){ c.fase = VARIACAO[c.dia]&&!F5C() ? "variacao" : "fim"; c.vi=0; tiSalva(); return tiPasso(); }
   window.rgTopo("teste de imagens · "+PARTE+" "+c.dia);
   const card=(t,lado)=>`<button class="rg-op rg-opf" type="button" style="--c:${TIPOS[d.t].cor}" onclick="tiEscolhe(this,'${lado}')">${fotoDe(t)}<span class="rg-cap">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></button>`;
   const pontos=window.RG_LIVRE?"":`<div class="ti-pontos">${L.map((_,k)=>`<i class="${k<c.i?"on":""}"></i>`).join("")}</div>`;   /* 13/12: tudo de uma vez, sem bolinhas que zeram a cada 5 */
-  const brisa1 = c.dia===1&&c.i===0 ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div><p class="sub" style="font-size:18px;margin:4px 0 0">Não tem certo nem errado.</p>`
+  const brisa1 = c.dia===1&&c.i===0 ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>Vou te mostrar duas fotos de cada vez. Toque na que tem mais a ver com você.</p></div>${window.AMBIENTE==="luzia"?'<p class="sub" style="font-size:18px;margin:4px 0 0">Não tem certo nem errado.</p>':""}`
     : (!TP5() && c.i===0 && c.dia>1 && FRASE_DIA[c.dia-1]) ? `<div class="rg-reforco"><img src="${BRISA}" alt="Brisa"><p><small>Brisa</small>${F5C()&&c.dia===2?"Metade feita! Mais "+L.length+" e pronto.":FRASE_DIA[c.dia-1]}</p></div>` : "";   /* erro 18 (Daniel 14h13): sem tela de pausa entre as partes; a fala da Brisa vem em cima do 1º duelo da parte seguinte */   /* erro 15: a fala da abertura vem junto com o 1º duelo */
   /* 11/12 · Sala 33, faixa 4 (só na prévia): a pergunta fica sempre no mesmo lugar, em cima (logo abaixo do rótulo), em todas as telas da F5 */
   if(SO_PREVIA) return mostra(`<div class="rot${TI_TOPO}">Duelo das sensações · ${window.RG_LIVRE?"dupla "+tiNumDupla(c)+" de "+tiTotDuplas():PARTE+" "+c.dia+" de 4"}</div>
     ${brisa1}
     <h2 class="rg-q${NA_NOITE?" na-pg":""}" style="margin-top:12px">${NA_NOITE?"Qual tem mais <em>a sua cara?</em>":"Qual tem mais a ver com você?"}</h2>
-    ${NA_NOITE?`<div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`:`<p class="rg-dica">Toque em uma das duas fotos.</p>`}
+    ${NA_NOITE?(DUPLA1_CURTA(c)?"":`<div class="na-cr"><b>Toque numa. Vale a primeira impressão.</b></div>`):`<p class="rg-dica">Toque em uma das duas fotos.</p>`}
     ${pontos}<div class="ti-par">${card(d.a,"a")}${card(d.b,"b")}</div>`);
   mostra(`<div class="rot">Duelo das sensações · ${window.RG_LIVRE?"dupla "+tiNumDupla(c)+" de "+tiTotDuplas():PARTE+" "+c.dia+" de 4"}</div>${brisa1}
     ${pontos}

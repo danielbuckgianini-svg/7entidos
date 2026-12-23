@@ -28,6 +28,8 @@ html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .dd-manda{text-align:center;font-siz
 /* Bento parte B (14/12) · F3 "coloque na régua": pergunta em cima, foto grande, botões redondos */
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .rg-colfoto.dd-grande{width:100%!important;max-width:460px;aspect-ratio:auto!important;height:clamp(230px,calc(100svh - 534px),520px);margin:4px auto 10px!important;border-radius:22px!important}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .rg-colfoto.dd-grande img{width:100%;height:100%;object-fit:cover}
+/* 23/12 · Vicente (Duda F3): a foto não enchia o quadro e sobrava uma faixa creme embaixo (ônibus, céu). A moldura da foto ocupa o quadro todo */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .rg-colfoto.dd-grande .rg-ft{display:block!important;width:100%!important;height:100%!important;aspect-ratio:auto!important}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .rg-colfoto.dd-grande + .rg-dica{margin-top:4px}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .rg-sit{margin:6px 0 10px}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .rg-esc button:not(.seis){border-radius:50%!important;box-sizing:border-box!important;width:56px!important;height:56px!important;min-height:56px!important;max-height:56px;padding:0!important;aspect-ratio:1!important}
@@ -113,3 +115,16 @@ html.amb-duda .rg-b11 .rg-b.ok i{background:#FFFFFF!important;box-shadow:0 0 0 2
 html.amb-duda .f7c-ouvir{color:#7A3E12!important;border-color:rgba(122,62,18,.55)!important;background:#FFF8EE!important}
 /* 22/12 17h · Ester (Duda F2 "Monte o seu prato"): o "Pular este jogo" preso no pé cobria Farofa, Mandioca, Salada... Na Duda ele fica no fim da tela, depois das opções */
 html.amb-duda body.emjogo #pularbtn:not(#x0):not(#x1):not(#x2){position:relative!important;bottom:auto!important;left:auto!important;transform:none!important;width:fit-content!important;margin:18px auto calc(20px + env(safe-area-inset-bottom))!important}
+/* 23/12 · Vicente e Vera (Duda F1 "Seu retrato rápido"): os 7 nomes das fotos ficavam escuros na faixa escura. Letra creme clara, com sombra */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .mosaico.grande .pc span,html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .retrato .r span{color:#FFF8EE!important;text-shadow:0 1px 3px rgba(0,0,0,.95)!important;background:linear-gradient(transparent 0,rgba(20,12,8,.9) 14px)!important}
+/* 23/12 · Vicente (Duda F2 "Meu momento"): o título "7entidos · Meu momento" em cima da foto ficava escuro na faixa escura. Letra dourada clara */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .sabcol .marca{color:#F5C542!important;text-shadow:0 1px 3px rgba(0,0,0,.95)!important;background:linear-gradient(rgba(20,12,8,.92),rgba(20,12,8,.7) 70%,transparent)!important}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .sabcol .ph span{color:#FFF8EE!important}
+/* 23/12 · Vicente (Duda F2 "Monte o seu prato"): "Purê" encostava na borda direita (as palavras compridas alargavam as colunas). As 4 colunas cabem na tela */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ingr{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:0 2px;box-sizing:border-box}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ingr button{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;hyphens:auto;text-align:center}
+/* 23/12 · Vicente (Duda F4): na foto pequena da situação, a pessoa saía do corte (só céu e árvores) e a sombra da foto escurecia o "Situação N de 6".
+   Foto um pouco maior e mais alta (4:3), corte no meio da foto, sombra curta e um respiro antes do "Situação" */
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-colfoto.rg-f4curta{width:min(280px,72%)!important;aspect-ratio:4/3!important;box-shadow:0 3px 8px -4px rgba(43,29,22,.35)!important;margin:2px auto 10px!important}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-colfoto.rg-f4curta img{object-position:50% 55%!important}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-colfoto.rg-f4curta + .rg-faltam{position:relative;z-index:1;color:#3F6B4A!important;text-shadow:none!important}

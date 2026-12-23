@@ -116,7 +116,7 @@ window.DUDA_PEXELS = window.DUDA_PEXELS || {};
   "f6n-44-domingo-ceramica": 27682058,
   "f6n-45-domingo-jantar-a-dois": 3171204,
   "f6n-46-domingo-show-ao-ar-livre": 17278656,
-  "f6n-47-retrato-silencio-agua": 33141866,
+  "f6n-47-retrato-silencio-agua": 5201536,   /* 23/12 · Vicente: a de antes só mostrava árvores; agora moça sentada nas pedras à beira-mar */
   "f6n-48-retrato-roda-rindo": 5253921,
   "f6n-49-retrato-planejar": 5292234,
   "f6n-50-retrato-deixar-acontecer": 17416537,

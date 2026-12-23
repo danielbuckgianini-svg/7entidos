@@ -134,6 +134,12 @@ window.plantaBalao = function(texto){ try{ const velho=document.getElementById("
     const vis=el=>{ if(!el) return false; const r=el.getBoundingClientRect(); return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=="hidden"; };
     const alvo=window.AMBIENTE!=="duda" ? ([document.querySelector("#const .l2-pl"),document.getElementById("plmini"),document.querySelector(".pl-planta")].find(vis)||null) : (document.getElementById("plmini")||document.querySelector(".pl-planta"));
     document.body.appendChild(b);
+    /* 23/12 · Ester, Vera e Vicente (Yara F2: cobria o título; Duda F1 e F2: cobria o "Voltar"): na Yara e na Duda o balão vira um aviso no pé da tela,
+       que o dedo atravessa e some sozinho. A Luzia não muda. */
+    if(window.AMBIENTE!=="luzia"){ b.style.cssText+=";top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);pointer-events:none;box-shadow:0 6px 22px rgba(0,0,0,.35)";
+      if(alvo) alvo.classList.add("pl-pula"); setTimeout(()=>{ if(alvo) alvo.classList.remove("pl-pula"); },900);
+      try{ vibra([10,40,10]); }catch(e){} try{ window.SFX&&SFX("folhinha"); }catch(e){}
+      setTimeout(()=>{ b.classList.add("pl-balao-sai"); setTimeout(()=>b.remove(),400); },3600); return; }
     if(alvo){ const r=alvo.getBoundingClientRect(); b.style.top=Math.max(8,r.bottom+10)+"px";
       if(window.AMBIENTE!=="duda"){ const L=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left+r.width/2-b.offsetWidth/2)); b.style.left=L+"px"; b.style.setProperty("--bico",Math.max(14,Math.min(b.offsetWidth-34,r.left+r.width/2-L-10))+"px"); }
       else b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+"px";

@@ -59,6 +59,8 @@
       for(var i = 0; i < c.length; i++){ var x = c[i]; if(x.hidden || !x.getClientRects().length) continue; if(FIM.test((x.textContent || "").trim())){ on = true; break; } } }
     /* 22/12 17h · North (Luzia F2): entre o fim do jogo e o "Continuar" o "Pular" ficava à vista e convidava a pular. Com a mensagem de fim na tela, ele já some */
     if(!on && b.classList.contains("emjogo")){ var cn = document.querySelector("#palco .cena:not(.sai)"); if(cn && FIM_TXT.test(cn.innerText || "")) on = true; }
+    /* 23/12 · Ester (Yara F7): o "Pular este jogo" ficava na tela "Guardei mais uma pra tarde", onde não há jogo. Só na Yara; a Luzia não muda. */
+    if(!on && !LZ && b.classList.contains("emjogo")){ var c7 = document.querySelector("#palco .cena:not(.sai)"); if(c7 && /Guardei mais uma pra tarde|Por hoje é tudo/.test(c7.innerText || "")) on = true; }
     b.classList.toggle("f9-fimjogo", on); }
   /* Y5.1: a flor nasce no fim da Fase 1, depois da plantinha do topo já existir: ela ganha a flor sem recarregar */
   function florTopo(){ var pl = document.querySelector("#const .l2-pl"); if(!pl || pl.querySelector(".pl-flor")) return;
@@ -69,6 +71,8 @@
   /* Y5.4: o "Ouvir" das fotos de som vai para o canto de baixo da foto (cobria o rosto da criança em "Risada de criança") */
   function ouvirCanto(){ document.querySelectorAll("#palco .fcard .ouvir3").forEach(function(b){ var c = b.parentNode, im = c && c.querySelector(".foto img"); if(!im || !im.offsetHeight) return;
     var y = im.offsetTop + im.offsetHeight - b.offsetHeight - 8, fo = im.offsetParent; while(fo && fo !== c){ y += fo.offsetTop; fo = fo.offsetParent; }
+    /* 23/12 · Ester e Vera (Yara F1): o "Ouvir" cobria o nome ("Barulho do mar"). Na Yara ele fica logo acima do nome; a Luzia não muda. */
+    if(!LZ){ var nm = c.querySelector(".foto .nm"); if(nm && nm.offsetHeight){ var yn = nm.offsetTop, fn = nm.offsetParent; while(fn && fn !== c){ yn += fn.offsetTop; fn = fn.offsetParent; } y = yn - b.offsetHeight - 6; } }
     if(y > 0){ b.style.setProperty("top", y + "px", "important"); b.style.setProperty("bottom", "auto", "important"); } }); }
   var pend = 0; function agenda(){ if(pend) return; pend = setTimeout(function(){ pend = 0; fimJogo(); try{ umaPlanta(); }catch(e){} try{ florTopo(); }catch(e){} try{ rotinaLz(); }catch(e){} try{ ouvirCanto(); }catch(e){} }, 120); }
   function liga(){ var p = document.getElementById("palco"); if(p) new MutationObserver(agenda).observe(p, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "style", "class"] });
