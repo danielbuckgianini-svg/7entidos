@@ -191,10 +191,13 @@
     "f6n-33-coringa-33":"regua-lugar-viajando", "f6n-09-coringa-09":"olhar-cachoeira"
   };
   Object.keys(LZ_2212).forEach(function(k){ LZ_IGUAL[k] = LZ_2212[k]; });
+  /* 23/12 · Daniel ("já atualiza as fotos delas também"): 6 fotos próprias da Luzia (Depositphotos, já pagas) no lugar das emprestadas */
+  var LZ_NOVAS_2312 = ["teste-dizer-nao-com-firmeza","teste-pulando-ondas-no-mar","teste-olhando-o-relogio-na-fila","tesouro-novela-ou-serie-no-sofa","sit-agua","regua-ruim-meia-molhada"];
+  LZ_NOVAS_2312.forEach(function(n){ delete LZ_IGUAL[n]; TEM[n] = 1; });
   /* 22/12 · Vera (Luzia 1.5): "Areia nos pés" e "Áspero · areia" mostravam pés mais velhos (pesquisa/opcoes/tato-1.jpg, fora de fotos-canva/): entram os pés jovens na areia */
   function fotoTroca(u){ if(u && /opcoes\/tato-1\.jpg/.test(u)) return u.replace(/[^"'()\s]*opcoes\/tato-1\.jpg(\?[^"'()\s]*)?/g, BASE + "sit-mar.jpg?v=4");
     if(!u || u.indexOf("fotos-canva/") < 0) return u;
-    return u.replace(RE_F, function(tudo, nome){ if(LZ_IGUAL[nome]) return BASE + LZ_IGUAL[nome] + ".jpg?v=4"; return TEM[nome] ? BASE + nome + ".jpg?v=4" : tudo; }); }
+    return u.replace(RE_F, function(tudo, nome){ if(LZ_IGUAL[nome]) return BASE + LZ_IGUAL[nome] + ".jpg?v=4"; return TEM[nome] ? BASE + nome + (LZ_NOVAS_2312.indexOf(nome) >= 0 ? ".jpg?v=5" : ".jpg?v=4") : tudo; }); }
   window.LUZIA_FOTO = fotoTroca;
   /* ---------- 15/12 · CORREÇÃO DA LUZIA, parte 3: fotos que contradiziam o texto ----------
      F3 "Coloque na régua": o vizinho barulhento, o abraço e o ônibus cheio estavam com fotos que dizem o contrário

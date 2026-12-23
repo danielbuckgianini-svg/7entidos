@@ -3281,9 +3281,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'icones-fluent.js?v=1"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-regua.js?v=96"><\/script>')</script>
 <!-- 27/11 · Fase 3, Mecânica 4: o teste de imagens (arquivo separado; depende do fase3-regua.js) -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=41"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'fase3-teste.js?v=42"><\/script>')</script>
 <!-- 27/11 · V5: a plantinha (progresso do app inteiro), na tela inicial. Só na prévia. -->
-<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=42"><\/script>')</script>
+<script>document.write('<script src="'+(NO_SITE?"/app/":"")+'planta.js?v=43"><\/script>')</script>
 <script>document.write('<script src="'+(NO_SITE?"/app/":"")+'bau.js?v=4"><\/script>')</script>
 <!-- 22/11 · iPhone: passo a passo para colocar o app na tela de início (só aparece no iPhone, fora do app instalado) -->
 <style>
@@ -3450,9 +3450,9 @@ if(TESTE_PREVIA && window.claude && claude.use){ claude.use("db").then(db=>{ if(
     if(deFora && (localStorage.getItem("7e_ambiente")==="luzia"||localStorage.getItem("7e_ambiente")==="duda")) m=[0,"yara"]; }
   try{ sessionStorage.setItem("7e_amb_aba","1"); }catch(e){}
   if(m){ if(m[1]==="yara"){ localStorage.removeItem("7e_ambiente"); var pb=localStorage.getItem("7e_publico"); if(pb==="luzia"||pb==="duda") localStorage.removeItem("7e_publico"); } else localStorage.setItem("7e_ambiente",m[1]); } a=localStorage.getItem("7e_ambiente")||""; }catch(e){}
-  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=15"><script src="'+P+'luzia.js?v=31"><\/script>'); }
+  if(a==="luzia"){ window.AMBIENTE="luzia"; var P=(NO_SITE?"/app/":"")+"luzia/"; document.write('<link rel="stylesheet" href="'+P+'luzia.css?v=15"><script src="'+P+'luzia.js?v=32"><\/script>'); }
   /* 16/12 · app da Duda (ambiente 3, 30 a 44) · Sala Duda: só quem entrou por 7entidos.com.br/duda carrega app/duda/. A Yara e a Luzia não mudam. */
   if(a==="duda"){ window.AMBIENTE="duda"; var D=(NO_SITE?"/app/":"")+"duda/"; document.write('<link rel="stylesheet" href="'+D+'duda.css?v=7"><script src="'+D+'fotos/pexels-lote1.js?v=1"><\/script><script src="'+D+'fotos/pexels-lote2a5.js?v=1"><\/script><script src="'+D+'duda.js?v=20"><\/script>'); } })();</script>
-<script>/* 22/12 · Sala 33 · fases a 9 (Yara e Luzia; a Duda não muda) */ document.write('<script src="'+(NO_SITE?"/app/":"")+'fases9.js?v=3"><\/script>')</script>
+<script>/* 22/12 · Sala 33 · fases a 9 (Yara e Luzia; a Duda não muda) */ document.write('<script src="'+(NO_SITE?"/app/":"")+'fases9.js?v=4"><\/script>')</script>
 </body>
 </html>
