@@ -20,6 +20,7 @@
     "Baixe grátis e comece agora.": "Descárgala gratis y empieza ahora.",
     "Disponível no Google Play": "Disponible en Google Play",
     "Tem mais lá no nosso canal:": "Hay más en nuestro canal:",
+    "Quer ajudar a criar o app?": "¿Quieres ayudar a crear la app?",   /* 23/12 · Daniel: a frase sobrava em português */
     /* aviso de estatísticas e rodapé, que outros scripts desenham em português */
     "Podemos contar as visitas?": "¿Podemos contar las visitas?",
     "Só números, sem saber quem você é.": "Solo números, sin saber quién eres.",
