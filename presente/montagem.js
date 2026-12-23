@@ -148,27 +148,13 @@
   /* 02/12 · teste de ponta a ponta de R$ 1,00: só com o código de revisão no fim do link (#teste=XXXX-XXXX).
      O servidor confere o código; sem ele (ou com outro), vale o preço normal. O "#" não vai para nenhum relatório de visita. */
   function codigoTeste() { var m2 = /(?:^#|&)teste=([A-Za-z0-9-]{4,20})/.exec(location.hash || ""); return m2 ? m2[1] : undefined; }
-  /* 04/12 · e-mail de quem paga, digitado 2 vezes. Fica só na memória da página (não vai para o salvar()). */
-  var emailPagador = "";
-  function emailOk(v) { v = String(v || "").trim(); return v.length <= 120 && /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-zA-Z]{2,}$/.test(v); }
-  function confereEmail(mostrar) {
-    var a = $("email1").value.trim(), b = $("email2").value.trim(), msg = "";
-    if (mostrar && a && !emailOk(a)) msg = "Confira o e-mail: parece que falta alguma parte (por exemplo, @gmail.com).";
-    else if (mostrar && b && a.toLowerCase() !== b.toLowerCase()) msg = "Os dois e-mails estão diferentes. Confira e digite de novo.";
-    $("email-aviso").textContent = msg;
-    var ok = emailOk(a) && a.toLowerCase() === b.toLowerCase();
-    $("pagar").disabled = !ok; emailPagador = ok ? a : ""; return ok;
-  }
-  ["email1", "email2"].forEach(function (id) {
-    $(id).addEventListener("input", function () { confereEmail(false); });
-    $(id).addEventListener("blur", function () { confereEmail(true); });
-  });
+  /* 23/12 · Daniel: sem e-mail de quem compra. O servidor manda ao Mercado Pago um e-mail nosso. */
   function gerarPix(botao, erroId) {
     if (!m.compra) { m.compra = novaCompra(); salvar(); } // um número por montagem: clique duplo nunca cobra duas vezes
     var rotulo = botao.textContent; botao.disabled = true; botao.textContent = "Gerando o Pix...";
     $(erroId).className = "erro";
     fetch(SERVIDOR + "/natal/criar", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ compra: m.compra, montagem: window.presenteMontado(), teste: codigoTeste(), email: emailPagador || undefined }) })
+      body: JSON.stringify({ compra: m.compra, montagem: window.presenteMontado(), teste: codigoTeste() }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         botao.disabled = false; botao.textContent = rotulo;
@@ -186,6 +172,7 @@
   }
   function mostrarPix() {
     $("pix-valor").textContent = m.pix.valor;
+    if (m.pix.valor) Array.prototype.forEach.call(document.querySelectorAll(".pix-valor-passo"), function (e) { e.textContent = m.pix.valor; });
     if (m.pix.imagem) { $("qr").src = "data:image/png;base64," + m.pix.imagem; $("qr-caixa").hidden = false; } else $("qr-caixa").hidden = true;
     $("pix-texto").value = m.pix.copia;
     pararPix(); relogio(); timerRelogio = setInterval(relogio, 1000); conferir();
@@ -345,13 +332,13 @@
   });
   $("copiar-link").addEventListener("click", function () { copiar(linkDoPresente(), this, "Copiar o link do presente"); });
 
-  $("pagar").addEventListener("click", function () { if (!confereEmail(true)) return; gerarPix(this, "t5-erro"); });
+  $("pagar").addEventListener("click", function () { gerarPix(this, "t5-erro"); });
   $("novo-pix").addEventListener("click", function () { gerarPix(this, "t7-erro"); });
   $("ja-paguei").addEventListener("click", function () {
     var b = this; b.textContent = "Conferindo...";
     conferir(false, function () { b.textContent = "Ainda não chegou. Tente em 1 minuto"; });
   });
-  $("copiar-pix").addEventListener("click", function () { copiar(m.pix.copia, this, "Copiar código"); });
+  $("copiar-pix").addEventListener("click", function () { copiar(m.pix.copia, this, "Copiar código Pix"); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && m.pix && m.tela === "t6") conferir(); });
   function copiar(texto, botao, rotulo) {
     function feito() { botao.textContent = "Copiado!"; setTimeout(function () { botao.textContent = rotulo; }, 2500); }

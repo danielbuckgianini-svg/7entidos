@@ -259,3 +259,7 @@ body:has(#t5:not([hidden])) .apresenta{font-size:12px;margin:0 0 4px}
 /* 04/12 · e-mail de quem paga */
 .aviso-email{min-height:24px;margin:10px 0 0;font-weight:800;color:var(--vermelho-escuro)}
 #pagar:disabled{opacity:.45;cursor:not-allowed}
+
+/* 23/12 · passo a passo do Pix no aplicativo do banco */
+.passos-pix{margin:18px 0 16px;padding-left:28px;font-size:20px;line-height:1.45;color:var(--texto)}
+.passos-pix li{margin:0 0 8px}
