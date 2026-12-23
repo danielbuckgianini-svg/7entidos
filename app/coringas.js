@@ -561,7 +561,8 @@ function jogadaC5(st, a, depois){ st.sitUsadas = st.sitUsadas || [];
   var s = cand[0], sf = fotoSit(st, s); st.sitUsadas.push(s.id);
   /* 22/12 · Vera (Yara 6.5, Luzia 6.1): sem foto, meia tela ficava vazia. Na Yara e na Luzia, se todas as fotos da situação já saíram, entra a que saiu há mais tempo
      (sem repetir dentro do Coringa 5). A Duda não muda: lá a situação continua só com o cartão. */
-  if(sf && peso(st, sf) >= 100){ if(window.AMBIENTE !== "duda"){ var vv = st.vistas || {}, alt = (SIT_ALT[s.id] || [s.f]).filter(function(id){ return FT[id] && st.usadas.indexOf(id) < 0; });
+  /* 23/12 · Vicente (Duda F5 Coringa: as 4 perguntas sem foto): a Duda passa a usar a mesma regra da Yara e da Luzia */
+  if(sf && peso(st, sf) >= 100){ if(true){ var vv = st.vistas || {}, alt = (SIT_ALT[s.id] || [s.f]).filter(function(id){ return FT[id] && st.usadas.indexOf(id) < 0; });
       alt.sort(function(x, y){ return (vv[x] == null ? 99 : vv[x]) - (vv[y] == null ? 99 : vv[y]); }); sf = alt[0] || null; } else sf = null; }
   if(sf) marca(st, [sf]);
   var alvo = embaralha(s.ops.filter(function(o){ return o.h.indexOf(a.h) >= 0; }))[0];

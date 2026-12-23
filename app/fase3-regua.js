@@ -937,7 +937,8 @@ function rgArqFoto(x){ if(!x) return null;
   const TROCA_FOTO = {"regua-terminar-algo-que-eu-fiz-com-as-minhas-maos":"teste-aprender-a-pintar-com-tinta.jpg"};
   const arq = TROCA_FOTO[base] || base+".png";
   return {src:CANVA+arq,arq}; }
-function rgFotoHTML(src,arq,cls){ return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" data-semfoto="1" onerror="rgSemFoto(this,'${esc(arq||"")}')"></span>`; }   /* 01/12: nunca o quadro "foto do Canva" na Fase 3 */
+function rgFotoHTML(src,arq,cls){ if(window.DUDA_FOTO) try{ src=window.DUDA_FOTO(src); }catch(e){}   /* 23/12 · Vicente (Duda F5 dupla 1): a foto da Yara piscava antes da troca; no app da Duda a foto já nasce trocada (só existe DUDA_FOTO na Duda) */
+  return `<span class="rg-ft ${cls||""}"><img src="${src}" alt="" data-semfoto="1" onerror="rgSemFoto(this,'${esc(arq||"")}')"></span>`; }   /* 01/12: nunca o quadro "foto do Canva" na Fase 3 */
 /* 01/12: no app do ar, a foto que ainda não chegou fica só como um espaço vazio (sem "foto a fazer no Canva" nem nome de arquivo) */
 /* 01/12 · rede de segurança: fotos da régua que ainda não chegaram. No app do ar, a situação delas fica escondida.
    Ao abrir, o app confere se a foto já chegou (um pedido pequeno por foto); se chegou, a situação volta sozinha.
