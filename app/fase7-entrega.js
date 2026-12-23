@@ -1306,7 +1306,7 @@ window.f7Home = function(){ var s = ler(); if(!s.chave) return window.f7Chave();
   function confere(){
     if(!gratis() || !window.PLANOS || !PLANOS.abre) return;
     var c = document.querySelector("#palco .cena:not(.sai)") || document.getElementById("palco"); if(!c) return;
-    if(!/Amanhã tem mais guardado/.test(c.textContent || "")) return;
+    if(!/Amanhã tem mais guardado|Estas são as suas surpresas de hoje/.test(c.textContent || "")) return;   /* 23/12 · Daniel: desde 22/12 a Yara e a Luzia fecham o dia com "Estas são as suas surpresas de hoje." enquanto falta marcar; a trava abria só com a frase antiga e sumiu. A Duda não usa essa frase: nada muda nela */
     if(!c.querySelector(".f7e-recarga")){ var bts = c.querySelectorAll("button"), ult = bts.length ? bts[bts.length - 1] : null;
       var b = document.createElement("button"); b.type = "button"; b.className = "f7e-mais f7e-recarga"; b.textContent = "Receber mais surpresas";
       b.onclick = function(){ tq(); PLANOS.abre("surpresa"); };
