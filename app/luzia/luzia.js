@@ -223,7 +223,8 @@
       set:function(v){ dS.set.call(this, fotoTroca(String(v))); } }); } catch(e){}
   function fotoEl(el){
     if(el.nodeType !== 1) return;
-    var a = el.getAttribute("src"); if(a && (a.indexOf("fotos-canva/") >= 0 || a.indexOf("opcoes/tato-1.jpg") >= 0)){ var b = fotoTroca(a); if(b !== a) el.setAttribute("src", b); }
+    var a = el.getAttribute("src"); if(a && (a.indexOf("fotos-canva/") >= 0 || a.indexOf("opcoes/tato-1.jpg") >= 0)){ var b = fotoTroca(a); if(b !== a){ if(el.tagName === "IMG"){ var vv = function(){ el.style.removeProperty("visibility"); el.removeEventListener("load", vv); el.removeEventListener("error", vv); };   /* 23/12 noite · Ester (Luzia F1, Coringa rodada 4): a foto da Yara, já carregada fora da tela, aparecia um instante antes da jovem. Agora a foto fica escondida até a jovem carregar */
+        el.style.setProperty("visibility", "hidden"); el.addEventListener("load", vv); el.addEventListener("error", vv); setTimeout(vv, 4000); } el.setAttribute("src", b); } }
     var st = el.getAttribute("style"); if(st && (st.indexOf("fotos-canva/") >= 0 || st.indexOf("opcoes/tato-1.jpg") >= 0)){ var t = fotoTroca(st); if(t !== st) el.setAttribute("style", t); } }
   /* F2 · "Seus 7 sentidos hoje": 1 linha que puxa o compartilhar (Nizan F2, item 3) */
   /* IA das Fases 6 e 7 (Nizan, F7): o app da Luzia diz à IA a faixa dela ("18 a 29"). Só acrescenta esse campo no pedido;

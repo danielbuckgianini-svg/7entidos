@@ -492,6 +492,11 @@ var FOTO_ASSUNTO = [
   [/mi[cç]anga|pulseir|bijuteri|artesanat|croch[eê]|bordad|tricot|tric[oô]|pintar|pintura|aquarela|cer[aâ]mica|argila|desenh/i, ["teste-aprender-a-pintar-com-tinta.jpg"], "luzia"],
   /* 22/12 16h30 · Ester (Yara, F7 2ª surpresa): "dançar na sala com música" vinha com a foto de uma mulher enxugando pratos. Só na Yara */
   [/dan[cç](ar|e|a|ando|inha)\b/i, ["regua-dancar-sozinha-na-sala.png","tesouro-dancar-em-casa-do-meu-jeito.png","regua-dancar-uma-musica-que-eu-gosto.png","sit-danca.jpg"], "yara"],
+  /* 23/12 noite · Ester (Yara F7, B1): "tira o violão da capa e toca" vinha com a cidade à noite, "põe no fone uma música" com a mulher secando louça
+     e "segura a mão da pessoa" com a mulher sozinha na poltrona. Só na Yara: o assunto da frase escolhe a foto */
+  [/viol[aã]o|cavaquinho|teclado|\bpiano\b|tocar (um |o )?instrumento/i, ["regua-ouvir-a-minha-musica-preferida-ao-vivo.png"], "yara"],
+  [/m[aã]os dadas|de m[aã]os|(segur|peg|d[aá])\w* (n)?a m[aã]o/i, ["pele-maos-dadas.png","pele-mao-dada.png"], "yara"],
+  [/\bfones?\b|m[uú]sica|can[cç][aã]o|playlist|\br[aá]dio\b/i, ["regua-ouvir-uma-musica-antiga-que-marcou.png","regua-ouvir-o-radio-na-estacao-que-eu-gosto.png"], "yara"],
   [/banho\s+de\s+mar/i, ["regua-um-banho-de-mar-num-dia-quente.png"]],
   [/\bbanho\b|banheira|chuveiro/i, ["regua-banho-morno-demorado.png","pele-banho-morno.png","tesouro-banho-quente-e-demorado.png","corpo-banho-quente-relaxando.png"]],
   [/len[cç](ol|[oó]is)|roupa\s+de\s+cama/i, ["tesouro-lencol-limpinho-na-cama.png","pele-lencol-limpo.png","regua-lencol-que-secou-no-sol.png"]],
