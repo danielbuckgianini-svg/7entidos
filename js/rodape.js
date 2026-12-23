@@ -17,7 +17,7 @@
     youtube: "https://www.youtube.com/@7Entidos",
     facebook: "https://www.facebook.com/profile.php?id=61596119254628",
     tiktok: "https://www.tiktok.com/@7entidos",
-    linkedin: "https://www.linkedin.com/company/145418964/",
+    linkedin: "https://www.linkedin.com/company/bs-gianini/",
     /* Troque pelo endereço da página da empresa no Reclame Aqui. */
     reclameAqui: "https://www.reclameaqui.com.br/busca/?q=DBGIANINI"
   };
@@ -72,7 +72,7 @@
         '<a href="' + DADOS.instagram + '" target="_blank" rel="noopener" aria-label="Instagram do app @app.7entidos" title="Instagram do app @app.7entidos">' + ic.ig + '</a>' +
         '<a href="' + DADOS.facebook + '" target="_blank" rel="noopener" aria-label="Facebook do 7entidos" title="Facebook">' + ic.fb + '</a>' +
         '<a href="' + DADOS.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok @7entidos" title="TikTok @7entidos">' + ic.tt + '</a>' +
-        '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn do 7entidos" title="LinkedIn">' + ic.li + '</a>' +
+        '<a href="' + DADOS.linkedin + '" target="_blank" rel="noopener" aria-label="LinkedIn da BS Gianini" title="LinkedIn">' + ic.li + '</a>' +
       '</div>' +
       '<p class="r7-ig"><span>Instagram do app: <a href="' + DADOS.instagram + '" target="_blank" rel="noopener">@app.7entidos</a></span></p>' +
       '<nav class="r7-links" aria-label="Documentos">' +
