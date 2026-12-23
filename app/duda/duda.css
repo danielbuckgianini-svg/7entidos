@@ -121,10 +121,25 @@ html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .mosaico.grande .pc span,html.amb-du
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .sabcol .marca{color:#F5C542!important;text-shadow:0 1px 3px rgba(0,0,0,.95)!important;background:linear-gradient(rgba(20,12,8,.92),rgba(20,12,8,.7) 70%,transparent)!important}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .sabcol .ph span{color:#FFF8EE!important}
 /* 23/12 · Vicente (Duda F2 "Monte o seu prato"): "Purê" encostava na borda direita (as palavras compridas alargavam as colunas). As 4 colunas cabem na tela */
-html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ingr{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:0 2px;box-sizing:border-box}
-html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ingr button{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;hyphens:auto;text-align:center}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ingr{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:0 2px;box-sizing:border-box}
+html.amb-duda:not(#dd0):not(#dd1):not(#dd2) .ingr button{min-width:0;box-sizing:border-box;overflow-wrap:normal;word-break:normal;hyphens:none;-webkit-hyphens:none;text-align:center;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.2px}
 /* 23/12 · Vicente (Duda F4): na foto pequena da situação, a pessoa saía do corte (só céu e árvores) e a sombra da foto escurecia o "Situação N de 6".
    Foto um pouco maior e mais alta (4:3), corte no meio da foto, sombra curta e um respiro antes do "Situação" */
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-colfoto.rg-f4curta{width:min(280px,72%)!important;aspect-ratio:4/3!important;box-shadow:0 3px 8px -4px rgba(43,29,22,.35)!important;margin:2px auto 10px!important}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-colfoto.rg-f4curta img{object-position:50% 55%!important}
 html.amb-duda:not(#dd0):not(#dd1):not(#dd2) #palco .rg-colfoto.rg-f4curta + .rg-faltam{position:relative;z-index:1;color:#3F6B4A!important;text-shadow:none!important}
+/* 23/12 tarde · Vera (Duda F1 "O seu dia a dia"): o "Pular" fixo no pé cobria as últimas opções até rolar.
+   Nas telas do dia a dia ele vem depois da lista, no fim da página, e não cobre nada. */
+html.amb-duda body:has(#palco .cena:not(.sai) #rtc, #palco .cena:not(.sai) #rth) #pularbtn:not(#p0):not(#p1):not(#p2){position:relative!important;display:block;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;margin:4px auto calc(24px + env(safe-area-inset-bottom,0px))!important;width:fit-content}
+html.amb-duda body:has(#palco .cena:not(.sai) #rtc, #palco .cena:not(.sai) #rth) #pularbtn[hidden]{display:none!important}
+/* 23/12 tarde · Vera (Duda F2, Coringa "Quer mais uma?"): a faixa 2:1 cortava o rosto ("Saborear", "Ouvir"). A foto aparece quase inteira (4:3, centro). */
+html.amb-duda .crg-ft.pt img:not(#c0){aspect-ratio:4/3!important;object-position:50% 38%}
+html.amb-duda .crg-ft.pt img[alt="Piquenique com amiga"]:not(#c0){object-position:50% 88%}
+/* 23/12 tarde · Vera (Duda F3 "Mais um número na sua régua"): o número novo crescia 1,9x e cobria o título. Cresce pouco e fica no lugar. */
+@keyframes ddAcende{0%{transform:scale(.6)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+html.amb-duda .rg-b.nova i:not(#n0){animation-name:ddAcende!important}
+/* 23/12 tarde · Vera (Duda F5 dupla 1): o nome da esquerda tem 3 linhas e o da direita 2; os cartões têm a mesma altura e sobrava faixa creme sob a foto do jantar.
+   A foto agora estica até o pé do cartão. */
+html.amb-duda #palco .ti-par > .rg-opf:not(#t0){display:flex!important;flex-direction:column}
+html.amb-duda #palco .ti-par > .rg-opf:not(#t0) .rg-ft{flex:1 1 auto;min-height:0}
+html.amb-duda #palco .ti-par > .rg-opf:not(#t0) .rg-ft img, html.amb-duda #palco .ti-par > .rg-opf:not(#t0) img.rg-ft{width:100%;height:100%;object-fit:cover}

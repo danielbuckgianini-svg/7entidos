@@ -515,10 +515,13 @@ function fotoLuzia(g, usadas){ var t = String(g.texto || ""), m = null;
 var NOITE_RE7 = /estrela|\bnoite|noitinha|anoitec|madrugada|\blua\b|luar|\bescuro\b|apagar as luzes|luzes apagadas|antes de dormir|na cama/i;
 var FOTO_NOITE7 = /noite|estrela|\blua\b|velas|novela|serie|dormir|deitada/i;
 var NOITE_BANCO7 = ["regua-olhar-as-estrelas-deitada.png", "olhar-cidade-iluminada-a-noite.png", "regua-hora-a-noite.png", "tesouro-novela-ou-serie-no-sofa.png", "teste-ver-a-novela-preferida.jpg", "teste-jantar-a-dois-a-luz-de-velas.jpg"];
-function escolheFoto(g, usadas){ var r = escolheFoto0(g, usadas);
+/* 23/12 tarde · Vera (Duda F7, 1ª surpresa): estrelas com as luzes apagadas vinham com a cidade toda acesa. Na Duda, texto de estrela ou de escuro não leva a cidade iluminada; vai o céu estrelado da Duda (foto própria, a da Yara tinha homem). */
+var ESCURO_RE7 = /estrela|apagar as luzes|luzes apagadas|\bescuro\b|\blua\b|luar/i;
+function escolheFoto(g, usadas){ var r = escolheFoto0(g, usadas), dd = window.AMBIENTE === "duda", esc = dd && ESCURO_RE7.test(String(g.texto || ""));
+  if(esc && r && r.f && /cidade-iluminada/.test(r.f)) r = null;
   if(!NOITE_RE7.test(String(g.texto || "")) || (r && r.f && (FOTO_NOITE7.test(r.f) || /^assunto/.test(r.como || "")))) return r;   /* o assunto da frase (dança, violão) continua mandando */
-  var L = window.F7_FOTOS || [], n = NOITE_BANCO7.filter(function(f){ return !usadas[f] && !COM_HOMEM[f] && (window.AMBIENTE === "luzia" ? /estrelas|cidade-iluminada/.test(f) : L.indexOf(f) >= 0); })[0];
-  if(window.AMBIENTE === "duda" && n && window.DUDA_FOTO && /data:image/.test(window.DUDA_FOTO("fotos-canva/" + n))) n = null;
+  var L = window.F7_FOTOS || [], n = NOITE_BANCO7.filter(function(f){ return !usadas[f] && (!COM_HOMEM[f] || (dd && f === "regua-olhar-as-estrelas-deitada.png")) && (window.AMBIENTE === "luzia" ? /estrelas|cidade-iluminada/.test(f) : L.indexOf(f) >= 0)
+    && !(esc && /cidade-iluminada/.test(f)) && !(dd && window.DUDA_FOTO && /data:image/.test(window.DUDA_FOTO("fotos-canva/" + f))); })[0];
   return n ? { f:n, como:"noite (texto de noite)" } : null; }
 function escolheFoto0(g, usadas){ var I = indice(); if(!I.fotos.length) return null; var q = {};
   if(window.AMBIENTE === "luzia"){ var fl = fotoLuzia(g, usadas); if(fl) return fl.f ? fl : null; }

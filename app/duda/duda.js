@@ -167,8 +167,8 @@
      Na Duda ela usa a foto do fim da tarde que o app da Duda já tem */
   /* 23/12 · Vicente e Vera (Duda F3): ônibus cheio mostrava ioga na montanha, comida morna mostrava só uma camisa roxa, céu cor-de-rosa mostrava um retrato escuro.
      Agora: gente em pé no ônibus, uma moça provando a comida, um casal de costas no pôr do sol da praia (fotos que o app já tinha). */
-  var DD_IGUAL = { "regua-coloque-visao":"regua-ceu-rosa-fim-da-tarde" };
-  FOTOS_DUDA.push("regua-coloque-paladar", "regua-ceu-rosa-fim-da-tarde", "f6n-22-coringa-22");   /* + Coringa "Show ao ar livre" (Vera: era moça de fone de ouvido) */ FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });
+  var DD_IGUAL = { "regua-coloque-visao":"regua-ceu-rosa-fim-da-tarde", "f6n-47-retrato-silencio-agua":"teste-praia-vazia-de-manha-cedo" };   /* 23/12 tarde · Vera: "perto da água" sem água; agora moça sozinha com café na praia, mar ao fundo */
+  FOTOS_DUDA.push("regua-coloque-paladar", "regua-ceu-rosa-fim-da-tarde", "f6n-22-coringa-22", "regua-olhar-as-estrelas-deitada");   /* 23/12 tarde · Vera (F7 estrelas): céu estrelado, foto da Luzia */   /* + Coringa "Show ao ar livre" (Vera: era moça de fone de ouvido) */ FOTOS_DUDA.forEach(function(n){ TEM[n] = 1; });
   function fotoTroca(u){ if(!u || u.indexOf("fotos-canva/") < 0) return u;
     return u.replace(RE_F, function(tudo, nome){ if(DD_IGUAL[nome]){ var q = DD_IGUAL[nome]; if(TEM[q]) return BASE + q + ".jpg?v=2"; if(PEXELS[q]) return urlPexels(PEXELS[q]); } return TEM[nome] ? BASE + nome + ".jpg?v=2" : (PEXELS[nome] ? urlPexels(PEXELS[nome]) : (LIVRE[nome] ? tudo : RESERVA)); }); }
   window.DUDA_FOTO = fotoTroca;
@@ -483,7 +483,7 @@
         /* 23/12 · Vicente e Vera (Duda F1 retrato rápido, F2 "Meu momento"): letra em cima de foto media o fundo creme da página e ficava escura na faixa escura.
            Texto solto (absoluto) por cima de uma foto não é mexido: fica a cor clara do estilo */
         if(e.closest(".mosaico, .retrato")) continue;
-        var pai = e.parentElement; if(pai && getComputedStyle(e).position === "absolute" && pai.querySelector(":scope > img, :scope > picture")) continue;   /* 22/12 17h · Ester: a régua e o "Ouvir de novo" têm cor fixa no duda.css (medidos no meio da animação, ficavam creme no creme) */
+        var pai = e.parentElement, cs9 = getComputedStyle(e); if(pai && cs9.position === "absolute" && /rgba\(0, 0, 0, 0\)|transparent/.test(cs9.backgroundColor) && pai.querySelector(":scope > img, :scope > picture")) continue;   /* 23/12 tarde · Vera (F2 Texturas): só texto SEM fundo próprio; nome em faixa escura volta a ser medido e fica claro */   /* 22/12 17h · Ester: a régua e o "Ouvir de novo" têm cor fixa no duda.css (medidos no meio da animação, ficavam creme no creme) */
         var temTexto = false; for(var k = 0; k < e.childNodes.length; k++){ var n = e.childNodes[k]; if(n.nodeType === 3 && n.nodeValue.trim().length > 0){ temTexto = true; break; } }
         if(!temTexto || !e.getClientRects().length) continue;
         var cs = getComputedStyle(e); if(cs.visibility === "hidden" || +cs.opacity < 0.2) continue;
