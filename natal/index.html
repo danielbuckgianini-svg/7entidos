@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/presente/natal.css?v=8">
 <link rel="stylesheet" href="/p/receber.css?v=4">
-<link rel="stylesheet" href="/natal/natal-unico.css?v=1">
+<link rel="stylesheet" href="/natal/natal-unico.css?v=2">
 </head>
 <body>
 <div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
@@ -46,15 +46,20 @@
     <button class="continuar sem-seta" type="button" id="acender">Acender a próxima luz</button>
   </section>
 
-  <!-- 3 · 3 meses de um tempo só seu -->
+  <!-- 3 · 1 mês de um tempo só seu -->
   <section id="r-mes" hidden>
     <span class="caixa-presente grande aberta cp-classico" aria-hidden="true"></span>
-    <h1>3 meses de um tempo só seu</h1>
-    <p class="instrucao">Presente <span class="de-quem">do 7entidos</span>. Agora é a sua vez.</p>
+    <h1><span class="tempo">1 mês</span> de um tempo só seu</h1>
+    <p class="instrucao">Presente <span class="de-quem">do 7entidos</span>.</p>
     <div class="cartao-natal"><p class="manuscrito">Feliz Natal!</p></div>
-    <p class="centro ok destaque">São 3 meses de Recarga, só seus. Toque em Começar para entrar no app.</p>
+    <p class="centro ok destaque"><span class="tempo-total">É 1 mês</span> de Recarga, só para você. Toque em Começar para entrar no app.</p>
     <button class="continuar" type="button" id="comecar">Começar</button>
     <p class="erro" id="comecar-erro" role="alert"></p>
+    <div class="dar" hidden>
+      <p class="centro destaque dar-texto"></p>
+      <p class="centro dar-convite">Este presente só chega por convite de quem você conhece. Escolha bem as duas pessoas que vão ganhar de você.</p>
+      <button class="secundario" type="button" data-dar>Dar um presente a alguém</button>
+    </div>
   </section>
 
   <!-- Avisos gentis: prazo, limite, link cortado, sem internet -->
@@ -67,7 +72,7 @@
   <p class="rodape-idade">Pensado especialmente para pessoas a partir de 18 anos.</p>
 </main>
 <script src="/app/plano-origens.js?v=2"></script>
-<script src="/natal/natal-unico.js?v=1"></script>
+<script src="/natal/natal-unico.js?v=2"></script>
 <script src="/js/rodape.js?v=20261217"></script>
 </body>
 </html>

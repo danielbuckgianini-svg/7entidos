@@ -11,3 +11,5 @@
 .dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dupla b{font-size:52px}
 .dupla span{font-weight:700;font-size:20px}
+.dar{margin-top:26px;padding-top:20px;border-top:2px solid var(--linha)}
+.dar p{margin:0 0 12px}

@@ -39,7 +39,12 @@
     b.forEach(function (n) { a += (n < 16 ? "0" : "") + n.toString(16); });
     g.aparelho = a; guardar(g); return a;
   }
+  // Quantos meses este celular ganhou (quem abriu primeiro ganhou 3 e fica com os 3).
   function ver(tela) {
+    pintarDar();
+    var n = ler().meses || 1;
+    document.querySelectorAll(".tempo").forEach(function (el) { el.textContent = n > 1 ? n + " meses" : "1 mês"; });
+    document.querySelectorAll(".tempo-total").forEach(function (el) { el.textContent = n > 1 ? "São " + n + " meses" : "É 1 mês"; });
     TELAS.forEach(function (t) { $(t).hidden = t !== tela; });
     window.scrollTo(0, 0);
     var h = $(tela).querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -113,7 +118,7 @@
     var falta = 4;
     (function tenta() {
       pedir("/abrir", { t: token, d: letra, p: numero, x: teste, a: a }).then(function (d) {
-        if (d && d.ok) { abrindo = false; if (g.codigo !== d.codigo) { g.codigo = d.codigo; g.meses = d.meses; delete g.ate; delete g.tentou; } guardar(g); este.etapa = "r-mes"; salvarEste(); return ver("r-mes"); }
+        if (d && d.ok) { abrindo = false; if (g.codigo !== d.codigo) { g.codigo = d.codigo; g.meses = d.meses; g.plano = d.plano; delete g.ate; delete g.tentou; } guardar(g); este.etapa = "r-mes"; salvarEste(); return ver("r-mes"); }
         var erro = (d && d.erro) || "ocupado";
         if (erro === "prazo" || erro === "esgotado" || erro === "nao_disponivel" || erro === "ja_aberto") { abrindo = false; este.pediu = false; salvarEste(); return aviso(erro); }
         if (--falta > 0) return setTimeout(tenta, 800 + Math.random() * 2200); // muita gente junto: tenta sozinho
@@ -129,11 +134,14 @@
   // ---------- Começar: resgata aqui; depois, "Como você se vê?" e a revelação ----------
   // Pelo /app/?resgatar=CÓDIGO, quem nunca usou o app cairia na Fase 2. Por isso o resgate é feito aqui, no mesmo servidor
   // (/presente/usar), e o plano fica guardado do jeito que o app guarda (plano-origens.js é o arquivo do próprio app).
-  function ligarRecarga(meses, codigo) {
-    var o = window.PLANO7E.origens(), x = o.pix && o.pix.tipo === "pro" ? Date.parse(o.pix.ate) : 0;
+  // Premium e Pro ficam guardados em lugares diferentes, iguais aos do "Resgatar código" do app (resgatar.js).
+  function ligarRecarga(meses, codigo, plano) {
+    var premium = plano === "premium", o = window.PLANO7E.origens(), x = o.pix && o.pix.tipo === "pro" ? Date.parse(o.pix.ate) : 0;
+    if (premium) try { x = Date.parse(localStorage.getItem("7e_premium_ate")); } catch (e) { x = 0; }
     var fim = new Date(Math.max(Date.now(), x || 0)), dia = fim.getDate();
     fim.setMonth(fim.getMonth() + meses); if (fim.getDate() < dia) fim.setDate(0);
-    window.PLANO7E.grava("pix", { tipo: "pro", ate: fim.toISOString() });
+    if (premium) try { localStorage.setItem("7e_premium_ate", fim.toISOString()); } catch (e) {}
+    else window.PLANO7E.grava("pix", { tipo: "pro", ate: fim.toISOString() });
     try { localStorage.setItem("7e_premium_codigo", codigo); } catch (e) {}
     var g = ler(); g.ate = fim.toISOString(); guardar(g);
   }
@@ -155,7 +163,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           // "já usado" depois de uma tentativa daqui: o código é só deste celular; a resposta é que se perdeu no caminho.
-          if ((d && d.ok) || (d && d.erro === "ja_usado" && antes)) { ligarRecarga((d.ok && d.meses) || g.meses || 3, g.codigo); fim(); return mostrarFase1(); }
+          if ((d && d.ok) || (d && d.erro === "ja_usado" && antes)) { ligarRecarga((d.ok && d.meses) || g.meses || 1, g.codigo, (d.ok && d.plano) || g.plano); fim(); return mostrarFase1(); }
           if (--falta > 0) { antes = true; return setTimeout(tenta, 1500); }
           fim("Não deu certo agora. Seu presente está guardado: toque de novo em 1 minuto.");
         })
@@ -204,6 +212,22 @@
   }
   $("abrir-app").addEventListener("click", irParaOApp);
   $("direto").addEventListener("click", function (e) { e.preventDefault(); irParaOApp(); });
+
+  // ---------- "Dar um presente a alguém": a mesma montagem de graça, em nome de quem está mandando (no máximo 2) ----------
+  document.querySelectorAll("[data-dar]").forEach(function (b) { b.addEventListener("click", function () {
+    try {
+      if (!localStorage.getItem("natalmontar_nome")) localStorage.setItem("natalmontar_nome", c ? c.para : "");
+      localStorage.setItem("natalmontar_volta", location.href); localStorage.setItem("natalmontar_novo", "1");
+    } catch (e) {}
+    location.href = "/natal/montar/?de=convite" + (teste ? "&teste=" + teste : "") + "#" + token + letra;
+  }); });
+  function pintarDar() {
+    var g = ler(), n = g.dar == null ? 2 : g.dar;
+    document.querySelectorAll(".dar").forEach(function (el) { el.hidden = !g.codigo || n < 1; });
+    document.querySelectorAll(".dar-convite").forEach(function (el) { el.hidden = n < 2; });
+    document.querySelectorAll(".dar-texto").forEach(function (el) { el.textContent = n > 1 ? "Agora é a sua vez: você tem 2 presentes para dar." : "Você ainda tem 1 presente para dar."; });
+  }
+  addEventListener("pageshow", pintarDar); // voltou da montagem pelo botão "voltar" do celular
 
   comecar();
 
