@@ -279,6 +279,38 @@ function obrigado(p, ate){
   document.body.appendChild(d); document.body.classList.add("pl-aberta");
 }
 
+/* ---------- 24/12 · tela VIP do presente grátis de Natal (ok do Daniel, 24/12 13h22) ----------
+   Quem ganhou o mês pelo presente grátis vê UMA vez, no ponto em que a trava apareceria (fase7-entrega.js). Sem preço, sem compra, sem link:
+   igual no navegador e no app da Google Play. "7e_presente_natal" = { ate, visto }, gravado pela página do presente (/natal) ao resgatar.
+   Quem pagou (Pix, Google Play ou o presente de R$ 34,90) não vê: o plano que está valendo tem de ser exatamente o do presente grátis. */
+var K_NATAL = "7e_presente_natal";
+function lerNatal(){ try{ return JSON.parse(localStorage.getItem(K_NATAL) || "null"); }catch(e){ return null; } }
+function vipNatalPendente(){
+  try{
+    var n = lerNatal(), ate = n && Date.parse(n.ate), t = Date.now(); if(!ate || n.visto || ate <= t) return false;
+    var p = plano(); if(p.tipo !== "premium" || Math.abs((p.ate || 0) - ate) > 1000) return false;
+    var o = window.PLANO7E ? PLANO7E.origens() : {}; for(var k in o) if(o[k] && Date.parse(o[k].ate) > t) return false;
+    var pago = JSON.parse(localStorage.getItem("7e_premium") || "null");   /* o presente de R$ 34,90 (js/premium.js) */
+    return !(pago && Date.parse(pago.ate) > t);
+  }catch(e){ return false; }
+}
+function vipNatal(){
+  if(!vipNatalPendente() || document.getElementById("pl-tela")) return false;
+  var n = lerNatal(); n.visto = Date.now(); try{ localStorage.setItem(K_NATAL, JSON.stringify(n)); }catch(e){ return false; }
+  var o = document.createElement("div"); o.id = "pl-tela"; o.className = "pl-ok pl-vip"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "pl-tit");
+  o.innerHTML = '<div class="pl-ceu" aria-hidden="true"></div><div class="pl-miolo"><article class="pl-c pl-recarga">' +
+    '<img class="pl-medalhao" src="' + ((typeof NO_SITE !== "undefined" && NO_SITE) ? "/" : "../") + 'assets/medalhao-96.webp" alt="" width="96" height="96">' +
+    '<header class="pl-cab"><h2 id="pl-tit">Parabéns, você é convidado VIP!</h2><p class="pl-sub">Aqui é onde a sua jornada pararia. O seu presente liberou 1 mês premium: pode seguir.</p></header>' +
+    '<button type="button" class="pl-bt" data-acao="fecha">Continuar</button></article></div>';
+  function sai(){ o.remove(); document.body.classList.remove("pl-aberta"); document.removeEventListener("keydown", esc); }
+  function esc(e){ if(e.key === "Escape") sai(); }
+  o.querySelector(".pl-bt").onclick = function(){ tq(); sai(); };
+  document.addEventListener("keydown", esc);
+  document.body.appendChild(o); document.body.classList.add("pl-aberta");
+  setTimeout(function(){ var b = o.querySelector(".pl-bt"); if(b) b.focus({ preventScroll:true }); }, 50);
+  return true;
+}
+
 /* ---------- 02/12 · teste de procura (app Android sem a compra do Google) ----------
    "Quero o Pro/Premium" → nome + WhatsApp ou e-mail (um dos dois), com o mesmo aviso de LGPD da lista de espera.
    Vai para a MESMA planilha da lista de espera (evento "espera"), com o plano escolhido, a data e "app Android".
@@ -430,9 +462,10 @@ css.textContent =
  ".pl-ver{margin:14px 0 4px;text-align:center}.pl-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#f5c542;color:#15110a;font-weight:800;font-size:19px}" +
  ".pl-hall{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;margin:16px 0 4px;padding:16px;border-radius:18px;border:1.5px dashed rgba(245,197,66,.7);background:rgba(245,197,66,.08);text-align:left}" +
  ".pl-hall i{font-style:normal;font-size:28px}.pl-hall b{display:block;font:600 20px/1.3 Fraunces,Georgia,serif}.pl-hall small{display:block;font-size:18px;opacity:.85;margin-top:2px}" +
+ ".pl-vip .pl-c{text-align:center}.pl-vip .pl-c .pl-sub{text-align:center;font-size:20px;line-height:1.45}" +
  ".pl-ok .pl-miolo,.pl-menu .pl-miolo{max-width:440px;padding:90px 22px;display:grid;gap:12px}" +
  "#pl-prev{all:unset;position:fixed;right:10px;top:calc(var(--navh,0px) + 84px);z-index:9990;cursor:pointer;font:800 14px Manrope,system-ui,sans-serif;color:#15110a;background:#7ddb8b;border-radius:999px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}";
 document.head.appendChild(css);
 
-window.PLANOS = { abre:abre, fecha:fecha, canal:canal, linhaPlano:linhaPlano, blocoTela:blocoTela, PRECO_PIX:PRECO_PIX, SKU:SKU, itens:itens, NOME:NOME };
+window.PLANOS = { abre:abre, fecha:fecha, canal:canal, linhaPlano:linhaPlano, blocoTela:blocoTela, PRECO_PIX:PRECO_PIX, SKU:SKU, itens:itens, NOME:NOME, vipNatal:vipNatal, vipNatalPendente:vipNatalPendente };
 })();

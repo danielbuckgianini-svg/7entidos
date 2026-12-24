@@ -118,7 +118,12 @@
     if (premium) try { x = Date.parse(localStorage.getItem("7e_premium_ate")); } catch (e) { x = 0; }
     var fim = new Date(Math.max(Date.now(), x || 0)), dia = fim.getDate();
     fim.setMonth(fim.getMonth() + meses); if (fim.getDate() < dia) fim.setDate(0);
-    if (premium) try { localStorage.setItem("7e_premium_ate", fim.toISOString()); } catch (e) {}
+    if (premium) try {
+      // Marca para o app mostrar a tela "convidado VIP" (app/planos.js). Quem já tinha um plano valendo não é marcado.
+      var tinha = x > Date.now(); for (var k in o) if (o[k] && Date.parse(o[k].ate) > Date.now()) tinha = true;
+      if (!tinha) localStorage.setItem("7e_presente_natal", JSON.stringify({ ate: fim.toISOString() }));
+      localStorage.setItem("7e_premium_ate", fim.toISOString());
+    } catch (e) {}
     else window.PLANO7E.grava("pix", { tipo: "pro", ate: fim.toISOString() });
     try { localStorage.setItem("7e_premium_codigo", codigo); } catch (e) {}
     var g = ler(); g.ate = fim.toISOString(); guardar(g);
@@ -159,7 +164,7 @@
   }); });
   function pintarDar() {
     var g = ler(), n = g.dar == null ? 2 : g.dar;
-    document.querySelectorAll(".dar").forEach(function (el) { el.hidden = !g.codigo || n < 1; });
+    document.querySelectorAll(".dar").forEach(function (el) { el.hidden = !g.codigo || !g.plano || n < 1; }); // sem "plano" = o servidor ainda é o de antes, que não conhece este botão
     document.querySelectorAll(".dar-convite").forEach(function (el) { el.hidden = n < 2; });
     document.querySelectorAll(".dar-texto").forEach(function (el) { el.textContent = n > 1 ? "Agora é a sua vez: você tem 2 presentes para dar." : "Você ainda tem 1 presente para dar."; });
   }

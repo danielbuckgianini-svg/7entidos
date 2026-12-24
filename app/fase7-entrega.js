@@ -1331,4 +1331,20 @@ window.f7Home = function(){ var s = ler(); if(!s.chave) return window.f7Chave();
   /* pagou com a tela da surpresa aberta: volta para a Fase 7, que já prepara as outras de hoje */
   window.addEventListener("7e-plano", function(){ setTimeout(function(){ try{ if(!gratis() && document.querySelector("#palco .f7e-recarga") && !document.getElementById("pl-tela")) window.f7eManha(); }catch(x){} }, 400); });
 })();
+/* 24/12 · Daniel (13h22): quem ganhou o mês pelo presente grátis de Natal vê, uma vez só, a tela VIP no ponto em que a trava apareceria:
+   ao sair da 1ª surpresa. A trava do Grátis (o bloco de cima) não muda; aqui só entra quem PLANOS.vipNatalPendente() reconhece. */
+(function(){
+  var tm = null;
+  function pode(){ return !!(window.PLANOS && PLANOS.vipNatalPendente && PLANOS.vipNatalPendente()); }
+  function noPonto(){
+    var c = document.querySelector("#palco .cena:not(.sai)") || document.getElementById("palco"), r = c && c.querySelector(".rot"); if(!r || !/^\s*Fase 7/.test(r.textContent || "")) return false;
+    if(c.querySelector(".f7e-prim,#f7epal,#f7eesp") || document.getElementById("f7cov") || document.getElementById("pl-tela")) return false;   /* ainda na 1ª surpresa, na pergunta do dia, preparando ou com a carta subindo */
+    var d = dia(ler()); return !!(d.manha && d.rei && (d.abertas || 0) >= 1);
+  }
+  function confere(){ if(!pode()) return; if(!noPonto()){ if(document.getElementById("f7cov")){ clearTimeout(tm); tm = setTimeout(confere, 800); } return; }
+    clearTimeout(tm); tm = setTimeout(function(){ if(pode() && noPonto()) PLANOS.vipNatal(); }, 1500); }
+  function liga(){ var pal = document.getElementById("palco"); if(!pal) return setTimeout(liga, 500);
+    new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(confere, 250); }).observe(pal, { childList:true, subtree:true }); confere(); }
+  liga();
+})();
 })();
