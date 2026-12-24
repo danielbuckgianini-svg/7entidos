@@ -1,0 +1,13 @@
+/* 24/12 · Presente de Natal com um link só: o que falta além de /presente/natal.css e /p/receber.css */
+.vale-ate{text-align:center;font-weight:800;color:var(--vermelho);margin:0 0 16px}
+#r-aviso p{margin-bottom:22px}
+.placar{text-align:center;margin:0 0 16px}
+.placar b{display:block;font:800 72px/1 "Playfair Display",Georgia,serif;color:var(--verde);font-variant-numeric:tabular-nums}
+.placar>span{display:block;font-weight:800}
+.placar .conta{font-weight:600;color:var(--apoio);font-size:20px}
+.barra{height:18px;border-radius:99px;background:var(--creme2);border:1px solid var(--linha);overflow:hidden;margin:10px 0 6px}
+.barra i{display:block;height:100%;width:0;border-radius:99px;background:var(--verde);transition:width .5s}
+.placar h2{font:800 28px/1.1 "Playfair Display",Georgia,serif;color:var(--marrom);margin:0 0 10px}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dupla b{font-size:52px}
+.dupla span{font-weight:700;font-size:20px}
