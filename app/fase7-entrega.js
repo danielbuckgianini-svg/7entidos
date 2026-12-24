@@ -481,7 +481,7 @@ var FOTO_YARA = [
   [/\b(irm[ãa]|m[ãa]e|filh[ao]s?|prima|tia)(?![a-zà-ú])/i, "tesouro-bater-papo-com-alguem-querido.png"],
   [/caf[eé].*(cant|m[uú]sica)|(cant|m[uú]sica).*caf[eé]/i, "tesouro-cafe-passado-na-hora.png"]
 ];
-function FOTO_VER(){ return window.AMBIENTE === "luzia" ? 4 : window.AMBIENTE ? 2 : 4; }   /* 22/12 16h30: na Yara, 4 = escolhe de novo uma vez (foto de dança) */   /* 22/12 · Luzia 7.2: na Luzia, as fotos guardadas são escolhidas de novo uma vez */   /* 19/12: na Yara, as fotos guardadas antes da regra nova são escolhidas de novo uma vez */
+function FOTO_VER(){ return window.AMBIENTE === "luzia" ? 4 : window.AMBIENTE === "duda" ? 3 : window.AMBIENTE ? 2 : 4; }   /* 24/12: na Duda, 3 = escolhe de novo uma vez (estrelas com foto de noite) */   /* 22/12 16h30: na Yara, 4 = escolhe de novo uma vez (foto de dança) */   /* 22/12 · Luzia 7.2: na Luzia, as fotos guardadas são escolhidas de novo uma vez */   /* 19/12: na Yara, as fotos guardadas antes da regra nova são escolhidas de novo uma vez */
 function fotoYara(g, usadas){ if(window.AMBIENTE) return null; var t = String(g.texto || ""), L = window.F7_FOTOS || [];
   for(var i = 0; i < FOTO_YARA.length; i++){ var f = FOTO_YARA[i][1]; if(FOTO_YARA[i][0].test(t) && !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0) return { f:f, como:"quem e o que a frase diz (Yara)" }; }
   return null; }
@@ -497,6 +497,9 @@ var FOTO_ASSUNTO = [
   [/viol[aã]o|cavaquinho|teclado|\bpiano\b|tocar (um |o )?instrumento/i, ["regua-ouvir-a-minha-musica-preferida-ao-vivo.png"], "yara"],
   [/m[aã]os dadas|de m[aã]os|(segur|peg|d[aá])\w* (n)?a m[aã]o/i, ["pele-maos-dadas.png","pele-mao-dada.png"], "yara"],
   [/\bfones?\b|m[uú]sica|can[cç][aã]o|playlist|\br[aá]dio\b/i, ["regua-ouvir-uma-musica-antiga-que-marcou.png","regua-ouvir-o-radio-na-estacao-que-eu-gosto.png"], "yara"],
+  /* 24/12 · Ester (Duda F7, 3ª surpresa): "playlist e fogão" vinha com a foto de uma mulher com xícaras. Só na Duda */
+  [/playlist|\bfones?\b|m[uú]sica|can[cç][aã]o|\br[aá]dio\b/i, ["tesouro-musica-tocando-enquanto-faco-as-coisas.png","regua-dancar-uma-musica-que-eu-gosto.png"], "duda"],
+  [/fog[aã]o|cozinh|panela|receita|refog|\bforno\b/i, ["tesouro-cozinhar-para-quem-eu-gosto.png","sit-cozinhar.jpg"], "duda"],
   [/banho\s+de\s+mar/i, ["regua-um-banho-de-mar-num-dia-quente.png"]],
   [/\bbanho\b|banheira|chuveiro/i, ["regua-banho-morno-demorado.png","pele-banho-morno.png","tesouro-banho-quente-e-demorado.png","corpo-banho-quente-relaxando.png"]],
   [/len[cç](ol|[oó]is)|roupa\s+de\s+cama/i, ["tesouro-lencol-limpinho-na-cama.png","pele-lencol-limpo.png","regua-lencol-que-secou-no-sol.png"]],
@@ -505,7 +508,7 @@ var FOTO_ASSUNTO = [
   [/\bcaf[eé]\b(?!\s+da\s+manh)/i, ["tesouro-cafe-passado-na-hora.png","regua-cafe-coado-na-hora.png","sit-cafe.jpg"]]
 ];
 function fotoAssunto(g, usadas){ var t = String(g.texto || ""), L = window.F7_FOTOS || [], melhor = null;
-  FOTO_ASSUNTO.forEach(function(x){ if(x[2] === "yara" && window.AMBIENTE) return; if(x[2] === "luzia" && window.AMBIENTE !== "luzia") return; var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
+  FOTO_ASSUNTO.forEach(function(x){ if(x[2] === "yara" && window.AMBIENTE) return; if(x[2] === "luzia" && window.AMBIENTE !== "luzia") return; if(x[2] === "duda" && window.AMBIENTE !== "duda") return; var m = x[0].exec(t); if(!m) return; if(melhor && melhor.i <= m.index) return;
     var f = x[1].filter(function(f){ return !usadas[f] && !COM_HOMEM[f] && L.indexOf(f) >= 0; })[0]; if(f) melhor = { i:m.index, f:f }; });
   return melhor ? { f:melhor.f, como:"assunto da frase" } : null; }
 window.F7_FOTO_ASSUNTO = fotoAssunto;
@@ -523,7 +526,7 @@ var NOITE_BANCO7 = ["regua-olhar-as-estrelas-deitada.png", "olhar-cidade-ilumina
 /* 23/12 tarde · Vera (Duda F7, 1ª surpresa): estrelas com as luzes apagadas vinham com a cidade toda acesa. Na Duda, texto de estrela ou de escuro não leva a cidade iluminada; vai o céu estrelado da Duda (foto própria, a da Yara tinha homem). */
 var ESCURO_RE7 = /estrela|apagar as luzes|luzes apagadas|\bescuro\b|\blua\b|luar/i;
 function escolheFoto(g, usadas){ var r = escolheFoto0(g, usadas), dd = window.AMBIENTE === "duda", esc = dd && ESCURO_RE7.test(String(g.texto || ""));
-  if(esc && r && r.f && /cidade-iluminada/.test(r.f)) r = null;
+  if(esc && r && r.f && (/cidade-iluminada/.test(r.f) || !FOTO_NOITE7.test(r.f))) r = null;   /* 24/12 · Ester (Duda F7, 1ª surpresa): estrelas com foto de flores de dia. Na Duda, texto de estrela ou de escuro só fica com foto de noite; senão vai o céu estrelado */
   if(!NOITE_RE7.test(String(g.texto || "")) || (r && r.f && (FOTO_NOITE7.test(r.f) || /^assunto/.test(r.como || "")))) return r;   /* o assunto da frase (dança, violão) continua mandando */
   var L = window.F7_FOTOS || [], n = NOITE_BANCO7.filter(function(f){ return !usadas[f] && (!COM_HOMEM[f] || (dd && f === "regua-olhar-as-estrelas-deitada.png")) && (window.AMBIENTE === "luzia" ? /estrelas|cidade-iluminada/.test(f) : L.indexOf(f) >= 0)
     && !(esc && /cidade-iluminada/.test(f)) && !(dd && window.DUDA_FOTO && /data:image/.test(window.DUDA_FOTO("fotos-canva/" + f))); })[0];

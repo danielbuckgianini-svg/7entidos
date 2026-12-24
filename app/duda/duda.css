@@ -143,3 +143,9 @@ html.amb-duda .rg-b.nova i:not(#n0){animation-name:ddAcende!important}
 html.amb-duda #palco .ti-par > .rg-opf:not(#t0){display:flex!important;flex-direction:column}
 html.amb-duda #palco .ti-par > .rg-opf:not(#t0) .rg-ft{flex:1 1 auto;min-height:0}
 html.amb-duda #palco .ti-par > .rg-opf:not(#t0) .rg-ft img, html.amb-duda #palco .ti-par > .rg-opf:not(#t0) img.rg-ft{width:100%;height:100%;object-fit:cover}
+/* 24/12 · Ester (Duda F7, "Seu caminho"): a faixa "7 · Sua surpresa" saía com letra branca no fundo creme (contraste 1,1). Letra escura da Duda */
+html.amb-duda #nacam .nccap:not(#n0){color:#2B1D16!important}
+/* 24/12 · Ester (Duda F2, "O que os jogos mostraram"): com texto comprido, a coluna crescia e os quadros da direita colavam na borda. As duas colunas ficam sempre iguais */
+html.amb-duda .f2f-grade:not(#g0){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.amb-duda .f2f-c:not(#g0){min-width:0}
+html.amb-duda .f2f-c:not(#g0) span{overflow-wrap:break-word}

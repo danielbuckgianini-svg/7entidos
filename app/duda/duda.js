@@ -188,7 +188,8 @@
       set:function(v){ dS.set.call(this, fotoTroca(String(v))); } }); } catch(e){}
   function fotoEl(el){
     if(el.nodeType !== 1) return;
-    var a = el.getAttribute("src"); if(a && a.indexOf("fotos-canva/") >= 0){ var b = fotoTroca(a); if(b !== a) el.setAttribute("src", b); }
+    var a = el.getAttribute("src"); if(a && a.indexOf("fotos-canva/") >= 0){ var b = fotoTroca(a); if(b !== a){ if(el.tagName === "IMG"){ var vv = function(){ el.style.removeProperty("visibility"); el.removeEventListener("load", vv); el.removeEventListener("error", vv); };   /* 24/12 · Ester (Duda F1, Coringa rodadas 2 e 3): a foto da Yara, já carregada fora da tela, aparecia um instante antes da certa. Fica escondida até a certa carregar (igual à Luzia, 23/12) */
+        el.style.setProperty("visibility", "hidden"); el.addEventListener("load", vv); el.addEventListener("error", vv); setTimeout(vv, 4000); } el.setAttribute("src", b); } }
     var sr = el.getAttribute("srcset"); if(sr && sr.indexOf("fotos-canva/") >= 0){ var c = fotoTroca(sr); if(c !== sr) el.setAttribute("srcset", c); }
     var st = el.getAttribute("style"); if(st && st.indexOf("fotos-canva/") >= 0){ var t = fotoTroca(st); if(t !== st) el.setAttribute("style", t); } }
 
@@ -412,7 +413,8 @@
   var DD_SEM_MAR = /n[ãa]o\s+(tem|h[áa])\s+(mar|praia)|longe\s+d[oa]\s+(mar|praia)|sem\s+(mar|praia)/i;
   function ddF7Mar(){ var cs = document.querySelectorAll(".f7c"); for(var k = 0; k < cs.length; k++){ var fr = cs[k].querySelector(".f7c-frase"), im = cs[k].querySelector(".f7c-foto img");
       if(!fr || !im || !DD_SEM_MAR.test(fr.textContent || "")) continue; var src = im.getAttribute("src") || "";
-      if(/olhar-flores-coloridas/.test(src)) continue;   /* a foto pode já ter virado foto do Pexels (sem nome): quando a frase diz "não tem mar", troca sempre */
+      if(/olhar-flores-coloridas/.test(src)) continue;
+      if(/estrela|\bnoite|\blua\b|luar|escuro|apag(a|ar|ue)\s+as\s+luzes|luzes\s+apagadas/i.test(fr.textContent || "") || /estrela|noite/.test(src)) continue;   /* 24/12 · Ester (Duda F7, 1ª surpresa): estrelas no céu de Fortaleza viravam flores de dia. Frase de noite fica com a foto de noite */   /* a foto pode já ter virado foto do Pexels (sem nome): quando a frase diz "não tem mar", troca sempre */
       im.setAttribute("src", (typeof NO_SITE !== "undefined" && NO_SITE ? "/app/" : "") + "fotos-canva/olhar-flores-coloridas.png"); im.setAttribute("data-como", "sem mar (Duda)"); } }
   /* 22/12 · Sala 33 (Duda 2.1): a lista de anos abria em 1975, fora da faixa dela (1982 a 1996). Ela abre rolada até 1989; nenhum ano fica marcado */
   function ddAnos(){ var box = document.getElementById("nanos"); if(!box || box.dataset.dd || box.querySelector(".on")) return;
