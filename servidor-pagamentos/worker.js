@@ -360,7 +360,7 @@ async function usarPresente(env, codigo, origem) {
   }
   if (!env.PRESENTES) return resposta({ ok: false, erro: "armazenamento_nao_configurado" }, 503, origem);
   const p = await lerPresente(env, codigo);
-  if (!p) return resposta({ ok: false, erro: "nao_encontrado" }, 404, origem);
+  if (!p) { const u = await usarUnico(env, codigo); return resposta(u.dados, u.status, origem); } // 24/12: presente grátis de Natal (seção 8)
   if (p.status === "usado") return resposta({ ok: false, erro: "ja_usado" }, 409, origem);
   if (p.status !== "pago") return resposta({ ok: false, erro: "nao_pago" }, 402, origem);
   await guardar(env, { ...p, status: "usado" });
@@ -933,18 +933,21 @@ export async function verificarPasses(env, lista) {
 }
 
 // ---------- 8. Presente de Natal com um link para muita gente (24/12, pedido do Daniel) ----------
-// O mesmo link serve para várias pessoas. Cada celular que abre ganha um código SÓ dele, de 3 meses de Recarga,
+// O mesmo link serve para várias pessoas. Cada celular que abre ganha um código SÓ dele (meses e plano: na linha do KV),
 // que é resgatado pelo caminho de sempre (/presente/usar). Nada muda nos presentes e códigos que já existem.
 // Liga e desliga por UMA linha no KV (o TOKEN não fica aqui, porque este repositório é público):
-//   natalunico:TOKEN = {"limite":200,"ate":"2026-12-24T23:59:59-03:00","meses":3,"ver":"CHAVE","de":{"X":"da Fulana"}}
+//   natalunico:TOKEN = {"limite":900,"ate":"2026-12-24T23:59:59-03:00","meses":1,"plano":"premium","ver":"CHAVE","de":{"X":"da Fulana"},"monta":{"X":"CHAVE DE MONTAR"}}
 // "de" = quem manda: uma letra para cada link (/natal/#TOKENX). O limite é um só, somando todos.
 // Para aumentar o limite: trocar o número "limite" nessa linha (vale em cerca de 1 minuto, sem publicar nada).
 // O limite não estoura: cada presente é uma vaga numerada no R2 (ligação RECADOS, pasta natalunico/), gravada
 // com "só se ainda não existir". Duas pessoas nunca ficam com a mesma vaga, e não existe vaga acima do limite.
+// Os códigos também ficam no R2, e não no KV: o plano grátis do KV só grava 1.000 vezes por dia (daria uns 500 presentes
+// e ainda travaria as vendas do dia). Quem já abriu continua com os meses que ganhou, mesmo se a linha mudar.
 // Fica guardado só: vaga, código, hora, a letra do link, "pronto" ou "pessoal" e um número sorteado pelo celular.
-// Presente personalizado: o link leva um número só dele (p) e abre uma vez. O nome de quem recebe NUNCA chega aqui.
+// "monta" = a chave de quem monta presentes sem limite (/natal/montar/#TOKENXCHAVE). Quem recebeu pode dar 2 (UNICO.dar).
+// Presente personalizado: o link leva um número só dele (p), registrado aqui quando fica pronto, e abre uma vez. O nome de quem recebe NUNCA chega aqui.
 // Testes: com a CHAVE junto (x), tudo vai para uma pasta à parte e não entra no limite nem nos números.
-export const UNICO = { maxLimite: 900, limiteTeste: 50, tentativas: 12 };
+export const UNICO = { maxLimite: 900, limiteTeste: 50, tentativas: 12, dar: 2 };
 const APARELHO_VALIDO = /^[a-z0-9]{20,40}$/;
 
 export async function lerUnico(env, token, chave = "") {
@@ -955,7 +958,7 @@ export async function lerUnico(env, token, chave = "") {
   const limite = Math.min(UNICO.maxLimite, Math.floor(Number(c.limite))), ate = Date.parse(c.ate), meses = Math.floor(Number(c.meses));
   if (!(limite > 0) || !ate || !(meses >= 1 && meses <= 12) || !c.de) { console.log("natal_unico_linha_errada"); return null; }
   const ver = String(c.ver || ""), dono = ver.length >= 12 && String(chave) === ver;
-  return { limite, ate, meses, dono, de: c.de, pasta: "natalunico/" + token + "/" };
+  return { limite, ate, meses, plano: c.plano === "premium" ? "premium" : "pro", dono, de: c.de, monta: c.monta || {}, pasta: "natalunico/" + token + "/" };
 }
 // A mesma campanha, na pasta de teste (só com a CHAVE).
 const comTeste = (c) => (c && c.dono ? { ...c, teste: true, limite: UNICO.limiteTeste, pasta: c.pasta + "teste/" } : c);
@@ -967,7 +970,7 @@ async function vagasOcupadas(env, c) {
   let cursor;
   do {
     const l = await env.RECADOS.list({ prefix: pasta, cursor, include: ["customMetadata"] });
-    for (const o of l.objects) { const m = o.customMetadata || {}; vagas.push({ n: Number(o.key.slice(pasta.length)), codigo: m.codigo || "", de: m.de || "", tipo: m.tipo || "" }); }
+    for (const o of l.objects) { const m = o.customMetadata || {}; vagas.push({ n: Number(o.key.slice(pasta.length)), codigo: m.codigo || "", de: m.de || "", tipo: m.tipo || "", onde: m.onde || "" }); }
     cursor = l.truncated ? l.cursor : null;
   } while (cursor);
   return vagas;
@@ -975,15 +978,64 @@ async function vagasOcupadas(env, c) {
 // Grava só se ainda não existir. Devolve true se foi este pedido que gravou.
 const gravarSeNovo = async (env, chave, dados) => !!(await env.RECADOS.put(chave, "1", { onlyIf: new Headers({ "If-None-Match": "*" }), customMetadata: dados }));
 
+const chaveCodigoUnico = (codigo) => "natalunico-codigo/" + codigo;
+// Usar o código de um presente grátis (uma vez só). O "usado" é gravado com "só se ainda não existir".
+async function usarUnico(env, codigo) {
+  const o = env.RECADOS ? await env.RECADOS.head(chaveCodigoUnico(codigo)) : null, m = o && o.customMetadata;
+  if (!m || !m.pasta) return { status: 404, dados: { ok: false, erro: "nao_encontrado" } };
+  const usado = m.pasta + "usado/" + codigo;
+  let meu = false;
+  try { meu = await gravarSeNovo(env, usado, { data: new Date().toISOString() }); }
+  catch (e) { if (!(await env.RECADOS.head(usado))) throw e; }
+  if (!meu) return { status: 409, dados: { ok: false, erro: "ja_usado" } };
+  return { status: 200, dados: { ok: true, codigo, meses: Number(m.meses) || 1, plano: m.plano || "pro" } };
+}
+
+const foiMontado = async (env, c, p) => TOKEN_VALIDO.test(p) && !!(await env.RECADOS.head(c.pasta + "montado/" + p));
+// Pode montar sem limite? Só com a chave da letra.
+const montaLivre = (c, q) => Object.prototype.hasOwnProperty.call(c.monta, String(q.d)) && String(c.monta[q.d]).length >= 12 && String(c.monta[q.d]) === String(q.k || "");
+// Quantos presentes este celular ainda pode dar (só quem abriu um presente).
+async function podeDar(env, c, a) {
+  if (!APARELHO_VALIDO.test(String(a || "")) || !(await env.RECADOS.head(c.pasta + "aparelho/" + a))) return 0;
+  let n = 0;
+  for (let i = 1; i <= UNICO.dar; i++) if (!(await env.RECADOS.head(c.pasta + "deu/" + a + "/" + i))) n++;
+  return n;
+}
+// Registra um presente montado, para o link dele poder ser aberto. q = { t, d, p, x, k: chave de montar ou a: celular de quem recebeu }
+export async function darUnico(env, q, agora = Date.now()) {
+  if (!env.RECADOS) return { ok: false, erro: "armazenamento_nao_configurado" };
+  const c = comTeste(await lerUnico(env, q.t, q.x)), p = String(q.p || "");
+  if (!c || !quemManda(c, q.d) || !TOKEN_VALIDO.test(p)) return { ok: false, erro: "nao_disponivel" };
+  if (agora > c.ate) return { ok: false, erro: "prazo" };
+  if ((await vagasOcupadas(env, c)).length >= c.limite) return { ok: false, erro: "esgotado" };
+  const livre = montaLivre(c, q), a = String(q.a || "");
+  if (!livre) {
+    if (!APARELHO_VALIDO.test(a) || !(await env.RECADOS.head(c.pasta + "aparelho/" + a))) return { ok: false, erro: "nao_disponivel" };
+    let minha = false;
+    for (let i = 1; i <= UNICO.dar && !minha; i++) {
+      const chave = c.pasta + "deu/" + a + "/" + i;
+      try { minha = await gravarSeNovo(env, chave, { p }); } catch (e) { /* dois toques no mesmo segundo: confere abaixo */ }
+      if (!minha) { const x = await env.RECADOS.head(chave); minha = !!x && (x.customMetadata || {}).p === p; } // o mesmo presente, pedido de novo
+    }
+    if (!minha) return { ok: false, erro: "ja_deu" };
+  }
+  await env.RECADOS.put(c.pasta + "montado/" + p, "1", { customMetadata: { de: String(q.d), data: new Date(agora).toISOString() } });
+  return livre ? { ok: true } : { ok: true, dar: await podeDar(env, c, a) };
+}
+
 // O que o link mostra antes de abrir. q = { t: token, d: letra de quem manda, p: número do personalizado, x: chave de teste }
 export async function verUnico(env, q, agora = Date.now()) {
   if (!env.RECADOS) return { ok: false, erro: "armazenamento_nao_configurado" };
   const c = comTeste(await lerUnico(env, q.t, q.x)), de = c && quemManda(c, q.d);
   if (!de) return { ok: false, erro: "nao_disponivel" };
   if (agora > c.ate) return { ok: true, situacao: "prazo", de };
+  if (q.p && !(await foiMontado(env, c, q.p))) return { ok: false, erro: "nao_disponivel" };
   if (q.p && TOKEN_VALIDO.test(q.p) && (await env.RECADOS.head(c.pasta + "pessoal/" + q.p))) return { ok: true, situacao: "ja_aberto", de };
   if ((await vagasOcupadas(env, c)).length >= c.limite) return { ok: true, situacao: "esgotado", de };
-  return { ok: true, situacao: "aberto", de, meses: c.meses, ate: new Date(c.ate).toISOString() };
+  const r = { ok: true, situacao: "aberto", de, meses: c.meses, ate: new Date(c.ate).toISOString() };
+  if (montaLivre(c, q)) r.monta = true;
+  else if (q.a) r.dar = await podeDar(env, c, q.a);
+  return r;
 }
 
 // Abre a caixa neste celular: ocupa uma vaga e cria o código. O mesmo celular recebe sempre o mesmo código,
@@ -997,8 +1049,13 @@ export async function abrirUnico(env, q, agora = Date.now()) {
   if (p && !TOKEN_VALIDO.test(p)) return { ok: false, erro: "nao_disponivel" };
   // Já abriu neste celular (ex.: a internet caiu no meio): devolve o mesmo código, mesmo depois do prazo.
   const antes = await env.RECADOS.head(c.pasta + "aparelho/" + a);
-  if (antes && antes.customMetadata && antes.customMetadata.codigo) return { ok: true, codigo: antes.customMetadata.codigo, meses: c.meses };
+  const ja = antes && antes.customMetadata;
+  if (ja && ja.codigo) { // com os meses que ganhou na hora (os primeiros abertos, de 3 meses, estão no KV)
+    const v = ja.meses ? ja : (await lerPresente(env, ja.codigo)) || {};
+    return { ok: true, codigo: ja.codigo, meses: Number(v.meses) || 3, plano: v.plano || "pro" };
+  }
   if (agora > c.ate) return { ok: false, erro: "prazo" };
+  if (p && !(await foiMontado(env, c, p))) return { ok: false, erro: "nao_disponivel" };
 
   // Personalizado: só o primeiro celular abre.
   const chavePessoalUnico = p ? c.pasta + "pessoal/" + p : "";
@@ -1014,7 +1071,7 @@ export async function abrirUnico(env, q, agora = Date.now()) {
   const devolver = async (erro) => { if (p) await env.RECADOS.delete(chavePessoalUnico); return { ok: false, erro }; };
 
   let codigo = gerarCodigo();
-  for (let i = 0; i < 5 && (ehCodigoRevisao(env, codigo) || (await lerPresente(env, codigo))); i++) codigo = gerarCodigo();
+  for (let i = 0; i < 5 && (ehCodigoRevisao(env, codigo) || (await lerPresente(env, codigo)) || (await env.RECADOS.head(chaveCodigoUnico(codigo)))); i++) codigo = gerarCodigo();
   const data = new Date(agora).toISOString();
   let livres = [], vaga = 0;
   for (let i = 0; i < UNICO.tentativas && !vaga; i++) {
@@ -1027,35 +1084,42 @@ export async function abrirUnico(env, q, agora = Date.now()) {
     // Sorteia uma vaga livre, para quem abre ao mesmo tempo não disputar a mesma.
     const n = livres.splice(Math.floor(Math.random() * livres.length), 1)[0];
     try {
-      if (await gravarSeNovo(env, c.pasta + "vaga/" + String(n).padStart(4, "0"), { codigo, data, de: String(q.d), tipo: p ? "pessoal" : "pronto" })) vaga = n;
+      if (await gravarSeNovo(env, c.pasta + "vaga/" + String(n).padStart(4, "0"), { codigo, data, de: String(q.d), tipo: p ? "pessoal" : "pronto", onde: "r2" })) vaga = n;
     } catch (e) { /* duas pessoas na mesma vaga no mesmo segundo: tenta outra */ }
   }
   if (!vaga) return devolver("ocupado"); // muita gente agora: a página tenta de novo sozinha
 
-  // Mesmo formato de um código de Recarga pago pelo Pix, com valor 0 (não entra na soma das vendas).
+  // O código, com os meses e o plano de agora (não entra na soma das vendas).
+  const ganho = { meses: String(c.meses), plano: c.plano };
   let guardado = false;
   for (let i = 0; i < 3 && !guardado; i++) {
-    try { await guardar(env, { codigo, status: "pago", valor: 0, data, pedido: "natal-unico", plano: "pro", meses: c.meses, teste: c.teste }); guardado = true; }
-    catch (e) { console.log("natal_unico_kv", String(e && e.message)); }
+    try { await env.RECADOS.put(chaveCodigoUnico(codigo), "1", { customMetadata: { ...ganho, pasta: c.pasta, data } }); guardado = true; }
+    catch (e) { console.log("natal_unico_codigo", String(e && e.message)); }
   }
   if (!guardado) { await env.RECADOS.delete(c.pasta + "vaga/" + String(vaga).padStart(4, "0")); return devolver("ocupado"); }
-  try { await env.RECADOS.put(c.pasta + "aparelho/" + a, "1", { customMetadata: { codigo, data } }); }
+  try { await env.RECADOS.put(c.pasta + "aparelho/" + a, "1", { customMetadata: { codigo, data, ...ganho } }); }
   catch (e) { console.log("natal_unico_aparelho", String(e && e.message)); }
   console.log("natal_unico_aberto", c.teste ? "teste" : "", vaga);
-  return { ok: true, codigo, meses: c.meses };
+  return { ok: true, codigo, meses: c.meses, plano: c.plano };
 }
 
-// Os números, só em quantidade e por link: quantos abriram a caixa e quantos resgataram os 3 meses.
+// Os números, só em quantidade e por link: quantos abriram a caixa e quantos resgataram.
 export async function numerosUnico(env, q, agora = Date.now()) {
   if (!env.RECADOS) return { ok: false, erro: "armazenamento_nao_configurado" };
   const c = await lerUnico(env, q.t, q.x);
   if (!c || !c.dono) return { ok: false, erro: "nao_disponivel" };
   const vagas = await vagasOcupadas(env, c), zero = () => ({ abertos: 0, resgatados: 0 }), links = {};
   Object.keys(c.de).forEach((l) => { links[l] = { de: quemManda(c, l), pronto: zero(), pessoal: zero() }; });
-  let resgatados = 0;
+  let resgatados = 0, cursor;
+  const usados = new Set();
+  do {
+    const l = await env.RECADOS.list({ prefix: c.pasta + "usado/", cursor });
+    for (const o of l.objects) usados.add(o.key.slice((c.pasta + "usado/").length));
+    cursor = l.truncated ? l.cursor : null;
+  } while (cursor);
   for (let i = 0; i < vagas.length; i += 50) {
     await Promise.all(vagas.slice(i, i + 50).map(async (v) => {
-      const p = v.codigo ? await lerPresente(env, v.codigo) : null, usado = !!p && p.status === "usado";
+      const p = v.codigo && !v.onde ? await lerPresente(env, v.codigo) : null, usado = usados.has(v.codigo) || (!!p && p.status === "usado");
       if (usado) resgatados++;
       const l = links[v.de] && links[v.de][v.tipo === "pessoal" ? "pessoal" : "pronto"];
       if (l) { l.abertos++; if (usado) l.resgatados++; }
@@ -1176,16 +1240,17 @@ export default {
     }
 
     // 24/12 · Presente de Natal com um link só para muita gente (só do nosso site)
-    if (url.pathname === "/natal/unico" || url.pathname === "/natal/unico/abrir" || url.pathname === "/natal/unico/numeros") {
+    if (url.pathname === "/natal/unico" || url.pathname === "/natal/unico/abrir" || url.pathname === "/natal/unico/dar" || url.pathname === "/natal/unico/numeros") {
       if (request.method !== "POST") return resposta({ ok: false, erro: "metodo" }, 405, origem);
       if (!ORIGENS_PERMITIDAS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_permitida" }, 403, origem);
       let corpo = {};
       try { corpo = (await request.json()) || {}; } catch (e) { /* sem corpo */ }
       const maiusculo = (v) => String(v || "").toUpperCase().slice(0, 40);
-      const q = { t: maiusculo(corpo.t), d: maiusculo(corpo.d), p: maiusculo(corpo.p), x: maiusculo(corpo.x), a: String(corpo.a || "") };
+      const q = { t: maiusculo(corpo.t), d: maiusculo(corpo.d), p: maiusculo(corpo.p), x: maiusculo(corpo.x), k: maiusculo(corpo.k), a: String(corpo.a || "") };
       try {
         const r = url.pathname === "/natal/unico" ? await verUnico(env, q)
                 : url.pathname === "/natal/unico/abrir" ? await abrirUnico(env, q)
+                : url.pathname === "/natal/unico/dar" ? await darUnico(env, q)
                 : await numerosUnico(env, q);
         return resposta(r, r.erro === "nao_disponivel" ? 404 : 200, origem);
       } catch (e) {
