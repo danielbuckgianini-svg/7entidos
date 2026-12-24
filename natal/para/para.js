@@ -152,17 +152,22 @@
   }
   function etiqueta() { return "personalizado_" + letra.toLowerCase(); }
   function irParaOApp() {
-    var pub = ""; try { pub = localStorage.getItem("7e_publico") || ""; } catch (e) {}
-    location.href = "/app/?utm_source=convite&utm_medium=mensagem&utm_campaign=natal_2412&utm_content=" + etiqueta() + (/^(luzia|duda|yara)$/.test(pub) ? "&amb=" + pub : "");
+    var pub = window.IDADE_NATAL.publico();
+    location.href = "/app/?utm_source=convite&utm_medium=mensagem&utm_campaign=natal_2412&utm_content=" + etiqueta() + (pub ? "&amb=" + pub : "");
   }
   var resgatando = false;
-  $("comecar").addEventListener("click", function () {
+  function erroComecar(texto) { $("comecar-erro").textContent = texto; $("comecar-erro").className = "erro ver"; }
+  $("comecar").addEventListener("click", function () { // só aqui aparece a pergunta da idade (natal/idade.js)
+    $("comecar-erro").className = "erro";
+    window.IDADE_NATAL.pede(resgatar, function () { erroComecar("Sem internet agora. Seu presente está guardado: toque de novo."); });
+  });
+  function resgatar() {
     if (resgatando) return;
     var g = ler(), bt = $("comecar"), falta = 4;
     if (g.ate) return mostrarFase1(); // já resgatado neste celular
     var antes = !!g.tentou; g.tentou = true; guardar(g);
     resgatando = true; bt.disabled = true; bt.textContent = "Preparando..."; $("comecar-erro").className = "erro";
-    function fim(texto) { resgatando = false; bt.disabled = false; bt.textContent = "Começar"; if (texto) { $("comecar-erro").textContent = texto; $("comecar-erro").className = "erro ver"; } }
+    function fim(texto) { resgatando = false; bt.disabled = false; bt.textContent = "Começar"; if (texto) erroComecar(texto); }
     (function tenta() {
       fetch(SERVIDOR.replace("/natal/unico", "/presente/usar"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo: g.codigo }) })
         .then(function (r) { return r.json(); })
@@ -174,7 +179,7 @@
         })
         .catch(function () { if (--falta > 0) { antes = true; return setTimeout(tenta, 1500); } fim("Sem internet agora. Seu presente está guardado: toque de novo."); });
     })();
-  });
+  }
 
   function limpo(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
   // ---------- 4 · Fase 1: Como você se vê? (7 linhas, só neste celular) ----------
@@ -215,8 +220,9 @@
     if (!qs.length) { var li = document.createElement("li"); li.className = "sem"; li.textContent = c.recado || "Feliz Natal! Agora é a sua vez."; ul.appendChild(li); }
     este.etapa = "r-revela"; salvarEste(); ver("r-revela");
   }
-  $("abrir-app").addEventListener("click", irParaOApp);
-  $("direto").addEventListener("click", function (e) { e.preventDefault(); irParaOApp(); });
+  function abrirOApp() { window.IDADE_NATAL.pede(irParaOApp, irParaOApp); }
+  $("abrir-app").addEventListener("click", abrirOApp);
+  $("direto").addEventListener("click", function (e) { e.preventDefault(); abrirOApp(); });
 
   // ---------- "Dar um presente a alguém": a mesma montagem de graça, em nome de quem está mandando (no máximo 2) ----------
   document.querySelectorAll("[data-dar]").forEach(function (b) { b.addEventListener("click", function () {
@@ -236,10 +242,5 @@
 
   comecar();
 
-  // Como nos convites da Paola: primeiro a pergunta da idade (abre o app do público certo). País: Brasil.
-  if (bruto.length === 25 && c) {
-    try { if (!localStorage.getItem("7e_pais")) localStorage.setItem("7e_pais", "br"); } catch (e) {}
-    var s = document.createElement("script"); s.src = "/js/trava-idade.js?v=20261221b"; document.body.appendChild(s);
-  }
   addEventListener("hashchange", function () { location.reload(); }); // outro link aberto na mesma aba
 })();
