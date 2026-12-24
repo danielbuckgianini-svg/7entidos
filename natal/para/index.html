@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 24/12 · Presente de Natal montado para UMA pessoa (/natal/para). Escondida do Google e sem link no site. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Você ganhou um presente · 7entidos</title>
+<meta property="og:title" content="Você ganhou um presente de Natal">
+<meta property="og:description" content="Abra a sua caixa até hoje, 24/12, às 23h59.">
+<meta property="og:site_name" content="7entidos">
+<link rel="icon" href="/app/icones/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/app/icones/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/app/icones/apple-touch-icon.png?v=8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/presente/natal.css?v=8">
+<link rel="stylesheet" href="/p/receber.css?v=4">
+<link rel="stylesheet" href="/natal/natal-unico.css?v=1">
+</head>
+<body>
+<div class="cenario" aria-hidden="true"><div class="bokeh"></div><div class="cortina"></div><div class="arvore"><span class="bola b1"></span><span class="bola b2 ouro"></span><span class="bola b3"></span><span class="bola b4 ouro"></span><span class="bola b5"></span></div></div>
+<main>
+  <div class="topo"><img src="/assets/home/logo-7entidos.png" alt="7entidos · A vida é feita de boas sensações." width="1241" height="460"></div>
+  <span class="apresenta">Apresenta</span>
+
+  <section id="r-carregando" class="centro"><span class="giro" aria-hidden="true"></span><p>Abrindo...</p></section>
+
+  <section id="r-dono" hidden>
+    <h1>Este é o presente que você deu</h1>
+    <p class="centro">O presente só abre uma vez. Deixe para quem vai receber.</p>
+    <button class="secundario" type="button" id="sou-eu">Este presente é para mim</button>
+  </section>
+
+  <!-- 1 · Chegou o presente -->
+  <section id="r-inicio" hidden>
+    <h1><span class="para-nome"></span>, <span class="de-nome"></span> te deu um presente</h1>
+    <span class="caixa-presente grande" id="caixa-inicio" aria-hidden="true"></span>
+    <p class="vale-ate">Abra até hoje, 24/12, às 23h59</p>
+    <button class="continuar" type="button" id="abrir">Abrir o presente</button>
+  </section>
+
+  <!-- 2 · As 7 luzes -->
+  <section id="r-luzes" hidden>
+    <button class="secundario pular" type="button" id="pular">Pular e abrir agora</button>
+    <h1>Acenda as 7 luzes</h1>
+    <div class="roda" id="roda" aria-hidden="true">
+      <img class="mandala" src="/assets/home/mandala-7.webp" alt="" width="720" height="720">
+    </div>
+    <p class="centro contador" id="contador-luzes" aria-live="polite"></p>
+    <button class="continuar sem-seta" type="button" id="acender">Acender a próxima luz</button>
+  </section>
+
+  <!-- 3 · 3 meses de um tempo só seu -->
+  <section id="r-mes" hidden>
+    <span class="caixa-presente grande aberta" id="caixa-aberta" aria-hidden="true"></span>
+    <h1>3 meses de um tempo só seu</h1>
+    <p class="instrucao">Presente de <span class="de-nome"></span>. Agora é a sua vez.</p>
+    <div class="cartao-natal"><p class="manuscrito" id="recado"></p></div>
+    <p class="centro ok destaque">São 3 meses de Recarga, só seus. Toque em Começar.</p>
+    <button class="continuar" type="button" id="comecar">Começar</button>
+    <p class="erro" id="comecar-erro" role="alert"></p>
+  </section>
+
+  <!-- 4 · Fase 1: Como você se vê? -->
+  <section id="r-fase1" hidden>
+    <p class="fase">Fase 1</p>
+    <h1>Como você se vê?</h1>
+    <p class="instrucao">Escreva 7 linhas curtas sobre você.</p>
+    <ol class="sete-linhas" id="sete-linhas"></ol>
+    <p class="erro" id="fase1-erro" role="alert"></p>
+    <button class="continuar" type="button" id="ver-revelacao"><span>Ver o que <span class="de-nome"></span> vê em você</span></button>
+    <p class="centro"><a class="linkzinho" id="direto" href="/app/">Abrir o 7entidos</a></p>
+  </section>
+
+  <!-- 5 · A revelação -->
+  <section id="r-revela" hidden>
+    <h1 class="h1-menor">O que <span class="de-nome"></span> vê em você que você ainda não tinha visto</h1>
+    <div class="cartao escreveu">
+      <p class="rotulo">Você escreveu</p>
+      <ol class="linhas" id="linhas"></ol>
+    </div>
+    <div class="cartao-vermelho">
+      <span class="etiqueta">De: <span class="de-nome"></span></span>
+      <p class="rotulo"><span class="de-nome"></span> vê</p>
+      <ul class="qualidades-grandes" id="qualidades"></ul>
+    </div>
+    <p class="cantinho">Seu cantinho fica guardado aqui, só para você.</p>
+    <button class="continuar" type="button" id="abrir-app">Abrir o 7entidos</button>
+  </section>
+
+  <!-- Avisos gentis: prazo, limite, link cortado, sem internet -->
+  <section id="r-aviso" hidden>
+    <h1 id="aviso-titulo"></h1>
+    <p class="centro" id="aviso-texto"></p>
+    <button class="continuar sem-seta" type="button" id="de-novo" hidden>Tentar de novo</button>
+    <a class="continuar" id="conhecer" href="/baixar?utm_source=site&amp;utm_medium=botao&amp;utm_campaign=app" hidden>Conhecer o app</a>
+  </section>
+  <p class="rodape-idade">Pensado especialmente para pessoas a partir de 18 anos.</p>
+</main>
+<script src="/app/plano-origens.js?v=2"></script>
+<script src="/natal/para/para.js?v=1"></script>
+<script src="/js/rodape.js?v=20261217"></script>
+</body>
+</html>
